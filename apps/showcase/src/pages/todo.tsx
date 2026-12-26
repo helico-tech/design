@@ -231,16 +231,21 @@ function RowFacts({ task, origin, steps }: { task: Task; origin?: string; steps?
           {steps}
         </Text>
       ) : null}
-      {task.important ? (
-        <Text variant="caption" tone="warning">
-          <Flag aria-label="Important" />
-        </Text>
-      ) : null}
-      {task.due ? (
-        <Text variant="caption" tone={isLate(task) ? 'danger' : 'secondary'} dir="auto">
-          {task.repeat === 'never' ? null : <Repeat2 aria-label={repeats[task.repeat]} />}{' '}
-          {isLate(task) ? lateness(task) : dayName(task.due)}
-        </Text>
+      {task.important || task.due ? (
+        // Together, also when there is no room for them on the first line.
+        <Stack direction="row" gap="sm" align="center">
+          {task.important ? (
+            <Text variant="caption" tone="warning">
+              <Flag aria-label="Important" />
+            </Text>
+          ) : null}
+          {task.due ? (
+            <Text variant="caption" tone={isLate(task) ? 'danger' : 'secondary'} dir="auto">
+              {task.repeat === 'never' ? null : <Repeat2 aria-label={repeats[task.repeat]} />}{' '}
+              {isLate(task) ? lateness(task) : dayName(task.due)}
+            </Text>
+          ) : null}
+        </Stack>
       ) : null}
     </Stack>
   );

@@ -42,6 +42,11 @@
           border-block-start: 1px solid var(--ui-color-border);
           content: '';
         }
+
+        /* As narrow as its words it has no edge to run to. */
+        [data-slot='stack'][data-align='start'] > &::after {
+          content: none;
+        }
       }
 
       /* The same plate as the title in the bar. */

@@ -220,6 +220,19 @@
       white-space: nowrap;
     }
 
+    /* The ring of a field stays off the bracket of the box before it. The words do not move. */
+    [data-slot='item-title'] > [data-slot='field-frame'][data-appearance='plain'] {
+      inline-size: calc(100% + 2 * var(--cw-cell) - 2px);
+      margin-inline-start: calc(2px - var(--cw-cell));
+      padding-inline-start: calc(var(--cw-cell) - 3px);
+    }
+
+    /* Every letter is as wide as a space, so facts beside each other need two: "0 of 4  6 Jan". */
+    :is([data-slot='item-meta'], [data-slot='item-description'])
+      > [data-slot='stack'][data-direction='row'][data-gap='sm'] {
+      column-gap: calc(2 * var(--cw-cell));
+    }
+
     [data-slot='item-actions'] {
       gap: 0;
       margin-inline-start: var(--cw-cell);

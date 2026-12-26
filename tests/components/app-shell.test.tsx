@@ -1,10 +1,6 @@
 import {
   AppShell,
-  type AppShellProps,
   Button,
-  defineDesign,
-  type DesignDefinition,
-  type DesignOptions,
   DesignProvider,
   type ShellLayout,
   type ShellPart,
@@ -12,7 +8,6 @@ import {
   Sidebar,
   SidebarItem,
   SidebarSection,
-  TextField,
   Toolbar,
   ToolbarButton,
 } from '@helico-tech/ui';
@@ -20,42 +15,9 @@ import type * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
+import { everything, icon, misplaced, renderShell, withShell } from '../support/app-shell';
 import { designs, packagedDesigns } from '../support/designs';
 import { isInSight, pressTab, renderIn, settle, settleSize, slot, slots } from '../support/render';
-
-const icon = <svg viewBox="0 0 24 24" />;
-const everything: AppShellProps = {
-  product: { name: 'Veldhaven Ferries', icon },
-  title: 'Departures',
-  subtitle: '6 today',
-  breadcrumbs: [{ label: 'Harbour', href: '#harbour' }, { label: 'Departures' }],
-  sidebar: (
-    <Sidebar label="Main">
-      <SidebarSection>
-        <SidebarItem href="#departures" icon={icon} selected>
-          Departures
-        </SidebarItem>
-        <SidebarItem href="#ships" icon={icon}>
-          Ships
-        </SidebarItem>
-      </SidebarSection>
-    </Sidebar>
-  ),
-  actions: <ToolbarButton icon={icon}>Add crossing</ToolbarButton>,
-  views: (
-    <Toolbar label="Views">
-      <ToolbarButton pressed>Plan</ToolbarButton>
-      <ToolbarButton pressed={false}>Log</ToolbarButton>
-    </Toolbar>
-  ),
-  viewActions: <ToolbarButton icon={icon}>Filter</ToolbarButton>,
-  search: <TextField type="search" aria-label="Search" />,
-  account: <span>Ines</span>,
-  history: { onBack: () => {} },
-  inspector: <p>Tij, 140 cars</p>,
-  inspectorTitle: 'Crossing',
-  children: <p>Timetable</p>,
-};
 
 const partsOf = (layout: ShellLayout): ShellPart[] =>
   Object.values(layout)
@@ -65,38 +27,7 @@ const shownParts = (): string[] => slots('app-shell-part').map((part) => part.da
 const pane = (name: 'inspector' | 'sidebar'): HTMLElement | null =>
   document.querySelector(`[data-slot="app-shell-pane"][data-pane="${name}"]`);
 
-/** The same design with another frame. */
-const withShell = (design: DesignDefinition, appShell: Partial<DesignOptions['appShell']>): DesignDefinition =>
-  defineDesign({ ...design, options: { ...design.options, appShell: { ...design.options.appShell, ...appShell } } });
 const allParts = shellParts.toSorted();
-
-/** Parts and controls of one row that lie on each other, and controls in the bars that are not on the screen. */
-function misplaced(): string[] {
-  const problems: string[] = [];
-  for (const row of slots('app-shell-row')) {
-    // Controls too: a part can have room of its own while what is in it sticks out.
-    for (const selector of ['[data-slot="app-shell-part"]', ':is(a, button)']) {
-      const things = [...row.querySelectorAll<HTMLElement>(selector)]
-        .map((thing) => ({
-          name: thing.dataset['part'] ?? thing.getAttribute('aria-label') ?? thing.textContent,
-          box: thing.getBoundingClientRect(),
-        }))
-        .filter(({ box }) => box.width > 0);
-      for (const [index, { name, box }] of things.entries()) {
-        for (const other of things.slice(index + 1)) {
-          const shared = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left);
-          if (shared > 0.5) problems.push(`${name} lies on ${other.name}`);
-        }
-      }
-    }
-  }
-  for (const control of document.querySelectorAll('[data-slot="app-shell-bar"] :is(button, a, input)')) {
-    const { left, right, width } = control.getBoundingClientRect();
-    if (width > 0 && (left < -0.5 || right > innerWidth + 0.5))
-      problems.push(`${control.getAttribute('aria-label') ?? control.textContent} is outside the screen`);
-  }
-  return problems;
-}
 
 /** Whether an element shows its whole text. `scrollWidth` is a whole number, and an ellipsis comes with less. */
 function showsAllWords(element: Element): boolean {
@@ -108,10 +39,6 @@ function showsAllWords(element: Element): boolean {
 }
 const visible = (elements: readonly Element[]): Element[] =>
   elements.filter((element) => element.getBoundingClientRect().width > 0);
-
-const renderShell = (design: DesignDefinition, props: Partial<AppShellProps> = {}) =>
-  renderIn(design, <AppShell {...everything} {...props} />, { root: true });
-
 describe.each(designs)('AppShell in $id', (design) => {
   test('puts every part in the place that the design chose, and nothing twice', async () => {
     const screen = await renderShell(design);
@@ -643,117 +570,6 @@ describe.each(designs)('AppShell in $id', (design) => {
     // Another thing to see details of opens it as well.
     await screen.rerender(at('Noorderlicht'));
     await expect.element(screen.getByRole('dialog', { name: 'Noorderlicht' })).toBeVisible();
-  });
-
-  test('keeps the name of the page whole, and moves actions into the menu', async () => {
-    await page.viewport(390, 700);
-    const title = '17:40 Sundholm';
-    const screen = await renderShell(design, {
-      title,
-      // Without icons, so that they are wide in every design.
-      actions: ['Print', 'Cancel crossing', 'Copy to tomorrow', 'Assign a berth', 'Tell passengers'].map((name) => (
-        <ToolbarButton key={name}>{name}</ToolbarButton>
-      )),
-    });
-    await expect.element(screen.getByRole('button', { name: 'More actions' })).toBeVisible();
-    const heading = slot('app-shell-title');
-    expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
-  });
-
-  test('makes room again when the font of the title comes late', async () => {
-    await page.viewport(390, 700);
-    await renderShell(design, {
-      title: '17:40 Sundholm',
-      subtitle: undefined,
-      actions: ['Print', 'Copy', 'Berth'].map((name) => (
-        <ToolbarButton key={name} icon={icon}>
-          {name}
-        </ToolbarButton>
-      )),
-    });
-    await settleSize();
-    const title = slot('app-shell-title');
-    const hidden = (): number => document.querySelectorAll('[data-action][data-overflow]').length;
-    const before = hidden();
-    // Wider letters in a box that already has all the room it can get, as when the real font replaces another one.
-    title.style.letterSpacing = '0.4em';
-    document.fonts.dispatchEvent(new Event('loadingdone'));
-    await settleSize();
-    const after = hidden();
-    await page.viewport(391, 700);
-    await settleSize();
-    expect(after).toBe(hidden());
-    expect(after).toBeGreaterThanOrEqual(before);
-  });
-
-  test('the search gets smaller before a name is cut', async () => {
-    const one = withShell(design, {
-      regular: {
-        contentBar: {
-          controlSize: 'md',
-          toolbarDisplay: 'icon',
-          rows: [
-            { start: ['title'], end: ['search', 'inspectorToggle', 'account'] },
-            { start: ['views', 'sidebarToggle'], end: ['viewActions', 'actions'] },
-          ],
-        },
-        omit: ['brand', 'breadcrumbs', 'history'],
-      },
-    });
-    await renderShell(one, {
-      title: '17:40 from Veldhaven to Lisse aan Zee, with a stop at Sundholm',
-      subtitle: undefined,
-    });
-    const seen: { cut: boolean; search: number }[] = [];
-    // Wide enough for this title in the design with the largest letters.
-    for (let width = 2100; width >= 720; width -= 30) {
-      // oxlint-disable-next-line no-await-in-loop -- There is one window.
-      await page.viewport(width, 700);
-      // oxlint-disable-next-line no-await-in-loop -- There is one window.
-      await settleSize();
-      const title = slot('app-shell-title');
-      const search = document.querySelector('[data-part="search"]')?.getBoundingClientRect().width ?? 0;
-      seen.push({ cut: title.scrollWidth > title.clientWidth, search });
-    }
-    const smallest = Math.min(...seen.map(({ search }) => search));
-    expect(smallest).toBeGreaterThan(80);
-    expect(seen[0]).toEqual({ cut: false, search: expect.any(Number) as number });
-    expect(seen[0]?.search).toBeGreaterThan(smallest + 20);
-    expect(seen.some(({ cut }) => cut)).toBe(true);
-    for (const { cut, search } of seen) if (cut) expect(search).toBeLessThan(smallest + 1);
-  });
-
-  test('view options go into their menu before the views do', async () => {
-    await page.viewport(390, 700);
-    const words = withShell(design, {
-      narrow: {
-        contentBar: {
-          controlSize: 'md',
-          toolbarDisplay: 'label',
-          rows: [
-            { start: ['sidebarToggle', 'title'], end: ['actions', 'inspectorToggle'] },
-            { start: ['views'], end: ['viewActions'] },
-            { start: ['search'], end: ['account'] },
-          ],
-        },
-        omit: ['brand', 'breadcrumbs', 'history'],
-      },
-    });
-    const screen = await renderShell(words, {
-      viewActions: ['Newest first', 'Only messages', 'Group by harbour', 'Show cancelled'].map((name) => (
-        <ToolbarButton key={name} icon={icon}>
-          {name}
-        </ToolbarButton>
-      )),
-    });
-    const options = screen.getByRole('toolbar', { name: 'View options' });
-    await expect.element(options.getByRole('button', { name: 'More actions' })).toBeVisible();
-    await expect.element(screen.getByRole('button', { name: 'Plan' })).toBeVisible();
-    await expect.element(screen.getByRole('button', { name: 'Log' })).toBeVisible();
-    await options.getByRole('button', { name: 'More actions' }).click();
-    await expect.element(screen.getByRole('menuitem', { name: 'Show cancelled' })).toBeVisible();
-    expect(misplaced()).toEqual([]);
   });
 
   test('makes controls small in the inspector', async () => {

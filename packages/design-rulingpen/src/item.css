@@ -157,6 +157,12 @@
     /* A field brings its own height. */
     [data-slot='item-row']:has([data-slot='item-title'] input) {
       padding-block: 2px;
+
+      /* The room of the field below its words is not a gap, and the words below it do not stand on the line of the row. */
+      [data-slot='item-description'] {
+        margin-block-start: -4px;
+        padding-block-end: 6px;
+      }
     }
 
     [data-slot='item-media'] {

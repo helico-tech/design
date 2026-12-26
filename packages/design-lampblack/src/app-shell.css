@@ -64,7 +64,7 @@
     }
 
     /* On a phone the search takes all the room that the views leave. */
-    [data-narrow] [data-slot='app-shell-row']:has(> [data-side='end'] > [data-part='search']) {
+    :scope[data-narrow] [data-slot='app-shell-row']:has(> [data-side='end'] > [data-part='search']) {
       > [data-side='start'] {
         flex-grow: 0;
       }

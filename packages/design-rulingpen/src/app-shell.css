@@ -181,6 +181,13 @@
       }
     }
 
+    /* Beside actions it keeps room for two words, and an action goes into the menu instead. */
+    @container rp-bar (inline-size >= 560px) {
+      [data-region='contentBar'] [data-slot='app-shell-side']:has(> [data-part='actions']) > [data-part='search'] {
+        min-inline-size: 156px;
+      }
+    }
+
     @container rp-bar (inline-size < 500px) {
       [data-slot='app-shell-title'] {
         font-size: var(--ui-text-ui-lg);
@@ -406,7 +413,8 @@
         border-block-end: var(--rp-line-thin) solid var(--ui-color-separator);
       }
 
-      [data-slot='stack'][data-direction='column'][data-gap='none']:has(
+      /* Not beside a button: there the line would be as long as the words, and not as the row. */
+      [data-slot='stack'][data-direction='column'][data-gap='none']:not([data-direction='row'] > *):has(
           > [data-slot='text']:first-child + [data-slot='text'][data-variant='caption']:last-child
         ) {
         padding-block-end: 11px;

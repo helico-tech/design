@@ -72,9 +72,12 @@ export function sticksOut(root: HTMLElement): boolean {
 export function isCut(element: Element): boolean {
   const words = document.createRange();
   words.selectNodeContents(element);
-  const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(element);
-  const padding = Number.parseFloat(paddingInlineStart) + Number.parseFloat(paddingInlineEnd);
-  return words.getBoundingClientRect().width > element.getBoundingClientRect().width - padding + 0.02;
+  const { paddingInlineStart, paddingInlineEnd, borderInlineStartWidth, borderInlineEndWidth } =
+    getComputedStyle(element);
+  const around = [paddingInlineStart, paddingInlineEnd, borderInlineStartWidth, borderInlineEndWidth]
+    .map(Number.parseFloat)
+    .reduce((sum, one) => sum + one, 0);
+  return words.getBoundingClientRect().width > element.getBoundingClientRect().width - around + 0.02;
 }
 
 /** What `useRoom` gives back: fits everything in the room again. For changes that no render and no size tells about. */

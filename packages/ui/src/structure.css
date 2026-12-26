@@ -288,6 +288,11 @@
     display: none;
   }
 
+  /* It never gets smaller than its name: then the toolbar would think that it fits, and not put it in the menu. */
+  [data-slot='toolbar'] [data-slot='button'] {
+    max-inline-size: none;
+  }
+
   /* The spinner covers the label, so the button keeps its width. */
   [data-slot='button'] {
     position: relative;
@@ -309,11 +314,17 @@
     [data-slot='button-icon'],
     [data-slot='icon-button-icon'],
     [data-slot='toggle-icon'],
-    [data-slot='segment-icon']
+    [data-slot='segment-icon'],
+    [data-slot='field-error'] > [data-slot='icon']
   )::before {
     inline-size: 0;
     white-space: pre;
     content: ' ';
+  }
+
+  /* A button in the message makes its first line higher, and the icon stays beside the words. */
+  [data-slot='field-error'] {
+    align-items: baseline;
   }
 
   [data-slot='button-spinner'] {

@@ -94,7 +94,17 @@
     /* `ui` lets the search give way before the title is cut, down to this smallest width. */
     [data-region='contentBar'] [data-part='search'] {
       min-inline-size: 100px;
-      max-inline-size: 200px;
+      max-inline-size: 216px;
+    }
+
+    /* Beside actions it keeps room for two words, and an action goes into the menu instead. */
+    @container pb-content-bar (inline-size >= 680px) {
+      [data-region='contentBar']
+        > *
+        > [data-slot='app-shell-side']:has(> [data-part='actions'])
+        > [data-part='search'] {
+        min-inline-size: 184px;
+      }
     }
 
     /* Little room beside the title: a smaller name and smaller buttons, before the name is cut. */

@@ -198,6 +198,25 @@ describe.each(designs)('Toolbar in $id', (design) => {
     },
   );
 
+  test('its only action goes into the menu, and is never cut', async () => {
+    const at = (width: number): React.ReactElement => (
+      <DesignProvider design={design}>
+        <div style={{ width }}>
+          <Toolbar label="Crossing" display="label">
+            <ToolbarButton>Copy to tomorrow</ToolbarButton>
+          </Toolbar>
+        </div>
+      </DesignProvider>
+    );
+    const screen = await render(at(400));
+    const button = screen.getByRole('button', { name: 'Copy to tomorrow' });
+    const { width } = button.element().getBoundingClientRect();
+    await screen.rerender(at(Math.floor(width) - 4));
+    await screen.getByRole('button', { name: 'More actions' }).click();
+    await expect.element(screen.getByRole('menuitem', { name: 'Copy to tomorrow' })).toBeVisible();
+    expect(button.query()).toBeNull();
+  });
+
   test('the focus goes with an action into the menu, and back out of it', async () => {
     const at = (width: number, names = ['Print', 'Copy to tomorrow', 'Assign a berth']): React.ReactElement => (
       <DesignProvider design={design}>

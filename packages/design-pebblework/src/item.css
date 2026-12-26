@@ -169,8 +169,16 @@
       }
     }
 
+    /* People work through such a list, so more of it has to be in sight. The words below stand close to the field. */
     [data-slot='item-row']:has([data-slot='item-title'] input) {
+      --_row: var(--pb-item-sm);
+
       padding-block: 0;
+
+      [data-slot='item-description'] {
+        margin-block-start: -6px;
+        padding-block-end: 8px;
+      }
     }
 
     [data-slot='item-media'] {
@@ -191,8 +199,8 @@
         line-height: var(--ui-leading-ui-lg);
       }
 
-      /* A title with words below it is the heavier one. */
-      &:has(+ [data-slot='item-description']),
+      /* A title with words below it is the heavier one. Words to edit are the same in every row. */
+      &:has(+ [data-slot='item-description']):not(:has(input)),
       [data-selected] > * > & {
         font-weight: var(--ui-weight-strong);
       }
