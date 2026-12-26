@@ -175,8 +175,8 @@
     --ui-ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
     --ui-ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
     --ui-font-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", monospace;
-    --ui-font-reading: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", "Roboto", sans-serif;
-    --ui-font-ui: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", "Roboto", sans-serif;
+    --ui-font-reading: -apple-system, BlinkMacSystemFont, "Inter Variable", "Inter", system-ui, sans-serif;
+    --ui-font-ui: -apple-system, BlinkMacSystemFont, "Inter Variable", "Inter", system-ui, sans-serif;
     --ui-icon-md: 16px;
     --ui-icon-sm: 12px;
     --ui-inspector-width: 260px;

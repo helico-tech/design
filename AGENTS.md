@@ -132,6 +132,9 @@ Fontsource in `apps/showcase` (`package.json` and `src/main.tsx`), a row in `THI
 
 - `pnpm test components/button` runs one file. `pnpm test --project tools` runs only the Node tests.
 - A console warning fails a test. `takeConsoleMessages()` is for a test that causes one on purpose.
+- WebKit runs on GitHub, not on a Mac: recorded pages leave graphics memory behind until the window system stops and the
+  owner is logged out (`tests/support/browsers.ts`). For a fault that only WebKit has: `WEBKIT=1 pnpm test components/<name>`,
+  one file at a time, and only while `ioclasscount IOSurface` is under 30 000. Never record or film a page in WebKit.
 - WebKit skips buttons with Tab, as Safari does. Use `pressTab()` from `tests/support/render.tsx`.
 - `components/pixels.test.tsx` looks at what a browser paints, and is the only file that also runs in Firefox. Use it for
   a defect that `getComputedStyle` does not show.

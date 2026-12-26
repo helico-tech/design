@@ -86,19 +86,19 @@ npx shadcn add ../design/tools/registry/dist/r/switchyard-dialog.json
 
 ## Work on it
 
-| Command                       | What it does                                                                                            |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `pnpm run ci`                 | Everything below. Run it before you push.                                                               |
-| `pnpm check`                  | Finds gaps: a component without a look in one of the designs, colours outside the tokens, weak contrast |
-| `pnpm lint`, `pnpm typecheck` | Code style and types. `pnpm fmt` repairs the format.                                                    |
-| `pnpm build`                  | Builds the packages and the showcase                                                                    |
-| `pnpm test`                   | Tests of the components in Chromium and WebKit, the engine of Safari, and a few in Firefox              |
-| `pnpm e2e`                    | Tests of the built showcase. Run `pnpm build` first.                                                    |
-| `pnpm gen:component <name>`   | Creates all files for a new component                                                                   |
-| `pnpm registry`               | Writes the files to copy into apps, in `tools/registry/dist`                                            |
-| `pnpm shots`                  | Saves pictures of all pages and components in `.shots/`. Run `pnpm build` first.                        |
+| Command                       | What it does                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `pnpm run ci`                 | Everything below. Run it before you push.                                                                |
+| `pnpm check`                  | Finds gaps: a component without a look in one of the designs, colours outside the tokens, weak contrast  |
+| `pnpm lint`, `pnpm typecheck` | Code style and types. `pnpm fmt` repairs the format.                                                     |
+| `pnpm build`                  | Builds the packages and the showcase                                                                     |
+| `pnpm test`                   | Tests of the components in Chromium, a few in Firefox, and on GitHub all in WebKit, the engine of Safari |
+| `pnpm e2e`                    | Tests of the built showcase. Run `pnpm build` first.                                                     |
+| `pnpm gen:component <name>`   | Creates all files for a new component                                                                    |
+| `pnpm registry`               | Writes the files to copy into apps, in `tools/registry/dist`                                             |
+| `pnpm shots`                  | Saves pictures of all pages and components in `.shots/`. Run `pnpm build` first.                         |
 
-The tests need three browsers once: `pnpm --filter @helico-tech/tests exec playwright install chromium webkit firefox`.
+The tests need their browsers once: `pnpm --filter @helico-tech/tests exec playwright install chromium webkit firefox`.
 
 How to add a component, a design or a page is in [AGENTS.md](AGENTS.md). It is written for coding agents and is just as
 useful for people. Why it is built this way is in [docs/adr](docs/adr). The research behind it is in
