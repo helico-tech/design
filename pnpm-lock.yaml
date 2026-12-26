@@ -414,6 +414,9 @@ importers:
 
   tests:
     dependencies:
+      '@fontsource-variable/inter':
+        specifier: 'catalog:'
+        version: 6.0.0
       '@helico-tech/design-build':
         specifier: workspace:*
         version: link:../tools/design-build

@@ -3,11 +3,11 @@
     "font": {
       "ui": {
         "$type": "fontFamily",
-        "$value": ["-apple-system", "BlinkMacSystemFont", "system-ui", "Segoe UI", "Roboto", "sans-serif"]
+        "$value": ["-apple-system", "BlinkMacSystemFont", "Inter Variable", "Inter", "system-ui", "sans-serif"]
       },
       "reading": {
         "$type": "fontFamily",
-        "$value": ["-apple-system", "BlinkMacSystemFont", "system-ui", "Segoe UI", "Roboto", "sans-serif"]
+        "$value": ["-apple-system", "BlinkMacSystemFont", "Inter Variable", "Inter", "system-ui", "sans-serif"]
       },
       "mono": { "$type": "fontFamily", "$value": ["ui-monospace", "SF Mono", "Menlo", "Consolas", "monospace"] }
     },

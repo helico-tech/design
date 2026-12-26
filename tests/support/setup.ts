@@ -1,3 +1,5 @@
+// The same letters on every computer, or a title fits on a Mac and not on Linux.
+import '@fontsource-variable/inter/index.css';
 import '@helico-tech/ui/structure.css';
 import { afterEach, expect, vi } from 'vitest';
 import { commands, page } from 'vitest/browser';
@@ -9,6 +11,8 @@ declare module 'vitest/internal/browser' {
     movePointerAway: () => Promise<void>;
   }
 }
+
+await document.fonts.load('1rem "Inter Variable"');
 
 // A warning of React or Base UI is a bug in a component, so it fails the test that caused it.
 const messages: string[] = [];
