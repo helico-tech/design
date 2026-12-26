@@ -36,7 +36,9 @@ for (const design of designs) {
     test(`${design}: ${id} can be used with a finger`, async ({ page }) => {
       await open(page, `/${id}`, { design });
       expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
-      if (pageIds.includes(id)) await page.getByRole('button', { name: 'Show sidebar' }).tap();
+      // A page with one task has no sidebar.
+      const isTask = await page.locator('main[data-slot="focus-shell"], [data-slot="focus-shell"] main').count();
+      if (pageIds.includes(id) && isTask === 0) await page.getByRole('button', { name: 'Show sidebar' }).tap();
       const small = await page.evaluate(({ controls, around }) => {
         const wanted = 44;
         const result: string[] = [];

@@ -29,6 +29,8 @@ export interface DialogProps {
   dismissible?: boolean;
   /** Gets the focus. Default: the first control. */
   initialFocus?: React.RefObject<HTMLElement | null>;
+  /** Gets the focus when it closes, for example what the dialog has made. Default: what had the focus before. */
+  finalFocus?: React.RefObject<HTMLElement | null>;
 }
 
 /**
@@ -47,6 +49,7 @@ export function Dialog({
   onOpenChange,
   dismissible = true,
   initialFocus,
+  finalFocus,
 }: DialogProps): React.ReactElement {
   const { design, portal, strings } = useDesign();
   const { presentation, closeButton } = design.options.dialog;
@@ -66,6 +69,7 @@ export function Dialog({
             data-size={size}
             data-presentation={presentation}
             initialFocus={initialFocus}
+            finalFocus={finalFocus}
           >
             <LayerBoundary>
               <div data-slot="dialog-header">

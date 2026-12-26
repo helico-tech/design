@@ -346,6 +346,15 @@
 
   [data-slot='text-field-input'] {
     text-overflow: ellipsis;
+
+    /* Its words have a direction of their own. They still start where the row starts, and not at the far end of it. */
+    &[dir='auto'] {
+      text-align: left;
+
+      :dir(rtl) > & {
+        text-align: right;
+      }
+    }
   }
 
   /* The clear button of the component replaces the one of the browser. */

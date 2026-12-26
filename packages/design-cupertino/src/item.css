@@ -140,8 +140,15 @@
 
     /* The ground of a chosen row has an edge of its own, above and below. */
     [data-slot='item']:nth-child(n) > [data-slot='item-row'][data-selected]::before,
-    [data-slot='item']:has(> [data-slot='item-row'][data-selected])
+    [data-slot='item'][data-row-selected]:not(:has(> [data-slot='item-children']))
       + [data-slot='item']
+      > [data-slot='item-row']::before,
+    [data-slot='item']:nth-child(n)
+      > [data-slot='item-row'][data-selected]
+      + [data-slot='item-children']
+      > [data-slot='item-group']
+      > [data-slot='item-group-list']
+      > [data-slot='item']:first-child
       > [data-slot='item-row']::before {
       content: none;
     }

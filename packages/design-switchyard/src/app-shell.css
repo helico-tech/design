@@ -240,6 +240,11 @@
         padding-block-start: 20px;
       }
 
+      /* A form as wide as the window has empty cards, and buttons far from what they are about. */
+      &[data-content='page']:has([data-slot='form-section']) {
+        max-inline-size: calc(860px + 2 * var(--ui-pane-padding));
+      }
+
       &[data-content='flush'] {
         background: var(--ui-color-surface);
       }

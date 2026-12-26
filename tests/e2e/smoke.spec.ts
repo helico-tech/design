@@ -49,8 +49,21 @@ for (const design of designs) {
     for (const id of pageIds) {
       test(`page ${id} mirrors itself`, async ({ page }) => {
         await open(page, `/${id}`, { design, dir: 'rtl' });
-        const sidebar = await page.locator('[data-slot="sidebar"]').first().boundingBox();
-        expect(sidebar?.x).toBeGreaterThan(640);
+        if (await page.locator('[data-slot="focus-shell"]').isVisible()) {
+          // A page with one task has no sidebar. There the words above a field start at the right.
+          const space = await page.evaluate(() => {
+            const words = document.createRange();
+            words.selectNodeContents(document.querySelector('[data-slot="field-label"]')!);
+            const [inner, outer] = [words, document.querySelector('[data-slot="field"]')!].map((one) =>
+              one.getBoundingClientRect(),
+            );
+            return { left: inner!.left - outer!.left, right: outer!.right - inner!.right };
+          });
+          expect(space.left).toBeGreaterThan(space.right + 40);
+        } else {
+          const sidebar = await page.locator('[data-slot="sidebar"]').first().boundingBox();
+          expect(sidebar?.x).toBeGreaterThan(640);
+        }
         await expectAccessible(page);
       });
 

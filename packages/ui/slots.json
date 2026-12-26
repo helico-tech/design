@@ -532,6 +532,12 @@
         "focus",
         "disabled",
         "selected"
+      ],
+      "attributes": {
+        "row-selected": []
+      },
+      "optional": [
+        "row-selected"
       ]
     },
     {

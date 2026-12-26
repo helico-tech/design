@@ -6,7 +6,9 @@
       flex-direction: column;
       inline-size: 100%;
 
-      + [data-slot='form-section'] {
+      /* Also when a section, or the one before it, is a form of its own. */
+      :is([data-slot='form-section'], [data-slot='form']) + &,
+      :is([data-slot='form-section'], [data-slot='form']) + [data-slot='form'] > &:first-child {
         padding-block-start: var(--ui-space-xl);
         border-block-start: 1px solid var(--ui-color-separator);
       }
@@ -52,6 +54,11 @@
           @container lb-form (inline-size < 480px) {
             margin-block-start: var(--ui-space-sm);
           }
+        }
+
+        /* Rows that a page makes itself, such as words beside a button. */
+        > [data-slot='stack'] + [data-slot='stack'] {
+          margin-block-start: var(--ui-space-sm);
         }
 
         /* Two lines of text need a little more air than one, above and below. */

@@ -1,5 +1,5 @@
 import { Button, type ChoiceOption, Field, Form, SegmentedControl } from '@helico-tech/ui';
-import { createRef, useLayoutEffect } from 'react';
+import { createRef, useLayoutEffect, useRef } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
@@ -11,6 +11,21 @@ const periods = [
   { value: 'year', label: 'Year', disabled: true },
   { value: 'month', label: 'A whole month' },
 ] as const satisfies readonly ChoiceOption[];
+
+/** Gets its real width just after what is in it was measured, as next to parts that find out how much room they have. */
+function LateWidth({ children }: { children: React.ReactNode }): React.ReactElement {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // Before the browser draws, and so before a `ResizeObserver` says anything.
+    const frame = requestAnimationFrame(() => ref.current?.style.setProperty('inline-size', '400px'));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <div ref={ref} style={{ inlineSize: 160 }}>
+      {children}
+    </div>
+  );
+}
 
 /** How far the thumb is from the chosen segment, at the edge where it is worst. */
 const distance = (): number => {
@@ -76,6 +91,17 @@ describe.each(designs)('SegmentedControl in $id', (design) => {
     };
     await renderIn(design, <LateFont />);
     await expect.poll(distance).toBeLessThan(1);
+  });
+
+  test('puts its thumb under the choice when its room changes in the moment that it appears', async () => {
+    await renderIn(
+      design,
+      <LateWidth>
+        <SegmentedControl aria-label="Period" items={periods} defaultValue="month" fullWidth />
+      </LateWidth>,
+    );
+    await settleSize();
+    expect(distance()).toBeLessThan(1);
   });
 
   test('always has one on: the first that can be, and never none', async () => {

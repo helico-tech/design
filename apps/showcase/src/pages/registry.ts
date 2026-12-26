@@ -16,4 +16,24 @@ export const pages: readonly PageEntry[] = [
     description: 'A ferry company watches today’s crossings. Uses every part of the app frame.',
     Component: React.lazy(() => import('./departures')),
   },
+  {
+    id: 'sign-in',
+    title: 'Sign in',
+    description:
+      'The door of the ferry company. Enter as ines.achterberg@veldhaven.example with the password zilvermeeuw-1905 and the code 482 913, or try to break in.',
+    Component: React.lazy(() => import('./sign-in')),
+  },
+  {
+    id: 'todo',
+    title: 'To-do',
+    description: 'Ines plans the winter. A list that people edit in place, without a mouse if they like.',
+    Component: React.lazy(() => import('./todo')),
+  },
+  {
+    id: 'settings',
+    title: 'Settings',
+    description:
+      'Sixty settings of the ferry company: some work at once, some wait for a button, some are not yours to change.',
+    Component: React.lazy(() => import('./settings')),
+  },
 ];
