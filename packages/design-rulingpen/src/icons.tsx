@@ -14,6 +14,8 @@ export const rulingpenIcons: IconSet = createIcons({
     breadcrumbSeparator: draw('M15 5 9 19'),
     // The revision triangle of a drawing.
     danger: draw('M12 3.5 22 20.5H2ZM12 10v4.5M12 17.4v.1'),
+    // A small cut surface, as in a box that is partly on.
+    checkMixed: draw('M7 7h10v10H7ZM7 12l5-5M7 17 17 7M12 17l5-5'),
     clear: draw('m7 7 10 10M17 7 7 17'),
     inspector: draw('M3.5 4.5h17v15h-17ZM15 4.5v15M17.6 8.5h.4M17.6 12h.4'),
     sidebar: draw('M3.5 4.5h17v15h-17ZM9 4.5v15M6 8.5h.4M6 12h.4'),

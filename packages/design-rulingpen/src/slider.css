@@ -1,0 +1,281 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A dimension line with a tick at both ends. The chosen part is thick, and the handle is a cursor with a hair line. */
+    [data-slot='slider'] {
+      /* Its size along the line and across it. Odd, so that the hair line has whole pixels at both sides. */
+      --_thumb: 11px;
+      --_across: 20px;
+      --_ink: var(--ui-color-border-control);
+      --_fill: var(--ui-color-border-control);
+      --_ground: transparent;
+      --_run: 100%;
+
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_thumb: 9px;
+        --_across: 16px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      @media (pointer: coarse) {
+        --_thumb: 17px;
+        --_across: 30px;
+
+        &[data-size='sm'] {
+          --_thumb: 15px;
+          --_across: 26px;
+        }
+      }
+
+      &[data-invalid] {
+        --_ink: var(--rp-pencil);
+        --_fill: var(--rp-pencil);
+      }
+
+      &[data-disabled] {
+        --_ink: var(--rp-line-off);
+        --_fill: var(--rp-line-off);
+
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='slider-control'] {
+      cursor: pointer;
+
+      &[data-disabled] {
+        cursor: default;
+      }
+    }
+
+    [data-slot='slider-track'] {
+      block-size: 5px;
+      background: linear-gradient(var(--_ink) 0 0) center / var(--_run) 1px no-repeat;
+
+      &::before,
+      &::after {
+        position: absolute;
+        inset-block: -3px;
+        inset-inline-start: 0;
+        inline-size: 1px;
+        background: var(--_ink);
+        content: '';
+      }
+
+      &::after {
+        inset-inline: auto 0;
+      }
+
+      /* The scale has ticks of its own, half a handle from the ends. The line runs from the first to the last. */
+      [data-marked] & {
+        --_run: calc(100% - var(--_thumb) + 1px);
+      }
+
+      [data-marked] &::before,
+      [data-marked] &::after {
+        display: none;
+      }
+
+      &[data-disabled] {
+        background: repeating-linear-gradient(to right, var(--_ink) 0 4px, transparent 0 7px) center / var(--_run) 1px
+          no-repeat;
+      }
+
+      &[data-orientation='vertical'] {
+        inline-size: 5px;
+        block-size: 100%;
+        background: linear-gradient(var(--_ink) 0 0) center / 1px var(--_run) no-repeat;
+
+        &::before,
+        &::after {
+          inset-block: 0 auto;
+          inset-inline: -3px;
+          inline-size: auto;
+          block-size: 1px;
+        }
+
+        &::after {
+          inset-block: auto 0;
+        }
+
+        &[data-disabled] {
+          background: repeating-linear-gradient(var(--_ink) 0 4px, transparent 0 7px) center / 1px var(--_run) no-repeat;
+        }
+      }
+    }
+
+    [data-slot='slider-indicator'] {
+      background: var(--_fill);
+
+      /* From the first tick on. In a range the handle lies over this end. */
+      [data-marked] & {
+        --_cut: calc(var(--_thumb) / 2);
+
+        clip-path: inset(0 0 0 var(--_cut));
+
+        &:dir(rtl) {
+          clip-path: inset(0 var(--_cut) 0 0);
+        }
+
+        &[data-orientation='vertical'] {
+          clip-path: inset(0 0 var(--_cut));
+        }
+      }
+    }
+
+    [data-slot='slider-thumb'] {
+      inline-size: var(--_thumb);
+      block-size: var(--_across);
+      border: 1px solid var(--_ink);
+      background: linear-gradient(var(--_ground) 0 0) var(--rp-ground);
+
+      /* The hair line. */
+      &::before {
+        position: absolute;
+        inset: 4px calc(50% - 0.5px);
+        background: var(--_ink);
+        content: '';
+      }
+
+      /* The place to press: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2 - 1px);
+        content: '';
+      }
+
+      &[data-orientation='vertical'] {
+        inline-size: var(--_across);
+        block-size: var(--_thumb);
+
+        &::before {
+          inset: calc(50% - 0.5px) 4px;
+        }
+      }
+
+      &[data-disabled] {
+        border-style: dashed;
+      }
+    }
+
+    [data-slot='slider-thumb']:not([data-disabled]):hover,
+    [data-look='hover'] [data-slot='slider-thumb'] {
+      --_ground: var(--ui-color-hover);
+    }
+
+    /* Held: the cursor is solid. A press on the line drags the nearest handle, not both. */
+    [data-slot='slider-thumb']:not([data-disabled]):active,
+    [data-dragging] [data-slot='slider-thumb']:is(:focus-within, :nth-child(2):last-child),
+    [data-look='active'] [data-slot='slider-thumb'] {
+      --_ground: var(--_ink);
+
+      &::before {
+        background: var(--rp-ground);
+      }
+    }
+
+    [data-slot='slider-thumb']:has(:focus-visible),
+    [data-look='focus'] [data-slot='slider-thumb'] {
+      outline: 2px solid var(--ui-color-focus);
+      outline-offset: 2px;
+    }
+
+    /* Ticks of a scale, across the line, with their numbers below. */
+    [data-slot='slider-marks'] {
+      margin-block-start: calc(var(--_line) / -2 - 5.5px);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+
+      [data-slot='slider'][data-orientation='vertical'] > & {
+        margin-block-start: calc(var(--_thumb) / 2);
+        margin-inline-start: calc(var(--ui-target-size) / -2 - 5.5px);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='slider-mark'] {
+      gap: calc(var(--_across) / 2 - 2px);
+
+      &::before {
+        flex: none;
+        inline-size: 1px;
+        block-size: 11px;
+        margin-inline: -0.5px;
+        background: var(--_ink);
+        content: '';
+      }
+
+      [data-slot='slider'][data-orientation='vertical'] &::before {
+        inline-size: 11px;
+        block-size: 1px;
+        margin-inline: 0;
+      }
+    }
+
+    [data-slot='slider-mark-label'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* @unstyled slider-value invalid: the line and the handle are red, and a number reads best in ink */
+    [data-slot='slider-value'] {
+      margin-inline-start: var(--ui-space-md);
+      font-variant-numeric: tabular-nums;
+
+      [data-slot='slider'][data-orientation='vertical'] > & {
+        margin-block-start: var(--ui-space-xs);
+        margin-inline-start: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      /* The filled part says the value, and the colours of the system would take it away. */
+      [data-slot='slider'][data-orientation] {
+        --_ink: CanvasText;
+        --_fill: CanvasText;
+        --rp-ground: Canvas;
+
+        color: CanvasText;
+        forced-color-adjust: none;
+
+        &[data-disabled] {
+          --_ink: GrayText;
+          --_fill: GrayText;
+
+          color: GrayText;
+        }
+
+        [data-slot='slider-marks'] {
+          color: inherit;
+        }
+
+        /* No red is left, so a wrong value has a thicker handle. */
+        &[data-invalid] [data-slot='slider-thumb'] {
+          border-width: 3px;
+        }
+      }
+
+      /* A hollow bar, so that the empty part cannot be taken for the full one. */
+      [data-slot='slider-track'][data-orientation] {
+        border: 1px solid var(--_ink);
+        background: Canvas;
+
+        > [data-slot='slider-indicator'][data-orientation] {
+          clip-path: none;
+        }
+      }
+
+      [data-slot='slider-thumb']:has(:focus-visible),
+      [data-look='focus'] [data-slot='slider-thumb'] {
+        outline-color: Highlight;
+      }
+    }
+  }
+}

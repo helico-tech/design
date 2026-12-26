@@ -1,0 +1,91 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The first line stands where the line of a text field of the same size stands. */
+    [data-slot='text-area-input'] {
+      --_height: var(--ui-control-md);
+      --_leading: var(--ui-leading-ui-md);
+      --_air: calc((var(--_height) - var(--_leading)) / 2 - var(--_width));
+
+      padding-block: var(--_air);
+      padding-inline: calc(var(--_inset) + 1px - var(--_width));
+      outline: none;
+      line-height: var(--_leading);
+      scrollbar-width: thin;
+
+      /* Below the text and not in it, or a strip of the next line shows there when there is more than fits. */
+      &:not([data-fixed]) {
+        margin-block-end: var(--_air);
+        padding-block-end: 0;
+      }
+
+      &:not([data-fixed]):has(+ [data-slot='text-area-count']) {
+        margin-block-end: 4px;
+      }
+
+      [data-size='xs'] > & {
+        --_height: var(--ui-control-xs);
+        --_leading: var(--ui-leading-ui-xs);
+      }
+
+      [data-size='sm'] > & {
+        --_height: var(--ui-control-sm);
+        --_leading: var(--ui-leading-ui-sm);
+      }
+
+      [data-size='lg'] > & {
+        --_height: var(--ui-control-lg);
+      }
+
+      /* In a form every box has room for a name in its line, see `field.css`. */
+      [data-slot='field'] [data-appearance='form'] > & {
+        --_height: var(--rp-field);
+      }
+
+      [data-slot='field'] [data-appearance='form']:is([data-size='xs'], [data-size='sm']) > & {
+        --_height: calc(var(--rp-field) - 4px);
+      }
+
+      [data-appearance='chip'] > & {
+        --_height: var(--ui-control-sm);
+        --_leading: var(--ui-leading-ui-sm);
+      }
+
+      [data-appearance='cell'][data-size] > & {
+        --_height: var(--ui-control-sm);
+      }
+
+      [data-appearance='plain'][data-size='lg'] > & {
+        --_leading: var(--ui-leading-ui-2xl);
+      }
+
+      /* The text has 16 px there. */
+      @media (pointer: coarse) {
+        [data-appearance][data-size]:not([data-appearance='plain'][data-size='lg']) > & {
+          --_leading: 24px;
+        }
+      }
+
+      [data-disabled] > & {
+        --ui-color-text-placeholder: currentcolor;
+      }
+    }
+
+    /* A number at the foot of the box, as the measure on a drawing. */
+    [data-slot='text-area-count'] {
+      padding: 0 calc(var(--_inset) + 1px - var(--_width)) 6px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-xs);
+      user-select: none;
+
+      :is([data-size='xs'], [data-size='sm']) > & {
+        padding-block-end: 4px;
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+  }
+}

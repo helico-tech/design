@@ -1,0 +1,138 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* An icon button that stays down: an edge in ink and a bar at its foot. */
+    [data-slot='toggle'] {
+      --_size: var(--ui-control-md);
+      --_ground: transparent;
+      --_text: var(--ui-color-text-secondary);
+      --_line: transparent;
+
+      position: relative;
+      gap: var(--ui-space-sm);
+      max-inline-size: 100%;
+      block-size: var(--_size);
+      padding-inline: var(--ui-space-md);
+      border: var(--rp-line-regular) solid var(--_line);
+      background: var(--_ground);
+      color: var(--_text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      cursor: pointer;
+      user-select: none;
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2 - 1px);
+        content: '';
+      }
+
+      &[data-variant='secondary'] {
+        --_line: var(--ui-color-border-control);
+        --_text: var(--ui-color-text);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_ground: var(--ui-color-hover);
+        --_text: var(--ui-color-text);
+      }
+
+      &[data-pressed] {
+        --_ground: var(--ui-color-selected);
+        --_text: var(--ui-color-text);
+        --_line: var(--ui-color-border-control);
+
+        background:
+          linear-gradient(var(--_line) 0 0) 0 100% / 100% 4px no-repeat border-box,
+          var(--_ground);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_ground: var(--ui-color-active);
+        --_text: var(--ui-color-text);
+      }
+
+      /* No marks past the corners: it nearly always has a neighbour. */
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+        /* Paper between the two frames, also over the edge of a neighbour. */
+        box-shadow: 0 0 0 1px var(--rp-ground);
+      }
+
+      &[data-size='xs'] {
+        --_size: var(--ui-control-xs);
+
+        gap: var(--ui-space-xs);
+        padding-inline: 6px;
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        --_size: var(--ui-control-sm);
+
+        gap: 6px;
+        padding-inline: 10px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_size: var(--ui-control-lg);
+
+        padding-inline: var(--ui-space-lg);
+      }
+
+      &[data-icon-only] {
+        inline-size: var(--_size);
+        padding-inline: 0;
+      }
+
+      &[data-disabled] {
+        --_ground: transparent;
+        --_text: var(--ui-color-text-disabled);
+
+        border-style: dashed;
+        cursor: default;
+
+        &:is([data-variant='secondary'], [data-pressed]) {
+          --_line: var(--rp-line-off);
+        }
+      }
+    }
+
+    [data-slot='toggle-icon'] {
+      /* As in a button: a drawing has air of its own. */
+      :not([data-icon-only]) > & {
+        margin-inline-start: -2px;
+      }
+
+      :is([data-size='xs'], [data-size='sm']) > & {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* @unstyled toggle-label: the toggle gives it its letters */
+
+    @media (forced-colors: active) {
+      [data-slot='toggle'][data-variant='ghost']:not([data-pressed]) {
+        border-color: ButtonFace;
+      }
+
+      [data-slot='toggle'][data-pressed] {
+        border-block-end: 4px solid;
+      }
+
+      [data-slot='toggle']:is(:focus-visible, [data-look='focus']) {
+        outline-color: Highlight;
+      }
+
+      [data-slot='toggle'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+}

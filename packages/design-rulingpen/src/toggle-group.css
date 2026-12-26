@@ -1,0 +1,57 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* @unstyled disabled: each toggle in it is dashed and grey by itself */
+
+    /* Things of one kind share their edges. */
+    [data-slot='toggle-group'] {
+      isolation: isolate;
+      gap: 0;
+
+      &[data-variant='secondary'] > [data-slot='toggle']:not(:first-child) {
+        margin-inline-start: -1px;
+      }
+
+      > [data-slot='toggle'] {
+        /* The pointer targets end where the next one begins. */
+        &::after {
+          inset-inline: 0;
+        }
+
+        /* A solid line lies over the dashes beside it, the edge of what is on over both, and the focus over everything. */
+        &:not([data-disabled]) {
+          z-index: 1;
+        }
+
+        &[data-pressed]:not([data-disabled]) {
+          z-index: 2;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          z-index: 3;
+        }
+      }
+
+      /* Without edges a little air keeps two that are on apart. */
+      &[data-variant='ghost'] {
+        gap: 2px;
+
+        > [data-slot='toggle']::after {
+          inset-inline: -2px;
+        }
+      }
+    }
+
+    /* The words of a small one stand closer together, so that a group keeps its measure. */
+    [data-slot='toggle-group'][data-size='xs'] > [data-slot='toggle']:not([data-icon-only]) {
+      padding-inline: 7px;
+    }
+
+    [data-slot='toggle-group'][data-size='sm'] > [data-slot='toggle']:not([data-icon-only]) {
+      padding-inline: 11px;
+    }
+
+    [data-slot='toggle-group'][data-size='lg'] > [data-slot='toggle']:not([data-icon-only]) {
+      padding-inline: 15px;
+    }
+  }
+}

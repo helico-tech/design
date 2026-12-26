@@ -4,6 +4,8 @@
 @layer theme {
   [data-design='rulingpen'] {
     --rp-bar-strip: 44px;
+    --rp-box: 20px;
+    --rp-box-sm: 16px;
     --rp-danger-active: light-dark(#7c1118, #ffccc7);
     --rp-danger-hover: light-dark(#981a21, #ffb9b3);
     --rp-field: 40px;
@@ -240,6 +242,8 @@
   @media (pointer: coarse) {
     [data-design='rulingpen'] {
       --rp-bar-strip: 44px;
+      --rp-box: 24px;
+      --rp-box-sm: 22px;
       --rp-field: 48px;
       --rp-nav-row: 44px;
       --ui-color-accent-hover: light-dark(#1f3f77, #ffffff);
