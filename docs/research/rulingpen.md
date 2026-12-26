@@ -1,0 +1,3133 @@
+# Rulingpen: design spec
+
+Date: 2026-12-26. Status: proposal, ready to build. The owner chose this look from `idea-rulingpen-light.png` and
+`idea-rulingpen-dark.png` (`000-owner-decisions.md`, decision 9). This spec refines that look and does not replace it.
+
+**How to read the labels.** VERIFIED: read in the code, in the package itself or at the registry on the date above.
+DRAWN: built with the real components of `packages/ui` and looked at in Chromium. ASSUMED: not checked, so check it
+before you rely on it.
+
+**What was proven.** A copy of this repo in a scratch folder held a full `design-rulingpen`: tokens, options and one CSS
+file per component. The checks of the repo itself passed on it: `styles all 103 slots of 18 components, with every
+variant and state` and `contrast rulingpen: 3318 pairs`. The source of that package is in the appendix, because scratch
+folders disappear. Not run: the component tests, Firefox and WebKit.
+
+## 0. Decisions
+
+| No. | Question | Decision |
+| --- | --- | --- |
+| **D1** | Cancelled, late and destructive things did not stand out | A **red pencil** is the second ink, as on a real corrected drawing. Red words mean wrong or lost. A red line under words in ink means late or watch. Everything else stays ink. The version without red is one attribute: `data-rp-pencil="none"` |
+| **D2** | The numeral 1 in titles was a bare stroke | **National Park Variable** at weight 480 replaces Routed Gothic. Same drawn letters, but the 1 has a flag, figures can be tabular and there is kerning |
+| **D3** | Focus marks touched the neighbours in bars and tables | Three forms of one mark. Free controls: outline with lines that run past the corners. Bars and small controls: outline only. Rows and cells: outline inside |
+| **D4** | Hatch on 1x screens | At 1x the hatch is made of whole pixels: no grey, no moiré. Sharper screens get a gradient |
+| **D5** | Many outlined boxes in long forms | From four fields in one section on, the fields of that page or dialog join into one block with thin lines, as in a parts list |
+| **D6** | No paper margin on phones | The top bar carries a scale ruler instead of the margin. The title block becomes the last strip |
+| **D7** | Fonts and licences for all scripts | Everything is OFL-1.1 and on npm. Table in 3.4 |
+
+Pictures, all in `.shots/`:
+
+| File | Shows |
+| --- | --- |
+| `idea-rulingpen-controls-light.png`, `-dark.png` | Every state of the main controls. At the bottom **the two inks side by side**: A with the red pencil, B with one ink |
+| `idea-rulingpen-phone-light.png`, `-dark.png` | The ferry page at 390 x 844, touch sizes. Real components, unchanged page |
+| `idea-rulingpen-dense-light.png`, `-dark.png` | Survey of a lock, 1440 x 900, density compact: drawing, 13 measured points, chart, inspector |
+
+Shell, sidebar, bars, buttons, fields, select, dialogs, breadcrumbs and tooltip in the pictures are the real components
+(the open menus and dialogs on the controls picture are their markup, placed still). Table, badge, menu, tabs, choices,
+slider, meter, chart and canvas do not exist yet: those are drawings.
+
+## 1. The idea
+
+Every screen is a drawing sheet. By day blue ink on white, by night white lines on blueprint blue. Only the weight and
+the type of a line make structure.
+
+| Line | Means |
+| --- | --- |
+| 2 px solid | Edge of a thing: sheet, window, dialog, selected row, head of a table |
+| 1 px solid, ink | Edge of a control |
+| 1 px solid, lighter | Division inside a thing: between rows, between joined fields |
+| 1 px dashed | Not available, hidden |
+| Dash-dot | Guide, centre line, drop target, limit |
+| Hatch at 45 degrees | A cut surface: chosen, filled, done |
+| Red | Marked by a person with a pencil: wrong, lost, late |
+
+**It never does this:**
+
+1. No shadow, blur, gradient, glass or rounded corner. Round exists only for a radio, a count and a person, as the
+   numbered balloons on a drawing.
+2. No hatch, grid or red ground behind words.
+3. No colour as decoration. Categories have coloured pencils, always next to a name.
+4. No line thinner than 1 px as the only edge of a control.
+5. No movement. A thing appears, it does not travel.
+6. No invented drawing text: no "sheet 1 of 3", dates or signatures that the app did not give.
+7. No green for good news. What is right is simply drawn in ink.
+
+## 2. The weak points, solved
+
+### 2.1 The red pencil
+
+Real corrected drawings use two inks: the drawing, and the corrector. So red has one meaning: *somebody must look here.*
+
+| Meaning | With red pencil | One ink (`data-rp-pencil="none"`) |
+| --- | --- | --- |
+| Destructive, secondary | Red edge, red words | 2 px ink edge |
+| Destructive, primary | Solid red | Solid ink: **the same as every main button** |
+| Question before a loss | Dense red hatch along the start edge, red framed icon | The same in ink |
+| Error in a field | 2 px red edge, red name, icon and words | 2 px ink edge, icon and words |
+| Late, watch | Words in ink, 2 px red line under them, red icon | 2 px ink line under them |
+| Cancelled | Red words with icon; the row is struck through, thin and red | Bold with a double line; row struck through in ink |
+| Corrected value | Old value struck in red, new value red | Old value struck, new value bold |
+| Good, on time | Ink with icon | The same |
+
+**Advice: A, the red pencil.** The one-ink version is purer, and it still says everything in words and icons. But its
+Delete button looks exactly like Save, and in a list a late crossing is hard to find. Both were drawn, light and dark.
+
+Red against ink is also safe for people who are colour-blind: difference 14.7 for red-blind (protan) and 28.2 for normal
+sight, in OKLab times 100, where 8 and 15 are the lower limits we use. At night the red becomes `#FF9C93`, because dark
+red on blueprint blue cannot reach 3:1.
+
+### 2.2 The numeral 1
+
+| | Routed Gothic (mock-up) | National Park (this spec) |
+| --- | --- | --- |
+| The 1 | A bare stroke, 352 units wide, others 672 | With a flag; `tnum` gives equal widths |
+| Kerning, OpenType features | None | Kerning, `tnum`, `pnum`, `locl` |
+| Letters | 85 of 128 in Latin Extended-A. No Ł, Ą, Ę, Ő, Ű, Đ, Œ | Latin, Latin Extended, Vietnamese |
+| On npm | No | `@fontsource-variable/national-park` 6.0.0 |
+| Licence | OFL-1.1 with a reserved name | OFL-1.1 |
+
+All VERIFIED in the font files, the npm registry and the repositories. If the owner misses the old letters, one other way
+stays open: Routed Gothic for the letters, and only the numerals from National Park through `unicode-range`. That needs
+font files that we host ourselves, so it is not our advice.
+
+### 2.3 Focus
+
+| Where | Mark | Room it needs |
+| --- | --- | --- |
+| Free button, field, select; sizes `md` and `lg` | 2 px outline at 2 px, lines run 6 px past each corner | 10 px, so a gap of 12 px between buttons and 12 px padding in a part that scrolls |
+| In a bar or toolbar, sizes `xs` and `sm`, `chip`, icon button | 2 px outline at 2 px (icon button 1 px) | 4 px, fits the 8 px gap |
+| Row, cell, menu item, joined field | 2 px outline inside the edge | 0 |
+| Chosen row with focus | A second frame inside the first, starting after the hatch | 0 |
+
+The run-on lines are a background on `::after`, so they add no element. The outline is a real `outline`, so forced
+colours keep it. Focus uses ink, 9.2:1 or more on every ground, and never red.
+
+### 2.4 Hatch
+
+- Above 1 dppx: a 6 px tile with four hard stops, a thin line every 4.2 px.
+- At 1 dppx or less: a 5 x 5 px tile of five `conic-gradient` dots, one per row, each one pixel aside. Every pixel is ink
+  or ground.
+- DRAWN and looked at enlarged at 1x, 1.25x, 1.5x and 2x. 1x, 1.5x and 2x are crisp. At 1.25x (a common Windows setting)
+  the lines are softer and lighter, but even; the pixel tile looked worse there, so it stops at 1x.
+- The hatch uses `currentColor`, so ink, red and forced colours need no second pattern.
+- In SVG and canvas: a tile of whole pixels, never `patternTransform` with a rotation.
+- Dense hatch (4 px, at 1x 3 px) is for danger and for the chosen bar in a chart only.
+
+### 2.5 Long forms
+
+Four ways were drawn with eight fields: (A) separate notched boxes; (B) the same with lighter edges; (C) joined cells;
+(D) only the bottom line. B is quieter but as busy. D loses the edge of the control. C is clearly the calmest and is a
+real form of the drawing world, the parts list.
+
+- One to three fields in each section: A, as in the mock-up.
+- As soon as one section has **four or more** fields, all sections of that page or dialog use C. So two looks never stand
+  on one page. This is `:has(... :nth-child(4))` in CSS.
+- In C the cell is the control for the eye: hover, focus, error and disabled are drawn on the cell.
+- **Weak point:** if a fourth field appears because of a choice, the form changes its look while a person fills it in.
+  Gap R4 in part 9 is the clean answer.
+
+### 2.6 Phones
+
+- The bar has a 2 px line with a ruler under it: a division every 8 px, a long one every 40 px, the first long one on the
+  content edge (16 px).
+- The title block is a strip of 44 px at the bottom: name of the app, then the person. It keeps the safe area free.
+- Words stay on buttons, icons go: three actions fit on one line of 358 px.
+- Dialogs come from the bottom edge with a 2 px line on top. The red hatch stays at the start edge.
+
+## 3. Tokens
+
+All public tokens of `packages/ui/src/design/tokens.ts`, in its order. Files: `base`, `light`, `dark`,
+`density-compact`, `density-relaxed`, `pointer-coarse`, `contrast-more`, `motion-reduced`, `pencil-none` and
+`rulingpen.resolver.json`. Order of the modifiers: scheme, density, pointer, pencil, contrast, motion. `pencil` is a
+private modifier with the contexts `red` and `none`; the token tool turns it into `[data-rp-pencil='none']` (VERIFIED).
+
+### 3.1 Colour
+
+`rgb(...)` values lie on top of a surface. In the dark scheme hover and active make the ground **darker**. A lighter
+ground would cost contrast, and pressing a sheet down is the better picture.
+
+| `--ui-color-…` | Light | Dark | Note |
+| --- | --- | --- | --- |
+| `canvas` | `#EEF2F7` | `#162D54` | The desk around the sheet |
+| `surface` | `#FBFCFD` | `#1B3766` | The sheet |
+| `raised` | `#FFFFFF` | `#1F3D70` |  |
+| `sunken` | `#F1F5F9` | `#17305A` |  |
+| `overlay` | `#FFFFFF` | `#24457D` | Menus and dialogs |
+| `chrome` | `#FBFCFD` | `#1B3766` |  |
+| `sidebar` | `#FBFCFD` | `#1B3766` |  |
+| `scrim` | `rgb(226 233 243 / 0.78)` | `rgb(14 30 58 / 0.72)` | Tracing paper |
+| `text` | `#1F3F77` | `#FFFFFF` | Ink |
+| `text-secondary` | `#456092` | `#BBD0F2` |  |
+| `text-tertiary` | `#7F95B9` | `#7E9CCF` |  |
+| `text-disabled` | `#6D83A9` | `#91ACDB` |  |
+| `text-placeholder` | `#4D6796` | `#B0C7ED` |  |
+| `link` | `#1F3F77` | `#FFFFFF` |  |
+| `text-selection` | `rgb(31 63 119 / 0.2)` | `rgb(255 255 255 / 0.3)` |  |
+| `separator` | `#A6B7D2` | `#51719F` | Between rows, zone ticks |
+| `border` | `#6F87AF` | `#86A3D3` | Lighter edges, scrollbar |
+| `border-control` | `#1F3F77` | `#FFFFFF` | Edge of a control |
+| `hover` | `rgb(31 63 119 / 0.06)` | `rgb(8 18 40 / 0.24)` |  |
+| `active` | `rgb(31 63 119 / 0.13)` | `rgb(8 18 40 / 0.44)` |  |
+| `selected` | `rgb(31 63 119 / 0.07)` | `rgb(8 18 40 / 0.3)` |  |
+| `accent` | `#1F3F77` | `#FFFFFF` | The ink |
+| `accent-hover` | `#17315F` | `#E3ECFA` |  |
+| `accent-active` | `#0F2347` | `#C9DAF5` |  |
+| `on-accent` | `#FBFCFD` | `#1B3766` |  |
+| `accent-text` | `#1F3F77` | `#FFFFFF` |  |
+| `accent-tint` | `#E3EAF4` | `#2C4C82` |  |
+| `focus` | `#1F3F77` | `#FFFFFF` |  |
+| `brand` | `#1F3F77` | `#FFFFFF` |  |
+| `on-brand` | `#FBFCFD` | `#1B3766` |  |
+| `brand-text` | `#1F3F77` | `#FFFFFF` |  |
+| `brand-tint` | `#E3EAF4` | `#2C4C82` |  |
+| `success` | `#1F3F77` | `#FFFFFF` | Ink |
+| `on-success` | `#FBFCFD` | `#1B3766` |  |
+| `success-text` | `#1F3F77` | `#FFFFFF` |  |
+| `success-tint` | `#E3EAF4` | `#2C4C82` |  |
+| `warning` | `#D9746D` | `#C98A92` | A softer red, for fills |
+| `on-warning` | `#2E0508` | `#2A0A12` |  |
+| `warning-text` | `#1F3F77` | `#FFFFFF` | Ink: the red line under it comes from `rp-pencil` |
+| `warning-tint` | `#FCEFED` | `#33416E` |  |
+| `danger` | `#B4232A` | `#FFA199` | Red pencil, solid |
+| `on-danger` | `#FFFFFF` | `#3B0A0E` |  |
+| `danger-text` | `#AE1F27` | `#FFB0A8` | Red words |
+| `danger-tint` | `#FBE6E4` | `#46406B` |  |
+| `info` | `#4A6594` | `#B4CBF0` |  |
+| `on-info` | `#FFFFFF` | `#162D54` |  |
+| `info-text` | `#3F5B8D` | `#C6D8F6` |  |
+| `info-tint` | `#EAF0F8` | `#26467C` |  |
+| `selection-focused` | `#DAE4F2` | `#34568F` |  |
+| `on-selection-focused` | `#1F3F77` | `#FFFFFF` |  |
+| `selection-unfocused` | `#EAEFF6` | `#26467C` |  |
+| `on-selection-unfocused` | `#1F3F77` | `#FFFFFF` |  |
+| `selection-range` | `#E3EAF4` | `#2C4C82` |  |
+| `selection-cell` | `#1F3F77` | `#FFFFFF` | Active cell |
+
+### 3.2 Categories: coloured pencils
+
+Fill, text and muted are only for tags, avatars and local accents. `line` is for charts and maps.
+
+| Category |  | `fill` | `on-fill` | `line` | `muted` | `text` |
+| --- | --- | --- | --- | --- | --- | --- |
+| **blue** | light | `#3B5EA1` | `#FFFFFF` | `#335AA6` | `#E4EDFE` | `#2E4B83` |
+|  | dark | `#A0BEF5` | `#101A2D` | `#6FA7EE` | `#3D4D6B` | `#C2D8FF` |
+| **orange** | light | `#8F4D05` | `#FFFFFF` | `#CE6A1E` | `#FAE9DE` | `#743C01` |
+|  | dark | `#E8B187` | `#281506` | `#F69C51` | `#64452E` | `#F7CFB1` |
+| **teal** | light | `#006F6D` | `#FFFFFF` | `#007B76` | `#E0F1F0` | `#005A58` |
+|  | dark | `#8DCBC8` | `#00201F` | `#15B6A9` | `#235755` | `#B6E1DF` |
+| **yellow** | light | `#D9B23A` | `#33270A` | `#AA8300` | `#F2EDDB` | `#614A00` |
+|  | dark | `#E7C654` | `#2A2006` | `#DEBA42` | `#584C28` | `#E6D7AB` |
+| **purple** | light | `#704D94` | `#FFFFFF` | `#6D3DA4` | `#F0E9FA` | `#5A3D78` |
+|  | dark | `#CAB0EA` | `#1F1629` | `#AA7FE4` | `#544565` | `#E0CEF8` |
+| **pink** | light | `#923E6D` | `#FFFFFF` | `#D25186` | `#FBE6F0` | `#763058` |
+|  | dark | `#EBA5C8` | `#28121E` | `#FB99B0` | `#644152` | `#FAC6DF` |
+| **green** | light | `#2D7040` | `#FFFFFF` | `#287C42` | `#E3F1E5` | `#225A31` |
+|  | dark | `#9BCCA4` | `#0B2010` | `#69C27E` | `#37563D` | `#BFE2C5` |
+| **gray** | light | `#5B6472` | `#FFFFFF` | `#687284` | `#EBEDF0` | `#474D59` |
+|  | dark | `#B7BECA` | `#101A2D` | `#A7B2C5` | `#3D4D6B` | `#D3D8E0` |
+
+Six chart lines, neighbours next to each other in the fixed order, checked with a palette checker (OKLab times 100).
+Light: colour-blind 11.8, normal 20.2, contrast 3:1 or more. Dark: 11.3, 18.0 and 3:1 or more. The light teal is a
+little grey (chroma 0.091, wanted 0.1). Four dark lines are lighter than that checker likes; its limit is for
+nearly black grounds, and here they need it for contrast. Hue is never alone: dash, hatch and a name come first.
+
+### 3.3 Private tokens
+
+| `--rp-…` | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `grid` | `#CBD7E8` | `#34548A` | Lines of 40 px in charts and canvas |
+| `grid-minor` | `#E7EDF5` | `#24426F` | Lines of 8 px |
+| `line-field` | `#7389B1` | `#86A3D3` | Lighter edge: joined fields, chips |
+| `line-off` | `#8CA0C2` | `#7E9CCF` | Dashed edge of what is not available |
+| `pencil` | `#B4232A` | `#FF9C93` | Red pencil: lines and icons |
+| `danger-hover` | `#981A21` | `#FFB9B3` |  |
+| `danger-active` | `#7C1118` | `#FFCCC7` |  |
+
+| `--rp-…` | Value | Compact | Relaxed | Touch | Use |
+| --- | --- | --- | --- | --- | --- |
+| `font-lettering` | `"National Park Variable", "National Park", "IBM Plex Sans Variable", "IBM Plex Sans", sans-serif` |  |  |  | Titles, names, heads |
+| `weight-lettering` | `480` |  |  |  |  |
+| `line-thin` | `1px` |  |  |  | Rows, margin (see G3) |
+| `line-regular` | `1px` |  |  |  |  |
+| `line-strong` | `2px` |  |  |  |  |
+| `strip` | `12px` |  |  |  | Hatch strip of what is chosen |
+| `field` | `40px` | 36px | 48px | 48px | Box with a name in its edge |
+| `margin` | `20px` |  |  |  | Paper around the frame |
+| `nav-row` | `32px` | 28px | 40px | 44px |  |
+| `focus-reach` | `10px` |  |  |  | How far the marks come out |
+
+`--rp-ground`, `--rp-hatch`, `--rp-hatch-dense`, `--rp-focus-marks` and the two letter spacings `--rp-tracking` and
+`--rp-tracking-capitals` are made in `design-root.css`, because they depend on the element, the screen or the language.
+
+### 3.4 Type
+
+| Token | Value |
+| --- | --- |
+| `font-ui` | `"IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Arabic", "IBM Plex Sans Hebrew", system-ui, sans-serif` |
+| `font-reading` | `"IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Arabic", "IBM Plex Sans Hebrew", system-ui, sans-serif` |
+| `font-mono` | `"IBM Plex Mono", ui-monospace, Menlo, monospace` |
+
+| Ramp | Text / leading | Use |
+| --- | --- | --- |
+| `ui-xs` | 12 / 16 px | Captions |
+| `ui-sm` | 13 / 18 px | Help, names, badges |
+| `ui-md` | 14 / 20 px | **Body** |
+| `ui-lg` | 18 / 24 px | Section titles |
+| `ui-xl` | 20 / 28 px | Name of the app |
+| `ui-2xl` | 25 / 32 px | Page title |
+| `reading-sm` | 14 / 22 px |  |
+| `reading-md` | 16 / 26 px | Articles |
+| `reading-lg` | 18 / 28 px |  |
+| `reading-xl` | 22 / 30 px |  |
+| `reading-2xl` | 28 / 36 px |  |
+| `reading-3xl` | 36 / 44 px |  |
+
+Weights: 400, 500, 600. Lettering: 480, letter spacing 0.03em, capitals 0.06em. Lettering is used for titles, section
+names, field names, table heads and the name of the app. Everything a person types or reads at length is Plex Sans.
+Numbers that must line up are Plex Mono, or Plex Sans with `tabular-nums`.
+
+| Script | Package (all version 6.0.0, OFL-1.1, VERIFIED) | Weight of the file |
+| --- | --- | --- |
+| Latin, Latin Extended | `@fontsource-variable/ibm-plex-sans` | 46 + 29 kB |
+| Greek, Cyrillic, Vietnamese | the same package, other files | Greek 18 kB |
+| Titles: Latin, Extended, Vietnamese | `@fontsource-variable/national-park` | 38 + 30 + 10 kB |
+| Mono: Latin, Extended, Vietnamese, Cyrillic, signs such as ⌘ | `@fontsource/ibm-plex-mono` (400, 500, 600) | per weight |
+| Arabic, Hebrew | `@fontsource/ibm-plex-sans-arabic`, `-hebrew` | per weight |
+| Devanagari, Thai | `@fontsource/ibm-plex-sans-devanagari`, `-thai` | per weight |
+| Japanese, Korean, Chinese (simplified, traditional) | `@fontsource/ibm-plex-sans-jp`, `-kr`, `-sc`, `-tc` | 11 to 34 MB in the package; the browser takes only the parts it needs (ASSUMED) |
+
+- The app loads the fonts, the design does not (no `@font-face` in a design). The minimum is Plex Sans, National Park and
+  Plex Mono in Latin.
+- National Park has no Greek and no Cyrillic. Titles then fall to Plex Sans, which has. That is planned (ASSUMED to look right, not drawn).
+- Plex Mono has **no Greek**. Greek code falls back to the mono font of the system.
+- Scripts without capitals (Arabic, Persian, Urdu, Hebrew, Hindi, Thai) get letter spacing 0. The space would break
+  Arabic words apart.
+- `font-synthesis: none`: no false bold or slant.
+
+### 3.5 Space, shape, size, density, touch
+
+| Token | Regular | Compact | Relaxed | Touch |
+| --- | --- | --- | --- | --- |
+| `space-2xs` | 2px |  |  |  |
+| `space-xs` | 4px |  |  |  |
+| `space-sm` | 8px |  |  |  |
+| `space-md` | 12px |  |  |  |
+| `space-lg` | 16px |  |  |  |
+| `space-xl` | 24px |  |  |  |
+| `space-2xl` | 32px |  |  |  |
+| `space-3xl` | 48px |  |  |  |
+| `radius-sm` | 0px |  |  |  |
+| `radius-md` | 0px |  |  |  |
+| `radius-lg` | 0px |  |  |  |
+| `radius-xl` | 0px |  |  |  |
+| `radius-full` | 999px |  |  |  |
+| `control-xs` | 24px |  |  | 36px |
+| `control-sm` | 28px |  |  | 40px |
+| `control-md` | 32px | 28px | 36px | 44px |
+| `control-lg` | 40px | 36px | 44px | 48px |
+| `target-size` | 24px |  |  | 44px |
+| `icon-sm` | 14px |  |  |  |
+| `icon-md` | 18px |  |  |  |
+| `row-xs` | 24px |  |  |  |
+| `row-sm` | 28px |  |  |  |
+| `row-md` | 32px |  |  |  |
+| `row-lg` | 36px |  |  |  |
+| `row-xl` | 44px |  |  |  |
+| `row` | 36px | 28px | 44px | 48px |
+| `pane-padding` | 24px | 16px | 32px |  |
+| `toolbar-height` | 56px |  |  |  |
+| `sidebar-width` | 228px |  |  |  |
+| `sidebar-rail-width` | 56px |  |  |  |
+| `inspector-width` | 320px |  |  |  |
+| `sticky-offset` | 0px |  |  |  |
+
+Touch: icons keep their size, targets grow. A text field gets 16 px text, or Safari zooms in.
+
+### 3.6 Elevation and motion
+
+All four shadow tokens are `none`. In the token file that is an empty list (VERIFIED in the tool). Layers differ by line
+weight, and at night also by a lighter ground.
+
+| Token | Value |
+| --- | --- |
+| `duration-fast` | `80ms` |
+| `duration-base` | `80ms` |
+| `duration-slow` | `120ms` |
+| `ease-standard` | `cubic-bezier(0, 0, 1, 1)` |
+| `ease-emphasized` | `cubic-bezier(0.2, 0, 0.4, 1)` |
+
+Only opacity moves, for popups, dialogs and drawers. Hover, pressed and focus change at once. `motion-reduced` sets all
+three durations to 0. The spinner is a circle that is three quarters drawn, with its centre point; `ui` turns it.
+
+### 3.7 More contrast
+
+`contrast-more` changes only these. `pencil-none` sets the danger and warning group and `pencil` to ink.
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `ui-color-text` | `#12294F` | `#FFFFFF` |
+| `ui-color-text-secondary` | `#1F3F77` | `#E3ECFA` |
+| `ui-color-text-tertiary` | `#456092` | `#BBD0F2` |
+| `ui-color-text-disabled` | `#506A99` | `#B0C7ED` |
+| `ui-color-text-placeholder` | `#1F3F77` | `#E3ECFA` |
+| `ui-color-separator` | `#6F87AF` | `#86A3D3` |
+| `ui-color-border` | `#1F3F77` | `#FFFFFF` |
+| `ui-color-danger-text` | `#8F141C` | `#FFCCC7` |
+| `rp-line-field` | `#1F3F77` | `#FFFFFF` |
+| `rp-line-off` | `#456092` | `#BBD0F2` |
+| `rp-grid` | `#A6B7D2` | `#51719F` |
+
+### 3.8 Contrast, computed
+
+| Check | Result |
+| --- | --- |
+| The check of the repo with `tokens/contrast.json` | 3318 pairs, 0 too weak |
+| Own script: also one-ink, more contrast, red on tints, coloured pencils | 1710 pairs, 0 too weak |
+
+The weakest pairs (needed: 4.5:1 for text, 3:1 for edges):
+
+| Ratio | Scheme | Pair |
+| --- | --- | --- |
+| 4.57:1 | light | yellow-on-fill on yellow-fill |
+| 4.67:1 | dark | text-secondary on selection-focused |
+| 4.67:1 | light | danger-text on surface+danger-tint+active |
+| 4.67:1 | light | danger-text on overlay+danger-tint+active |
+| 4.90:1 | light | text-secondary on surface+active |
+| 4.90:1 | light | text-secondary on sidebar+active |
+| 4.90:1 | light | text-secondary on selection-focused |
+| 4.92:1 | light | text-placeholder on surface+selected |
+
+Read for daily use:
+
+| On top | Ground | Light | Dark |
+| --- | --- | --- | --- |
+| `text` | `surface` | 10.0:1 | 11.8:1 |
+| `text-secondary` | `surface` | 6.1:1 | 7.5:1 |
+| `text-placeholder` | `surface` | 5.5:1 | 6.9:1 |
+| `text` | `overlay` | 10.3:1 | 9.4:1 |
+| `text-secondary` | `overlay` + `active` | 5.0:1 | 8.5:1 |
+| `on-accent` | `accent` | 10.0:1 | 11.8:1 |
+| `danger-text` | `surface` | 6.8:1 | 6.7:1 |
+| `danger-text` | `overlay` | 6.9:1 | 5.4:1 |
+| `on-danger` | `danger` | 6.5:1 | 8.7:1 |
+| `rp-pencil` | `surface` | 6.4:1 | 5.8:1 |
+| `rp-pencil` | `overlay` | 6.5:1 | 4.7:1 |
+| `border-control` | `surface` | 10.0:1 | 11.8:1 |
+| `rp-line-field` | `surface` | 3.4:1 | 4.6:1 |
+| `focus` | `surface` | 10.0:1 | 11.8:1 |
+| `focus` | `canvas` | 9.2:1 | 13.7:1 |
+| `text-disabled` | `surface` | 3.7:1 | 5.1:1 |
+| `text-tertiary` | `surface` | 3.0:1 | 4.2:1 |
+| `separator` | `surface` | 2.0:1 | 2.4:1 |
+
+`text-tertiary` is below 4.5:1, `separator` and the grid are below 3:1, on purpose. They never carry information and are never
+the only edge of a control. Disabled text is not checked by rule, and is 3.7:1 (light) and 5.1:1 (dark) here.
+
+## 4. Icons
+
+- **Shared glyphs:** `createIcons({ strokeWidth: 1.75, overrides })`. Own drawings, no artwork of others: crumb (a slash),
+  danger (the revision triangle of a drawing), clear, sidebar, inspector, spinner.
+- **Square ends, mitred corners.** `createIcons` writes round ones. CSS overrides that for all icons, also those that an
+  app brings. Thin line icons work best (Tabler 3.62.0 is MIT, VERIFIED; Lucide is what the showcase uses).
+- **Sizes:** 18 px, in small controls 14 px.
+- Status icons: `check-circle`, `clock`, `ban`, triangle, `pencil`. Each stands next to a word.
+
+## 5. DesignOptions and layout
+
+The full code is in the appendix. It passes `defineDesign` (VERIFIED).
+
+| Option | Value | Why |
+| --- | --- | --- |
+| `density` | `regular` | 32 px controls, 36 px rows |
+| `select.overlapTrigger` | `false` | The list hangs below its box |
+| `dialog` | `center`, close button | A sheet on the sheet |
+| `tooltip` | 400 ms, 6 px | |
+| `formSection.fieldOrientation` | `vertical` | The name stands in the edge of the box |
+| `collapsedSidebar` | `hidden` | A strip of icons is not a drawing |
+| `sidebarRange`, `inspectorRange` | 200 to 360, 280 to 480 | |
+
+**Regular (700 px and wider)**
+
+| Region | Rows | Size, display |
+| --- | --- | --- |
+| `contentBar` | start: sidebarToggle, title; end: search, actions, inspectorToggle | `md`, words |
+| `contentFooter` (title block) | 1: brand, account; 2: breadcrumbs | `md`, icons |
+| `omit` | history | |
+
+**Narrow (below 700 px)**
+
+| Region | Rows | Size, display |
+| --- | --- | --- |
+| `contentBar` | start: sidebarToggle, title; end: inspectorToggle | `md`, icons |
+| `pageHeader` | 1: search; 2: actions | `md`, words |
+| `contentFooter` | brand, account | `md`, icons |
+| `omit` | breadcrumbs, history | |
+
+**The title block has two forms, one markup:**
+
+- **Page, window 600 px or higher:** 428 px wide, two rows, in the bottom end corner of the content. The page gets 104 px
+  padding below and `scroll-padding-block-end: 92px`, so it hides nothing and focus never ends up behind it.
+- **`flush` content, low window or phone:** one strip under the content: brand, path, person. Below 720 px the strip
+  shows only the last crumb.
+
+**The bar adapts to its own width, not to the window:**
+
+| Bar | Change |
+| --- | --- |
+| under 940 px | Buttons lose their icon, never their word. Search 120 px |
+| under 700 px | Title on the first line, search and actions on the second, no separators |
+
+DRAWN at 1440, 1280, 1180, 1100 x 560, 768 and 390 px.
+
+## 6. Recipes: the 18 components that exist
+
+Every slot, axis value and state of `slots.json` has a rule in the appendix or a reason why not. Here is what a person
+should see.
+
+### 6.1 `design-root`, `portal-root`
+
+Sets the ink, Plex Sans 14/20, the hatch, the focus marks and `--rp-ground`. **`--rp-ground` is the colour behind a
+control.** Everything with an own ground (dialog, popup, later card) sets it, so a field name can cut a gap in its line.
+`portal-scope` gets the same. Selected text: ink at 20%.
+
+### 6.2 `button`
+
+| | Rest | Hover | Pressed | Focus | Disabled | Loading |
+| --- | --- | --- | --- | --- | --- | --- |
+| `secondary` | 1 px ink edge, no fill | `hover` | `active` | 2.3 | dashed edge, grey words | Words hidden, circle in their place |
+| `primary` | solid ink, words in paper colour, 600 | `accent-hover` | `accent-active` | 2.3 | dashed, **no fill** | the same |
+| `ghost` | no edge, 8 px padding | `hover` | `active` | 2.3 | grey words | the same |
+| `danger` + `secondary` | red edge, red words | `hover` | `active` | ink | dashed | red |
+| `danger` + `primary` | solid red | `rp-danger-hover` | `rp-danger-active` | ink | dashed | red |
+| `danger` + `ghost` | red words | `hover` | `active` | ink | grey | red |
+
+Sizes: `xs` 24 px, 12 px text, padding 6; `sm` 28 px, 13 px, padding 10; `md` 32 px, padding 12; `lg` 40 px, padding 16.
+`button-icon` 18 px, in `xs` and `sm` 14 px, 2 px closer to the edge. `button-label` never wraps. `button-spinner` has the
+colour of the words.
+
+### 6.3 `icon-button`
+
+Square. `ghost` in secondary ink, ink on hover; `secondary` with edge; `primary` solid. `danger` red. **`pressed`:** ink
+edge and a 3 px bar at the foot; on `primary` the bar is a light line. Sizes as Button. Disabled: dashed edge, `ghost`
+without edge. Loading: only the circle. Focus never has run-on lines.
+
+### 6.4 `text-field`
+
+1 px ink edge, no fill, padding 12. Alone 32 px, in a Field 40 px (small 36), so that the name in the edge has room.
+`search`: icon before, clear button 24 px. `cell`: no edge, the ruled row is its box, focus inside. `chip`: 28 px, lighter
+edge. States: focus 2.3; invalid 2 px red; readonly only the line it stands on; disabled dashed. Prefix and suffix in
+secondary ink. Hover does nothing: the text cursor says enough (`@unstyled`).
+
+### 6.5 `select`
+
+Trigger as TextField. **Hover makes the edge 2 px, open and pressed 3 px.** A tint would show the gap behind the name as
+a light patch. `cell` may use the tint, because it has no name. Readonly hides the arrow. Placeholder has its own ink.
+Popup: 2 px frame, overlay ground, as wide as its trigger. Group name: small capitals; groups are parted by a 1 px line.
+Item 32 px: **highlighted** = 12 px hatch strip and 1 px frame; **selected** = 600 and a check at the end; description
+13 px in secondary ink; disabled grey. Scroll arrows 24 px on overlay ground.
+
+### 6.6 `field`
+
+Name: lettering capitals, 13 px, in the flow, so a long name wraps upward and its last line stands in the gap. Required: a
+red star. Help and error 13 px, indented to the text in the box, 6 px below it. Error: triangle and words in red, the name
+turns red too. `horizontal`: name at the start in a third of the width, on the middle line of the box. In `cell` and `chip`
+the Field adds nothing. Disabled: the name is grey.
+
+### 6.7 `form-section`
+
+Title 18/24 lettering, description 13 px, 10 px between boxes, at most 640 px wide. Footer at the end side, 12 px between
+buttons. Four or more fields: see 2.5.
+
+### 6.8 `dialog`, `confirm-dialog`
+
+Scrim is tracing paper: the page stays visible but pale. Frame 2 px. `sm` 400, `md` 520, `lg` 760 px; the confirm dialog
+440. Head with a line under it, close button at 12 px from the corner. Body padding 20 px (focus marks need 10). Buttons at
+the end. A dialog behind another one lies under tracing paper too. Confirm: icon in a square frame, title, one sentence.
+`danger`: dense red hatch along the start edge, red icon frame, red button. The error line stands above the buttons.
+
+### 6.9 `sidebar`
+
+Items 32 px, 20 px in from the edge so the hatch strip has room. Hover tint, pressed tint, focus frame inside. **Open
+page:** 2 px frame, hatch strip of 12 px, 600. With focus: a second frame after the strip. Disabled: dashed frame. Badge:
+mono 13 px. Section name: small capitals; its toggle 24 px. As a rail (not used by this design, but another app may): the
+strip is 6 px, section names become a line.
+
+### 6.10 `app-shell`
+
+- **Sheet:** desk colour outside, a thin line at 5 px, 14 px margin with eight zones across and six down, centring marks
+  of 2 px that run through the frame, then the 2 px frame. All inside one padding of 20 px.
+- **Bar:** 56 px, a 1 px line below. Title 25/32 lettering, second line beside it on one base line, below it if narrow.
+- **Panes:** sidebar 2 px line, inspector 1 px line. Same ground as the sheet.
+- **Resizer:** hover shows a second line beside the first, pressed 4 px, focus 6 px.
+- **Skip link:** a 2 px framed box. **Drawers:** 2 px line at the free side, head 56 px, scrim. Opacity only.
+- `content="page"` has 24 px padding, 20 above; `flush` has none.
+- **Print:** the title block prints with the page.
+
+### 6.11 The rest
+
+- **`toolbar`:** `label` 8 px gap, `icon` 4 px. A group shares its edges. Separator 1 x 20 px in `separator`.
+- **`breadcrumbs`:** 13 px, slash between, last one 600. Link: underline on hover, tint when pressed, frame on focus.
+- **`tooltip`:** overlay ground, 1 px ink edge, 13 px, shortcut in mono. No arrow.
+- **`text`:** `title` 25/32 and `heading` 18/24 in lettering; `body` 14/20; `label` 13/18; `caption` 12/16; `code` mono
+  13; `reading` 16/26, at most 68 characters. Tones as in 2.1: `warning` is ink with a red line, `success` is ink,
+  `accent` is ink in 600, `secondary` the lighter ink.
+- **`stack`, `icon`:** structure only.
+
+## 7. Recipes: components that come later
+
+Names are from `components.md`. All use the same few parts: frame, hatch strip, dashed edge, double line, red mark.
+
+### Batch 1: choice and value
+
+| Component | Look |
+| --- | --- |
+| Checkbox | 20 px box, 1 px edge, a heavy check in ink. Mixed: small hatched square. Never filled |
+| CheckboxGroup, RadioGroup | 28 px rows. `card`: framed boxes that share edges; chosen = 2 px frame and hatch strip |
+| Radio | Circle 20 px with a dot of 10 px |
+| Switch | 36 x 20 box, square knob 14 px. On: hatch behind the knob, knob solid. Works without colour |
+| Toggle, ToggleGroup | IconButton `pressed`: 3 px bar at the foot. Groups share edges |
+| SegmentedControl | Joined boxes. Chosen: hatch strip, 2 px frame, 600 |
+| TextArea | TextField with free height; resize corner of two slanted lines |
+| NumberField | Plus and minus as two cells with 1 px lines. `scrub`: arrows of a dimension line on the name |
+| Slider | A dimension line with end ticks; the chosen part 4 px thick; knob 10 x 20 px box with a stroke. Marks are ticks |
+| Label, Fieldset | Lettering capitals. A legend stands in the gap of its frame, as a field name does |
+
+### Batch 2: layers
+
+| Component | Look |
+| --- | --- |
+| Menu, ContextMenu | As the select popup, 32 px rows, shortcut in mono, line between groups. Danger: red words, no red ground |
+| Popover, HoverCard, InfoTip | 2 px frame, overlay ground, no arrow; a 1 px leader line to the trigger is allowed |
+| Drawer | 2 px line at the free side. From below on phones |
+| Toast | 1 px frame, hatch strip at the start: ink, red for danger. Bottom end, above the title block |
+| Tabs | Folder tabs: open tab has a 2 px frame without a bottom line and joins the panel. Others words only. `vertical`: strip as in the sidebar |
+| ScrollArea | Square thumb of 6 px in `border`. Fade: none; a dashed line shows that there is more |
+| ButtonGroup, SplitButton | Shared edges, one line between |
+| Kbd | 18 px box, lighter edge, mono 12 px |
+
+### Batch 3: status and surfaces
+
+| Component | Look |
+| --- | --- |
+| Badge | Icon and word without a box. `outline` lighter edge. `count` in a balloon, mono 12 px. Tones as in 2.1 |
+| Tag | 24 px box, lighter edge, 8 px strip in the coloured pencil at the start |
+| Progress | 10 px box, done part hatched, with an end line. Ring: thick on thin |
+| Meter | Dimension line with a 5 px bar. Above the limit: whole meter red, with the word |
+| Spinner | Circle three quarters drawn, centre point |
+| Skeleton | Dashed boxes in `separator`, no shimmer |
+| Avatar | Balloon of 28 px with initials in lettering. A photo keeps its 1 px ring |
+| Card | 1 px frame, no fill, title with a line under it. A card in a card has a thin line only. Chosen: 2 px and hatch strip |
+| Item | Ruled row, the parts as a table row |
+| Banner | 1 px frame, hatch strip, icon, words. Danger: frame, strip and icon red, words in ink |
+| EmptyState | A large cross from corner to corner in `separator`, as an empty field on a drawing; words on paper ground above it |
+| Separator | 1 px. Collapsible and Accordion: ruled rows, chevron |
+
+### Batches 4 and 5: text, tables, search
+
+| Component | Look |
+| --- | --- |
+| Heading, Link | Lettering; levels differ by size and by the line below. Link: ink, 1 px underline, 2 px on hover |
+| Code, CopyButton | Mono. Code in a sentence without box; a block has a 1 px frame |
+| BulletList | Short dashes; numbers in mono |
+| Table | See 7.1 |
+| DescriptionList | Ruled rows, name 13 px at the start, value beside it |
+| FormattedNumber, RelativeTime | Mono in tables; missing value is a dash |
+| Image | 1 px frame. Loading: the empty field cross |
+| InputGroup | Cells inside one edge, 1 px lines between |
+| Combobox, Autocomplete, TagInput, Listbox | Select popup and Tag. Match: 600 and underline, never a coloured ground |
+| CommandPalette | 640 px, 2 px frame, search row with a line under it, footer with keys |
+| Pagination | Joined numbers; the current one 2 px frame and 600 |
+| ShowMore, OverflowList | Words `+3`, underlined. AsyncBoundary: a hatched line at the top while refreshing |
+
+### 7.1 Tables and data grids
+
+Head: lettering capitals 13 px, 30 px high, 2 px line below. Rows 36 px (compact 28), 1 px `separator`, no stripes, no
+vertical lines except in a grid that can be edited. First column 22 px in, for the strip. Numbers mono, at the end side.
+Hover tint. Chosen: 2 px frame, strip, 600; neighbours that are chosen form one frame. Focus on a row: frame inside.
+Focus on a chosen row: second, thin frame. Active cell: 2 px frame; range: `selection-range` with a 1 px edge. Frozen
+column: 2 px line. Sum: 1 px line above and 2 px below. Drop: dash-dot line. **Cancelled row:** struck words in secondary
+ink, red line, status cell not struck.
+
+### 7.2 Charts
+
+- Ground: grid of 8 and 40 px. Base line 2 px. Numbers mono 12 px in secondary ink. Names in ink.
+- **Series in ink first:** 1 solid 3 px, 2 dashed 7-3, 3 dotted, 4 dash-dot, 5 long dash, 6 double. The named series is
+  thick, with ringed points. A second tint (`line` of a category) only from the fourth series, or when the app asks.
+- **Bars and areas:** hatch, dense hatch, cross hatch, dots, horizontal lines, empty. With a 1 px edge. Cancelled or
+  missing: dashed edge, empty.
+- Names at the end of the line, not in a legend, for four series or less.
+- Limit: red dash-dot with its word. Values are shown as a dimension line with arrows, for the chosen mark only.
+- One axis. Hover: a thin vertical line and a framed tooltip.
+
+### 7.3 Canvas, graph, timeline
+
+Grid of 8 and 40 px in `rp-grid`. Objects 2 px, helper lines 1 px, hidden parts dashed, centre lines dash-dot, cut
+surfaces hatched. Numbers of parts in balloons of 20 px on leader lines. Chosen object: 2 px frame with 6 px square grips
+and its size as dimension lines. Comments and problems: red cloud, red leader, red balloon. Connections turn at right
+angles, 1 px; running ones 2 px. Tools: a small framed bar in the corner. The dense picture shows most of this.
+
+## 8. Access
+
+| Mode | What happens |
+| --- | --- |
+| **Forced colours** | DRAWN. Fills go, lines stay, and this design is lines. Chosen rows take `Highlight`. Pressed and primary take `ButtonText`. Invalid is 3 px instead of red. Hidden edges (`transparent`) become `Canvas`, because this mode paints them. Meter, slider and progress must draw their value with a border, not a background: on the first drawing the value was gone |
+| **More contrast** | Ink `#12294F`, secondary text in ink, field lines in ink. Checked with the red pencil; one ink with more contrast was not checked together |
+| **Less movement** | All durations 0 |
+| **Right to left** | DRAWN at 1280. Everything mirrors through logical properties. The hatch keeps its direction, as on drawings |
+| **Touch** | Controls 44, targets 44, nav rows 44, fields 48 with 16 px text |
+| **Colour-blind** | Each status has a word and an icon |
+| **Zoom to 200%** | Container queries move the bar to two lines, then the narrow layout. ASSUMED, not looked at |
+| **Print** | Ink on white, with the title block. ASSUMED, not printed |
+
+## 9. What the shared contract lacks
+
+Checked against `packages/ui/src` on 2026-12-26. Nothing blocks the 18 components that exist. C2 is from `linear.md`,
+G2 and G3 are from `more-designs.md`.
+
+| No. | Gap | Where | General change | Weight |
+| --- | --- | --- | --- | --- |
+| **R1** | An app cannot say that a row is late or cancelled. The ferry page can only change the icon, so the red pencil cannot reach the sidebar | `sidebar/sidebar.tsx` (`SidebarItemProps`), `sidebar.spec.ts`; later `Item`, `List`, `TableRow` | `tone?: 'neutral' \| 'warning' \| 'danger'` as axis `tone`. For cancelled also `struck?: boolean`, written as `<s>` or with hidden words, so it is heard too | High |
+| **G2** | A chart series differs by colour only | `design/definition.ts`, new `chart` | `chart.seriesMark: 'color' \| 'pattern'`, `chart.seriesLabels: 'legend' \| 'direct'`. `ui` draws a fixed set of six dashes and six patterns in the text colour, with tiles of whole pixels | High, before batch 13 |
+| **G3** | Charts, canvas and graph cannot read line widths | `design/tokens.ts`, `design/use-resolved-tokens.ts` | Public tokens `line-thin`, `line-regular`, `line-strong` | High, before batch 13 |
+| **C2** | A bar shows all words or all icons. At 700 to 1000 px three words, a search field and a title are too much. Our CSS now removes icons and shrinks the search | `design/shell-layout.ts` (`toolbarDisplay`), `toolbar/toolbar.tsx` | Value `'primaryLabel'`, and actions that do not fit move into a menu | Medium |
+| **R2** | The title block ends at the inspector. On a real sheet it lies under everything | `design/shell-layout.ts`, `app-shell/app-shell.tsx` | New region `footer` below content and inspector. Useful for each design with a status bar | Low |
+| **R3** | `createIcons` always writes round ends and corners | `icons/create-icons.tsx` line 59 | Options `lineCap` and `lineJoin`, round by default. CSS works around it | Low |
+| **R4** | A design cannot know that a form is long, except by counting fields | `form-section/form-section.tsx`, `form-section.spec.ts` | `layout?: 'separate' \| 'joined'` as an axis, chosen by the app; the design may keep its own default. Batch 1 already plans `Fieldset layout: stacked, joined` | Medium |
+| **R5** | A meter, slider or progress that draws its value as a background vanishes in forced colours, in every design | Batches 1 and 3 | Write in the component guide: the value is an element, filled with a border or `CanvasText`. Add it to the tests | Medium |
+
+## 10. Rubric
+
+0 = no, 1 = partly, 2 = yes. Pass is 90% and **no zero on a bold line**. Look at 1440 x 900 and 390 x 844, light and dark,
+at 1x and 2x.
+
+**The idea**
+
+1. **It reads as a drawing sheet at first sight, and still as a normal, quick app.**
+2. In greyscale everything can still be told apart, except which button deletes.
+3. **No shadow, gradient, blur or rounded corner, except radio, count and avatar.**
+4. No made-up drawing text and no name or artwork of a company.
+5. Three line weights at most on one page, and each keeps its meaning.
+
+**Sheet and shell**
+
+6. Margin, zone ticks and four centring marks are crisp at 1x.
+7. **The title block stands in the bottom end corner of the content and hides nothing. Tab through a long page to prove it.**
+8. In a low window, under a grid and on a phone the title block is one strip.
+9. The title is never cut to make room for actions, at 1100 and at 768 px.
+10. The sidebar has a 2 px line, the inspector 1 px.
+11. Printing keeps the title block.
+
+**Ink and red**
+
+12. **Red shows only for error, loss, late and correction.** Count it on five pages.
+13. **A destructive button cannot be taken for the main one.**
+14. **Every red thing has a word or an icon.**
+15. Late is ink with a red line; cancelled is red. The two cannot be mixed up.
+16. Good news has no colour.
+17. With `data-rp-pencil="none"` no red is left and nothing is lost in words.
+18. **All pairs of the contrast check pass, normal and more contrast.**
+19. The dark sheet is blue, not black, and pleasant after one working day.
+
+**Type**
+
+20. **The 1 in `11:10` is clear in titles.**
+21. Title, heading, field name and table head are lettering; everything else is Plex.
+22. National Park and Plex really load; no false bold.
+23. Numbers in a column line up.
+24. Polish, Vietnamese, Greek, Cyrillic and Arabic text shows without boxes.
+25. Arabic and Hebrew names have no letter spacing.
+
+**Controls**
+
+26. **All six states of a button can be told apart in a still picture.**
+27. Disabled is dashed everywhere, also for the main button.
+28. The name of a field stands in the gap, on paper, on overlay and in a dialog, without a patch.
+29. A name of two lines pushes the box down and does not cover it.
+30. **A form with eight fields is one block with one frame.**
+31. A checked box, radio and switch are clear without colour.
+
+**Focus and choice**
+
+32. **Focus is visible on each control and never touches its neighbour.**
+33. Run-on corners only where there is 12 px of room; none is cut off by a scroll box.
+34. **A chosen row with focus shows two frames.**
+35. The hatch never lies behind words.
+36. At 1x each pixel of the hatch is ink or ground.
+
+**Layers and motion**
+
+37. Dialogs and menus stand out by their 2 px frame in both schemes.
+38. **A dialog that destroys has the red strip.**
+39. Nothing moves; with less movement nothing fades.
+
+**Phone and access**
+
+40. **At 390 px nothing scrolls sideways, targets are 44 px, and the three actions fit on one line.**
+41. The ruler starts at the content edge and the title block keeps the safe area free.
+42. **In forced colours each state and each value is still there.**
+43. Mirrored, strip, name, slash and title block change sides.
+
+**Data**
+
+44. Series can be told apart in a black and white print.
+45. A table of 13 rows, a drawing and a chart fit 1440 x 900 and stay calm.
+46. An old value struck through can still be read.
+
+## 11. Order of work
+
+1. Owner: choose A or B in 2.1. 2. Take tokens, options and CSS from the appendix, run `pnpm gen` and `pnpm check
+rulingpen`. 3. Tests in three browsers, then the kit pages. 4. Add the fonts to the showcase and
+`THIRD_PARTY_NOTICES.md`. 5. R1 with an ADR, so the ferry page shows late and cancelled. 6. Score with part 10. 7. Use it
+for one full day in the dark scheme before the later batches. 8. G2 and G3 before batch 13.
+
+## 12. Limits
+
+- Chromium only. `:has()`, `@scope`, `conic-gradient` and container queries are in all current browsers (ASSUMED for the
+  exact versions of the tests).
+- The tables, chart and canvas in the pictures are drawings with scratch CSS.
+- The names of fonts in other scripts were checked in packages, not looked at on screen, except in the font test.
+- A photo or a colourful logo looks foreign here. The 1 px frame helps, more is not possible.
+- `docs/research/more-designs.md` still names Routed Gothic and Tabler. This spec is newer.
+
+## Appendix: working source
+
+Copied from the package that passed the checks. `tokens/*.json` follow from the tables in part 3.
+
+### `src/index.ts`
+
+```ts
+import { defineDesign, type DesignDefinition } from '@helico-tech/ui';
+import { rulingpenIcons } from './icons';
+
+/**
+ * A drawing sheet: one ink, line weights and hatch, a title block, and a red pencil for what is wrong. Import
+ * `@helico-tech/design-rulingpen/styles.css` once. The app loads IBM Plex Sans, IBM Plex Mono and National Park.
+ */
+export const rulingpen: DesignDefinition = defineDesign({
+  id: 'rulingpen',
+  name: 'Rulingpen',
+  icons: rulingpenIcons,
+  options: {
+    density: 'regular',
+    select: { overlapTrigger: false },
+    dialog: { presentation: 'center', closeButton: true },
+    tooltip: { delay: 400, offset: 6 },
+    formSection: { fieldOrientation: 'vertical' },
+    appShell: {
+      regular: {
+        contentBar: {
+          rows: [{ start: ['sidebarToggle', 'title'], end: ['search', 'actions', 'inspectorToggle'] }],
+          controlSize: 'md',
+          toolbarDisplay: 'label',
+        },
+        // The title block.
+        contentFooter: {
+          rows: [{ start: ['brand'], end: ['account'] }, { start: ['breadcrumbs'] }],
+          controlSize: 'md',
+          toolbarDisplay: 'icon',
+        },
+        omit: ['history'],
+      },
+      narrow: {
+        contentBar: {
+          rows: [{ start: ['sidebarToggle', 'title'], end: ['inspectorToggle'] }],
+          controlSize: 'md',
+          toolbarDisplay: 'icon',
+        },
+        pageHeader: {
+          rows: [{ start: ['search'] }, { start: ['actions'] }],
+          controlSize: 'md',
+          toolbarDisplay: 'label',
+        },
+        contentFooter: { rows: [{ start: ['brand'], end: ['account'] }], controlSize: 'md', toolbarDisplay: 'icon' },
+        // The bar already names the page, and the drawer shows where it belongs.
+        omit: ['breadcrumbs', 'history'],
+      },
+      collapsedSidebar: 'hidden',
+      sidebarRange: [200, 360],
+      inspectorRange: [280, 480],
+    },
+  },
+});
+```
+
+### `src/icons.tsx`
+
+```tsx
+import { createIcons, type IconSet } from '@helico-tech/ui';
+
+const draw = (d: string, extra?: React.ReactNode): React.ReactNode => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="square">
+    <path d={d} />
+    {extra}
+  </svg>
+);
+
+/** Square ends and corners. CSS sets the caps of the shared glyphs, see `design-root.css`. */
+export const rulingpenIcons: IconSet = createIcons({
+  strokeWidth: 1.75,
+  overrides: {
+    breadcrumbSeparator: draw('M15 5 9 19'),
+    // The revision triangle of a drawing.
+    danger: draw('M12 3.5 22 20.5H2ZM12 10v4.5M12 17.4v.1'),
+    clear: draw('m7 7 10 10M17 7 7 17'),
+    inspector: draw('M3.5 4.5h17v15h-17ZM15 4.5v15M17.6 8.5h.4M17.6 12h.4'),
+    sidebar: draw('M3.5 4.5h17v15h-17ZM9 4.5v15M6 8.5h.4M6 12h.4'),
+    // A circle still being drawn: three quarters done.
+    spinner: draw('M12 3.5a8.5 8.5 0 1 1-8.5 8.5M12 12h.01'),
+  },
+});
+```
+
+### `tokens/contrast.json`, as a list
+
+| Text or line | Grounds, from back to front | Minimum |
+| --- | --- | --- |
+| `ui.color.text` | `ui.color.overlay`, `ui.color.selected` | 4.5 |
+| `ui.color.text-secondary` | `ui.color.overlay`, `ui.color.active` | 4.5 |
+| `ui.color.danger-text` | `ui.color.overlay`, `ui.color.active` | 4.5 |
+| `ui.color.danger-text` | `ui.color.surface`, `ui.color.danger-tint`, `ui.color.active` | 4.5 |
+| `ui.color.on-danger` | `rp.danger-hover` | 4.5 |
+| `ui.color.on-danger` | `rp.danger-active` | 4.5 |
+| `ui.color.border-control` | `ui.color.surface` | 3 |
+| `rp.line-field` | `ui.color.surface` | 3 |
+| `rp.pencil` | `ui.color.surface` | 3 |
+| `ui.color.border-control` | `ui.color.overlay` | 3 |
+| `rp.line-field` | `ui.color.overlay` | 3 |
+| `rp.pencil` | `ui.color.overlay` | 3 |
+| `ui.color.border-control` | `ui.color.raised` | 3 |
+| `rp.line-field` | `ui.color.raised` | 3 |
+| `rp.pencil` | `ui.color.raised` | 3 |
+| `ui.color.border-control` | `ui.color.canvas` | 3 |
+| `rp.line-field` | `ui.color.canvas` | 3 |
+| `rp.pencil` | `ui.color.canvas` | 3 |
+| `ui.color.warning` | `ui.color.surface` | 3 |
+| `ui.color.text` | `rp.grid` | 4.5 |
+
+### CSS
+
+Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` and all of them.
+
+```css
+@layer components {
+  @scope ([data-design='rulingpen']) to ([data-design]:not([data-design='rulingpen'])) {
+    /* the file */
+  }
+}
+```
+
+#### `src/app-shell.css`
+
+```css
+/* ---- The sheet ---- */
+
+/* Desk, paper with a margin, and a thick frame. The margin has a tick every 120 px and a centring mark in the middle. */
+[data-slot='app-shell'] {
+  isolation: isolate;
+  padding: var(--rp-margin);
+  background: var(--ui-color-canvas);
+
+  &::before {
+    --_x: linear-gradient(90deg, var(--ui-color-separator) 1px, transparent 0);
+    --_y: linear-gradient(var(--ui-color-separator) 1px, transparent 0);
+
+    position: absolute;
+    z-index: -1;
+    inset: 5px;
+    border: var(--rp-line-thin) solid var(--ui-color-separator);
+    background:
+      var(--_x) 0 0 / 12.5% 14px repeat-x,
+      var(--_x) 0 100% / 12.5% 14px repeat-x,
+      var(--_y) 0 0 / 14px 16.667% repeat-y,
+      var(--_y) 100% 0 / 14px 16.667% repeat-y,
+      var(--ui-color-surface);
+    content: '';
+  }
+
+  /* Centring marks run through the frame. */
+  &::after {
+    --_c: linear-gradient(var(--ui-color-border-control) 0 0) no-repeat;
+
+    position: absolute;
+    z-index: 1;
+    inset: 6px;
+    background:
+      var(--_c) 50% 0 / 2px 20px,
+      var(--_c) 50% 100% / 2px 20px,
+      var(--_c) 0 50% / 20px 2px,
+      var(--_c) 100% 50% / 20px 2px;
+    content: '';
+    pointer-events: none;
+  }
+
+  > [data-slot='app-shell-body'] {
+    border: var(--rp-line-strong) solid var(--ui-color-border-control);
+    background: var(--ui-color-surface);
+  }
+}
+
+[data-slot='app-shell-skip-link'] {
+  padding: var(--ui-space-sm) var(--ui-space-md);
+  border: var(--rp-line-strong) solid var(--ui-color-border-control);
+  background: var(--ui-color-overlay);
+  font-weight: var(--ui-weight-strong);
+
+  &:focus {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* ---- Bars ---- */
+
+[data-slot='app-shell-bar'] {
+  background: var(--ui-color-surface);
+
+  &:is([data-region='topBar'], [data-region='contentBar'], [data-region='sidebarBar']) {
+    justify-content: center;
+    min-block-size: var(--ui-toolbar-height);
+    padding-inline: var(--ui-pane-padding);
+    border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+  }
+
+  &[data-region='contentBar'] {
+    container: rp-bar / inline-size;
+  }
+
+  &[data-region='sidebarFooter'] {
+    padding: var(--ui-space-sm) var(--ui-space-md);
+    border-block-start: var(--rp-line-regular) solid var(--ui-color-border-control);
+  }
+
+  &[data-region='pageHeader'] {
+    gap: var(--ui-space-md);
+    padding: var(--ui-pane-padding) var(--ui-pane-padding) 0;
+  }
+}
+
+[data-slot='app-shell-row'],
+[data-slot='app-shell-side'] {
+  gap: var(--ui-space-sm);
+}
+
+[data-region='contentBar'] > [data-slot='app-shell-row'] {
+  gap: var(--ui-space-lg);
+}
+
+[data-slot='app-shell-part'] {
+  /* The second line of the title comes beside it, and moves below when there is no room. */
+  &[data-part='title'] {
+    flex-flow: row wrap;
+    align-items: baseline;
+    column-gap: var(--ui-space-md);
+  }
+
+  &[data-part='search'] {
+    flex: 0 1 200px;
+    min-inline-size: 120px;
+
+    > * {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+
+  &[data-part='sidebarToggle'] {
+    margin-inline-start: -8px;
+  }
+}
+
+[data-region='contentBar'] [data-side='end'] {
+  flex: 0 1 auto;
+  min-inline-size: min-content;
+}
+
+/* A small window: words stay, icons go. */
+@container rp-bar (inline-size < 940px) {
+  [data-slot='toolbar'] [data-slot='button']:has([data-slot='button-label']) > [data-slot='button-icon'] {
+    display: none;
+  }
+
+  [data-slot='app-shell-part'][data-part='search'] {
+    flex-basis: 120px;
+  }
+}
+
+/* Smaller still: the actions get a line of their own, and the title is never cut for them. */
+@container rp-bar (inline-size < 700px) {
+  [data-slot='app-shell-row'] {
+    flex-wrap: wrap;
+    row-gap: var(--ui-space-sm);
+    padding-block: 10px;
+
+    > [data-side='start'] {
+      flex: 1 0 100%;
+    }
+
+    > [data-slot='app-shell-side'][data-side='end'] {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+  }
+
+  [data-slot='toolbar-separator'] {
+    display: none;
+  }
+
+  [data-slot='toolbar'] [data-slot='button'] {
+    padding-inline: var(--ui-space-sm);
+  }
+
+  [data-slot='app-shell-part'][data-part='search'] {
+    flex: 1 1 80px;
+    min-inline-size: 80px;
+  }
+}
+
+[data-slot='app-shell-title'] {
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-2xl);
+  font-weight: var(--rp-weight-lettering);
+  line-height: var(--ui-leading-ui-2xl);
+  letter-spacing: var(--rp-tracking);
+}
+
+[data-slot='app-shell-subtitle'] {
+  color: var(--ui-color-text-secondary);
+}
+
+[data-slot='app-shell-brand'] {
+  gap: 10px;
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-xl);
+  font-weight: var(--rp-weight-lettering);
+  line-height: var(--ui-leading-ui-xl);
+  letter-spacing: var(--rp-tracking);
+}
+
+[data-slot='app-shell-brand-icon'] {
+  inline-size: 24px;
+  block-size: 24px;
+  color: var(--ui-color-brand);
+}
+
+/* ---- The title block ---- */
+
+[data-slot='app-shell-center'] {
+  position: relative;
+}
+
+/* One strip: name, place, person. So under a grid or canvas, in a low window and on a phone. */
+[data-region='contentFooter'] {
+  container: rp-title-block / inline-size;
+  flex-flow: row;
+  border-block-start: 2px solid var(--ui-color-border-control);
+
+  > [data-slot='app-shell-row'] {
+    display: contents;
+
+    > [data-slot='app-shell-side'] {
+      min-block-size: 36px;
+      padding-inline: var(--ui-space-lg);
+
+      &[data-side='start'] {
+        flex: none;
+      }
+
+      &[data-side='end'] {
+        order: 2;
+        flex: none;
+        padding-inline: var(--ui-space-sm);
+        border-inline-start: 1px solid var(--ui-color-border-control);
+      }
+    }
+
+    /* The place takes what is left. */
+    + [data-slot='app-shell-row'] > [data-side='start'],
+    &:only-child > [data-side='start'] {
+      order: 1;
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    + [data-slot='app-shell-row'] > [data-side='start'] {
+      border-inline-start: 1px solid var(--ui-color-border-control);
+    }
+  }
+}
+
+/* No room for the whole path: only the place itself. The sidebar has the way back. */
+@container rp-title-block (inline-size < 720px) {
+  [data-slot='breadcrumbs-item']:not([data-selected]) {
+    display: none;
+  }
+}
+
+/* On a page it stands in the corner of the sheet, in two rows. The page keeps free what lies behind it. */
+@media (height >= 600px) {
+  :not([data-narrow]) > [data-slot='app-shell-body'] [data-slot='app-shell-main'][data-content='page'] {
+    scroll-padding-block-end: 92px;
+
+    > [data-slot='app-shell-content'] {
+      padding-block-end: 104px;
+    }
+
+    + [data-region='contentFooter'] {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-end: 0;
+      flex-flow: column;
+      inline-size: 428px;
+      max-inline-size: 100%;
+      border-inline-start: 2px solid var(--ui-color-border-control);
+
+      > [data-slot='app-shell-row'] {
+        display: flex;
+        gap: 0;
+        min-block-size: 38px;
+
+        > [data-side='start'] {
+          flex: 1;
+        }
+
+        > [data-side='end'] {
+          align-self: stretch;
+        }
+
+        + [data-slot='app-shell-row'] {
+          min-block-size: 36px;
+          border-block-start: 1px solid var(--ui-color-border-control);
+
+          > [data-side='start'] {
+            border-inline-start: 0;
+          }
+
+          [data-slot='breadcrumbs-item'] {
+            display: flex;
+          }
+        }
+      }
+    }
+  }
+}
+
+/* ---- Panes ---- */
+
+[data-slot='app-shell-pane'] {
+  background: var(--ui-color-sidebar);
+
+  &[data-pane='sidebar'] {
+    border-inline-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+  }
+
+  &[data-pane='inspector'] {
+    border-inline-start: var(--rp-line-regular) solid var(--ui-color-border-control);
+  }
+}
+
+[data-slot='app-shell-pane-scroll'] {
+  scrollbar-width: thin;
+
+  [data-pane='inspector'] > & {
+    padding: 20px var(--ui-space-lg);
+  }
+}
+
+[data-slot='app-shell-resizer'] {
+  &::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -2px;
+    inline-size: 2px;
+    content: '';
+  }
+
+  /* The line gets a second line beside it, as an edge that can move. */
+  &:is(:hover, [data-look='hover'])::after {
+    inset-inline-start: 2px;
+    inline-size: 1px;
+    background: var(--ui-color-border-control);
+  }
+
+  &:is(:active, [data-look='active'])::after {
+    inline-size: 4px;
+    background: var(--ui-color-border-control);
+  }
+
+  &:is(:focus-visible, [data-look='focus']) {
+    outline: none;
+
+    &::after {
+      inset-inline-start: -4px;
+      inline-size: 6px;
+      background: var(--ui-color-focus);
+    }
+  }
+}
+
+/* ---- Content ---- */
+
+[data-slot='app-shell-main'] {
+  scroll-padding-block-start: var(--ui-sticky-offset);
+}
+
+[data-slot='app-shell-content'][data-content='page'] {
+  padding-block-start: 20px;
+}
+
+[data-slot='app-shell-content'][data-content='flush'] {
+  background: var(--ui-color-surface);
+}
+
+/* ---- Phone ---- */
+
+/*
+ * No room for a margin. The bar at the top becomes the scale ruler of the sheet: thick line, a division every 8 px, a
+ * long one every 40. The title block is the last strip.
+ */
+[data-slot='app-shell'][data-narrow] {
+  --ui-pane-padding: var(--ui-space-lg);
+
+  padding: 0;
+  background: var(--ui-color-surface);
+
+  &::before,
+  &::after {
+    display: none;
+  }
+
+  > [data-slot='app-shell-body'] {
+    border: 0;
+  }
+
+  [data-region='contentBar'] {
+    position: relative;
+    container: none;
+    min-block-size: calc(56px + env(safe-area-inset-top));
+    padding-block-start: env(safe-area-inset-top);
+    border-block-end-width: 2px;
+
+    &::after {
+      position: absolute;
+      z-index: 1;
+      inset-inline: 0;
+      inset-block-start: calc(100% + 2px);
+      block-size: 9px;
+      background:
+        repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 40px) 15px 0 / 100% 9px,
+        repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 8px) 7px 0 / 100% 5px repeat-x,
+        var(--ui-color-surface);
+      content: '';
+    }
+  }
+
+  /* The drawing in the button, not its box, stands on the edge of the text. */
+  [data-region='contentBar'] [data-part='sidebarToggle'] {
+    margin-inline-start: -12px;
+  }
+
+  [data-region='contentBar'] [data-slot='app-shell-side'][data-side='end'] {
+    flex: none;
+    margin-inline-end: -12px;
+
+    > * {
+      flex: none;
+    }
+  }
+
+  [data-slot='app-shell-title'] {
+    font-size: 22px;
+    line-height: 26px;
+  }
+
+  [data-slot='app-shell-subtitle'] {
+    font-size: var(--ui-text-ui-sm);
+    line-height: var(--ui-leading-ui-sm);
+  }
+
+  [data-region='pageHeader'] {
+    padding-block-start: 26px;
+  }
+
+  [data-region='pageHeader'] [data-part='search'] {
+    flex: 1;
+  }
+
+  /* Three actions fit beside each other without their icons. */
+  [data-region='pageHeader'] {
+    [data-slot='toolbar'] {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+
+    [data-slot='toolbar-separator'],
+    [data-slot='button-icon'] {
+      display: none;
+    }
+  }
+
+  [data-region='contentFooter'] {
+    padding-block-end: env(safe-area-inset-bottom);
+
+    > [data-slot='app-shell-row'] > [data-slot='app-shell-side'] {
+      min-block-size: 44px;
+    }
+  }
+}
+
+/* ---- Drawers ---- */
+
+[data-slot='app-shell-drawer-backdrop'] {
+  background: var(--ui-color-scrim);
+  transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+}
+
+[data-slot='app-shell-drawer'] {
+  border: 0 solid var(--ui-color-border-control);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  outline: none;
+  transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+  &[data-side='start'] {
+    border-inline-end-width: 2px;
+  }
+
+  &[data-side='end'] {
+    border-inline-start-width: 2px;
+
+    > [data-slot='app-shell-pane-scroll'] {
+      padding: var(--ui-space-lg);
+    }
+  }
+
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+}
+
+[data-slot='app-shell-drawer-bar'] {
+  min-block-size: var(--ui-toolbar-height);
+  padding-inline: var(--ui-space-lg) var(--ui-space-sm);
+  border-block-end: 2px solid var(--ui-color-border-control);
+}
+
+[data-slot='app-shell-drawer-title'] {
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-xl);
+  font-weight: var(--rp-weight-lettering);
+}
+
+/* A printed page is the drawing itself, with its title block. */
+@media print {
+  [data-slot='app-shell'] [data-region='contentFooter'] {
+    display: flex;
+  }
+}
+```
+
+#### `src/breadcrumbs.css`
+
+```css
+[data-slot='breadcrumbs'] {
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-text-ui-sm);
+  line-height: var(--ui-leading-ui-sm);
+}
+
+[data-slot='breadcrumbs-list'],
+[data-slot='breadcrumbs-item'] {
+  gap: var(--ui-space-xs);
+}
+
+[data-slot='breadcrumbs-link'] {
+  padding: 3px 4px;
+  margin-inline: -4px;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 3px;
+
+  &:is(:hover, [data-look='hover']) {
+    color: var(--ui-color-text);
+    text-decoration-color: currentColor;
+  }
+
+  &:is(:active, [data-look='active']) {
+    background: var(--ui-color-active);
+    color: var(--ui-color-text);
+  }
+
+  &:is(:focus-visible, [data-look='focus']) {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: -1px;
+  }
+}
+
+[data-slot='breadcrumbs-item'][data-selected] {
+  color: var(--ui-color-text);
+  font-weight: var(--ui-weight-strong);
+}
+
+[data-slot='breadcrumbs-separator'] {
+  color: var(--ui-color-text-tertiary);
+
+  > [data-slot='icon'] {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+}
+```
+
+#### `src/button.css`
+
+```css
+[data-slot='button'] {
+  --_ground: transparent;
+  --_text: var(--ui-color-text);
+  --_line: var(--ui-color-border-control);
+
+  gap: var(--ui-space-sm);
+  block-size: var(--ui-control-md);
+  padding-inline: var(--ui-space-md);
+  border: var(--rp-line-regular) solid var(--_line);
+  background: var(--_ground);
+  color: var(--_text);
+  font-size: var(--ui-text-ui-md);
+  line-height: var(--ui-leading-ui-md);
+  cursor: pointer;
+  user-select: none;
+
+  &:is(:hover, [data-look='hover']) {
+    --_ground: var(--ui-color-hover);
+  }
+
+  &:is(:active, [data-look='active']) {
+    --_ground: var(--ui-color-active);
+  }
+
+  &:is(:focus-visible, [data-look='focus']) {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: 2px;
+
+    /* Not in a bar, a row or a small size: there the neighbour is too close. */
+    &:is([data-size='md'], [data-size='lg']):not([data-slot='toolbar'] > *, [data-slot='app-shell-bar'] *)::after {
+      position: absolute;
+      inset: calc(-1px - var(--rp-focus-reach));
+      background: var(--rp-focus-marks);
+      content: '';
+      pointer-events: none;
+    }
+  }
+
+  /* A toggle in a toolbar that is on: a bar at the foot. */
+  &[data-pressed] {
+    --_ground: var(--ui-color-selected);
+    box-shadow: inset 0 -3px var(--_text);
+  }
+
+  &[data-tone='danger'] {
+    --_text: var(--ui-color-danger-text);
+    --_line: var(--rp-pencil);
+  }
+}
+
+[data-slot='button'][data-variant='primary'] {
+  --_ground: var(--ui-color-accent);
+  --_text: var(--ui-color-on-accent);
+  --_line: var(--_ground);
+
+  font-weight: var(--ui-weight-strong);
+
+  &:is(:hover, [data-look='hover']) {
+    --_ground: var(--ui-color-accent-hover);
+  }
+
+  &:is(:active, [data-look='active']) {
+    --_ground: var(--ui-color-accent-active);
+  }
+
+  &[data-tone='danger'] {
+    --_ground: var(--ui-color-danger);
+    --_text: var(--ui-color-on-danger);
+
+    &:is(:hover, [data-look='hover']) {
+      --_ground: var(--rp-danger-hover);
+    }
+
+    &:is(:active, [data-look='active']) {
+      --_ground: var(--rp-danger-active);
+    }
+  }
+}
+
+[data-slot='button'][data-variant='ghost'] {
+  --_line: transparent;
+
+  padding-inline: var(--ui-space-sm);
+}
+
+[data-slot='button'][data-size='xs'] {
+  gap: var(--ui-space-xs);
+  block-size: var(--ui-control-xs);
+  padding-inline: 6px;
+  font-size: var(--ui-text-ui-xs);
+  line-height: var(--ui-leading-ui-xs);
+}
+
+[data-slot='button'][data-size='sm'] {
+  gap: 6px;
+  block-size: var(--ui-control-sm);
+  padding-inline: 10px;
+  font-size: var(--ui-text-ui-sm);
+  line-height: var(--ui-leading-ui-sm);
+}
+
+[data-slot='button'][data-size='lg'] {
+  block-size: var(--ui-control-lg);
+  padding-inline: var(--ui-space-lg);
+}
+
+[data-slot='button-icon'] {
+  &:first-child {
+    margin-inline-start: -2px;
+  }
+
+  :is([data-size='xs'], [data-size='sm']) > & {
+    inline-size: var(--ui-icon-sm);
+    block-size: var(--ui-icon-sm);
+  }
+}
+
+/* One ink: nothing is red, so what destroys gets the thick line. */
+[data-rp-pencil='none'] [data-slot='button'][data-tone='danger']:not([data-variant='ghost'], [data-disabled]) {
+  box-shadow: inset 0 0 0 1px var(--_line);
+}
+
+/* Not available: a broken line, as for an edge that is hidden. */
+[data-slot='button'][data-disabled]:not([data-loading]) {
+  border: var(--rp-line-regular) dashed var(--rp-line-off);
+  background: none;
+  box-shadow: none;
+  color: var(--ui-color-text-disabled);
+  cursor: default;
+
+  &[data-variant='ghost'] {
+    border-color: transparent;
+  }
+}
+
+[data-slot='button'][data-loading] {
+  cursor: progress;
+
+  > :is([data-slot='button-label'], [data-slot='button-icon']) {
+    opacity: 0;
+  }
+}
+
+[data-slot='button-label'] {
+  text-align: center;
+}
+
+[data-slot='button-spinner'] {
+  color: inherit;
+}
+
+@media (forced-colors: active) {
+  [data-slot='button'][data-variant='primary']:not([data-disabled]) {
+    border-color: ButtonText;
+    background: ButtonText;
+    color: ButtonFace;
+    forced-color-adjust: none;
+  }
+
+  [data-slot='button']:is(:focus-visible, [data-look='focus']) {
+    outline-color: Highlight;
+  }
+
+  [data-slot='button'][data-pressed] {
+    border-block-end-width: 4px;
+  }
+
+  [data-slot='button'][data-disabled]:not([data-loading]) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+```
+
+#### `src/confirm-dialog.css`
+
+```css
+[data-slot='confirm-dialog-backdrop'] {
+  background: var(--ui-color-scrim);
+  transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+}
+
+[data-slot='confirm-dialog-viewport'] {
+  container: rp-confirm / inline-size;
+}
+
+[data-slot='confirm-dialog'] {
+  --rp-ground: var(--ui-color-overlay);
+  --_mark: var(--ui-color-border-control);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  inline-size: min(440px, 100% - 2 * var(--ui-space-xl));
+  max-block-size: calc(100% - 2 * var(--ui-space-xl));
+  padding: 20px;
+  overflow: hidden auto;
+  border: var(--rp-line-strong) solid var(--ui-color-border-control);
+  background: var(--ui-color-overlay);
+  color: var(--ui-color-text);
+  outline: none;
+  transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+
+  /* What will be lost is marked along the whole edge, in red pencil. */
+  &[data-tone='danger'] {
+    --_mark: var(--rp-pencil);
+
+    padding-inline-start: calc(20px + var(--rp-strip));
+
+    &::before {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: var(--rp-strip);
+      border-inline-end: 1px solid;
+      background: var(--rp-hatch-dense);
+      color: var(--rp-pencil);
+      content: '';
+    }
+  }
+}
+
+[data-slot='confirm-dialog-icon'] {
+  grid-area: 1 / 1 / 3;
+  inline-size: 36px;
+  block-size: 36px;
+  margin-inline-end: 14px;
+  border: 1px solid;
+  color: var(--_mark);
+
+  > svg {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+}
+
+[data-slot='confirm-dialog-title'] {
+  grid-column: 2;
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-lg);
+  font-weight: var(--rp-weight-lettering);
+  line-height: var(--ui-leading-ui-lg);
+  letter-spacing: var(--rp-tracking);
+  overflow-wrap: anywhere;
+}
+
+[data-slot='confirm-dialog-description'] {
+  grid-column: 2;
+  margin-block-start: var(--ui-space-xs);
+  text-wrap: pretty;
+}
+
+[data-slot='confirm-dialog-body'] {
+  grid-column: 1 / -1;
+  overflow: visible;
+  margin-block-start: var(--ui-space-md);
+}
+
+[data-slot='confirm-dialog-error'] {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+  margin-block-start: var(--ui-space-md);
+  color: var(--ui-color-danger-text);
+  font-size: var(--ui-text-ui-sm);
+  line-height: var(--ui-leading-ui-sm);
+}
+
+[data-slot='confirm-dialog-footer'] {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-md);
+  justify-content: flex-end;
+  margin-block-start: 20px;
+}
+
+@container rp-confirm (inline-size < 600px) {
+  [data-slot='confirm-dialog'] {
+    align-self: end;
+    inline-size: 100%;
+    border-width: 2px 0 0;
+    padding-block-end: max(20px, env(safe-area-inset-bottom));
+  }
+
+  [data-slot='confirm-dialog-footer'] > * {
+    flex: 1 1 auto;
+  }
+}
+```
+
+#### `src/design-root.css`
+
+```css
+:scope {
+  /* What lies behind a control. Dialogs, popups and cards set it, so that a label can cut a gap in a line. */
+  --rp-ground: var(--ui-color-surface);
+
+  --rp-tracking: 0.03em;
+  --rp-tracking-capitals: 0.06em;
+
+  /* Hatch in the text colour of the element. One tile, so every strip starts the same. */
+  --rp-hatch: linear-gradient(135deg, currentColor 5.9%, transparent 0 44.1%, currentColor 0 55.9%, transparent 0 94.1%, currentColor 0) 0 0 / 6px 6px;
+  --rp-hatch-dense: linear-gradient(135deg, currentColor 12.5%, transparent 0 37.5%, currentColor 0 62.5%, transparent 0 87.5%, currentColor 0) 0 0 / 4px 4px;
+
+  /* The four lines of a focus outline, drawn on past its corners. Lies in a box of 10 px around the control. */
+  --_f: linear-gradient(var(--ui-color-focus) 0 0) no-repeat;
+  --_e: calc(100% - 6px);
+  --rp-focus-marks:
+    var(--_f) 0 6px / 6px 2px, var(--_f) 100% 6px / 6px 2px, var(--_f) 0 var(--_e) / 6px 2px, var(--_f) 100% var(--_e) / 6px 2px,
+    var(--_f) 6px 0 / 2px 6px, var(--_f) var(--_e) 0 / 2px 6px, var(--_f) 6px 100% / 2px 6px, var(--_f) var(--_e) 100% / 2px 6px;
+}
+
+/* On a 1x screen a slanted gradient turns grey. There the hatch is built from whole pixels: one dot per row, one step aside. */
+@media (resolution <= 1dppx) {
+  :scope {
+    --_d: conic-gradient(from 270deg at 1px 1px, currentColor 90deg, transparent 0);
+    --rp-hatch: var(--_d) 0 4px / 5px 5px, var(--_d) 1px 3px / 5px 5px, var(--_d) 2px 2px / 5px 5px, var(--_d) 3px 1px / 5px 5px, var(--_d) 4px 0 / 5px 5px;
+    --rp-hatch-dense: var(--_d) 0 2px / 3px 3px, var(--_d) 1px 1px / 3px 3px, var(--_d) 2px 0 / 3px 3px;
+  }
+}
+
+/* These scripts have no capitals, and space between their letters breaks words apart. */
+:scope,
+* {
+  &:is(:lang(ar), :lang(fa), :lang(ur), :lang(he), :lang(hi), :lang(th)) {
+    --rp-tracking: 0;
+    --rp-tracking-capitals: 0;
+  }
+}
+
+/* The outline stays. The marks are a background, and the browser takes those away from some controls only. */
+@media (forced-colors: active) {
+  :scope {
+    --rp-focus-marks: none;
+  }
+}
+
+:scope,
+[data-slot='design-root'],
+[data-slot='portal-scope'] {
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-ui);
+  font-size: var(--ui-text-ui-md);
+  font-style: normal;
+  font-weight: var(--ui-weight-regular);
+  font-variant-numeric: normal;
+  line-height: var(--ui-leading-ui-md);
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  font-synthesis: none;
+  accent-color: var(--ui-color-accent);
+  caret-color: auto;
+  cursor: auto;
+  scrollbar-color: var(--ui-color-border) transparent;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:scope:is([data-painted], :root),
+[data-slot='design-root'][data-painted] {
+  background: var(--ui-color-surface);
+}
+
+::selection {
+  background: var(--ui-color-text-selection);
+}
+
+/* Drawn with a pen of one width: square ends, sharp corners. Also for icons that the app brings. */
+:is([data-slot='icon'], [data-slot$='-icon']) > svg {
+  stroke-width: 1.75;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+```
+
+#### `src/dialog.css`
+
+```css
+/* Tracing paper over the drawing. */
+[data-slot='dialog-backdrop'] {
+  background: var(--ui-color-scrim);
+  transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+}
+
+[data-slot='dialog-viewport'] {
+  container: rp-dialog / inline-size;
+}
+
+[data-slot='dialog'] {
+  --rp-ground: var(--ui-color-overlay);
+
+  inline-size: min(520px, 100% - 2 * var(--ui-space-xl));
+  max-block-size: calc(100% - 2 * var(--ui-space-xl));
+  border: var(--rp-line-strong) solid var(--ui-color-border-control);
+  background: var(--ui-color-overlay);
+  color: var(--ui-color-text);
+  outline: none;
+  transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+  &[data-size='sm'] {
+    inline-size: min(400px, 100% - 2 * var(--ui-space-xl));
+  }
+
+  &[data-size='lg'] {
+    inline-size: min(760px, 100% - 2 * var(--ui-space-xl));
+  }
+
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+
+  &[data-nested-dialog-open]::after {
+    position: absolute;
+    inset: 0;
+    background: var(--ui-color-scrim);
+    content: '';
+  }
+
+  > [data-slot='icon-button']:last-child {
+    position: absolute;
+    inset-block-start: 11px;
+    inset-inline-end: 12px;
+  }
+}
+
+[data-slot='dialog-header'] {
+  flex: none;
+  padding: 13px 20px 12px;
+  padding-inline-end: 56px;
+  border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+}
+
+[data-slot='dialog-title'] {
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-lg);
+  font-weight: var(--rp-weight-lettering);
+  line-height: var(--ui-leading-ui-lg);
+  letter-spacing: var(--rp-tracking);
+}
+
+[data-slot='dialog-description'] {
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-text-ui-sm);
+  line-height: var(--ui-leading-ui-sm);
+}
+
+/* 16 px at every side, so that the focus marks are not cut off. */
+[data-slot='dialog-body'] {
+  padding: 14px 20px var(--ui-space-lg);
+}
+
+[data-slot='dialog-footer'] {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--ui-space-md);
+  justify-content: flex-end;
+  padding: 4px 20px 20px;
+}
+
+/* Phone: the sheet lies at the bottom edge, close to the thumb. */
+@container rp-dialog (inline-size < 600px) {
+  [data-slot='dialog'],
+  [data-slot='dialog']:is([data-size='sm'], [data-size='lg']) {
+    align-self: end;
+    inline-size: 100%;
+    border-width: 2px 0 0;
+    padding-block-end: env(safe-area-inset-bottom);
+  }
+
+  [data-slot='dialog-footer'] > * {
+    flex: 1 1 auto;
+  }
+}
+```
+
+#### `src/field.css`
+
+```css
+[data-slot='field'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  &:is([data-appearance='cell'], [data-appearance='chip']) {
+    block-size: 100%;
+  }
+
+  /* Room for a name in the line. A small control in an inspector needs it too. */
+  &:not([data-appearance='cell'], [data-appearance='chip']) :is([data-slot='text-field'], [data-slot='select-trigger']) {
+    block-size: var(--rp-field);
+
+    &:is([data-size='xs'], [data-size='sm']) {
+      block-size: calc(var(--rp-field) - 4px);
+      padding-inline-start: var(--ui-space-md);
+    }
+  }
+}
+
+[data-slot='field-label'] {
+  color: var(--ui-color-text-secondary);
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-sm);
+  font-weight: var(--rp-weight-lettering);
+  line-height: 16px;
+  letter-spacing: var(--rp-tracking-capitals);
+  text-transform: uppercase;
+}
+
+/* The name stands in a gap of the top edge. If it needs two lines, the last one stands in the gap. */
+[data-slot='field'][data-orientation='vertical'] > [data-slot='field-label'] {
+  z-index: 1;
+  justify-self: start;
+  max-inline-size: calc(100% - 16px);
+  margin-block-end: -8px;
+  margin-inline-start: 7px;
+  padding-inline: 5px;
+  background: var(--rp-ground);
+}
+
+[data-slot='field-required'] {
+  margin-inline-start: 2px;
+  color: var(--ui-color-danger-text);
+}
+
+/* The frame that a design draws around the control. */
+[data-slot='field-control'] {
+  position: relative;
+}
+
+[data-slot='field-description'] {
+  margin-block-start: 6px;
+  padding-inline-start: 13px;
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-text-ui-sm);
+  line-height: var(--ui-leading-ui-sm);
+  text-wrap: pretty;
+}
+
+[data-slot='field-error'] {
+  display: flex;
+  gap: 6px;
+  margin-block-start: 6px;
+  padding-inline-start: 13px;
+  color: var(--ui-color-danger-text);
+  font-size: var(--ui-text-ui-sm);
+  line-height: var(--ui-leading-ui-sm);
+
+  > [data-slot='icon'] {
+    inline-size: var(--ui-icon-sm);
+    block-size: var(--ui-leading-ui-sm);
+  }
+}
+
+[data-slot='field-error-text'] {
+  min-inline-size: 0;
+}
+
+/* Name beside the control, on the middle line of the box. */
+[data-slot='field'][data-orientation='horizontal']:not([data-appearance='cell'], [data-appearance='chip']) {
+  grid-template-columns: minmax(112px, 1fr) minmax(0, 2fr);
+  column-gap: var(--ui-space-lg);
+
+  > [data-slot='field-label'] {
+    align-self: start;
+    margin-block-start: calc((var(--rp-field) - 16px) / 2);
+  }
+
+  > :not([data-slot='field-label']) {
+    grid-column: 2;
+  }
+}
+
+[data-slot='field'][data-invalid] > [data-slot='field-label'] {
+  color: var(--ui-color-danger-text);
+}
+
+[data-slot='field'][data-disabled] > [data-slot='field-label'] {
+  color: var(--ui-color-text-disabled);
+}
+```
+
+#### `src/form-section.css`
+
+```css
+[data-slot='form-section'] {
+  display: grid;
+}
+
+[data-slot='form-section-header'] {
+  max-inline-size: 60ch;
+}
+
+[data-slot='form-section-title'] {
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-lg);
+  font-weight: var(--rp-weight-lettering);
+  line-height: var(--ui-leading-ui-lg);
+  letter-spacing: var(--rp-tracking);
+}
+
+[data-slot='form-section-description'] {
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-text-ui-sm);
+  line-height: var(--ui-leading-ui-sm);
+  text-wrap: pretty;
+}
+
+[data-slot='form-section-body'] {
+  display: grid;
+  gap: 10px;
+  max-inline-size: 640px;
+  margin-block-start: 10px;
+}
+
+[data-slot='form-section-footer'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-md);
+  justify-content: flex-end;
+  max-inline-size: 640px;
+  margin-block-start: var(--ui-space-lg);
+
+  /* Room for the focus marks between two buttons. */
+  > [data-slot='stack'] {
+    gap: var(--ui-space-md);
+  }
+}
+
+/*
+ * A long form is a parts list: one frame, thin lines between the cells, the name inside its cell. From four fields on,
+ * and then for all sections of that page or dialog, so that two looks never stand on one page.
+ */
+:is([data-slot='app-shell-content'], [data-slot='dialog-body']):has(
+    [data-slot='form-section-body'] > [data-slot='field'][data-orientation='vertical']:nth-child(4)
+  )
+  [data-slot='form-section-body'] {
+  gap: 0;
+  border: var(--rp-line-regular) solid var(--ui-color-border-control);
+
+  > [data-slot='field'] {
+    position: relative;
+    padding-block-end: 2px;
+
+    + [data-slot='field'] {
+      border-block-start: 1px solid var(--rp-line-field);
+    }
+
+    /* The cell is the control now: hover, focus and error are drawn on it. */
+    &:is(:focus-within, :has([data-look='focus'])) {
+      outline: 2px solid var(--ui-color-focus);
+      outline-offset: -4px;
+    }
+
+    &:has(> :not([data-slot='field-label']) [data-slot='select-trigger']:is(:hover, [data-look='hover'])),
+    &:has([data-slot='select-trigger']:is(:active, [data-popup-open])) {
+      background: var(--ui-color-hover);
+    }
+
+    &[data-invalid] {
+      box-shadow: inset 0 0 0 2px var(--rp-pencil);
+
+      &:is(:focus-within, :has([data-look='focus'])) {
+        outline-offset: -6px;
+      }
+    }
+
+    &[data-disabled] {
+      outline: 1px dashed var(--rp-line-off);
+      outline-offset: -4px;
+    }
+
+    > [data-slot='field-label'] {
+      margin: 7px 0 -3px 7px;
+      background: none;
+    }
+
+    > :is([data-slot='field-description'], [data-slot='field-error']) {
+      margin-block-start: -3px;
+      padding-block-end: 6px;
+    }
+
+    :is([data-slot='text-field'], [data-slot='select-trigger']) {
+      block-size: max(32px, var(--ui-target-size));
+      border-color: transparent;
+      outline: none;
+      box-shadow: none;
+
+      &::after {
+        display: none;
+      }
+    }
+  }
+}
+
+/* Here a line without colour gets one, and a shadow gets none. */
+@media (forced-colors: active) {
+  :is([data-slot='app-shell-content'], [data-slot='dialog-body']):has(
+      [data-slot='form-section-body'] > [data-slot='field'][data-orientation='vertical']:nth-child(4)
+    )
+    [data-slot='form-section-body']
+    > [data-slot='field'] {
+    :is([data-slot='text-field'], [data-slot='select-trigger']) {
+      border-width: 1px;
+      border-color: Canvas;
+    }
+
+    &[data-invalid] {
+      outline: 3px solid CanvasText;
+      outline-offset: -3px;
+    }
+
+    &:focus-within {
+      outline-color: Highlight;
+    }
+  }
+}
+```
+
+#### `src/icon-button.css`
+
+```css
+[data-slot='icon-button'] {
+  --_ground: transparent;
+  --_text: var(--ui-color-text-secondary);
+  --_line: transparent;
+
+  position: relative;
+  inline-size: var(--ui-control-md);
+  block-size: var(--ui-control-md);
+  border: var(--rp-line-regular) solid var(--_line);
+  background: var(--_ground);
+  color: var(--_text);
+  cursor: pointer;
+
+  &:is(:hover, [data-look='hover']) {
+    --_ground: var(--ui-color-hover);
+    --_text: var(--ui-color-text);
+  }
+
+  &:is(:active, [data-look='active']) {
+    --_ground: var(--ui-color-active);
+    --_text: var(--ui-color-text);
+  }
+
+  /* No marks past the corners: icon buttons nearly always have a neighbour. */
+  &:is(:focus-visible, [data-look='focus']) {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: 1px;
+  }
+
+  &[data-tone='danger'] {
+    --_text: var(--ui-color-danger-text);
+  }
+
+  &[data-pressed] {
+    --_ground: var(--ui-color-selected);
+    --_text: var(--ui-color-text);
+    --_line: var(--ui-color-border-control);
+    box-shadow: inset 0 -3px var(--_line);
+  }
+}
+
+[data-slot='icon-button'][data-variant='secondary'] {
+  --_line: var(--ui-color-border-control);
+  --_text: var(--ui-color-text);
+
+  &[data-tone='danger'] {
+    --_line: var(--rp-pencil);
+    --_text: var(--ui-color-danger-text);
+  }
+}
+
+[data-slot='icon-button'][data-variant='primary'] {
+  --_ground: var(--ui-color-accent);
+  --_text: var(--ui-color-on-accent);
+  --_line: var(--_ground);
+
+  &:is(:hover, [data-look='hover']) {
+    --_ground: var(--ui-color-accent-hover);
+  }
+
+  &:is(:active, [data-look='active'], [data-pressed]) {
+    --_ground: var(--ui-color-accent-active);
+  }
+
+  &[data-pressed] {
+    box-shadow: inset 0 -3px var(--_ground), inset 0 -5px var(--_text);
+  }
+
+  &[data-tone='danger'] {
+    --_ground: var(--ui-color-danger);
+    --_text: var(--ui-color-on-danger);
+
+    &:is(:hover, [data-look='hover']) {
+      --_ground: var(--rp-danger-hover);
+    }
+
+    &:is(:active, [data-look='active'], [data-pressed]) {
+      --_ground: var(--rp-danger-active);
+    }
+  }
+}
+
+[data-slot='icon-button'][data-size='xs'] {
+  inline-size: var(--ui-control-xs);
+  block-size: var(--ui-control-xs);
+}
+
+[data-slot='icon-button'][data-size='sm'] {
+  inline-size: var(--ui-control-sm);
+  block-size: var(--ui-control-sm);
+}
+
+[data-slot='icon-button'][data-size='lg'] {
+  inline-size: var(--ui-control-lg);
+  block-size: var(--ui-control-lg);
+}
+
+[data-slot='icon-button-icon'] {
+  :is([data-size='xs'], [data-size='sm']) > & {
+    inline-size: var(--ui-icon-sm);
+    block-size: var(--ui-icon-sm);
+  }
+}
+
+[data-slot='icon-button'][data-disabled]:not([data-loading]) {
+  border: var(--rp-line-regular) dashed var(--rp-line-off);
+  background: none;
+  box-shadow: none;
+  color: var(--ui-color-text-disabled);
+  cursor: default;
+
+  &[data-variant='ghost'] {
+    border-color: transparent;
+  }
+}
+
+[data-slot='icon-button'][data-loading] {
+  cursor: progress;
+}
+
+@media (forced-colors: active) {
+  [data-slot='icon-button'][data-variant='primary']:not([data-disabled]),
+  [data-slot='icon-button'][data-pressed] {
+    border-color: ButtonText;
+    background: ButtonText;
+    color: ButtonFace;
+    forced-color-adjust: none;
+  }
+
+  [data-slot='icon-button']:is(:focus-visible, [data-look='focus']) {
+    outline-color: Highlight;
+  }
+
+  [data-slot='icon-button'][data-disabled]:not([data-loading]) {
+    color: GrayText;
+  }
+}
+```
+
+#### `src/select.css`
+
+```css
+[data-slot='select-trigger'] {
+  --_line: var(--ui-color-border-control);
+  --_ground: transparent;
+
+  position: relative;
+  gap: var(--ui-space-sm);
+  block-size: var(--ui-control-md);
+  padding-inline: var(--ui-space-md) 10px;
+  border: var(--rp-line-regular) solid var(--_line);
+  background: var(--_ground);
+  color: var(--ui-color-text);
+  font-size: var(--ui-text-ui-md);
+  line-height: var(--ui-leading-ui-md);
+  cursor: pointer;
+  user-select: none;
+
+  /* The edge gets thicker. A tint would show the gap behind the label as a light patch. */
+  &:is(:hover, [data-look='hover']) {
+    box-shadow: inset 0 0 0 1px var(--_line);
+  }
+
+  &:is(:active, [data-look='active'], [data-popup-open]) {
+    box-shadow: inset 0 0 0 2px var(--_line);
+  }
+
+  &:is(:focus-visible, [data-look='focus']) {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: 2px;
+
+    &:is([data-size='md'], [data-size='lg'])[data-appearance='form']:not([data-slot='app-shell-bar'] *)::after {
+      position: absolute;
+      inset: calc(-1px - var(--rp-focus-reach));
+      background: var(--rp-focus-marks);
+      content: '';
+      pointer-events: none;
+    }
+  }
+}
+
+[data-slot='select-value'] {
+  [data-placeholder] > & {
+    color: var(--ui-color-text-placeholder);
+  }
+}
+
+[data-slot='select-icon'] {
+  color: var(--ui-color-text-secondary);
+}
+
+[data-slot='select-trigger'][data-size='xs'] {
+  gap: var(--ui-space-xs);
+  block-size: var(--ui-control-xs);
+  padding-inline: 6px 4px;
+  font-size: var(--ui-text-ui-xs);
+}
+
+[data-slot='select-trigger'][data-size='sm'] {
+  block-size: var(--ui-control-sm);
+  padding-inline: 10px 6px;
+  font-size: var(--ui-text-ui-sm);
+}
+
+[data-slot='select-trigger'][data-size='lg'] {
+  block-size: var(--ui-control-lg);
+}
+
+:is([data-size='xs'], [data-size='sm']) > [data-slot='select-icon'] {
+  inline-size: var(--ui-icon-sm);
+  block-size: var(--ui-icon-sm);
+}
+
+@media (pointer: coarse) {
+  [data-slot='select-trigger']:not([data-appearance='chip']) {
+    font-size: 16px;
+  }
+}
+
+[data-slot='select-trigger'][data-appearance='cell'] {
+  --_line: transparent;
+
+  block-size: 100%;
+  min-block-size: var(--ui-control-sm);
+  padding-inline: var(--ui-space-sm);
+
+  &:is(:hover, [data-look='hover']) {
+    --_ground: var(--ui-color-hover);
+  }
+
+  &:is(:active, [data-look='active'], [data-popup-open]) {
+    --_ground: var(--ui-color-active);
+  }
+
+  &:is(:focus-visible, [data-look='focus']) {
+    outline-offset: -2px;
+  }
+}
+
+[data-slot='select-trigger'][data-appearance='chip'] {
+  --_line: var(--rp-line-field);
+
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: var(--ui-control-sm);
+  padding-inline: var(--ui-space-sm) 4px;
+  font-size: var(--ui-text-ui-sm);
+}
+
+[data-slot='select-trigger'][data-readonly] {
+  --_ground: transparent;
+
+  box-shadow: none;
+  border-color: transparent transparent var(--rp-line-field);
+  cursor: default;
+
+  > [data-slot='select-icon'] {
+    visibility: hidden;
+  }
+}
+
+[data-slot='select-trigger'][data-invalid],
+[data-slot='field'][data-invalid] [data-slot='select-trigger'] {
+  --_line: var(--rp-pencil);
+
+  box-shadow: inset 0 0 0 1px var(--_line);
+}
+
+[data-slot='select-trigger'][data-disabled] {
+  border: var(--rp-line-regular) dashed var(--rp-line-off);
+  background: none;
+  box-shadow: none;
+  color: var(--ui-color-text-disabled);
+  cursor: default;
+
+  > * {
+    color: inherit;
+  }
+}
+
+/* ---- The list ---- */
+
+[data-slot='select-positioner'] {
+  outline: none;
+}
+
+[data-slot='select-popup'] {
+  --rp-ground: var(--ui-color-overlay);
+
+  min-inline-size: var(--anchor-width);
+  border: var(--rp-line-strong) solid var(--ui-color-border-control);
+  background: var(--ui-color-overlay);
+  color: var(--ui-color-text);
+  font-size: var(--ui-text-ui-md);
+  line-height: var(--ui-leading-ui-md);
+  outline: none;
+  transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+}
+
+[data-slot='select-list'] {
+  max-block-size: min(360px, var(--available-height));
+  padding: var(--ui-space-xs);
+  outline: none;
+  scroll-padding-block: 28px;
+  scrollbar-width: thin;
+}
+
+[data-slot='select-group'] {
+  + :is([data-slot='select-group'], [data-slot='select-item']),
+  [data-slot='select-item'] + & {
+    margin-block-start: var(--ui-space-xs);
+    border-block-start: var(--rp-line-thin) solid var(--ui-color-separator);
+    padding-block-start: var(--ui-space-xs);
+  }
+}
+
+[data-slot='select-group-label'] {
+  padding: 6px 10px 4px 20px;
+  color: var(--ui-color-text-secondary);
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-sm);
+  font-weight: var(--rp-weight-lettering);
+  line-height: 16px;
+  letter-spacing: var(--rp-tracking-capitals);
+  text-transform: uppercase;
+}
+
+/* The hatched strip marks the row, the check the value. */
+[data-slot='select-item'] {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ui-icon-md);
+  column-gap: var(--ui-space-md);
+  align-content: center;
+  align-items: center;
+  min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+  padding: 5px 10px 5px 20px;
+  outline: none;
+  cursor: default;
+  user-select: none;
+
+  &[data-highlighted] {
+    outline: 1px solid var(--ui-color-border-control);
+    outline-offset: -1px;
+
+    &::before {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: var(--rp-strip);
+      border-inline-end: 1px solid;
+      background: var(--rp-hatch);
+      content: '';
+    }
+  }
+
+  &[data-selected] {
+    font-weight: var(--ui-weight-strong);
+  }
+
+  &[data-disabled] {
+    color: var(--ui-color-text-disabled);
+  }
+}
+
+[data-slot='select-item-indicator'] {
+  grid-area: 1 / 2;
+  display: inline-flex;
+  visibility: hidden;
+
+  [data-selected] > & {
+    visibility: visible;
+  }
+}
+
+[data-slot='select-item-text'] {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot='select-item-description'] {
+  grid-area: 2 / 1;
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-text-ui-sm);
+  font-weight: var(--ui-weight-regular);
+  line-height: var(--ui-leading-ui-sm);
+
+  [data-disabled] > & {
+    color: inherit;
+  }
+}
+
+[data-slot='select-scroll-arrow'] {
+  block-size: 24px;
+  background: var(--ui-color-overlay);
+  color: var(--ui-color-text-secondary);
+}
+
+@media (forced-colors: active) {
+  [data-slot='select-trigger'][data-readonly] {
+    border-color: Canvas Canvas CanvasText;
+  }
+
+  [data-slot='select-item'][data-highlighted] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+
+    > * {
+      color: inherit;
+    }
+  }
+
+  [data-slot='select-trigger'][data-invalid] {
+    border-width: 3px;
+  }
+
+  :is([data-slot='select-trigger'], [data-slot='select-item'])[data-disabled] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+```
+
+#### `src/sidebar.css`
+
+```css
+[data-slot='sidebar'] {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: var(--ui-space-lg) var(--ui-space-md);
+}
+
+[data-slot='sidebar-section'] {
+  min-inline-size: 0;
+}
+
+[data-slot='sidebar-section-label'] {
+  min-block-size: 24px;
+  padding-inline: var(--ui-space-sm);
+  color: var(--ui-color-text-secondary);
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-sm);
+  font-weight: var(--rp-weight-lettering);
+  line-height: 16px;
+  letter-spacing: var(--rp-tracking-capitals);
+  text-transform: uppercase;
+}
+
+[data-slot='sidebar-section-toggle'] {
+  inline-size: max(24px, var(--ui-target-size));
+  block-size: 24px;
+  margin-inline-end: -4px;
+  color: var(--ui-color-text-secondary);
+  cursor: pointer;
+
+  > [data-slot='icon'] {
+    inline-size: var(--ui-icon-sm);
+    block-size: var(--ui-icon-sm);
+  }
+
+  &:is(:hover, [data-look='hover']) {
+    background: var(--ui-color-hover);
+    color: var(--ui-color-text);
+  }
+
+  &:is(:active, [data-look='active']) {
+    background: var(--ui-color-active);
+  }
+
+  &:is(:focus-visible, [data-look='focus']) {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: -2px;
+  }
+}
+
+[data-slot='sidebar-list'] {
+  display: grid;
+}
+
+[data-slot='sidebar-item'] {
+  position: relative;
+  gap: 10px;
+  min-block-size: var(--rp-nav-row);
+  padding-inline: 20px 10px;
+  color: var(--ui-color-text);
+  cursor: pointer;
+  user-select: none;
+
+  &:is(:hover, [data-look='hover']) {
+    background: var(--ui-color-hover);
+  }
+
+  &:is(:active, [data-look='active']) {
+    background: var(--ui-color-active);
+  }
+
+  /* One line inside the row. On the open page it lies inside the frame, so both can be seen. */
+  &:is(:focus-visible, [data-look='focus']) {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: -2px;
+
+    /* A second frame inside the first, beside the hatch. */
+    &[data-selected] {
+      outline: none;
+
+      &::after {
+        position: absolute;
+        inset: 4px;
+        inset-inline-start: calc(var(--rp-strip) + 5px);
+        border: 2px solid var(--ui-color-focus);
+        content: '';
+        pointer-events: none;
+      }
+    }
+  }
+
+  /* The cut surface of a section: thick outline, hatch in a strip, never behind the words. */
+  &[data-selected] {
+    box-shadow: inset 0 0 0 2px var(--ui-color-border-control);
+    font-weight: var(--ui-weight-strong);
+
+    &::before {
+      position: absolute;
+      inset: 2px auto;
+      inset-inline-start: 2px;
+      block-size: calc(100% - 4px);
+      inline-size: var(--rp-strip);
+      border-inline-end: 1px solid;
+      background: var(--rp-hatch);
+      content: '';
+    }
+  }
+
+  &[data-disabled] {
+    background: none;
+    color: var(--ui-color-text-disabled);
+    cursor: default;
+
+    &::after {
+      position: absolute;
+      inset: 3px 0;
+      inset-inline-start: 12px;
+      border: 1px dashed var(--rp-line-off);
+      content: '';
+    }
+  }
+}
+
+[data-slot='sidebar-item-icon'] {
+  color: var(--ui-color-text-secondary);
+
+  :is([data-selected], [data-disabled]) > & {
+    color: inherit;
+  }
+}
+
+[data-slot='sidebar-item-label'] {
+  text-align: start;
+}
+
+[data-slot='sidebar-item-badge'] {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-ui-sm);
+}
+
+/* Only icons: the strip becomes a bar at the start edge. */
+[data-slot='sidebar'][data-rail] {
+  padding-inline: 10px;
+
+  [data-slot='sidebar-section-label'] {
+    min-block-size: 0;
+    block-size: 1px;
+    margin-block-end: var(--ui-space-sm);
+    overflow: hidden;
+    background: var(--ui-color-separator);
+    color: transparent;
+  }
+
+  [data-slot='sidebar-item'] {
+    padding-inline: 0;
+
+    &[data-selected]::before {
+      inline-size: 6px;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  [data-slot='sidebar-item'][data-selected] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+
+    &:is(:focus-visible, [data-look='focus'])::after {
+      border-color: HighlightText;
+    }
+  }
+
+  [data-slot='sidebar-item'][data-disabled] {
+    color: GrayText;
+  }
+}
+```
+
+#### `src/text-field.css`
+
+```css
+[data-slot='text-field'] {
+  --_line: var(--ui-color-border-control);
+
+  position: relative;
+  gap: var(--ui-space-sm);
+  block-size: var(--ui-control-md);
+  padding-inline: var(--ui-space-md);
+  border: var(--rp-line-regular) solid var(--_line);
+  color: var(--ui-color-text);
+  cursor: text;
+
+  &:is(:focus-within, [data-look='focus']) {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: 2px;
+
+    &:is([data-size='md'], [data-size='lg'])[data-appearance='form']:not([data-slot='app-shell-bar'] *)::after {
+      position: absolute;
+      inset: calc(-1px - var(--rp-focus-reach));
+      background: var(--rp-focus-marks);
+      content: '';
+      pointer-events: none;
+    }
+  }
+}
+
+[data-slot='text-field-input'] {
+  block-size: 100%;
+  outline: none;
+
+  &::placeholder {
+    color: var(--ui-color-text-placeholder);
+    opacity: 1;
+  }
+
+  /* Safari zooms in on smaller text. */
+  @media (pointer: coarse) {
+    font-size: 16px;
+  }
+}
+
+[data-slot='text-field-prefix'],
+[data-slot='text-field-suffix'] {
+  color: var(--ui-color-text-secondary);
+}
+
+[data-slot='text-field-clear'] {
+  inline-size: 24px;
+  block-size: 24px;
+  margin-inline-end: -4px;
+  color: var(--ui-color-text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ui-color-hover);
+    color: var(--ui-color-text);
+  }
+}
+
+[data-slot='text-field'][data-kind='search'] {
+  padding-inline: 10px;
+}
+
+[data-slot='text-field'][data-size='xs'] {
+  gap: var(--ui-space-xs);
+  block-size: var(--ui-control-xs);
+  padding-inline: 6px;
+  font-size: var(--ui-text-ui-xs);
+}
+
+[data-slot='text-field'][data-size='sm'] {
+  block-size: var(--ui-control-sm);
+  padding-inline: 10px;
+  font-size: var(--ui-text-ui-sm);
+}
+
+[data-slot='text-field'][data-size='lg'] {
+  block-size: var(--ui-control-lg);
+}
+
+/* In a table the ruled row is the box. */
+[data-slot='text-field'][data-appearance='cell'] {
+  --_line: transparent;
+
+  block-size: 100%;
+  min-block-size: var(--ui-control-sm);
+  padding-inline: var(--ui-space-sm);
+
+  &:is(:focus-within, [data-look='focus']) {
+    outline-offset: -2px;
+  }
+}
+
+[data-slot='text-field'][data-appearance='chip'] {
+  --_line: var(--rp-line-field);
+
+  inline-size: auto;
+  block-size: var(--ui-control-sm);
+  padding-inline: var(--ui-space-sm);
+  font-size: var(--ui-text-ui-sm);
+}
+
+/* Fixed text: only the ruled line that it stands on. */
+[data-slot='text-field'][data-readonly] {
+  border-color: transparent transparent var(--rp-line-field);
+}
+
+[data-slot='text-field'][data-invalid],
+[data-slot='field'][data-invalid] [data-slot='text-field'] {
+  --_line: var(--rp-pencil);
+
+  box-shadow: inset 0 0 0 1px var(--_line);
+}
+
+[data-slot='text-field'][data-disabled] {
+  border: var(--rp-line-regular) dashed var(--rp-line-off);
+  color: var(--ui-color-text-disabled);
+  cursor: default;
+
+  > * {
+    color: inherit;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-slot='text-field'][data-readonly] {
+    border-color: Canvas Canvas CanvasText;
+  }
+
+  [data-slot='text-field'][data-invalid],
+  [data-slot='field'][data-invalid] [data-slot='text-field'] {
+    border-width: 3px;
+  }
+
+  [data-slot='text-field']:is(:focus-within, [data-look='focus']) {
+    outline-color: Highlight;
+  }
+
+  [data-slot='text-field'][data-disabled] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+```
+
+#### `src/text.css`
+
+```css
+[data-slot='text'] {
+  font-size: var(--ui-text-ui-md);
+  line-height: var(--ui-leading-ui-md);
+}
+
+[data-slot='text'][data-variant='caption'] {
+  font-size: var(--ui-text-ui-xs);
+  line-height: var(--ui-leading-ui-xs);
+}
+
+[data-slot='text'][data-variant='label'] {
+  font-size: var(--ui-text-ui-sm);
+  line-height: var(--ui-leading-ui-sm);
+}
+
+[data-slot='text'][data-variant='heading'] {
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-lg);
+  font-weight: var(--rp-weight-lettering);
+  line-height: var(--ui-leading-ui-lg);
+  letter-spacing: var(--rp-tracking);
+}
+
+[data-slot='text'][data-variant='title'] {
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-2xl);
+  font-weight: var(--rp-weight-lettering);
+  line-height: var(--ui-leading-ui-2xl);
+  letter-spacing: var(--rp-tracking);
+}
+
+[data-slot='text'][data-variant='code'] {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-ui-sm);
+}
+
+[data-slot='text'][data-variant='reading'] {
+  max-inline-size: 68ch;
+  font-family: var(--ui-font-reading);
+  font-size: var(--ui-text-reading-md);
+  line-height: var(--ui-leading-reading-md);
+}
+
+[data-slot='text'][data-tone='secondary'] {
+  color: var(--ui-color-text-secondary);
+}
+
+[data-slot='text'][data-tone='accent'] {
+  color: var(--ui-color-accent-text);
+  font-weight: var(--ui-weight-strong);
+}
+
+/* Good news needs no mark: it is drawn in the same ink as the rest. */
+[data-slot='text'][data-tone='success'] {
+  color: var(--ui-color-success-text);
+}
+
+/* Late: still valid, so the ink stays, and the red pencil draws a line under it. */
+[data-slot='text'][data-tone='warning'] {
+  color: var(--ui-color-warning-text);
+  text-decoration: underline 2px var(--rp-pencil);
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
+}
+
+/* Cancelled or wrong: the words themselves are red. */
+[data-slot='text'][data-tone='danger'] {
+  color: var(--ui-color-danger-text);
+  font-weight: var(--ui-weight-medium);
+
+  [data-rp-pencil='none'] & {
+    font-weight: var(--ui-weight-strong);
+    text-decoration: underline double 1px;
+    text-underline-offset: 3px;
+  }
+}
+```
+
+#### `src/toolbar.css`
+
+```css
+[data-slot='toolbar'] {
+  gap: var(--ui-space-xs);
+
+  /* Outlined buttons need 8 px between them, or their focus outlines touch the next one. */
+  &[data-display='label'] {
+    gap: var(--ui-space-sm);
+  }
+}
+
+/* Actions of one kind share their edges. */
+[data-slot='toolbar-group'] {
+  gap: 0;
+
+  > :not(:first-child) {
+    margin-inline-start: -1px;
+  }
+
+  > :is(:hover, :focus-visible, [data-pressed]) {
+    z-index: 1;
+  }
+}
+
+[data-slot='toolbar-separator'] {
+  inline-size: var(--rp-line-regular);
+  block-size: 20px;
+  margin-inline: var(--ui-space-xs);
+  background: var(--ui-color-separator);
+}
+```
+
+#### `src/tooltip.css`
+
+```css
+[data-slot='tooltip-positioner'] {
+  z-index: 1;
+}
+
+[data-slot='tooltip'] {
+  display: flex;
+  gap: var(--ui-space-sm);
+  align-items: baseline;
+  max-inline-size: min(280px, var(--available-width));
+  padding: 3px 7px;
+  border: var(--rp-line-regular) solid var(--ui-color-border-control);
+  background: var(--ui-color-overlay);
+  color: var(--ui-color-text);
+  font-size: var(--ui-text-ui-sm);
+  line-height: var(--ui-leading-ui-sm);
+  transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+  &:is([data-starting-style], [data-ending-style]):not([data-instant]) {
+    opacity: 0;
+  }
+}
+
+[data-slot='tooltip-shortcut'] {
+  color: var(--ui-color-text-secondary);
+  font-family: var(--ui-font-mono);
+}
+```
