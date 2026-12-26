@@ -1,0 +1,257 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Two cells at the end of the box, one step down and one step up, with thin lines between them. */
+    [data-slot='number-field'] {
+      --_button: var(--ui-control-md);
+
+      &[data-size='xs'] {
+        --_button: var(--ui-control-xs);
+      }
+
+      &[data-size='sm'] {
+        --_button: var(--ui-control-sm);
+      }
+
+      /* For a finger the middle size is wide enough, and the number needs the room. */
+      &[data-size='lg'] {
+        --_button: max(var(--ui-control-md), min(var(--ui-control-lg), 40px));
+      }
+
+      &:has(> :is([data-appearance='chip'], [data-appearance='plain'])) {
+        inline-size: auto;
+        max-inline-size: 100%;
+      }
+
+      /* Other controls in the same row may not press the number away. */
+      &:has(> [data-slot='number-field-stepper']) {
+        min-inline-size: calc(2 * var(--_button) + 7ch);
+
+        > [data-slot='field-frame'] {
+          padding-inline-end: calc(2 * var(--_button) + var(--ui-space-sm));
+        }
+      }
+    }
+
+    /* A letter in front takes room from the number, so the space around both is smaller. */
+    [data-slot='number-field']:not(:has(> [data-slot='number-field-stepper']))
+      > [data-slot='field-frame']:is([data-appearance='form'], [data-appearance='cell']):has(
+        > [data-slot='number-field-scrub']
+      ) {
+      --_inset: 6px;
+
+      gap: 6px;
+
+      &:has(> [data-slot='number-field-input']:last-child) {
+        padding-inline-end: 4px;
+      }
+    }
+
+    /* For a finger the digits are larger. In a narrow field the space around them gives way, and never a digit. */
+    @media (pointer: coarse) {
+      [data-slot='number-field'] > [data-slot='field-frame']:is([data-appearance='form'], [data-appearance='cell']) {
+        gap: var(--ui-space-xs);
+
+        &:has(> [data-slot='number-field-scrub']) {
+          padding-inline: 6px 4px;
+        }
+      }
+
+      [data-slot='number-field']:has(> [data-slot='number-field-stepper']):has([data-slot='number-field-unit']) {
+        min-inline-size: calc(2 * var(--_button) + 80px);
+      }
+    }
+
+    [data-slot='number-field-input'] {
+      /* The unit is smaller and stands on the same line. */
+      align-self: baseline;
+      block-size: 100%;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+
+      /* A cell is as high as its row, so 100% may be nothing. This keeps the number in the middle. */
+      [data-appearance='cell'] > & {
+        min-block-size: calc(var(--ui-control-sm) - 2px);
+      }
+
+      /* Words in a line: as wide as the number, with the unit right behind it. */
+      :is([data-appearance='chip'], [data-appearance='plain']) > & {
+        field-sizing: content;
+        min-inline-size: 3ch;
+
+        &:has(+ [data-slot='number-field-unit']) {
+          min-inline-size: 1ch;
+        }
+      }
+
+      /* It stands in for a value and is no hint. */
+      [data-indeterminate]:not([data-disabled]) & {
+        --ui-color-text-placeholder: var(--ui-color-text-secondary);
+      }
+
+      [data-disabled] > & {
+        --ui-color-text-placeholder: currentcolor;
+      }
+    }
+
+    [data-slot='number-field-unit'],
+    [data-slot='number-field-scrub'] {
+      color: var(--ui-color-text-secondary);
+      user-select: none;
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='number-field-unit'] {
+      align-self: baseline;
+
+      :is([data-appearance='chip'], [data-appearance='plain']) > & {
+        margin-inline-start: -4px;
+      }
+
+      [data-appearance='plain'][data-size='xs'] > & {
+        margin-inline-start: 0;
+      }
+
+      :is([data-size='md'], [data-size='lg']) > & {
+        font-size: var(--ui-text-ui-sm);
+      }
+
+      @media (pointer: coarse) {
+        :is([data-size='xs'], [data-size='sm']) > & {
+          font-size: var(--ui-text-ui-sm);
+        }
+      }
+    }
+
+    /* The letter of a measure. The arrows of a dimension line below it say that it moves to both sides. */
+    [data-slot='number-field-scrub'] {
+      position: relative;
+      align-self: stretch;
+      min-inline-size: 18px;
+      font-family: var(--rp-font-lettering);
+      font-weight: var(--rp-weight-lettering);
+      font-size: var(--ui-text-ui-sm);
+
+      &::after {
+        --_y: 2.5px;
+
+        position: absolute;
+        inset-block-start: calc(50% + 6px);
+        inset-inline: 0;
+        block-size: 6px;
+        background: currentcolor;
+        clip-path: polygon(
+          0 50%,
+          5px 0,
+          5px var(--_y),
+          calc(100% - 5px) var(--_y),
+          calc(100% - 5px) 0,
+          100% 50%,
+          calc(100% - 5px) 100%,
+          calc(100% - 5px) calc(var(--_y) + 1px),
+          5px calc(var(--_y) + 1px),
+          5px 100%
+        );
+        content: '';
+      }
+
+      &:not([data-disabled], [data-readonly]):is(:hover, [data-look='hover'], [data-dragging]) {
+        color: var(--ui-color-text);
+      }
+
+      &:is([data-disabled], [data-readonly]) {
+        cursor: default;
+
+        &::after {
+          display: none;
+        }
+      }
+
+      /* Flatter, or it touches the line of the box. */
+      [data-size='xs'] > &::after {
+        --_y: 1.5px;
+
+        inset-block-start: calc(50% + 5px);
+        block-size: 4px;
+      }
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      /* A drawing says by itself what moves, and two arrows below each other say it twice. */
+      &:has(> :is(svg, [data-slot='icon']))::after {
+        display: none;
+      }
+    }
+
+    /* It lies on the box and inside its line. */
+    [data-slot='number-field-stepper'] {
+      position: absolute;
+      inset-block: 1px;
+      inset-inline-end: 1px;
+      align-items: stretch;
+
+      /* The line of a wrong value is thicker. */
+      [data-slot='number-field']:has(> [data-slot='field-frame']:is([data-invalid], :has(> [data-invalid]))) > &,
+      [data-slot='field'][data-invalid] & {
+        inset-block: 2px;
+        inset-inline-end: 2px;
+      }
+    }
+
+    [data-slot='number-field-decrease'],
+    [data-slot='number-field-increase'] {
+      position: relative;
+      inline-size: var(--_button);
+      border-inline-start: 1px solid var(--rp-line-field);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+
+        /* Not at the end of the range, but when the whole field is off. */
+        [data-slot='number-field'][data-disabled] & {
+          border-inline-start: 1px dashed var(--rp-line-off);
+        }
+      }
+
+      > [data-slot='icon'] {
+        :is([data-size='xs'], [data-size='sm']) & {
+          inline-size: var(--ui-icon-sm);
+          block-size: var(--ui-icon-sm);
+        }
+      }
+
+      /* The pointer target may be higher than the picture. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2) 0;
+        content: '';
+      }
+
+      @media (forced-colors: active) {
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+  }
+}

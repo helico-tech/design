@@ -102,11 +102,16 @@
     [data-slot='icon-button'][data-size='xs'] {
       inline-size: var(--ui-control-xs);
       block-size: var(--ui-control-xs);
+      /* It has no words, but its line stands beside those of other controls. */
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
     }
 
     [data-slot='icon-button'][data-size='sm'] {
       inline-size: var(--ui-control-sm);
       block-size: var(--ui-control-sm);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
     }
 
     [data-slot='icon-button'][data-size='lg'] {

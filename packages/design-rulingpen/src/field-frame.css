@@ -1,0 +1,231 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The box of every field with text in it: a line of one pixel, and no ground. */
+    [data-slot='field-frame'] {
+      --_line: var(--ui-color-border-control);
+      /* Thicker is one line and not two beside each other: on a 1.5x screen a light seam would lie between them. */
+      --_width: var(--rp-line-regular);
+      --_inset: var(--ui-space-md);
+
+      position: relative;
+      isolation: isolate;
+      gap: var(--ui-space-sm);
+      block-size: var(--ui-control-md);
+      padding-inline: calc(var(--_inset) + 1px - var(--_width));
+      border: var(--_width) solid var(--_line);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      cursor: text;
+
+      &:is(:focus-within, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+
+        &:is([data-size='md'], [data-size='lg'])[data-appearance='form']:not([data-slot='app-shell-bar'] *)::after {
+          position: absolute;
+          inset: calc(-1 * var(--_width) - var(--rp-focus-reach));
+          background: var(--rp-focus-marks);
+          content: '';
+          pointer-events: none;
+        }
+      }
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. */
+      &:not([data-appearance='cell'])::before {
+        position: absolute;
+        z-index: -1;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+        content: '';
+      }
+    }
+
+    [data-slot='field-frame'][data-kind='search'] {
+      --_inset: 10px;
+    }
+
+    /* In a narrow bar the search gets as small as 100 px. This is the room for its first word. */
+    @container rp-bar (inline-size < 700px) {
+      [data-slot='field-frame'][data-kind='search'] {
+        --_inset: 7px;
+
+        gap: 6px;
+      }
+    }
+
+    /* There the search is only its icon (see `app-shell.css`). */
+    @container rp-bar (inline-size < 500px) {
+      [data-part='search'] [data-slot='field-frame'] {
+        --_inset: calc((var(--ui-control-md) - var(--ui-icon-md)) / 2 - 1px);
+      }
+    }
+
+    [data-slot='field-frame'][data-size='xs'] {
+      --_inset: 6px;
+
+      gap: var(--ui-space-xs);
+      block-size: var(--ui-control-xs);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='field-frame'][data-size='sm'] {
+      --_inset: 10px;
+
+      block-size: var(--ui-control-sm);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='field-frame'][data-size='lg'] {
+      block-size: var(--ui-control-lg);
+    }
+
+    /* In a table the ruled row is the box. */
+    [data-slot='field-frame'][data-appearance='cell'] {
+      --_line: transparent;
+      --_inset: var(--ui-space-sm);
+
+      block-size: 100%;
+      min-block-size: var(--ui-control-sm);
+
+      &:is(:focus-within, [data-look='focus']) {
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='field-frame'][data-appearance='chip'] {
+      --_line: var(--rp-line-field);
+      --_inset: var(--ui-space-sm);
+
+      inline-size: auto;
+      max-inline-size: 100%;
+      block-size: var(--ui-control-sm);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* Words that people edit in place. They stand below the words around them, and the box sticks out by 4 px. */
+    [data-slot='field-frame'][data-appearance='plain'] {
+      --_line: transparent;
+      --_inset: 3px;
+
+      inline-size: calc(100% + 8px);
+      max-inline-size: calc(100% + 8px);
+      margin-inline: -4px;
+
+      /* The title of a page, in the letters of a title. */
+      &[data-size='lg'] {
+        font-family: var(--rp-font-lettering);
+        font-size: var(--ui-text-ui-2xl);
+        font-weight: var(--rp-weight-lettering);
+        line-height: var(--ui-leading-ui-2xl);
+        letter-spacing: var(--rp-tracking);
+      }
+
+      /* Only here: an edge or a cell already says that people can type in it. */
+      &:is(:hover, [data-look='hover']):not(:focus-within, [data-disabled], [data-readonly]) {
+        background: var(--ui-color-hover);
+      }
+    }
+
+    /* As high as its text. The text has its own space, so that a scrollbar stands at the edge. */
+    [data-slot='field-frame'][data-kind='area'][data-appearance][data-size] {
+      gap: 0;
+      block-size: auto;
+      padding-inline: 0;
+    }
+
+    /* Safari zooms in on a field with text below 16 px. */
+    @media (pointer: coarse) {
+      [data-slot='field-frame'][data-appearance][data-size]:not([data-appearance='plain'][data-size='lg']) {
+        font-size: 16px;
+      }
+    }
+
+    /* Fixed text: only the ruled line that it stands on. */
+    [data-slot='field-frame'][data-readonly] {
+      border-color: transparent transparent var(--rp-line-field);
+    }
+
+    [data-slot='field-frame'][data-readonly][data-appearance='plain'] {
+      border-color: transparent;
+    }
+
+    [data-slot='field-frame']:is([data-invalid], :has(> [data-invalid])),
+    [data-slot='field'][data-invalid] [data-slot='field-frame'] {
+      --_line: var(--rp-pencil);
+      --_width: var(--rp-line-strong);
+    }
+
+    /* Words without a box get a line under them, as a corrector draws it. */
+    [data-slot='field-frame'][data-appearance='plain']:is([data-invalid], :has(> [data-invalid])),
+    [data-slot='field'][data-invalid] [data-slot='field-frame'][data-appearance='plain'] {
+      border-color: transparent;
+      background: linear-gradient(var(--_line) 0 0) 0 100% / 100% var(--_width) no-repeat border-box;
+    }
+
+    /* The focus lies inside the red edge, or it would hide it. */
+    [data-slot='field-frame'][data-appearance='cell']:is([data-invalid], :has(> [data-invalid])):is(
+        :focus-within,
+        [data-look='focus']
+      ) {
+      outline-offset: -4px;
+    }
+
+    [data-slot='field-frame'][data-disabled] {
+      border: var(--rp-line-regular) dashed var(--rp-line-off);
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      > * {
+        color: inherit;
+      }
+
+      &[data-appearance='plain'] {
+        border-color: transparent;
+      }
+    }
+
+    @media (forced-colors: active) {
+      /* This mode paints a line that has no colour. */
+      [data-slot='field-frame']:is([data-appearance='cell'], [data-appearance='plain']) {
+        --_line: Canvas;
+      }
+
+      [data-slot='field-frame'][data-readonly]:not([data-appearance='plain']) {
+        border-color: Canvas Canvas CanvasText;
+      }
+
+      [data-slot='field-frame']:is([data-invalid], :has(> [data-invalid])),
+      [data-slot='field'][data-invalid] [data-slot='field-frame'] {
+        --_line: CanvasText;
+        --_width: 3px;
+
+        &[data-appearance='plain'] {
+          padding-inline: 4px;
+          border-color: Canvas Canvas CanvasText;
+          border-inline-width: 0;
+          background: none;
+
+          &[data-kind='area'] {
+            padding-inline: 3px;
+          }
+        }
+      }
+
+      [data-slot='field-frame']:is(:focus-within, [data-look='focus']) {
+        outline-color: Highlight;
+      }
+
+      [data-slot='field-frame'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+      }
+
+      [data-slot='field-frame'][data-appearance='plain']:is([data-readonly], [data-disabled]) {
+        border-color: Canvas;
+      }
+    }
+  }
+}

@@ -1,0 +1,307 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='radio-group'] {
+      --_dot: var(--rp-box);
+      --_gap: 10px;
+
+      gap: 0;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_dot: var(--rp-box-sm);
+        --_gap: 8px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-orientation='horizontal'] {
+        column-gap: 20px;
+      }
+
+      /* Cells of one block, as in `checkbox-group.css`. */
+      &[data-appearance='card'] {
+        isolation: isolate;
+        column-gap: 0;
+        padding-block-start: 1px;
+        padding-inline-start: 1px;
+      }
+    }
+
+    [data-slot='radio-option'] {
+      column-gap: var(--_gap);
+
+      &:not([data-disabled]) {
+        cursor: pointer;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* As wide as its words: a click beside them is no choice. */
+      [data-appearance='list'] > & {
+        align-self: flex-start;
+        align-content: center;
+        min-block-size: max(var(--ui-control-md) - 4px, var(--ui-target-size));
+        padding-block: 4px;
+      }
+
+      [data-appearance='card'] > & {
+        --_line: var(--ui-color-border-control);
+        --_width: var(--rp-line-regular);
+
+        align-content: start;
+        margin-block-start: -1px;
+        margin-inline-start: -1px;
+        padding-block: calc(11px - var(--_width));
+        padding-inline: calc(24px - var(--_width)) calc(13px - var(--_width));
+        border: var(--_width) solid var(--_line);
+
+        &:is(:hover, [data-look='hover']) {
+          background: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          background: var(--ui-color-active);
+        }
+
+        [data-slot='radio-group'][data-invalid] > & {
+          --_line: var(--rp-pencil);
+        }
+
+        &:has(> [data-readonly]) {
+          --_line: var(--rp-line-field);
+
+          background: none;
+        }
+
+        &[data-disabled] {
+          --_line: var(--rp-line-off);
+
+          /* Under the line of its neighbour, or its dashes lie on that line. */
+          z-index: -1;
+          border-style: dashed;
+          background: none;
+        }
+
+        /* Chosen: a thick frame, and a strip of hatch for which each cell keeps room. */
+        &:has(> [data-checked]) {
+          /* What is off has one weight, or its dashes stand beside those of the next card. */
+          &:not([data-disabled]) {
+            --_width: var(--rp-line-strong);
+
+            z-index: 1;
+          }
+
+          &::before {
+            position: absolute;
+            inset-block: 0;
+            inset-inline-start: 0;
+            inline-size: var(--rp-strip);
+            border-inline-end: 1px solid;
+            background: var(--rp-hatch);
+            color: var(--ui-color-border-control);
+            content: '';
+          }
+
+          &:has(> [data-readonly])::before,
+          &[data-disabled]::before {
+            color: var(--_line);
+          }
+        }
+      }
+    }
+
+    /* Round, as the numbered balloons on a drawing. */
+    [data-slot='radio-dot'] {
+      --_line: var(--ui-color-border-control);
+      --_width: var(--rp-line-regular);
+
+      inline-size: var(--_dot);
+      block-size: var(--_dot);
+      border: var(--_width) solid var(--_line);
+      border-radius: var(--ui-radius-full);
+      color: var(--ui-color-text);
+
+      /* The pointer target: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      [data-slot='radio-option']:is(:hover, [data-look='hover']) > & {
+        background: var(--ui-color-hover);
+      }
+
+      [data-slot='radio-option']:is(:active, [data-look='active']) > & {
+        background: var(--ui-color-active);
+      }
+
+      [data-invalid] > * > &,
+      &[data-invalid] {
+        --_line: var(--rp-pencil);
+        --_width: var(--rp-line-strong);
+      }
+
+      &[data-readonly][data-readonly][data-readonly] {
+        --_line: var(--rp-line-field);
+
+        background: none;
+      }
+
+      &[data-disabled][data-disabled][data-disabled] {
+        border: var(--rp-line-regular) dashed var(--rp-line-off);
+        background: none;
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* The whole card answers to the pointer. */
+      [data-slot='radio-group'][data-appearance='card'] > * > & {
+        background: none;
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='radio-mark'] {
+      inline-size: calc(var(--_dot) / 2);
+      block-size: calc(var(--_dot) / 2);
+      border-radius: var(--ui-radius-full);
+
+      &[data-checked] {
+        background: currentcolor;
+      }
+    }
+
+    [data-slot='radio-option-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='radio-option-label'] {
+      user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='radio-option-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+
+    /* A card with a picture. An icon has the colour of the text, a picture has colours of its own. It stands on top. */
+    [data-appearance='card']
+      > [data-slot='radio-option']:has(
+        > [data-slot='radio-option-icon'] > :is(img, picture, svg:not([stroke='currentColor'], [fill='currentColor']))
+      ) {
+      grid-template-columns: auto minmax(0, 1fr);
+
+      > [data-slot='radio-option-icon'] {
+        grid-area: 1 / 1 / auto / -1;
+        inline-size: 100%;
+        block-size: auto;
+        margin-block-end: var(--ui-space-sm);
+        border: 1px solid var(--rp-line-field);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='radio-dot'] {
+        /* Filled, with the dot cut out, as a box that is on. */
+        &[data-checked] {
+          forced-color-adjust: none;
+
+          &[data-slot][data-slot][data-slot] {
+            border-color: CanvasText;
+            background: CanvasText;
+          }
+
+          &[data-slot][data-slot][data-slot][data-disabled] {
+            border-color: GrayText;
+            background: GrayText;
+          }
+        }
+
+        [data-invalid] > * > & {
+          --_width: 3px;
+        }
+
+        /* A full dot hides its edge, so a second line stands around it. */
+        [data-invalid] > * > &[data-checked]:not([data-disabled]) {
+          box-shadow:
+            0 0 0 1px Canvas,
+            0 0 0 3px CanvasText;
+        }
+
+        &[data-disabled][data-disabled][data-disabled] {
+          border-color: GrayText;
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='radio-mark'] {
+        forced-color-adjust: none;
+
+        &[data-checked] {
+          background: Canvas;
+        }
+      }
+
+      [data-slot='radio-option'] {
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        [data-appearance='card'] > &:has(> [data-checked]) {
+          &:not([data-disabled]) {
+            --_width: 3px;
+          }
+
+          /* This mode takes a hatch away. */
+          &::before {
+            forced-color-adjust: none;
+            color: CanvasText;
+          }
+
+          &:has(> [data-readonly])::before {
+            color: CanvasText;
+          }
+
+          &[data-disabled]::before {
+            color: GrayText;
+          }
+        }
+
+        [data-appearance='card'] > &[data-disabled] {
+          border-color: GrayText;
+        }
+      }
+    }
+  }
+}

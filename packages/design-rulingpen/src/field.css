@@ -9,15 +9,25 @@
       }
 
       /* Room for a name in the line. A small control in an inspector needs it too. */
-      &:not([data-appearance='cell'], [data-appearance='chip'])
-        :is([data-slot='text-field'], [data-slot='select-trigger']) {
-        block-size: var(--rp-field);
+      &[data-appearance='form'] :is([data-slot='field-frame'], [data-slot='select-trigger']) {
+        &:not([data-kind='area']) {
+          block-size: var(--rp-field);
+        }
 
         &:is([data-size='xs'], [data-size='sm']) {
-          block-size: calc(var(--rp-field) - 4px);
           --_inset: var(--ui-space-md);
           --_start: var(--ui-space-md);
+
+          &:not([data-kind='area']) {
+            block-size: calc(var(--rp-field) - 4px);
+          }
         }
+      }
+
+      /* Words in place of a name: help and error stand close below them, and begin where they begin. */
+      &[data-appearance='plain'] > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block-start: 2px;
+        padding-inline-start: 0;
       }
     }
 
@@ -32,25 +42,48 @@
     }
 
     /* The name stands in a gap of the top edge. If it needs two lines, the last one stands in the gap. */
-    [data-slot='field'][data-orientation='vertical'] > [data-slot='field-label']:not([data-visually-hidden]) {
+    [data-slot='field'][data-orientation='vertical']:not([data-control='checkbox'], [data-control='switch'])
+      > [data-slot='field-label']:not([data-visually-hidden]) {
+      position: relative;
       z-index: 1;
       justify-self: start;
       max-inline-size: calc(100% - 16px);
       margin-block-end: -8px;
       margin-inline-start: 8px;
       padding-inline: 5px;
-      background: var(--rp-ground);
+      background: var(--rp-gap);
+      text-shadow: var(--rp-halo);
+      pointer-events: none;
+
+      /* Its lower half lies on the box, and a press there is a press on the box. */
+      &::after {
+        position: absolute;
+        inset: 0 0 7px;
+        content: '';
+        pointer-events: auto;
+      }
 
       /* While it divides a page, Chrome forgets a negative margin in a grid, and the name leaves its gap. */
       @media print {
-        position: relative;
         inset-block-start: 8px;
         margin-block-end: 0;
+      }
+
+      /* A shadow is gone there. */
+      @media print, (forced-colors: active) {
+        background: var(--rp-ground);
       }
     }
 
     [data-slot='field-required'] {
       margin-inline-start: 2px;
+
+      /* Too small to keep the edge away with its own shape, see `design-root.css`. */
+      [data-slot='field'][data-orientation='vertical']:not([data-control='checkbox'], [data-control='switch']) > * > & {
+        background: var(--rp-ground);
+        box-shadow: 5px 0 var(--rp-ground);
+        text-shadow: none;
+      }
     }
 
     /* The frame that a design draws around the control. */
@@ -87,8 +120,96 @@
       min-inline-size: 0;
     }
 
+    /* Rows of choices and a slider have no edge, so the field draws it, with the lighter line of a group. */
+    [data-slot='field'][data-orientation='vertical'][data-appearance='form']:not(
+        [data-control='checkbox'],
+        [data-control='switch']
+      )
+      > [data-slot='field-control']:has(
+        > :is(
+          [data-slot='radio-group'][data-appearance='list'],
+          [data-slot='checkbox-group'][data-appearance='list'],
+          [data-slot='checkbox'],
+          [data-slot='switch'],
+          [data-slot='slider']
+        )
+      ) {
+      --_air: 0px;
+
+      min-block-size: var(--rp-field);
+      padding: calc(10px - var(--_air)) calc(12px - var(--_air)) calc(6px - var(--_air));
+      border: var(--rp-line-regular) solid var(--rp-line-field);
+
+      [data-invalid] > & {
+        --_air: 1px;
+
+        border: var(--rp-line-strong) solid var(--rp-pencil);
+      }
+
+      [data-disabled] > & {
+        border: var(--rp-line-regular) dashed var(--rp-line-off);
+      }
+
+      /* As high as a text field, with the line in the middle. */
+      &:has(> :is([data-slot='slider'], [data-slot='checkbox'], [data-slot='switch'])) {
+        display: grid;
+        align-items: center;
+        padding-block: calc((var(--rp-field) - var(--ui-control-md)) / 2 - 1px - var(--_air));
+      }
+
+      &:has([data-slot='slider-marks']) {
+        padding-block: calc(7px - var(--_air));
+      }
+    }
+
+    /* These have edges of their own, and two boxes in each other are one too many. */
+    [data-slot='field'][data-orientation='vertical']:has(
+        > [data-slot='field-control'] > :is([data-slot='segmented-control'], [data-appearance='card'])
+      )
+      > [data-slot='field-label']:not([data-visually-hidden]) {
+      margin-block-end: 6px;
+      margin-inline-start: 0;
+      padding-inline: 0;
+      --rp-ground: transparent;
+
+      ~ :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block-start: 6px;
+        padding-inline-start: 0;
+      }
+    }
+
+    /* One box or one switch beside its name, which is a sentence more often than a name. */
+    [data-slot='field'][data-orientation='vertical']:is([data-control='checkbox'], [data-control='switch']) {
+      column-gap: 10px;
+      padding-block: 4px;
+
+      &[data-control='checkbox'] {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      &[data-control='switch'] {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: var(--ui-space-lg);
+      }
+
+      > [data-slot='field-label'] {
+        color: var(--ui-color-text);
+        font-family: var(--ui-font-ui);
+        font-size: var(--ui-text-ui-md);
+        font-weight: var(--ui-weight-regular);
+        line-height: var(--ui-leading-ui-md);
+        letter-spacing: normal;
+        text-transform: none;
+      }
+
+      > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block-start: 2px;
+        padding-inline-start: 0;
+      }
+    }
+
     /* Name beside the control, on the middle line of the box. */
-    [data-slot='field'][data-orientation='horizontal']:not([data-appearance='cell'], [data-appearance='chip']) {
+    [data-slot='field'][data-orientation='horizontal'][data-appearance='form'] {
       grid-template-columns: minmax(112px, 1fr) minmax(0, 2fr);
       column-gap: var(--ui-space-lg);
 
@@ -100,14 +221,51 @@
       > :not([data-slot='field-label']) {
         grid-column: 2;
       }
+
+      /* What is lower than a text field stands in the middle of the same row. */
+      > [data-slot='field-control']:has(
+          > :is([data-slot='checkbox'], [data-slot='switch'], [data-slot='slider'], [data-slot='segmented-control'])
+        ) {
+        display: grid;
+        align-items: center;
+        min-block-size: var(--rp-field);
+      }
+
+      /* Below the numbers of the marks there is no more to put in the middle: the line stands beside the name. */
+      > [data-slot='field-control']:has([data-slot='slider-marks']) {
+        align-items: start;
+        padding-block-start: calc((var(--rp-field) - var(--ui-control-md)) / 2);
+      }
+
+      > [data-slot='field-control']:has(> [data-appearance='list']) {
+        padding-block-start: calc((var(--rp-field) - max(var(--ui-control-md) - 4px, var(--ui-target-size))) / 2);
+      }
+
+      /* There is no box above them that they stand in line with. */
+      &:is([data-control='checkbox'], [data-control='switch'], [data-control='group'])
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block-start: 0;
+        padding-inline-start: 0;
+      }
     }
 
-    [data-slot='field'][data-invalid] > [data-slot='field-label'] {
+    /* In a joined fieldset the message stands in the same box, below its cell. */
+    [data-slot='fieldset'][data-layout='joined'] [data-slot='field'][data-appearance='cell'] {
+      align-content: start;
+      block-size: auto;
+
+      > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block: 1px 8px;
+      }
+    }
+
+    [data-slot='field'][data-invalid][data-orientation] > [data-slot='field-label'] {
       color: var(--ui-color-danger-text);
     }
 
-    /* Not the help below it: that often says why the field is off, so people must be able to read it. */
-    [data-slot='field'][data-disabled] > [data-slot='field-label'] {
+    /* @unstyled field-description disabled: it often says why the field is off, so people must be able to read it */
+    /* @unstyled field-description invalid: the name, the edge and the message below it say it */
+    [data-slot='field'][data-disabled][data-orientation] > [data-slot='field-label'] {
       color: var(--ui-color-text-disabled);
     }
   }

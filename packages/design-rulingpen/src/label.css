@@ -1,0 +1,37 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The letters of the names in a form. */
+    [data-slot='label'] {
+      color: var(--ui-color-text-secondary);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--rp-weight-lettering);
+      line-height: 16px;
+      letter-spacing: var(--rp-tracking-capitals);
+      text-transform: uppercase;
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* In the colour of the name: red only means that something is wrong. */
+    [data-slot='label-required'] {
+      margin-inline-start: 2px;
+    }
+
+    [data-slot='label-optional'] {
+      font-family: var(--ui-font-ui);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-regular);
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='label'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

@@ -1,0 +1,200 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='checkbox'] {
+      --_box: var(--rp-box);
+      --_mark: 18px;
+
+      column-gap: 10px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_box: var(--rp-box-sm);
+        --_mark: 14px;
+
+        column-gap: 8px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      @media (pointer: coarse) {
+        --_mark: 20px;
+
+        &[data-size='sm'] {
+          --_mark: 18px;
+        }
+      }
+
+      /* As a block, so that the line of a row does not make it higher. */
+      [data-slot='field-control'] > & {
+        display: grid;
+        inline-size: fit-content;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:not([data-disabled]):has(> [data-slot='checkbox-label']) {
+        cursor: pointer;
+      }
+    }
+
+    /* A box on a paper form: people put a mark in it, and it is never filled. */
+    [data-slot='checkbox-box'] {
+      --_line: var(--ui-color-border-control);
+      --_width: var(--rp-line-regular);
+
+      inline-size: var(--_box);
+      block-size: var(--_box);
+      border: var(--_width) solid var(--_line);
+      color: var(--ui-color-text);
+      cursor: pointer;
+
+      /* The pointer target: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      [data-slot='checkbox']:is(:hover, [data-look='hover']) > & {
+        background: var(--ui-color-hover);
+      }
+
+      [data-slot='checkbox']:is(:active, [data-look='active']) > & {
+        background: var(--ui-color-active);
+      }
+
+      &[data-invalid] {
+        --_line: var(--rp-pencil);
+        --_width: var(--rp-line-strong);
+      }
+
+      /* Not to change: the lighter line, and the mark in full ink. */
+      &[data-readonly][data-readonly] {
+        --_line: var(--rp-line-field);
+
+        background: none;
+        cursor: default;
+      }
+
+      &[data-disabled][data-disabled] {
+        border: var(--rp-line-regular) dashed var(--rp-line-off);
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='checkbox-mark'] {
+      > [data-slot='icon'] {
+        inline-size: var(--_mark);
+        block-size: var(--_mark);
+        /* A check has more ink in its lower half than its box, so its middle lies a little too high. */
+        translate: 0 0.5px;
+      }
+
+      > [data-slot='icon'] > svg {
+        stroke-width: 3;
+      }
+
+      &:not([data-checked], [data-indeterminate]) > [data-slot='icon'] {
+        display: none;
+      }
+
+      /* Some of them: a small cut surface. As CSS and not as an icon, so that its lines are whole pixels. */
+      [data-indeterminate] > & {
+        inline-size: calc(var(--_box) / 2);
+        block-size: calc(var(--_box) / 2);
+        border: 1px solid;
+        background: var(--rp-hatch-dense);
+
+        > [data-slot='icon'] {
+          display: none;
+        }
+      }
+    }
+
+    [data-slot='checkbox-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='checkbox-label'] {
+      user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='checkbox-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='checkbox-box'] {
+        /* Filled, with the mark cut out: the colours of the system make a thin mark hard to see. */
+        &:is([data-checked], [data-indeterminate]) {
+          forced-color-adjust: none;
+
+          &[data-slot][data-slot][data-slot] {
+            border-color: CanvasText;
+            background: CanvasText;
+            color: Canvas;
+          }
+
+          &[data-slot][data-slot][data-slot][data-disabled] {
+            border-color: GrayText;
+            background: GrayText;
+          }
+
+          /* A full box hides its edge, so a second line stands around it. */
+          &[data-invalid]:not([data-disabled]) {
+            box-shadow:
+              0 0 0 1px Canvas,
+              0 0 0 3px CanvasText;
+          }
+        }
+
+        &[data-invalid] {
+          --_width: 3px;
+        }
+
+        &[data-disabled][data-disabled] {
+          border-color: GrayText;
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='checkbox'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* One small sheet on the desk: paper with a margin, a thick frame, and centring marks that run through it. */
+    [data-slot='focus-shell'] {
+      container: rp-focus-shell / inline-size;
+      gap: var(--ui-space-lg);
+      padding: var(--ui-space-2xl) var(--ui-space-lg);
+      background: var(--ui-color-canvas);
+    }
+
+    [data-slot='focus-shell-panel'] {
+      position: relative;
+      inline-size: 400px;
+      margin: var(--rp-margin);
+      border: var(--rp-line-strong) solid var(--ui-color-border-control);
+      background: var(--ui-color-surface);
+      /* The margin of the paper, and its edge. */
+      box-shadow:
+        0 0 0 calc(var(--rp-margin) - 1px) var(--ui-color-surface),
+        0 0 0 var(--rp-margin) var(--ui-color-separator);
+
+      &::after {
+        --_c: linear-gradient(var(--ui-color-border-control) 0 0) no-repeat;
+
+        position: absolute;
+        inset: calc(-1px - var(--rp-margin));
+        background:
+          var(--_c) 50% 0 / 2px 24px,
+          var(--_c) 50% 100% / 2px 24px,
+          var(--_c) 0 50% / 24px 2px,
+          var(--_c) 100% 50% / 24px 2px;
+        content: '';
+        pointer-events: none;
+      }
+
+      /* A phone has no room for a margin: the window is the sheet. */
+      @container rp-focus-shell (inline-size < 480px) {
+        inline-size: 100%;
+        margin: 0;
+        border: 0;
+        box-shadow: 0 0 0 100vmax var(--ui-color-surface);
+
+        &::after {
+          display: none;
+        }
+      }
+    }
+
+    [data-slot='focus-shell-header'] {
+      display: flex;
+      flex-direction: column;
+      padding: var(--ui-space-xl) var(--ui-space-xl) 0;
+
+      &:has(> [data-slot='focus-shell-brand']) {
+        padding-block-start: 0;
+      }
+
+      @container rp-focus-shell (inline-size < 480px) {
+        padding-inline: 0;
+      }
+    }
+
+    /* A strip of its own at the head of the sheet, as in a title block. */
+    [data-slot='focus-shell-brand'] {
+      margin-block-end: var(--ui-space-xl);
+      margin-inline: calc(-1 * var(--ui-space-xl));
+      padding: 10px var(--ui-space-xl);
+      border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+      color: var(--ui-color-brand-text);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--rp-weight-lettering);
+      line-height: var(--ui-leading-ui-lg);
+      letter-spacing: var(--rp-tracking);
+
+      @container rp-focus-shell (inline-size < 480px) {
+        margin-inline: 0;
+        padding-inline: 0;
+      }
+    }
+
+    [data-slot='focus-shell-title'] {
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-2xl);
+      font-weight: var(--rp-weight-lettering);
+      line-height: var(--ui-leading-ui-2xl);
+      letter-spacing: var(--rp-tracking);
+      text-wrap-style: balance;
+    }
+
+    [data-slot='focus-shell-description'] {
+      margin-block-start: var(--ui-space-xs);
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='focus-shell-body'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-lg);
+      padding: 20px var(--ui-space-xl) var(--ui-space-xl);
+
+      @container rp-focus-shell (inline-size < 480px) {
+        padding-inline: 0;
+      }
+    }
+
+    [data-slot='focus-shell-legal'] {
+      max-inline-size: 400px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-align: center;
+      text-wrap-style: balance;
+    }
+  }
+}

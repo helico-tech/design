@@ -139,8 +139,10 @@ describe.each(packagedDesigns)('The controls of a FormSection in $id', (design) 
     const box = (name: string): DOMRect => slot(name).getBoundingClientRect();
     const [night, value, section] = [box('switch-track'), box('slider-value'), box('form-section')];
     // Without an edge of its own a select ends with its arrows.
-    const { backgroundColor } = getComputedStyle(slot('select-trigger'));
-    const select = backgroundColor === 'rgba(0, 0, 0, 0)' ? 'select-icon' : 'select-trigger';
+    const { backgroundColor, borderInlineEndColor, borderInlineEndWidth } = getComputedStyle(slot('select-trigger'));
+    const none = 'rgba(0, 0, 0, 0)';
+    const hasEdge = backgroundColor !== none || (borderInlineEndWidth !== '0px' && borderInlineEndColor !== none);
+    const select = hasEdge ? 'select-trigger' : 'select-icon';
     const wide = [select, 'number-field', 'slider'];
     if (design.options.formSection.fieldOrientation === 'horizontal') {
       for (const name of [...wide, 'segmented-control', 'slider-value'])

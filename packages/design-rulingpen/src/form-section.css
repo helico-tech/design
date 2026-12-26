@@ -44,10 +44,40 @@
       }
     }
 
+    /* As many columns as fit. The space below a field is its margin, see `structure.css` of `ui`. */
+    [data-slot='form-section'][data-layout='columns'] > [data-slot='form-section-body'] {
+      gap: 0 var(--ui-space-lg);
+      max-inline-size: 960px;
+      margin-block-end: -14px;
+
+      > * {
+        margin-block-end: 14px;
+      }
+
+      /* The box and the switch stand in the line of the text fields, which are higher here than in a bar. */
+      > [data-slot='field'][data-appearance]:is([data-control='checkbox'], [data-control='switch']) {
+        > [data-slot='field-control'] {
+          block-size: var(--rp-field);
+        }
+
+        > [data-slot='field-label'] {
+          margin-block-start: calc((var(--rp-field) - 1lh) / 2);
+        }
+
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+          inset-block-start: calc((1lh - var(--rp-field)) / 2);
+        }
+      }
+    }
+
+    [data-slot='form-section'][data-layout='columns'] > [data-slot='form-section-footer'] {
+      max-inline-size: 960px;
+    }
+
     /*
- * A long form is a parts list: one frame, thin lines between the cells, the name inside its cell. From four fields on,
- * and then for all sections of that page or dialog, so that two looks never stand on one page.
- */
+     * A long form is a parts list: one frame, thin lines between the cells, the name inside its cell. From four fields on,
+     * and then for all sections of that page or dialog, so that two looks never stand on one page.
+     */
     :is([data-slot='app-shell-content'], [data-slot='dialog-body']):has(
         [data-slot='form-section-body'] > [data-slot='field'][data-orientation='vertical']:nth-child(4)
       )
@@ -55,16 +85,23 @@
       gap: 0;
       border: var(--rp-line-regular) solid var(--ui-color-border-control);
 
+      > * + * {
+        border-block-start: 1px solid var(--rp-line-field);
+      }
+
+      > :not([data-slot='field']) {
+        padding: 13px;
+      }
+
       > [data-slot='field'] {
         position: relative;
         padding-block-end: 2px;
 
-        + [data-slot='field'] {
-          border-block-start: 1px solid var(--rp-line-field);
-        }
-
         /* The cell is the control now: hover, focus and error are drawn on it. */
-        &:is(:focus-within, :has([data-look='focus'])) {
+        &:not([data-control='group'], [data-control='checkbox'], [data-control='switch']):is(
+            :focus-within,
+            :has([data-look='focus'])
+          ) {
           outline: 2px solid var(--ui-color-focus);
           outline-offset: -4px;
         }
@@ -75,7 +112,15 @@
         }
 
         &[data-invalid] {
-          box-shadow: inset 0 0 0 2px var(--rp-pencil);
+          /* On the lines around the cell, and not beside them. */
+          &::before {
+            position: absolute;
+            z-index: 1;
+            inset: -1px;
+            border: var(--rp-line-strong) solid var(--rp-pencil);
+            content: '';
+            pointer-events: none;
+          }
 
           &:is(:focus-within, :has([data-look='focus'])) {
             outline-offset: -6px;
@@ -87,27 +132,169 @@
           outline-offset: -4px;
         }
 
-        > [data-slot='field-label'] {
+        > [data-slot='field-label'][data-slot] {
           margin-block: 7px -3px;
           inset-block-start: 0;
           margin-inline: 8px 0;
-          background: none;
+          padding-inline: 5px;
+          --rp-ground: transparent;
+
+          &::after {
+            inset: 0;
+          }
         }
 
-        > :is([data-slot='field-description'], [data-slot='field-error']) {
+        > :is([data-slot='field-description'], [data-slot='field-error'])[data-slot] {
           margin-block-start: -3px;
           padding-block-end: 6px;
+          padding-inline-start: 13px;
         }
 
-        :is([data-slot='text-field'], [data-slot='select-trigger']) {
-          block-size: max(32px, var(--ui-target-size));
+        :is([data-slot='field-frame'], [data-slot='select-trigger'])[data-appearance='form'] {
           border-color: transparent;
           outline: none;
           box-shadow: none;
 
+          &:not([data-kind='area']) {
+            block-size: max(32px, var(--ui-target-size));
+          }
+
           &::after {
             display: none;
           }
+        }
+
+        [data-slot='text-area-input'][data-slot][data-slot] {
+          --_height: max(32px, var(--ui-target-size));
+        }
+
+        /* The two steps of a number are cells too: their lines run from line to line, past the name and the help. */
+        &:has([data-slot='number-field-stepper']) {
+          --_steps: calc(2 * var(--ui-control-md));
+
+          > [data-slot='field-control'],
+          > [data-slot='field-control'] > [data-slot='number-field'] {
+            position: static;
+          }
+
+          > [data-slot='field-label'][data-slot],
+          > :is([data-slot='field-description'], [data-slot='field-error'])[data-slot] {
+            max-inline-size: calc(100% - 8px - var(--_steps));
+          }
+
+          [data-slot='number-field-stepper'] {
+            inset-block: 0;
+            inset-inline-end: 0;
+          }
+
+          &[data-invalid] [data-slot='number-field-stepper'] {
+            inset-block: 1px;
+            inset-inline-end: 1px;
+          }
+
+          /* The lines end at the focus frame. */
+          &:is(:focus-within, :has([data-look='focus'])) [data-slot='number-field-stepper'] {
+            inset-block: 4px;
+          }
+
+          &[data-invalid]:is(:focus-within, :has([data-look='focus'])) [data-slot='number-field-stepper'] {
+            inset-block: 6px;
+          }
+        }
+
+        /* The cell has the edge already. */
+        &:not([data-control='checkbox'], [data-control='switch'])
+          > [data-slot='field-control']:has(
+            > :is(
+              [data-slot='radio-group'],
+              [data-slot='checkbox-group'],
+              [data-slot='checkbox'],
+              [data-slot='switch'],
+              [data-slot='slider'],
+              [data-slot='segmented-control']
+            )
+          ) {
+          min-block-size: 0;
+          padding: 6px 13px;
+          border: 0;
+
+          &:has(> [data-slot='slider']) {
+            padding-block: 0 2px;
+          }
+
+          /* As far below the name as the first row of a group. */
+          &:has(> :is([data-slot='checkbox'], [data-slot='switch'])) {
+            padding-block: 10px;
+          }
+
+          &:has(> :is([data-appearance='card'], [data-slot='segmented-control'])) {
+            padding-block: 8px 11px;
+          }
+        }
+
+        /* Its name and its control stand on one line, in the middle of a cell of the usual height. */
+        &:is([data-control='checkbox'], [data-control='switch']) {
+          align-content: center;
+          min-block-size: calc(var(--rp-field) + 8px);
+          padding: 8px 13px;
+
+          > [data-slot='field-label'][data-slot] {
+            margin: 0;
+            padding: 0;
+          }
+
+          > :is([data-slot='field-description'], [data-slot='field-error'])[data-slot] {
+            margin-block-start: 0;
+            padding: 0;
+          }
+        }
+      }
+    }
+
+    /*
+     * In columns each cell has a line on every side, on the same pixels as those of its neighbours. So a last row that is
+     * not full leaves no line without an end. The frame lies over the lines at the edge.
+     */
+    :is([data-slot='app-shell-content'], [data-slot='dialog-body']):has(
+        [data-slot='form-section-body'] > [data-slot='field'][data-orientation='vertical']:nth-child(4)
+      )
+      [data-slot='form-section'][data-layout='columns']
+      > [data-slot='form-section-body'] {
+      position: relative;
+      margin-block-end: 0;
+      border: 0;
+      padding-block: 1px 0;
+      padding-inline: 1px 0;
+
+      &::after {
+        position: absolute;
+        inset: 0;
+        border: var(--rp-line-regular) solid var(--ui-color-border-control);
+        content: '';
+        pointer-events: none;
+      }
+
+      > *[data-slot] {
+        border: 1px solid var(--rp-line-field);
+        margin-block: -1px 0;
+        margin-inline: -1px 0;
+      }
+
+      > [data-slot='field']:is([data-control='checkbox'], [data-control='switch']) {
+        padding-block: 0 2px;
+
+        > [data-slot='field-control'][data-slot] {
+          block-size: max(32px, var(--ui-target-size));
+        }
+
+        > [data-slot='field-label'][data-slot] {
+          margin-block-start: calc((max(32px, var(--ui-target-size)) - 1lh) / 2);
+        }
+
+        > :is([data-slot='field-description'], [data-slot='field-error'])[data-slot] {
+          inset-block-start: 0;
+          margin-block-start: -3px;
+          padding-block-end: 6px;
         }
       }
     }
@@ -122,7 +309,7 @@
         isolation: isolate;
 
         /* The ground of a control has a colour here, so it lies under the focus frame of the cell. */
-        :is([data-slot='text-field'], [data-slot='select-trigger']) {
+        :is([data-slot='field-frame'], [data-slot='select-trigger'])[data-appearance='form'] {
           --_width: 0px;
 
           z-index: -1;
@@ -132,9 +319,13 @@
         &[data-invalid] {
           outline: 3px solid CanvasText;
           outline-offset: -3px;
+
+          &::before {
+            display: none;
+          }
         }
 
-        &:focus-within {
+        &:not([data-control='group'], [data-control='checkbox'], [data-control='switch']):focus-within {
           outline-color: Highlight;
         }
       }

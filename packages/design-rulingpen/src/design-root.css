@@ -47,6 +47,20 @@
       }
     }
 
+    /*
+     * A name that stands in the edge of a box. One line gets a clean gap. If it needs more lines, only the first one lies
+     * in the gap, and paper around each letter keeps the edge away from the last one: the edge begins again after it.
+     */
+    :is([data-slot='field-label'], [data-slot='fieldset-legend']) {
+      --rp-gap: linear-gradient(var(--rp-ground) 0 0) 0 0 / 100% 16px no-repeat;
+      --rp-halo:
+        -1px 0 var(--rp-ground), 1px 0 var(--rp-ground), -2px 0 var(--rp-ground), 2px 0 var(--rp-ground),
+        -3px 0 var(--rp-ground), 3px 0 var(--rp-ground), -4px 0 var(--rp-ground), 4px 0 var(--rp-ground),
+        -5px 0 var(--rp-ground), 5px 0 var(--rp-ground), -6px 0 var(--rp-ground), 6px 0 var(--rp-ground),
+        -4px -3px var(--rp-ground), 0px -3px var(--rp-ground), 4px -3px var(--rp-ground), -4px 3px var(--rp-ground),
+        0px 3px var(--rp-ground), 4px 3px var(--rp-ground);
+    }
+
     /* These scripts have no capitals, and space between their letters breaks words apart. */
     :scope,
     * {

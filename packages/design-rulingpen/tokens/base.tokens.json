@@ -70,6 +70,20 @@
         "value": 44,
         "unit": "px"
       }
+    },
+    "box": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "box-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
     }
   },
   "ui": {

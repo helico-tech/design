@@ -3,7 +3,7 @@
     [data-slot='select-trigger'] {
       --_line: var(--ui-color-border-control);
       --_ground: transparent;
-      /* One line that gets thicker, as in `text-field.css`. The words stay in their place. */
+      /* One line that gets thicker, as in `field-frame.css`. The words stay in their place. */
       --_width: var(--rp-line-regular);
       --_start: var(--ui-space-md);
       --_end: 10px;
@@ -121,12 +121,38 @@
       font-size: var(--ui-text-ui-sm);
     }
 
+    /* A value that people change in place: words in a line, and the ground comes with the pointer. */
+    [data-slot='select-trigger'][data-appearance='plain'] {
+      --_line: transparent;
+      --_start: 3px;
+      --_end: 3px;
+
+      inline-size: fit-content;
+      max-inline-size: calc(100% + 8px);
+      gap: var(--ui-space-xs);
+      margin-inline: -4px;
+
+      &:is(:hover, [data-look='hover']) {
+        --_ground: var(--ui-color-hover);
+        --_width: var(--rp-line-regular);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        --_ground: var(--ui-color-active);
+        --_width: var(--rp-line-regular);
+      }
+    }
+
     [data-slot='select-trigger'][data-readonly] {
       --_ground: transparent;
       --_width: var(--rp-line-regular);
 
       border-color: transparent transparent var(--rp-line-field);
       cursor: default;
+
+      &[data-appearance='plain'] {
+        border-color: transparent;
+      }
 
       > [data-slot='select-icon'] {
         visibility: hidden;
@@ -137,6 +163,12 @@
     [data-slot='field'][data-invalid] [data-slot='select-trigger'] {
       --_line: var(--rp-pencil);
       --_width: var(--rp-line-strong);
+
+      /* Words without a box get a line under them, as a corrector draws it. */
+      &[data-appearance='plain'] {
+        border-color: transparent;
+        background: linear-gradient(var(--_line) 0 0) 0 100% / 100% var(--_width) no-repeat border-box var(--_ground);
+      }
     }
 
     [data-slot='select-trigger'][data-disabled] {
@@ -146,6 +178,10 @@
       background: none;
       color: var(--ui-color-text-disabled);
       cursor: default;
+
+      &[data-appearance='plain'] {
+        border-color: transparent;
+      }
 
       > * {
         color: inherit;
@@ -283,6 +319,11 @@
         border-color: Canvas Canvas CanvasText;
       }
 
+      /* This mode paints a line that has no colour. */
+      [data-slot='select-trigger']:is([data-appearance='plain'], [data-appearance='cell']:not([data-invalid])) {
+        border-color: ButtonFace;
+      }
+
       [data-slot='select-item'][data-highlighted] {
         background: Highlight;
         color: HighlightText;
@@ -295,6 +336,11 @@
 
       [data-slot='select-trigger'][data-invalid] {
         --_width: 3px;
+
+        &[data-appearance='plain'] {
+          border-color: ButtonFace ButtonFace ButtonText;
+          background: none;
+        }
       }
 
       :is([data-slot='select-trigger'], [data-slot='select-item'])[data-disabled] {

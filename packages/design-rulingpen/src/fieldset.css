@@ -1,0 +1,202 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /*
+     * A frame around the group, with its name in a gap of the line. The frame is a part of the grid, so that a name of two
+     * lines stands above it and only its last line lies in the gap.
+     */
+    [data-slot='fieldset'] {
+      --_line: var(--rp-line-field);
+      --_width: var(--rp-line-regular);
+
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto;
+
+      &::before {
+        grid-area: 2 / 1 / 5 / 2;
+        border: var(--_width) solid var(--_line);
+        content: '';
+        pointer-events: none;
+      }
+
+      &[data-invalid] {
+        --_line: var(--rp-pencil);
+        --_width: var(--rp-line-strong);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+
+        &::before {
+          border: var(--rp-line-regular) dashed var(--rp-line-off);
+        }
+      }
+    }
+
+    /* In ink, one step stronger than the names of the fields in it. */
+    [data-slot='fieldset-legend'] {
+      z-index: 1;
+      grid-area: 1 / 1;
+      justify-self: start;
+      max-inline-size: calc(100% - 16px);
+      margin-block-end: -8px;
+      margin-inline-start: 8px;
+      padding-inline: 5px;
+      background: var(--rp-gap);
+      text-shadow: var(--rp-halo);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--rp-weight-lettering);
+      line-height: 16px;
+      letter-spacing: var(--rp-tracking-capitals);
+      text-transform: uppercase;
+
+      [data-invalid] > & {
+        color: var(--ui-color-danger-text);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    /* The help keeps its colour: it often says who can change what is off here. */
+    [data-slot='fieldset-description'] {
+      grid-area: 2 / 1;
+      padding: 14px 13px 0;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='fieldset-body'] {
+      grid-area: 3 / 1;
+      gap: var(--ui-space-sm);
+      padding: 16px 13px 13px;
+
+      /* Fields have a name of their own, and need more air than a few boxes. */
+      &:has(> [data-slot='field']) {
+        gap: 14px;
+        padding-block: 18px 16px;
+      }
+
+      /* Rows of choices bring their own space. */
+      &:has(> :is([data-slot='radio-group'], [data-slot='checkbox-group'])[data-appearance='list']) {
+        padding-block: 12px 8px;
+      }
+
+      [data-slot='fieldset-description'] + & {
+        padding-block-start: 10px;
+      }
+    }
+
+    [data-slot='fieldset-error'] {
+      grid-area: 4 / 1;
+      display: flex;
+      gap: 6px;
+      padding: 0 13px 13px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='fieldset-error-text'] {
+      min-inline-size: 0;
+    }
+
+    /* One box with cells: the name in the gap of its edge, help and error below it, as for a field. */
+    [data-slot='fieldset'][data-layout='joined'] {
+      --_line: var(--ui-color-border-control);
+
+      &::before {
+        grid-row: 2;
+      }
+
+      > [data-slot='fieldset-body'] {
+        /* The rows are as high as a field of their own would be. */
+        --ui-control-sm: var(--rp-field);
+
+        grid-row: 2;
+        gap: 0;
+        padding: 1px;
+
+        > * + * {
+          border-block-start: 1px solid var(--rp-line-field);
+        }
+
+        :is([data-slot='field-frame'], [data-slot='select-trigger']) {
+          --_inset: var(--ui-space-md);
+          --_start: var(--ui-space-md);
+          --_end: 10px;
+        }
+      }
+
+      > [data-slot='fieldset-description'] {
+        grid-row: 3;
+        padding: 9px 13px 0;
+      }
+
+      > [data-slot='fieldset-error'] {
+        padding: 9px 13px 0;
+      }
+
+      &[data-invalid] {
+        --_line: var(--rp-pencil);
+      }
+
+      &[data-disabled] > [data-slot='fieldset-body'] {
+        > * + * {
+          border-block-start: 1px dashed var(--rp-line-off);
+        }
+
+        :is([data-slot='field-frame'], [data-slot='select-trigger']) {
+          border-color: transparent;
+        }
+      }
+
+      /* One wrong cell: its red line lies on the lines around it, and not beside them. */
+      @media not (forced-colors: active) {
+        :is([data-slot='field-frame'], [data-slot='select-trigger'])[data-appearance='cell']:is(
+            [data-invalid],
+            :has(> [data-invalid])
+          ):not(:focus-within, :focus-visible, [data-look='focus']) {
+          border-color: transparent;
+          outline: var(--rp-line-strong) solid var(--rp-pencil);
+          outline-offset: -1px;
+        }
+      }
+
+      /* The first cell begins below the line of a wrong box, and the name lies over both. */
+      &[data-invalid] > [data-slot='fieldset-body'] {
+        padding: 2px;
+      }
+    }
+
+    /* A shadow is gone there. */
+    @media print, (forced-colors: active) {
+      [data-slot='fieldset-legend'] {
+        background: var(--rp-ground);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='fieldset'][data-invalid] {
+        --_width: 3px;
+      }
+
+      [data-slot='fieldset'][data-disabled] {
+        color: GrayText;
+
+        &::before {
+          border-color: GrayText;
+        }
+      }
+    }
+  }
+}
