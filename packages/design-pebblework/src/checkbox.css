@@ -1,0 +1,211 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='checkbox'] {
+      --_box: var(--pb-box-md);
+
+      column-gap: calc(var(--_box) * 0.5);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_box: var(--pb-box-sm);
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:not([data-disabled]):has(> [data-slot='checkbox-label']) {
+        cursor: pointer;
+      }
+    }
+
+    /* 5-3-2 the other way around: a box is a soft square, and a pebble under your finger. */
+    [data-slot='checkbox-box'] {
+      --_r: 0.3;
+      --_edge: var(--ui-color-border-control);
+      --_face: var(--ui-color-raised);
+      --_text: var(--ui-color-on-accent);
+      --_veil: 0%;
+
+      inline-size: var(--_box);
+      block-size: var(--_box);
+      border: 2px solid var(--_edge);
+      border-radius: calc(var(--_box) * var(--_r));
+      background: color-mix(in srgb, var(--ui-color-text) var(--_veil), var(--_face)) border-box;
+      color: var(--_text);
+      cursor: pointer;
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        border-color var(--ui-duration-fast) var(--ui-ease-standard),
+        background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* Small to the eye, large enough for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-2px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &:is([data-checked], [data-indeterminate]) {
+        --_edge: transparent;
+        --_face: var(--ui-color-accent);
+      }
+
+      [data-slot='checkbox']:is(:hover, [data-look='hover']) > & {
+        --_veil: var(--pb-veil-hover);
+
+        &:is([data-checked], [data-indeterminate]) {
+          --_face: var(--ui-color-accent-hover);
+          --_veil: 0%;
+        }
+      }
+
+      [data-slot='checkbox']:is(:active, [data-look='active']) > & {
+        --_r: 0.5;
+        --_veil: var(--pb-veil-active);
+        transition-duration: var(--ui-duration-fast), 0s, 0s;
+
+        &:is([data-checked], [data-indeterminate]) {
+          --_face: var(--ui-color-accent-active);
+          --_veil: 0%;
+        }
+      }
+
+      &[data-invalid]:not([data-disabled]) {
+        --_edge: var(--ui-color-danger);
+
+        &:is([data-checked], [data-indeterminate]) {
+          --_edge: transparent;
+          --_face: var(--ui-color-danger);
+          --_text: var(--ui-color-on-danger);
+        }
+      }
+
+      &[data-readonly][data-slot][data-slot][data-slot] {
+        --_r: 0.3;
+        --_edge: var(--ui-color-border);
+        --_face: transparent;
+        --_text: var(--ui-color-text);
+        --_veil: 0%;
+        cursor: default;
+      }
+
+      &[data-disabled][data-slot][data-slot][data-slot] {
+        --_r: 0.3;
+        --_edge: var(--ui-color-text-disabled);
+        --_face: var(--ui-color-selected);
+        --_text: var(--ui-color-surface);
+        --_veil: 0%;
+        cursor: default;
+
+        &:is([data-checked], [data-indeterminate]) {
+          --_edge: transparent;
+          --_face: var(--ui-color-text-disabled);
+        }
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    /* The mark stays in the page and is drawn from its start, as you would by hand. */
+    [data-slot='checkbox-mark'] {
+      clip-path: inset(0);
+      transition: clip-path var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:not([data-checked], [data-indeterminate]) {
+        clip-path: inset(0 100% 0 0);
+      }
+
+      > [data-slot='icon'] {
+        --pb-line: 3.5;
+
+        inline-size: calc(var(--_box) * 0.75);
+        block-size: calc(var(--_box) * 0.75);
+      }
+    }
+
+    [data-slot='checkbox-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='checkbox-label'] {
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='checkbox-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+        text-decoration: underline;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='checkbox-box'] {
+        border-color: ButtonBorder;
+
+        &:is([data-checked], [data-indeterminate]) {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+          background: CanvasText;
+
+          &[data-slot][data-slot][data-slot][data-slot] {
+            --_text: Canvas;
+          }
+        }
+
+        &[data-invalid] {
+          border-width: 3px;
+        }
+
+        /* A full box hides its edge, so a second line stands around it. */
+        &[data-invalid]:not([data-disabled]):is([data-checked], [data-indeterminate]) {
+          box-shadow:
+            0 0 0 1px Canvas,
+            0 0 0 3px CanvasText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+
+          &:is([data-checked], [data-indeterminate]) {
+            background: GrayText;
+          }
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='checkbox'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

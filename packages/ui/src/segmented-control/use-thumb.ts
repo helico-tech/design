@@ -39,8 +39,9 @@ export function useThumb(thumb: HTMLElement | null, value: string | null, order:
     else jump();
     let isFirst = true;
     const observer = new ResizeObserver(() => {
-      // It always reports once at the start, and a jump would then end the slide.
-      if (!isFirst) jump();
+      // It always reports once at the start, and a jump would then end the slide. A font can have come just before it.
+      if (isFirst) place();
+      else jump();
       isFirst = false;
     });
     observer.observe(control);

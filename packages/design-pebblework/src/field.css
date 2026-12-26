@@ -5,23 +5,29 @@
       gap: 8px;
       align-content: start;
 
-      &[data-orientation='horizontal'] {
+      &[data-orientation='horizontal'][data-appearance='form'] {
         grid-template-columns: minmax(88px, 2fr) minmax(0, 3fr);
         column-gap: 12px;
-        align-items: center;
+        /* On the first line, also beside a list or a long text. */
+        align-items: baseline;
 
         > :is([data-slot='field-description'], [data-slot='field-error']) {
           grid-column: 2;
         }
       }
 
-      &[data-appearance='cell'],
-      &[data-appearance='chip'] {
+      [data-density='compact'] & {
+        row-gap: 4px;
+      }
+
+      /* Without a name to see, help and error stand close below the control. */
+      &:is([data-appearance='cell'], [data-appearance='chip'], [data-appearance='plain']) {
         gap: 2px;
       }
 
-      [data-density='compact'] & {
-        row-gap: 4px;
+      /* The box or the switch stands beside its name, not below it. */
+      &[data-orientation='vertical']:is([data-control='checkbox'], [data-control='switch']) {
+        gap: 2px 10px;
       }
     }
 
@@ -36,6 +42,10 @@
       }
     }
 
+    /* @unstyled field-label invalid: the edge of the control and the message say it */
+    /* @unstyled field-description invalid: the help is still true */
+    /* @unstyled field-description disabled: it often says who can change what is off here */
+
     [data-slot='field-required'] {
       margin-inline-start: 4px;
       color: var(--ui-color-danger-text);
@@ -47,6 +57,16 @@
       --pb-control-box-sm: var(--pb-field-sm);
       --pb-control-box-md: var(--pb-field-md);
       --pb-control-box-lg: var(--pb-field-lg);
+    }
+
+    /* The rows of a list have air of their own. Without it here, the first box is as far from the name as a box alone. */
+    [data-slot='field-control'] > :is([data-slot='checkbox-group'], [data-slot='radio-group'])[data-appearance='list'] {
+      margin-block: -6px;
+
+      &[data-size='sm'],
+      [data-density='compact'] & {
+        margin-block: -4px;
+      }
     }
 
     [data-slot='field-description'] {
@@ -76,6 +96,12 @@
 
     [data-slot='field-error-text'] {
       min-inline-size: 0;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='field'][data-disabled] > [data-slot='field-label'] {
+        color: GrayText;
+      }
     }
 
     @keyframes pb-settle {

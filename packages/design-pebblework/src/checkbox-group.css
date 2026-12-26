@@ -1,0 +1,179 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* @unstyled invalid: each box shows it */
+    [data-slot='checkbox-group'] {
+      &[data-orientation='horizontal'] {
+        column-gap: 24px;
+      }
+
+      &[data-appearance='card'] {
+        gap: var(--pb-gap);
+      }
+
+      &[data-appearance='list'] {
+        /* As wide as its words: a click beside them is no choice. */
+        > * {
+          align-self: flex-start;
+        }
+
+        > [data-slot='checkbox'],
+        > [data-slot='checkbox-group-all'] > [data-slot='checkbox'] {
+          align-content: center;
+          min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+          padding-block: 6px;
+
+          &[data-size='sm'] {
+            min-block-size: max(var(--ui-row-sm), var(--ui-target-size));
+            padding-block: 4px;
+          }
+
+          [data-density='compact'] & {
+            min-block-size: max(var(--ui-row-sm), var(--ui-target-size));
+            padding-block: 4px;
+          }
+        }
+      }
+    }
+
+    [data-slot='checkbox-group-all'] {
+      display: flex;
+
+      /* The others stand below the words of the one that switches them all. */
+      [data-orientation='vertical'][data-appearance='list'] > & ~ [data-slot='checkbox'] {
+        margin-inline-start: calc(var(--_box) * 1.5);
+      }
+
+      /* Above a row of cards, and in one line with their boxes. */
+      [data-appearance='card'] > & {
+        flex: 1 0 100%;
+        padding: 4px 17px 12px;
+
+        [data-density='compact'] & {
+          padding: 2px 13px 8px;
+        }
+      }
+    }
+
+    /*
+     * A block of stones. The chosen one takes the colour of a chosen row and lets go of the block. Inside it, all that
+     * reads a public token is right without knowing where it is.
+     */
+    [data-slot='checkbox-group'][data-appearance='card'] > [data-slot='checkbox'] {
+      --_ground: var(--pb-tonal);
+      --_words: var(--pb-on-tonal);
+      --_ink: var(--_words);
+      --_layer: 0%;
+
+      align-content: start;
+      padding: 14px 16px;
+      border: 1px solid transparent;
+      border-radius: var(--pb-radius-inner);
+      background: color-mix(in srgb, var(--_ink) var(--_layer), var(--_ground)) border-box;
+      color: var(--_words);
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      [data-density='compact'] & {
+        padding: 8px 12px;
+      }
+
+      > :is([data-slot='checkbox-description'], [data-slot='checkbox-icon']) {
+        color: inherit;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_layer: var(--pb-veil-hover);
+      }
+
+      &:has(> :is([data-checked], [data-indeterminate])) {
+        --ui-color-border-control: var(--ui-color-on-selection-focused);
+        --ui-color-link: var(--ui-color-on-selection-focused);
+        --_ground: var(--ui-color-selection-focused);
+        --_words: var(--ui-color-on-selection-focused);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_layer: var(--pb-veil-active);
+        transition-duration: var(--ui-duration-fast), 0s;
+      }
+
+      /* A value to read is a stone like the ones that hold it, with an edge when it is on. */
+      &:has(> [data-readonly]) {
+        --_ground: transparent;
+        --_words: var(--ui-color-text);
+        --_layer: 0%;
+
+        border-color: var(--ui-color-separator);
+
+        &:has(> [data-checked]) {
+          border-color: var(--ui-color-border-control);
+        }
+      }
+
+      &[data-disabled] {
+        --_ground: var(--ui-color-selected);
+        --_words: var(--ui-color-text-disabled);
+        --_layer: 0%;
+
+        > [data-slot='checkbox-description'] {
+          color: var(--ui-color-text-secondary);
+        }
+      }
+
+      @media (forced-colors: active) {
+        border-color: ButtonBorder;
+
+        &:has(> [data-checked]) {
+          border-color: CanvasText;
+          outline: 2px solid CanvasText;
+          outline-offset: -3px;
+        }
+
+        &[data-disabled] {
+          --_words: GrayText;
+
+          border-color: GrayText;
+          outline-color: GrayText;
+        }
+      }
+    }
+
+    /* The outer ends of the block are round. */
+    [data-slot='checkbox-group'][data-appearance='card'] {
+      &:not([data-orientation='horizontal']) {
+        > [data-slot='checkbox']:first-child,
+        > [data-slot='checkbox-group-all'] + [data-slot='checkbox'] {
+          border-start-start-radius: var(--ui-radius-lg);
+          border-start-end-radius: var(--ui-radius-lg);
+        }
+
+        > [data-slot='checkbox']:last-child {
+          border-end-start-radius: var(--ui-radius-lg);
+          border-end-end-radius: var(--ui-radius-lg);
+        }
+      }
+
+      &[data-orientation='horizontal'] {
+        > [data-slot='checkbox']:first-child,
+        > [data-slot='checkbox-group-all'] + [data-slot='checkbox'] {
+          border-start-start-radius: var(--ui-radius-lg);
+          border-end-start-radius: var(--ui-radius-lg);
+        }
+
+        > [data-slot='checkbox']:last-child {
+          border-start-end-radius: var(--ui-radius-lg);
+          border-end-end-radius: var(--ui-radius-lg);
+        }
+      }
+
+      > [data-slot='checkbox']:has(> [data-checked]) {
+        border-radius: var(--ui-radius-lg);
+      }
+
+      > [data-slot='checkbox']:not([data-disabled], :has(> [data-readonly])):is(:active, [data-look='active']) {
+        border-radius: var(--ui-radius-sm);
+      }
+    }
+  }
+}

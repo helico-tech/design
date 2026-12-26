@@ -1,0 +1,106 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* One task in the middle of the sand: a stack of two stones, the name of the task and the task. */
+    [data-slot='focus-shell'] {
+      container: pb-focus-shell / inline-size;
+      gap: 20px;
+      padding: 32px 16px;
+      background: var(--ui-color-canvas);
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='focus-shell-panel'] {
+      --_pad: 32px;
+
+      gap: var(--pb-gap);
+      inline-size: 440px;
+
+      [data-density='compact'] & {
+        --_pad: 20px;
+
+        inline-size: 360px;
+      }
+    }
+
+    [data-slot='focus-shell-header'],
+    [data-slot='focus-shell-body'] {
+      padding: var(--_pad);
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-surface);
+    }
+
+    [data-slot='focus-shell-header'] {
+      padding-block-end: calc(var(--_pad) * 0.75);
+      border-end-start-radius: var(--pb-radius-inner);
+      border-end-end-radius: var(--pb-radius-inner);
+    }
+
+    [data-slot='focus-shell-body'] {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-block-start: calc(var(--_pad) * 0.75);
+      border-start-start-radius: var(--pb-radius-inner);
+      border-start-end-radius: var(--pb-radius-inner);
+    }
+
+    [data-slot='focus-shell-brand'] {
+      margin-block-end: 20px;
+      color: var(--ui-color-brand-text);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='focus-shell-title'] {
+      font-size: calc(var(--ui-text-ui-2xl) * 7 / 9);
+      font-weight: var(--ui-weight-strong);
+      line-height: 1.28;
+      letter-spacing: -0.011em;
+      text-wrap-style: balance;
+
+      [data-density='compact'] & {
+        font-size: var(--ui-text-ui-2xl);
+        line-height: var(--ui-leading-ui-2xl);
+      }
+    }
+
+    [data-slot='focus-shell-description'] {
+      margin-block-start: 4px;
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='focus-shell-legal'] {
+      max-inline-size: 400px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-align: center;
+      text-wrap-style: balance;
+    }
+
+    /* A phone has no sand to spare: the stones are as wide as the screen allows. */
+    @container pb-focus-shell (inline-size < 480px) {
+      [data-slot='focus-shell-panel'] {
+        --_pad: 20px;
+
+        inline-size: 100%;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      [data-slot='focus-shell-header'],
+      [data-slot='focus-shell-body'] {
+        box-shadow: inset 0 0 0 1px var(--ui-color-border);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='focus-shell-panel'] {
+        border-radius: var(--ui-radius-xl);
+        outline: 1px solid CanvasText;
+      }
+    }
+  }
+}

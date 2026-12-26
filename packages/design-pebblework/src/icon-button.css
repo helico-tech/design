@@ -9,6 +9,9 @@
       --_veil: 0%;
       --_over: var(--_text);
 
+      /* It has no words, but its place on a line comes from the size they would have. */
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
       inline-size: var(--_h);
       block-size: var(--_h);
       border: 1px solid transparent;
@@ -86,10 +89,16 @@
 
     [data-slot='icon-button'][data-size='xs'] {
       --_h: var(--ui-control-xs);
+
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
     }
 
     [data-slot='icon-button'][data-size='sm'] {
       --_h: var(--ui-control-sm);
+
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
     }
 
     [data-slot='icon-button'][data-size='lg'] {

@@ -123,7 +123,9 @@ describe.each(packagedDesigns)('Switch in $id', (design) => {
         </Field>
       </FormSection>,
     );
-    const row = slot('field').getBoundingClientRect();
-    expect(Math.abs(row.right - slot('switch-track').getBoundingClientRect().right)).toBeLessThanOrEqual(1);
+    const row = slot('field');
+    // A design may give each row a ground of its own, and then the row has the space around its content.
+    const end = row.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(row).paddingRight);
+    expect(Math.abs(end - slot('switch-track').getBoundingClientRect().right)).toBeLessThanOrEqual(1);
   });
 });

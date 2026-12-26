@@ -1,5 +1,5 @@
 import { Button, type ChoiceOption, Field, Form, SegmentedControl } from '@helico-tech/ui';
-import { createRef } from 'react';
+import { createRef, useLayoutEffect } from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
@@ -64,6 +64,18 @@ describe.each(designs)('SegmentedControl in $id', (design) => {
     await screen.rerender(at(500, periods.toReversed()));
     await expect.poll(distance).toBeLessThan(1);
     await expect.element(screen.getByRole('radio', { name: 'Week' })).toBeChecked();
+  });
+
+  test('keeps its thumb under the choice when the font comes just after the first measurement', async () => {
+    const LateFont = () => {
+      // After every effect of this drawing, and before the browser says for the first time which size things have.
+      useLayoutEffect(() => {
+        queueMicrotask(() => slot('segmented-control').style.setProperty('letter-spacing', '4px'));
+      }, []);
+      return <SegmentedControl aria-label="Period" items={periods} />;
+    };
+    await renderIn(design, <LateFont />);
+    await expect.poll(distance).toBeLessThan(1);
   });
 
   test('always has one on: the first that can be, and never none', async () => {

@@ -1,0 +1,285 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /*
+     * A block of stones with one dark pill that slides over it. The pill lies between the stones and their words: the
+     * segments have no layer of their own, and the words have one.
+     */
+    [data-slot='segmented-control'] {
+      --_h: var(--ui-control-md);
+      --_tick: var(--ui-icon-sm);
+
+      isolation: isolate;
+      gap: var(--pb-gap);
+      block-size: var(--_h);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+      vertical-align: middle;
+      user-select: none;
+      -webkit-user-select: none;
+
+      &[data-size='sm'] {
+        --_h: var(--ui-control-sm);
+        --_tick: 14px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_h: var(--ui-control-lg);
+      }
+
+      /* A table asks how small it can be, and the answer is not "without words". */
+      :is(td, th) &:not([data-full-width]) {
+        min-inline-size: max-content;
+      }
+
+      &[data-invalid]:not([data-disabled]) {
+        border-radius: calc(var(--_h) * 0.5);
+        outline: 2px solid var(--ui-color-danger);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='segmented-control-thumb'] {
+      z-index: 1;
+      inset-block: 0;
+      border: 1px solid transparent;
+      border-radius: calc(var(--_h) * 0.5);
+      background: var(--pb-tonal-on) border-box;
+      transition:
+        inset-inline-start var(--ui-duration-slow) var(--pb-ease-spring),
+        inline-size var(--ui-duration-slow) var(--pb-ease-spring),
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      [data-slot='segmented-control']:has(> [data-checked]:is(:hover, [data-look='hover'])) > & {
+        background: color-mix(in srgb, var(--pb-on-tonal-on) var(--pb-veil-hover), var(--pb-tonal-on)) border-box;
+      }
+
+      [data-slot='segmented-control']:has(> [data-checked]:is(:active, [data-look='active'])) > & {
+        border-radius: calc(var(--_h) * 0.2);
+        background: color-mix(in srgb, var(--pb-on-tonal-on) var(--pb-veil-active), var(--pb-tonal-on)) border-box;
+      }
+
+      [data-readonly] > &[data-slot] {
+        border-radius: calc(var(--_h) * 0.5);
+        background: var(--ui-color-selected) border-box;
+      }
+
+      [data-disabled] > &[data-slot],
+      [data-slot='segmented-control']:has(> [data-checked][data-disabled]) > &[data-slot] {
+        border-radius: calc(var(--_h) * 0.5);
+        background: var(--ui-color-selection-unfocused) border-box;
+      }
+    }
+
+    [data-slot='segment'] {
+      --_face: var(--pb-tonal);
+      --_text: var(--pb-on-tonal);
+      --_veil: 0%;
+
+      z-index: auto;
+      padding-inline: calc(var(--_h) * 0.4);
+      border: 1px solid transparent;
+      border-radius: var(--pb-radius-inner);
+      background: color-mix(in srgb, var(--_text) var(--_veil), var(--_face)) border-box;
+      color: var(--_text);
+      cursor: pointer;
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* The outer ends of the block are round. */
+      [data-slot='segmented-control-thumb'] + & {
+        border-start-start-radius: calc(var(--_h) * 0.5);
+        border-end-start-radius: calc(var(--_h) * 0.5);
+      }
+
+      &:last-of-type {
+        border-start-end-radius: calc(var(--_h) * 0.5);
+        border-end-end-radius: calc(var(--_h) * 0.5);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--pb-veil-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: var(--pb-veil-active);
+
+        border-radius: calc(var(--_h) * 0.2);
+      }
+
+      &[data-readonly] {
+        --_face: transparent;
+        --_text: var(--ui-color-text-secondary);
+        --_veil: 0%;
+
+        border-color: var(--ui-color-separator);
+        cursor: default;
+      }
+
+      /* The pill covers its stone, which goes when the pill has arrived. The words wait for it too. */
+      &[data-checked] {
+        --_face: transparent;
+        --_text: var(--pb-on-tonal-on);
+        --_veil: 0%;
+
+        border-color: transparent;
+        border-radius: calc(var(--_h) * 0.5);
+        transition:
+          border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+          color var(--ui-duration-fast) var(--ui-ease-standard) var(--ui-duration-fast),
+          background-color var(--ui-duration-fast) var(--ui-ease-standard) var(--ui-duration-base);
+
+        &:is(:active, [data-look='active']) {
+          border-radius: calc(var(--_h) * 0.2);
+        }
+
+        &[data-readonly] {
+          --_text: var(--ui-color-text);
+        }
+      }
+
+      &[data-disabled] {
+        --_face: var(--ui-color-selected);
+        --_text: var(--ui-color-text-disabled);
+        --_veil: 0%;
+        cursor: default;
+
+        &[data-checked] {
+          --_face: transparent;
+        }
+      }
+
+      /* Above the stones beside it. On the chosen one the pill draws the ring too, and stays where it is. */
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+
+        &:not([data-checked]) {
+          z-index: 2;
+        }
+      }
+    }
+
+    [data-slot='segmented-control']:has(> [data-checked]:is(:focus-visible, [data-look='focus']))
+      > [data-slot='segmented-control-thumb'] {
+      outline: 3px solid var(--ui-color-focus);
+      outline-offset: 2px;
+    }
+
+    /*
+     * The chosen one has a tick before its words. Every other one keeps the same room free, half of it on each side, so
+     * nothing beside it moves. Without room in the row this air is the first to go. With an icon there is no tick.
+     */
+    [data-slot='segment']:not(:has(> [data-slot='segment-icon'])) {
+      &::before,
+      &::after {
+        flex-shrink: 99999;
+        inline-size: calc(var(--_tick) / 2 + 3px);
+        content: '';
+      }
+
+      &[data-checked] {
+        &::before {
+          z-index: 2;
+          inline-size: var(--_tick);
+          aspect-ratio: 1;
+          margin-inline-end: 6px;
+          background: currentcolor;
+          clip-path: polygon(
+            76.4% 22.5%,
+            81.1% 20.4%,
+            85.8% 22.3%,
+            87.9% 26.9%,
+            86.1% 31.7%,
+            44.4% 75.4%,
+            41.4% 77.2%,
+            37.9% 77.3%,
+            34.9% 75.5%,
+            14% 54.7%,
+            12.1% 50%,
+            14% 45.3%,
+            18.8% 43.3%,
+            23.5% 45.3%,
+            39.5% 61.3%
+          );
+        }
+
+        &::after {
+          inline-size: 0;
+        }
+      }
+    }
+
+    [data-slot='segment-icon'],
+    [data-slot='segment-label'] {
+      z-index: 2;
+
+      /* The pointer target: the whole segment, up to the middle of the space beside it, and 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset-block: min(-1px, (100% - var(--ui-target-size)) / 2 - 1px);
+        inset-inline: calc(var(--pb-gap) / -2 - 1px);
+        content: '';
+      }
+    }
+
+    [data-slot='segment-icon'] {
+      [data-size='sm'] > * > & {
+        --pb-line: 2.4;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:not(:only-child) {
+        margin-inline: -4px 8px;
+      }
+    }
+
+    [data-slot='segment-label'] {
+      min-inline-size: 0;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='segmented-control-thumb'][data-slot][data-slot][data-slot][data-slot] {
+        forced-color-adjust: none;
+        background: Highlight;
+        outline-color: CanvasText;
+
+        [data-disabled] > &[data-slot],
+        [data-slot='segmented-control']:has(> [data-checked][data-disabled]) > &[data-slot] {
+          border: 3px solid GrayText;
+          background: Canvas;
+        }
+      }
+
+      [data-slot='segment'] {
+        border-color: ButtonBorder;
+
+        &[data-checked]:not([data-disabled]) {
+          border-color: Highlight;
+          background: transparent;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+
+        &::before {
+          forced-color-adjust: none;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+        }
+      }
+    }
+  }
+}

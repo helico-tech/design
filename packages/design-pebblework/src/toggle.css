@@ -1,0 +1,149 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* The same stone as a button: round when it is off, a soft square in another tone when it is on. */
+    [data-slot='toggle'] {
+      --_h: var(--ui-control-md);
+      --_r: 0.5;
+      --_face: transparent;
+      --_text: var(--ui-color-text-secondary);
+      --_veil: 0%;
+
+      position: relative;
+      gap: 8px;
+      max-inline-size: 100%;
+      block-size: var(--_h);
+      padding-inline: calc(var(--_h) * 0.45);
+      border: 1px solid transparent;
+      border-radius: calc(var(--_h) * var(--_r));
+      background: color-mix(in srgb, var(--_text) var(--_veil), var(--_face)) border-box;
+      color: var(--_text);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* Small to the eye, large enough for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2 - 1px);
+        content: '';
+      }
+
+      &[data-variant='secondary'] {
+        --_face: var(--pb-tonal);
+        --_text: var(--pb-on-tonal);
+      }
+
+      &[data-size='xs'] {
+        --_h: var(--ui-control-xs);
+
+        gap: 4px;
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        --_h: var(--ui-control-sm);
+
+        gap: 6px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_h: var(--ui-control-lg);
+      }
+
+      &[data-icon-only] {
+        inline-size: var(--_h);
+        padding-inline: 0;
+      }
+
+      &[data-pressed] {
+        --_r: 0.3;
+        --_face: var(--pb-tonal-on);
+        --_text: var(--pb-on-tonal-on);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--pb-veil-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_r: 0.2;
+        --_veil: var(--pb-veil-active);
+        transition-duration: var(--ui-duration-fast), 0s;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &[data-disabled] {
+        --_r: 0.5;
+        --_face: transparent;
+        --_text: var(--ui-color-text-disabled);
+        --_veil: 0%;
+        cursor: default;
+
+        &[data-variant='secondary'] {
+          --_face: var(--ui-color-selected);
+        }
+
+        &[data-pressed] {
+          --_r: 0.3;
+          --_face: var(--ui-color-selection-unfocused);
+        }
+      }
+    }
+
+    [data-slot='toggle-icon'] {
+      /* A drawing has air of its own. Without this the side with the icon looks wider. */
+      :not([data-icon-only]) > & {
+        margin-inline-start: -4px;
+      }
+
+      :is([data-size='xs'], [data-size='sm']) > & {
+        --pb-line: 2.4;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* @unstyled toggle-label: the toggle gives it its letters */
+
+    @media (forced-colors: active) {
+      [data-slot='toggle'][data-variant='secondary'] {
+        border-color: ButtonBorder;
+      }
+
+      [data-slot='toggle'][data-pressed]:not([data-disabled]) {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='toggle']:is(:focus-visible, [data-look='focus']) {
+        outline-color: CanvasText;
+      }
+
+      [data-slot='toggle'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+
+        &[data-pressed] {
+          border-width: 3px;
+        }
+      }
+    }
+  }
+}

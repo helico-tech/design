@@ -1,0 +1,294 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /*
+     * Two stones and a bar. The handle is free on both sides, so the ground shows there and no colour of it is known here.
+     * For that the filled part is as long as the whole line, with the value as its inside: `--start-position` and
+     * `--relative-size` of Base UI, as padding. Its two shapes are then the filled stone and the free one.
+     */
+    [data-slot='slider'] {
+      --_thumb: 4px;
+      --_thick: var(--pb-track-md);
+      --_long: var(--pb-handle-md);
+      --_free: 4px;
+      --_line-color: var(--pb-track);
+      --_fill: var(--ui-color-accent);
+      --_tick: var(--ui-color-border-control);
+
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_thick: var(--pb-track-sm);
+        --_long: var(--pb-handle-sm);
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-invalid] {
+        --_fill: var(--ui-color-danger);
+      }
+
+      &[data-disabled] {
+        --_line-color: var(--ui-color-selected);
+        --_fill: var(--ui-color-text-disabled);
+        --_tick: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* The ring has the colour of the filled part. So the stones make room for it, and the ground stays around it. */
+      &:has([data-slot='slider-thumb'] :focus-visible),
+      &[data-look='focus'] {
+        --_free: 7px;
+      }
+    }
+
+    [data-slot='slider-control'] {
+      cursor: pointer;
+
+      &[data-disabled] {
+        cursor: default;
+      }
+    }
+
+    /* @unstyled slider-track invalid: the part of it that is filled is red */
+    [data-slot='slider-track'] {
+      block-size: var(--_thick);
+
+      /* Percentages of a padding follow the direction of the words. So the words go up here, and the rules are the same. */
+      &[data-orientation='vertical'] {
+        writing-mode: vertical-rl;
+        direction: rtl;
+        block-size: var(--_thick);
+        inline-size: 100%;
+      }
+    }
+
+    [data-slot='slider-indicator'] {
+      --_from: var(--start-position, 0%);
+      --_part: var(--relative-size, 0%);
+
+      display: grid;
+      grid-template-columns: 100%;
+      box-sizing: content-box;
+      overflow: clip;
+      margin-inline-start: calc(-1 * var(--_from));
+      padding-inline: var(--_from) calc(100% - var(--_from) - var(--_part));
+      border-radius: calc(var(--_thick) * 0.5);
+
+      &::before,
+      &::after {
+        grid-area: 1 / 1;
+        content: '';
+      }
+
+      &::before {
+        margin-inline: calc(var(--_free) + var(--_thumb) / 2);
+        border-radius: var(--pb-radius-inner);
+        background: var(--_fill);
+      }
+
+      /*
+       * Everything outside the two handles. A shadow ends square there. So the last few pixels of both free stones are
+       * drawn: two half circles above each other, and a strip that fills the space between them.
+       */
+      &::after {
+        --_corner: calc(var(--_thick) / 4);
+        --_disc: var(--_line-color) calc(var(--_corner) - 0.25px), transparent calc(var(--_corner) + 0.25px);
+        --_strip: linear-gradient(var(--_line-color) 0 0);
+
+        margin-inline: calc(-1 * (var(--_free) + var(--_thumb) / 2 + var(--_corner)));
+        background:
+          radial-gradient(circle at left, var(--_disc)) left top / var(--_corner) 50% repeat-y,
+          radial-gradient(circle at right, var(--_disc)) right top / var(--_corner) 50% repeat-y,
+          var(--_strip) left / var(--_corner) 50% no-repeat,
+          var(--_strip) right / var(--_corner) 50% no-repeat;
+        box-shadow: 0 0 0 100vmax var(--_line-color);
+      }
+
+      &[data-orientation='vertical']::after {
+        background:
+          radial-gradient(circle at top, var(--_disc)) left top / 50% var(--_corner) repeat-x,
+          radial-gradient(circle at bottom, var(--_disc)) left bottom / 50% var(--_corner) repeat-x,
+          var(--_strip) top / 50% var(--_corner) no-repeat,
+          var(--_strip) bottom / 50% var(--_corner) no-repeat;
+      }
+
+      /* One handle: the value begins at the start of the line, and the free part is one stone. */
+      [data-slot='slider-track']:not(:has(> [data-slot='slider-thumb'] ~ [data-slot='slider-thumb'])) > & {
+        --_from: 0%;
+        --_part: var(--start-position, 0%);
+
+        &::before {
+          margin-inline-start: 0;
+        }
+
+        &::after {
+          inline-size: 100vmax;
+          margin-inline-start: calc(100% + var(--_free) + var(--_thumb) / 2);
+          border-radius: var(--pb-radius-inner);
+          background: var(--_line-color);
+          box-shadow: none;
+        }
+      }
+    }
+
+    [data-slot='slider-thumb'] {
+      writing-mode: horizontal-tb;
+      inline-size: var(--_thumb);
+      block-size: var(--_long);
+
+      &[data-orientation='vertical'] {
+        inline-size: var(--_long);
+        block-size: var(--_thumb);
+      }
+
+      /* The bar is a layer of its own: it gets thin under your finger, and its place stays the same. */
+      &::before {
+        position: absolute;
+        inset: 0;
+        border-radius: 2px;
+        background: var(--_fill);
+        content: '';
+        transition:
+          inset var(--ui-duration-fast) var(--ui-ease-emphasized),
+          background-color var(--ui-duration-fast) var(--ui-ease-standard);
+      }
+
+      /* The place to press: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &:has(:focus-visible),
+      [data-look='focus'] & {
+        border-radius: 2px;
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='slider']:not([data-disabled], [data-invalid]) {
+      &:is(:hover, [data-look='hover']) {
+        --_fill: var(--ui-color-accent-hover);
+      }
+
+      &:is(:active, [data-look='active'], [data-dragging]) {
+        --_fill: var(--ui-color-accent-active);
+      }
+    }
+
+    [data-slot='slider-thumb']:not([data-disabled]):active,
+    /* A press on the line drags the nearest handle, not both. */
+    [data-dragging] [data-slot='slider-thumb']:is(:focus-within, :nth-child(2):last-child),
+    [data-look='active'] [data-slot='slider-thumb'] {
+      &::before {
+        inset-inline: 1px;
+      }
+
+      &[data-orientation='vertical']::before {
+        inset: 1px 0;
+      }
+    }
+
+    /* @unstyled marked: the marks themselves show it */
+    [data-slot='slider-marks'] {
+      /* Clear of the handle and of its ring. */
+      padding-block-start: 4px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+
+      [data-orientation='vertical'] > & {
+        margin-inline-start: calc((var(--_long) - var(--ui-target-size)) / 2 + 6px);
+        padding-block-start: 0;
+      }
+    }
+
+    /* A small pebble below the line, and its name below that. On the line it would be lost in one of the two colours. */
+    [data-slot='slider-mark'] {
+      gap: 4px;
+
+      &::before {
+        flex: none;
+        inline-size: 4px;
+        block-size: 4px;
+        margin-inline: -2px;
+        border-radius: 2px;
+        background: var(--_tick);
+        content: '';
+      }
+
+      [data-slot='slider'][data-orientation='vertical'] &::before {
+        margin-inline: 0;
+      }
+    }
+
+    [data-slot='slider-mark-label'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* @unstyled slider-value invalid: the line and the handle are red, and a number reads best in ink */
+    [data-slot='slider-value'] {
+      margin-inline-start: 12px;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+
+      [data-slot='slider'][data-orientation='vertical'] > & {
+        margin-block-start: 8px;
+        margin-inline-start: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='slider'][data-orientation][data-size] {
+        --_line-color: Canvas;
+        --_fill: CanvasText;
+        --_tick: CanvasText;
+        /* Without colours the filled part and the handle are one shape in a line with an edge. */
+        --_free: -2px;
+
+        color: CanvasText;
+        /* The filled part says the value, and the colours of the system would take it away. */
+        forced-color-adjust: none;
+
+        &[data-disabled] {
+          --_fill: GrayText;
+          --_tick: GrayText;
+
+          color: GrayText;
+        }
+      }
+
+      [data-slot='slider-marks'] {
+        color: inherit;
+      }
+
+      [data-slot='slider-indicator'] {
+        outline: 1px solid var(--_fill);
+        outline-offset: -1px;
+
+        /* Wrong is a thicker edge, as with a field. */
+        [data-invalid] & {
+          outline-width: 3px;
+          outline-offset: -3px;
+        }
+      }
+
+      [data-slot='slider-thumb'][data-orientation] {
+        &:has(:focus-visible),
+        [data-look='focus'] & {
+          outline-color: Highlight;
+        }
+      }
+    }
+  }
+}
