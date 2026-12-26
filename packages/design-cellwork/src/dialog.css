@@ -1,0 +1,119 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='dialog-backdrop'] {
+      background: var(--ui-color-scrim);
+    }
+
+    [data-slot='dialog-viewport'] {
+      container: cw-dialog / inline-size;
+      padding: var(--cw-line);
+    }
+
+    /* The double line. An outline draws the outer one, so it takes no room and forced colours keep it. */
+    [data-slot='dialog'] {
+      --_line: var(--ui-color-text);
+
+      inline-size: min(64 * var(--cw-cell), 100%);
+      max-block-size: 100%;
+      border: 1px solid var(--_line);
+      outline: 1px solid var(--_line);
+      outline-offset: 2px;
+      background: var(--ui-color-overlay);
+      box-shadow: 0 0 0 3px var(--ui-color-overlay);
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='dialog'][data-size='sm'] {
+      inline-size: min(48 * var(--cw-cell), 100%);
+    }
+
+    [data-slot='dialog'][data-size='lg'] {
+      inline-size: min(96 * var(--cw-cell), 100%);
+    }
+
+    [data-slot='dialog-header'] {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-block-start: calc(-1 * var(--cw-half) - 1px);
+      padding-inline: calc(var(--cw-cell) - 1px);
+    }
+
+    [data-slot='dialog-title'] {
+      /* Covers both lines. */
+      position: relative;
+      z-index: 1;
+      max-inline-size: calc(100% - 5 * var(--cw-cell));
+      padding-inline: var(--cw-cell);
+      background: var(--ui-color-overlay);
+      font-weight: var(--ui-weight-strong);
+      overflow-wrap: anywhere;
+    }
+
+    [data-slot='dialog-description'] {
+      padding: var(--cw-half) var(--cw-cell) 0;
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='dialog-body'] {
+      padding: var(--cw-half) calc(2 * var(--cw-cell) - 1px);
+      /* Where the text is cut there is a line, and none where it ends: the ground scrolls along and covers it there. */
+      background:
+        linear-gradient(var(--ui-color-overlay) 0 0) top / 100% 3px no-repeat local,
+        linear-gradient(var(--ui-color-overlay) 0 0) bottom / 100% 3px no-repeat local,
+        linear-gradient(var(--ui-color-border) 0 0) top / 100% 1px no-repeat,
+        linear-gradient(var(--ui-color-border) 0 0) bottom / 100% 1px no-repeat;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+
+      /* The box of a field starts one cell before its name, so that the names stand below the title. */
+      > [data-slot='field'],
+      > [data-slot='stack']:not([data-direction='row']) > [data-slot='field'],
+      > [data-slot='form'] > [data-slot='field'],
+      > [data-slot='form'] > [data-slot='stack']:not([data-direction='row']) > [data-slot='field'] {
+        margin-inline: calc(-1 * var(--cw-cell));
+      }
+    }
+
+    [data-slot='dialog-footer'] {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      gap: var(--cw-half) var(--cw-cell);
+      justify-content: flex-end;
+      padding: var(--cw-half) calc(2 * var(--cw-cell) - 1px) calc(var(--cw-line) - 1px);
+    }
+
+    /* `[x]` in the top edge. */
+    [data-slot='dialog'] > [data-slot='icon-button']:last-child {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: calc(var(--ui-control-sm) / -2 - 1px);
+      inset-inline-end: var(--cw-cell);
+
+      /* Covers both lines behind the brackets. A finger gets a taller button, but the gap in the edge stays one line. */
+      &:not(:hover, :active) {
+        --_face: linear-gradient(var(--ui-color-overlay) 0 0) center / 100% var(--cw-line) no-repeat;
+      }
+
+      @media (forced-colors: active) {
+        background: ButtonFace;
+      }
+    }
+
+    @container cw-dialog (inline-size < 600px) {
+      [data-slot='dialog-footer'] > * {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}

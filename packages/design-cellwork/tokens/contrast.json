@@ -1,0 +1,184 @@
+{
+  "pairs": [
+    {
+      "text": "cw.rev-secondary",
+      "grounds": ["ui.color.selection-focused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "cw.rev-accent",
+      "grounds": ["ui.color.selection-focused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "cw.rev-success",
+      "grounds": ["ui.color.selection-focused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "cw.rev-warning",
+      "grounds": ["ui.color.selection-focused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "cw.rev-danger",
+      "grounds": ["ui.color.selection-focused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "cw.rev-info",
+      "grounds": ["ui.color.selection-focused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "cw.rev-line",
+      "grounds": ["ui.color.selection-focused"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.selection-range"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.selection-range"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.success-text",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.success-text",
+      "grounds": ["ui.color.surface", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.success-text",
+      "grounds": ["ui.color.surface", "ui.color.selected"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.warning-text",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.warning-text",
+      "grounds": ["ui.color.surface", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.warning-text",
+      "grounds": ["ui.color.surface", "ui.color.selected"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.surface", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.surface", "ui.color.selected"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.info-text",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.info-text",
+      "grounds": ["ui.color.surface", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.info-text",
+      "grounds": ["ui.color.surface", "ui.color.selected"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.border",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.border",
+      "grounds": ["ui.color.sunken"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.border-control",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.border-control",
+      "grounds": ["ui.color.sunken"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.border-control",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.border-control",
+      "grounds": ["ui.color.surface", "ui.color.active"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.border-control",
+      "grounds": ["ui.color.surface", "ui.color.selected"],
+      "minimum": 3
+    },
+    {
+      "text": "cw.accent-line",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "cw.accent-line",
+      "grounds": ["ui.color.sunken"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.selection-cell",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.selection-focused",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.selection-unfocused",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.danger",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.text-placeholder",
+      "grounds": ["ui.color.sunken"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-placeholder",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 4.5
+    }
+  ]
+}

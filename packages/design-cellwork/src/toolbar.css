@@ -1,0 +1,106 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='toolbar'] {
+      justify-content: flex-start;
+
+      &[data-display='label'] {
+        gap: var(--cw-half) var(--cw-cell);
+      }
+
+      /* Icons between brackets stand side by side. A box needs a cell of its own around it, or it touches them. */
+      &:is([data-display='icon'], [data-display='primaryLabel']) {
+        gap: 0;
+
+        > :is([data-slot='button'], [data-variant='primary']):not(:first-child),
+        > :is([data-slot='button'], [data-variant='primary']) + [data-slot='icon-button'] {
+          margin-inline-start: var(--cw-cell);
+        }
+      }
+    }
+
+    /*
+     * Joined: neighbours share one line. Each one lies a pixel over the one before it and is a pixel wider, so its words stay
+     * in their cells.
+     */
+    [data-slot='toolbar-group'] {
+      gap: 0;
+
+      > :is([data-slot='button'], [data-slot='icon-button'][data-size='xs']) + *,
+      > [data-slot='icon-button'][data-pressed] + [data-slot='icon-button'][data-pressed] {
+        margin-inline-start: -1px;
+      }
+
+      > [data-slot='button'] + [data-slot='button'] {
+        padding-inline-start: calc(2 * var(--cw-cell) + 1px);
+
+        &[data-size='xs'] {
+          padding-inline-start: calc(var(--cw-cell) + 1px);
+        }
+
+        &[data-size='lg'] {
+          padding-inline-start: calc(3 * var(--cw-cell) + 1px);
+        }
+      }
+
+      > [data-slot='icon-button'][data-size='xs'] + [data-slot='icon-button'],
+      > [data-slot='icon-button'][data-pressed] + [data-slot='icon-button'][data-pressed] {
+        inline-size: calc(var(--_width) + 1px);
+        padding-inline-start: 1px;
+      }
+
+      /* The one that says something lies on top: what is on, then what is pointed at, then the focus. */
+      > [data-pressed] {
+        position: relative;
+        z-index: 1;
+      }
+
+      > :is([data-slot='button'], [data-slot='icon-button']):is(
+          :hover,
+          :active,
+          [data-look='hover'],
+          [data-look='active']
+        ) {
+        z-index: 2;
+      }
+
+      > :is([data-slot='button'], [data-slot='icon-button']):is(:focus-visible, [data-look='focus']) {
+        z-index: 3;
+      }
+    }
+
+    [data-slot='toolbar-separator'] {
+      flex: none;
+      inline-size: 1px;
+      block-size: var(--cw-line);
+      margin-inline: calc(var(--cw-cell) / 2) calc(var(--cw-cell) / 2 - 1px);
+      background: var(--ui-color-border);
+
+      :is([data-display='icon'], [data-display='primaryLabel']) > & {
+        margin-inline: var(--cw-cell) calc(var(--cw-cell) - 1px);
+      }
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+      }
+    }
+
+    [data-slot='toolbar'] [data-slot='button'][data-pressed] {
+      --_face: var(--ui-color-accent-tint);
+      --_line: var(--ui-color-accent-text);
+      --_text: var(--ui-color-accent-text);
+      --_tick: 100%;
+
+      &:is(:hover, [data-look='hover']) {
+        --_line: var(--ui-color-text);
+      }
+
+      @media (forced-colors: active) {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

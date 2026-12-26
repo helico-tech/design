@@ -32,7 +32,9 @@ describe.each(designPackages())('$id', (design) => {
     for (const name of Object.keys(publicTokens)) expect(css).toContain(`--ui-${name}: `);
     expect(css).toMatch(/--ui-color-text: light-dark\(/);
     expect(css).toContain("[data-accent='teal']");
-    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    // A design whose times are all 0 never moves, so it has nothing to change for people who want less movement.
+    const moves = [...css.matchAll(/--ui-duration-\w+: ([\d.]+)/g)].some(([, time]) => Number(time) > 0);
+    expect(css.includes('@media (prefers-reduced-motion: reduce)')).toBe(moves);
     expect(css).toContain('@media (prefers-contrast: more)');
     expect(css).toBe(readFileSync(path.join(design.dir, 'src/tokens.gen.css'), 'utf8'));
   });

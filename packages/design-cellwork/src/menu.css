@@ -1,0 +1,134 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='menu-positioner'] {
+      outline: none;
+    }
+
+    [data-slot='menu'] {
+      min-inline-size: calc(24 * var(--cw-cell));
+      padding-block: calc(var(--cw-half) - 1px);
+      border: 1px solid var(--ui-color-border);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      outline: none;
+      scrollbar-width: thin;
+    }
+
+    [data-slot='menu-item'] {
+      gap: var(--cw-cell);
+      min-block-size: var(--cw-nav-row);
+      padding-inline: calc(2 * var(--cw-cell));
+      outline: none;
+      cursor: pointer;
+      user-select: none;
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+
+      /* The plate, as in the list of a select. */
+      &[data-highlighted]:not([data-disabled]) {
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--cw-rev-secondary);
+        --ui-color-danger-text: var(--cw-rev-danger);
+
+        background: var(--ui-color-selection-focused);
+
+        &:not([data-tone='danger']) {
+          color: var(--ui-color-on-selection-focused);
+        }
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    /* The tick stands at the end, where it does not push the names to the side. */
+    [data-slot='menu-item-indicator'] {
+      order: 1;
+      visibility: hidden;
+
+      [data-checked] > & {
+        visibility: visible;
+      }
+    }
+
+    [data-slot='menu-item-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      :is([data-disabled], [data-tone='danger']) > & {
+        color: inherit;
+      }
+    }
+
+    /* A name is never cut. It goes on below itself. */
+    [data-slot='menu-item-label'] {
+      padding-inline-end: calc(2 * var(--cw-cell));
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+    }
+
+    [data-slot='menu-item-shortcut'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='menu-separator'] {
+      block-size: 1px;
+      margin-block: calc(var(--cw-half) / 2) calc(var(--cw-half) / 2 - 1px);
+      background: var(--ui-color-border);
+    }
+
+    /* The name of a group brings a line of its own. Two of them close together say nothing more. */
+    [data-slot='menu-separator']:has(+ [data-slot='menu-group'] > [data-slot='menu-group-label']:first-child) {
+      background: none;
+    }
+
+    [data-slot='menu-group'] + [data-slot='menu-group'] {
+      margin-block-start: var(--cw-half);
+    }
+
+    /* A group name with a line that runs to the edge. */
+    [data-slot='menu-group-label'] {
+      display: flex;
+      gap: var(--cw-cell);
+      align-items: center;
+      padding-inline: calc(2 * var(--cw-cell)) 0;
+      color: var(--ui-color-text-secondary);
+
+      &::after {
+        flex: 1;
+        border-block-start: 1px solid var(--ui-color-border);
+        content: '';
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='menu-separator'] {
+        background: CanvasText;
+      }
+
+      [data-slot='menu-item'][data-highlighted] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        > * {
+          color: inherit;
+        }
+      }
+
+      [data-slot='menu-item'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

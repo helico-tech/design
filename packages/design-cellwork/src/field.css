@@ -1,0 +1,101 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The label is the title of the box: it sits in the top edge, on the ground of whatever is around it. */
+    [data-slot='field'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+
+      &:is([data-appearance='cell'], [data-appearance='chip']) {
+        block-size: 100%;
+      }
+    }
+
+    /* In a cell or chip `ui` hides the label, and it must stay hidden. */
+    [data-slot='field-label']:not([data-visually-hidden]) {
+      position: relative;
+      z-index: 1;
+      justify-self: start;
+      margin-block-end: calc(-1 * var(--cw-half));
+      margin-inline: var(--cw-cell) calc(2 * var(--cw-cell));
+      padding-inline: var(--cw-cell);
+      background: var(--cw-ground);
+      color: var(--ui-color-text-secondary);
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      overflow-wrap: anywhere;
+
+      [data-slot='field']:focus-within > & {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='field-required'] {
+      margin-inline-start: var(--cw-cell);
+      color: var(--ui-color-danger-text);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='field-description'],
+    [data-slot='field-error'] {
+      margin-inline: calc(2 * var(--cw-cell)) 0;
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='field-error'] {
+      display: flex;
+      gap: var(--cw-cell);
+      color: var(--ui-color-danger-text);
+
+      > [data-slot='icon'] {
+        block-size: var(--cw-line);
+      }
+    }
+
+    [data-slot='field-error-text'] {
+      min-inline-size: 0;
+    }
+
+    [data-slot='field'][data-orientation='vertical']:not([data-appearance='cell'], [data-appearance='chip'])
+      > [data-slot='field-control']
+      > :is([data-slot='text-field'], [data-slot='select-trigger']) {
+      min-block-size: var(--cw-field);
+      padding-block: calc(var(--cw-half) - 1px) max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half) - 1px);
+    }
+
+    [data-slot='field'][data-orientation='horizontal']:not([data-appearance='cell'], [data-appearance='chip']) {
+      grid-template-columns: minmax(14ch, 1fr) minmax(0, 2fr);
+      column-gap: calc(2 * var(--cw-cell));
+
+      > [data-slot='field-label'] {
+        margin: calc((var(--ui-control-md) - var(--cw-line)) / 2) 0 0;
+        padding: 0;
+        background: none;
+      }
+
+      > :not([data-slot='field-label']) {
+        grid-column: 2;
+      }
+
+      > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-inline: 0;
+      }
+    }
+
+    [data-slot='field'][data-disabled] > [data-slot='field-label'] {
+      color: var(--ui-color-text-disabled);
+    }
+
+    [data-slot='field'][data-invalid] > [data-slot='field-label'] {
+      color: var(--ui-color-danger-text);
+    }
+
+    [data-slot='field-control'] {
+      grid-column: 1;
+    }
+  }
+}

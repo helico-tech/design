@@ -1,0 +1,68 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    :scope:is(:root, [data-slot='design-root'], [data-slot='portal-scope'], [data-slot='app-shell']) {
+      --cw-ground: var(--ui-color-surface);
+
+      color: var(--ui-color-text);
+      font-family: var(--ui-font-ui);
+      font-size: var(--ui-text-ui-md);
+      font-style: normal;
+      font-synthesis: none;
+      font-weight: var(--ui-weight-regular);
+      font-variant: normal;
+      font-variant-ligatures: none;
+      line-height: var(--ui-leading-ui-md);
+      /* JetBrains Mono is 0.6 em wide. This brings every character to a whole cell. */
+      letter-spacing: var(--cw-tracking);
+      text-align: start;
+      text-transform: none;
+      accent-color: var(--ui-color-accent);
+      caret-color: auto;
+      cursor: auto;
+      scrollbar-color: var(--ui-color-border-control) transparent;
+      -webkit-font-smoothing: auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Joined scripts come from another font. Less space between letters would push them over each other. */
+    :lang(ar, fa, ur, he, yi, syr, hi, bn, th) {
+      letter-spacing: normal;
+    }
+
+    :scope:root,
+    :scope[data-slot='design-root'][data-painted] {
+      background: var(--ui-color-canvas);
+    }
+
+    ::selection {
+      background: var(--ui-color-text-selection);
+    }
+
+    /* The space tokens count half lines. Across, the same names count cells. */
+    [data-slot='stack'][data-direction='row'] {
+      column-gap: calc(2 * var(--cw-cell));
+
+      &[data-gap='none'] {
+        column-gap: 0;
+      }
+
+      &:is([data-gap='xs'], [data-gap='sm']) {
+        column-gap: var(--cw-cell);
+      }
+
+      &[data-gap='xl'] {
+        column-gap: calc(3 * var(--cw-cell));
+      }
+
+      &[data-gap='2xl'] {
+        column-gap: calc(4 * var(--cw-cell));
+      }
+    }
+
+    [data-icon='spinner'] {
+      animation-timing-function: steps(8);
+    }
+  }
+}

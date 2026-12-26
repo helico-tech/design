@@ -1,0 +1,192 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Always four cells: bracket, icon of two cells, bracket. */
+    [data-slot='icon-button'] {
+      --_face: linear-gradient(transparent 0 0);
+      --_line: var(--ui-color-border-control);
+      --_text: var(--ui-color-text);
+      --_tick: var(--cw-tick);
+      --_height: var(--ui-control-md);
+      --_width: max(4 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell)));
+      --_inset: calc((var(--_width) - 4 * var(--cw-cell)) / 2 + 2px);
+
+      position: relative;
+      inline-size: var(--_width);
+      block-size: var(--_height);
+      background:
+        linear-gradient(var(--_line) 0 0) left var(--_inset) top calc(50% - 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right var(--_inset) top calc(50% - 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left var(--_inset) top calc(50% + 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right var(--_inset) top calc(50% + 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left var(--_inset) center / 1px 17px no-repeat,
+        linear-gradient(var(--_line) 0 0) right var(--_inset) center / 1px 17px no-repeat,
+        var(--_face);
+      color: var(--_text);
+      cursor: pointer;
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+        --_line: var(--_text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+        --_line: var(--_text);
+        --_tick: 100%;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+
+      &[data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+      }
+
+      &[data-pressed] {
+        --_face: var(--ui-color-accent-tint);
+        --_line: var(--ui-color-accent-text);
+        --_text: var(--ui-color-accent-text);
+
+        &:is(:hover, [data-look='hover']) {
+          --_line: var(--ui-color-text);
+        }
+      }
+
+      &::after {
+        position: absolute;
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+        inset-inline: 0;
+        content: '';
+      }
+    }
+
+    [data-slot='icon-button']:is([data-variant='secondary'], [data-variant='primary'], [data-pressed]) {
+      background:
+        linear-gradient(var(--_line) 0 0) left top / min(var(--_tick), 100%) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right top / min(var(--_tick), 100%) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left bottom / min(var(--_tick), 100%) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right bottom / min(var(--_tick), 100%) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left / 1px 100% no-repeat,
+        linear-gradient(var(--_line) 0 0) right / 1px 100% no-repeat,
+        var(--_face);
+    }
+
+    [data-slot='icon-button'][data-variant='secondary']:not(
+        [data-pressed],
+        :hover,
+        :active,
+        [data-look='hover'],
+        [data-look='active']
+      ) {
+      --_face: var(--ui-color-sunken);
+    }
+
+    [data-slot='icon-button'][data-pressed] {
+      --_tick: 100%;
+    }
+
+    [data-slot='icon-button'][data-variant='primary'] {
+      --_face: var(--ui-color-accent);
+      --_line: var(--cw-accent-line);
+      --_text: var(--ui-color-on-accent);
+      --_tick: 100%;
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-accent-hover);
+      }
+
+      &:is(:active, [data-look='active'], [data-pressed]) {
+        --_face: var(--ui-color-accent-active);
+      }
+
+      /* An amber ring on an amber button needs a line between them. */
+      &:is(:focus-visible, [data-look='focus']) {
+        box-shadow:
+          0 0 0 3px var(--ui-color-focus),
+          inset 0 0 0 2px var(--_text);
+      }
+
+      &[data-tone='danger'] {
+        --_face: var(--ui-color-danger);
+        --_line: var(--ui-color-danger);
+        --_text: var(--ui-color-on-danger);
+
+        &:is(:hover, :active, [data-look='hover'], [data-look='active']) {
+          --_line: var(--ui-color-text);
+        }
+      }
+    }
+
+    [data-slot='icon-button'][data-size='xs'] {
+      --_height: var(--ui-control-xs);
+      --_width: max(3 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell)));
+      --_inset: 0px;
+    }
+
+    [data-slot='icon-button'][data-size='sm'] {
+      --_height: var(--ui-control-sm);
+    }
+
+    [data-slot='icon-button'][data-size='lg'] {
+      --_height: var(--ui-control-lg);
+      --_width: max(5 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell)));
+    }
+
+    [data-slot='icon-button-icon'] {
+      block-size: var(--cw-line);
+    }
+
+    [data-slot='icon-button'][data-disabled]:not([data-loading]) {
+      --_face: linear-gradient(transparent 0 0);
+      --_line: var(--ui-color-text-disabled);
+      --_text: var(--ui-color-text-disabled);
+      --_tick: var(--cw-tick);
+
+      cursor: default;
+    }
+
+    [data-slot='icon-button'][data-loading] {
+      cursor: progress;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='icon-button'] {
+        --_line: ButtonText;
+
+        /* The brackets are gradients, and Firefox drops those here. A real line takes over. */
+        outline: 1px solid ButtonText;
+        outline-offset: -1px;
+
+        /* Highlight is for what is on. The main action is only the strongest button. */
+        &[data-variant='primary']:not([data-disabled]) {
+          background: ButtonText;
+          color: ButtonFace;
+          forced-color-adjust: none;
+        }
+
+        &[data-pressed]:not([data-disabled]) {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px solid Highlight;
+          outline-offset: 1px;
+        }
+
+        &[data-disabled]:not([data-loading]) {
+          --_line: GrayText;
+
+          outline-color: GrayText;
+
+          color: GrayText;
+        }
+      }
+    }
+  }
+}
