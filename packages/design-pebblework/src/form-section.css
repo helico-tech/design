@@ -10,20 +10,13 @@
       /* On a wide screen a field of a whole window is hard to read. */
       max-inline-size: 960px;
 
+      /* The outer ends are round, whatever stands there. A ring of the focus has room inside its stone. */
+      overflow: clip;
+      border-radius: var(--ui-radius-lg);
+
       > *,
       > [data-slot='form-section-body'] > * {
         border-radius: var(--pb-radius-inner);
-      }
-
-      > :first-child {
-        border-start-start-radius: var(--ui-radius-lg);
-        border-start-end-radius: var(--ui-radius-lg);
-      }
-
-      > [data-slot='form-section-footer'],
-      > [data-slot='form-section-body']:last-child > :last-child {
-        border-end-start-radius: var(--ui-radius-lg);
-        border-end-end-radius: var(--ui-radius-lg);
       }
     }
 
@@ -44,31 +37,86 @@
       color: var(--ui-color-text-secondary);
     }
 
-    [data-slot='form-section-body'] {
+    [data-layout='rows'] > [data-slot='form-section-body'] {
       display: flex;
       flex-direction: column;
       gap: var(--pb-gap);
+
+      /* A box stands in one line with the switch in the stone beside it, and its stone is as high. */
+      > [data-control='checkbox'][data-orientation='vertical'] {
+        padding-block: calc(var(--pb-stone-pad) + (var(--pb-switch-md) - var(--ui-leading-ui-md)) / 2);
+      }
     }
 
     /*
-     * With room, two fields share a row, so that the page is a mosaic and no column of wide bars. The first one takes a whole
-     * row when their number is odd. Other things than fields keep the row that they need.
+     * With room, two fields share a row, so that the page is a mosaic and no column of wide bars. A field alone in its row
+     * takes all of it, so there is never a hole. What needs the width has a row of its own: long text, cards, a group of
+     * fields, a name beside its control, and everything that is no field.
      */
     @container pb-form (inline-size >= 600px) {
-      [data-slot='form-section-body']:not(:has(> :not([data-slot='field']))) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      [data-layout='rows'] > [data-slot='form-section-body'] {
+        flex-flow: row wrap;
 
-        > :first-child:nth-last-child(odd) {
-          grid-column: 1 / -1;
+        > * {
+          flex: 1 1 100%;
         }
 
-        [data-slot='form-section'] > &:last-child > :last-child:not(:only-child) {
-          border-end-start-radius: var(--pb-radius-inner);
+        > [data-slot='field'][data-orientation='vertical']:not(
+            :has([data-kind='area'], [data-appearance='card'], [data-slot='segmented-control'][data-full-width])
+          ) {
+          flex-basis: calc(50% - var(--pb-gap));
+        }
+      }
+
+      /* When all are short and their number is odd, the first one is the wide one: it is usually the name. */
+      [data-layout='rows']
+        > [data-slot='form-section-body']:not(
+          :has(
+            > :not([data-slot='field'][data-orientation='vertical']),
+            [data-kind='area'],
+            [data-appearance='card'],
+            [data-slot='segmented-control'][data-full-width]
+          )
+        )
+        > [data-slot='field'][data-orientation]:first-child:nth-last-child(odd) {
+        flex-basis: 100%;
+      }
+    }
+
+    /* Columns are for many short fields: they stand close together on one stone, and their controls on one line. */
+    [data-slot='form-section'][data-layout='columns'] > [data-slot='form-section-body'] {
+      column-gap: var(--pb-stone-pad);
+      padding: var(--pb-stone-pad) var(--pb-stone-pad) 0;
+      background: var(--ui-color-surface);
+
+      > * {
+        margin-block-end: var(--pb-stone-pad);
+        padding: 0;
+        background: none;
+      }
+
+      > [data-slot='field'][data-appearance] {
+        row-gap: 0;
+
+        > [data-slot='field-label'] {
+          margin-block-end: 8px;
         }
 
-        [data-slot='form-section'] > &:last-child > :nth-last-child(2) {
-          border-end-start-radius: var(--ui-radius-lg);
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+          margin-block-start: 8px;
+        }
+
+        /* As high as the fields beside them. */
+        &:is([data-control='checkbox'], [data-control='switch']) {
+          --ui-control-md: var(--pb-field-md);
+
+          > :is([data-slot='field-label'], [data-slot='field-description'], [data-slot='field-error']) {
+            margin-block-end: 0;
+          }
+
+          > :is([data-slot='field-description'], [data-slot='field-error']) {
+            margin-block-start: 2px;
+          }
         }
       }
     }
@@ -78,16 +126,20 @@
     }
 
     @media (prefers-contrast: more) {
-      [data-slot='form-section-header'],
-      [data-slot='form-section-footer'],
-      [data-slot='form-section-body'] > * {
-        box-shadow: inset 0 0 0 1px var(--ui-color-border);
+      /* The space between the stones becomes a line. Round corners would leave a dark spot at every crossing. */
+      [data-slot='form-section'] {
+        border: 1px solid var(--ui-color-border);
+        background: var(--ui-color-border);
+
+        > *,
+        > [data-slot='form-section-body'] > * {
+          border-radius: 0;
+        }
       }
     }
 
     @media (forced-colors: active) {
       [data-slot='form-section'] {
-        border-radius: var(--ui-radius-lg);
         outline: 1px solid CanvasText;
       }
     }

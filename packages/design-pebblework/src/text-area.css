@@ -1,0 +1,57 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* The first line stands where the line of a text field stands. */
+    [data-slot='text-area-input'] {
+      --_lead: var(--ui-leading-ui-lg);
+      --_air: calc((var(--_box, var(--_h)) - var(--_lead)) / 2 - 1px);
+
+      padding-block: var(--_air);
+      padding-inline: var(--_inset);
+      outline: none;
+      line-height: var(--_lead);
+      scrollbar-width: thin;
+
+      /* Below the text and not in it, or a strip of the next line shows there when there is more than fits. */
+      &:not([data-fixed]) {
+        margin-block-end: var(--_air);
+        padding-block-end: 0;
+      }
+
+      @media (pointer: fine) {
+        [data-size='xs'] > & {
+          --_lead: var(--ui-leading-ui-xs);
+        }
+
+        :is([data-size='sm'], [data-appearance='cell'], [data-appearance='plain']) > & {
+          --_lead: var(--ui-leading-ui-md);
+        }
+
+        [data-appearance='chip'] > & {
+          --_lead: var(--ui-leading-ui-sm);
+        }
+      }
+
+      [data-appearance='plain'][data-size='lg'] > & {
+        --_lead: var(--ui-leading-ui-xl);
+      }
+
+      [data-disabled] > & {
+        --ui-color-text-placeholder: currentcolor;
+      }
+    }
+
+    [data-slot='text-area-count'] {
+      padding: 0 var(--_inset) 8px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-xs);
+      user-select: none;
+
+      :is([data-size='xs'], [data-size='sm']) > & {
+        padding-block-end: 4px;
+      }
+    }
+  }
+}

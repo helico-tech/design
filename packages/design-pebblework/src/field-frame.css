@@ -1,0 +1,257 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='field-frame'] {
+      --_h: var(--pb-control-box-md, var(--ui-control-md));
+      --_r: min(var(--ui-radius-md), calc(var(--_h) * 0.3));
+      --_edge: var(--ui-color-border-control);
+      --_line: 1px;
+      /* At least as far as the words in the list of a Select. */
+      --_inset: max(15px, calc(var(--_h) * 0.28));
+      --_face: var(--ui-color-raised);
+
+      position: relative;
+      isolation: isolate;
+      block-size: var(--_h);
+      border: 1px solid var(--_edge);
+      border-radius: var(--_r);
+      background: color-mix(in srgb, var(--ui-color-text) var(--_veil, 0%), var(--_face)) border-box;
+      box-shadow: inset 0 0 0 calc(var(--_line) - 1px) var(--_edge);
+      color: var(--ui-color-text);
+      font-size: var(--pb-field-text);
+      line-height: var(--ui-leading-ui-lg);
+      cursor: text;
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* Small to the eye, large enough for a finger. Below the text, so that a press still goes to it. */
+      &:not([data-appearance='cell'])::after {
+        position: absolute;
+        z-index: -1;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+        content: '';
+      }
+
+      &:is(:focus-within, [data-look='focus']) {
+        --_edge: var(--ui-color-focus);
+
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='field-frame'][data-size='xs'] {
+      --_h: var(--pb-control-box-xs, var(--ui-control-xs));
+      --_inset: calc(var(--_h) * 0.28);
+    }
+
+    [data-slot='field-frame'][data-size='sm'] {
+      --_h: var(--pb-control-box-sm, var(--ui-control-sm));
+      --_inset: calc(var(--_h) * 0.28);
+    }
+
+    [data-slot='field-frame'][data-size='lg'] {
+      --_h: var(--pb-control-box-lg, var(--ui-control-lg));
+    }
+
+    @media (pointer: fine) {
+      [data-slot='field-frame'][data-size='xs'] {
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      [data-slot='field-frame'][data-size='sm'] {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+    }
+
+    [data-slot='field-frame'][data-appearance='cell'] {
+      --_face: transparent;
+      --_edge: transparent;
+      --_h: 100%;
+      --_r: var(--pb-radius-inner);
+      --_inset: var(--pb-cell-pad);
+      --_box: var(--ui-row-xs);
+
+      min-block-size: var(--ui-row-xs);
+
+      /* A phone zooms in on a field with text below 16 px. */
+      @media (pointer: fine) {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      &:is(:focus-within, [data-look='focus']) {
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='field-frame'][data-appearance='chip'] {
+      --_h: var(--ui-control-sm);
+      --_r: calc(var(--_h) * 0.5);
+      --_inset: 12px;
+
+      inline-size: auto;
+      max-inline-size: 100%;
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='field-frame'][data-readonly] {
+      --_face: transparent;
+      --_edge: var(--ui-color-border);
+    }
+
+    [data-slot='field-frame'][data-disabled] {
+      --_face: var(--ui-color-selected);
+      --_edge: transparent;
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      > * {
+        color: inherit;
+      }
+    }
+
+    /* Wrong: a thicker edge as well as another colour, and the words below it. Only Base UI knows whether a value in a form
+     * is wrong, and it tells the input. */
+    [data-slot='field-frame']:is([data-invalid], :has(> [data-invalid])) {
+      --_edge: var(--ui-color-danger);
+      --_line: 2px;
+
+      /* One line instead of an edge and a shadow: between those two the ground shines through in a round corner. */
+      &:not(:focus-within, [data-look='focus']) {
+        outline: 2px solid var(--_edge);
+        outline-offset: -2px;
+        box-shadow: none;
+      }
+
+      /* The ring of a cell lies inside it, and the red inside the ring. */
+      &[data-appearance='cell']:is(:focus-within, [data-look='focus']) {
+        --_line: 5px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='field-frame']:is([data-invalid], :has(> [data-invalid])) {
+        border-width: 3px;
+      }
+
+      [data-slot='field-frame'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+
+    /*
+     * Words that people edit in place. They stand below the words around them, and the ground that comes under the pointer
+     * sticks out a little.
+     */
+    [data-slot='field-frame'][data-appearance='plain'] {
+      --_face: transparent;
+      --_edge: transparent;
+      --_h: var(--ui-control-md);
+      --_r: var(--ui-radius-sm);
+      --_inset: 7px;
+
+      inline-size: calc(100% + 16px);
+      max-inline-size: calc(100% + 16px);
+      margin-inline: -8px;
+      @media (pointer: fine) {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      &[data-size='xs'] {
+        --_h: var(--ui-control-xs);
+      }
+
+      &[data-size='sm'] {
+        --_h: var(--ui-control-sm);
+      }
+
+      /* The title of a page. */
+      &[data-size='lg'] {
+        --_h: var(--ui-control-lg);
+
+        font-size: var(--ui-text-ui-xl);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-xl);
+      }
+
+      &:not([data-disabled], [data-readonly], :focus-within, [data-look='focus']):is(:hover, [data-look='hover']) {
+        --_veil: var(--pb-veil-hover);
+      }
+
+      &:is(:focus-within, [data-look='focus']) {
+        outline-offset: -1px;
+      }
+
+      &[data-disabled] {
+        --_face: transparent;
+      }
+
+      /* A line below the words. With the focus it is a red edge inside the ring, as with every wrong field. */
+      &:is([data-invalid], :has(> [data-invalid])) {
+        --_line: 1px;
+
+        border-color: transparent;
+        box-shadow: inset 0 0 0 2px var(--ui-color-danger);
+
+        &:not(:focus-within, [data-look='focus']) {
+          outline: none;
+          box-shadow: none;
+          background:
+            linear-gradient(var(--ui-color-danger) 0 0) center bottom calc((var(--_h) - 1lh) / 2 - 4px) /
+              calc(100% - 14px) 2px no-repeat,
+            color-mix(in srgb, var(--ui-color-text) var(--_veil, 0%), transparent);
+        }
+      }
+
+      /* The words stay where they are. */
+      @media (forced-colors: active) {
+        &:is([data-invalid], :has(> [data-invalid])) {
+          border-width: 1px 1px 3px;
+        }
+      }
+    }
+
+    /* Searching is the one field that is a pill: you leave it again at once. In a cell the grid is the frame. */
+    [data-slot='field-frame'][data-kind='search']:not([data-appearance='cell'], [data-appearance='plain']) {
+      --_r: calc(var(--_h) * 0.5);
+      --_inset: calc(var(--_h) * 0.33);
+
+      &:not([data-readonly], [data-disabled]) {
+        --_face: var(--ui-color-surface);
+      }
+
+      /* As high as the buttons beside it, also inside a `Field`. */
+      &[data-appearance='form'] {
+        --_h: var(--ui-control-md);
+
+        &[data-size='xs'] {
+          --_h: var(--ui-control-xs);
+        }
+
+        &[data-size='sm'] {
+          --_h: var(--ui-control-sm);
+        }
+
+        &[data-size='lg'] {
+          --_h: var(--ui-control-lg);
+        }
+      }
+    }
+
+    /* As high as its text. A pill around more than one line is no pill. */
+    [data-slot='field-frame'][data-kind='area'][data-appearance][data-size] {
+      block-size: auto;
+    }
+
+    [data-slot='field-frame'][data-kind='area'][data-appearance='chip'] {
+      --_r: var(--ui-radius-md);
+    }
+  }
+}

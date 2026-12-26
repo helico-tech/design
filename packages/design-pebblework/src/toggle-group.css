@@ -1,0 +1,57 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* @unstyled disabled: each stone in it is pale by itself, and the group has no ground */
+
+    /* One block of stones, 2 px apart. What has no ground of its own stands further apart. */
+    [data-slot='toggle-group'] {
+      --_gap: var(--pb-gap);
+
+      gap: var(--_gap);
+
+      &[data-variant='ghost'] {
+        --_gap: 4px;
+
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+
+      &[data-variant='ghost'][data-size='xs'] {
+        --_gap: 2px;
+      }
+
+      &[data-variant='ghost'][data-size='sm'] {
+        --_gap: 3px;
+      }
+
+      &[data-variant='ghost'][data-size='lg'] {
+        --_gap: 6px;
+      }
+    }
+
+    /* The one you press or turn on lets go of the block and shows its own shape. */
+    [data-slot='toggle-group'][data-variant='secondary']
+      > [data-slot='toggle']:not([data-pressed], :active, [data-look='active']) {
+      &:not(:first-child) {
+        border-start-start-radius: var(--pb-radius-inner);
+        border-end-start-radius: var(--pb-radius-inner);
+      }
+
+      &:not(:last-child) {
+        border-start-end-radius: var(--pb-radius-inner);
+        border-end-end-radius: var(--pb-radius-inner);
+      }
+    }
+
+    /* The pointer targets meet halfway between two, so that none takes a press on the other. */
+    [data-slot='toggle-group'] > [data-slot='toggle']::after {
+      inset-inline: calc(var(--_gap) / -2 - 1px);
+    }
+
+    /* A short word that is alone on the last line is wide enough for a finger. */
+    @media (pointer: coarse) {
+      [data-slot='toggle-group'] > [data-slot='toggle'] {
+        min-inline-size: calc(var(--ui-target-size) - var(--_gap));
+      }
+    }
+  }
+}

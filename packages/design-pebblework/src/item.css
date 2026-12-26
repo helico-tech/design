@@ -1,0 +1,261 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='item-group'] {
+      --_side: 12px;
+
+      min-inline-size: 0;
+
+      &[data-size='lg'] {
+        --_side: 16px;
+      }
+
+      + [data-slot='item-group'] {
+        margin-block-start: 24px;
+      }
+    }
+
+    [data-slot='item-group-title'] {
+      margin-block-end: 8px;
+      padding-inline: var(--_side);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='item-group-list'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--pb-gap);
+    }
+
+    /* A frame around rows that stand on a ground of the same colour. */
+    [data-slot='item-group'][data-variant='outline']:not([data-slot='item-children'] > *)
+      > [data-slot='item-group-list'] {
+      padding: 3px;
+      border: 1px solid var(--ui-color-border);
+      border-radius: calc(var(--ui-radius-md) + 4px);
+    }
+
+    /* The title stands above the words in the rows, and they begin after the frame. */
+    [data-slot='item-group'][data-variant='outline']:not([data-slot='item-children'] > *)
+      > [data-slot='item-group-title'] {
+      padding-inline: calc(var(--_side) + 4px);
+    }
+
+    [data-slot='item'] {
+      --_inset: 12px;
+      --_apart: 12px;
+      --_media: var(--ui-icon-md);
+      --_row: var(--pb-item-md);
+
+      min-inline-size: 0;
+
+      &[data-size='sm'] {
+        --_row: var(--pb-item-sm);
+      }
+
+      &[data-size='lg'] {
+        --_inset: 16px;
+        --_apart: 16px;
+        --_media: 24px;
+        --_row: var(--pb-item-lg);
+      }
+
+      [data-density='compact'] & {
+        --_apart: 8px;
+      }
+    }
+
+    [data-slot='item-row'] {
+      --_ground: transparent;
+      --_veil: 0%;
+      --_r: var(--ui-radius-md);
+
+      gap: var(--_apart);
+      min-block-size: max(var(--_row), var(--ui-target-size));
+      padding: 4px var(--_inset);
+      border-radius: var(--_r);
+      background: color-mix(in srgb, var(--ui-color-text) var(--_veil), var(--_ground));
+      color: var(--ui-color-text);
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* One block of stones, with round outer ends. */
+      [data-variant='muted'] > & {
+        --_ground: var(--ui-color-surface);
+        --_r: var(--pb-radius-inner);
+      }
+
+      /* Only a row that does something answers to the pointer. A press on a control in it is not a press on the row. */
+      &:has([data-slot='item-link']):is(:hover, [data-look='hover']) {
+        --_veil: var(--pb-veil-hover);
+      }
+
+      &:has([data-slot='item-link']):is(:has([data-slot='item-link']:active), [data-look='active']) {
+        --_veil: var(--pb-veil-active);
+      }
+
+      /* Chosen: a whole stone in the colour of the choice. What stands in it reads the same public tokens. */
+      &[data-selected] {
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--ui-color-on-selection-focused);
+        --ui-color-text-placeholder: var(--ui-color-on-selection-focused);
+        --ui-color-border-control: var(--ui-color-on-selection-focused);
+        --ui-color-accent-text: var(--ui-color-on-selection-focused);
+        --ui-color-link: var(--ui-color-on-selection-focused);
+        --_ground: var(--ui-color-selection-focused);
+      }
+
+      &[data-disabled] {
+        --_veil: 0%;
+
+        &[data-selected] {
+          --_ground: var(--ui-color-selection-unfocused);
+        }
+
+        color: var(--ui-color-text-disabled);
+
+        > *,
+        > * > [data-slot='item-description'] {
+          color: inherit;
+        }
+      }
+    }
+
+    [data-slot='item-group'][data-variant='muted']:not([data-slot='item-children'] > *)
+      > [data-slot='item-group-list'] {
+      > [data-slot='item']:first-child > [data-slot='item-row'] {
+        border-start-start-radius: var(--ui-radius-lg);
+        border-start-end-radius: var(--ui-radius-lg);
+      }
+
+      > [data-slot='item']:last-child {
+        > [data-slot='item-row']:last-child,
+        > [data-slot='item-children']:last-child
+          > [data-slot='item-group']
+          > [data-slot='item-group-list']
+          > [data-slot='item']:last-child
+          > [data-slot='item-row'] {
+          border-end-start-radius: var(--ui-radius-lg);
+          border-end-end-radius: var(--ui-radius-lg);
+        }
+      }
+    }
+
+    [data-slot='item-row'][data-selected][data-slot][data-slot][data-slot][data-slot][data-slot][data-slot] {
+      border-radius: var(--ui-radius-lg);
+    }
+
+    /* Small corners under your finger, as everywhere. */
+    [data-slot='item-row']:not([data-disabled])[data-slot][data-slot][data-slot][data-slot][data-slot][data-slot]:has(
+        [data-slot='item-link']
+      ):is(:has([data-slot='item-link']:active), [data-look='active']) {
+      border-radius: var(--ui-radius-sm);
+      transition-duration: var(--ui-duration-fast), 0s;
+    }
+
+    /* More than one line of words needs air. A field in the title has air of its own. */
+    [data-slot='item-row']:has([data-slot='item-description']):not(:has([data-slot='item-title'] input)) {
+      padding-block: 8px;
+
+      [data-size='lg'] > & {
+        padding-block: 12px;
+      }
+
+      [data-density='compact'] & {
+        padding-block: 4px;
+      }
+    }
+
+    [data-slot='item-row']:has([data-slot='item-title'] input) {
+      padding-block: 0;
+    }
+
+    [data-slot='item-media'] {
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--_media);
+        block-size: var(--_media);
+      }
+    }
+
+    [data-slot='item-title'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      [data-size='lg'] > * > * > & {
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+      }
+
+      /* A title with words below it is the heavier one. */
+      &:has(+ [data-slot='item-description']),
+      [data-selected] > * > & {
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='item-link'] {
+      cursor: pointer;
+      outline: none;
+
+      &::after {
+        border-radius: inherit;
+      }
+
+      [data-disabled] & {
+        cursor: default;
+      }
+    }
+
+    /* The ring belongs to the row and has its corners. */
+    [data-slot='item-row']:has([data-slot='item-link']:is(:focus-visible, [data-look='focus'])),
+    [data-slot='item-row'][data-look='focus'] {
+      outline: 3px solid var(--ui-color-focus);
+      outline-offset: -3px;
+    }
+
+    [data-slot='item-description'],
+    [data-slot='item-meta'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='item-description'] {
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='item-meta'] {
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    /* A quiet button has air of its own. */
+    [data-slot='item-actions'] {
+      gap: 2px;
+      margin-inline-end: -6px;
+    }
+
+    /* One level is as wide as a picture and the space after it. */
+    [data-slot='item-children'] {
+      margin-block-start: var(--pb-gap);
+      padding-inline-start: calc(var(--_media) + var(--_apart));
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='item-row'][data-selected]:not(:has(:focus-visible), [data-look='focus']) {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+
+      [data-slot='item-row'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

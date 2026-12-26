@@ -206,7 +206,7 @@
         min-inline-size: 0;
       }
 
-      [data-slot='text-field'] {
+      [data-slot='field-frame'] {
         inline-size: 100%;
         max-inline-size: none;
       }
@@ -252,7 +252,8 @@
       [data-part='account'] {
         flex: none;
 
-        > :not([data-slot='icon-button']):not(:has([data-slot='button-icon'], svg, img)) {
+        &:not(:has(> :not([data-slot='icon-button']) :is([data-slot='button-icon'], svg, img)))
+          > :not([data-slot='icon-button']) {
           --_size: var(--ui-control-md);
           --_h: var(--_size);
           --_r: 0.5;

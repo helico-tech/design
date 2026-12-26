@@ -1,0 +1,363 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='radio-group'] {
+      --_box: var(--pb-box-md);
+
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_box: var(--pb-box-sm);
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-orientation='horizontal'] {
+        column-gap: 24px;
+      }
+
+      &[data-appearance='card'] {
+        gap: var(--pb-gap);
+      }
+    }
+
+    [data-slot='radio-option'] {
+      column-gap: calc(var(--_box) * 0.5);
+
+      &:not([data-disabled]) {
+        cursor: pointer;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* As wide as its words: a click beside them is no choice. */
+      [data-appearance='list'] > & {
+        align-self: flex-start;
+        align-content: center;
+        min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+        padding-block: 6px;
+
+        [data-size='sm'] > & {
+          min-block-size: max(var(--ui-row-sm), var(--ui-target-size));
+          padding-block: 4px;
+        }
+
+        [data-density='compact'] & {
+          min-block-size: max(var(--ui-row-sm), var(--ui-target-size));
+          padding-block: 4px;
+        }
+      }
+    }
+
+    /*
+     * A block of stones. The chosen one takes the colour of a chosen row and lets go of the block. Inside it, all that
+     * reads a public token is right without knowing where it is.
+     */
+    [data-slot='radio-group'][data-appearance='card'] > [data-slot='radio-option'] {
+      --_ground: var(--pb-tonal);
+      --_words: var(--pb-on-tonal);
+      --_layer: 0%;
+
+      align-content: start;
+      padding: 14px 16px;
+      border: 1px solid transparent;
+      border-radius: var(--pb-radius-inner);
+      background: color-mix(in srgb, var(--_words) var(--_layer), var(--_ground)) border-box;
+      color: var(--_words);
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      [data-density='compact'] & {
+        padding: 8px 12px;
+      }
+
+      > :is([data-slot='radio-option-description'], [data-slot='radio-option-icon']) {
+        color: inherit;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_layer: var(--pb-veil-hover);
+      }
+
+      &:has(> [data-checked]) {
+        --ui-color-border-control: var(--ui-color-on-selection-focused);
+        --ui-color-link: var(--ui-color-on-selection-focused);
+        --_ground: var(--ui-color-selection-focused);
+        --_words: var(--ui-color-on-selection-focused);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_layer: var(--pb-veil-active);
+        transition-duration: var(--ui-duration-fast), 0s;
+      }
+
+      /* A value to read has only an edge, and a stronger one when it is on. */
+      &:has(> [data-readonly]) {
+        --_ground: transparent;
+        --_words: var(--ui-color-text);
+        --_layer: 0%;
+
+        border-color: var(--ui-color-separator);
+
+        &:has(> [data-checked]) {
+          border-color: var(--ui-color-border-control);
+        }
+      }
+
+      &[data-disabled] {
+        --_ground: var(--ui-color-selected);
+        --_words: var(--ui-color-text-disabled);
+        --_layer: 0%;
+
+        > [data-slot='radio-option-description'] {
+          color: var(--ui-color-text-secondary);
+        }
+      }
+
+      @media (forced-colors: active) {
+        border-color: ButtonBorder;
+
+        &:has(> [data-checked]) {
+          border-color: CanvasText;
+          outline: 2px solid CanvasText;
+          outline-offset: -3px;
+        }
+
+        &[data-disabled] {
+          --_words: GrayText;
+
+          border-color: GrayText;
+          outline-color: GrayText;
+        }
+      }
+    }
+
+    /* The outer ends of the block are round. */
+    [data-slot='radio-group'][data-appearance='card'] {
+      &:not([data-orientation='horizontal']) {
+        > [data-slot='radio-option']:first-of-type {
+          border-start-start-radius: var(--ui-radius-lg);
+          border-start-end-radius: var(--ui-radius-lg);
+        }
+
+        > [data-slot='radio-option']:last-of-type {
+          border-end-start-radius: var(--ui-radius-lg);
+          border-end-end-radius: var(--ui-radius-lg);
+        }
+      }
+
+      &[data-orientation='horizontal'] {
+        > [data-slot='radio-option']:first-of-type {
+          border-start-start-radius: var(--ui-radius-lg);
+          border-end-start-radius: var(--ui-radius-lg);
+        }
+
+        > [data-slot='radio-option']:last-of-type {
+          border-start-end-radius: var(--ui-radius-lg);
+          border-end-end-radius: var(--ui-radius-lg);
+        }
+      }
+
+      > [data-slot='radio-option']:has(> [data-checked]) {
+        border-radius: var(--ui-radius-lg);
+      }
+
+      > [data-slot='radio-option']:not([data-disabled], :has(> [data-readonly])):is(:active, [data-look='active']) {
+        border-radius: var(--ui-radius-sm);
+      }
+    }
+
+    /* The box is a stone, the radio a drop in a ring: they never look the same. */
+    [data-slot='radio-dot'] {
+      --_edge: var(--ui-color-border-control);
+      --_face: var(--ui-color-raised);
+      --_text: var(--ui-color-accent);
+      --_veil: 0%;
+
+      inline-size: var(--_box);
+      block-size: var(--_box);
+      border: 2px solid var(--_edge);
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--ui-color-text) var(--_veil), var(--_face)) border-box;
+      color: var(--_text);
+      transition:
+        border-color var(--ui-duration-fast) var(--ui-ease-standard),
+        background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* Small to the eye, large enough for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-2px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &[data-checked] {
+        --_edge: var(--_text);
+      }
+
+      [data-slot='radio-option']:is(:hover, [data-look='hover']) > & {
+        --_text: var(--ui-color-accent-hover);
+        --_veil: var(--pb-veil-hover);
+      }
+
+      [data-slot='radio-option']:is(:active, [data-look='active']) > & {
+        --_text: var(--ui-color-accent-active);
+        --_veil: var(--pb-veil-active);
+      }
+
+      [data-invalid] > * > &:not([data-disabled]) {
+        --_edge: var(--ui-color-danger);
+        --_text: var(--ui-color-danger);
+      }
+
+      &[data-readonly][data-slot][data-slot][data-slot] {
+        --_edge: var(--ui-color-border);
+        --_face: transparent;
+        --_text: var(--ui-color-text);
+        --_veil: 0%;
+      }
+
+      &[data-disabled][data-slot][data-slot][data-slot] {
+        --_edge: var(--ui-color-text-disabled);
+        --_face: var(--ui-color-selected);
+        --_text: var(--ui-color-text-disabled);
+        --_veil: 0%;
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    /* The drop falls in with a small spring, and spreads under your finger. */
+    [data-slot='radio-mark'] {
+      inline-size: calc(var(--_box) * 0.5);
+      block-size: calc(var(--_box) * 0.5);
+      border-radius: 50%;
+      background: currentcolor;
+      transition: scale var(--ui-duration-base) var(--pb-ease-pop);
+
+      &[data-unchecked] {
+        visibility: visible;
+      }
+
+      &:not([data-checked]) {
+        scale: 0;
+      }
+
+      [data-slot='radio-option']:not([data-disabled]):is(:active, [data-look='active'])
+        > :not([data-readonly])
+        > &[data-checked] {
+        scale: 1.4;
+      }
+    }
+
+    [data-slot='radio-option-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='radio-option-label'] {
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='radio-option-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+        text-decoration: underline;
+      }
+    }
+
+    /* A card with a picture. An icon has the colour of the text, a picture has colours of its own. The words stand below. */
+    [data-appearance='card']
+      > [data-slot='radio-option']:has(
+        > [data-slot='radio-option-icon'] > :is(img, picture, svg:not([stroke='currentColor'], [fill='currentColor']))
+      ) {
+      grid-template-columns: auto minmax(0, 1fr);
+
+      > [data-slot='radio-option-icon'] {
+        grid-row: 1;
+        grid-column: 1 / -1;
+        inline-size: calc(100% + 16px);
+        block-size: auto;
+        margin: -6px -8px 12px;
+        overflow: hidden;
+        border-radius: calc(var(--ui-radius-lg) - 7px);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='radio-dot'] {
+        border-color: ButtonBorder;
+
+        /* Filled, with the drop cut out: there is no other colour left to say it. */
+        &[data-checked][data-slot][data-slot][data-slot] {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+          background: CanvasText;
+
+          &[data-disabled] {
+            border-color: GrayText;
+            background: GrayText;
+          }
+        }
+
+        [data-invalid] > * > & {
+          border-width: 3px;
+        }
+
+        /* A full dot hides its edge, so a second line stands around it. */
+        [data-invalid] > * > &[data-checked]:not([data-disabled]) {
+          box-shadow:
+            0 0 0 1px Canvas,
+            0 0 0 3px CanvasText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='radio-mark'] {
+        forced-color-adjust: none;
+        background: Canvas;
+
+        /* It is a hole here, and a large one would look like an empty ring. */
+        &[data-checked][data-slot][data-slot][data-slot][data-slot] {
+          scale: 1;
+        }
+      }
+
+      [data-slot='radio-option'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

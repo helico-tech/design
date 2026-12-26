@@ -1,0 +1,192 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='fieldset'] {
+      container: pb-fieldset / inline-size;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* One step larger than the names of the fields, as the title of a section is. */
+    [data-slot='fieldset-legend'] {
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='fieldset-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    /* The help keeps its colour: it often says who can change what is off here. */
+    [data-disabled] > [data-slot='fieldset-legend'] {
+      color: inherit;
+    }
+
+    [data-slot='fieldset-body'] {
+      gap: 12px;
+      margin-block-start: 12px;
+
+      [data-density='compact'] & {
+        gap: 8px;
+        margin-block-start: 8px;
+      }
+
+      /* Fields have a name of their own, and need more air than a few boxes. */
+      &:has(> [data-slot='field']) {
+        gap: var(--pb-stone-pad);
+        margin-block-start: 16px;
+
+        [data-density='compact'] & {
+          margin-block-start: 12px;
+        }
+      }
+
+      /* Parts of one thing are one box. They share the line between them, and the one in use lies on top. */
+      [data-layout='joined'] > &[data-slot] {
+        --_edge: var(--ui-color-border-control);
+        --_face: var(--ui-color-raised);
+        /* The rows are as high as a field of their own would be. */
+        --ui-row-xs: calc(var(--pb-field-md) - 2px);
+        --pb-cell-pad: 15px;
+
+        gap: 0;
+        margin-block-start: 12px;
+
+        > * {
+          border: 1px solid var(--_edge);
+          background: var(--_face);
+
+          &:not(:first-child) {
+            margin-block-start: -1px;
+          }
+        }
+
+        > :first-child {
+          border-start-start-radius: var(--ui-radius-md);
+          border-start-end-radius: var(--ui-radius-md);
+        }
+
+        > :last-child {
+          border-end-start-radius: var(--ui-radius-md);
+          border-end-end-radius: var(--ui-radius-md);
+        }
+
+        :is([data-slot='field-frame'], [data-slot='select-trigger']) {
+          border: 0;
+          font-size: var(--pb-field-text);
+          line-height: var(--ui-leading-ui-lg);
+        }
+
+        /* The whole stone has the ring, with its own corners. */
+        > [data-slot='field']:has(:focus-visible, [data-look='focus']) {
+          --_edge: var(--ui-color-focus);
+
+          z-index: 1;
+          outline: 3px solid var(--ui-color-focus);
+          outline-offset: 2px;
+
+          :is([data-slot='field-frame'], [data-slot='select-trigger']) {
+            outline-color: transparent;
+          }
+        }
+
+        > [data-slot='field']:has([data-invalid]) {
+          --_edge: var(--ui-color-danger);
+
+          z-index: 1;
+          box-shadow: inset 0 0 0 1px var(--_edge);
+
+          :is([data-slot='field-frame'], [data-slot='select-trigger']) {
+            outline: none;
+            box-shadow: none;
+          }
+        }
+
+        /* The message stands in the same stone, below its cell. */
+        :is([data-slot='field-description'], [data-slot='field-error']) {
+          padding-inline: 15px;
+          padding-block-end: 10px;
+        }
+      }
+
+      [data-layout='joined'][data-disabled] > &[data-slot] {
+        --_edge: var(--ui-color-separator);
+        --_face: var(--ui-color-selected);
+
+        [data-slot='field-control'] [data-disabled] {
+          background: none;
+        }
+      }
+
+      /* As thick as the edge of any wrong field. */
+      [data-layout='joined'][data-invalid] > &[data-slot] {
+        --_edge: var(--ui-color-danger);
+
+        border-radius: var(--ui-radius-md);
+        outline: 1px solid var(--_edge);
+      }
+    }
+
+    /* With room, two short fields share a line. */
+    @container pb-fieldset (inline-size >= 520px) {
+      [data-slot='fieldset'][data-layout='stacked'] > [data-slot='fieldset-body']:has(> [data-slot='field']) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        > :is(:not([data-slot='field']), [data-orientation='horizontal'], :last-child:nth-child(odd)) {
+          grid-column: 1 / -1;
+        }
+      }
+    }
+
+    [data-slot='fieldset-error'] {
+      display: flex;
+      gap: 6px;
+      margin-block-start: 8px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+
+      /* On the first line, also when the message wraps. */
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='fieldset-error-text'] {
+      min-inline-size: 0;
+      text-wrap-style: pretty;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='fieldset'][data-layout='joined'] > [data-slot='fieldset-body'][data-slot] {
+        > [data-slot='field']:has(:focus-visible, [data-look='focus']) {
+          outline-color: Highlight;
+        }
+
+        > [data-slot='field']:has([data-invalid]) {
+          border-width: 3px;
+        }
+      }
+
+      [data-slot='fieldset'][data-layout='joined'][data-invalid] > [data-slot='fieldset-body'][data-slot] > * {
+        border-width: 3px;
+      }
+
+      [data-slot='fieldset'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

@@ -1,0 +1,277 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A block of three stones: less, the number, more. The outer ends are round, and the number has the edge of a field. */
+    [data-slot='number-field'] {
+      --_b: var(--pb-control-box-md, var(--ui-control-md));
+
+      container: pb-number / inline-size;
+      gap: var(--pb-gap);
+
+      &[data-size='xs'] {
+        --_b: var(--pb-control-box-xs, var(--ui-control-xs));
+      }
+
+      &[data-size='sm'] {
+        --_b: var(--pb-control-box-sm, var(--ui-control-sm));
+      }
+
+      &[data-size='lg'] {
+        --_b: var(--pb-control-box-lg, var(--ui-control-lg));
+      }
+
+      /* As wide as their number, so they cannot ask how much room there is. */
+      &:has(> :is([data-appearance='chip'], [data-appearance='plain'])) {
+        container-type: normal;
+        inline-size: auto;
+        max-inline-size: 100%;
+      }
+
+      &:has(> [data-appearance='chip']) {
+        --_b: var(--ui-control-sm);
+      }
+
+      &:has(> [data-appearance='cell']) {
+        --_b: var(--ui-row-sm);
+      }
+
+      /* Other controls in the same row may not press the number between its buttons away. */
+      &:has(> [data-slot='number-field-stepper']) {
+        min-inline-size: calc(1.5 * var(--_b) + 5ch);
+
+        > [data-slot='field-frame'] {
+          --_r: var(--pb-radius-inner);
+          --_inset: 8px;
+
+          flex: 1;
+          gap: 4px;
+          justify-content: center;
+          inline-size: auto;
+
+          /* Its ring lies over the two stones beside it. */
+          &:is(:focus-within, [data-look='focus']) {
+            z-index: 1;
+          }
+        }
+      }
+    }
+
+    [data-slot='number-field-input'] {
+      /* The unit is smaller and stands on the same line. */
+      align-self: baseline;
+      block-size: 100%;
+      padding-block-end: 1px;
+      padding-inline: var(--_inset);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+
+      /* Between buttons the number and its unit stand together in the middle. */
+      [data-slot='number-field']:has(> [data-slot='number-field-stepper']) & {
+        flex: 0 1 auto;
+        field-sizing: content;
+        min-inline-size: 2ch;
+        padding-inline: 0;
+        text-align: center;
+
+        /* An example is lighter than a value. */
+        &:not(:placeholder-shown) {
+          font-weight: var(--ui-weight-strong);
+        }
+
+        &:has(+ [data-slot='number-field-unit']) {
+          min-inline-size: 1ch;
+          text-align: end;
+        }
+      }
+
+      /* A cell is as high as its row, so 100% may be nothing. This keeps the number in the middle. */
+      [data-appearance='cell'] > & {
+        min-block-size: calc(var(--ui-row-xs) - 2px);
+      }
+
+      /* A pill, or words in a line: as wide as the number, with the unit right behind it. */
+      :is([data-appearance='chip'], [data-appearance='plain']) > & {
+        field-sizing: content;
+        min-inline-size: 3ch;
+
+        &:has(+ [data-slot='number-field-unit']) {
+          min-inline-size: 1ch;
+          padding-inline-end: 0;
+        }
+      }
+
+      /* It stands in for a value and is no hint. */
+      [data-indeterminate]:not([data-disabled]) & {
+        --ui-color-text-placeholder: var(--ui-color-text-secondary);
+      }
+
+      [data-disabled] > & {
+        --ui-color-text-placeholder: currentcolor;
+      }
+    }
+
+    /*
+     * In a form the number is the largest thing in the row. In a panel or on a phone it is one step smaller, so that an
+     * amount with thousands fits between the buttons. "Mixed" is a word and stays small.
+     */
+    @container pb-number (inline-size >= 256px) {
+      [data-slot='field-control']
+        > [data-slot='number-field']:is([data-size='md'], [data-size='lg']):has(> [data-slot='number-field-stepper'])
+        [data-slot='number-field-input']:not(:placeholder-shown) {
+        font-size: min(var(--pb-number), 24px);
+        line-height: var(--pb-number-line);
+
+        @container pb-number (inline-size >= 300px) {
+          font-size: var(--pb-number);
+        }
+      }
+    }
+
+    [data-slot='number-field-unit'],
+    [data-slot='number-field-scrub'] {
+      color: var(--ui-color-text-secondary);
+      user-select: none;
+      -webkit-user-select: none;
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='number-field-unit'] {
+      align-self: baseline;
+      padding-inline-end: var(--_inset);
+      white-space: nowrap;
+
+      :is([data-size='md'], [data-size='lg']) > & {
+        font-size: var(--ui-text-ui-md);
+      }
+
+      :is([data-appearance='chip'], [data-appearance='plain']) > & {
+        padding-inline-start: 4px;
+        font-weight: var(--ui-weight-regular);
+      }
+
+      [data-slot='number-field']:has(> [data-slot='number-field-stepper']) & {
+        padding-inline-end: 0;
+      }
+    }
+
+    [data-slot='number-field-scrub'] {
+      align-self: stretch;
+      min-inline-size: 24px;
+      padding-inline-start: 8px;
+      font-size: var(--ui-text-ui-sm);
+
+      /* Often four stand in a row, and a number with a thousand has to fit. */
+      + [data-slot='number-field-input'] {
+        padding-inline: 2px 6px;
+      }
+
+      &:not([data-disabled], [data-readonly]):is(:hover, [data-look='hover'], [data-dragging]) {
+        color: var(--ui-color-text);
+      }
+
+      /* While you drag it, the letter is a stone under your finger. */
+      &[data-dragging] {
+        border-radius: var(--pb-radius-inner);
+        background: var(--ui-color-active);
+      }
+
+      &:is([data-disabled], [data-readonly]) {
+        cursor: default;
+      }
+
+      > :is(svg, [data-slot='icon']) {
+        --pb-line: 2.4;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* The two buttons stand on both sides of the number. */
+    [data-slot='number-field-stepper'] {
+      display: contents;
+    }
+
+    [data-slot='number-field-decrease'],
+    [data-slot='number-field-increase'] {
+      --_face: var(--pb-tonal);
+      --_text: var(--pb-on-tonal);
+      --_veil: 0%;
+
+      position: relative;
+      /* In a narrow place the buttons give way, not the number. */
+      inline-size: min(var(--_b), 27cqi);
+      block-size: var(--_b);
+      border: 1px solid transparent;
+      border-radius: var(--pb-radius-inner);
+      background: color-mix(in srgb, var(--_text) var(--_veil), var(--_face)) border-box;
+      color: var(--_text);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* Small to the eye, large enough for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2 - 1px);
+        content: '';
+      }
+
+      :is([data-size='xs'], [data-size='sm']) > [data-slot='number-field-stepper'] > & > [data-slot='icon'] {
+        --pb-line: 2.4;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--pb-veil-hover);
+      }
+
+      &[data-disabled] {
+        --_face: var(--ui-color-selected);
+        --_text: var(--ui-color-text-disabled);
+        --_veil: 0%;
+        cursor: default;
+      }
+    }
+
+    [data-slot='number-field-decrease'] {
+      order: -1;
+      border-start-start-radius: calc(var(--_b) * 0.5);
+      border-end-start-radius: calc(var(--_b) * 0.5);
+    }
+
+    [data-slot='number-field-increase'] {
+      border-start-end-radius: calc(var(--_b) * 0.5);
+      border-end-end-radius: calc(var(--_b) * 0.5);
+    }
+
+    :is([data-slot='number-field-decrease'], [data-slot='number-field-increase']):not([data-disabled]):is(
+        :active,
+        [data-look='active']
+      ) {
+      --_veil: var(--pb-veil-active);
+
+      border-radius: calc(var(--_b) * 0.2);
+      transition-duration: var(--ui-duration-fast), 0s;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='number-field-decrease'],
+      [data-slot='number-field-increase'] {
+        border-color: ButtonBorder;
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+  }
+}

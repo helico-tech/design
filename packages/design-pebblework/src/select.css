@@ -77,8 +77,11 @@
       --_inset: var(--pb-cell-pad);
 
       min-block-size: var(--ui-row-xs);
-      font-size: var(--ui-text-ui-md);
-      line-height: var(--ui-leading-ui-md);
+
+      @media (pointer: fine) {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
 
       &:is(:focus-visible, [data-look='focus']) {
         outline-offset: -3px;
@@ -117,6 +120,18 @@
     [data-slot='select-trigger'][data-invalid] {
       --_edge: var(--ui-color-danger);
       --_line: 2px;
+
+      /* One line instead of an edge and a shadow: between those two the ground shines through in a round corner. */
+      &:not(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--_edge);
+        outline-offset: -2px;
+        box-shadow: none;
+      }
+
+      /* The ring of a cell lies inside it, and the red inside the ring. */
+      &[data-appearance='cell']:is(:focus-visible, [data-look='focus']) {
+        --_line: 5px;
+      }
     }
 
     @media (forced-colors: active) {
@@ -132,6 +147,8 @@
 
     [data-slot='select-trigger'] {
       gap: 8px;
+      /* Its letters are larger than those of a button, and this keeps both boxes in one line. */
+      padding-block-end: 1px;
       padding-inline: var(--_inset) calc(var(--_inset) - 4px);
       cursor: pointer;
       user-select: none;
@@ -165,6 +182,76 @@
       &[data-disabled],
       &[data-readonly] {
         --_veil: 0%;
+      }
+    }
+
+    /* Words that people choose in place. They stand below the words around them, and the ground sticks out a little. */
+    [data-slot='select-trigger'][data-appearance='plain'] {
+      --_face: transparent;
+      --_h: var(--ui-control-md);
+      --_r: var(--ui-radius-sm);
+      --_inset: 7px;
+
+      gap: 4px;
+      inline-size: fit-content;
+      max-inline-size: calc(100% + 16px);
+      margin-inline: -8px;
+      padding-inline-end: 4px;
+
+      @media (pointer: fine) {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      &[data-size='xs'] {
+        --_h: var(--ui-control-xs);
+      }
+
+      &[data-size='sm'] {
+        --_h: var(--ui-control-sm);
+      }
+
+      /* The title of a page. */
+      &[data-size='lg'] {
+        --_h: var(--ui-control-lg);
+
+        font-size: var(--ui-text-ui-xl);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-xl);
+      }
+
+      &:not([data-popup-open], :focus-visible, [data-look='focus']) {
+        --_edge: transparent;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline-offset: -1px;
+      }
+
+      &[data-popup-open] {
+        --_r: calc(var(--_h) * 0.5);
+      }
+
+      /* A line below the words. With the focus it is a red edge inside the ring, as with every wrong field. */
+      &[data-invalid] {
+        --_line: 3px;
+      }
+
+      &[data-invalid]:not([data-popup-open], :focus-visible, [data-look='focus']) {
+        outline: none;
+
+        background:
+          linear-gradient(var(--ui-color-danger) 0 0) center bottom calc((var(--_h) - 1lh) / 2 - 4px) /
+            calc(100% - 14px) 2px no-repeat,
+          color-mix(in srgb, var(--ui-color-text) var(--_veil, 0%), transparent);
+      }
+
+      @media (forced-colors: active) {
+        border-width: 1px;
+
+        &[data-invalid] {
+          border-block-end-width: 3px;
+        }
       }
     }
 
