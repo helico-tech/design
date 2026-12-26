@@ -4,7 +4,11 @@ import {
   type DesignDefinition,
   DesignProvider,
   Dialog,
+  FormattedNumber,
+  NumberField,
+  RelativeTime,
   Select,
+  Slider,
   Text,
   TextField,
   Toolbar,
@@ -387,4 +391,28 @@ test('two frames side by side each know their own width', async () => {
     .poll(() => slots('app-shell').map((shell) => shell.dataset['narrow'] !== undefined))
     .toEqual([true, false]);
   await userEvent.keyboard('{Escape}');
+});
+
+test('the language and the zone reach every number and time inside, until a part says another', async () => {
+  const facts = (
+    <>
+      <FormattedNumber value={1234.5} />
+      <RelativeTime date={0} mode="date" format={{ timeStyle: 'short' }} />
+    </>
+  );
+  const screen = await render(
+    <DesignProvider design={plain} locale="de-DE" timeZone="Asia/Tokyo">
+      {facts}
+      <NumberField aria-label="Load" defaultValue={1234.5} />
+      <Slider aria-label="Speed" defaultValue={1234.5} max={2000} step={0.5} showValue />
+      <DesignProvider scheme="dark">{facts}</DesignProvider>
+      <DesignProvider locale="en-GB" timeZone="UTC">
+        {facts}
+      </DesignProvider>
+    </DesignProvider>,
+  );
+  expect(slots('formatted-number').map((number) => number.textContent)).toEqual(['1.234,5', '1.234,5', '1,234.5']);
+  expect(slots('relative-time').map((time) => time.textContent)).toEqual(['09:00', '09:00', '00:00']);
+  await expect.element(screen.getByRole('textbox', { name: 'Load' })).toHaveValue('1.234,5');
+  await expect.element(screen.getByText('1.234,5').last()).toBeVisible();
 });

@@ -51,7 +51,19 @@ const baseUiVariables = new Set([
   '--nested-dialogs',
   '--positioner-height',
   '--positioner-width',
+  '--scroll-area-thumb-height',
+  '--scroll-area-thumb-width',
   '--transform-origin',
+  // Of `structure.css`, for whatever has `data-color`.
+  '--ui-category-fill',
+  '--ui-category-line',
+  '--ui-category-muted',
+  '--ui-category-on-fill',
+  '--ui-category-text',
+  // How much of its range a meter shows, from 0 to 1.
+  '--ui-part',
+  // The height of the rows of one table.
+  '--ui-table-row',
   '--ui-thumb-size',
   '--ui-thumb-start',
 ]);

@@ -914,6 +914,20 @@
         "colorSpace": "srgb",
         "components": [0.8274509803921568, 0.8274509803921568, 0.7764705882352941]
       }
+    },
+    "badge": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.3529, 0.2627, 0.0]
+      }
+    },
+    "on-badge": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1.0, 0.8745, 0.6196]
+      }
     }
   }
 }

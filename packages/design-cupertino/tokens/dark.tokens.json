@@ -3773,6 +3773,14 @@
           "inset": true
         }
       ]
+    },
+    "row-stripe": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "alpha": 0.047
+      }
     }
   }
 }

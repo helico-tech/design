@@ -1,12 +1,21 @@
 import {
+  Avatar,
   Checkbox,
   CheckboxGroup,
+  Collapsible,
   type DesignDefinition,
+  DescriptionList,
   DesignProvider,
+  FormattedNumber,
+  Meter,
   NumberField,
+  Progress,
   RadioGroup,
+  ScrollArea,
+  Skeleton,
   Slider,
   Switch,
+  Table,
   TextArea,
 } from '@helico-tech/ui';
 import type * as React from 'react';
@@ -34,8 +43,30 @@ const controls = (
     <TextArea aria-label="Remark" showCount />
   </div>
 );
-const page = (design: DesignDefinition): React.ReactElement => (
-  <DesignProvider design={design}>{controls}</DesignProvider>
+const facts = (
+  <div style={{ width: 400 }}>
+    <Meter label="Load" value={512} max={640} showValue="total" limits={{ warning: 500 }} />
+    <Meter aria-label="Cars" value={30} />
+    <Progress label="Sending" value={40} />
+    <Progress aria-label="Sending" value={null} shape="ring" />
+    <Skeleton lines={2} />
+    <Avatar name="Ines Achterberg" color="auto" />
+    <Collapsible title="Crew" defaultOpen>
+      Seven people
+    </Collapsible>
+    <Collapsible title="Cargo">Nothing</Collapsible>
+    <DescriptionList items={[{ label: 'Cars', value: <FormattedNumber value={1234.5} /> }]} />
+    <ScrollArea scrolls="both">Short</ScrollArea>
+    <Table
+      label="Ports"
+      columns={[{ id: 'name', header: 'Port', cell: ({ label }: { label: string }) => label }]}
+      rows={ports}
+      getRowId={({ value }) => value}
+    />
+  </div>
+);
+const page = (design: DesignDefinition, children: React.ReactNode = controls): React.ReactElement => (
+  <DesignProvider design={design}>{children}</DesignProvider>
 );
 
 /** Every element that people can see, with its place. */
@@ -86,6 +117,31 @@ test.each(packagedDesigns)('looks the same after a server and a strict content p
   expect(placesIn(container)).toEqual(wanted);
   expect(container.querySelector('[data-slot="text-area-count"]')!.textContent).toBe('4Characters: 4');
   // React only sees that the HTML is not what it made: in a real browser the blocked styles are still there to read.
+  for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
+  root.unmount();
+});
+
+test.each(packagedDesigns)('facts look the same after a server and a strict content policy in $id', async (design) => {
+  const screen = await renderIn(design, facts);
+  await settle();
+  const wanted = placesIn(screen.container);
+  await screen.unmount();
+
+  const container = document.createElement('div');
+  document.body.prepend(container);
+  added.push(container);
+  container.innerHTML = renderToString(page(design, facts));
+  expect(container.querySelector('script'), 'a script that the policy blocks').toBeNull();
+  for (const element of container.querySelectorAll('[style]')) element.removeAttribute('style');
+  container.querySelector<HTMLElement>('[data-slot="design-root"] > div, [data-design] > div')!.style.width = '400px';
+  // Base UI has a letter in a meter for a screen reader. People must not see it.
+  const letters = [...container.querySelectorAll('span[role="presentation"]:not([data-slot])')];
+  expect(letters.length).toBeGreaterThan(2);
+  for (const letter of letters) expect(getComputedStyle(letter).clipPath).toBe('inset(50%)');
+
+  const root = hydrateRoot(container, page(design, facts));
+  await settle();
+  expect(placesIn(container)).toEqual(wanted);
   for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
   root.unmount();
 });

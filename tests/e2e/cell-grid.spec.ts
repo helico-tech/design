@@ -23,6 +23,8 @@ async function measure(page: Page): Promise<{ count: number; wrong: string[] }> 
       const parent = text.parentElement;
       // Letters that the font does not have come from another one, which has no cells.
       if (!parent || !here(parent) || !/^[ -~\u00C0-\u017F]*[^\s]$/.test(text.data)) continue;
+      // The last one can be such a letter too, and an avatar has only one.
+      if (/(?!\p{Script=Latin})\p{L}/u.test(text.data)) continue;
       const range = document.createRange();
       range.selectNodeContents(text);
       const [line, second] = [...range.getClientRects()].filter(({ width }) => width > 1);

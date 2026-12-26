@@ -17,6 +17,21 @@ export function renderIn(
   );
 }
 
+/** As `renderIn`, and `rerender` stays in the design. Everything keeps its state then, as in an app. */
+export function renderAgainIn(
+  design: DesignDefinition,
+  children: React.ReactNode,
+  props: Omit<DesignProviderProps, 'children' | 'design'> = {},
+): Promise<RenderResult> {
+  return render(children, {
+    wrapper: ({ children: inside }: { children: React.ReactNode }) => (
+      <DesignProvider design={design} {...props}>
+        {inside}
+      </DesignProvider>
+    ),
+  });
+}
+
 /** The only element with this slot. */
 export function slot(name: string): HTMLElement {
   const found = document.querySelectorAll<HTMLElement>(`[data-slot="${name}"]`);

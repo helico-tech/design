@@ -76,6 +76,7 @@
     --cup-on-sidebar-selected: #ffffff;
     --cup-panel-tint: light-dark(rgb(233 233 233 / 0.8), rgb(45 45 45 / 0.78));
     --cup-ring: 3.5px;
+    --cup-row-stripe: light-dark(#f4f5f5, rgb(255 255 255 / 0.047));
     --cup-segment: light-dark(#ffffff, #6d6d6d);
     --cup-segment-divider: light-dark(#c9c9c9, #333333);
     --cup-segment-track: light-dark(#e0e0e0, #3c3c3c);

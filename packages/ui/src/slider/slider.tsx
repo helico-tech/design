@@ -69,7 +69,7 @@ export function Slider<Value extends SliderValue = number>({
   // In a percentage, 1 is the whole range.
   step = format?.style === 'percent' ? 0.01 : 1,
   largeStep = format?.style === 'percent' ? 0.1 : undefined,
-  locale,
+  locale: ownLocale,
   marks = noMarks,
   showValue = false,
   unit,
@@ -83,7 +83,8 @@ export function Slider<Value extends SliderValue = number>({
   'data-look': look,
   ...props
 }: SliderProps<Value>): React.ReactElement {
-  const { strings } = useDesign();
+  const { strings, locale: pageLocale } = useDesign();
+  const locale = ownLocale ?? pageLocale;
   const field = useFieldControl('group');
   const disabled = useDisabled(ownDisabled || field?.disabled);
   const [element, setElement] = React.useState<HTMLElement | null>(null);

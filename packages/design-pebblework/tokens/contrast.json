@@ -194,6 +194,11 @@
       "text": "ui.color.on-selection-focused",
       "grounds": ["ui.color.selection-focused", "ui.color.active"],
       "minimum": 4.5
+    },
+    {
+      "text": "pb.on-badge",
+      "grounds": ["pb.badge"],
+      "minimum": 4.5
     }
   ]
 }
