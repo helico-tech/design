@@ -1,0 +1,264 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The number stands at the end, so that numbers below each other line up. Then the unit and `[-][+]`. */
+    [data-slot='number-field'] {
+      --_button: calc(3 * var(--cw-cell));
+      --_box: var(--ui-control-md);
+      /* The brackets are one line high, and lower in a box of one line. */
+      --_tall: min(17px, var(--_box) - 7px);
+
+      vertical-align: top;
+
+      &[data-size='lg'] {
+        --_button: calc(4 * var(--cw-cell));
+      }
+
+      @media (pointer: coarse) {
+        &,
+        &[data-size='lg'] {
+          --_button: calc(5 * var(--cw-cell));
+        }
+      }
+
+      &[data-size='xs'] {
+        --_box: var(--ui-control-xs);
+        --_tall: min(15px, var(--_box) - 9px);
+      }
+
+      &[data-size='sm'] {
+        --_box: var(--ui-control-sm);
+      }
+
+      &[data-size='lg'] {
+        --_box: var(--ui-control-lg);
+      }
+
+      /* As high as the space it has, so that a baseline around it is the one of its number. */
+      &:not(:has(> :is([data-appearance='chip'], [data-appearance='plain']))) {
+        display: flex;
+      }
+
+      &:has(> [data-slot='number-field-stepper']) > [data-slot='field-frame'] {
+        padding-inline-end: calc(2 * var(--_button) + var(--cw-cell));
+
+        /* The buttons of a finger take most of a small box. The unit gives way before the number does. */
+        @media (pointer: coarse) {
+          padding-inline: calc(var(--cw-cell) - 1px) calc(2 * var(--_button) + var(--cw-cell) / 2);
+
+          > [data-slot='number-field-input'] {
+            flex: 1 1 auto;
+            field-sizing: content;
+            min-inline-size: calc(3 * var(--cw-cell));
+          }
+
+          > [data-slot='number-field-unit'] {
+            display: block;
+            flex: 0 99 auto;
+            min-inline-size: 0;
+            overflow: hidden;
+            line-height: calc(var(--cw-line) - 2px);
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+      }
+
+      &:has(> :is([data-appearance='chip'], [data-appearance='plain'])) {
+        inline-size: auto;
+        max-inline-size: 100%;
+      }
+    }
+
+    [data-slot='number-field-input'] {
+      block-size: calc(var(--cw-line) - 2px);
+      /* Not on the scope: a design inside this one would inherit it. */
+      caret-shape: block;
+      outline: none;
+      scroll-margin-block: calc(var(--cw-half) + 4px);
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+
+      /* Brackets around a number, or a number in a line of words: as wide as it is. */
+      :is([data-appearance='chip'], [data-appearance='plain']) > & {
+        field-sizing: content;
+        min-inline-size: var(--cw-cell);
+        text-align: start;
+      }
+
+      /* It stands in for a value and is no hint. */
+      [data-indeterminate]:not([data-disabled]) & {
+        --ui-color-text-placeholder: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='number-field-unit'],
+    [data-slot='number-field-scrub'] {
+      block-size: calc(var(--cw-line) - 2px);
+      color: var(--ui-color-text-secondary);
+      user-select: none;
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='number-field-unit'] {
+      margin-inline-start: var(--cw-cell);
+    }
+
+    /* A letter leaves less room for the number, so it stands one cell from the line. */
+    [data-slot='field-frame']:has(> [data-slot='number-field-scrub']) {
+      padding-inline: calc(var(--cw-cell) - 1px);
+    }
+
+    /* The letter in front of the number. People drag it, so under the pointer it is reverse video. */
+    [data-slot='number-field-scrub'] {
+      min-inline-size: calc(3 * var(--cw-cell));
+      margin-inline-start: calc(-1 * var(--cw-cell));
+      /* The plate under it stays off the line of the box. */
+      border-inline-start: 1px solid transparent;
+      padding-inline-end: 1px;
+      background-clip: padding-box;
+
+      /* Between brackets the number begins right after it, so the plate keeps the same distance to both. */
+      :is([data-appearance='chip'], [data-appearance='plain']) > & {
+        border-inline: 3px solid transparent;
+        padding-inline: 0;
+      }
+
+      &:not([data-disabled], [data-readonly]) {
+        &:is(:hover, [data-look='hover']) {
+          background-color: var(--ui-color-hover);
+          color: var(--ui-color-text);
+        }
+
+        &[data-dragging] {
+          background-color: var(--ui-color-selection-focused);
+          color: var(--ui-color-on-selection-focused);
+          font-weight: var(--ui-weight-strong);
+        }
+      }
+
+      &:is([data-disabled], [data-readonly]) {
+        cursor: default;
+      }
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+    }
+
+    [data-slot='number-field-stepper'] {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: calc(var(--cw-cell) / 2);
+
+      /* Beside the number, which stands in the second line below the name in the edge. */
+      [data-slot='field'][data-orientation='vertical'][data-appearance='form'] > [data-slot='field-control'] > * > & {
+        inset-block: var(--cw-half) max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half));
+      }
+    }
+
+    [data-slot='number-field-decrease'],
+    [data-slot='number-field-increase'] {
+      --_face: linear-gradient(transparent 0 0);
+      --_line: var(--ui-color-border-control);
+      --_text: var(--ui-color-text);
+      --_inset: calc((var(--_button) - 3 * var(--cw-cell)) / 2);
+      --_wide: calc(100% - 2 * var(--_inset) - 2px);
+      --_arm: 4px;
+
+      position: relative;
+      inline-size: var(--_button);
+      block-size: var(--cw-line);
+      background:
+        linear-gradient(var(--_line) 0 0) left calc(var(--_inset) + 1px) top calc(50% - var(--_tall) / 2 + 0.5px) /
+          var(--_arm) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right calc(var(--_inset) + 1px) top calc(50% - var(--_tall) / 2 + 0.5px) /
+          var(--_arm) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left calc(var(--_inset) + 1px) top calc(50% + var(--_tall) / 2 - 0.5px) /
+          var(--_arm) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right calc(var(--_inset) + 1px) top calc(50% + var(--_tall) / 2 - 0.5px) /
+          var(--_arm) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left calc(var(--_inset) + 1px) center / 1px var(--_tall) no-repeat,
+        linear-gradient(var(--_line) 0 0) right calc(var(--_inset) + 1px) center / 1px var(--_tall) no-repeat,
+        var(--_face);
+      color: var(--_text);
+      cursor: pointer;
+      user-select: none;
+
+      > [data-slot='icon'] {
+        block-size: var(--cw-line);
+      }
+
+      &::after {
+        position: absolute;
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+        inset-inline: 0;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: linear-gradient(var(--ui-color-hover) 0 0) center / var(--_wide) var(--_tall) no-repeat;
+        --_line: var(--_text);
+      }
+
+      /* A press closes the box: the arms of the brackets meet. */
+      &:is(:active, [data-look='active']) {
+        --_face: linear-gradient(var(--ui-color-active) 0 0) center / var(--_wide) var(--_tall) no-repeat;
+        --_line: var(--_text);
+        --_arm: var(--_wide);
+      }
+
+      &[data-disabled][data-slot] {
+        --_face: linear-gradient(transparent 0 0);
+        --_line: var(--ui-color-text-disabled);
+        --_text: var(--ui-color-text-disabled);
+        --_arm: 4px;
+
+        cursor: default;
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='number-field-decrease'], [data-slot='number-field-increase'])[data-slot] {
+        /* The brackets are gradients, and Firefox drops those here. A real line takes over. */
+        border: 1px solid ButtonText;
+        background: none;
+
+        &:is(:active, [data-look='active']) {
+          outline: 2px solid Highlight;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+
+      /* One line between the two. */
+      [data-slot='number-field-increase'][data-slot] {
+        border-inline-start-width: 0;
+      }
+
+      /* Firefox lays a ground behind words, and in a low box it covers the line of the box. */
+      :is([data-slot='number-field-unit'], [data-slot='number-field-scrub']) {
+        color: CanvasText;
+        forced-color-adjust: none;
+
+        [data-disabled] > & {
+          color: GrayText;
+        }
+      }
+
+      [data-slot='number-field-scrub'][data-dragging] {
+        background-color: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A drawn box with the name in its edge, as a section of a form. */
+    [data-slot='fieldset'] {
+      --_edge: var(--ui-color-border);
+
+      display: flex;
+      flex-direction: column;
+      margin-block-start: var(--cw-half);
+      border: 1px solid var(--_edge);
+      color: var(--ui-color-text);
+
+      /* The second pixel lies outside: the rows of a joined box reach to the line. */
+      &[data-invalid] {
+        --_edge: var(--ui-color-danger);
+
+        outline: 1px solid var(--_edge);
+      }
+
+      &[data-disabled] {
+        --_edge: var(--ui-color-border-control);
+
+        border-style: dotted;
+        outline: 0;
+      }
+    }
+
+    [data-slot='fieldset-legend'] {
+      position: relative;
+      z-index: 1;
+      align-self: flex-start;
+      margin-block-start: calc(-1 * var(--cw-half) - 1px);
+      /* The line of the box is a part of its first cell, here and below. */
+      margin-inline: calc(var(--cw-cell) - 1px);
+      padding-inline: var(--cw-cell);
+      background: var(--cw-ground);
+      font-weight: var(--ui-weight-strong);
+
+      [data-invalid] > & {
+        color: var(--ui-color-danger-text);
+      }
+
+      [data-disabled] > & {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* It keeps its colour when the group is off: it often says who can change that. */
+    [data-slot='fieldset-description'] {
+      padding: var(--cw-half) calc(2 * var(--cw-cell) - 1px) 0;
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='fieldset-body'] {
+      gap: var(--cw-half);
+      padding: var(--cw-half) calc(2 * var(--cw-cell) - 1px) calc(var(--cw-half) - 1px);
+
+      /* The box of a field starts one cell before its name. */
+      > [data-slot='field'] {
+        margin-inline: calc(-1 * var(--cw-cell));
+      }
+
+      /* The first of a list of choices stands on the line below the name, as in the box of a field. */
+      > :is([data-slot='radio-group'], [data-slot='checkbox-group'])[data-appearance='list'] {
+        margin-block: calc((var(--cw-line) - var(--cw-nav-row)) / 2);
+      }
+    }
+
+    /* One box, and its rows are split by lines. The names are only heard, so what is in the rows starts below the legend. */
+    [data-slot='fieldset'][data-layout='joined'] > [data-slot='fieldset-body'] {
+      gap: 0;
+      padding: calc(var(--cw-half) / 2) 0 0;
+
+      > * {
+        margin-inline: 0;
+      }
+
+      > * + * {
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      > [data-slot='field'] {
+        > [data-slot='field-control']
+          :is([data-slot='field-frame'], [data-slot='select-trigger'])[data-appearance='cell'] {
+          /* At least as high as a finger or a pointer needs, also in compact. */
+          min-block-size: calc(max(var(--ui-control-md), var(--cw-nav-row)) - 1px);
+          padding-inline: calc(2 * var(--cw-cell) - 1px) calc(var(--cw-cell) - 1px);
+        }
+
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+          margin-inline: calc(2 * var(--cw-cell) - 1px);
+          margin-block-end: calc(var(--cw-half) / 2);
+        }
+      }
+    }
+
+    [data-slot='fieldset-error'] {
+      display: flex;
+      gap: var(--cw-cell);
+      padding: 0 calc(2 * var(--cw-cell) - 1px) calc(var(--cw-half) - 1px);
+      color: var(--ui-color-danger-text);
+
+      > [data-slot='icon'] {
+        block-size: var(--cw-line);
+      }
+
+      [data-layout='joined'] > & {
+        padding-block-start: calc(var(--cw-half) - 1px);
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+    }
+
+    [data-slot='fieldset-error-text'] {
+      min-inline-size: 0;
+      text-wrap-style: pretty;
+    }
+
+    @media (forced-colors: active) {
+      /* Firefox gives a group of fields a pale line of its own here. */
+      [data-slot='fieldset'] {
+        border-color: CanvasText;
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+  }
+}

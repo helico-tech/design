@@ -1,0 +1,186 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A button that keeps its box while it is on. Quiet ones have brackets of one line high, as a ghost button. */
+    [data-slot='toggle'] {
+      --_face: linear-gradient(transparent 0 0);
+      --_line: var(--ui-color-border-control);
+      --_text: var(--ui-color-text);
+      --_tick: var(--cw-tick);
+      --_height: var(--ui-control-md);
+      --_inset: 2px;
+
+      position: relative;
+      gap: var(--cw-cell);
+      max-inline-size: 100%;
+      min-block-size: var(--_height);
+      padding: calc((var(--_height) - var(--cw-line)) / 2) calc(2 * var(--cw-cell));
+      background:
+        linear-gradient(var(--_line) 0 0) left var(--_inset) top calc(50% - 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right var(--_inset) top calc(50% - 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left var(--_inset) top calc(50% + 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right var(--_inset) top calc(50% + 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left var(--_inset) center / 1px 17px no-repeat,
+        linear-gradient(var(--_line) 0 0) right var(--_inset) center / 1px 17px no-repeat,
+        var(--_face);
+      color: var(--_text);
+      cursor: pointer;
+      user-select: none;
+
+      &::after {
+        position: absolute;
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+        inset-inline: 0;
+        content: '';
+      }
+
+      /* Two pixels from the edge, so that two of them side by side have no line of two pixels between them. */
+      @media (prefers-contrast: more) {
+        background:
+          linear-gradient(var(--_line) 0 0) center top 2px / calc(100% - 4px) 1px no-repeat,
+          linear-gradient(var(--_line) 0 0) center bottom 2px / calc(100% - 4px) 1px no-repeat,
+          linear-gradient(var(--_line) 0 0) left 2px center / 1px calc(100% - 4px) no-repeat,
+          linear-gradient(var(--_line) 0 0) right 2px center / 1px calc(100% - 4px) no-repeat,
+          var(--_face);
+      }
+
+      &:is([data-variant='secondary'], [data-pressed], :active:not([data-disabled]), [data-look='active']) {
+        background:
+          linear-gradient(var(--_line) 0 0) left top / min(var(--_tick), 100%) 1px no-repeat,
+          linear-gradient(var(--_line) 0 0) right top / min(var(--_tick), 100%) 1px no-repeat,
+          linear-gradient(var(--_line) 0 0) left bottom / min(var(--_tick), 100%) 1px no-repeat,
+          linear-gradient(var(--_line) 0 0) right bottom / min(var(--_tick), 100%) 1px no-repeat,
+          linear-gradient(var(--_line) 0 0) left / 1px 100% no-repeat,
+          linear-gradient(var(--_line) 0 0) right / 1px 100% no-repeat,
+          var(--_face);
+      }
+
+      &[data-variant='secondary'] {
+        --_face: var(--ui-color-sunken);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: linear-gradient(var(--ui-color-hover) 0 0) var(--cw-ground);
+        --_line: var(--_text);
+
+        &[data-variant='secondary'] {
+          --_face: linear-gradient(var(--ui-color-hover) 0 0) var(--ui-color-sunken);
+        }
+      }
+
+      &[data-pressed][data-variant] {
+        --_face: var(--ui-color-accent-tint);
+        --_line: var(--ui-color-accent-text);
+        --_text: var(--ui-color-accent-text);
+        --_tick: 100%;
+
+        &:is(:hover, [data-look='hover']) {
+          --_line: var(--ui-color-text);
+        }
+      }
+
+      &:is(:active, [data-look='active'])[data-variant] {
+        --_face: var(--ui-color-active);
+        --_line: var(--_text);
+        --_tick: 100%;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+
+      &[data-size='xs'] {
+        --_height: var(--ui-control-xs);
+
+        padding-inline: var(--cw-cell);
+      }
+
+      &[data-size='sm'] {
+        --_height: var(--ui-control-sm);
+      }
+
+      &[data-size='lg'] {
+        --_height: var(--ui-control-lg);
+
+        padding-inline: calc(3 * var(--cw-cell));
+      }
+
+      /* As wide as it is high. The space around it completes the last cell, so what comes after it stands on the grid. */
+      &[data-icon-only] {
+        --_inset: max(0px, (var(--_height) - 4 * var(--cw-cell)) / 2 + 2px);
+
+        inline-size: var(--_height);
+        margin-inline: calc((round(up, var(--_height), var(--cw-cell)) - var(--_height)) / 2);
+        padding-inline: 0;
+
+        &::after {
+          inset-inline: min(0px, (100% - var(--ui-target-size)) / 2);
+        }
+      }
+
+      &[data-disabled][data-variant] {
+        --_face: linear-gradient(transparent 0 0);
+        --_line: var(--ui-color-text-disabled);
+        --_text: var(--ui-color-text-disabled);
+        --_tick: var(--cw-tick);
+
+        cursor: default;
+
+        /* Still on: a heavy box, because some places close the box of every button. */
+        &[data-pressed] {
+          --_tick: 100%;
+
+          box-shadow: inset 0 0 0 2px var(--_line);
+        }
+      }
+    }
+
+    [data-slot='toggle-icon'] {
+      block-size: var(--cw-line);
+    }
+
+    /* Never cut: the name goes on below itself. */
+    [data-slot='toggle-label'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      overflow: visible;
+      overflow-wrap: break-word;
+      white-space: normal;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='toggle'][data-slot] {
+        --_line: ButtonText;
+
+        /* The brackets are gradients, and Firefox drops those here. A real line takes over. */
+        outline: 1px solid ButtonText;
+        outline-offset: -1px;
+
+        &[data-pressed]:not([data-disabled]) {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px solid Highlight;
+          outline-offset: 1px;
+        }
+
+        &[data-disabled] {
+          --_line: GrayText;
+
+          outline-color: GrayText;
+          color: GrayText;
+
+          &[data-pressed] {
+            outline-width: 3px;
+            outline-offset: -3px;
+          }
+        }
+      }
+    }
+  }
+}

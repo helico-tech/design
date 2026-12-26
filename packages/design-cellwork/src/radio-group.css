@@ -1,0 +1,303 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='radio-group'] {
+      gap: 0;
+      color: var(--ui-color-text);
+
+      &[data-orientation='horizontal'] {
+        column-gap: calc(3 * var(--cw-cell));
+      }
+
+      &[data-appearance='card'] {
+        gap: var(--cw-half);
+
+        &[data-orientation='horizontal'] {
+          column-gap: var(--cw-cell);
+        }
+      }
+
+      /* In the box of a field the first line stands where the text of every field stands. */
+      [data-slot='field'][data-orientation='vertical'][data-appearance='form']
+        > [data-slot='field-control']
+        > &[data-appearance='list'] {
+        margin-block: calc((var(--cw-line) - var(--cw-nav-row)) / 2);
+      }
+    }
+
+    [data-slot='radio-option'] {
+      column-gap: var(--cw-cell);
+
+      &:not([data-disabled]) {
+        cursor: pointer;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* As wide as its words: a click beside them is no choice. */
+      [data-appearance='list'] > & {
+        align-self: flex-start;
+        padding-block: calc((var(--cw-nav-row) - var(--cw-line)) / 2);
+      }
+    }
+
+    /* `( )` and a dot, three cells wide. Two borders that end in a curve make the brackets: the only curves of this design. */
+    [data-slot='radio-dot'] {
+      --_line: var(--ui-color-border-control);
+
+      inline-size: calc(3 * var(--cw-cell));
+      block-size: calc(var(--cw-line) - 2px);
+      border: 0 solid var(--_line);
+      border-inline-width: 1.5px;
+      /* Where the arms of the brackets are so long that they meet, the curves meet too. */
+      border-block-width: clamp(0px, var(--cw-tick) - 900px, 1px);
+      border-radius: calc(var(--cw-line) / 2);
+
+      [data-size='sm'] > * > & {
+        block-size: calc(var(--cw-line) - 6px);
+      }
+
+      /* The pointer target: 24 px, or 48 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      [data-slot='radio-option']:is(:hover, [data-look='hover']) > & {
+        --_line: var(--ui-color-text);
+
+        background: var(--ui-color-hover);
+      }
+
+      [data-slot='radio-option']:is(:active, [data-look='active']) > & {
+        --_line: var(--ui-color-text);
+
+        border-block-width: 1px;
+        background: var(--ui-color-active);
+      }
+
+      &[data-checked] {
+        --_line: var(--ui-color-text);
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+
+      [data-invalid] > * > &:not([data-disabled]) {
+        --_line: var(--ui-color-danger);
+
+        border-inline-width: 2.5px;
+      }
+
+      /* Nothing to choose: no brackets, one line below. */
+      &[data-readonly][data-readonly][data-readonly] {
+        --_line: var(--ui-color-border);
+
+        border-width: 0 0 1px;
+        border-radius: 0;
+        background: none;
+      }
+
+      &[data-disabled][data-disabled][data-disabled] {
+        --_line: var(--ui-color-text-disabled);
+
+        background: none;
+      }
+    }
+
+    [data-slot='radio-mark'] {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--ui-color-text);
+
+      [data-size='sm'] > * > * > & {
+        inline-size: 6px;
+        block-size: 6px;
+      }
+
+      @media (pointer: coarse) {
+        inline-size: 10px;
+        block-size: 10px;
+      }
+
+      [data-disabled] > & {
+        background: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='radio-option-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='radio-option-label'] {
+      user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    /* It keeps its colour when the option is off: it often says why. */
+    [data-slot='radio-option-description'] {
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+        text-decoration: underline;
+      }
+    }
+
+    [data-slot='radio-group'][data-appearance='card'] > [data-slot='radio-option'] {
+      --_edge: var(--ui-color-border-control);
+
+      align-content: start;
+      /* The line of a card is a part of its first cell. */
+      padding: calc(var(--cw-half) - 1px) calc(2 * var(--cw-cell) - 1px);
+      border: 1px solid var(--_edge);
+
+      &:is(:hover, [data-look='hover']) {
+        --_edge: var(--ui-color-text);
+
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_edge: var(--ui-color-text);
+
+        background: var(--ui-color-active);
+      }
+
+      /* The chosen one has a line of two pixels in the colour of the text, and a bold name. */
+      &:has(> [data-checked]) {
+        --_edge: var(--ui-color-text);
+
+        outline: 1px solid var(--_edge);
+        outline-offset: -2px;
+
+        > [data-slot$='-label'] {
+          font-weight: var(--ui-weight-strong);
+        }
+      }
+
+      [data-invalid] > &:not([data-disabled]) {
+        --_edge: var(--ui-color-danger);
+      }
+
+      &:has(> [data-readonly]) {
+        --_edge: var(--ui-color-separator);
+
+        background: none;
+
+        &:has(> [data-checked]) {
+          --_edge: var(--ui-color-border);
+        }
+      }
+
+      &[data-disabled] {
+        --_edge: var(--ui-color-border-control);
+
+        border-style: dotted;
+        background: none;
+
+        &:has(> [data-checked]) {
+          --_edge: var(--ui-color-text-disabled);
+
+          outline: 0;
+          border-style: solid;
+
+          > [data-slot$='-label'] {
+            font-weight: var(--ui-weight-regular);
+          }
+        }
+      }
+
+      @media (forced-colors: active) {
+        &:has(> [data-checked]) {
+          outline-width: 2px;
+          outline-offset: -3px;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+        }
+      }
+    }
+
+    /* A card with a picture. An icon has the colour of the text, a picture has colours of its own. The words stand below. */
+    [data-slot='radio-group'][data-appearance='card']
+      > [data-slot='radio-option']:has(
+        > [data-slot='radio-option-icon'] > :is(img, picture, svg:not([stroke='currentColor'], [fill='currentColor']))
+      ) {
+      grid-template-columns: auto minmax(0, 1fr);
+
+      > [data-slot='radio-option-icon'] {
+        grid-area: 1 / 1 / auto / -1;
+        inline-size: 100%;
+        block-size: auto;
+        margin-block-end: var(--cw-half);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='radio-dot'][data-slot] {
+        border: 1px solid ButtonText;
+
+        /* Filled, with the dot cut out, or the dot alone would say it. */
+        /* Stronger than the line of one that people can only read. */
+        &[data-checked][data-checked][data-checked] {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+          background: CanvasText;
+
+          &[data-disabled] {
+            border-color: GrayText;
+            background: GrayText;
+          }
+        }
+
+        [data-invalid] > * > &:not([data-disabled]) {
+          border-width: 2px;
+
+          &[data-checked] {
+            box-shadow:
+              0 0 0 1px Canvas,
+              0 0 0 2px CanvasText;
+          }
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline: 3px solid Highlight;
+          outline-offset: 1px;
+        }
+      }
+
+      [data-slot='radio-mark'][data-checked] {
+        forced-color-adjust: none;
+        background: Canvas;
+      }
+
+      [data-slot='radio-option'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

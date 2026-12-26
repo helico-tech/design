@@ -678,6 +678,13 @@
         "components": [0.7764705882352941, 0.792156862745098, 0.7607843137254902]
       }
     },
+    "rev-ground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.2, 0.21568627450980393, 0.2]
+      }
+    },
     "rev-line": {
       "$type": "color",
       "$value": {

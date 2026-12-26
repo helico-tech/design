@@ -1,0 +1,236 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Five cells in a box, and the handle takes two of them. */
+    [data-slot='switch'] {
+      column-gap: var(--cw-cell);
+      color: var(--ui-color-text);
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:not([data-disabled]):has(> [data-slot='switch-label']) {
+        cursor: pointer;
+      }
+    }
+
+    [data-slot='switch-track'] {
+      --_face: transparent;
+      --_line: var(--ui-color-border-control);
+      /* Two cells and a line above and below. */
+      --_height: calc(2 * var(--cw-cell) + 2px);
+
+      inline-size: calc(5 * var(--cw-cell));
+      block-size: var(--_height);
+      border: 1px solid var(--_line);
+      background: var(--_face);
+      cursor: pointer;
+
+      [data-size='sm'] > & {
+        --_height: calc(1.5 * var(--cw-cell) + 2px);
+
+        inline-size: calc(4 * var(--cw-cell));
+      }
+
+      /* The pointer target: 24 px, or 48 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      [data-slot='switch']:is(:hover, [data-look='hover']) > & {
+        --_face: var(--ui-color-hover);
+        --_line: var(--ui-color-text);
+      }
+
+      [data-slot='switch']:is(:active, [data-look='active']) > & {
+        --_face: var(--ui-color-active);
+        --_line: var(--ui-color-text);
+      }
+
+      &[data-checked] {
+        --_face: var(--ui-color-accent);
+        --_line: var(--cw-accent-line);
+
+        [data-slot='switch']:is(:hover, [data-look='hover']) > & {
+          --_face: var(--ui-color-accent-hover);
+          --_line: var(--cw-accent-line);
+        }
+
+        [data-slot='switch']:is(:active, [data-look='active']) > & {
+          --_face: var(--ui-color-accent-active);
+          --_line: var(--cw-accent-line);
+        }
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+
+        /* An amber ring around an amber track needs a line between them. */
+        &[data-checked] {
+          border-color: var(--ui-color-on-accent);
+        }
+      }
+
+      &[data-invalid]:not([data-disabled]) {
+        --_line: var(--ui-color-danger);
+
+        /* Outside, or the handle would lie over it. */
+        &:not(:focus-visible, [data-look='focus'] > *) {
+          outline: 1px solid var(--_line);
+        }
+      }
+
+      /* Nothing to switch: no box, one line below. */
+      &[data-readonly][data-readonly][data-readonly] {
+        border-color: transparent;
+        /* No border: its ends would be cut at an angle. */
+        background: linear-gradient(var(--ui-color-border) 0 0) bottom / 100% 1px no-repeat border-box;
+        cursor: default;
+      }
+
+      &[data-disabled][data-disabled][data-disabled] {
+        --_face: transparent;
+        --_line: var(--ui-color-border-control);
+
+        border-style: dotted;
+        cursor: default;
+      }
+    }
+
+    /* The border of the track is around it. Off, a grey block with ground around it. On, a full block at the end. */
+    [data-slot='switch-thumb'] {
+      --_size: calc(var(--_height) - 2px);
+
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: var(--_size);
+      padding: 2px;
+      background: var(--ui-color-border-control) content-box;
+
+      @media (forced-colors: none) {
+        [data-slot='switch']:is(:hover, [data-look='hover'], :active, [data-look='active'])
+          > :not([data-disabled], [data-readonly])
+          > &:not([data-checked]) {
+          background-color: var(--ui-color-text);
+        }
+      }
+
+      &[data-checked] {
+        inset-inline-start: calc(100% - var(--_size));
+        padding: 0;
+        background-color: var(--ui-color-text);
+        /* In the dark the handle is as light as the amber. The ground keeps them apart. */
+        box-shadow: -2px 0 0 var(--cw-ground);
+
+        &:dir(rtl) {
+          box-shadow: 2px 0 0 var(--cw-ground);
+        }
+      }
+
+      /* Off is an empty block, on is a full one. */
+      :is([data-readonly], [data-disabled]) > & {
+        padding: 0;
+        box-shadow: none;
+
+        &:not([data-checked]) {
+          margin: 2px;
+          inline-size: calc(var(--_size) - 4px);
+          border: 1px solid var(--ui-color-text-secondary);
+          background: none;
+        }
+      }
+
+      [data-disabled] > & {
+        &[data-checked] {
+          background-color: var(--ui-color-text-disabled);
+        }
+
+        &:not([data-checked]) {
+          border-color: var(--ui-color-text-disabled);
+        }
+      }
+    }
+
+    [data-slot='switch-label'] {
+      user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    /* It keeps its colour when the switch does not work: it often says why. */
+    [data-slot='switch-description'] {
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+        text-decoration: underline;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='switch-track'][data-slot] {
+        forced-color-adjust: none;
+        border: 1px solid ButtonText;
+        background: Canvas;
+
+        &[data-invalid]:not([data-disabled]) {
+          outline: 1px solid ButtonText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+        }
+
+        /* On has a heavier edge. */
+        &[data-checked] {
+          box-shadow: inset 0 0 0 1px CanvasText;
+
+          &[data-disabled] {
+            box-shadow: inset 0 0 0 1px GrayText;
+          }
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline: 3px solid Highlight;
+          outline-offset: 1px;
+        }
+      }
+
+      /* Off is an empty block, on is a full one: the place alone says too little. */
+      [data-slot='switch-thumb'][data-slot] {
+        padding: 0;
+        border: 1px solid ButtonText;
+        background: Canvas;
+        box-shadow: none;
+
+        &[data-checked] {
+          background: CanvasText;
+        }
+
+        [data-disabled] > & {
+          border-color: GrayText;
+
+          &[data-checked] {
+            background: GrayText;
+          }
+        }
+      }
+
+      [data-slot='switch'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

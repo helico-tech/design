@@ -1,0 +1,83 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Without room the next ones go to another line, so no name is cut. */
+    [data-slot='toggle-group'] {
+      flex-wrap: wrap;
+      gap: var(--cw-half) 0;
+      justify-content: flex-start;
+
+      /* Quiet ones stand side by side, bracket against bracket. What is on has a box, and two boxes share a line. */
+      /* In whole cells: bracket, icon of two cells, bracket. */
+      > [data-slot='toggle'][data-icon-only] {
+        --_width: max(4 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell)));
+        --_inset: calc((var(--_width) - 4 * var(--cw-cell)) / 2 + 2px);
+
+        inline-size: var(--_width);
+        margin-inline: 0;
+
+        &[data-size='xs'] {
+          --_width: max(3 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell)));
+          /* A pixel away from the box of the one beside it. */
+          --_inset: calc((var(--_width) - 3 * var(--cw-cell)) / 2 + 1px);
+        }
+
+        &[data-size='lg'] {
+          --_width: max(5 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell)));
+        }
+      }
+
+      /* The end goes over the next one and not the start, or the first one of a second row would stick out. */
+      &[data-variant='ghost'] > [data-pressed]:has(+ [data-pressed]),
+      &[data-variant='secondary'] > :not(:last-child) {
+        margin-inline-end: -1px;
+        padding-inline-end: calc(2 * var(--cw-cell) + 1px);
+
+        &[data-size='xs'] {
+          padding-inline-end: calc(var(--cw-cell) + 1px);
+        }
+
+        &[data-size='lg'] {
+          padding-inline-end: calc(3 * var(--cw-cell) + 1px);
+        }
+
+        &[data-icon-only] {
+          inline-size: calc(var(--_width) + 1px);
+          margin-inline-end: -1px;
+          padding-inline-end: 1px;
+        }
+      }
+
+      /* The one that says something lies on top: what is on, then what is pointed at, then the focus. */
+      > [data-pressed] {
+        z-index: 1;
+      }
+
+      > :is(:hover, :active, [data-look='hover'], [data-look='active']) {
+        z-index: 2;
+      }
+
+      > :is(:focus-visible, [data-look='focus']) {
+        z-index: 3;
+      }
+
+      /* One line below each other they still have a place for the ring of the focus. */
+      &[data-size='xs'] {
+        row-gap: 4px;
+      }
+
+      &[data-size='sm'] {
+        row-gap: calc(var(--cw-half) / 2);
+      }
+
+      &[data-size='lg'] {
+        row-gap: var(--cw-line);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+  }
+}

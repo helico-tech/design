@@ -23,6 +23,7 @@
     --cw-reading-tracking: -0.6px;
     --cw-rev-accent: light-dark(#ffc24b, #5f4200);
     --cw-rev-danger: light-dark(#ff8f86, #8f1a14);
+    --cw-rev-ground: light-dark(#333733, #c4c8bf);
     --cw-rev-info: light-dark(#86b0ff, #173f86);
     --cw-rev-line: light-dark(#8b9088, #5a5f59);
     --cw-rev-secondary: light-dark(#c6cac2, #40453f);

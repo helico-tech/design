@@ -54,8 +54,44 @@
       }
 
       /* The box of a field starts one cell before its name. Everything else starts where the title starts. */
-      > :not([data-slot='field']) {
+      /* A name beside its control takes the whole row, so that all controls begin on one line. */
+      > [data-slot='field'][data-orientation='horizontal'] {
+        grid-column: 1 / -1;
+      }
+
+      > :not([data-slot='field']),
+      > [data-slot='field']:is([data-control='checkbox'], [data-control='switch'])[data-orientation='vertical'] {
         margin-inline: var(--cw-cell);
+      }
+    }
+
+    /* As many as fit. The space between two fields is a margin of the field, so an empty row takes none. */
+    [data-slot='form-section'][data-layout='columns'] > [data-slot='form-section-body'] {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 28 * var(--cw-cell)), 1fr));
+      gap: 0 calc(2 * var(--cw-cell));
+      padding-block-end: calc(var(--_air) - var(--cw-half));
+
+      > * {
+        margin-block-end: var(--cw-half);
+      }
+
+      /* A box or switch and its name stand in the line of the text of the other fields. */
+      > [data-slot='field']:is([data-control='checkbox'], [data-control='switch'])[data-appearance] {
+        margin-inline: var(--cw-cell);
+        padding-block: 0;
+
+        > [data-slot='field-control'] {
+          block-size: var(--cw-field);
+          padding-block: var(--cw-half) max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half));
+        }
+
+        > [data-slot='field-label'] {
+          margin-block-start: var(--cw-half);
+        }
+
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+          inset-block-start: calc(-1 * max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half)));
+        }
       }
     }
 

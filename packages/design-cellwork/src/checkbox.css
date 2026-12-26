@@ -1,0 +1,217 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* `[ ]` and a tick, three cells wide. The brackets are lines, so nobody hears them. */
+    [data-slot='checkbox'] {
+      column-gap: var(--cw-cell);
+      color: var(--ui-color-text);
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:not([data-disabled]):has(> [data-slot='checkbox-label']) {
+        cursor: pointer;
+      }
+    }
+
+    [data-slot='checkbox-box'] {
+      --_face: linear-gradient(transparent 0 0);
+      --_line: var(--ui-color-border-control);
+      --_tick: var(--cw-tick);
+      --_weight: 1px;
+
+      inline-size: calc(3 * var(--cw-cell));
+      block-size: calc(var(--cw-line) - 2px);
+      background:
+        linear-gradient(var(--_line) 0 0) left top / min(var(--_tick), 100%) var(--_weight) no-repeat,
+        linear-gradient(var(--_line) 0 0) right top / min(var(--_tick), 100%) var(--_weight) no-repeat,
+        linear-gradient(var(--_line) 0 0) left bottom / min(var(--_tick), 100%) var(--_weight) no-repeat,
+        linear-gradient(var(--_line) 0 0) right bottom / min(var(--_tick), 100%) var(--_weight) no-repeat,
+        linear-gradient(var(--_line) 0 0) left / var(--_weight) 100% no-repeat,
+        linear-gradient(var(--_line) 0 0) right / var(--_weight) 100% no-repeat,
+        var(--_face);
+      color: var(--ui-color-text);
+      cursor: pointer;
+
+      /* The box of a dense place is lower, and as wide, so that the names stay in their column. */
+      [data-size='sm'] > & {
+        block-size: calc(var(--cw-line) - 6px);
+      }
+
+      /* The pointer target: 24 px, or 48 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      [data-slot='checkbox']:is(:hover, [data-look='hover']) > & {
+        --_face: var(--ui-color-hover);
+        --_line: var(--ui-color-text);
+      }
+
+      /* A press closes the box. */
+      [data-slot='checkbox']:is(:active, [data-look='active']) > & {
+        --_face: var(--ui-color-active);
+        --_line: var(--ui-color-text);
+        --_tick: 100%;
+      }
+
+      &[data-indeterminate] {
+        --_line: var(--ui-color-text);
+      }
+
+      &[data-checked]:not([data-indeterminate]) {
+        --_face: var(--ui-color-accent);
+        --_line: var(--cw-accent-line);
+
+        color: var(--ui-color-on-accent);
+
+        [data-slot='checkbox']:is(:hover, [data-look='hover']) > & {
+          --_face: var(--ui-color-accent-hover);
+          --_line: var(--cw-accent-line);
+        }
+
+        [data-slot='checkbox']:is(:active, [data-look='active']) > & {
+          --_face: var(--ui-color-accent-active);
+          --_line: var(--cw-accent-line);
+        }
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+
+        /* An amber ring around an amber box needs a line between them. */
+        &[data-checked]:not([data-indeterminate]) {
+          box-shadow:
+            0 0 0 3px var(--ui-color-focus),
+            inset 0 0 0 1px var(--ui-color-on-accent);
+        }
+      }
+
+      /* Wrong: heavy red brackets. The amber keeps a pixel of ground between it and them. */
+      &[data-invalid]:not([data-disabled]) {
+        --_line: var(--ui-color-danger);
+        --_weight: 2px;
+
+        &[data-checked]:not([data-indeterminate]) {
+          background:
+            linear-gradient(var(--ui-color-accent) 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat,
+            linear-gradient(var(--_line) 0 0) left top / min(var(--_tick), 100%) var(--_weight) no-repeat,
+            linear-gradient(var(--_line) 0 0) right top / min(var(--_tick), 100%) var(--_weight) no-repeat,
+            linear-gradient(var(--_line) 0 0) left bottom / min(var(--_tick), 100%) var(--_weight) no-repeat,
+            linear-gradient(var(--_line) 0 0) right bottom / min(var(--_tick), 100%) var(--_weight) no-repeat,
+            linear-gradient(var(--_line) 0 0) left / var(--_weight) 100% no-repeat,
+            linear-gradient(var(--_line) 0 0) right / var(--_weight) 100% no-repeat,
+            linear-gradient(transparent 0 0);
+        }
+      }
+
+      /* Nothing to choose: no box, one line below, as a field that people can only read. */
+      &[data-readonly][data-readonly][data-readonly] {
+        background: linear-gradient(var(--ui-color-border) 0 0) bottom / 100% 1px no-repeat;
+        color: var(--ui-color-text);
+        cursor: default;
+      }
+
+      &[data-disabled][data-disabled][data-disabled] {
+        --_face: linear-gradient(transparent 0 0);
+        --_line: var(--ui-color-text-disabled);
+        --_tick: var(--cw-tick);
+
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='checkbox-mark'] {
+      position: relative;
+    }
+
+    [data-slot='checkbox-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='checkbox-label'] {
+      user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    /* It keeps its colour when the box is off: it often says why. */
+    [data-slot='checkbox-description'] {
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+        text-decoration: underline;
+      }
+    }
+
+    @media (forced-colors: active) {
+      /*
+       * The brackets are gradients, and Firefox drops those here. A real line takes over. The selector is that long because
+       * a box that is wrong or only to read sets its own ground above, and that would hide the tick.
+       */
+      [data-slot='checkbox-box'][data-slot][data-slot][data-slot][data-slot] {
+        border: 1px solid ButtonText;
+        background: none;
+
+        &:is([data-checked], [data-indeterminate]) {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+          background: CanvasText;
+        }
+
+        &[data-invalid]:not([data-disabled]) {
+          border-width: 2px;
+
+          /* A full box hides its edge, so a second line stands around it. */
+          &:is([data-checked], [data-indeterminate]) {
+            box-shadow:
+              0 0 0 1px Canvas,
+              0 0 0 2px CanvasText;
+          }
+        }
+
+        &[data-readonly]:not([data-disabled], [data-checked], [data-indeterminate]) {
+          border-width: 0 0 1px;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+
+          &:is([data-checked], [data-indeterminate]) {
+            background: GrayText;
+          }
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline: 3px solid Highlight;
+          outline-offset: 1px;
+        }
+      }
+
+      [data-slot='checkbox-mark']:is([data-checked], [data-indeterminate]) {
+        color: Canvas;
+      }
+
+      [data-slot='checkbox'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}
