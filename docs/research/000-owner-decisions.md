@@ -1,0 +1,19 @@
+# Owner decisions (binding, 2026-12-26)
+
+These come from the repo owner. They override any recommendation in the other research files.
+
+1. **Base UI (`@base-ui/react`) is the headless behaviour layer** for every design in this repo. Do not propose React Aria, Radix or Ark as alternatives. Where Base UI has no matching primitive, build on top of it or write our own; list those gaps explicitly.
+2. **Web only for now.** No React Native, SwiftUI, Electron or Tauri targets. Native macOS code exists only in `tools/native-reference` as measurement ground truth.
+3. The repo is private, for one owner. First designs: Cupertino (macOS look and feel), then one inspired by Cloudflare's design system.
+4. **Top priority: a large set of ready-to-use components that work across multiple design systems.** Consequences:
+   - One component library with one public API. App code imports the same `Button`, `DataTable`, `Sidebar` whatever the design; switching design must not require changing app code.
+   - A design is a package that supplies tokens, component styles and, where needed, icons, motion and default options. It may change a component's look, density and internal layout, but not its props or behaviour.
+   - Every component must be complete in every design. A component that works in only one design is not done; CI should check this.
+   - Adding a third design must be possible without editing the component package.
+   - Showcase and test pages are written once and rendered in every design.
+   - Breadth matters: the component inventory should be large (primitives, composites, app shell, data, charts, canvas), but quality gates still apply per component.
+5. **No Liquid Glass (2026-12-26).** The owner dislikes it. This overrides every Liquid Glass recommendation, rubric item and metric in `macos-hig.md`, `native-probe.md`, `hillclimb.md` and other files. Consequences:
+   - Cupertino targets the look of **macOS 15 Sequoia**, the last release before Liquid Glass: solid unified toolbars, bordered controls with small radii, no glass capsules, no floating glass panels, no refraction or specular edges.
+   - No SVG displacement, no `glass` variant or token, not even as an option.
+   - The classic macOS sidebar and menu blur (plain background blur plus tint) is part of the Sequoia look and is not Liquid Glass. It stays subtle, and has an opaque fallback.
+   - Fidelity is scored against the macOS 15 style captures in `tools/native-reference`, not the macOS 27 ones. Those captures are AppKit 27 in compatibility mode, so values that differ from real macOS 15 (window radius is known to) must be corrected from macOS 15 sources.

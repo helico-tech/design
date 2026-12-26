@@ -1,0 +1,3857 @@
+{
+  "colors" : {
+    "dark" : {
+      "alternateSelectedControlText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "alternatingContentBackground0" : {
+        "alpha" : 1,
+        "css" : "#1e1e1e",
+        "hex" : "#1E1E1E",
+        "srgb" : [
+          0.1176,
+          0.1176,
+          0.1176
+        ]
+      },
+      "alternatingContentBackground1" : {
+        "alpha" : 0.047100000000000003,
+        "css" : "rgb(255 255 255 / 0.0471)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "control" : {
+        "alpha" : 0.24709999999999999,
+        "css" : "rgb(255 255 255 / 0.2471)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "control.deepPressed" : {
+        "alpha" : 0.56859999999999999,
+        "css" : "rgb(145 145 145 / 0.5686)",
+        "hex" : "#919191",
+        "srgb" : [
+          0.56859999999999999,
+          0.56859999999999999,
+          0.56859999999999999
+        ]
+      },
+      "control.disabled" : {
+        "alpha" : 0.1235,
+        "css" : "rgb(255 255 255 / 0.1235)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "control.pressed" : {
+        "alpha" : 0.42749999999999999,
+        "css" : "rgb(109 109 109 / 0.4275)",
+        "hex" : "#6D6D6D",
+        "srgb" : [
+          0.42749999999999999,
+          0.42749999999999999,
+          0.42749999999999999
+        ]
+      },
+      "control.rollover" : {
+        "alpha" : 0.48630000000000001,
+        "css" : "rgb(124 124 124 / 0.4863)",
+        "hex" : "#7C7C7C",
+        "srgb" : [
+          0.48630000000000001,
+          0.48630000000000001,
+          0.48630000000000001
+        ]
+      },
+      "controlAccent" : {
+        "alpha" : 1,
+        "css" : "#007aff",
+        "hex" : "#007AFF",
+        "srgb" : [
+          0,
+          0.47839999999999999,
+          1
+        ]
+      },
+      "controlAccent.deepPressed" : {
+        "alpha" : 1,
+        "css" : "#52ccff",
+        "hex" : "#52CCFF",
+        "srgb" : [
+          0.3216,
+          0.80000000000000004,
+          1
+        ]
+      },
+      "controlAccent.disabled" : {
+        "alpha" : 0.5,
+        "css" : "rgb(0 122 255 / 0.5)",
+        "hex" : "#007AFF",
+        "srgb" : [
+          0,
+          0.47839999999999999,
+          1
+        ]
+      },
+      "controlAccent.pressed" : {
+        "alpha" : 1,
+        "css" : "#2ea8ff",
+        "hex" : "#2EA8FF",
+        "srgb" : [
+          0.1804,
+          0.65880000000000005,
+          1
+        ]
+      },
+      "controlAccent.rollover" : {
+        "alpha" : 1,
+        "css" : "#3db7ff",
+        "hex" : "#3DB7FF",
+        "srgb" : [
+          0.2392,
+          0.71760000000000002,
+          1
+        ]
+      },
+      "controlBackground" : {
+        "alpha" : 1,
+        "css" : "#1e1e1e",
+        "hex" : "#1E1E1E",
+        "srgb" : [
+          0.1176,
+          0.1176,
+          0.1176
+        ]
+      },
+      "controlText" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(255 255 255 / 0.8471)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "disabledControlText" : {
+        "alpha" : 0.24709999999999999,
+        "css" : "rgb(255 255 255 / 0.2471)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "findHighlight" : {
+        "alpha" : 1,
+        "css" : "#ffff00",
+        "hex" : "#FFFF00",
+        "srgb" : [
+          1,
+          1,
+          0
+        ]
+      },
+      "grid" : {
+        "alpha" : 1,
+        "css" : "#1a1a1a",
+        "hex" : "#1A1A1A",
+        "srgb" : [
+          0.10199999999999999,
+          0.10199999999999999,
+          0.10199999999999999
+        ]
+      },
+      "headerText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "highlight" : {
+        "alpha" : 1,
+        "css" : "#b4b4b4",
+        "hex" : "#B4B4B4",
+        "srgb" : [
+          0.70589999999999997,
+          0.70589999999999997,
+          0.70589999999999997
+        ]
+      },
+      "keyboardFocusIndicator" : {
+        "alpha" : 0.498,
+        "css" : "rgb(26 169 255 / 0.498)",
+        "hex" : "#1AA9FF",
+        "srgb" : [
+          0.10199999999999999,
+          0.66269999999999996,
+          1
+        ]
+      },
+      "label" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(255 255 255 / 0.8471)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "link" : {
+        "alpha" : 1,
+        "css" : "#419cff",
+        "hex" : "#419CFF",
+        "srgb" : [
+          0.25490000000000002,
+          0.61180000000000001,
+          1
+        ]
+      },
+      "placeholderText" : {
+        "alpha" : 0.54900000000000004,
+        "css" : "rgb(255 255 255 / 0.549)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "quaternaryLabel" : {
+        "alpha" : 0.098000000000000004,
+        "css" : "rgb(255 255 255 / 0.098)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "quaternarySystemFill" : {
+        "alpha" : 0.0275,
+        "css" : "rgb(255 255 255 / 0.0275)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "quinaryLabel" : {
+        "alpha" : 0.047100000000000003,
+        "css" : "rgb(255 255 255 / 0.0471)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "quinarySystemFill" : {
+        "alpha" : 0.0077999999999999996,
+        "css" : "rgb(255 255 255 / 0.0078)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "secondaryLabel" : {
+        "alpha" : 0.54900000000000004,
+        "css" : "rgb(255 255 255 / 0.549)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "secondarySystemFill" : {
+        "alpha" : 0.078399999999999997,
+        "css" : "rgb(255 255 255 / 0.0784)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#0059d1",
+        "hex" : "#0059D1",
+        "srgb" : [
+          0,
+          0.34899999999999998,
+          0.8196
+        ]
+      },
+      "selectedControl" : {
+        "alpha" : 1,
+        "css" : "#3f638b",
+        "hex" : "#3F638B",
+        "srgb" : [
+          0.24709999999999999,
+          0.38819999999999999,
+          0.54510000000000003
+        ]
+      },
+      "selectedControlText" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(255 255 255 / 0.8471)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedMenuItemText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#3f638b",
+        "hex" : "#3F638B",
+        "srgb" : [
+          0.24709999999999999,
+          0.38819999999999999,
+          0.54510000000000003
+        ]
+      },
+      "separator" : {
+        "alpha" : 0.12,
+        "css" : "rgb(255 255 255 / 0.12)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "shadow" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "systemBlue" : {
+        "alpha" : 1,
+        "css" : "#0091ff",
+        "hex" : "#0091FF",
+        "srgb" : [
+          0,
+          0.56859999999999999,
+          1
+        ]
+      },
+      "systemBrown" : {
+        "alpha" : 1,
+        "css" : "#b78a66",
+        "hex" : "#B78A66",
+        "srgb" : [
+          0.71760000000000002,
+          0.54120000000000001,
+          0.40000000000000002
+        ]
+      },
+      "systemCyan" : {
+        "alpha" : 1,
+        "css" : "#3cd3fe",
+        "hex" : "#3CD3FE",
+        "srgb" : [
+          0.23530000000000001,
+          0.82750000000000001,
+          0.99609999999999999
+        ]
+      },
+      "systemFill" : {
+        "alpha" : 0.098000000000000004,
+        "css" : "rgb(255 255 255 / 0.098)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "systemGray" : {
+        "alpha" : 1,
+        "css" : "#98989d",
+        "hex" : "#98989D",
+        "srgb" : [
+          0.59609999999999996,
+          0.59609999999999996,
+          0.61570000000000003
+        ]
+      },
+      "systemGreen" : {
+        "alpha" : 1,
+        "css" : "#30d158",
+        "hex" : "#30D158",
+        "srgb" : [
+          0.18820000000000001,
+          0.8196,
+          0.34510000000000002
+        ]
+      },
+      "systemIndigo" : {
+        "alpha" : 1,
+        "css" : "#6d7cff",
+        "hex" : "#6D7CFF",
+        "srgb" : [
+          0.42749999999999999,
+          0.48630000000000001,
+          1
+        ]
+      },
+      "systemMint" : {
+        "alpha" : 1,
+        "css" : "#00dac3",
+        "hex" : "#00DAC3",
+        "srgb" : [
+          0,
+          0.85489999999999999,
+          0.76470000000000005
+        ]
+      },
+      "systemOrange" : {
+        "alpha" : 1,
+        "css" : "#ff9230",
+        "hex" : "#FF9230",
+        "srgb" : [
+          1,
+          0.57250000000000001,
+          0.18820000000000001
+        ]
+      },
+      "systemPink" : {
+        "alpha" : 1,
+        "css" : "#ff375f",
+        "hex" : "#FF375F",
+        "srgb" : [
+          1,
+          0.2157,
+          0.3725
+        ]
+      },
+      "systemPurple" : {
+        "alpha" : 1,
+        "css" : "#db34f2",
+        "hex" : "#DB34F2",
+        "srgb" : [
+          0.85880000000000001,
+          0.2039,
+          0.94899999999999995
+        ]
+      },
+      "systemRed" : {
+        "alpha" : 1,
+        "css" : "#ff4245",
+        "hex" : "#FF4245",
+        "srgb" : [
+          1,
+          0.25879999999999997,
+          0.27060000000000001
+        ]
+      },
+      "systemTeal" : {
+        "alpha" : 1,
+        "css" : "#00d2e0",
+        "hex" : "#00D2E0",
+        "srgb" : [
+          0,
+          0.82350000000000001,
+          0.87839999999999996
+        ]
+      },
+      "systemYellow" : {
+        "alpha" : 1,
+        "css" : "#ffd600",
+        "hex" : "#FFD600",
+        "srgb" : [
+          1,
+          0.83919999999999995,
+          0
+        ]
+      },
+      "tertiaryLabel" : {
+        "alpha" : 0.24709999999999999,
+        "css" : "rgb(255 255 255 / 0.2471)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "tertiarySystemFill" : {
+        "alpha" : 0.047100000000000003,
+        "css" : "rgb(255 255 255 / 0.0471)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "text" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "textBackground" : {
+        "alpha" : 1,
+        "css" : "#1e1e1e",
+        "hex" : "#1E1E1E",
+        "srgb" : [
+          0.1176,
+          0.1176,
+          0.1176
+        ]
+      },
+      "textInsertionPoint" : {
+        "alpha" : 1,
+        "css" : "#007aff",
+        "hex" : "#007AFF",
+        "srgb" : [
+          0,
+          0.47839999999999999,
+          1
+        ]
+      },
+      "underPageBackground" : {
+        "alpha" : 1,
+        "css" : "#282828",
+        "hex" : "#282828",
+        "srgb" : [
+          0.15690000000000001,
+          0.15690000000000001,
+          0.15690000000000001
+        ]
+      },
+      "unemphasizedSelectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#464646",
+        "hex" : "#464646",
+        "srgb" : [
+          0.27450000000000002,
+          0.27450000000000002,
+          0.27450000000000002
+        ]
+      },
+      "unemphasizedSelectedText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "unemphasizedSelectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#464646",
+        "hex" : "#464646",
+        "srgb" : [
+          0.27450000000000002,
+          0.27450000000000002,
+          0.27450000000000002
+        ]
+      },
+      "windowBackground" : {
+        "alpha" : 1,
+        "css" : "#1e1e1e",
+        "hex" : "#1E1E1E",
+        "srgb" : [
+          0.1176,
+          0.1176,
+          0.1176
+        ]
+      },
+      "windowFrame" : {
+        "alpha" : 1,
+        "css" : "#aaaaaa",
+        "hex" : "#AAAAAA",
+        "srgb" : [
+          0.66669999999999996,
+          0.66669999999999996,
+          0.66669999999999996
+        ]
+      },
+      "windowFrameText" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(255 255 255 / 0.8471)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "darkHighContrast" : {
+      "alternateSelectedControlText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "alternatingContentBackground0" : {
+        "alpha" : 1,
+        "css" : "#202020",
+        "hex" : "#202020",
+        "srgb" : [
+          0.1255,
+          0.1255,
+          0.1255
+        ]
+      },
+      "alternatingContentBackground1" : {
+        "alpha" : 0.098000000000000004,
+        "css" : "rgb(255 255 255 / 0.098)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "control" : {
+        "alpha" : 0,
+        "css" : "rgb(0 0 0 / 0.0)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "control.deepPressed" : {
+        "alpha" : 0.3216,
+        "css" : "rgb(82 82 82 / 0.3216)",
+        "hex" : "#525252",
+        "srgb" : [
+          0.3216,
+          0.3216,
+          0.3216
+        ]
+      },
+      "control.disabled" : {
+        "alpha" : 0,
+        "css" : "rgb(0 0 0 / 0.0)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "control.pressed" : {
+        "alpha" : 0.1804,
+        "css" : "rgb(46 46 46 / 0.1804)",
+        "hex" : "#2E2E2E",
+        "srgb" : [
+          0.1804,
+          0.1804,
+          0.1804
+        ]
+      },
+      "control.rollover" : {
+        "alpha" : 0.2392,
+        "css" : "rgb(61 61 61 / 0.2392)",
+        "hex" : "#3D3D3D",
+        "srgb" : [
+          0.2392,
+          0.2392,
+          0.2392
+        ]
+      },
+      "controlAccent" : {
+        "alpha" : 1,
+        "css" : "#1774da",
+        "hex" : "#1774DA",
+        "srgb" : [
+          0.090200000000000002,
+          0.45490000000000003,
+          0.85489999999999999
+        ]
+      },
+      "controlAccent.deepPressed" : {
+        "alpha" : 1,
+        "css" : "#69c6ff",
+        "hex" : "#69C6FF",
+        "srgb" : [
+          0.4118,
+          0.77649999999999997,
+          1
+        ]
+      },
+      "controlAccent.disabled" : {
+        "alpha" : 0.5,
+        "css" : "rgb(23 116 218 / 0.5)",
+        "hex" : "#1774DA",
+        "srgb" : [
+          0.090200000000000002,
+          0.45490000000000003,
+          0.85489999999999999
+        ]
+      },
+      "controlAccent.pressed" : {
+        "alpha" : 1,
+        "css" : "#45a2ff",
+        "hex" : "#45A2FF",
+        "srgb" : [
+          0.27060000000000001,
+          0.63529999999999998,
+          1
+        ]
+      },
+      "controlAccent.rollover" : {
+        "alpha" : 1,
+        "css" : "#54b1ff",
+        "hex" : "#54B1FF",
+        "srgb" : [
+          0.32940000000000003,
+          0.69410000000000005,
+          1
+        ]
+      },
+      "controlBackground" : {
+        "alpha" : 1,
+        "css" : "#202020",
+        "hex" : "#202020",
+        "srgb" : [
+          0.1255,
+          0.1255,
+          0.1255
+        ]
+      },
+      "controlText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "disabledControlText" : {
+        "alpha" : 0.498,
+        "css" : "rgb(255 255 255 / 0.498)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "findHighlight" : {
+        "alpha" : 1,
+        "css" : "#ffff00",
+        "hex" : "#FFFF00",
+        "srgb" : [
+          1,
+          1,
+          0
+        ]
+      },
+      "grid" : {
+        "alpha" : 1,
+        "css" : "#4d4d4d",
+        "hex" : "#4D4D4D",
+        "srgb" : [
+          0.30199999999999999,
+          0.30199999999999999,
+          0.30199999999999999
+        ]
+      },
+      "headerText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "highlight" : {
+        "alpha" : 1,
+        "css" : "#b4b4b4",
+        "hex" : "#B4B4B4",
+        "srgb" : [
+          0.70589999999999997,
+          0.70589999999999997,
+          0.70589999999999997
+        ]
+      },
+      "keyboardFocusIndicator" : {
+        "alpha" : 1,
+        "css" : "#469af5",
+        "hex" : "#469AF5",
+        "srgb" : [
+          0.27450000000000002,
+          0.60389999999999999,
+          0.96079999999999999
+        ]
+      },
+      "label" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "link" : {
+        "alpha" : 1,
+        "css" : "#419cff",
+        "hex" : "#419CFF",
+        "srgb" : [
+          0.25490000000000002,
+          0.61180000000000001,
+          1
+        ]
+      },
+      "placeholderText" : {
+        "alpha" : 0.69799999999999995,
+        "css" : "rgb(255 255 255 / 0.698)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "quaternaryLabel" : {
+        "alpha" : 0.29799999999999999,
+        "css" : "rgb(255 255 255 / 0.298)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "quaternarySystemFill" : {
+        "alpha" : 0.047100000000000003,
+        "css" : "rgb(255 255 255 / 0.0471)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "quinaryLabel" : {
+        "alpha" : 0.14899999999999999,
+        "css" : "rgb(255 255 255 / 0.149)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "quinarySystemFill" : {
+        "alpha" : 0.0275,
+        "css" : "rgb(255 255 255 / 0.0275)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "secondaryLabel" : {
+        "alpha" : 0.69799999999999995,
+        "css" : "rgb(255 255 255 / 0.698)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "secondarySystemFill" : {
+        "alpha" : 0.14899999999999999,
+        "css" : "rgb(255 255 255 / 0.149)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#1774da",
+        "hex" : "#1774DA",
+        "srgb" : [
+          0.090200000000000002,
+          0.45490000000000003,
+          0.85489999999999999
+        ]
+      },
+      "selectedControl" : {
+        "alpha" : 1,
+        "css" : "#466280",
+        "hex" : "#466280",
+        "srgb" : [
+          0.27450000000000002,
+          0.38429999999999997,
+          0.502
+        ]
+      },
+      "selectedControlText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedMenuItemText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#466280",
+        "hex" : "#466280",
+        "srgb" : [
+          0.27450000000000002,
+          0.38429999999999997,
+          0.502
+        ]
+      },
+      "separator" : {
+        "alpha" : 0.12,
+        "css" : "rgb(255 255 255 / 0.12)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "shadow" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "systemBlue" : {
+        "alpha" : 1,
+        "css" : "#5cb8ff",
+        "hex" : "#5CB8FF",
+        "srgb" : [
+          0.36080000000000001,
+          0.72160000000000002,
+          1
+        ]
+      },
+      "systemBrown" : {
+        "alpha" : 1,
+        "css" : "#dba679",
+        "hex" : "#DBA679",
+        "srgb" : [
+          0.85880000000000001,
+          0.65100000000000002,
+          0.47449999999999998
+        ]
+      },
+      "systemCyan" : {
+        "alpha" : 1,
+        "css" : "#6dd9ff",
+        "hex" : "#6DD9FF",
+        "srgb" : [
+          0.42749999999999999,
+          0.85099999999999998,
+          1
+        ]
+      },
+      "systemFill" : {
+        "alpha" : 0.20000000000000001,
+        "css" : "rgb(255 255 255 / 0.2)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "systemGray" : {
+        "alpha" : 1,
+        "css" : "#98989d",
+        "hex" : "#98989D",
+        "srgb" : [
+          0.59609999999999996,
+          0.59609999999999996,
+          0.61570000000000003
+        ]
+      },
+      "systemGreen" : {
+        "alpha" : 1,
+        "css" : "#4ad968",
+        "hex" : "#4AD968",
+        "srgb" : [
+          0.29020000000000001,
+          0.85099999999999998,
+          0.4078
+        ]
+      },
+      "systemIndigo" : {
+        "alpha" : 1,
+        "css" : "#a7aaff",
+        "hex" : "#A7AAFF",
+        "srgb" : [
+          0.65490000000000004,
+          0.66669999999999996,
+          1
+        ]
+      },
+      "systemMint" : {
+        "alpha" : 1,
+        "css" : "#54dfcb",
+        "hex" : "#54DFCB",
+        "srgb" : [
+          0.32940000000000003,
+          0.87450000000000006,
+          0.79610000000000003
+        ]
+      },
+      "systemOrange" : {
+        "alpha" : 1,
+        "css" : "#ffa056",
+        "hex" : "#FFA056",
+        "srgb" : [
+          1,
+          0.62749999999999995,
+          0.33729999999999999
+        ]
+      },
+      "systemPink" : {
+        "alpha" : 1,
+        "css" : "#ff8ac4",
+        "hex" : "#FF8AC4",
+        "srgb" : [
+          1,
+          0.54120000000000001,
+          0.76859999999999995
+        ]
+      },
+      "systemPurple" : {
+        "alpha" : 1,
+        "css" : "#ea8dff",
+        "hex" : "#EA8DFF",
+        "srgb" : [
+          0.91759999999999997,
+          0.55289999999999995,
+          1
+        ]
+      },
+      "systemRed" : {
+        "alpha" : 1,
+        "css" : "#ff6165",
+        "hex" : "#FF6165",
+        "srgb" : [
+          1,
+          0.38040000000000002,
+          0.39610000000000001
+        ]
+      },
+      "systemTeal" : {
+        "alpha" : 1,
+        "css" : "#3bddec",
+        "hex" : "#3BDDEC",
+        "srgb" : [
+          0.23139999999999999,
+          0.86670000000000003,
+          0.92549999999999999
+        ]
+      },
+      "systemYellow" : {
+        "alpha" : 1,
+        "css" : "#fedf43",
+        "hex" : "#FEDF43",
+        "srgb" : [
+          0.99609999999999999,
+          0.87450000000000006,
+          0.26269999999999999
+        ]
+      },
+      "tertiaryLabel" : {
+        "alpha" : 0.498,
+        "css" : "rgb(255 255 255 / 0.498)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "tertiarySystemFill" : {
+        "alpha" : 0.098000000000000004,
+        "css" : "rgb(255 255 255 / 0.098)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "text" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "textBackground" : {
+        "alpha" : 1,
+        "css" : "#202020",
+        "hex" : "#202020",
+        "srgb" : [
+          0.1255,
+          0.1255,
+          0.1255
+        ]
+      },
+      "textInsertionPoint" : {
+        "alpha" : 1,
+        "css" : "#1774da",
+        "hex" : "#1774DA",
+        "srgb" : [
+          0.090200000000000002,
+          0.45490000000000003,
+          0.85489999999999999
+        ]
+      },
+      "underPageBackground" : {
+        "alpha" : 1,
+        "css" : "#282828",
+        "hex" : "#282828",
+        "srgb" : [
+          0.15690000000000001,
+          0.15690000000000001,
+          0.15690000000000001
+        ]
+      },
+      "unemphasizedSelectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#464646",
+        "hex" : "#464646",
+        "srgb" : [
+          0.27450000000000002,
+          0.27450000000000002,
+          0.27450000000000002
+        ]
+      },
+      "unemphasizedSelectedText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "unemphasizedSelectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#464646",
+        "hex" : "#464646",
+        "srgb" : [
+          0.27450000000000002,
+          0.27450000000000002,
+          0.27450000000000002
+        ]
+      },
+      "windowBackground" : {
+        "alpha" : 1,
+        "css" : "#202020",
+        "hex" : "#202020",
+        "srgb" : [
+          0.1255,
+          0.1255,
+          0.1255
+        ]
+      },
+      "windowFrame" : {
+        "alpha" : 1,
+        "css" : "#aaaaaa",
+        "hex" : "#AAAAAA",
+        "srgb" : [
+          0.66669999999999996,
+          0.66669999999999996,
+          0.66669999999999996
+        ]
+      },
+      "windowFrameText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "light" : {
+      "alternateSelectedControlText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "alternatingContentBackground0" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "alternatingContentBackground1" : {
+        "alpha" : 1,
+        "css" : "#f4f5f5",
+        "hex" : "#F4F5F5",
+        "srgb" : [
+          0.95689999999999997,
+          0.96079999999999999,
+          0.96079999999999999
+        ]
+      },
+      "control" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "control.deepPressed" : {
+        "alpha" : 1,
+        "css" : "#b7b7b7",
+        "hex" : "#B7B7B7",
+        "srgb" : [
+          0.71760000000000002,
+          0.71760000000000002,
+          0.71760000000000002
+        ]
+      },
+      "control.disabled" : {
+        "alpha" : 0.34999999999999998,
+        "css" : "rgb(255 255 255 / 0.35)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "control.pressed" : {
+        "alpha" : 1,
+        "css" : "#d7d7d7",
+        "hex" : "#D7D7D7",
+        "srgb" : [
+          0.84309999999999996,
+          0.84309999999999996,
+          0.84309999999999996
+        ]
+      },
+      "control.rollover" : {
+        "alpha" : 1,
+        "css" : "#b7b7b7",
+        "hex" : "#B7B7B7",
+        "srgb" : [
+          0.71760000000000002,
+          0.71760000000000002,
+          0.71760000000000002
+        ]
+      },
+      "controlAccent" : {
+        "alpha" : 1,
+        "css" : "#007aff",
+        "hex" : "#007AFF",
+        "srgb" : [
+          0,
+          0.47839999999999999,
+          1
+        ]
+      },
+      "controlAccent.deepPressed" : {
+        "alpha" : 1,
+        "css" : "#0045b7",
+        "hex" : "#0045B7",
+        "srgb" : [
+          0,
+          0.27060000000000001,
+          0.71760000000000002
+        ]
+      },
+      "controlAccent.disabled" : {
+        "alpha" : 0.34999999999999998,
+        "css" : "rgb(0 122 255 / 0.35)",
+        "hex" : "#007AFF",
+        "srgb" : [
+          0,
+          0.47839999999999999,
+          1
+        ]
+      },
+      "controlAccent.pressed" : {
+        "alpha" : 1,
+        "css" : "#005cd7",
+        "hex" : "#005CD7",
+        "srgb" : [
+          0,
+          0.36080000000000001,
+          0.84309999999999996
+        ]
+      },
+      "controlAccent.rollover" : {
+        "alpha" : 1,
+        "css" : "#0045b7",
+        "hex" : "#0045B7",
+        "srgb" : [
+          0,
+          0.27060000000000001,
+          0.71760000000000002
+        ]
+      },
+      "controlBackground" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "controlText" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(0 0 0 / 0.8471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "disabledControlText" : {
+        "alpha" : 0.24709999999999999,
+        "css" : "rgb(0 0 0 / 0.2471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "findHighlight" : {
+        "alpha" : 1,
+        "css" : "#ffff00",
+        "hex" : "#FFFF00",
+        "srgb" : [
+          1,
+          1,
+          0
+        ]
+      },
+      "grid" : {
+        "alpha" : 1,
+        "css" : "#e6e6e6",
+        "hex" : "#E6E6E6",
+        "srgb" : [
+          0.90200000000000002,
+          0.90200000000000002,
+          0.90200000000000002
+        ]
+      },
+      "headerText" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(0 0 0 / 0.8471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "highlight" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "keyboardFocusIndicator" : {
+        "alpha" : 0.498,
+        "css" : "rgb(0 103 244 / 0.498)",
+        "hex" : "#0067F4",
+        "srgb" : [
+          0,
+          0.40389999999999998,
+          0.95689999999999997
+        ]
+      },
+      "label" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(0 0 0 / 0.8471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "link" : {
+        "alpha" : 1,
+        "css" : "#0068da",
+        "hex" : "#0068DA",
+        "srgb" : [
+          0,
+          0.4078,
+          0.85489999999999999
+        ]
+      },
+      "placeholderText" : {
+        "alpha" : 0.498,
+        "css" : "rgb(0 0 0 / 0.498)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "quaternaryLabel" : {
+        "alpha" : 0.098000000000000004,
+        "css" : "rgb(0 0 0 / 0.098)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "quaternarySystemFill" : {
+        "alpha" : 0.0275,
+        "css" : "rgb(0 0 0 / 0.0275)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "quinaryLabel" : {
+        "alpha" : 0.047100000000000003,
+        "css" : "rgb(0 0 0 / 0.0471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "quinarySystemFill" : {
+        "alpha" : 0.0077999999999999996,
+        "css" : "rgb(0 0 0 / 0.0078)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "secondaryLabel" : {
+        "alpha" : 0.498,
+        "css" : "rgb(0 0 0 / 0.498)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "secondarySystemFill" : {
+        "alpha" : 0.078399999999999997,
+        "css" : "rgb(0 0 0 / 0.0784)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "selectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#0064e1",
+        "hex" : "#0064E1",
+        "srgb" : [
+          0,
+          0.39219999999999999,
+          0.88239999999999996
+        ]
+      },
+      "selectedControl" : {
+        "alpha" : 1,
+        "css" : "#b3d7ff",
+        "hex" : "#B3D7FF",
+        "srgb" : [
+          0.70199999999999996,
+          0.84309999999999996,
+          1
+        ]
+      },
+      "selectedControlText" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(0 0 0 / 0.8471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "selectedMenuItemText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedText" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "selectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#b3d7ff",
+        "hex" : "#B3D7FF",
+        "srgb" : [
+          0.70199999999999996,
+          0.84309999999999996,
+          1
+        ]
+      },
+      "separator" : {
+        "alpha" : 0.10000000000000001,
+        "css" : "rgb(0 0 0 / 0.1)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "shadow" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "systemBlue" : {
+        "alpha" : 1,
+        "css" : "#0088ff",
+        "hex" : "#0088FF",
+        "srgb" : [
+          0,
+          0.5333,
+          1
+        ]
+      },
+      "systemBrown" : {
+        "alpha" : 1,
+        "css" : "#ac7f5e",
+        "hex" : "#AC7F5E",
+        "srgb" : [
+          0.67449999999999999,
+          0.498,
+          0.36859999999999998
+        ]
+      },
+      "systemCyan" : {
+        "alpha" : 1,
+        "css" : "#00c0e8",
+        "hex" : "#00C0E8",
+        "srgb" : [
+          0,
+          0.75290000000000001,
+          0.90980000000000005
+        ]
+      },
+      "systemFill" : {
+        "alpha" : 0.098000000000000004,
+        "css" : "rgb(0 0 0 / 0.098)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "systemGray" : {
+        "alpha" : 1,
+        "css" : "#8e8e93",
+        "hex" : "#8E8E93",
+        "srgb" : [
+          0.55689999999999995,
+          0.55689999999999995,
+          0.57650000000000001
+        ]
+      },
+      "systemGreen" : {
+        "alpha" : 1,
+        "css" : "#34c759",
+        "hex" : "#34C759",
+        "srgb" : [
+          0.2039,
+          0.78039999999999998,
+          0.34899999999999998
+        ]
+      },
+      "systemIndigo" : {
+        "alpha" : 1,
+        "css" : "#6155f5",
+        "hex" : "#6155F5",
+        "srgb" : [
+          0.38040000000000002,
+          0.33329999999999999,
+          0.96079999999999999
+        ]
+      },
+      "systemMint" : {
+        "alpha" : 1,
+        "css" : "#00c8b3",
+        "hex" : "#00C8B3",
+        "srgb" : [
+          0,
+          0.7843,
+          0.70199999999999996
+        ]
+      },
+      "systemOrange" : {
+        "alpha" : 1,
+        "css" : "#ff8d28",
+        "hex" : "#FF8D28",
+        "srgb" : [
+          1,
+          0.55289999999999995,
+          0.15690000000000001
+        ]
+      },
+      "systemPink" : {
+        "alpha" : 1,
+        "css" : "#ff2d55",
+        "hex" : "#FF2D55",
+        "srgb" : [
+          1,
+          0.17649999999999999,
+          0.33329999999999999
+        ]
+      },
+      "systemPurple" : {
+        "alpha" : 1,
+        "css" : "#cb30e0",
+        "hex" : "#CB30E0",
+        "srgb" : [
+          0.79610000000000003,
+          0.18820000000000001,
+          0.87839999999999996
+        ]
+      },
+      "systemRed" : {
+        "alpha" : 1,
+        "css" : "#ff383c",
+        "hex" : "#FF383C",
+        "srgb" : [
+          1,
+          0.21959999999999999,
+          0.23530000000000001
+        ]
+      },
+      "systemTeal" : {
+        "alpha" : 1,
+        "css" : "#00c3d0",
+        "hex" : "#00C3D0",
+        "srgb" : [
+          0,
+          0.76470000000000005,
+          0.81569999999999998
+        ]
+      },
+      "systemYellow" : {
+        "alpha" : 1,
+        "css" : "#ffcc00",
+        "hex" : "#FFCC00",
+        "srgb" : [
+          1,
+          0.80000000000000004,
+          0
+        ]
+      },
+      "tertiaryLabel" : {
+        "alpha" : 0.25879999999999997,
+        "css" : "rgb(0 0 0 / 0.2588)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "tertiarySystemFill" : {
+        "alpha" : 0.047100000000000003,
+        "css" : "rgb(0 0 0 / 0.0471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "text" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "textBackground" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "textInsertionPoint" : {
+        "alpha" : 1,
+        "css" : "#007aff",
+        "hex" : "#007AFF",
+        "srgb" : [
+          0,
+          0.47839999999999999,
+          1
+        ]
+      },
+      "underPageBackground" : {
+        "alpha" : 1,
+        "css" : "#f6f6f6",
+        "hex" : "#F6F6F6",
+        "srgb" : [
+          0.9647,
+          0.9647,
+          0.9647
+        ]
+      },
+      "unemphasizedSelectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#dcdcdc",
+        "hex" : "#DCDCDC",
+        "srgb" : [
+          0.86270000000000002,
+          0.86270000000000002,
+          0.86270000000000002
+        ]
+      },
+      "unemphasizedSelectedText" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "unemphasizedSelectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#dcdcdc",
+        "hex" : "#DCDCDC",
+        "srgb" : [
+          0.86270000000000002,
+          0.86270000000000002,
+          0.86270000000000002
+        ]
+      },
+      "windowBackground" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "windowFrame" : {
+        "alpha" : 1,
+        "css" : "#aaaaaa",
+        "hex" : "#AAAAAA",
+        "srgb" : [
+          0.66669999999999996,
+          0.66669999999999996,
+          0.66669999999999996
+        ]
+      },
+      "windowFrameText" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(0 0 0 / 0.8471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "lightHighContrast" : {
+      "alternateSelectedControlText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "alternatingContentBackground0" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "alternatingContentBackground1" : {
+        "alpha" : 1,
+        "css" : "#ebebeb",
+        "hex" : "#EBEBEB",
+        "srgb" : [
+          0.92159999999999997,
+          0.92159999999999997,
+          0.92159999999999997
+        ]
+      },
+      "control" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "control.deepPressed" : {
+        "alpha" : 1,
+        "css" : "#b7b7b7",
+        "hex" : "#B7B7B7",
+        "srgb" : [
+          0.71760000000000002,
+          0.71760000000000002,
+          0.71760000000000002
+        ]
+      },
+      "control.disabled" : {
+        "alpha" : 0.34999999999999998,
+        "css" : "rgb(255 255 255 / 0.35)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "control.pressed" : {
+        "alpha" : 1,
+        "css" : "#d7d7d7",
+        "hex" : "#D7D7D7",
+        "srgb" : [
+          0.84309999999999996,
+          0.84309999999999996,
+          0.84309999999999996
+        ]
+      },
+      "control.rollover" : {
+        "alpha" : 1,
+        "css" : "#b7b7b7",
+        "hex" : "#B7B7B7",
+        "srgb" : [
+          0.71760000000000002,
+          0.71760000000000002,
+          0.71760000000000002
+        ]
+      },
+      "controlAccent" : {
+        "alpha" : 1,
+        "css" : "#0040dd",
+        "hex" : "#0040DD",
+        "srgb" : [
+          0,
+          0.251,
+          0.86670000000000003
+        ]
+      },
+      "controlAccent.deepPressed" : {
+        "alpha" : 1,
+        "css" : "#00139a",
+        "hex" : "#00139A",
+        "srgb" : [
+          0,
+          0.074499999999999997,
+          0.60389999999999999
+        ]
+      },
+      "controlAccent.disabled" : {
+        "alpha" : 0.34999999999999998,
+        "css" : "rgb(0 64 221 / 0.35)",
+        "hex" : "#0040DD",
+        "srgb" : [
+          0,
+          0.251,
+          0.86670000000000003
+        ]
+      },
+      "controlAccent.pressed" : {
+        "alpha" : 1,
+        "css" : "#0027b8",
+        "hex" : "#0027B8",
+        "srgb" : [
+          0,
+          0.15290000000000001,
+          0.72160000000000002
+        ]
+      },
+      "controlAccent.rollover" : {
+        "alpha" : 1,
+        "css" : "#00139a",
+        "hex" : "#00139A",
+        "srgb" : [
+          0,
+          0.074499999999999997,
+          0.60389999999999999
+        ]
+      },
+      "controlBackground" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "controlText" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(0 0 0 / 0.8471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "disabledControlText" : {
+        "alpha" : 0.75690000000000002,
+        "css" : "rgb(0 0 0 / 0.7569)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "findHighlight" : {
+        "alpha" : 1,
+        "css" : "#ffff00",
+        "hex" : "#FFFF00",
+        "srgb" : [
+          1,
+          1,
+          0
+        ]
+      },
+      "grid" : {
+        "alpha" : 1,
+        "css" : "#a5a5a5",
+        "hex" : "#A5A5A5",
+        "srgb" : [
+          0.64710000000000001,
+          0.64710000000000001,
+          0.64710000000000001
+        ]
+      },
+      "headerText" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(0 0 0 / 0.8471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "highlight" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "keyboardFocusIndicator" : {
+        "alpha" : 1,
+        "css" : "#0022af",
+        "hex" : "#0022AF",
+        "srgb" : [
+          0,
+          0.1333,
+          0.68630000000000002
+        ]
+      },
+      "label" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "link" : {
+        "alpha" : 1,
+        "css" : "#0068da",
+        "hex" : "#0068DA",
+        "srgb" : [
+          0,
+          0.4078,
+          0.85489999999999999
+        ]
+      },
+      "placeholderText" : {
+        "alpha" : 0.75690000000000002,
+        "css" : "rgb(0 0 0 / 0.7569)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "quaternaryLabel" : {
+        "alpha" : 0.34899999999999998,
+        "css" : "rgb(0 0 0 / 0.349)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "quaternarySystemFill" : {
+        "alpha" : 0.047100000000000003,
+        "css" : "rgb(0 0 0 / 0.0471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "quinaryLabel" : {
+        "alpha" : 0.14899999999999999,
+        "css" : "rgb(0 0 0 / 0.149)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "quinarySystemFill" : {
+        "alpha" : 0.0275,
+        "css" : "rgb(0 0 0 / 0.0275)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "secondaryLabel" : {
+        "alpha" : 0.75690000000000002,
+        "css" : "rgb(0 0 0 / 0.7569)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "secondarySystemFill" : {
+        "alpha" : 0.14899999999999999,
+        "css" : "rgb(0 0 0 / 0.149)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "selectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#0040dd",
+        "hex" : "#0040DD",
+        "srgb" : [
+          0,
+          0.251,
+          0.86670000000000003
+        ]
+      },
+      "selectedControl" : {
+        "alpha" : 1,
+        "css" : "#b3c6f5",
+        "hex" : "#B3C6F5",
+        "srgb" : [
+          0.70199999999999996,
+          0.77649999999999997,
+          0.96079999999999999
+        ]
+      },
+      "selectedControlText" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(0 0 0 / 0.8471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "selectedMenuItemText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedText" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "selectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#b3c6f5",
+        "hex" : "#B3C6F5",
+        "srgb" : [
+          0.70199999999999996,
+          0.77649999999999997,
+          0.96079999999999999
+        ]
+      },
+      "separator" : {
+        "alpha" : 0.10000000000000001,
+        "css" : "rgb(0 0 0 / 0.1)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "shadow" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "systemBlue" : {
+        "alpha" : 1,
+        "css" : "#1e6ef4",
+        "hex" : "#1E6EF4",
+        "srgb" : [
+          0.1176,
+          0.43140000000000001,
+          0.95689999999999997
+        ]
+      },
+      "systemBrown" : {
+        "alpha" : 1,
+        "css" : "#956d51",
+        "hex" : "#956D51",
+        "srgb" : [
+          0.58430000000000004,
+          0.42749999999999999,
+          0.31759999999999999
+        ]
+      },
+      "systemCyan" : {
+        "alpha" : 1,
+        "css" : "#007eae",
+        "hex" : "#007EAE",
+        "srgb" : [
+          0,
+          0.49409999999999998,
+          0.68240000000000001
+        ]
+      },
+      "systemFill" : {
+        "alpha" : 0.20000000000000001,
+        "css" : "rgb(0 0 0 / 0.2)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "systemGray" : {
+        "alpha" : 1,
+        "css" : "#69696e",
+        "hex" : "#69696E",
+        "srgb" : [
+          0.4118,
+          0.4118,
+          0.43140000000000001
+        ]
+      },
+      "systemGreen" : {
+        "alpha" : 1,
+        "css" : "#008932",
+        "hex" : "#008932",
+        "srgb" : [
+          0,
+          0.5373,
+          0.1961
+        ]
+      },
+      "systemIndigo" : {
+        "alpha" : 1,
+        "css" : "#564ade",
+        "hex" : "#564ADE",
+        "srgb" : [
+          0.33729999999999999,
+          0.29020000000000001,
+          0.87060000000000004
+        ]
+      },
+      "systemMint" : {
+        "alpha" : 1,
+        "css" : "#008575",
+        "hex" : "#008575",
+        "srgb" : [
+          0,
+          0.52159999999999995,
+          0.45879999999999999
+        ]
+      },
+      "systemOrange" : {
+        "alpha" : 1,
+        "css" : "#c55300",
+        "hex" : "#C55300",
+        "srgb" : [
+          0.77249999999999996,
+          0.32550000000000001,
+          0
+        ]
+      },
+      "systemPink" : {
+        "alpha" : 1,
+        "css" : "#e7124d",
+        "hex" : "#E7124D",
+        "srgb" : [
+          0.90590000000000004,
+          0.070599999999999996,
+          0.30199999999999999
+        ]
+      },
+      "systemPurple" : {
+        "alpha" : 1,
+        "css" : "#b02fc2",
+        "hex" : "#B02FC2",
+        "srgb" : [
+          0.69020000000000004,
+          0.18429999999999999,
+          0.76080000000000003
+        ]
+      },
+      "systemRed" : {
+        "alpha" : 1,
+        "css" : "#e9152d",
+        "hex" : "#E9152D",
+        "srgb" : [
+          0.91369999999999996,
+          0.082400000000000001,
+          0.17649999999999999
+        ]
+      },
+      "systemTeal" : {
+        "alpha" : 1,
+        "css" : "#008198",
+        "hex" : "#008198",
+        "srgb" : [
+          0,
+          0.50590000000000002,
+          0.59609999999999996
+        ]
+      },
+      "systemYellow" : {
+        "alpha" : 1,
+        "css" : "#a16a00",
+        "hex" : "#A16A00",
+        "srgb" : [
+          0.63139999999999996,
+          0.41570000000000001,
+          0
+        ]
+      },
+      "tertiaryLabel" : {
+        "alpha" : 0.55689999999999995,
+        "css" : "rgb(0 0 0 / 0.5569)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "tertiarySystemFill" : {
+        "alpha" : 0.098000000000000004,
+        "css" : "rgb(0 0 0 / 0.098)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "text" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "textBackground" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "textInsertionPoint" : {
+        "alpha" : 1,
+        "css" : "#0040dd",
+        "hex" : "#0040DD",
+        "srgb" : [
+          0,
+          0.251,
+          0.86670000000000003
+        ]
+      },
+      "underPageBackground" : {
+        "alpha" : 1,
+        "css" : "#f6f6f6",
+        "hex" : "#F6F6F6",
+        "srgb" : [
+          0.9647,
+          0.9647,
+          0.9647
+        ]
+      },
+      "unemphasizedSelectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#dcdcdc",
+        "hex" : "#DCDCDC",
+        "srgb" : [
+          0.86270000000000002,
+          0.86270000000000002,
+          0.86270000000000002
+        ]
+      },
+      "unemphasizedSelectedText" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "unemphasizedSelectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#dcdcdc",
+        "hex" : "#DCDCDC",
+        "srgb" : [
+          0.86270000000000002,
+          0.86270000000000002,
+          0.86270000000000002
+        ]
+      },
+      "windowBackground" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "windowFrame" : {
+        "alpha" : 1,
+        "css" : "#aaaaaa",
+        "hex" : "#AAAAAA",
+        "srgb" : [
+          0.66669999999999996,
+          0.66669999999999996,
+          0.66669999999999996
+        ]
+      },
+      "windowFrameText" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "vibrantDark" : {
+      "alternateSelectedControlText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "alternatingContentBackground0" : {
+        "alpha" : 1,
+        "css" : "#1e1e1e",
+        "hex" : "#1E1E1E",
+        "srgb" : [
+          0.1176,
+          0.1176,
+          0.1176
+        ]
+      },
+      "alternatingContentBackground1" : {
+        "alpha" : 1,
+        "css" : "#121212",
+        "hex" : "#121212",
+        "srgb" : [
+          0.070599999999999996,
+          0.070599999999999996,
+          0.070599999999999996
+        ]
+      },
+      "control" : {
+        "alpha" : 1,
+        "css" : "#3c3c3c",
+        "hex" : "#3C3C3C",
+        "srgb" : [
+          0.23530000000000001,
+          0.23530000000000001,
+          0.23530000000000001
+        ]
+      },
+      "control.deepPressed" : {
+        "alpha" : 1,
+        "css" : "#8e8e8e",
+        "hex" : "#8E8E8E",
+        "srgb" : [
+          0.55689999999999995,
+          0.55689999999999995,
+          0.55689999999999995
+        ]
+      },
+      "control.disabled" : {
+        "alpha" : 0.5,
+        "css" : "rgb(60 60 60 / 0.5)",
+        "hex" : "#3C3C3C",
+        "srgb" : [
+          0.23530000000000001,
+          0.23530000000000001,
+          0.23530000000000001
+        ]
+      },
+      "control.pressed" : {
+        "alpha" : 1,
+        "css" : "#6a6a6a",
+        "hex" : "#6A6A6A",
+        "srgb" : [
+          0.41570000000000001,
+          0.41570000000000001,
+          0.41570000000000001
+        ]
+      },
+      "control.rollover" : {
+        "alpha" : 1,
+        "css" : "#797979",
+        "hex" : "#797979",
+        "srgb" : [
+          0.47449999999999998,
+          0.47449999999999998,
+          0.47449999999999998
+        ]
+      },
+      "controlAccent" : {
+        "alpha" : 1,
+        "css" : "#007aff",
+        "hex" : "#007AFF",
+        "srgb" : [
+          0,
+          0.47839999999999999,
+          1
+        ]
+      },
+      "controlAccent.deepPressed" : {
+        "alpha" : 1,
+        "css" : "#52ccff",
+        "hex" : "#52CCFF",
+        "srgb" : [
+          0.3216,
+          0.80000000000000004,
+          1
+        ]
+      },
+      "controlAccent.disabled" : {
+        "alpha" : 0.5,
+        "css" : "rgb(0 122 255 / 0.5)",
+        "hex" : "#007AFF",
+        "srgb" : [
+          0,
+          0.47839999999999999,
+          1
+        ]
+      },
+      "controlAccent.pressed" : {
+        "alpha" : 1,
+        "css" : "#2ea8ff",
+        "hex" : "#2EA8FF",
+        "srgb" : [
+          0.1804,
+          0.65880000000000005,
+          1
+        ]
+      },
+      "controlAccent.rollover" : {
+        "alpha" : 1,
+        "css" : "#3db7ff",
+        "hex" : "#3DB7FF",
+        "srgb" : [
+          0.2392,
+          0.71760000000000002,
+          1
+        ]
+      },
+      "controlBackground" : {
+        "alpha" : 1,
+        "css" : "#1e1e1e",
+        "hex" : "#1E1E1E",
+        "srgb" : [
+          0.1176,
+          0.1176,
+          0.1176
+        ]
+      },
+      "controlText" : {
+        "alpha" : 1,
+        "css" : "#e5e5e5",
+        "hex" : "#E5E5E5",
+        "srgb" : [
+          0.89800000000000002,
+          0.89800000000000002,
+          0.89800000000000002
+        ]
+      },
+      "disabledControlText" : {
+        "alpha" : 1,
+        "css" : "#414141",
+        "hex" : "#414141",
+        "srgb" : [
+          0.25490000000000002,
+          0.25490000000000002,
+          0.25490000000000002
+        ]
+      },
+      "findHighlight" : {
+        "alpha" : 1,
+        "css" : "#ffff00",
+        "hex" : "#FFFF00",
+        "srgb" : [
+          1,
+          1,
+          0
+        ]
+      },
+      "grid" : {
+        "alpha" : 1,
+        "css" : "#232323",
+        "hex" : "#232323",
+        "srgb" : [
+          0.13730000000000001,
+          0.13730000000000001,
+          0.13730000000000001
+        ]
+      },
+      "headerText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "highlight" : {
+        "alpha" : 1,
+        "css" : "#b4b4b4",
+        "hex" : "#B4B4B4",
+        "srgb" : [
+          0.70589999999999997,
+          0.70589999999999997,
+          0.70589999999999997
+        ]
+      },
+      "keyboardFocusIndicator" : {
+        "alpha" : 0.498,
+        "css" : "rgb(26 169 255 / 0.498)",
+        "hex" : "#1AA9FF",
+        "srgb" : [
+          0.10199999999999999,
+          0.66269999999999996,
+          1
+        ]
+      },
+      "label" : {
+        "alpha" : 0.89800000000000002,
+        "css" : "rgb(255 255 255 / 0.898)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "link" : {
+        "alpha" : 1,
+        "css" : "#419cff",
+        "hex" : "#419CFF",
+        "srgb" : [
+          0.25490000000000002,
+          0.61180000000000001,
+          1
+        ]
+      },
+      "placeholderText" : {
+        "alpha" : 1,
+        "css" : "#7c7c7c",
+        "hex" : "#7C7C7C",
+        "srgb" : [
+          0.48630000000000001,
+          0.48630000000000001,
+          0.48630000000000001
+        ]
+      },
+      "quaternaryLabel" : {
+        "alpha" : 1,
+        "css" : "#232323",
+        "hex" : "#232323",
+        "srgb" : [
+          0.13730000000000001,
+          0.13730000000000001,
+          0.13730000000000001
+        ]
+      },
+      "quaternarySystemFill" : {
+        "alpha" : 1,
+        "css" : "#090909",
+        "hex" : "#090909",
+        "srgb" : [
+          0.035299999999999998,
+          0.035299999999999998,
+          0.035299999999999998
+        ]
+      },
+      "quinaryLabel" : {
+        "alpha" : 1,
+        "css" : "#141414",
+        "hex" : "#141414",
+        "srgb" : [
+          0.078399999999999997,
+          0.078399999999999997,
+          0.078399999999999997
+        ]
+      },
+      "quinarySystemFill" : {
+        "alpha" : 1,
+        "css" : "#070707",
+        "hex" : "#070707",
+        "srgb" : [
+          0.0275,
+          0.0275,
+          0.0275
+        ]
+      },
+      "secondaryLabel" : {
+        "alpha" : 1,
+        "css" : "#7c7c7c",
+        "hex" : "#7C7C7C",
+        "srgb" : [
+          0.48630000000000001,
+          0.48630000000000001,
+          0.48630000000000001
+        ]
+      },
+      "secondarySystemFill" : {
+        "alpha" : 1,
+        "css" : "#141414",
+        "hex" : "#141414",
+        "srgb" : [
+          0.078399999999999997,
+          0.078399999999999997,
+          0.078399999999999997
+        ]
+      },
+      "selectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#0059d1",
+        "hex" : "#0059D1",
+        "srgb" : [
+          0,
+          0.34899999999999998,
+          0.8196
+        ]
+      },
+      "selectedControl" : {
+        "alpha" : 1,
+        "css" : "#3f638b",
+        "hex" : "#3F638B",
+        "srgb" : [
+          0.24709999999999999,
+          0.38819999999999999,
+          0.54510000000000003
+        ]
+      },
+      "selectedControlText" : {
+        "alpha" : 1,
+        "css" : "#e5e5e5",
+        "hex" : "#E5E5E5",
+        "srgb" : [
+          0.89800000000000002,
+          0.89800000000000002,
+          0.89800000000000002
+        ]
+      },
+      "selectedMenuItemText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#3f638b",
+        "hex" : "#3F638B",
+        "srgb" : [
+          0.24709999999999999,
+          0.38819999999999999,
+          0.54510000000000003
+        ]
+      },
+      "separator" : {
+        "alpha" : 0.12,
+        "css" : "rgb(255 255 255 / 0.12)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "shadow" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "systemBlue" : {
+        "alpha" : 1,
+        "css" : "#148eff",
+        "hex" : "#148EFF",
+        "srgb" : [
+          0.078399999999999997,
+          0.55689999999999995,
+          1
+        ]
+      },
+      "systemBrown" : {
+        "alpha" : 1,
+        "css" : "#b69872",
+        "hex" : "#B69872",
+        "srgb" : [
+          0.7137,
+          0.59609999999999996,
+          0.4471
+        ]
+      },
+      "systemCyan" : {
+        "alpha" : 1,
+        "css" : "#5acdfa",
+        "hex" : "#5ACDFA",
+        "srgb" : [
+          0.35289999999999999,
+          0.80389999999999995,
+          0.98040000000000005
+        ]
+      },
+      "systemFill" : {
+        "alpha" : 1,
+        "css" : "#242424",
+        "hex" : "#242424",
+        "srgb" : [
+          0.14119999999999999,
+          0.14119999999999999,
+          0.14119999999999999
+        ]
+      },
+      "systemGray" : {
+        "alpha" : 1,
+        "css" : "#a2a2a7",
+        "hex" : "#A2A2A7",
+        "srgb" : [
+          0.63529999999999998,
+          0.63529999999999998,
+          0.65490000000000004
+        ]
+      },
+      "systemGreen" : {
+        "alpha" : 1,
+        "css" : "#3ce155",
+        "hex" : "#3CE155",
+        "srgb" : [
+          0.23530000000000001,
+          0.88239999999999996,
+          0.33329999999999999
+        ]
+      },
+      "systemIndigo" : {
+        "alpha" : 1,
+        "css" : "#6361f2",
+        "hex" : "#6361F2",
+        "srgb" : [
+          0.38819999999999999,
+          0.38040000000000002,
+          0.94899999999999995
+        ]
+      },
+      "systemMint" : {
+        "alpha" : 1,
+        "css" : "#6ce0db",
+        "hex" : "#6CE0DB",
+        "srgb" : [
+          0.42349999999999999,
+          0.87839999999999996,
+          0.85880000000000001
+        ]
+      },
+      "systemOrange" : {
+        "alpha" : 1,
+        "css" : "#ffa914",
+        "hex" : "#FFA914",
+        "srgb" : [
+          1,
+          0.66269999999999996,
+          0.078399999999999997
+        ]
+      },
+      "systemPink" : {
+        "alpha" : 1,
+        "css" : "#ff4169",
+        "hex" : "#FF4169",
+        "srgb" : [
+          1,
+          0.25490000000000002,
+          0.4118
+        ]
+      },
+      "systemPurple" : {
+        "alpha" : 1,
+        "css" : "#cc65ff",
+        "hex" : "#CC65FF",
+        "srgb" : [
+          0.80000000000000004,
+          0.39610000000000001,
+          1
+        ]
+      },
+      "systemRed" : {
+        "alpha" : 1,
+        "css" : "#ff4f44",
+        "hex" : "#FF4F44",
+        "srgb" : [
+          1,
+          0.30980000000000002,
+          0.26669999999999999
+        ]
+      },
+      "systemTeal" : {
+        "alpha" : 1,
+        "css" : "#44d4ed",
+        "hex" : "#44D4ED",
+        "srgb" : [
+          0.26669999999999999,
+          0.83140000000000003,
+          0.9294
+        ]
+      },
+      "systemYellow" : {
+        "alpha" : 1,
+        "css" : "#ffe014",
+        "hex" : "#FFE014",
+        "srgb" : [
+          1,
+          0.87839999999999996,
+          0.078399999999999997
+        ]
+      },
+      "tertiaryLabel" : {
+        "alpha" : 1,
+        "css" : "#414141",
+        "hex" : "#414141",
+        "srgb" : [
+          0.25490000000000002,
+          0.25490000000000002,
+          0.25490000000000002
+        ]
+      },
+      "tertiarySystemFill" : {
+        "alpha" : 1,
+        "css" : "#0d0d0d",
+        "hex" : "#0D0D0D",
+        "srgb" : [
+          0.050999999999999997,
+          0.050999999999999997,
+          0.050999999999999997
+        ]
+      },
+      "text" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "textBackground" : {
+        "alpha" : 1,
+        "css" : "#1e1e1e",
+        "hex" : "#1E1E1E",
+        "srgb" : [
+          0.1176,
+          0.1176,
+          0.1176
+        ]
+      },
+      "textInsertionPoint" : {
+        "alpha" : 1,
+        "css" : "#007aff",
+        "hex" : "#007AFF",
+        "srgb" : [
+          0,
+          0.47839999999999999,
+          1
+        ]
+      },
+      "underPageBackground" : {
+        "alpha" : 1,
+        "css" : "#282828",
+        "hex" : "#282828",
+        "srgb" : [
+          0.15690000000000001,
+          0.15690000000000001,
+          0.15690000000000001
+        ]
+      },
+      "unemphasizedSelectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#464646",
+        "hex" : "#464646",
+        "srgb" : [
+          0.27450000000000002,
+          0.27450000000000002,
+          0.27450000000000002
+        ]
+      },
+      "unemphasizedSelectedText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "unemphasizedSelectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#464646",
+        "hex" : "#464646",
+        "srgb" : [
+          0.27450000000000002,
+          0.27450000000000002,
+          0.27450000000000002
+        ]
+      },
+      "windowBackground" : {
+        "alpha" : 1,
+        "css" : "#1e1e1e",
+        "hex" : "#1E1E1E",
+        "srgb" : [
+          0.1176,
+          0.1176,
+          0.1176
+        ]
+      },
+      "windowFrame" : {
+        "alpha" : 1,
+        "css" : "#aaaaaa",
+        "hex" : "#AAAAAA",
+        "srgb" : [
+          0.66669999999999996,
+          0.66669999999999996,
+          0.66669999999999996
+        ]
+      },
+      "windowFrameText" : {
+        "alpha" : 1,
+        "css" : "#e5e5e5",
+        "hex" : "#E5E5E5",
+        "srgb" : [
+          0.89800000000000002,
+          0.89800000000000002,
+          0.89800000000000002
+        ]
+      }
+    },
+    "vibrantLight" : {
+      "alternateSelectedControlText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "alternatingContentBackground0" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "alternatingContentBackground1" : {
+        "alpha" : 1,
+        "css" : "#f4f5f5",
+        "hex" : "#F4F5F5",
+        "srgb" : [
+          0.95689999999999997,
+          0.96079999999999999,
+          0.96079999999999999
+        ]
+      },
+      "control" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "control.deepPressed" : {
+        "alpha" : 1,
+        "css" : "#b7b7b7",
+        "hex" : "#B7B7B7",
+        "srgb" : [
+          0.71760000000000002,
+          0.71760000000000002,
+          0.71760000000000002
+        ]
+      },
+      "control.disabled" : {
+        "alpha" : 0.34999999999999998,
+        "css" : "rgb(255 255 255 / 0.35)",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "control.pressed" : {
+        "alpha" : 1,
+        "css" : "#d7d7d7",
+        "hex" : "#D7D7D7",
+        "srgb" : [
+          0.84309999999999996,
+          0.84309999999999996,
+          0.84309999999999996
+        ]
+      },
+      "control.rollover" : {
+        "alpha" : 1,
+        "css" : "#b7b7b7",
+        "hex" : "#B7B7B7",
+        "srgb" : [
+          0.71760000000000002,
+          0.71760000000000002,
+          0.71760000000000002
+        ]
+      },
+      "controlAccent" : {
+        "alpha" : 1,
+        "css" : "#0070f5",
+        "hex" : "#0070F5",
+        "srgb" : [
+          0,
+          0.43919999999999998,
+          0.96079999999999999
+        ]
+      },
+      "controlAccent.deepPressed" : {
+        "alpha" : 1,
+        "css" : "#003cae",
+        "hex" : "#003CAE",
+        "srgb" : [
+          0,
+          0.23530000000000001,
+          0.68240000000000001
+        ]
+      },
+      "controlAccent.disabled" : {
+        "alpha" : 0.34999999999999998,
+        "css" : "rgb(0 112 245 / 0.35)",
+        "hex" : "#0070F5",
+        "srgb" : [
+          0,
+          0.43919999999999998,
+          0.96079999999999999
+        ]
+      },
+      "controlAccent.pressed" : {
+        "alpha" : 1,
+        "css" : "#0053ce",
+        "hex" : "#0053CE",
+        "srgb" : [
+          0,
+          0.32550000000000001,
+          0.80779999999999996
+        ]
+      },
+      "controlAccent.rollover" : {
+        "alpha" : 1,
+        "css" : "#003cae",
+        "hex" : "#003CAE",
+        "srgb" : [
+          0,
+          0.23530000000000001,
+          0.68240000000000001
+        ]
+      },
+      "controlBackground" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "controlText" : {
+        "alpha" : 1,
+        "css" : "#4c4c4c",
+        "hex" : "#4C4C4C",
+        "srgb" : [
+          0.29799999999999999,
+          0.29799999999999999,
+          0.29799999999999999
+        ]
+      },
+      "disabledControlText" : {
+        "alpha" : 1,
+        "css" : "#c6c6c6",
+        "hex" : "#C6C6C6",
+        "srgb" : [
+          0.77649999999999997,
+          0.77649999999999997,
+          0.77649999999999997
+        ]
+      },
+      "findHighlight" : {
+        "alpha" : 1,
+        "css" : "#ffff00",
+        "hex" : "#FFFF00",
+        "srgb" : [
+          1,
+          1,
+          0
+        ]
+      },
+      "grid" : {
+        "alpha" : 1,
+        "css" : "#e6e6e6",
+        "hex" : "#E6E6E6",
+        "srgb" : [
+          0.90200000000000002,
+          0.90200000000000002,
+          0.90200000000000002
+        ]
+      },
+      "headerText" : {
+        "alpha" : 0.84709999999999996,
+        "css" : "rgb(0 0 0 / 0.8471)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "highlight" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "keyboardFocusIndicator" : {
+        "alpha" : 0.498,
+        "css" : "rgb(0 50 217 / 0.498)",
+        "hex" : "#0032D9",
+        "srgb" : [
+          0,
+          0.1961,
+          0.85099999999999998
+        ]
+      },
+      "label" : {
+        "alpha" : 0.69799999999999995,
+        "css" : "rgb(0 0 0 / 0.698)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "link" : {
+        "alpha" : 1,
+        "css" : "#005ed0",
+        "hex" : "#005ED0",
+        "srgb" : [
+          0,
+          0.36859999999999998,
+          0.81569999999999998
+        ]
+      },
+      "placeholderText" : {
+        "alpha" : 1,
+        "css" : "#808080",
+        "hex" : "#808080",
+        "srgb" : [
+          0.502,
+          0.502,
+          0.502
+        ]
+      },
+      "quaternaryLabel" : {
+        "alpha" : 1,
+        "css" : "#e6e6e6",
+        "hex" : "#E6E6E6",
+        "srgb" : [
+          0.90200000000000002,
+          0.90200000000000002,
+          0.90200000000000002
+        ]
+      },
+      "quaternarySystemFill" : {
+        "alpha" : 1,
+        "css" : "#f7f7f7",
+        "hex" : "#F7F7F7",
+        "srgb" : [
+          0.96860000000000002,
+          0.96860000000000002,
+          0.96860000000000002
+        ]
+      },
+      "quinaryLabel" : {
+        "alpha" : 1,
+        "css" : "#f2f2f2",
+        "hex" : "#F2F2F2",
+        "srgb" : [
+          0.94899999999999995,
+          0.94899999999999995,
+          0.94899999999999995
+        ]
+      },
+      "quinarySystemFill" : {
+        "alpha" : 1,
+        "css" : "#fbfbfb",
+        "hex" : "#FBFBFB",
+        "srgb" : [
+          0.98429999999999995,
+          0.98429999999999995,
+          0.98429999999999995
+        ]
+      },
+      "secondaryLabel" : {
+        "alpha" : 1,
+        "css" : "#808080",
+        "hex" : "#808080",
+        "srgb" : [
+          0.502,
+          0.502,
+          0.502
+        ]
+      },
+      "secondarySystemFill" : {
+        "alpha" : 1,
+        "css" : "#e6e6e6",
+        "hex" : "#E6E6E6",
+        "srgb" : [
+          0.90200000000000002,
+          0.90200000000000002,
+          0.90200000000000002
+        ]
+      },
+      "selectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#005ad8",
+        "hex" : "#005AD8",
+        "srgb" : [
+          0,
+          0.35289999999999999,
+          0.84709999999999996
+        ]
+      },
+      "selectedControl" : {
+        "alpha" : 1,
+        "css" : "#bfdbfc",
+        "hex" : "#BFDBFC",
+        "srgb" : [
+          0.749,
+          0.85880000000000001,
+          0.98819999999999997
+        ]
+      },
+      "selectedControlText" : {
+        "alpha" : 1,
+        "css" : "#4c4c4c",
+        "hex" : "#4C4C4C",
+        "srgb" : [
+          0.29799999999999999,
+          0.29799999999999999,
+          0.29799999999999999
+        ]
+      },
+      "selectedMenuItemText" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "selectedText" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "selectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#bfdbfc",
+        "hex" : "#BFDBFC",
+        "srgb" : [
+          0.749,
+          0.85880000000000001,
+          0.98819999999999997
+        ]
+      },
+      "separator" : {
+        "alpha" : 0.10000000000000001,
+        "css" : "rgb(0 0 0 / 0.1)",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "shadow" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "systemBlue" : {
+        "alpha" : 1,
+        "css" : "#0070f5",
+        "hex" : "#0070F5",
+        "srgb" : [
+          0,
+          0.43919999999999998,
+          0.96079999999999999
+        ]
+      },
+      "systemBrown" : {
+        "alpha" : 1,
+        "css" : "#987a54",
+        "hex" : "#987A54",
+        "srgb" : [
+          0.59609999999999996,
+          0.47839999999999999,
+          0.32940000000000003
+        ]
+      },
+      "systemCyan" : {
+        "alpha" : 1,
+        "css" : "#41afdc",
+        "hex" : "#41AFDC",
+        "srgb" : [
+          0.25490000000000002,
+          0.68630000000000002,
+          0.86270000000000002
+        ]
+      },
+      "systemFill" : {
+        "alpha" : 1,
+        "css" : "#d9d9d9",
+        "hex" : "#D9D9D9",
+        "srgb" : [
+          0.85099999999999998,
+          0.85099999999999998,
+          0.85099999999999998
+        ]
+      },
+      "systemGray" : {
+        "alpha" : 1,
+        "css" : "#848489",
+        "hex" : "#848489",
+        "srgb" : [
+          0.51759999999999995,
+          0.51759999999999995,
+          0.5373
+        ]
+      },
+      "systemGreen" : {
+        "alpha" : 1,
+        "css" : "#1ec337",
+        "hex" : "#1EC337",
+        "srgb" : [
+          0.1176,
+          0.76470000000000005,
+          0.2157
+        ]
+      },
+      "systemIndigo" : {
+        "alpha" : 1,
+        "css" : "#5452cc",
+        "hex" : "#5452CC",
+        "srgb" : [
+          0.32940000000000003,
+          0.3216,
+          0.80000000000000004
+        ]
+      },
+      "systemMint" : {
+        "alpha" : 1,
+        "css" : "#00bdb4",
+        "hex" : "#00BDB4",
+        "srgb" : [
+          0,
+          0.74119999999999997,
+          0.70589999999999997
+        ]
+      },
+      "systemOrange" : {
+        "alpha" : 1,
+        "css" : "#f58b00",
+        "hex" : "#F58B00",
+        "srgb" : [
+          0.96079999999999999,
+          0.54510000000000003,
+          0
+        ]
+      },
+      "systemPink" : {
+        "alpha" : 1,
+        "css" : "#f5234b",
+        "hex" : "#F5234B",
+        "srgb" : [
+          0.96079999999999999,
+          0.13730000000000001,
+          0.29409999999999997
+        ]
+      },
+      "systemPurple" : {
+        "alpha" : 1,
+        "css" : "#9f4bc9",
+        "hex" : "#9F4BC9",
+        "srgb" : [
+          0.62350000000000005,
+          0.29409999999999997,
+          0.78820000000000001
+        ]
+      },
+      "systemRed" : {
+        "alpha" : 1,
+        "css" : "#f53126",
+        "hex" : "#F53126",
+        "srgb" : [
+          0.96079999999999999,
+          0.19220000000000001,
+          0.14899999999999999
+        ]
+      },
+      "systemTeal" : {
+        "alpha" : 1,
+        "css" : "#2ea7bd",
+        "hex" : "#2EA7BD",
+        "srgb" : [
+          0.1804,
+          0.65490000000000004,
+          0.74119999999999997
+        ]
+      },
+      "systemYellow" : {
+        "alpha" : 1,
+        "css" : "#f5c200",
+        "hex" : "#F5C200",
+        "srgb" : [
+          0.96079999999999999,
+          0.76080000000000003,
+          0
+        ]
+      },
+      "tertiaryLabel" : {
+        "alpha" : 1,
+        "css" : "#bfbfbf",
+        "hex" : "#BFBFBF",
+        "srgb" : [
+          0.749,
+          0.749,
+          0.749
+        ]
+      },
+      "tertiarySystemFill" : {
+        "alpha" : 1,
+        "css" : "#f2f2f2",
+        "hex" : "#F2F2F2",
+        "srgb" : [
+          0.94899999999999995,
+          0.94899999999999995,
+          0.94899999999999995
+        ]
+      },
+      "text" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "textBackground" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "textInsertionPoint" : {
+        "alpha" : 1,
+        "css" : "#0070f5",
+        "hex" : "#0070F5",
+        "srgb" : [
+          0,
+          0.43919999999999998,
+          0.96079999999999999
+        ]
+      },
+      "underPageBackground" : {
+        "alpha" : 1,
+        "css" : "#f6f6f6",
+        "hex" : "#F6F6F6",
+        "srgb" : [
+          0.9647,
+          0.9647,
+          0.9647
+        ]
+      },
+      "unemphasizedSelectedContentBackground" : {
+        "alpha" : 1,
+        "css" : "#dcdcdc",
+        "hex" : "#DCDCDC",
+        "srgb" : [
+          0.86270000000000002,
+          0.86270000000000002,
+          0.86270000000000002
+        ]
+      },
+      "unemphasizedSelectedText" : {
+        "alpha" : 1,
+        "css" : "#000000",
+        "hex" : "#000000",
+        "srgb" : [
+          0,
+          0,
+          0
+        ]
+      },
+      "unemphasizedSelectedTextBackground" : {
+        "alpha" : 1,
+        "css" : "#dcdcdc",
+        "hex" : "#DCDCDC",
+        "srgb" : [
+          0.86270000000000002,
+          0.86270000000000002,
+          0.86270000000000002
+        ]
+      },
+      "windowBackground" : {
+        "alpha" : 1,
+        "css" : "#ffffff",
+        "hex" : "#FFFFFF",
+        "srgb" : [
+          1,
+          1,
+          1
+        ]
+      },
+      "windowFrame" : {
+        "alpha" : 1,
+        "css" : "#aaaaaa",
+        "hex" : "#AAAAAA",
+        "srgb" : [
+          0.66669999999999996,
+          0.66669999999999996,
+          0.66669999999999996
+        ]
+      },
+      "windowFrameText" : {
+        "alpha" : 1,
+        "css" : "#4c4c4c",
+        "hex" : "#4C4C4C",
+        "srgb" : [
+          0.29799999999999999,
+          0.29799999999999999,
+          0.29799999999999999
+        ]
+      }
+    }
+  },
+  "note" : "sRGB components, straight alpha. hex excludes alpha."
+}

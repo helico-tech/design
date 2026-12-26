@@ -1,0 +1,126 @@
+{
+  "dark" : {
+    "controlAccent" : {
+      "alpha" : 1,
+      "css" : "#007aff",
+      "hex" : "#007AFF",
+      "srgb" : [
+        0,
+        0.47839999999999999,
+        1
+      ]
+    },
+    "keyboardFocusIndicator" : {
+      "alpha" : 0.498,
+      "css" : "rgb(26 169 255 / 0.498)",
+      "hex" : "#1AA9FF",
+      "srgb" : [
+        0.10199999999999999,
+        0.66269999999999996,
+        1
+      ]
+    },
+    "selectedContentBackground" : {
+      "alpha" : 1,
+      "css" : "#0059d1",
+      "hex" : "#0059D1",
+      "srgb" : [
+        0,
+        0.34899999999999998,
+        0.8196
+      ]
+    },
+    "selectedControl" : {
+      "alpha" : 1,
+      "css" : "#3f638b",
+      "hex" : "#3F638B",
+      "srgb" : [
+        0.24709999999999999,
+        0.38819999999999999,
+        0.54510000000000003
+      ]
+    },
+    "selectedTextBackground" : {
+      "alpha" : 1,
+      "css" : "#3f638b",
+      "hex" : "#3F638B",
+      "srgb" : [
+        0.24709999999999999,
+        0.38819999999999999,
+        0.54510000000000003
+      ]
+    },
+    "textInsertionPoint" : {
+      "alpha" : 1,
+      "css" : "#007aff",
+      "hex" : "#007AFF",
+      "srgb" : [
+        0,
+        0.47839999999999999,
+        1
+      ]
+    }
+  },
+  "light" : {
+    "controlAccent" : {
+      "alpha" : 1,
+      "css" : "#007aff",
+      "hex" : "#007AFF",
+      "srgb" : [
+        0,
+        0.47839999999999999,
+        1
+      ]
+    },
+    "keyboardFocusIndicator" : {
+      "alpha" : 0.498,
+      "css" : "rgb(0 103 244 / 0.498)",
+      "hex" : "#0067F4",
+      "srgb" : [
+        0,
+        0.40389999999999998,
+        0.95689999999999997
+      ]
+    },
+    "selectedContentBackground" : {
+      "alpha" : 1,
+      "css" : "#0064e1",
+      "hex" : "#0064E1",
+      "srgb" : [
+        0,
+        0.39219999999999999,
+        0.88239999999999996
+      ]
+    },
+    "selectedControl" : {
+      "alpha" : 1,
+      "css" : "#b3d7ff",
+      "hex" : "#B3D7FF",
+      "srgb" : [
+        0.70199999999999996,
+        0.84309999999999996,
+        1
+      ]
+    },
+    "selectedTextBackground" : {
+      "alpha" : 1,
+      "css" : "#b3d7ff",
+      "hex" : "#B3D7FF",
+      "srgb" : [
+        0.70199999999999996,
+        0.84309999999999996,
+        1
+      ]
+    },
+    "textInsertionPoint" : {
+      "alpha" : 1,
+      "css" : "#007aff",
+      "hex" : "#007AFF",
+      "srgb" : [
+        0,
+        0.47839999999999999,
+        1
+      ]
+    }
+  }
+}

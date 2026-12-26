@@ -1,0 +1,2858 @@
+{
+  "box.primary.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+      [
+        200,
+        78,
+        6,
+        "#000000 / 0.015"
+      ],
+      [
+        200,
+        78,
+        6,
+        "#000000 / 0.06"
+      ]
+    ],
+    "firstBaselineFromTop" : 0,
+    "intrinsic" : [
+      47.5,
+      14
+    ],
+    "renderedSize" : [
+      200,
+      90
+    ]
+  },
+  "box.separator.regular" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      0,
+      2,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 0,
+    "intrinsic" : [
+      -1,
+      1
+    ],
+    "renderedSize" : [
+      200,
+      5
+    ]
+  },
+  "button.accessoryBar.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      1,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      55,
+      18
+    ],
+    "renderedSize" : [
+      55,
+      18
+    ]
+  },
+  "button.accessoryBarAction.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      1,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      55,
+      18
+    ],
+    "renderedSize" : [
+      55,
+      18
+    ]
+  },
+  "button.badge.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+      [
+        47,
+        18,
+        9,
+        "#000000 / 0.0471"
+      ]
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      47,
+      18
+    ],
+    "renderedSize" : [
+      47,
+      18
+    ]
+  },
+  "button.borderless.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      45,
+      16
+    ],
+    "renderedSize" : [
+      45,
+      16
+    ]
+  },
+  "button.default.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      6,
+      6,
+      6
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      61,
+      28
+    ],
+    "renderedSize" : [
+      73,
+      28
+    ]
+  },
+  "button.default.large" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      6,
+      6,
+      6
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      61,
+      28
+    ],
+    "renderedSize" : [
+      73,
+      28
+    ]
+  },
+  "button.default.mini" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      2,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 9,
+    "intrinsic" : [
+      44,
+      13
+    ],
+    "renderedSize" : [
+      48,
+      13
+    ]
+  },
+  "button.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      5,
+      7,
+      7,
+      7
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      61,
+      20
+    ],
+    "renderedSize" : [
+      75,
+      20
+    ]
+  },
+  "button.default.small" : {
+    "alignmentInsetsTRBL" : [
+      4,
+      6,
+      7,
+      6
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 12,
+    "intrinsic" : [
+      51,
+      16
+    ],
+    "renderedSize" : [
+      63,
+      16
+    ]
+  },
+  "button.destructive.regular" : {
+    "alignmentInsetsTRBL" : [
+      5,
+      7,
+      7,
+      7
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      61,
+      20
+    ],
+    "renderedSize" : [
+      75,
+      20
+    ]
+  },
+  "button.destructivePrimary.regular" : {
+    "alignmentInsetsTRBL" : [
+      5,
+      7,
+      7,
+      7
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      61,
+      20
+    ],
+    "renderedSize" : [
+      75,
+      20
+    ]
+  },
+  "button.disclosure.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 11.5,
+    "intrinsic" : [
+      13,
+      13
+    ],
+    "renderedSize" : [
+      13,
+      13
+    ]
+  },
+  "button.flexiblePush.regular" : {
+    "alignmentInsetsTRBL" : [
+      3,
+      3,
+      4,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      61,
+      20
+    ],
+    "renderedSize" : [
+      67,
+      20
+    ]
+  },
+  "button.glass-capsule.large" : {
+    "alignmentInsetsTRBL" : [
+      2.5,
+      0.5,
+      1.5,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 9,
+    "intrinsic" : [
+      13.5,
+      9
+    ],
+    "renderedSize" : [
+      15,
+      9
+    ]
+  },
+  "button.glass-circle.large" : {
+    "alignmentInsetsTRBL" : [
+      2.5,
+      0.5,
+      1.5,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 9,
+    "intrinsic" : [
+      13.5,
+      9
+    ],
+    "renderedSize" : [
+      15,
+      9
+    ]
+  },
+  "button.glass-roundedRectangle.large" : {
+    "alignmentInsetsTRBL" : [
+      2.5,
+      0.5,
+      1.5,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 9,
+    "intrinsic" : [
+      13.5,
+      9
+    ],
+    "renderedSize" : [
+      15,
+      9
+    ]
+  },
+  "button.glass.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      45,
+      16
+    ],
+    "renderedSize" : [
+      45,
+      16
+    ]
+  },
+  "button.glass.large" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      45,
+      16
+    ],
+    "renderedSize" : [
+      45,
+      16
+    ]
+  },
+  "button.glass.mini" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 9,
+    "intrinsic" : [
+      34,
+      11
+    ],
+    "renderedSize" : [
+      34,
+      11
+    ]
+  },
+  "button.glass.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      45,
+      16
+    ],
+    "renderedSize" : [
+      45,
+      16
+    ]
+  },
+  "button.glass.small" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 11,
+    "intrinsic" : [
+      39,
+      14
+    ],
+    "renderedSize" : [
+      39,
+      14
+    ]
+  },
+  "button.glassIcon.regular" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      0.5,
+      3,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 9,
+    "intrinsic" : [
+      14.5,
+      9
+    ],
+    "renderedSize" : [
+      16,
+      9
+    ]
+  },
+  "button.glassIconText.regular" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      55.5,
+      16
+    ],
+    "renderedSize" : [
+      56,
+      16
+    ]
+  },
+  "button.glassProminent.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      45,
+      16
+    ],
+    "renderedSize" : [
+      45,
+      16
+    ]
+  },
+  "button.glassProminent.large" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      45,
+      16
+    ],
+    "renderedSize" : [
+      45,
+      16
+    ]
+  },
+  "button.glassProminent.mini" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 9,
+    "intrinsic" : [
+      34,
+      11
+    ],
+    "renderedSize" : [
+      34,
+      11
+    ]
+  },
+  "button.glassProminent.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      45,
+      16
+    ],
+    "renderedSize" : [
+      45,
+      16
+    ]
+  },
+  "button.glassProminent.small" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 11,
+    "intrinsic" : [
+      39,
+      14
+    ],
+    "renderedSize" : [
+      39,
+      14
+    ]
+  },
+  "button.help.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      4,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      20,
+      20
+    ],
+    "renderedSize" : [
+      25,
+      20
+    ]
+  },
+  "button.push-capsule.large" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      6,
+      6,
+      6
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      29.5,
+      28
+    ],
+    "renderedSize" : [
+      42,
+      28
+    ]
+  },
+  "button.push-circle.large" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      6,
+      6,
+      6
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      29.5,
+      28
+    ],
+    "renderedSize" : [
+      42,
+      28
+    ]
+  },
+  "button.push-roundedRectangle.large" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      6,
+      6,
+      6
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      29.5,
+      28
+    ],
+    "renderedSize" : [
+      42,
+      28
+    ]
+  },
+  "button.push.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      6,
+      6,
+      6
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      61,
+      28
+    ],
+    "renderedSize" : [
+      73,
+      28
+    ]
+  },
+  "button.push.large" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      6,
+      6,
+      6
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      61,
+      28
+    ],
+    "renderedSize" : [
+      73,
+      28
+    ]
+  },
+  "button.push.mini" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      2,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 9,
+    "intrinsic" : [
+      44,
+      13
+    ],
+    "renderedSize" : [
+      48,
+      13
+    ]
+  },
+  "button.push.regular" : {
+    "alignmentInsetsTRBL" : [
+      5,
+      7,
+      7,
+      7
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      61,
+      20
+    ],
+    "renderedSize" : [
+      75,
+      20
+    ]
+  },
+  "button.push.small" : {
+    "alignmentInsetsTRBL" : [
+      4,
+      6,
+      7,
+      6
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 12,
+    "intrinsic" : [
+      51,
+      16
+    ],
+    "renderedSize" : [
+      63,
+      16
+    ]
+  },
+  "button.pushDisclosure.regular" : {
+    "alignmentInsetsTRBL" : [
+      3,
+      4,
+      3,
+      4
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      20,
+      20
+    ],
+    "renderedSize" : [
+      28,
+      20
+    ]
+  },
+  "button.pushIcon.regular" : {
+    "alignmentInsetsTRBL" : [
+      5,
+      7,
+      7,
+      7
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      30.5,
+      20
+    ],
+    "renderedSize" : [
+      45,
+      20
+    ]
+  },
+  "button.pushIconText.regular" : {
+    "alignmentInsetsTRBL" : [
+      5,
+      7,
+      7,
+      7
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      71.5,
+      20
+    ],
+    "renderedSize" : [
+      86,
+      20
+    ]
+  },
+  "button.smallSquare.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      0,
+      1,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      47,
+      20
+    ],
+    "renderedSize" : [
+      47,
+      20
+    ]
+  },
+  "button.tintSecondary.regular" : {
+    "alignmentInsetsTRBL" : [
+      5,
+      7,
+      7,
+      7
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      61,
+      20
+    ],
+    "renderedSize" : [
+      75,
+      20
+    ]
+  },
+  "button.toolbar.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      1,
+      2,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      55,
+      20
+    ],
+    "renderedSize" : [
+      57,
+      20
+    ]
+  },
+  "button.toolbarIcon.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      1,
+      2,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      24.5,
+      20
+    ],
+    "renderedSize" : [
+      27,
+      20
+    ]
+  },
+  "button.toolbarIconText.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      1,
+      2,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      65.5,
+      20
+    ],
+    "renderedSize" : [
+      68,
+      20
+    ]
+  },
+  "checkbox.default.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      3,
+      0,
+      3,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      87,
+      16
+    ],
+    "renderedSize" : [
+      90,
+      16
+    ]
+  },
+  "checkbox.default.large" : {
+    "alignmentInsetsTRBL" : [
+      3,
+      0,
+      3,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      87,
+      16
+    ],
+    "renderedSize" : [
+      90,
+      16
+    ]
+  },
+  "checkbox.default.mini" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 9,
+    "intrinsic" : [
+      62,
+      11
+    ],
+    "renderedSize" : [
+      62,
+      11
+    ]
+  },
+  "checkbox.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      0,
+      1,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      85,
+      16
+    ],
+    "renderedSize" : [
+      87,
+      16
+    ]
+  },
+  "checkbox.default.small" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      0,
+      1,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 11,
+    "intrinsic" : [
+      73,
+      14
+    ],
+    "renderedSize" : [
+      74,
+      14
+    ]
+  },
+  "colorwell.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      3,
+      2,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 16,
+    "intrinsic" : [
+      38,
+      24
+    ],
+    "renderedSize" : [
+      44,
+      24
+    ]
+  },
+  "colorwell.expanded.regular" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      3,
+      2,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 16,
+    "intrinsic" : [
+      58,
+      24
+    ],
+    "renderedSize" : [
+      64,
+      24
+    ]
+  },
+  "combobox.default.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      3,
+      2,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      -1,
+      20
+    ],
+    "renderedSize" : [
+      160,
+      20
+    ]
+  },
+  "combobox.default.large" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      3,
+      2,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      -1,
+      20
+    ],
+    "renderedSize" : [
+      160,
+      20
+    ]
+  },
+  "combobox.default.mini" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      3,
+      1,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 11,
+    "intrinsic" : [
+      -1,
+      13
+    ],
+    "renderedSize" : [
+      160,
+      13
+    ]
+  },
+  "combobox.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      3,
+      2,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      -1,
+      20
+    ],
+    "renderedSize" : [
+      160,
+      20
+    ]
+  },
+  "combobox.default.small" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      2,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 12,
+    "intrinsic" : [
+      -1,
+      16
+    ],
+    "renderedSize" : [
+      160,
+      16
+    ]
+  },
+  "datepicker.clockAndCalendar.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      1,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 0,
+    "intrinsic" : [
+      275.5,
+      148
+    ],
+    "renderedSize" : [
+      277,
+      148
+    ]
+  },
+  "datepicker.textFieldAndStepper.regular" : {
+    "alignmentInsetsTRBL" : [
+      4,
+      3,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 17,
+    "intrinsic" : [
+      179,
+      24
+    ],
+    "renderedSize" : [
+      182,
+      24
+    ]
+  },
+  "label.body.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      2,
+      0,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      63.5,
+      16
+    ],
+    "renderedSize" : [
+      68,
+      16
+    ]
+  },
+  "label.link.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      2,
+      0,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      25,
+      16
+    ],
+    "renderedSize" : [
+      29,
+      16
+    ]
+  },
+  "label.secondary.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      2,
+      0,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      97.5,
+      16
+    ],
+    "renderedSize" : [
+      102,
+      16
+    ]
+  },
+  "levelIndicator.continuous.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      2,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 16,
+    "intrinsic" : [
+      -1,
+      16
+    ],
+    "renderedSize" : [
+      140,
+      18
+    ]
+  },
+  "levelIndicator.discrete.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      2,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 16,
+    "intrinsic" : [
+      -1,
+      16
+    ],
+    "renderedSize" : [
+      140,
+      18
+    ]
+  },
+  "levelIndicator.rating.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 12,
+    "intrinsic" : [
+      60,
+      12
+    ],
+    "renderedSize" : [
+      60,
+      12
+    ]
+  },
+  "pathcontrol.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      343,
+      22
+    ],
+    "renderedSize" : [
+      420,
+      22
+    ]
+  },
+  "popup.popup.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      5,
+      6,
+      5
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      102,
+      28
+    ],
+    "renderedSize" : [
+      112,
+      28
+    ]
+  },
+  "popup.popup.large" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      5,
+      6,
+      5
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      102,
+      28
+    ],
+    "renderedSize" : [
+      112,
+      28
+    ]
+  },
+  "popup.popup.mini" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      3,
+      2,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 10,
+    "intrinsic" : [
+      65,
+      13
+    ],
+    "renderedSize" : [
+      70,
+      13
+    ]
+  },
+  "popup.popup.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      4,
+      4,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      94,
+      20
+    ],
+    "renderedSize" : [
+      101,
+      20
+    ]
+  },
+  "popup.popup.small" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      4,
+      4,
+      4
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 12,
+    "intrinsic" : [
+      78,
+      16
+    ],
+    "renderedSize" : [
+      86,
+      16
+    ]
+  },
+  "popup.pulldown.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      5,
+      6,
+      5
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      102,
+      28
+    ],
+    "renderedSize" : [
+      112,
+      28
+    ]
+  },
+  "popup.pulldown.large" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      5,
+      6,
+      5
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      102,
+      28
+    ],
+    "renderedSize" : [
+      112,
+      28
+    ]
+  },
+  "popup.pulldown.mini" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      3,
+      2,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 10,
+    "intrinsic" : [
+      65,
+      13
+    ],
+    "renderedSize" : [
+      70,
+      13
+    ]
+  },
+  "popup.pulldown.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      4,
+      4,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      94,
+      20
+    ],
+    "renderedSize" : [
+      101,
+      20
+    ]
+  },
+  "popup.pulldown.small" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      4,
+      4,
+      4
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 12,
+    "intrinsic" : [
+      78,
+      16
+    ],
+    "renderedSize" : [
+      86,
+      16
+    ]
+  },
+  "progressBar.determinate.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      0,
+      1,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      -1,
+      18
+    ],
+    "renderedSize" : [
+      180,
+      18
+    ]
+  },
+  "progressBar.determinate.large" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      0,
+      1,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      -1,
+      18
+    ],
+    "renderedSize" : [
+      180,
+      18
+    ]
+  },
+  "progressBar.determinate.mini" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 12,
+    "intrinsic" : [
+      -1,
+      12
+    ],
+    "renderedSize" : [
+      180,
+      12
+    ]
+  },
+  "progressBar.determinate.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      0,
+      1,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      -1,
+      18
+    ],
+    "renderedSize" : [
+      180,
+      18
+    ]
+  },
+  "progressBar.determinate.small" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 12,
+    "intrinsic" : [
+      -1,
+      12
+    ],
+    "renderedSize" : [
+      180,
+      12
+    ]
+  },
+  "progressBar.indeterminate.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      0,
+      1,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 18,
+    "intrinsic" : [
+      -1,
+      18
+    ],
+    "renderedSize" : [
+      180,
+      18
+    ]
+  },
+  "radio.default.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      3,
+      0,
+      3,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      61,
+      16
+    ],
+    "renderedSize" : [
+      64,
+      16
+    ]
+  },
+  "radio.default.large" : {
+    "alignmentInsetsTRBL" : [
+      3,
+      0,
+      3,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      61,
+      16
+    ],
+    "renderedSize" : [
+      64,
+      16
+    ]
+  },
+  "radio.default.mini" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 9,
+    "intrinsic" : [
+      43,
+      11
+    ],
+    "renderedSize" : [
+      43,
+      11
+    ]
+  },
+  "radio.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      0,
+      1,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      59,
+      16
+    ],
+    "renderedSize" : [
+      61,
+      16
+    ]
+  },
+  "radio.default.small" : {
+    "alignmentInsetsTRBL" : [
+      0.5,
+      0,
+      0.5,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 11,
+    "intrinsic" : [
+      50,
+      14
+    ],
+    "renderedSize" : [
+      51,
+      14
+    ]
+  },
+  "scroller.legacy.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 0,
+    "intrinsic" : [
+      -1,
+      -1
+    ],
+    "renderedSize" : [
+      15,
+      160
+    ]
+  },
+  "scroller.overlay.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 0,
+    "intrinsic" : [
+      -1,
+      -1
+    ],
+    "renderedSize" : [
+      16,
+      160
+    ]
+  },
+  "searchfield.default.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 20,
+    "intrinsic" : [
+      -1,
+      30
+    ],
+    "renderedSize" : [
+      180,
+      30
+    ]
+  },
+  "searchfield.default.large" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 20,
+    "intrinsic" : [
+      -1,
+      30
+    ],
+    "renderedSize" : [
+      180,
+      30
+    ]
+  },
+  "searchfield.default.mini" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      -1,
+      17
+    ],
+    "renderedSize" : [
+      180,
+      17
+    ]
+  },
+  "searchfield.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 16,
+    "intrinsic" : [
+      -1,
+      22
+    ],
+    "renderedSize" : [
+      180,
+      22
+    ]
+  },
+  "searchfield.default.small" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      -1,
+      19
+    ],
+    "renderedSize" : [
+      180,
+      19
+    ]
+  },
+  "segmented.capsule.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      1,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      135,
+      22
+    ],
+    "renderedSize" : [
+      139,
+      22
+    ]
+  },
+  "segmented.momentary.regular" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      3,
+      2,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      129,
+      20
+    ],
+    "renderedSize" : [
+      135,
+      20
+    ]
+  },
+  "segmented.roleTabs.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      1,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      135,
+      22
+    ],
+    "renderedSize" : [
+      139,
+      22
+    ]
+  },
+  "segmented.roleValueSelection.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      1,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      135,
+      22
+    ],
+    "renderedSize" : [
+      139,
+      22
+    ]
+  },
+  "segmented.selectAny.regular" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      3,
+      2,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      129,
+      20
+    ],
+    "renderedSize" : [
+      135,
+      20
+    ]
+  },
+  "segmented.selectOne.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      5,
+      5,
+      5,
+      5
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 19,
+    "intrinsic" : [
+      135,
+      30
+    ],
+    "renderedSize" : [
+      145,
+      30
+    ]
+  },
+  "segmented.selectOne.large" : {
+    "alignmentInsetsTRBL" : [
+      5,
+      5,
+      5,
+      5
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 19,
+    "intrinsic" : [
+      141,
+      30
+    ],
+    "renderedSize" : [
+      151,
+      30
+    ]
+  },
+  "segmented.selectOne.mini" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      1,
+      1,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 11,
+    "intrinsic" : [
+      96,
+      15
+    ],
+    "renderedSize" : [
+      98,
+      15
+    ]
+  },
+  "segmented.selectOne.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      1,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      135,
+      22
+    ],
+    "renderedSize" : [
+      139,
+      22
+    ]
+  },
+  "segmented.selectOne.small" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      2,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      116,
+      18
+    ],
+    "renderedSize" : [
+      120,
+      18
+    ]
+  },
+  "slider.circular.regular" : {
+    "alignmentInsetsTRBL" : [
+      3,
+      2,
+      3,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 0,
+    "intrinsic" : [
+      24,
+      24
+    ],
+    "renderedSize" : [
+      28,
+      24
+    ]
+  },
+  "slider.default.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      2,
+      6,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      -1,
+      20
+    ],
+    "renderedSize" : [
+      180,
+      20
+    ]
+  },
+  "slider.default.large" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      2,
+      6,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      -1,
+      20
+    ],
+    "renderedSize" : [
+      180,
+      20
+    ]
+  },
+  "slider.default.mini" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      2,
+      2,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 10,
+    "intrinsic" : [
+      -1,
+      13
+    ],
+    "renderedSize" : [
+      180,
+      13
+    ]
+  },
+  "slider.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      2,
+      6,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      -1,
+      20
+    ],
+    "renderedSize" : [
+      180,
+      20
+    ]
+  },
+  "slider.default.small" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      2,
+      2,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 12,
+    "intrinsic" : [
+      -1,
+      16
+    ],
+    "renderedSize" : [
+      180,
+      16
+    ]
+  },
+  "slider.ticks.regular" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      2,
+      6,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      -1,
+      20
+    ],
+    "renderedSize" : [
+      180,
+      20
+    ]
+  },
+  "slider.vertical.regular" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      2,
+      6,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 0,
+    "intrinsic" : [
+      20,
+      -1
+    ],
+    "renderedSize" : [
+      20,
+      120
+    ]
+  },
+  "spinner.determinate.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 32,
+    "intrinsic" : [
+      32,
+      32
+    ],
+    "renderedSize" : [
+      32,
+      32
+    ]
+  },
+  "spinner.determinate.large" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 32,
+    "intrinsic" : [
+      32,
+      32
+    ],
+    "renderedSize" : [
+      32,
+      32
+    ]
+  },
+  "spinner.determinate.mini" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 16,
+    "intrinsic" : [
+      16,
+      16
+    ],
+    "renderedSize" : [
+      16,
+      16
+    ]
+  },
+  "spinner.determinate.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 32,
+    "intrinsic" : [
+      32,
+      32
+    ],
+    "renderedSize" : [
+      32,
+      32
+    ]
+  },
+  "spinner.determinate.small" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 16,
+    "intrinsic" : [
+      16,
+      16
+    ],
+    "renderedSize" : [
+      16,
+      16
+    ]
+  },
+  "spinner.indeterminate.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 32,
+    "intrinsic" : [
+      32,
+      32
+    ],
+    "renderedSize" : [
+      32,
+      32
+    ]
+  },
+  "spinner.indeterminate.large" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 32,
+    "intrinsic" : [
+      32,
+      32
+    ],
+    "renderedSize" : [
+      32,
+      32
+    ]
+  },
+  "spinner.indeterminate.mini" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 10,
+    "intrinsic" : [
+      10,
+      10
+    ],
+    "renderedSize" : [
+      10,
+      10
+    ]
+  },
+  "spinner.indeterminate.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 32,
+    "intrinsic" : [
+      32,
+      32
+    ],
+    "renderedSize" : [
+      32,
+      32
+    ]
+  },
+  "spinner.indeterminate.small" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 16,
+    "intrinsic" : [
+      16,
+      16
+    ],
+    "renderedSize" : [
+      16,
+      16
+    ]
+  },
+  "stepper.default.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      4,
+      3,
+      4,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14.5,
+    "intrinsic" : [
+      13,
+      20
+    ],
+    "renderedSize" : [
+      19,
+      20
+    ]
+  },
+  "stepper.default.large" : {
+    "alignmentInsetsTRBL" : [
+      4,
+      3,
+      4,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14.5,
+    "intrinsic" : [
+      13,
+      20
+    ],
+    "renderedSize" : [
+      19,
+      20
+    ]
+  },
+  "stepper.default.mini" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      2,
+      3,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 9.5,
+    "intrinsic" : [
+      9,
+      13
+    ],
+    "renderedSize" : [
+      13,
+      13
+    ]
+  },
+  "stepper.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      4,
+      3,
+      4,
+      3
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14.5,
+    "intrinsic" : [
+      13,
+      20
+    ],
+    "renderedSize" : [
+      19,
+      20
+    ]
+  },
+  "stepper.default.small" : {
+    "alignmentInsetsTRBL" : [
+      2,
+      2,
+      4,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 12,
+    "intrinsic" : [
+      11,
+      16
+    ],
+    "renderedSize" : [
+      15,
+      16
+    ]
+  },
+  "switch.default.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      2,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15.5,
+    "intrinsic" : [
+      38,
+      22
+    ],
+    "renderedSize" : [
+      42,
+      22
+    ]
+  },
+  "switch.default.large" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      2,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15.5,
+    "intrinsic" : [
+      38,
+      22
+    ],
+    "renderedSize" : [
+      42,
+      22
+    ]
+  },
+  "switch.default.mini" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      1,
+      1,
+      1
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 10.5,
+    "intrinsic" : [
+      38,
+      22
+    ],
+    "renderedSize" : [
+      42,
+      22
+    ]
+  },
+  "switch.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      2,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15.5,
+    "intrinsic" : [
+      38,
+      22
+    ],
+    "renderedSize" : [
+      42,
+      22
+    ]
+  },
+  "switch.default.small" : {
+    "alignmentInsetsTRBL" : [
+      1,
+      2,
+      2,
+      2
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 13,
+    "intrinsic" : [
+      38,
+      22
+    ],
+    "renderedSize" : [
+      42,
+      22
+    ]
+  },
+  "tabview.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      6,
+      7,
+      10,
+      7
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 0,
+    "intrinsic" : [
+      -1,
+      -1
+    ],
+    "renderedSize" : [
+      320,
+      160
+    ]
+  },
+  "textfield.default.extraLarge" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      -1,
+      21
+    ],
+    "renderedSize" : [
+      160,
+      21
+    ]
+  },
+  "textfield.default.large" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      -1,
+      21
+    ],
+    "renderedSize" : [
+      160,
+      21
+    ]
+  },
+  "textfield.default.mini" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 12,
+    "intrinsic" : [
+      -1,
+      15
+    ],
+    "renderedSize" : [
+      160,
+      15
+    ]
+  },
+  "textfield.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 15,
+    "intrinsic" : [
+      -1,
+      21
+    ],
+    "renderedSize" : [
+      160,
+      21
+    ]
+  },
+  "textfield.default.small" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 14,
+    "intrinsic" : [
+      -1,
+      19
+    ],
+    "renderedSize" : [
+      160,
+      19
+    ]
+  },
+  "textfield.secure.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 16,
+    "intrinsic" : [
+      -1,
+      21
+    ],
+    "renderedSize" : [
+      160,
+      21
+    ]
+  },
+  "tokenfield.default.regular" : {
+    "alignmentInsetsTRBL" : [
+      0,
+      0,
+      0,
+      0
+    ],
+    "facesWHRadiusFill" : [
+
+    ],
+    "firstBaselineFromTop" : 16,
+    "intrinsic" : [
+      -1,
+      21
+    ],
+    "renderedSize" : [
+      200,
+      21
+    ]
+  }
+}

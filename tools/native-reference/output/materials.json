@@ -1,0 +1,5893 @@
+{
+  "dark" : {
+    "glass.clear" : {
+      "cssFit" : {
+        "gray50Error255" : 10.054,
+        "overlay" : "rgb(255 255 255 / 0.1255)",
+        "saturate" : 1.2252000000000001
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "NSViewBackingLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "NSView"
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "contentHolderView"
+          },
+          {
+            "children" : [
+              {
+                "children" : [
+                  {
+                    "children" : [
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "background" : "#FFFFFF",
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "filters" : [
+                                  {
+                                    "inputBackdropAware" : 1,
+                                    "inputColorMatrix" : [
+                                      0.3125,
+                                      0,
+                                      0,
+                                      0,
+                                      0.9375,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      0,
+                                      0.9375,
+                                      0,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      0.9375,
+                                      0,
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ],
+                                    "name" : "vibrantColorMatrix"
+                                  }
+                                ],
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              },
+                              {
+                                "children" : [
+                                  {
+                                    "class" : "CAPortalLayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      120,
+                                      120
+                                    ]
+                                  }
+                                ],
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CALayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      },
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "children" : [
+                                  {
+                                    "children" : [
+                                      {
+                                        "class" : "CASDFElementLayer",
+                                        "cornerCurve" : "continuous",
+                                        "cornerRadius" : 16,
+                                        "frame" : [
+                                          0,
+                                          0,
+                                          120,
+                                          120
+                                        ]
+                                      }
+                                    ],
+                                    "class" : "CALayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                ],
+                                "class" : "CASDFLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CABackdropLayer",
+                            "filters" : [
+                              {
+                                "inputBleedAmount" : 0,
+                                "inputBleedBlurRadius" : 0,
+                                "inputBleedColorMatrixBlack" : 0.75,
+                                "inputBleedColorMatrixSaturation" : 1.2,
+                                "inputBleedColorMatrixWhite" : 1,
+                                "inputBleedDarkenBlend" : 1,
+                                "inputBleedDistance0" : 1,
+                                "inputBleedDistance1" : 0,
+                                "inputBleedHeight" : 0,
+                                "inputBleedOpacity" : 0,
+                                "inputBlurDistance0" : -60,
+                                "inputBlurDistance1" : -1,
+                                "inputBlurDistance2" : 0,
+                                "inputBlurDistance3" : 0,
+                                "inputBlurFillBlurRadius" : 8,
+                                "inputBlurFillDarkenOpacity" : 0,
+                                "inputBlurFillLightenOpacity" : 0,
+                                "inputBlurFillNormalOpacity" : 1,
+                                "inputBlurOpacity0" : 1,
+                                "inputBlurOpacity1" : 0.5,
+                                "inputBlurOpacity2" : 0.5,
+                                "inputBlurOpacity3" : 1,
+                                "inputBlurRadius" : 0.75,
+                                "inputClamp" : 1.1917,
+                                "inputClampPreserveHue" : 0,
+                                "inputFaceColorMatrixBlack" : 0.125,
+                                "inputFaceColorMatrixFillColor" : "#FFFFFF / 0.0",
+                                "inputFaceColorMatrixMaxLuma" : 1,
+                                "inputFaceColorMatrixMaxLumaSDR" : 1,
+                                "inputFaceColorMatrixSaturation" : 1.0600000000000001,
+                                "inputFaceColorMatrixWhite" : 1.0800000000000001,
+                                "inputFaceOpacity" : 1,
+                                "inputInnerRefractionAmount" : -60,
+                                "inputInnerRefractionHeight" : 20,
+                                "inputKeyFillHighlightAmount" : 0.40000000000000002,
+                                "inputKeyFillHighlightAngle" : 1.5708,
+                                "inputKeyFillHighlightColorBias" : -0.25,
+                                "inputKeyFillHighlightEffectOffset" : -0.5,
+                                "inputKeyFillHighlightHeight" : 0.5,
+                                "inputKeyFillHighlightSpread" : 1.3089999999999999,
+                                "inputKeyFillHighlightSpreadSDR" : 1.3089999999999999,
+                                "inputMaxHeadroom" : 9999,
+                                "inputOuterRefractionAmount" : 24,
+                                "inputOuterRefractionHeight" : 15,
+                                "inputRefractionDistance0" : -1,
+                                "inputRefractionDistance1" : 0,
+                                "inputRefractionOpacity" : 0,
+                                "inputRingShadowBlurRadius" : 0,
+                                "inputRingShadowMask" : 0,
+                                "inputRingShadowOffset" : 0,
+                                "inputRingShadowOpacity" : 0,
+                                "inputRingShadowStrokeWidth" : 0,
+                                "inputSDRGradientDistance0" : 0,
+                                "inputSDRGradientDistance1" : 0,
+                                "inputSDRHoldingToneEnabled" : 0,
+                                "inputSDRHoldingToneWhite" : 1,
+                                "inputSDRShadowOpacity" : 0,
+                                "inputShadowAmount" : 75,
+                                "inputShadowBlurRadius" : 0,
+                                "inputShadowColorMatrixBlack" : 0,
+                                "inputShadowColorMatrixFillColor" : "#000000 / 0.1",
+                                "inputShadowColorMatrixSaturation" : 1.2,
+                                "inputShadowColorMatrixWhite" : 1,
+                                "inputShadowDistanceOffset" : 0,
+                                "inputShadowHeight" : 48,
+                                "inputShadowOffset" : [
+                                  0,
+                                  8
+                                ],
+                                "inputShadowOpacity" : 0,
+                                "inputShadowRadius" : 0,
+                                "inputShadowVibrancyContribution" : 0,
+                                "inputSourceSublayerName" : "@0",
+                                "name" : "glassBackground"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "class" : "SDFPortalLayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "children" : [
+                              {
+                                "class" : "SDFPortalLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  0,
+                                  0
+                                ]
+                              }
+                            ],
+                            "class" : "CASDFLayer",
+                            "filters" : [
+                              {
+                                "inputClamp" : 1,
+                                "inputColorMatrix" : [
+                                  1.3191999999999999,
+                                  -0.047800000000000002,
+                                  -0.0047000000000000002,
+                                  0,
+                                  0.20000000000000001,
+                                  -0.014200000000000001,
+                                  1.2856000000000001,
+                                  -0.0047999999999999996,
+                                  0,
+                                  0.20000000000000001,
+                                  -0.014200000000000001,
+                                  -0.047600000000000003,
+                                  1.3285,
+                                  0,
+                                  0.20000000000000001,
+                                  0,
+                                  0,
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "name" : "vibrantColorMatrix"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          120,
+                          120
+                        ]
+                      }
+                    ],
+                    "class" : "SDFLayer",
+                    "frame" : [
+                      0,
+                      0,
+                      120,
+                      120
+                    ]
+                  }
+                ],
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              }
+            ],
+            "class" : "NSViewBackingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "_TtGC6AppKit18_NSCoreHostingViewVES_CSo17NSGlassEffectViewP10$1a5138d108RootView_"
+          }
+        ],
+        "class" : "BackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "_TtCE6AppKitCSo17NSGlassEffectViewP33_92F0BB6107B916AA04C9A991F505A16412BackingLayer: NSGlassEffectView"
+      },
+      "samples" : {
+        "black" : [
+          32,
+          32,
+          32
+        ],
+        "blue" : [
+          30,
+          30,
+          255
+        ],
+        "gray25" : [
+          93,
+          93,
+          93
+        ],
+        "gray50" : [
+          154,
+          154,
+          154
+        ],
+        "gray75" : [
+          215,
+          215,
+          215
+        ],
+        "green" : [
+          13,
+          255,
+          13
+        ],
+        "muted" : [
+          184,
+          154,
+          124
+        ],
+        "red" : [
+          255,
+          26,
+          26
+        ],
+        "white" : [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "glass.regular" : {
+      "cssFit" : {
+        "gray50Error255" : 18.899999999999999,
+        "overlay" : "rgb(40 40 40 / 0.8039)",
+        "saturate" : 2.7321
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "NSViewBackingLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "NSView"
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "contentHolderView"
+          },
+          {
+            "children" : [
+              {
+                "children" : [
+                  {
+                    "children" : [
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "background" : "#FFFFFF",
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "filters" : [
+                                  {
+                                    "inputBackdropAware" : 1,
+                                    "inputColorMatrix" : [
+                                      0.3125,
+                                      0,
+                                      0,
+                                      0,
+                                      0.9375,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      0,
+                                      0.9375,
+                                      0,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      0.9375,
+                                      0,
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ],
+                                    "name" : "vibrantColorMatrix"
+                                  }
+                                ],
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              },
+                              {
+                                "children" : [
+                                  {
+                                    "class" : "CAPortalLayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      120,
+                                      120
+                                    ]
+                                  }
+                                ],
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CALayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      },
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "children" : [
+                                  {
+                                    "children" : [
+                                      {
+                                        "class" : "CASDFElementLayer",
+                                        "cornerCurve" : "continuous",
+                                        "cornerRadius" : 16,
+                                        "frame" : [
+                                          0,
+                                          0,
+                                          120,
+                                          120
+                                        ]
+                                      }
+                                    ],
+                                    "class" : "CALayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                ],
+                                "class" : "CASDFLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CABackdropLayer",
+                            "filters" : [
+                              {
+                                "inputBleedAmount" : 42,
+                                "inputBleedBlurRadius" : 42,
+                                "inputBleedColorMatrixBlack" : 0.125,
+                                "inputBleedColorMatrixSaturation" : 1,
+                                "inputBleedColorMatrixWhite" : 0.5,
+                                "inputBleedDarkenBlend" : 0,
+                                "inputBleedDistance0" : 1,
+                                "inputBleedDistance1" : 0,
+                                "inputBleedHeight" : 42,
+                                "inputBleedOpacity" : 0.4667,
+                                "inputBlurDistance0" : -60,
+                                "inputBlurDistance1" : -1,
+                                "inputBlurDistance2" : 0,
+                                "inputBlurDistance3" : 0,
+                                "inputBlurFillBlurRadius" : 8,
+                                "inputBlurFillDarkenOpacity" : 0.90000000000000002,
+                                "inputBlurFillLightenOpacity" : 0,
+                                "inputBlurFillNormalOpacity" : 1,
+                                "inputBlurOpacity0" : 0.4667,
+                                "inputBlurOpacity1" : 0.23330000000000001,
+                                "inputBlurOpacity2" : 0.5,
+                                "inputBlurOpacity3" : 1,
+                                "inputBlurRadius" : 5,
+                                "inputClamp" : 1.3083,
+                                "inputClampPreserveHue" : 0,
+                                "inputFaceColorMatrixBlack" : 0.125,
+                                "inputFaceColorMatrixFillColor" : "#202020 / 0.5",
+                                "inputFaceColorMatrixMaxLuma" : 0.34999999999999998,
+                                "inputFaceColorMatrixMaxLumaSDR" : 0.34999999999999998,
+                                "inputFaceColorMatrixSaturation" : 1.3,
+                                "inputFaceColorMatrixWhite" : 1.125,
+                                "inputFaceOpacity" : 1,
+                                "inputInnerRefractionAmount" : -60,
+                                "inputInnerRefractionHeight" : 20,
+                                "inputKeyFillHighlightAmount" : 0.40000000000000002,
+                                "inputKeyFillHighlightAngle" : 1.5708,
+                                "inputKeyFillHighlightColorBias" : -0.25,
+                                "inputKeyFillHighlightEffectOffset" : -0.5,
+                                "inputKeyFillHighlightHeight" : 0.5,
+                                "inputKeyFillHighlightSpread" : 1.3089999999999999,
+                                "inputKeyFillHighlightSpreadSDR" : 1.3089999999999999,
+                                "inputMaxHeadroom" : 9999,
+                                "inputOuterRefractionAmount" : 30,
+                                "inputOuterRefractionHeight" : 24,
+                                "inputRefractionDistance0" : -1,
+                                "inputRefractionDistance1" : 0,
+                                "inputRefractionOpacity" : 0.59999999999999998,
+                                "inputRingShadowBlurRadius" : 5,
+                                "inputRingShadowMask" : 1,
+                                "inputRingShadowOffset" : 8,
+                                "inputRingShadowOpacity" : 0.059999999999999998,
+                                "inputRingShadowStrokeWidth" : 4,
+                                "inputSDRGradientDistance0" : 0,
+                                "inputSDRGradientDistance1" : 0,
+                                "inputSDRHoldingToneEnabled" : 0,
+                                "inputSDRHoldingToneWhite" : 1,
+                                "inputSDRShadowOpacity" : 0,
+                                "inputShadowAmount" : 0,
+                                "inputShadowBlurRadius" : 0,
+                                "inputShadowColorMatrixBlack" : 0,
+                                "inputShadowColorMatrixFillColor" : "#000000 / 0.3",
+                                "inputShadowColorMatrixSaturation" : 1,
+                                "inputShadowColorMatrixWhite" : 1,
+                                "inputShadowDistanceOffset" : 0,
+                                "inputShadowHeight" : 0,
+                                "inputShadowOffset" : [
+                                  0,
+                                  8
+                                ],
+                                "inputShadowOpacity" : 0.36670000000000003,
+                                "inputShadowRadius" : 15.666700000000001,
+                                "inputShadowVibrancyContribution" : 0,
+                                "inputSourceSublayerName" : "@0",
+                                "name" : "glassBackground"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "class" : "SDFPortalLayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "children" : [
+                              {
+                                "class" : "SDFPortalLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  0,
+                                  0
+                                ]
+                              }
+                            ],
+                            "class" : "CASDFLayer",
+                            "filters" : [
+                              {
+                                "inputClamp" : 1,
+                                "inputColorMatrix" : [
+                                  1.1202000000000001,
+                                  -0.18940000000000001,
+                                  -0.019,
+                                  0,
+                                  0.14710000000000001,
+                                  -0.056300000000000003,
+                                  0.98709999999999998,
+                                  -0.019099999999999999,
+                                  0,
+                                  0.14710000000000001,
+                                  -0.056300000000000003,
+                                  -0.1893,
+                                  1.1574,
+                                  0,
+                                  0.14710000000000001,
+                                  0,
+                                  0,
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "name" : "vibrantColorMatrix"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          120,
+                          120
+                        ]
+                      }
+                    ],
+                    "class" : "SDFLayer",
+                    "frame" : [
+                      0,
+                      0,
+                      120,
+                      120
+                    ]
+                  }
+                ],
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              }
+            ],
+            "class" : "NSViewBackingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "_TtGC6AppKit18_NSCoreHostingViewVES_CSo17NSGlassEffectViewP10$1a5138d108RootView_"
+          }
+        ],
+        "class" : "BackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "_TtCE6AppKitCSo17NSGlassEffectViewP33_92F0BB6107B916AA04C9A991F505A16412BackingLayer: NSGlassEffectView"
+      },
+      "samples" : {
+        "black" : [
+          32,
+          32,
+          32
+        ],
+        "blue" : [
+          27,
+          27,
+          209
+        ],
+        "gray25" : [
+          58,
+          58,
+          58
+        ],
+        "gray50" : [
+          76,
+          76,
+          76
+        ],
+        "gray75" : [
+          83,
+          83,
+          83
+        ],
+        "green" : [
+          0,
+          116,
+          0
+        ],
+        "muted" : [
+          89,
+          74,
+          59
+        ],
+        "red" : [
+          187,
+          19,
+          19
+        ],
+        "white" : [
+          82,
+          82,
+          82
+        ]
+      }
+    },
+    "glass.regular.tinted" : {
+      "cssFit" : {
+        "overlay" : "rgb(0 123 255 / 0.9843)"
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "NSViewBackingLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "NSView"
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "contentHolderView"
+          },
+          {
+            "children" : [
+              {
+                "children" : [
+                  {
+                    "children" : [
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "background" : "#FFFFFF",
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "filters" : [
+                                  {
+                                    "inputBackdropAware" : 1,
+                                    "inputColorMatrix" : [
+                                      0.3125,
+                                      0,
+                                      0,
+                                      0,
+                                      0.9375,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      0,
+                                      0.9375,
+                                      0,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      0.9375,
+                                      0,
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ],
+                                    "name" : "vibrantColorMatrix"
+                                  }
+                                ],
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              },
+                              {
+                                "children" : [
+                                  {
+                                    "class" : "CAPortalLayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      120,
+                                      120
+                                    ]
+                                  }
+                                ],
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CALayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      },
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "children" : [
+                                  {
+                                    "children" : [
+                                      {
+                                        "class" : "CASDFElementLayer",
+                                        "cornerCurve" : "continuous",
+                                        "cornerRadius" : 16,
+                                        "frame" : [
+                                          0,
+                                          0,
+                                          120,
+                                          120
+                                        ]
+                                      }
+                                    ],
+                                    "class" : "CALayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                ],
+                                "class" : "CASDFLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CABackdropLayer",
+                            "filters" : [
+                              {
+                                "inputBleedAmount" : 42,
+                                "inputBleedBlurRadius" : 42,
+                                "inputBleedColorMatrixBlack" : 0.125,
+                                "inputBleedColorMatrixSaturation" : 1,
+                                "inputBleedColorMatrixWhite" : 0.5,
+                                "inputBleedDarkenBlend" : 0,
+                                "inputBleedDistance0" : 1,
+                                "inputBleedDistance1" : 0,
+                                "inputBleedHeight" : 42,
+                                "inputBleedOpacity" : 0.4667,
+                                "inputBlurDistance0" : -60,
+                                "inputBlurDistance1" : -1,
+                                "inputBlurDistance2" : 0,
+                                "inputBlurDistance3" : 0,
+                                "inputBlurFillBlurRadius" : 8,
+                                "inputBlurFillDarkenOpacity" : 0.90000000000000002,
+                                "inputBlurFillLightenOpacity" : 0,
+                                "inputBlurFillNormalOpacity" : 1,
+                                "inputBlurOpacity0" : 0.4667,
+                                "inputBlurOpacity1" : 0.23330000000000001,
+                                "inputBlurOpacity2" : 0.5,
+                                "inputBlurOpacity3" : 1,
+                                "inputBlurRadius" : 5,
+                                "inputClamp" : 1.3083,
+                                "inputClampPreserveHue" : 0,
+                                "inputFaceColorMatrixBlack" : 0.125,
+                                "inputFaceColorMatrixFillColor" : "#202020 / 0.5",
+                                "inputFaceColorMatrixMaxLuma" : 0.34999999999999998,
+                                "inputFaceColorMatrixMaxLumaSDR" : 0.34999999999999998,
+                                "inputFaceColorMatrixSaturation" : 1.3,
+                                "inputFaceColorMatrixWhite" : 1.125,
+                                "inputFaceOpacity" : 1,
+                                "inputInnerRefractionAmount" : -60,
+                                "inputInnerRefractionHeight" : 20,
+                                "inputKeyFillHighlightAmount" : 0.40000000000000002,
+                                "inputKeyFillHighlightAngle" : 1.5708,
+                                "inputKeyFillHighlightColorBias" : -0.25,
+                                "inputKeyFillHighlightEffectOffset" : -0.5,
+                                "inputKeyFillHighlightHeight" : 0.5,
+                                "inputKeyFillHighlightSpread" : 1.3089999999999999,
+                                "inputKeyFillHighlightSpreadSDR" : 1.3089999999999999,
+                                "inputMaxHeadroom" : 9999,
+                                "inputOuterRefractionAmount" : 30,
+                                "inputOuterRefractionHeight" : 24,
+                                "inputRefractionDistance0" : -1,
+                                "inputRefractionDistance1" : 0,
+                                "inputRefractionOpacity" : 0.59999999999999998,
+                                "inputRingShadowBlurRadius" : 5,
+                                "inputRingShadowMask" : 1,
+                                "inputRingShadowOffset" : 8,
+                                "inputRingShadowOpacity" : 0.059999999999999998,
+                                "inputRingShadowStrokeWidth" : 4,
+                                "inputSDRGradientDistance0" : 0,
+                                "inputSDRGradientDistance1" : 0,
+                                "inputSDRHoldingToneEnabled" : 0,
+                                "inputSDRHoldingToneWhite" : 1,
+                                "inputSDRShadowOpacity" : 0,
+                                "inputShadowAmount" : 0,
+                                "inputShadowBlurRadius" : 0,
+                                "inputShadowColorMatrixBlack" : 0,
+                                "inputShadowColorMatrixFillColor" : "#000000 / 0.3",
+                                "inputShadowColorMatrixSaturation" : 1,
+                                "inputShadowColorMatrixWhite" : 1,
+                                "inputShadowDistanceOffset" : 0,
+                                "inputShadowHeight" : 0,
+                                "inputShadowOffset" : [
+                                  0,
+                                  8
+                                ],
+                                "inputShadowOpacity" : 0.36670000000000003,
+                                "inputShadowRadius" : 15.666700000000001,
+                                "inputShadowVibrancyContribution" : 0,
+                                "inputSourceSublayerName" : "@0",
+                                "name" : "glassBackground"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "children" : [
+                              {
+                                "children" : [
+                                  {
+                                    "children" : [
+                                      {
+                                        "children" : [
+                                          {
+                                            "class" : "CASDFElementLayer",
+                                            "cornerCurve" : "continuous",
+                                            "cornerRadius" : 16,
+                                            "frame" : [
+                                              0,
+                                              0,
+                                              120,
+                                              120
+                                            ]
+                                          }
+                                        ],
+                                        "class" : "CALayer",
+                                        "frame" : [
+                                          0,
+                                          0,
+                                          0,
+                                          0
+                                        ]
+                                      }
+                                    ],
+                                    "class" : "CASDFLayer",
+                                    "filters" : [
+                                      {
+                                        "inputBackdropAware" : 1,
+                                        "inputClamp" : 1.2,
+                                        "inputColorMatrix" : [
+                                          0.043400000000000001,
+                                          0.14599999999999999,
+                                          0.0147,
+                                          0,
+                                          -0.030599999999999999,
+                                          0.018800000000000001,
+                                          0.063299999999999995,
+                                          0.0064000000000000003,
+                                          0,
+                                          0.46510000000000001,
+                                          -0.0080000000000000002,
+                                          -0.026800000000000001,
+                                          -0.0027000000000000001,
+                                          0,
+                                          1.0056,
+                                          0,
+                                          0,
+                                          0,
+                                          1,
+                                          0
+                                        ],
+                                        "name" : "vibrantColorMatrix"
+                                      }
+                                    ],
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      120,
+                                      120
+                                    ]
+                                  },
+                                  {
+                                    "blend" : "destIn",
+                                    "children" : [
+                                      {
+                                        "class" : "SDFPortalLayer",
+                                        "frame" : [
+                                          0,
+                                          0,
+                                          0,
+                                          0
+                                        ]
+                                      }
+                                    ],
+                                    "class" : "CASDFLayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      120,
+                                      120
+                                    ]
+                                  }
+                                ],
+                                "class" : "CALayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CALayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "class" : "SDFPortalLayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "children" : [
+                              {
+                                "class" : "SDFPortalLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  0,
+                                  0
+                                ]
+                              }
+                            ],
+                            "class" : "CASDFLayer",
+                            "filters" : [
+                              {
+                                "inputClamp" : 1,
+                                "inputColorMatrix" : [
+                                  1.1202000000000001,
+                                  -0.18940000000000001,
+                                  -0.019,
+                                  0,
+                                  0.14710000000000001,
+                                  -0.056300000000000003,
+                                  0.98709999999999998,
+                                  -0.019099999999999999,
+                                  0,
+                                  0.14710000000000001,
+                                  -0.056300000000000003,
+                                  -0.1893,
+                                  1.1574,
+                                  0,
+                                  0.14710000000000001,
+                                  0,
+                                  0,
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "name" : "vibrantColorMatrix"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          120,
+                          120
+                        ]
+                      }
+                    ],
+                    "class" : "SDFLayer",
+                    "frame" : [
+                      0,
+                      0,
+                      120,
+                      120
+                    ]
+                  }
+                ],
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              }
+            ],
+            "class" : "NSViewBackingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "_TtGC6AppKit18_NSCoreHostingViewVES_CSo17NSGlassEffectViewP10$1a5138d108RootView_"
+          }
+        ],
+        "class" : "BackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "_TtCE6AppKitCSo17NSGlassEffectViewP33_92F0BB6107B916AA04C9A991F505A16412BackingLayer: NSGlassEffectView"
+      },
+      "samples" : {
+        "black" : [
+          0,
+          121,
+          255
+        ],
+        "blue" : [
+          0,
+          122,
+          255
+        ],
+        "gray25" : [
+          4,
+          124,
+          254
+        ],
+        "gray50" : [
+          8,
+          125,
+          254
+        ],
+        "gray75" : [
+          9,
+          126,
+          253
+        ],
+        "green" : [
+          9,
+          126,
+          253
+        ],
+        "muted" : [
+          8,
+          125,
+          254
+        ],
+        "red" : [
+          3,
+          123,
+          255
+        ],
+        "white" : [
+          9,
+          126,
+          253
+        ]
+      }
+    },
+    "material.contentBackground" : {
+      "cssFit" : {
+        "overlay" : "rgb(30 30 30 / 1.0)"
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "background" : "#1E1E1E",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CAHostingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "CAHostingLayer"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          30,
+          30,
+          30
+        ],
+        "blue" : [
+          30,
+          30,
+          30
+        ],
+        "gray25" : [
+          30,
+          30,
+          30
+        ],
+        "gray50" : [
+          30,
+          30,
+          30
+        ],
+        "gray75" : [
+          30,
+          30,
+          30
+        ],
+        "green" : [
+          30,
+          30,
+          30
+        ],
+        "muted" : [
+          30,
+          30,
+          30
+        ],
+        "red" : [
+          30,
+          30,
+          30
+        ],
+        "white" : [
+          30,
+          30,
+          30
+        ]
+      }
+    },
+    "material.fullScreenUI" : {
+      "cssFit" : {
+        "gray50Error255" : -2.2480000000000002,
+        "overlay" : "rgb(47 47 47 / 0.5137)",
+        "saturate" : 1.8361000000000001
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 1.8,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#282828 / 0.5",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#181818",
+                "blend" : "lightenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Chameleon",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantFullScreenUIMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          24,
+          24,
+          24
+        ],
+        "blue" : [
+          24,
+          24,
+          148
+        ],
+        "gray25" : [
+          52,
+          52,
+          52
+        ],
+        "gray50" : [
+          84,
+          84,
+          84
+        ],
+        "gray75" : [
+          116,
+          116,
+          116
+        ],
+        "green" : [
+          24,
+          148,
+          24
+        ],
+        "muted" : [
+          107,
+          83,
+          57
+        ],
+        "red" : [
+          148,
+          24,
+          24
+        ],
+        "white" : [
+          148,
+          148,
+          148
+        ]
+      }
+    },
+    "material.headerView" : {
+      "cssFit" : {
+        "gray50Error255" : 0.39800000000000002,
+        "overlay" : "rgb(30 30 30 / 0.8)",
+        "saturate" : 0.98209999999999997
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputIntermediateBitDepth" : "medium",
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#1E1E1E",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill",
+                "opacity" : 0.80000000000000004
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "desktop tint",
+                "opacity" : 0.080000000000000002
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantHeaderMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          24,
+          24,
+          24
+        ],
+        "blue" : [
+          24,
+          24,
+          75
+        ],
+        "gray25" : [
+          37,
+          37,
+          37
+        ],
+        "gray50" : [
+          50,
+          50,
+          50
+        ],
+        "gray75" : [
+          62,
+          62,
+          62
+        ],
+        "green" : [
+          24,
+          75,
+          24
+        ],
+        "muted" : [
+          55,
+          50,
+          44
+        ],
+        "red" : [
+          75,
+          24,
+          24
+        ],
+        "white" : [
+          75,
+          75,
+          75
+        ]
+      }
+    },
+    "material.hudWindow" : {
+      "cssFit" : {
+        "gray50Error255" : -1.798,
+        "overlay" : "rgb(48 48 48 / 0.4157)",
+        "saturate" : 1.6503000000000001
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputHardEdges" : 0,
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 1.6000000000000001,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#282828 / 0.4",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#141414",
+                "blend" : "lightenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "desktop tint",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantHUDWindowMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          20,
+          20,
+          20
+        ],
+        "blue" : [
+          20,
+          20,
+          169
+        ],
+        "gray25" : [
+          54,
+          54,
+          54
+        ],
+        "gray50" : [
+          93,
+          93,
+          93
+        ],
+        "gray75" : [
+          131,
+          131,
+          131
+        ],
+        "green" : [
+          20,
+          169,
+          20
+        ],
+        "muted" : [
+          118,
+          92,
+          64
+        ],
+        "red" : [
+          169,
+          20,
+          20
+        ],
+        "white" : [
+          169,
+          169,
+          169
+        ]
+      }
+    },
+    "material.menu" : {
+      "cssFit" : {
+        "gray50Error255" : -2.1440000000000001,
+        "overlay" : "rgb(45 45 45 / 0.7176)",
+        "saturate" : 2.3399999999999999
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputHardEdges" : 0,
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 2.2000000000000002,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#282828 / 0.7",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#202020",
+                "blend" : "lightenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "desktop tint",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantMenuMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          32,
+          32,
+          32
+        ],
+        "blue" : [
+          32,
+          32,
+          104
+        ],
+        "gray25" : [
+          47,
+          47,
+          47
+        ],
+        "gray50" : [
+          66,
+          66,
+          66
+        ],
+        "gray75" : [
+          86,
+          86,
+          86
+        ],
+        "green" : [
+          32,
+          104,
+          32
+        ],
+        "muted" : [
+          83,
+          65,
+          46
+        ],
+        "red" : [
+          104,
+          32,
+          32
+        ],
+        "white" : [
+          104,
+          104,
+          104
+        ]
+      }
+    },
+    "material.popover" : {
+      "cssFit" : {
+        "gray50Error255" : -2.1960000000000002,
+        "overlay" : "rgb(45 45 45 / 0.6157)",
+        "saturate" : 2.0909
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputHardEdges" : 0,
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 2,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#282828 / 0.6",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#1C1C1C",
+                "blend" : "lightenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "desktop tint",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantPopoverMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          28,
+          28,
+          28
+        ],
+        "blue" : [
+          28,
+          28,
+          126
+        ],
+        "gray25" : [
+          50,
+          50,
+          50
+        ],
+        "gray50" : [
+          75,
+          75,
+          75
+        ],
+        "gray75" : [
+          101,
+          101,
+          101
+        ],
+        "green" : [
+          28,
+          126,
+          28
+        ],
+        "muted" : [
+          96,
+          74,
+          51
+        ],
+        "red" : [
+          126,
+          28,
+          28
+        ],
+        "white" : [
+          126,
+          126,
+          126
+        ]
+      }
+    },
+    "material.selection" : {
+      "cssFit" : {
+        "gray50Error255" : 4.556,
+        "overlay" : "rgb(255 255 255 / 0.1294)",
+        "saturate" : 1.0461
+      },
+      "layers" : {
+        "children" : [
+          {
+            "background" : "#000000",
+            "blend" : "vibrantColorMatrixSourceOver",
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ]
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          33,
+          33,
+          33
+        ],
+        "blue" : [
+          33,
+          33,
+          255
+        ],
+        "gray25" : [
+          91,
+          91,
+          91
+        ],
+        "gray50" : [
+          149,
+          149,
+          149
+        ],
+        "gray75" : [
+          207,
+          207,
+          207
+        ],
+        "green" : [
+          33,
+          255,
+          33
+        ],
+        "muted" : [
+          174,
+          149,
+          123
+        ],
+        "red" : [
+          255,
+          33,
+          33
+        ],
+        "white" : [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "material.sheet" : {
+      "cssFit" : {
+        "gray50Error255" : -0.051999999999999998,
+        "overlay" : "rgb(30 30 30 / 0.898)",
+        "saturate" : 1.0508
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "desktop tint"
+              },
+              {
+                "background" : "#1E1E1E / 0.9",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantSheetMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          27,
+          27,
+          27
+        ],
+        "blue" : [
+          27,
+          27,
+          53
+        ],
+        "gray25" : [
+          33,
+          33,
+          33
+        ],
+        "gray50" : [
+          40,
+          40,
+          40
+        ],
+        "gray75" : [
+          46,
+          46,
+          46
+        ],
+        "green" : [
+          27,
+          53,
+          27
+        ],
+        "muted" : [
+          43,
+          40,
+          37
+        ],
+        "red" : [
+          53,
+          27,
+          27
+        ],
+        "white" : [
+          53,
+          53,
+          53
+        ]
+      }
+    },
+    "material.sidebar" : {
+      "cssFit" : {
+        "gray50Error255" : -1.5940000000000001,
+        "overlay" : "rgb(44 44 44 / 0.8157)",
+        "saturate" : 2.6158999999999999
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputHardEdges" : 0,
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 2.3999999999999999,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#282828 / 0.8",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#242424",
+                "blend" : "lightenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "desktop tint",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantSidebarMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          36,
+          36,
+          36
+        ],
+        "blue" : [
+          36,
+          36,
+          83
+        ],
+        "gray25" : [
+          45,
+          45,
+          45
+        ],
+        "gray50" : [
+          58,
+          58,
+          58
+        ],
+        "gray75" : [
+          70,
+          70,
+          70
+        ],
+        "green" : [
+          36,
+          83,
+          36
+        ],
+        "muted" : [
+          70,
+          57,
+          43
+        ],
+        "red" : [
+          83,
+          36,
+          36
+        ],
+        "white" : [
+          83,
+          83,
+          83
+        ]
+      }
+    },
+    "material.titlebar" : {
+      "cssFit" : {
+        "gray50Error255" : 0.39800000000000002,
+        "overlay" : "rgb(60 60 60 / 0.8)",
+        "saturate" : 0.98209999999999997
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputDither" : 0,
+                    "inputHardEdges" : 0,
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#3C3C3C",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill",
+                "opacity" : 0.80000000000000004
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "desktop tint",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantTitlebarMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          48,
+          48,
+          48
+        ],
+        "blue" : [
+          48,
+          48,
+          99
+        ],
+        "gray25" : [
+          61,
+          61,
+          61
+        ],
+        "gray50" : [
+          74,
+          74,
+          74
+        ],
+        "gray75" : [
+          86,
+          86,
+          86
+        ],
+        "green" : [
+          48,
+          99,
+          48
+        ],
+        "muted" : [
+          79,
+          74,
+          68
+        ],
+        "red" : [
+          99,
+          48,
+          48
+        ],
+        "white" : [
+          99,
+          99,
+          99
+        ]
+      }
+    },
+    "material.toolTip" : {
+      "cssFit" : {
+        "gray50Error255" : -1.5940000000000001,
+        "overlay" : "rgb(44 44 44 / 0.8157)",
+        "saturate" : 2.6158999999999999
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputHardEdges" : 0,
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 2.3999999999999999,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#282828 / 0.8",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#242424",
+                "blend" : "lightenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "desktop tint",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantToolTipMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          36,
+          36,
+          36
+        ],
+        "blue" : [
+          36,
+          36,
+          83
+        ],
+        "gray25" : [
+          45,
+          45,
+          45
+        ],
+        "gray50" : [
+          58,
+          58,
+          58
+        ],
+        "gray75" : [
+          70,
+          70,
+          70
+        ],
+        "green" : [
+          36,
+          83,
+          36
+        ],
+        "muted" : [
+          70,
+          57,
+          43
+        ],
+        "red" : [
+          83,
+          36,
+          36
+        ],
+        "white" : [
+          83,
+          83,
+          83
+        ]
+      }
+    },
+    "material.underPageBackground" : {
+      "cssFit" : {
+        "overlay" : "rgb(20 20 20 / 1.0)"
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "background" : "#141414",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CAHostingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "CAHostingLayer"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          20,
+          20,
+          20
+        ],
+        "blue" : [
+          20,
+          20,
+          20
+        ],
+        "gray25" : [
+          20,
+          20,
+          20
+        ],
+        "gray50" : [
+          20,
+          20,
+          20
+        ],
+        "gray75" : [
+          20,
+          20,
+          20
+        ],
+        "green" : [
+          20,
+          20,
+          20
+        ],
+        "muted" : [
+          20,
+          20,
+          20
+        ],
+        "red" : [
+          20,
+          20,
+          20
+        ],
+        "white" : [
+          20,
+          20,
+          20
+        ]
+      }
+    },
+    "material.underWindowBackground" : {
+      "cssFit" : {
+        "gray50Error255" : -1.5940000000000001,
+        "overlay" : "rgb(44 44 44 / 0.8157)",
+        "saturate" : 2.6158999999999999
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputHardEdges" : 0,
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 2.3999999999999999,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#282828 / 0.8",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#242424",
+                "blend" : "lightenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "desktop tint",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantUnderWindowBackgroundMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          36,
+          36,
+          36
+        ],
+        "blue" : [
+          36,
+          36,
+          83
+        ],
+        "gray25" : [
+          45,
+          45,
+          45
+        ],
+        "gray50" : [
+          58,
+          58,
+          58
+        ],
+        "gray75" : [
+          70,
+          70,
+          70
+        ],
+        "green" : [
+          36,
+          83,
+          36
+        ],
+        "muted" : [
+          70,
+          57,
+          43
+        ],
+        "red" : [
+          83,
+          36,
+          36
+        ],
+        "white" : [
+          83,
+          83,
+          83
+        ]
+      }
+    },
+    "material.windowBackground" : {
+      "cssFit" : {
+        "overlay" : "rgb(30 30 30 / 1.0)"
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "background" : "#1E1E1E",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CAHostingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "CAHostingLayer"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          30,
+          30,
+          30
+        ],
+        "blue" : [
+          30,
+          30,
+          30
+        ],
+        "gray25" : [
+          30,
+          30,
+          30
+        ],
+        "gray50" : [
+          30,
+          30,
+          30
+        ],
+        "gray75" : [
+          30,
+          30,
+          30
+        ],
+        "green" : [
+          30,
+          30,
+          30
+        ],
+        "muted" : [
+          30,
+          30,
+          30
+        ],
+        "red" : [
+          30,
+          30,
+          30
+        ],
+        "white" : [
+          30,
+          30,
+          30
+        ]
+      }
+    }
+  },
+  "light" : {
+    "glass.clear" : {
+      "cssFit" : {
+        "gray50Error255" : 10.054,
+        "overlay" : "rgb(255 255 255 / 0.1255)",
+        "saturate" : 1.2252000000000001
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "NSViewBackingLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "NSView"
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "contentHolderView"
+          },
+          {
+            "children" : [
+              {
+                "children" : [
+                  {
+                    "children" : [
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "background" : "#FFFFFF",
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "filters" : [
+                                  {
+                                    "inputBackdropAware" : 1,
+                                    "inputColorMatrix" : [
+                                      0.3125,
+                                      0,
+                                      0,
+                                      0,
+                                      -0.25,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      0,
+                                      -0.25,
+                                      0,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      -0.25,
+                                      0,
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ],
+                                    "name" : "vibrantColorMatrix"
+                                  }
+                                ],
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              },
+                              {
+                                "children" : [
+                                  {
+                                    "class" : "CAPortalLayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      120,
+                                      120
+                                    ]
+                                  }
+                                ],
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CALayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      },
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "children" : [
+                                  {
+                                    "children" : [
+                                      {
+                                        "class" : "CASDFElementLayer",
+                                        "cornerCurve" : "continuous",
+                                        "cornerRadius" : 16,
+                                        "frame" : [
+                                          0,
+                                          0,
+                                          120,
+                                          120
+                                        ]
+                                      }
+                                    ],
+                                    "class" : "CALayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                ],
+                                "class" : "CASDFLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CABackdropLayer",
+                            "filters" : [
+                              {
+                                "inputBleedAmount" : 0,
+                                "inputBleedBlurRadius" : 0,
+                                "inputBleedColorMatrixBlack" : 0.75,
+                                "inputBleedColorMatrixSaturation" : 1.2,
+                                "inputBleedColorMatrixWhite" : 1,
+                                "inputBleedDarkenBlend" : 1,
+                                "inputBleedDistance0" : 1,
+                                "inputBleedDistance1" : 0,
+                                "inputBleedHeight" : 0,
+                                "inputBleedOpacity" : 0,
+                                "inputBlurDistance0" : -60,
+                                "inputBlurDistance1" : -1,
+                                "inputBlurDistance2" : 0,
+                                "inputBlurDistance3" : 0,
+                                "inputBlurFillBlurRadius" : 8,
+                                "inputBlurFillDarkenOpacity" : 0,
+                                "inputBlurFillLightenOpacity" : 0,
+                                "inputBlurFillNormalOpacity" : 1,
+                                "inputBlurOpacity0" : 1,
+                                "inputBlurOpacity1" : 0.5,
+                                "inputBlurOpacity2" : 0.5,
+                                "inputBlurOpacity3" : 1,
+                                "inputBlurRadius" : 0.75,
+                                "inputClamp" : 1.1917,
+                                "inputClampPreserveHue" : 0,
+                                "inputFaceColorMatrixBlack" : 0.125,
+                                "inputFaceColorMatrixFillColor" : "#FFFFFF / 0.0",
+                                "inputFaceColorMatrixMaxLuma" : 1,
+                                "inputFaceColorMatrixMaxLumaSDR" : 1,
+                                "inputFaceColorMatrixSaturation" : 1.0600000000000001,
+                                "inputFaceColorMatrixWhite" : 1.0800000000000001,
+                                "inputFaceOpacity" : 1,
+                                "inputInnerRefractionAmount" : -60,
+                                "inputInnerRefractionHeight" : 20,
+                                "inputKeyFillHighlightAmount" : 0.40000000000000002,
+                                "inputKeyFillHighlightAngle" : 1.5708,
+                                "inputKeyFillHighlightColorBias" : -0.25,
+                                "inputKeyFillHighlightEffectOffset" : -0.5,
+                                "inputKeyFillHighlightHeight" : 0.5,
+                                "inputKeyFillHighlightSpread" : 1.3089999999999999,
+                                "inputKeyFillHighlightSpreadSDR" : 1.3089999999999999,
+                                "inputMaxHeadroom" : 9999,
+                                "inputOuterRefractionAmount" : 24,
+                                "inputOuterRefractionHeight" : 15,
+                                "inputRefractionDistance0" : -1,
+                                "inputRefractionDistance1" : 0,
+                                "inputRefractionOpacity" : 0,
+                                "inputRingShadowBlurRadius" : 0,
+                                "inputRingShadowMask" : 0,
+                                "inputRingShadowOffset" : 0,
+                                "inputRingShadowOpacity" : 0,
+                                "inputRingShadowStrokeWidth" : 0,
+                                "inputSDRGradientDistance0" : 0,
+                                "inputSDRGradientDistance1" : 0,
+                                "inputSDRHoldingToneEnabled" : 0,
+                                "inputSDRHoldingToneWhite" : 1,
+                                "inputSDRShadowOpacity" : 0,
+                                "inputShadowAmount" : 75,
+                                "inputShadowBlurRadius" : 0,
+                                "inputShadowColorMatrixBlack" : 0,
+                                "inputShadowColorMatrixFillColor" : "#000000 / 0.1",
+                                "inputShadowColorMatrixSaturation" : 1.2,
+                                "inputShadowColorMatrixWhite" : 1,
+                                "inputShadowDistanceOffset" : 0,
+                                "inputShadowHeight" : 48,
+                                "inputShadowOffset" : [
+                                  0,
+                                  8
+                                ],
+                                "inputShadowOpacity" : 0,
+                                "inputShadowRadius" : 0,
+                                "inputShadowVibrancyContribution" : 0,
+                                "inputSourceSublayerName" : "@0",
+                                "name" : "glassBackground"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "class" : "SDFPortalLayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "children" : [
+                              {
+                                "class" : "SDFPortalLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  0,
+                                  0
+                                ]
+                              }
+                            ],
+                            "class" : "CASDFLayer",
+                            "filters" : [
+                              {
+                                "inputClamp" : 1,
+                                "inputColorMatrix" : [
+                                  1.3191999999999999,
+                                  -0.047800000000000002,
+                                  -0.0047000000000000002,
+                                  0,
+                                  0.20000000000000001,
+                                  -0.014200000000000001,
+                                  1.2856000000000001,
+                                  -0.0047999999999999996,
+                                  0,
+                                  0.20000000000000001,
+                                  -0.014200000000000001,
+                                  -0.047600000000000003,
+                                  1.3285,
+                                  0,
+                                  0.20000000000000001,
+                                  0,
+                                  0,
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "name" : "vibrantColorMatrix"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          120,
+                          120
+                        ]
+                      }
+                    ],
+                    "class" : "SDFLayer",
+                    "frame" : [
+                      0,
+                      0,
+                      120,
+                      120
+                    ]
+                  }
+                ],
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              }
+            ],
+            "class" : "NSViewBackingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "_TtGC6AppKit18_NSCoreHostingViewVES_CSo17NSGlassEffectViewP10$1a5138d108RootView_"
+          }
+        ],
+        "class" : "BackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "_TtCE6AppKitCSo17NSGlassEffectViewP33_92F0BB6107B916AA04C9A991F505A16412BackingLayer: NSGlassEffectView"
+      },
+      "samples" : {
+        "black" : [
+          32,
+          32,
+          32
+        ],
+        "blue" : [
+          30,
+          30,
+          255
+        ],
+        "gray25" : [
+          93,
+          93,
+          93
+        ],
+        "gray50" : [
+          154,
+          154,
+          154
+        ],
+        "gray75" : [
+          215,
+          215,
+          215
+        ],
+        "green" : [
+          13,
+          255,
+          13
+        ],
+        "muted" : [
+          184,
+          154,
+          124
+        ],
+        "red" : [
+          255,
+          26,
+          26
+        ],
+        "white" : [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "glass.regular" : {
+      "cssFit" : {
+        "gray50Error255" : 2.8559999999999999,
+        "overlay" : "rgb(254 254 254 / 0.7176)",
+        "saturate" : 2.4033000000000002
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "NSViewBackingLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "NSView"
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "contentHolderView"
+          },
+          {
+            "children" : [
+              {
+                "children" : [
+                  {
+                    "children" : [
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "background" : "#FFFFFF",
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "filters" : [
+                                  {
+                                    "inputBackdropAware" : 1,
+                                    "inputColorMatrix" : [
+                                      0.3125,
+                                      0,
+                                      0,
+                                      0,
+                                      -0.25,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      0,
+                                      -0.25,
+                                      0,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      -0.25,
+                                      0,
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ],
+                                    "name" : "vibrantColorMatrix"
+                                  }
+                                ],
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              },
+                              {
+                                "children" : [
+                                  {
+                                    "class" : "CAPortalLayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      120,
+                                      120
+                                    ]
+                                  }
+                                ],
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CALayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      },
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "children" : [
+                                  {
+                                    "children" : [
+                                      {
+                                        "class" : "CASDFElementLayer",
+                                        "cornerCurve" : "continuous",
+                                        "cornerRadius" : 16,
+                                        "frame" : [
+                                          0,
+                                          0,
+                                          120,
+                                          120
+                                        ]
+                                      }
+                                    ],
+                                    "class" : "CALayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                ],
+                                "class" : "CASDFLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CABackdropLayer",
+                            "filters" : [
+                              {
+                                "inputBleedAmount" : 42,
+                                "inputBleedBlurRadius" : 42,
+                                "inputBleedColorMatrixBlack" : 0.90000000000000002,
+                                "inputBleedColorMatrixSaturation" : 1.2,
+                                "inputBleedColorMatrixWhite" : 1,
+                                "inputBleedDarkenBlend" : 1,
+                                "inputBleedDistance0" : 1,
+                                "inputBleedDistance1" : 0,
+                                "inputBleedHeight" : 42,
+                                "inputBleedOpacity" : 0.29170000000000001,
+                                "inputBlurDistance0" : -60,
+                                "inputBlurDistance1" : -1,
+                                "inputBlurDistance2" : 0,
+                                "inputBlurDistance3" : 0,
+                                "inputBlurFillBlurRadius" : 8,
+                                "inputBlurFillDarkenOpacity" : 0,
+                                "inputBlurFillLightenOpacity" : 0.90000000000000002,
+                                "inputBlurFillNormalOpacity" : 1,
+                                "inputBlurOpacity0" : 0.4667,
+                                "inputBlurOpacity1" : 0.23330000000000001,
+                                "inputBlurOpacity2" : 0.5,
+                                "inputBlurOpacity3" : 1,
+                                "inputBlurRadius" : 5,
+                                "inputClamp" : 1.0696000000000001,
+                                "inputClampPreserveHue" : 0,
+                                "inputFaceColorMatrixBlack" : 0.40000000000000002,
+                                "inputFaceColorMatrixFillColor" : "#FFFFFF / 0.5",
+                                "inputFaceColorMatrixMaxLuma" : 1,
+                                "inputFaceColorMatrixMaxLumaSDR" : 0.93999999999999995,
+                                "inputFaceColorMatrixSaturation" : 1.2,
+                                "inputFaceColorMatrixWhite" : 1.03,
+                                "inputFaceOpacity" : 1,
+                                "inputInnerRefractionAmount" : -60,
+                                "inputInnerRefractionHeight" : 20,
+                                "inputKeyFillHighlightAmount" : 0.40000000000000002,
+                                "inputKeyFillHighlightAngle" : 1.5708,
+                                "inputKeyFillHighlightColorBias" : -0.25,
+                                "inputKeyFillHighlightEffectOffset" : -0.5,
+                                "inputKeyFillHighlightHeight" : 0.5,
+                                "inputKeyFillHighlightSpread" : 1.6755,
+                                "inputKeyFillHighlightSpreadSDR" : 1.8500000000000001,
+                                "inputMaxHeadroom" : 9999,
+                                "inputOuterRefractionAmount" : 30,
+                                "inputOuterRefractionHeight" : 24,
+                                "inputRefractionDistance0" : -1,
+                                "inputRefractionDistance1" : 0,
+                                "inputRefractionOpacity" : 0.59999999999999998,
+                                "inputRingShadowBlurRadius" : 5,
+                                "inputRingShadowMask" : 1,
+                                "inputRingShadowOffset" : 8,
+                                "inputRingShadowOpacity" : 0.059999999999999998,
+                                "inputRingShadowStrokeWidth" : 4,
+                                "inputSDRGradientDistance0" : 0,
+                                "inputSDRGradientDistance1" : 0,
+                                "inputSDRHoldingToneEnabled" : 0,
+                                "inputSDRHoldingToneWhite" : 1,
+                                "inputSDRShadowOpacity" : 0,
+                                "inputShadowAmount" : 0,
+                                "inputShadowBlurRadius" : 0,
+                                "inputShadowColorMatrixBlack" : 0,
+                                "inputShadowColorMatrixFillColor" : "#000000 / 0.3",
+                                "inputShadowColorMatrixSaturation" : 1,
+                                "inputShadowColorMatrixWhite" : 1,
+                                "inputShadowDistanceOffset" : 0,
+                                "inputShadowHeight" : 0,
+                                "inputShadowOffset" : [
+                                  0,
+                                  8
+                                ],
+                                "inputShadowOpacity" : 0.25,
+                                "inputShadowRadius" : 15.666700000000001,
+                                "inputShadowVibrancyContribution" : 0,
+                                "inputSourceSublayerName" : "@0",
+                                "name" : "glassBackground"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "class" : "SDFPortalLayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "children" : [
+                              {
+                                "class" : "SDFPortalLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  0,
+                                  0
+                                ]
+                              }
+                            ],
+                            "class" : "CASDFLayer",
+                            "filters" : [
+                              {
+                                "inputClamp" : 1,
+                                "inputColorMatrix" : [
+                                  1.1202000000000001,
+                                  -0.18940000000000001,
+                                  -0.019,
+                                  0,
+                                  0.14710000000000001,
+                                  -0.056300000000000003,
+                                  0.98709999999999998,
+                                  -0.019099999999999999,
+                                  0,
+                                  0.14710000000000001,
+                                  -0.056300000000000003,
+                                  -0.1893,
+                                  1.1574,
+                                  0,
+                                  0.14710000000000001,
+                                  0,
+                                  0,
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "name" : "vibrantColorMatrix"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          120,
+                          120
+                        ]
+                      }
+                    ],
+                    "class" : "SDFLayer",
+                    "frame" : [
+                      0,
+                      0,
+                      120,
+                      120
+                    ]
+                  }
+                ],
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              }
+            ],
+            "class" : "NSViewBackingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "_TtGC6AppKit18_NSCoreHostingViewVES_CSo17NSGlassEffectViewP10$1a5138d108RootView_"
+          }
+        ],
+        "class" : "BackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "_TtCE6AppKitCSo17NSGlassEffectViewP33_92F0BB6107B916AA04C9A991F505A16412BackingLayer: NSGlassEffectView"
+      },
+      "samples" : {
+        "black" : [
+          182,
+          182,
+          182
+        ],
+        "blue" : [
+          176,
+          176,
+          255
+        ],
+        "gray25" : [
+          202,
+          202,
+          202
+        ],
+        "gray50" : [
+          221,
+          221,
+          221
+        ],
+        "gray75" : [
+          239,
+          239,
+          239
+        ],
+        "green" : [
+          107,
+          255,
+          107
+        ],
+        "muted" : [
+          239,
+          220,
+          201
+        ],
+        "red" : [
+          255,
+          164,
+          164
+        ],
+        "white" : [
+          254,
+          254,
+          254
+        ]
+      }
+    },
+    "glass.regular.tinted" : {
+      "cssFit" : {
+        "gray50Error255" : 1.3027,
+        "overlay" : "rgb(0 112 240 / 0.9399)",
+        "saturate" : -4.7515999999999998
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "NSViewBackingLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "NSView"
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "contentHolderView"
+          },
+          {
+            "children" : [
+              {
+                "children" : [
+                  {
+                    "children" : [
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "background" : "#FFFFFF",
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "filters" : [
+                                  {
+                                    "inputBackdropAware" : 1,
+                                    "inputColorMatrix" : [
+                                      0.3125,
+                                      0,
+                                      0,
+                                      0,
+                                      -0.25,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      0,
+                                      -0.25,
+                                      0,
+                                      0,
+                                      0.3125,
+                                      0,
+                                      -0.25,
+                                      0,
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ],
+                                    "name" : "vibrantColorMatrix"
+                                  }
+                                ],
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              },
+                              {
+                                "children" : [
+                                  {
+                                    "class" : "CAPortalLayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      120,
+                                      120
+                                    ]
+                                  }
+                                ],
+                                "class" : "CALayer",
+                                "cornerCurve" : "continuous",
+                                "cornerRadius" : 16,
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CALayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          0,
+                          0
+                        ]
+                      },
+                      {
+                        "children" : [
+                          {
+                            "children" : [
+                              {
+                                "children" : [
+                                  {
+                                    "children" : [
+                                      {
+                                        "class" : "CASDFElementLayer",
+                                        "cornerCurve" : "continuous",
+                                        "cornerRadius" : 16,
+                                        "frame" : [
+                                          0,
+                                          0,
+                                          120,
+                                          120
+                                        ]
+                                      }
+                                    ],
+                                    "class" : "CALayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                ],
+                                "class" : "CASDFLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CABackdropLayer",
+                            "filters" : [
+                              {
+                                "inputBleedAmount" : 42,
+                                "inputBleedBlurRadius" : 42,
+                                "inputBleedColorMatrixBlack" : 0.90000000000000002,
+                                "inputBleedColorMatrixSaturation" : 1.2,
+                                "inputBleedColorMatrixWhite" : 1,
+                                "inputBleedDarkenBlend" : 1,
+                                "inputBleedDistance0" : 1,
+                                "inputBleedDistance1" : 0,
+                                "inputBleedHeight" : 42,
+                                "inputBleedOpacity" : 0.29170000000000001,
+                                "inputBlurDistance0" : -60,
+                                "inputBlurDistance1" : -1,
+                                "inputBlurDistance2" : 0,
+                                "inputBlurDistance3" : 0,
+                                "inputBlurFillBlurRadius" : 8,
+                                "inputBlurFillDarkenOpacity" : 0,
+                                "inputBlurFillLightenOpacity" : 0.90000000000000002,
+                                "inputBlurFillNormalOpacity" : 1,
+                                "inputBlurOpacity0" : 0.4667,
+                                "inputBlurOpacity1" : 0.23330000000000001,
+                                "inputBlurOpacity2" : 0.5,
+                                "inputBlurOpacity3" : 1,
+                                "inputBlurRadius" : 5,
+                                "inputClamp" : 1.0696000000000001,
+                                "inputClampPreserveHue" : 0,
+                                "inputFaceColorMatrixBlack" : 0.40000000000000002,
+                                "inputFaceColorMatrixFillColor" : "#FFFFFF / 0.5",
+                                "inputFaceColorMatrixMaxLuma" : 1,
+                                "inputFaceColorMatrixMaxLumaSDR" : 0.93999999999999995,
+                                "inputFaceColorMatrixSaturation" : 1.2,
+                                "inputFaceColorMatrixWhite" : 1.03,
+                                "inputFaceOpacity" : 1,
+                                "inputInnerRefractionAmount" : -60,
+                                "inputInnerRefractionHeight" : 20,
+                                "inputKeyFillHighlightAmount" : 0.40000000000000002,
+                                "inputKeyFillHighlightAngle" : 1.5708,
+                                "inputKeyFillHighlightColorBias" : -0.25,
+                                "inputKeyFillHighlightEffectOffset" : -0.5,
+                                "inputKeyFillHighlightHeight" : 0.5,
+                                "inputKeyFillHighlightSpread" : 1.6755,
+                                "inputKeyFillHighlightSpreadSDR" : 1.8500000000000001,
+                                "inputMaxHeadroom" : 9999,
+                                "inputOuterRefractionAmount" : 30,
+                                "inputOuterRefractionHeight" : 24,
+                                "inputRefractionDistance0" : -1,
+                                "inputRefractionDistance1" : 0,
+                                "inputRefractionOpacity" : 0.59999999999999998,
+                                "inputRingShadowBlurRadius" : 5,
+                                "inputRingShadowMask" : 1,
+                                "inputRingShadowOffset" : 8,
+                                "inputRingShadowOpacity" : 0.059999999999999998,
+                                "inputRingShadowStrokeWidth" : 4,
+                                "inputSDRGradientDistance0" : 0,
+                                "inputSDRGradientDistance1" : 0,
+                                "inputSDRHoldingToneEnabled" : 0,
+                                "inputSDRHoldingToneWhite" : 1,
+                                "inputSDRShadowOpacity" : 0,
+                                "inputShadowAmount" : 0,
+                                "inputShadowBlurRadius" : 0,
+                                "inputShadowColorMatrixBlack" : 0,
+                                "inputShadowColorMatrixFillColor" : "#000000 / 0.3",
+                                "inputShadowColorMatrixSaturation" : 1,
+                                "inputShadowColorMatrixWhite" : 1,
+                                "inputShadowDistanceOffset" : 0,
+                                "inputShadowHeight" : 0,
+                                "inputShadowOffset" : [
+                                  0,
+                                  8
+                                ],
+                                "inputShadowOpacity" : 0.25,
+                                "inputShadowRadius" : 15.666700000000001,
+                                "inputShadowVibrancyContribution" : 0,
+                                "inputSourceSublayerName" : "@0",
+                                "name" : "glassBackground"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "children" : [
+                              {
+                                "children" : [
+                                  {
+                                    "children" : [
+                                      {
+                                        "children" : [
+                                          {
+                                            "class" : "CASDFElementLayer",
+                                            "cornerCurve" : "continuous",
+                                            "cornerRadius" : 16,
+                                            "frame" : [
+                                              0,
+                                              0,
+                                              120,
+                                              120
+                                            ]
+                                          }
+                                        ],
+                                        "class" : "CALayer",
+                                        "frame" : [
+                                          0,
+                                          0,
+                                          0,
+                                          0
+                                        ]
+                                      }
+                                    ],
+                                    "class" : "CASDFLayer",
+                                    "filters" : [
+                                      {
+                                        "inputBackdropAware" : 1,
+                                        "inputClamp" : 1.2,
+                                        "inputColorMatrix" : [
+                                          0,
+                                          0,
+                                          0,
+                                          0,
+                                          0,
+                                          0.048500000000000001,
+                                          0.16320000000000001,
+                                          0.016500000000000001,
+                                          0,
+                                          0.25019999999999998,
+                                          0.085000000000000006,
+                                          0.28610000000000002,
+                                          0.028899999999999999,
+                                          0,
+                                          0.59999999999999998,
+                                          0,
+                                          0,
+                                          0,
+                                          1,
+                                          0
+                                        ],
+                                        "name" : "vibrantColorMatrix"
+                                      }
+                                    ],
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      120,
+                                      120
+                                    ]
+                                  },
+                                  {
+                                    "blend" : "destIn",
+                                    "children" : [
+                                      {
+                                        "class" : "SDFPortalLayer",
+                                        "frame" : [
+                                          0,
+                                          0,
+                                          0,
+                                          0
+                                        ]
+                                      }
+                                    ],
+                                    "class" : "CASDFLayer",
+                                    "frame" : [
+                                      0,
+                                      0,
+                                      120,
+                                      120
+                                    ]
+                                  }
+                                ],
+                                "class" : "CALayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  120,
+                                  120
+                                ]
+                              }
+                            ],
+                            "class" : "CALayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "class" : "SDFPortalLayer",
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          },
+                          {
+                            "children" : [
+                              {
+                                "class" : "SDFPortalLayer",
+                                "frame" : [
+                                  0,
+                                  0,
+                                  0,
+                                  0
+                                ]
+                              }
+                            ],
+                            "class" : "CASDFLayer",
+                            "filters" : [
+                              {
+                                "inputClamp" : 1,
+                                "inputColorMatrix" : [
+                                  1.1202000000000001,
+                                  -0.18940000000000001,
+                                  -0.019,
+                                  0,
+                                  0.14710000000000001,
+                                  -0.056300000000000003,
+                                  0.98709999999999998,
+                                  -0.019099999999999999,
+                                  0,
+                                  0.14710000000000001,
+                                  -0.056300000000000003,
+                                  -0.1893,
+                                  1.1574,
+                                  0,
+                                  0.14710000000000001,
+                                  0,
+                                  0,
+                                  0,
+                                  1,
+                                  0
+                                ],
+                                "name" : "vibrantColorMatrix"
+                              }
+                            ],
+                            "frame" : [
+                              0,
+                              0,
+                              120,
+                              120
+                            ]
+                          }
+                        ],
+                        "class" : "CALayer",
+                        "frame" : [
+                          0,
+                          0,
+                          120,
+                          120
+                        ]
+                      }
+                    ],
+                    "class" : "SDFLayer",
+                    "frame" : [
+                      0,
+                      0,
+                      120,
+                      120
+                    ]
+                  }
+                ],
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              }
+            ],
+            "class" : "NSViewBackingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "_TtGC6AppKit18_NSCoreHostingViewVES_CSo17NSGlassEffectViewP10$1a5138d108RootView_"
+          }
+        ],
+        "class" : "BackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "_TtCE6AppKitCSo17NSGlassEffectViewP33_92F0BB6107B916AA04C9A991F505A16412BackingLayer: NSGlassEffectView"
+      },
+      "samples" : {
+        "black" : [
+          0,
+          105,
+          226
+        ],
+        "blue" : [
+          0,
+          105,
+          226
+        ],
+        "gray25" : [
+          0,
+          110,
+          234
+        ],
+        "gray50" : [
+          0,
+          114,
+          241
+        ],
+        "gray75" : [
+          0,
+          118,
+          249
+        ],
+        "green" : [
+          0,
+          112,
+          238
+        ],
+        "muted" : [
+          0,
+          115,
+          242
+        ],
+        "red" : [
+          0,
+          106,
+          226
+        ],
+        "white" : [
+          0,
+          122,
+          255
+        ]
+      }
+    },
+    "material.contentBackground" : {
+      "cssFit" : {
+        "overlay" : "rgb(255 255 255 / 1.0)"
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "background" : "#FFFFFF",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              }
+            ],
+            "class" : "CAHostingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "CAHostingLayer"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          255,
+          255,
+          255
+        ],
+        "blue" : [
+          255,
+          255,
+          255
+        ],
+        "gray25" : [
+          255,
+          255,
+          255
+        ],
+        "gray50" : [
+          255,
+          255,
+          255
+        ],
+        "gray75" : [
+          255,
+          255,
+          255
+        ],
+        "green" : [
+          255,
+          255,
+          255
+        ],
+        "muted" : [
+          255,
+          255,
+          255
+        ],
+        "red" : [
+          255,
+          255,
+          255
+        ],
+        "white" : [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "material.fullScreenUI" : {
+      "cssFit" : {
+        "gray50Error255" : 3.246,
+        "overlay" : "rgb(235 235 235 / 0.502)",
+        "saturate" : 1.972
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 1.8999999999999999,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#F6F6F6 / 0.48",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#F5F5F5",
+                "blend" : "darkenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Chameleon",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantFullScreenUIMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          118,
+          118,
+          118
+        ],
+        "blue" : [
+          118,
+          118,
+          245
+        ],
+        "gray25" : [
+          151,
+          151,
+          151
+        ],
+        "gray50" : [
+          185,
+          185,
+          185
+        ],
+        "gray75" : [
+          218,
+          218,
+          218
+        ],
+        "green" : [
+          118,
+          245,
+          118
+        ],
+        "muted" : [
+          210,
+          184,
+          155
+        ],
+        "red" : [
+          245,
+          118,
+          118
+        ],
+        "white" : [
+          245,
+          245,
+          245
+        ]
+      }
+    },
+    "material.headerView" : {
+      "cssFit" : {
+        "gray50Error255" : 0.39800000000000002,
+        "overlay" : "rgb(255 255 255 / 0.8)",
+        "saturate" : 0.98209999999999997
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#FFFFFF",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill",
+                "opacity" : 0.80000000000000004
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantHeaderMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          204,
+          204,
+          204
+        ],
+        "blue" : [
+          204,
+          204,
+          255
+        ],
+        "gray25" : [
+          217,
+          217,
+          217
+        ],
+        "gray50" : [
+          230,
+          230,
+          230
+        ],
+        "gray75" : [
+          242,
+          242,
+          242
+        ],
+        "green" : [
+          204,
+          255,
+          204
+        ],
+        "muted" : [
+          235,
+          230,
+          224
+        ],
+        "red" : [
+          255,
+          204,
+          204
+        ],
+        "white" : [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "material.hudWindow" : {
+      "cssFit" : {
+        "gray50Error255" : 3.246,
+        "overlay" : "rgb(235 235 235 / 0.502)",
+        "saturate" : 1.972
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 1.8999999999999999,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#F6F6F6 / 0.48",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#F5F5F5",
+                "blend" : "darkenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Chameleon",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantHUDWindowMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          118,
+          118,
+          118
+        ],
+        "blue" : [
+          118,
+          118,
+          245
+        ],
+        "gray25" : [
+          151,
+          151,
+          151
+        ],
+        "gray50" : [
+          185,
+          185,
+          185
+        ],
+        "gray75" : [
+          218,
+          218,
+          218
+        ],
+        "green" : [
+          118,
+          245,
+          118
+        ],
+        "muted" : [
+          210,
+          184,
+          155
+        ],
+        "red" : [
+          245,
+          118,
+          118
+        ],
+        "white" : [
+          245,
+          245,
+          245
+        ]
+      }
+    },
+    "material.menu" : {
+      "cssFit" : {
+        "gray50Error255" : 5.8799999999999999,
+        "overlay" : "rgb(231 231 231 / 0.7647)",
+        "saturate" : 2.5045000000000002
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 2.1000000000000001,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#F6F6F6 / 0.72",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#EDEDED",
+                "blend" : "darkenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Chameleon",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantMenuMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          177,
+          177,
+          177
+        ],
+        "blue" : [
+          177,
+          177,
+          237
+        ],
+        "gray25" : [
+          195,
+          195,
+          195
+        ],
+        "gray50" : [
+          213,
+          213,
+          213
+        ],
+        "gray75" : [
+          231,
+          231,
+          231
+        ],
+        "green" : [
+          177,
+          237,
+          177
+        ],
+        "muted" : [
+          228,
+          212,
+          195
+        ],
+        "red" : [
+          237,
+          177,
+          177
+        ],
+        "white" : [
+          237,
+          237,
+          237
+        ]
+      }
+    },
+    "material.popover" : {
+      "cssFit" : {
+        "gray50Error255" : 4.3140000000000001,
+        "overlay" : "rgb(233 233 233 / 0.6353)",
+        "saturate" : 2.2033
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 2,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#F6F6F6 / 0.6",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#F1F1F1",
+                "blend" : "darkenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Chameleon",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantPopoverMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          148,
+          148,
+          148
+        ],
+        "blue" : [
+          148,
+          148,
+          241
+        ],
+        "gray25" : [
+          173,
+          173,
+          173
+        ],
+        "gray50" : [
+          199,
+          199,
+          199
+        ],
+        "gray75" : [
+          224,
+          224,
+          224
+        ],
+        "green" : [
+          148,
+          241,
+          148
+        ],
+        "muted" : [
+          219,
+          198,
+          174
+        ],
+        "red" : [
+          241,
+          148,
+          148
+        ],
+        "white" : [
+          241,
+          241,
+          241
+        ]
+      }
+    },
+    "material.selection" : {
+      "cssFit" : {
+        "gray50Error255" : -3.464,
+        "overlay" : "rgb(0 0 0 / 0.0902)",
+        "saturate" : 1.0206
+      },
+      "layers" : {
+        "children" : [
+          {
+            "background" : "#000000",
+            "blend" : "vibrantColorMatrixSourceOver",
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ]
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          0,
+          0,
+          0
+        ],
+        "blue" : [
+          0,
+          0,
+          232
+        ],
+        "gray25" : [
+          53,
+          53,
+          53
+        ],
+        "gray50" : [
+          113,
+          113,
+          113
+        ],
+        "gray75" : [
+          173,
+          173,
+          173
+        ],
+        "green" : [
+          0,
+          232,
+          0
+        ],
+        "muted" : [
+          139,
+          113,
+          87
+        ],
+        "red" : [
+          232,
+          0,
+          0
+        ],
+        "white" : [
+          232,
+          232,
+          232
+        ]
+      }
+    },
+    "material.sheet" : {
+      "cssFit" : {
+        "overlay" : "rgb(255 255 255 / 1.0)"
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "background" : "#FFFFFF",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantSheetMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          255,
+          255,
+          255
+        ],
+        "blue" : [
+          255,
+          255,
+          255
+        ],
+        "gray25" : [
+          255,
+          255,
+          255
+        ],
+        "gray50" : [
+          255,
+          255,
+          255
+        ],
+        "gray75" : [
+          255,
+          255,
+          255
+        ],
+        "green" : [
+          255,
+          255,
+          255
+        ],
+        "muted" : [
+          255,
+          255,
+          255
+        ],
+        "red" : [
+          255,
+          255,
+          255
+        ],
+        "white" : [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    "material.sidebar" : {
+      "cssFit" : {
+        "gray50Error255" : 6.9480000000000004,
+        "overlay" : "rgb(231 231 231 / 0.898)",
+        "saturate" : 2.9773000000000001
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur 2",
+                    "type" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 2.2000000000000002,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Backdrop"
+              },
+              {
+                "background" : "#F6F6F6 / 0.84",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#E9E9E9",
+                "blend" : "darkenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Chameleon",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantSidebarMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          207,
+          207,
+          207
+        ],
+        "blue" : [
+          207,
+          207,
+          233
+        ],
+        "gray25" : [
+          217,
+          217,
+          217
+        ],
+        "gray50" : [
+          227,
+          227,
+          227
+        ],
+        "gray75" : [
+          233,
+          233,
+          233
+        ],
+        "green" : [
+          207,
+          233,
+          207
+        ],
+        "muted" : [
+          233,
+          227,
+          216
+        ],
+        "red" : [
+          233,
+          207,
+          207
+        ],
+        "white" : [
+          233,
+          233,
+          233
+        ]
+      }
+    },
+    "material.titlebar" : {
+      "cssFit" : {
+        "gray50Error255" : 0.39800000000000002,
+        "overlay" : "rgb(253 253 253 / 0.8)",
+        "saturate" : 1.0713999999999999
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "backdrop"
+              },
+              {
+                "background" : "#FDFDFD",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill",
+                "opacity" : 0.80000000000000004
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Chameleon",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantTitlebarMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          202,
+          202,
+          202
+        ],
+        "blue" : [
+          202,
+          202,
+          253
+        ],
+        "gray25" : [
+          215,
+          215,
+          215
+        ],
+        "gray50" : [
+          228,
+          228,
+          228
+        ],
+        "gray75" : [
+          241,
+          241,
+          241
+        ],
+        "green" : [
+          202,
+          253,
+          202
+        ],
+        "muted" : [
+          234,
+          228,
+          222
+        ],
+        "red" : [
+          253,
+          202,
+          202
+        ],
+        "white" : [
+          253,
+          253,
+          253
+        ]
+      }
+    },
+    "material.toolTip" : {
+      "cssFit" : {
+        "gray50Error255" : 6.9480000000000004,
+        "overlay" : "rgb(231 231 231 / 0.898)",
+        "saturate" : 2.9773000000000001
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur 2",
+                    "type" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 2.2000000000000002,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Backdrop"
+              },
+              {
+                "background" : "#F6F6F6 / 0.84",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#E9E9E9",
+                "blend" : "darkenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Chameleon",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantToolTipMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          207,
+          207,
+          207
+        ],
+        "blue" : [
+          207,
+          207,
+          233
+        ],
+        "gray25" : [
+          217,
+          217,
+          217
+        ],
+        "gray50" : [
+          227,
+          227,
+          227
+        ],
+        "gray75" : [
+          233,
+          233,
+          233
+        ],
+        "green" : [
+          207,
+          233,
+          207
+        ],
+        "muted" : [
+          233,
+          227,
+          216
+        ],
+        "red" : [
+          233,
+          207,
+          207
+        ],
+        "white" : [
+          233,
+          233,
+          233
+        ]
+      }
+    },
+    "material.underPageBackground" : {
+      "cssFit" : {
+        "overlay" : "rgb(246 246 246 / 1.0)"
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "background" : "#F6F6F6",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CAHostingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "CAHostingLayer"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          246,
+          246,
+          246
+        ],
+        "blue" : [
+          246,
+          246,
+          246
+        ],
+        "gray25" : [
+          246,
+          246,
+          246
+        ],
+        "gray50" : [
+          246,
+          246,
+          246
+        ],
+        "gray75" : [
+          246,
+          246,
+          246
+        ],
+        "green" : [
+          246,
+          246,
+          246
+        ],
+        "muted" : [
+          246,
+          246,
+          246
+        ],
+        "red" : [
+          246,
+          246,
+          246
+        ],
+        "white" : [
+          246,
+          246,
+          246
+        ]
+      }
+    },
+    "material.underWindowBackground" : {
+      "cssFit" : {
+        "gray50Error255" : 6.9480000000000004,
+        "overlay" : "rgb(231 231 231 / 0.898)",
+        "saturate" : 2.9773000000000001
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "class" : "CABackdropLayer",
+                "filters" : [
+                  {
+                    "name" : "sdrNormalize"
+                  },
+                  {
+                    "inputNormalizeEdges" : 1,
+                    "inputQuality" : "default",
+                    "inputRadius" : 30,
+                    "name" : "gaussianBlur 2",
+                    "type" : "gaussianBlur"
+                  },
+                  {
+                    "inputAmount" : 2.2000000000000002,
+                    "name" : "colorSaturate"
+                  }
+                ],
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Backdrop"
+              },
+              {
+                "background" : "#F6F6F6 / 0.84",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "fill"
+              },
+              {
+                "background" : "#E9E9E9",
+                "blend" : "darkenBlendMode",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "tone"
+              },
+              {
+                "class" : "CAChameleonLayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ],
+                "name" : "Chameleon",
+                "opacity" : 0.050000000000000003
+              }
+            ],
+            "class" : "CALayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "kCUIVariantUnderWindowBackgroundMaterial"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          207,
+          207,
+          207
+        ],
+        "blue" : [
+          207,
+          207,
+          233
+        ],
+        "gray25" : [
+          217,
+          217,
+          217
+        ],
+        "gray50" : [
+          227,
+          227,
+          227
+        ],
+        "gray75" : [
+          233,
+          233,
+          233
+        ],
+        "green" : [
+          207,
+          233,
+          207
+        ],
+        "muted" : [
+          233,
+          227,
+          216
+        ],
+        "red" : [
+          233,
+          207,
+          207
+        ],
+        "white" : [
+          233,
+          233,
+          233
+        ]
+      }
+    },
+    "material.windowBackground" : {
+      "cssFit" : {
+        "overlay" : "rgb(255 255 255 / 1.0)"
+      },
+      "layers" : {
+        "children" : [
+          {
+            "children" : [
+              {
+                "background" : "#FFFFFF",
+                "class" : "CALayer",
+                "frame" : [
+                  0,
+                  0,
+                  120,
+                  120
+                ]
+              }
+            ],
+            "class" : "CAHostingLayer",
+            "frame" : [
+              0,
+              0,
+              120,
+              120
+            ],
+            "name" : "CAHostingLayer"
+          }
+        ],
+        "class" : "NSViewBackingLayer",
+        "frame" : [
+          0,
+          0,
+          120,
+          120
+        ],
+        "name" : "NSVisualEffectView"
+      },
+      "samples" : {
+        "black" : [
+          255,
+          255,
+          255
+        ],
+        "blue" : [
+          255,
+          255,
+          255
+        ],
+        "gray25" : [
+          255,
+          255,
+          255
+        ],
+        "gray50" : [
+          255,
+          255,
+          255
+        ],
+        "gray75" : [
+          255,
+          255,
+          255
+        ],
+        "green" : [
+          255,
+          255,
+          255
+        ],
+        "muted" : [
+          255,
+          255,
+          255
+        ],
+        "red" : [
+          255,
+          255,
+          255
+        ],
+        "white" : [
+          255,
+          255,
+          255
+        ]
+      }
+    }
+  }
+}

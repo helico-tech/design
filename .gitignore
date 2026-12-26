@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.turbo/
+.cache/
+coverage/
+storybook-static/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env*
+
+# Captures of Apple UI: private measuring material, never committed. Recreate with tools/native-reference/run.sh
+tools/native-reference/output/**/*.png
+tools/native-reference/.build/
+
+# Describes the owner's other projects
+docs/research/consumers.md

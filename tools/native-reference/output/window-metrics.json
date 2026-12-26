@@ -1,0 +1,630 @@
+{
+  "autoLayoutSpacing" : {
+    "container" : 20,
+    "sibling" : 8
+  },
+  "borderless" : {
+    "cornerRadius" : 0,
+    "titlebarHeight" : 0
+  },
+  "hudPanel" : {
+    "cornerRadius" : 16,
+    "titlebarHeight" : 24
+  },
+  "menu" : {
+    "item" : 24,
+    "menuBarHeight" : 30,
+    "sampleSize" : [
+      199,
+      224
+    ],
+    "sectionHeader" : 24,
+    "separator" : 11,
+    "statusBarThickness" : 22,
+    "verticalPadding" : 10
+  },
+  "scrollerWidth" : {
+    "legacyRegular" : 17,
+    "legacySmall" : 13,
+    "overlayRegular" : 17,
+    "overlaySmall" : 15
+  },
+  "tables" : {
+    "fullWidth.custom" : {
+      "cellRect" : [
+        6,
+        24,
+        230,
+        24
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 0,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        24,
+        703,
+        24
+      ]
+    },
+    "fullWidth.default" : {
+      "cellRect" : [
+        6,
+        24,
+        230,
+        24
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 0,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        24,
+        703,
+        24
+      ]
+    },
+    "fullWidth.large" : {
+      "cellRect" : [
+        6,
+        24,
+        230,
+        24
+      ],
+      "cellTextSize" : 15,
+      "firstRowY" : 0,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        24,
+        703,
+        24
+      ]
+    },
+    "fullWidth.medium" : {
+      "cellRect" : [
+        6,
+        24,
+        230,
+        24
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 0,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        24,
+        703,
+        24
+      ]
+    },
+    "fullWidth.small" : {
+      "cellRect" : [
+        6,
+        24,
+        230,
+        24
+      ],
+      "cellTextSize" : 11,
+      "firstRowY" : 0,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        24,
+        703,
+        24
+      ]
+    },
+    "inset.custom" : {
+      "cellRect" : [
+        16,
+        29,
+        230,
+        24
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 5,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        29,
+        723,
+        24
+      ]
+    },
+    "inset.default" : {
+      "cellRect" : [
+        16,
+        29,
+        230,
+        24
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 5,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        29,
+        723,
+        24
+      ]
+    },
+    "inset.large" : {
+      "cellRect" : [
+        16,
+        29,
+        230,
+        24
+      ],
+      "cellTextSize" : 15,
+      "firstRowY" : 5,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        29,
+        723,
+        24
+      ]
+    },
+    "inset.medium" : {
+      "cellRect" : [
+        16,
+        29,
+        230,
+        24
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 5,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        29,
+        723,
+        24
+      ]
+    },
+    "inset.small" : {
+      "cellRect" : [
+        16,
+        29,
+        230,
+        24
+      ],
+      "cellTextSize" : 11,
+      "firstRowY" : 5,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        29,
+        723,
+        24
+      ]
+    },
+    "plain.custom" : {
+      "cellRect" : [
+        8,
+        24,
+        230,
+        24
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 0,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        24,
+        708,
+        24
+      ]
+    },
+    "plain.default" : {
+      "cellRect" : [
+        8,
+        17,
+        230,
+        17
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 0,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 17,
+      "rowPitch" : 17,
+      "rowRect" : [
+        0,
+        17,
+        708,
+        17
+      ]
+    },
+    "plain.large" : {
+      "cellRect" : [
+        8,
+        17,
+        230,
+        17
+      ],
+      "cellTextSize" : 15,
+      "firstRowY" : 0,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 17,
+      "rowPitch" : 17,
+      "rowRect" : [
+        0,
+        17,
+        708,
+        17
+      ]
+    },
+    "plain.medium" : {
+      "cellRect" : [
+        8,
+        17,
+        230,
+        17
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 0,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 17,
+      "rowPitch" : 17,
+      "rowRect" : [
+        0,
+        17,
+        708,
+        17
+      ]
+    },
+    "plain.small" : {
+      "cellRect" : [
+        8,
+        17,
+        230,
+        17
+      ],
+      "cellTextSize" : 11,
+      "firstRowY" : 0,
+      "groupRowHeight" : 0,
+      "headerHeight" : 28,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 17,
+      "rowPitch" : 17,
+      "rowRect" : [
+        0,
+        17,
+        708,
+        17
+      ]
+    },
+    "sourceList.custom" : {
+      "cellRect" : [
+        16,
+        32,
+        668,
+        32
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 13,
+      "groupRowHeight" : 19,
+      "headerHeight" : 0,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 32,
+      "rowPitch" : 32,
+      "rowRect" : [
+        0,
+        32,
+        700,
+        32
+      ]
+    },
+    "sourceList.default" : {
+      "cellRect" : [
+        16,
+        32,
+        668,
+        32
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 13,
+      "groupRowHeight" : 19,
+      "headerHeight" : 0,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 32,
+      "rowPitch" : 32,
+      "rowRect" : [
+        0,
+        32,
+        700,
+        32
+      ]
+    },
+    "sourceList.large" : {
+      "cellRect" : [
+        16,
+        32,
+        668,
+        40
+      ],
+      "cellTextSize" : 15,
+      "firstRowY" : 13,
+      "groupRowHeight" : 19,
+      "headerHeight" : 0,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 40,
+      "rowPitch" : 40,
+      "rowRect" : [
+        0,
+        32,
+        700,
+        40
+      ]
+    },
+    "sourceList.medium" : {
+      "cellRect" : [
+        16,
+        32,
+        668,
+        32
+      ],
+      "cellTextSize" : 13,
+      "firstRowY" : 13,
+      "groupRowHeight" : 19,
+      "headerHeight" : 0,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 32,
+      "rowPitch" : 32,
+      "rowRect" : [
+        0,
+        32,
+        700,
+        32
+      ]
+    },
+    "sourceList.small" : {
+      "cellRect" : [
+        16,
+        32,
+        668,
+        24
+      ],
+      "cellTextSize" : 11,
+      "firstRowY" : 13,
+      "groupRowHeight" : 19,
+      "headerHeight" : 0,
+      "intercell" : [
+        17,
+        0
+      ],
+      "rowHeightProperty" : 24,
+      "rowPitch" : 24,
+      "rowRect" : [
+        0,
+        32,
+        700,
+        24
+      ]
+    }
+  },
+  "titlebars" : {
+    "expanded" : {
+      "close" : [
+        9,
+        9,
+        14,
+        14
+      ],
+      "cornerRadius" : 16,
+      "minimize" : [
+        32,
+        9,
+        14,
+        14
+      ],
+      "titlebarHeight" : 68,
+      "zoom" : [
+        55,
+        9,
+        14,
+        14
+      ]
+    },
+    "preference" : {
+      "close" : [
+        9,
+        9,
+        14,
+        14
+      ],
+      "cornerRadius" : 16,
+      "minimize" : [
+        32,
+        9,
+        14,
+        14
+      ],
+      "titlebarHeight" : 88,
+      "zoom" : [
+        55,
+        9,
+        14,
+        14
+      ]
+    },
+    "titleOnly" : {
+      "close" : [
+        9,
+        9,
+        14,
+        14
+      ],
+      "cornerRadius" : 16,
+      "minimize" : [
+        32,
+        9,
+        14,
+        14
+      ],
+      "titlebarHeight" : 32,
+      "zoom" : [
+        55,
+        9,
+        14,
+        14
+      ]
+    },
+    "unified" : {
+      "close" : [
+        19,
+        19,
+        14,
+        14
+      ],
+      "cornerRadius" : 16,
+      "minimize" : [
+        42,
+        19,
+        14,
+        14
+      ],
+      "titlebarHeight" : 52,
+      "zoom" : [
+        65,
+        19,
+        14,
+        14
+      ]
+    },
+    "unifiedCompact" : {
+      "close" : [
+        12,
+        13,
+        14,
+        14
+      ],
+      "cornerRadius" : 16,
+      "minimize" : [
+        35,
+        13,
+        14,
+        14
+      ],
+      "titlebarHeight" : 40,
+      "zoom" : [
+        58,
+        13,
+        14,
+        14
+      ]
+    }
+  },
+  "utilityPanel" : {
+    "cornerRadius" : 16,
+    "titlebarHeight" : 24
+  }
+}
