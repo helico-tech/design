@@ -159,6 +159,8 @@ A design package named **Switchyard** (working name): warm neutrals, blue for ac
 
 ## 5. Pages
 
+**Replaced by `example-uis.md`** (26 pages, waves, acceptance checks). Its section 7 lists the differences from the text below. The budgets at the end of this section stay valid.
+
 The surveys propose about 25 new pages on top of 15. That is too many to start with. **Page ids are names, not numbers**, because the files number them differently.
 
 | Wave | Pages, simple to complex | Adds | Done when |
