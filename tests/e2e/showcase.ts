@@ -53,10 +53,17 @@ export const test = base.extend<{ quietConsole: void }>({
         if (message.type() === 'error' || message.type() === 'warning') messages.push(message.text());
       });
       page.on('pageerror', (error) => messages.push(error.message));
+      // Going to the next page cancels what is still loading. That is only fine for a file that did load at some time.
+      const loaded = new Set<string>();
+      const cancelled = new Map<string, string>();
+      page.on('requestfinished', (request) => loaded.add(request.url()));
       page.on('requestfailed', (request) => {
-        messages.push(`${request.url()} failed: ${request.failure()?.errorText ?? 'no reason'}`);
+        const reason = request.failure()?.errorText ?? 'no reason';
+        if (/ERR_ABORTED|cancell?ed/i.test(reason)) cancelled.set(request.url(), reason);
+        else messages.push(`${request.url()} failed: ${reason}`);
       });
       await use();
+      for (const [url, reason] of cancelled) if (!loaded.has(url)) messages.push(`${url} failed: ${reason}`);
       expect(messages, 'messages in the console').toEqual([]);
     },
     { auto: true },

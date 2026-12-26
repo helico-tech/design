@@ -1,0 +1,411 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* ---- The frame and its panel ---- */
+
+    :scope[data-slot='app-shell'] {
+      background: var(--ui-color-canvas);
+
+      /* A phone has no room for a frame around the panel. */
+      &[data-narrow] {
+        --lb-panel-gap: 0px;
+      }
+    }
+
+    /* Everything about the page is in one panel. Only the navigation stands outside, on the frame itself. */
+    [data-slot='app-shell-column'] {
+      margin: var(--lb-panel-gap);
+      margin-inline-start: 0;
+      overflow: clip;
+      border: 1px solid var(--ui-color-separator);
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      transition: margin var(--ui-duration-slow) var(--ui-ease-emphasized);
+
+      /* Without a sidebar beside it the panel has its gap at the start as well. */
+      &:first-child,
+      [data-pane='sidebar'][data-state='closed'] ~ & {
+        margin-inline-start: var(--lb-panel-gap);
+      }
+
+      [data-narrow] > [data-slot='app-shell-body'] > & {
+        border: 0;
+        border-radius: 0;
+      }
+
+      [data-dragging] & {
+        transition: none;
+      }
+    }
+
+    [data-slot='app-shell-skip-link'] {
+      padding: var(--ui-space-sm) var(--ui-space-md);
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-link);
+      font-weight: var(--ui-weight-medium);
+
+      &:is(:focus, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+      }
+    }
+
+    /* ---- Bars ---- */
+
+    [data-slot='app-shell-row'] {
+      gap: var(--ui-space-sm);
+      min-block-size: var(--ui-toolbar-height);
+      padding-inline: var(--ui-space-sm);
+    }
+
+    [data-slot='app-shell-side'] {
+      gap: var(--ui-space-xs);
+    }
+
+    /* On a phone the search takes all the room that the views leave. */
+    [data-narrow] [data-slot='app-shell-row']:has(> [data-side='end'] > [data-part='search']) {
+      > [data-side='start'] {
+        flex-grow: 0;
+      }
+
+      > [data-side='end'] {
+        flex-grow: 1;
+      }
+    }
+
+    /* Where you are. The view bar below it has no line. This one is a shadow, so that the row is exactly as high as the one below it. */
+    [data-region='contentBar'] > [data-slot='app-shell-row']:first-child {
+      box-shadow: inset 0 -1px 0 var(--ui-color-separator);
+    }
+
+    [data-slot='app-shell-bar'][data-region='sidebarBar'] {
+      /* The panel starts lower, below its gap and its edge. The names on both sides share one line. */
+      padding-block-start: calc(var(--lb-panel-gap) + 1px);
+
+      > [data-slot='app-shell-row'] {
+        padding-inline: var(--ui-space-sm);
+
+        &:not(:first-child) {
+          min-block-size: 0;
+          padding-block-end: var(--ui-space-sm);
+        }
+      }
+    }
+
+    [data-slot='app-shell-bar'][data-region='sidebarFooter'] > [data-slot='app-shell-row'] {
+      min-block-size: calc(var(--ui-control-md) + 2 * var(--ui-space-sm));
+      padding-inline: var(--ui-space-sm);
+    }
+
+    [data-slot='app-shell-part'] {
+      &[data-part='search'] {
+        [data-side='end'] > & {
+          max-inline-size: 200px;
+        }
+
+        [data-narrow] [data-side='end'] > & {
+          max-inline-size: none;
+        }
+      }
+
+      /* The name of the person starts where the icons of the pages start, as a button and as plain text. */
+      &[data-part='account'] {
+        &:not(:has(> :is([data-slot='button'], [data-slot='icon-button']))) {
+          padding-inline: var(--ui-space-sm);
+        }
+
+        > [data-slot='button'] {
+          padding-inline: 7px;
+          color: var(--ui-color-text-secondary);
+        }
+      }
+
+      /* The path gives way before the name of the page does. */
+      &[data-part='breadcrumbs'] {
+        flex-shrink: 1000;
+        margin-inline-start: var(--ui-space-sm);
+
+        /* Always room for the dots and the angle after them. The actions go into their menu before that. */
+        &:has(> [data-collapsed]) {
+          min-inline-size: calc(var(--ui-target-size) + var(--ui-icon-sm));
+        }
+      }
+
+      /* Without room only one step of the path is left. Next to the arrows of the history it needs no third arrow. */
+      &[data-part='history'] ~ [data-part='breadcrumbs'] > [data-collapsed] {
+        [data-slot='breadcrumbs-back'] {
+          display: none;
+        }
+
+        [data-kept] > [data-slot='breadcrumbs-separator'] {
+          display: inline-flex;
+        }
+      }
+
+      &[data-part='title'] {
+        flex: 1 1 auto;
+        flex-flow: row wrap;
+        column-gap: var(--ui-space-sm);
+        align-items: baseline;
+        /* One line. A subtitle without room wraps to the next one, which nobody sees. */
+        max-block-size: var(--ui-leading-ui-md);
+        overflow: hidden;
+        padding-inline-start: var(--ui-space-sm);
+
+        /* It is the last step of the path in front of it. */
+        [data-part='breadcrumbs'] + & {
+          padding-inline-start: 0;
+        }
+
+        /* On a phone the second line is there. The title starts right after the menu button, which has air of its own. */
+        [data-narrow] & {
+          flex-flow: column nowrap;
+          align-items: flex-start;
+          max-block-size: none;
+
+          &:not(:first-child) {
+            padding: 0;
+          }
+        }
+      }
+    }
+
+    [data-slot='app-shell-brand'] {
+      padding-inline: var(--ui-space-sm);
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /* The mark has the middle of the icons below it, and the name starts where their names start. */
+    [data-slot='app-shell-brand-icon'] {
+      --lb-stroke: 2;
+
+      inline-size: var(--ui-icon-md);
+      block-size: var(--ui-icon-md);
+      margin-inline: -1px 7px;
+      color: var(--ui-color-brand);
+    }
+
+    [data-slot='app-shell-title'] {
+      flex: 0 1 auto;
+      min-inline-size: 0;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='app-shell-subtitle'] {
+      /* It takes the room that is left, and never takes any from the title or from the path. */
+      flex: 1 1 64px;
+      contain: inline-size;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-narrow] & {
+        flex: none;
+        contain: none;
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+    }
+
+    /* ---- Panes ---- */
+
+    [data-slot='app-shell-pane'] {
+      transition:
+        margin var(--ui-duration-slow) var(--ui-ease-emphasized),
+        visibility var(--ui-duration-slow);
+
+      /* While dragging, the edge follows the pointer and nothing else. */
+      [data-dragging] & {
+        transition: none;
+      }
+
+      /* Details lie as a card in the panel. 10 px outside, 4 px between, 6 px inside. */
+      &[data-pane='inspector'] {
+        margin: var(--ui-space-xs) var(--ui-space-xs) var(--ui-space-xs) 0;
+        border: 1px solid var(--ui-color-separator);
+        border-radius: var(--ui-radius-md);
+        background: var(--ui-color-raised);
+
+        &:dir(rtl) {
+          margin-inline: 0 var(--ui-space-xs);
+        }
+
+        &[data-state='closed'] {
+          margin-inline-end: calc(-1 * var(--ui-inspector-width) - var(--ui-space-xs));
+        }
+      }
+    }
+
+    [data-slot='app-shell-pane-scroll'] {
+      scrollbar-width: thin;
+
+      [data-pane='inspector'] > &,
+      [data-side='end'] > & {
+        padding: var(--ui-space-lg);
+      }
+
+      /* Its first line stands level with the first line of the page: the gap and the edge of the card come before it. */
+      [data-pane='inspector'] > & {
+        padding-block-start: calc(var(--ui-pane-padding) - var(--ui-space-xs) - 1px);
+      }
+
+      /* The list of pages runs out softly instead of being cut. */
+      &:has(> [data-slot='sidebar']) {
+        mask-image: linear-gradient(to top, transparent, black 24px);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* The gap between two panes is the handle. It shows itself only when it is used. */
+    [data-slot='app-shell-resizer'] {
+      &::after {
+        position: absolute;
+        inset-block: 18px;
+        inset-inline: -1px;
+        border-radius: var(--ui-radius-full);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover'])::after {
+        background: var(--ui-color-border);
+      }
+
+      &:is(:active, [data-dragging], [data-look='active'])::after {
+        background: var(--ui-color-border-control);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: none;
+
+        &::after {
+          background: var(--ui-color-focus);
+        }
+      }
+
+      &[data-side='end']::after {
+        inset-block: 14px;
+      }
+    }
+
+    /* ---- Content ---- */
+
+    [data-slot='app-shell-main'] {
+      scroll-padding-block-start: var(--ui-sticky-offset);
+
+      &:focus-visible:not([tabindex='-1']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='app-shell-content'] {
+      /* A form is a column in the middle of the panel. Its rows are too long to read when they are wider. */
+      &[data-content='page']:has([data-slot='form-section']) {
+        max-inline-size: calc(680px + 2 * var(--ui-pane-padding));
+        margin-inline: auto;
+        padding-block: var(--ui-space-2xl);
+
+        [data-narrow] & {
+          padding-block: var(--ui-space-xl);
+        }
+      }
+
+      &[data-content='flush'] {
+        background: inherit;
+      }
+    }
+
+    /* ---- Drawers ---- */
+
+    [data-slot='app-shell-drawer-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    /* A drawer is a panel of the frame too: loose from the edges, with the same corners. */
+    [data-slot='app-shell-drawer'] {
+      --_away: calc(-100% - var(--ui-space-lg));
+
+      inset-block: var(--ui-space-sm);
+      inline-size: min(320px, 100% - var(--ui-space-3xl));
+      overflow: clip;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-raised);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: translate var(--ui-duration-slow) var(--ui-ease-emphasized);
+
+      &[data-side='start'] {
+        inset-inline-start: var(--ui-space-sm);
+        inline-size: min(288px, 100% - var(--ui-space-3xl));
+        background: var(--ui-color-sidebar);
+      }
+
+      &[data-side='end'] {
+        inset-inline-end: var(--ui-space-sm);
+      }
+
+      &:is([data-side='end']:dir(ltr), [data-side='start']:dir(rtl)) {
+        --_away: calc(100% + var(--ui-space-lg));
+      }
+
+      &:is([data-starting-style], [data-ending-style]) {
+        translate: var(--_away) 0;
+      }
+    }
+
+    [data-slot='app-shell-drawer-bar'] {
+      min-block-size: var(--ui-toolbar-height);
+      padding-inline: 15px var(--ui-space-sm);
+    }
+
+    [data-slot='app-shell-drawer-title'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    @media (forced-colors: active) {
+      [data-region='contentBar'] > [data-slot='app-shell-row']:first-child {
+        border-block-end: 1px solid CanvasText;
+      }
+
+      [data-slot='app-shell-resizer']:is(
+          :hover,
+          :active,
+          [data-dragging],
+          :focus-visible,
+          [data-look='hover'],
+          [data-look='active'],
+          [data-look='focus']
+        )::after {
+        background: Highlight;
+        forced-color-adjust: none;
+      }
+    }
+
+    @media print {
+      [data-slot='app-shell-column'] {
+        margin: 0;
+        border: 0;
+      }
+    }
+  }
+}

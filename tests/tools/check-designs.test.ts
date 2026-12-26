@@ -150,6 +150,16 @@ describe.each(designPackages())('$id', ({ id }) => {
       ({ edit }) => edit('src/button.css', (css) => `${css}\n/* @unstyled loading: it is quick */`),
     ],
     [
+      'a wrap that ends the cut of a long text',
+      'Use text-wrap-style',
+      append('src/text.css', '[data-slot="text"] { text-wrap: balance }'),
+    ],
+    [
+      'a placeholder that Firefox does not paint',
+      'Set --ui-color-text-placeholder on the input',
+      append('src/text-field.css', '[data-slot="text-field-input"]::placeholder { color: var(--ui-color-text) }'),
+    ],
+    [
       'a font that it loads itself',
       'the app loads fonts',
       ({ edit }) => edit('src/button.css', (css) => `${css}\n@font-face { font-family: Own; src: local('Own') }`),
@@ -188,5 +198,28 @@ describe.each(designPackages())('$id', ({ id }) => {
     const design = copyDesign(id);
     design.edit('tokens/contrast.json', () => JSON.stringify(wrong));
     expect((await checkContrast(design)).problems.join('\n')).toContain(message);
+  });
+
+  test('finds text that is only too weak with two settings together', async () => {
+    const design = copyDesign(id);
+    const grey = { $type: 'color', $value: { colorSpace: 'srgb', components: [0.5, 0.5, 0.5] } };
+    const setColor = (file: string, name: string): void =>
+      design.edit(`tokens/${file}.tokens.json`, (text) => {
+        const tokens = JSON.parse(text) as { ui: { color?: Record<string, unknown> } };
+        tokens.ui.color = { ...tokens.ui.color, [name]: grey };
+        return JSON.stringify(tokens);
+      });
+    setColor('density-compact', 'border');
+    setColor('pointer-coarse', 'raised');
+    design.edit('tokens/contrast.json', () =>
+      JSON.stringify({ pairs: [{ text: 'ui.color.border', grounds: ['ui.color.raised'], minimum: 1.01 }] }),
+    );
+    const problems = (await checkContrast(design)).problems.filter((problem) => problem.includes('ui.color.border on'));
+    expect(problems).toEqual(
+      ['light', 'dark'].map(
+        (scheme) =>
+          `${scheme}, density=compact, pointer=coarse: ui.color.border on ui.color.raised is 1.00, needs 1.01`,
+      ),
+    );
   });
 });

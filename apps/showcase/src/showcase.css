@@ -291,6 +291,10 @@
       block-size: 640px;
     }
 
+    & iframe[data-height='720'] {
+      block-size: 720px;
+    }
+
     & iframe[data-width='390'] {
       inline-size: 390px;
     }

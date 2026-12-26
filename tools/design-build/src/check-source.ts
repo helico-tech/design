@@ -33,6 +33,8 @@ const visualStyle =
 /** Distances belong to the designs too. -1px hides an element from the eye, as in the visually hidden texts. */
 const fixedDistance = /^(?:padding|gap|row-gap|column-gap|margin)/;
 const neutralValue = /^(?:inherit|none|0|initial|unset)$/;
+/** The one look in `ui`: Firefox does not paint `::placeholder` in `@scope`, so a design can only set the token. */
+const placeholderLook = new Set(['color: var(--ui-color-text-placeholder)', 'opacity: 1']);
 
 /** Every slot may have these. `base-ui-portal` is how Base UI finds its own portals. */
 const commonAttributes = ['slot', 'look', 'visually-hidden', 'base-ui-portal'];
@@ -96,9 +98,11 @@ export function checkUi(designIds: readonly string[], specs: readonly ComponentS
   }
 
   const structure = 'packages/ui/src/structure.css';
-  for (const { declarations, atRules } of flatten(parseCss(read(structure)).rules)) {
+  for (const { selectors, declarations, atRules } of flatten(parseCss(read(structure)).rules)) {
     if (atRules.some((rule) => rule.startsWith('@keyframes'))) continue;
+    const isPlaceholder = selectors.every((selector) => selector.endsWith('::placeholder'));
     for (const { property, value, line } of declarations) {
+      if (isPlaceholder && placeholderLook.has(`${property}: ${value}`)) continue;
       const color = rawColorInCss(value);
       if (color) problems.push(`${structure}:${line}: has the raw colour ${color}`);
       if (visualProperty.test(property) && !neutralValue.test(value)) {
@@ -129,7 +133,7 @@ export function checkPages(designIds: readonly string[], specs: readonly Compone
     if (/\bclassName\b/.test(code)) report('has a className');
     if (/\bstyle['"]?\s*[:=]/.test(code)) report('has a style');
     if (designName.test(code)) report('names a design');
-    if (/\bdata-design\b|\.design\b/.test(code)) report('reads which design is open');
+    if (/\bdata-design\b|\.design\b|\bdataset\b|\bdocumentElement\b/.test(code)) report('reads which design is open');
     const color = rawColorInCode(source);
     if (color) report(`has the raw colour ${color}`);
   }
@@ -144,7 +148,8 @@ export function checkPages(designIds: readonly string[], specs: readonly Compone
 /** Names of companies whose work inspired a design, and things that we have no licence for. */
 const forbiddenText: readonly (readonly [RegExp, string])[] = [
   [/cloudflare|\bkumo\b|\bworkers\b/i, 'a name from the research, not ours to use'],
-  [/\bLinear\b(?!-)/, 'a name from the research, not ours to use'],
+  // Not `linear`, which is a word of CSS.
+  [/\bLinear\b(?!-)|\bLINEAR\b|\blinear\.app\b/, 'a name from the research, not ours to use'],
   // SF Symbols and the Apple logo are characters in the private use areas of Unicode.
   [/[\uE000-\uF8FF\u{F0000}-\u{10FFFD}]|\bF8FF\b/iu, 'a symbol from a system font, which has no licence for the web'],
   [/liquid.?glass|feDisplacementMap|\bglass\b/i, 'the owner decided against it'],

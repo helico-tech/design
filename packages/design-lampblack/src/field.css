@@ -1,0 +1,125 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='field'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+
+      /* `cell` and `chip` hide the label and take only the room of the control. */
+      &:is([data-appearance='cell'], [data-appearance='chip']) {
+        block-size: 100%;
+      }
+    }
+
+    [data-slot='field-label'] {
+      justify-self: start;
+      max-inline-size: 100%;
+      margin-block-end: var(--ui-space-xs);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='field-required'] {
+      margin-inline-start: 2px;
+      color: var(--ui-color-danger-text);
+    }
+
+    [data-slot='field-description'] {
+      margin-block-start: var(--ui-space-xs);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='field-error'] {
+      display: flex;
+      gap: 6px;
+      margin-block-start: var(--ui-space-xs);
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      /* On the first line, also when the message wraps. */
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='field-error-text'] {
+      min-inline-size: 0;
+    }
+
+    /*
+     * One line of settings: the name and its help at the start, the control at the end, both in the middle of the row.
+     * Only a message about the value stands below the control.
+     */
+    [data-slot='field'][data-orientation='horizontal']:not([data-appearance='cell'], [data-appearance='chip']) {
+      /* The control never takes so much that the name has no room, also outside a form section. */
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(320px, 60%));
+      column-gap: var(--ui-space-xl);
+      align-items: center;
+      /* Together with the 4 px between two of them, a row of 36 px. */
+      min-block-size: calc(var(--ui-row-lg) - var(--ui-space-xs));
+
+      > [data-slot='field-label'] {
+        margin-block-end: 0;
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      > [data-slot='field-control'] {
+        grid-area: 1 / 2;
+      }
+
+      > [data-slot='field-description'] {
+        grid-area: 2 / 1;
+        align-self: start;
+        /* An even height, so that the control stands on whole pixels. */
+        margin-block-start: 2px;
+      }
+
+      &:has(> [data-slot='field-description']) {
+        > [data-slot='field-label'] {
+          align-self: end;
+        }
+
+        > [data-slot='field-control'] {
+          grid-row: 1 / 3;
+        }
+      }
+
+      > [data-slot='field-error'] {
+        grid-area: 3 / 2;
+      }
+
+      /* No room for two columns. */
+      @container lb-form (inline-size < 480px) {
+        display: block;
+
+        > [data-slot='field-label'] {
+          display: block;
+          inline-size: fit-content;
+          margin-block-end: var(--ui-space-xs);
+        }
+
+        > [data-slot='field-description'] {
+          margin-block-start: var(--ui-space-xs);
+        }
+      }
+    }
+
+    [data-slot='field'][data-orientation='horizontal'] > [data-slot='field-label'] {
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='field'][data-disabled][data-orientation]
+      > :is([data-slot='field-label'], [data-slot='field-description']) {
+      color: var(--ui-color-text-disabled);
+    }
+
+    /* @unstyled invalid: the edge of the control and the message say it */
+  }
+}

@@ -34,6 +34,16 @@ export interface DesignOptions {
     regular: ShellLayout;
     /** Below 700 px, when the sidebar is a drawer. */
     narrow: ShellLayout;
+    /**
+     * Wide, and there is no sidebar to see: it is closed without a strip of icons, or the page has none. `null` takes
+     * `regular` and puts the parts of the sidebar beside the title.
+     */
+    closed: ShellLayout | null;
+    /**
+     * `parents`: the path stops before the current page, because the title right next to it says that name. `full`: the
+     * path stands far from the title and names the current page too.
+     */
+    breadcrumbs: 'full' | 'parents';
     /** What stays of a closed sidebar: nothing, or a strip of icons. */
     collapsedSidebar: 'hidden' | 'rail';
     /** Limits in pixels for dragging the pane edge. The default width is the token `sidebar-width`. */
@@ -53,12 +63,13 @@ export interface DesignDefinition {
   attributes?: Readonly<Record<`data-${string}`, string>>;
 }
 
-/** Checks at import time what types cannot: that the shell layouts place every part exactly once. */
+/** Checks at import time what types cannot: that every shell layout has one place on the screen for every part. */
 export function defineDesign(design: DesignDefinition): DesignDefinition {
-  const { regular, narrow } = design.options.appShell;
+  const { regular, narrow, closed } = design.options.appShell;
   const problems = [
-    ...checkShellLayout(regular).map((problem) => `appShell.regular: ${problem}`),
-    ...checkShellLayout(narrow).map((problem) => `appShell.narrow: ${problem}`),
+    ...checkShellLayout(regular, 'regular').map((problem) => `appShell.regular: ${problem}`),
+    ...checkShellLayout(narrow, 'narrow').map((problem) => `appShell.narrow: ${problem}`),
+    ...(closed ? checkShellLayout(closed, 'closed').map((problem) => `appShell.closed: ${problem}`) : []),
   ];
   if (problems.length > 0) throw new Error(`Design "${design.id}" is not complete.\n${problems.join('\n')}`);
   return design;

@@ -7,7 +7,8 @@
         "app-shell-body",
         "app-shell-column",
         "app-shell-split",
-        "app-shell-center"
+        "app-shell-center",
+        "app-shell-brand-name"
       ],
       "slots": [
         "app-shell",
@@ -27,6 +28,7 @@
         "app-shell-part",
         "app-shell-brand",
         "app-shell-brand-icon",
+        "app-shell-brand-name",
         "app-shell-title",
         "app-shell-subtitle",
         "app-shell-drawer-backdrop",
@@ -68,7 +70,9 @@
           "inspectorToggle",
           "search",
           "sidebarToggle",
-          "title"
+          "title",
+          "viewActions",
+          "views"
         ],
         "pane": [
           "sidebar",
@@ -103,6 +107,7 @@
         "breadcrumbs-item",
         "breadcrumbs-text",
         "breadcrumbs-link",
+        "breadcrumbs-back",
         "breadcrumbs-separator"
       ],
       "axes": {},
@@ -111,6 +116,16 @@
         "active",
         "focus",
         "selected"
+      ],
+      "attributes": {
+        "collapsed": [],
+        "cut": [],
+        "kept": []
+      },
+      "optional": [
+        "collapsed",
+        "cut",
+        "kept"
       ]
     },
     {
@@ -430,13 +445,20 @@
         "sidebar-item-label",
         "sidebar-item-badge"
       ],
-      "axes": {},
+      "axes": {
+        "tone": [
+          "neutral",
+          "warning",
+          "danger"
+        ]
+      },
       "states": [
         "hover",
         "active",
         "focus",
         "disabled",
-        "selected"
+        "selected",
+        "struck"
       ],
       "attributes": {
         "rail": []
@@ -556,6 +578,7 @@
       "axes": {
         "display": [
           "icon",
+          "primaryLabel",
           "label"
         ]
       },
@@ -576,10 +599,14 @@
     },
     {
       "name": "tooltip",
+      "structural": [
+        "tooltip-key"
+      ],
       "slots": [
         "tooltip-positioner",
         "tooltip",
-        "tooltip-shortcut"
+        "tooltip-shortcut",
+        "tooltip-key"
       ],
       "axes": {},
       "states": []

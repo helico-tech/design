@@ -1,0 +1,384 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='select-trigger'] {
+      --_edge: var(--ui-color-border-control);
+      --_face: var(--ui-color-raised);
+      --_veil: transparent;
+      --_inset: 7px;
+
+      position: relative;
+      gap: 6px;
+      block-size: var(--ui-control-md);
+      padding-inline: var(--_inset) calc(var(--_inset) - 2px);
+      border: 1px solid var(--_edge);
+      border-radius: var(--ui-radius-md);
+      background: linear-gradient(var(--_veil) 0 0) border-box var(--_face);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. */
+      &:not([data-appearance='cell'])::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2) -1px;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-active);
+      }
+
+      /* The keyboard is in the list then, so the field has only a thin line. */
+      &[data-popup-open] {
+        --_edge: var(--ui-color-focus);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='select-value'] {
+      [data-placeholder] > & {
+        color: var(--ui-color-text-placeholder);
+      }
+    }
+
+    [data-slot='select-icon'],
+    [data-slot='select-icon'] > [data-slot='icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='select-trigger'][data-size='xs'] {
+      --_inset: 5px;
+
+      gap: var(--ui-space-xs);
+      block-size: var(--ui-control-xs);
+      border-radius: var(--ui-radius-sm);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='select-trigger'][data-size='sm'] {
+      block-size: var(--ui-control-sm);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='select-trigger'][data-size='lg'] {
+      --_inset: 9px;
+
+      block-size: var(--ui-control-lg);
+    }
+
+    [data-slot='select-trigger'][data-appearance='cell'] {
+      --_edge: transparent;
+      --_face: transparent;
+
+      block-size: 100%;
+      min-block-size: var(--ui-control-sm);
+      border-radius: 0;
+
+      &[data-popup-open] {
+        --_edge: var(--ui-color-selection-cell);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline-color: var(--ui-color-selection-cell);
+        outline-offset: -2px;
+      }
+    }
+
+    /* A property of a row: a quiet pill that wakes up under the pointer. */
+    [data-slot='select-trigger'][data-appearance='chip'] {
+      --_edge: var(--ui-color-border);
+      --_face: transparent;
+      --_inset: 9px;
+
+      gap: var(--ui-space-xs);
+      inline-size: auto;
+      max-inline-size: 100%;
+      block-size: var(--ui-control-sm);
+      border-radius: var(--lb-radius-control);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-size='xs'] {
+        --_inset: 7px;
+
+        block-size: var(--ui-control-xs);
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='lg'] {
+        block-size: var(--ui-control-md);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_edge: var(--ui-color-border-control);
+        --_veil: transparent;
+
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-popup-open], [data-look='active']) {
+        --_veil: var(--lb-fill-active);
+
+        color: var(--ui-color-text);
+      }
+
+      &[data-popup-open] {
+        --_edge: var(--ui-color-border-control);
+      }
+    }
+
+    /* A choice between the buttons of a bar is a pill too. */
+    [data-slot='toolbar'] [data-slot='select-trigger'][data-appearance='form'] {
+      --_edge: var(--lb-control-edge);
+      --_face: var(--lb-fill);
+      --_inset: 9px;
+
+      inline-size: auto;
+      border-radius: var(--lb-radius-control);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* Level with the text fields, which need 16 px on a phone. */
+    @media (pointer: coarse) {
+      :not([data-slot='toolbar']) > [data-slot='select-trigger'][data-size]:not([data-appearance='chip']) {
+        font-size: 16px;
+        line-height: 20px;
+      }
+    }
+
+    [data-slot='select-trigger'][data-appearance][data-readonly][data-size] {
+      --_edge: var(--ui-color-separator);
+      --_face: transparent;
+      --_veil: transparent;
+
+      cursor: default;
+
+      > [data-slot='select-icon'] {
+        visibility: hidden;
+      }
+    }
+
+    [data-slot='select-trigger'][data-appearance][data-disabled][data-size] {
+      --_edge: var(--ui-color-separator);
+      --_face: var(--ui-color-sunken);
+      --_veil: transparent;
+
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      > [data-slot='select-value'],
+      > [data-slot='select-icon'],
+      > [data-slot='select-icon'] > [data-slot='icon'] {
+        color: inherit;
+      }
+    }
+
+    /* The grid draws the lines of a cell. Only a wrong value has a line of its own. */
+    [data-slot='select-trigger'][data-appearance='cell'][data-size]:is([data-readonly], [data-disabled]) {
+      --_edge: transparent;
+    }
+
+    [data-slot='select-trigger'][data-appearance][data-size][data-invalid] {
+      --_edge: var(--ui-color-danger);
+    }
+
+    /* ---- The list ---- */
+
+    [data-slot='select-positioner'] {
+      outline: none;
+    }
+
+    /* 10 px outside, 4 px between, 6 px inside: the corners share one centre. It opens without an animation. */
+    [data-slot='select-popup'] {
+      /* It sticks out by its inset, so the words and the mark stand below those of the field. */
+      min-inline-size: calc(var(--anchor-width) + 8px);
+      margin-inline: -4px;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-lg);
+      background: var(--lb-overlay-high);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      outline: none;
+
+      &:is([data-size='xs'], [data-size='sm']) {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      @media (pointer: coarse) {
+        &,
+        &[data-size] {
+          font-size: var(--ui-text-ui-lg);
+          line-height: var(--ui-leading-ui-md);
+        }
+      }
+    }
+
+    [data-slot='select-list'] {
+      max-block-size: min(320px, var(--available-height));
+      padding: 3px;
+      border-radius: inherit;
+      outline: none;
+      /* A row stops below the arrow and not behind it. */
+      scroll-padding-block: 26px;
+      scrollbar-width: thin;
+      mask:
+        linear-gradient(to bottom, transparent calc(var(--_fade-start, -8px) - 8px), black var(--_fade-start, -8px)),
+        linear-gradient(to top, transparent calc(var(--_fade-end, -8px) - 8px), black var(--_fade-end, -8px));
+      mask-repeat: no-repeat;
+      mask-composite: intersect;
+    }
+
+    /* Rows fade out below an arrow. An opaque strip would cut them in half. */
+    [data-slot='select-popup']:has(> [data-slot='select-scroll-arrow'][data-direction='up']) {
+      --_fade-start: 28px;
+    }
+
+    [data-slot='select-popup']:has(> [data-slot='select-scroll-arrow'][data-direction='down']) {
+      --_fade-end: 28px;
+    }
+
+    [data-slot='select-group'] {
+      + :is([data-slot='select-group'], [data-slot='select-item']),
+      [data-slot='select-item'] + & {
+        /* From edge to edge, as in a menu. */
+        margin: 3px -3px 0;
+        padding: 3px 3px 0;
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+    }
+
+    [data-slot='select-group-label'] {
+      padding: 7px var(--ui-space-sm) var(--ui-space-xs);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='select-item'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--ui-icon-sm);
+      column-gap: var(--ui-space-md);
+      align-content: center;
+      align-items: center;
+      min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+      padding: 5px var(--ui-space-sm);
+      border-radius: var(--ui-radius-md);
+      outline: none;
+      cursor: default;
+      user-select: none;
+      -webkit-user-select: none;
+
+      [data-slot='select-popup']:is([data-size='xs'], [data-size='sm']) & {
+        min-block-size: max(var(--ui-row-sm), var(--ui-target-size));
+      }
+
+      /* Grey and not the accent: the pointer and the arrow keys only point at a row. */
+      &[data-highlighted] {
+        outline: 1px solid var(--lb-on-edge);
+        outline-offset: -1px;
+        background: var(--ui-color-active);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* The mark stands at the end, where it does not push all names to the side. */
+    [data-slot='select-item-indicator'] {
+      grid-area: 1 / 2;
+      display: inline-flex;
+      margin-inline: 2px -2px;
+      visibility: hidden;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      [data-selected] > & {
+        visibility: visible;
+      }
+    }
+
+    [data-slot='select-item-text'] {
+      grid-area: 1 / 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    [data-slot='select-item-description'] {
+      grid-area: 2 / 1;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='select-scroll-arrow'] {
+      block-size: 24px;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='select-trigger']:is(:focus-visible, [data-look='focus']) {
+        outline-color: Highlight;
+      }
+
+      [data-slot='select-trigger'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+      }
+
+      [data-slot='select-trigger'][data-invalid] {
+        border-width: 2px;
+      }
+
+      [data-slot='select-item'][data-highlighted] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        > * {
+          color: inherit;
+        }
+      }
+
+      [data-slot='select-item'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

@@ -52,6 +52,17 @@
       }
     }
 
+    /* Alone it is a button that goes back, with the arrow of the history buttons. */
+    [data-slot='breadcrumbs-back'] {
+      margin-inline-end: 3px;
+      margin-block-start: -1px;
+
+      > [data-slot='icon'] {
+        inline-size: 10px;
+        block-size: 10px;
+      }
+    }
+
     [data-slot='breadcrumbs-separator'] > [data-slot='icon'] {
       inline-size: 8px;
       block-size: 8px;

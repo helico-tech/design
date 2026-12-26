@@ -63,9 +63,11 @@
       --cup-edge-accent: var(--ui-shadow-control);
     }
 
-    :scope[data-window='inactive'][data-cup-fidelity='faithful'] {
-      --cup-title: var(--cup-faithful-inactive);
-      --cup-toolbar-icon: var(--cup-faithful-inactive);
+    @media not (prefers-contrast: more) {
+      :scope[data-window='inactive'][data-cup-fidelity='faithful'] {
+        --cup-title: var(--cup-faithful-inactive);
+        --cup-toolbar-icon: var(--cup-faithful-inactive);
+      }
     }
 
     /* A local accent also colours the parts that have a gradient or a colour of their own here. */

@@ -138,7 +138,15 @@
     }
 
     @media (forced-colors: active) {
-      [data-slot='icon-button']:is([data-pressed], [data-variant='primary']):not([data-disabled]) {
+      /* The main action is not something that is on, so it has the colours of the main button. */
+      [data-slot='icon-button'][data-variant='primary']:not([data-disabled]) {
+        border-color: ButtonText;
+        background: ButtonText;
+        color: ButtonFace;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='icon-button'][data-pressed]:not([data-disabled]) {
         border-color: Highlight;
         background: Highlight;
         color: HighlightText;

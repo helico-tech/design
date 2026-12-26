@@ -1,3 +1,4 @@
+import { designPackages } from '@helico-tech/design-build/paths';
 import { afterAll, describe, expect, test } from 'vitest';
 import { copyRepo } from '../fixtures/repo.ts';
 
@@ -59,11 +60,25 @@ const mistakes: [name: string, file: string, content: string, message: string][]
     'export const a = settings.design;',
     'reads which design is open',
   ],
+  [
+    'a page that asks the document for the design',
+    `${pages}/reads-document.tsx`,
+    "export const a = document.documentElement.getAttribute('lang');",
+    'reads which design is open',
+  ],
+  [
+    'a page that reads a data attribute',
+    `${pages}/reads-data.tsx`,
+    "export const a = document.body.dataset['x'];",
+    'reads which design is open',
+  ],
   ['a colour in a page', `${pages}/colour.tsx`, "export const a = 'rgb(1 2 3)';", 'has the raw colour rgb('],
   ['a picture', 'apps/showcase/public/mark.png', '', 'no fonts or pictures'],
   ['a font', 'packages/design-cupertino/src/text.woff2', '', 'no fonts or pictures'],
   ['a name from the research', `${ui}/name-1.ts`, '// As in Kumo', '"Kumo", a name from the research'],
   ['another name from the research', `${ui}/name-2.ts`, '// As in Linear', '"Linear", a name from the research'],
+  ['the address of a company', `${ui}/name-3.ts`, '// See linear.app', '"linear.app", a name from the research'],
+  ['a name in capitals', `${ui}/name-4.ts`, '// The LINEAR theme', '"LINEAR", a name from the research'],
   ['a symbol of a system font', `${ui}/symbol.ts`, "export const a = '\u{100000}';", 'a symbol from a system font'],
   ['the look that the owner refused', `${ui}/refused.ts`, '// Liquid Glass', 'the owner decided against it'],
 ];
@@ -82,7 +97,8 @@ describe('source', () => {
     repo.edit(
       'packages/ui/src/structure.css',
       (css) =>
-        `${css}\n@layer base { [data-slot='button'] { column-rule: 1px solid #123456; font-size: 3px; padding: 13px } }\n`,
+        `${css}\n@layer base { [data-slot='button'] { column-rule: 1px solid #123456; font-size: 3px; padding: 13px; opacity: 1 }
+         [data-slot]::placeholder { opacity: 0.4; letter-spacing: 1px } }\n`,
     );
     const broken = await check();
     const lines = broken.output.split('\n').map((line) => line.trim());
@@ -99,6 +115,9 @@ describe('source', () => {
       ['a component without a kit page', `${pages}/kit/button.tsx is missing: every component has a kit page`],
       ['a colour in structure.css', 'has the raw colour #123456'],
       ['a look in structure.css', '"font-size: 3px" is about looks and belongs in the designs'],
+      ['a look that only a placeholder may have', '"opacity: 1" is about looks'],
+      ['another look of a placeholder', '"opacity: 0.4" is about looks'],
+      ['a look that a placeholder may not have', '"letter-spacing: 1px" is about looks'],
       ['a distance in structure.css', '"padding: 13px" is a fixed distance and belongs in the designs'],
     ])('finds %s', (_, message) => expect(broken.output).toContain(message));
   });
@@ -106,7 +125,9 @@ describe('source', () => {
   test('refuses the name of a design that is not there', async () => {
     const { code, output } = await check('velvet');
     expect(code).toBe(1);
-    expect(output).toContain('There is no packages/design-velvet. Known: cupertino, switchyard');
+    const known = designPackages().map(({ id }) => id);
+    expect(known).toContain('switchyard');
+    expect(output).toContain(`There is no packages/design-velvet. Known: ${known.join(', ')}`);
   });
 });
 

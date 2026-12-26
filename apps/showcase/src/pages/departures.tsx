@@ -9,19 +9,24 @@ import {
   Select,
   Sidebar,
   SidebarItem,
+  type SidebarItemProps,
   SidebarSection,
   Stack,
   Text,
   TextField,
   type TextProps,
+  Toolbar,
   ToolbarButton,
+  ToolbarGroup,
   ToolbarSeparator,
 } from '@helico-tech/ui';
 import {
   Anchor,
+  ArrowDownUp,
   CalendarX2,
   CircleCheck,
   Clock,
+  Megaphone,
   Plus,
   Printer,
   Ship,
@@ -35,6 +40,7 @@ import {
   type Crossing,
   type CrossingStatus,
   crossings as initialCrossings,
+  logs,
   ports,
   ships,
   today,
@@ -49,6 +55,11 @@ const statuses: Record<CrossingStatus, { icon: React.ReactNode; tone: TextProps[
   cancelled: { icon: <CalendarX2 />, tone: 'danger', text: 'Cancelled' },
   delayed: { icon: <Clock />, tone: 'warning', text: 'Delayed' },
   onTime: { icon: <CircleCheck />, tone: 'success', text: 'On time' },
+};
+
+const sidebarTones: Partial<Record<CrossingStatus, SidebarItemProps['tone']>> = {
+  cancelled: 'danger',
+  delayed: 'warning',
 };
 
 const nameOf = ({ time, to }: Crossing): string => `${time} ${to}`;
@@ -169,6 +180,31 @@ function CrossingForm({
   );
 }
 
+function Log({
+  crossing,
+  newestFirst,
+  onlyMessages,
+}: {
+  crossing: Crossing;
+  newestFirst: boolean;
+  onlyMessages: boolean;
+}): React.ReactElement {
+  const entries = (logs[crossing.id] ?? []).filter(({ message }) => message || !onlyMessages);
+  if (entries.length === 0) return <Text tone="secondary">Nothing has happened yet.</Text>;
+  return (
+    <Stack gap="md">
+      {(newestFirst ? entries.toReversed() : entries).map(({ time, text, message }) => (
+        <Stack key={time} gap="none">
+          <Text>{text}</Text>
+          <Text variant="caption" tone="secondary">
+            {message ? `${time}, sent to passengers` : time}
+          </Text>
+        </Stack>
+      ))}
+    </Stack>
+  );
+}
+
 function AddCrossing({
   open,
   onOpenChange,
@@ -248,6 +284,9 @@ export default function Departures(): React.ReactElement {
   const [openId, setOpenId] = useQueryState('crossing', '1740-sundholm');
   const [query, setQuery] = useQueryState('q', '');
   const [sidebar, setSidebar] = useQueryState('sidebar', 'open');
+  const [view, setView] = useQueryState('view', 'plan');
+  const [newestFirst, setNewestFirst] = React.useState(false);
+  const [onlyMessages, setOnlyMessages] = React.useState(false);
   const [inspectorOpen, setInspectorOpen] = React.useState(true);
   const [adding, setAdding] = React.useState(false);
   const [cancelling, setCancelling] = React.useState(false);
@@ -317,6 +356,30 @@ export default function Departures(): React.ReactElement {
           </ToolbarButton>
         </>
       }
+      views={
+        <Toolbar label="Views">
+          <ToolbarGroup label="Show">
+            <ToolbarButton pressed={view === 'plan'} onClick={() => setView('plan')}>
+              Plan
+            </ToolbarButton>
+            <ToolbarButton pressed={view === 'log'} onClick={() => setView('log')}>
+              Log
+            </ToolbarButton>
+          </ToolbarGroup>
+        </Toolbar>
+      }
+      viewActions={
+        view === 'log' ? (
+          <>
+            <ToolbarButton icon={<ArrowDownUp />} pressed={newestFirst} onClick={() => setNewestFirst(!newestFirst)}>
+              Newest first
+            </ToolbarButton>
+            <ToolbarButton icon={<Megaphone />} pressed={onlyMessages} onClick={() => setOnlyMessages(!onlyMessages)}>
+              Only messages
+            </ToolbarButton>
+          </>
+        ) : undefined
+      }
       sidebar={
         <Sidebar label="Crossings">
           <SidebarSection title={query ? `Found ${found.length}` : 'Today'}>
@@ -326,6 +389,8 @@ export default function Departures(): React.ReactElement {
                 icon={one.status === 'cancelled' ? <TriangleAlert /> : <Ship />}
                 selected={one.id === crossing.id}
                 badge={one.status === 'delayed' ? `+${one.delay}` : undefined}
+                tone={sidebarTones[one.status]}
+                struck={one.status === 'cancelled' ? statuses.cancelled.text : undefined}
                 onClick={() => open(one.id)}
               >
                 {nameOf(one)}
@@ -350,7 +415,11 @@ export default function Departures(): React.ReactElement {
       content="page"
       windowState={settings.window}
     >
-      <CrossingForm key={JSON.stringify(crossing)} crossing={crossing} onSave={replace} />
+      {view === 'log' ? (
+        <Log crossing={crossing} newestFirst={newestFirst} onlyMessages={onlyMessages} />
+      ) : (
+        <CrossingForm key={JSON.stringify(crossing)} crossing={crossing} onSave={replace} />
+      )}
       <AddCrossing
         open={adding}
         onOpenChange={setAdding}

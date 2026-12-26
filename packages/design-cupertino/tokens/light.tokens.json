@@ -383,9 +383,9 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.7216, 0, 0.0706],
+          "components": [0.7059, 0, 0.0706],
           "alpha": 1,
-          "hex": "#b80012"
+          "hex": "#b40012"
         }
       },
       "danger-tint": {

@@ -52,6 +52,17 @@
       }
     }
 
+    [data-slot='breadcrumbs-back'] {
+      margin-block-start: -2px;
+      margin-inline-end: var(--ui-space-xs);
+      color: var(--ui-color-text-tertiary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
     [data-slot='breadcrumbs-separator'] {
       color: var(--ui-color-text-tertiary);
 

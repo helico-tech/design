@@ -56,9 +56,56 @@ for (const design of designs) {
       await expect(page.getByRole('button', { name: 'Show sidebar' })).toBeVisible();
     });
 
+    for (const width of [1280, 390]) {
+      test(`read the log with the newest message first, ${width} px wide`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await open(page, '/departures', { design });
+        const main = page.getByRole('main');
+        await page.getByRole('button', { name: 'Log', exact: true }).click();
+        await expect(main.getByText('Fuel for two crossings taken on board.')).toBeVisible();
+
+        // In the bar, or in the menu of the bar when there is no room.
+        const options = page.getByRole('toolbar', { name: 'View options' });
+        const choose = async (name: string): Promise<void> => {
+          const button = options.getByRole('button', { name });
+          if (await button.isVisible()) {
+            await button.click();
+            return;
+          }
+          await options.getByRole('button', { name: 'More actions' }).click();
+          await page.getByRole('menu').getByText(name).click();
+        };
+        await choose('Newest first');
+        await choose('Only messages');
+        await expect(main.getByText('Fuel for two crossings taken on board.')).toBeHidden();
+        const [last, first] = await Promise.all(
+          ['Free coffee on deck 5.', 'Moved from berth 3 to berth 4.'].map((text) =>
+            main.getByText(text).boundingBox(),
+          ),
+        );
+        expect(last?.y).toBeLessThan(first?.y ?? 0);
+
+        // The view is in the address, and nothing makes the page wider than the screen.
+        await page.reload();
+        await expect(main.getByText('Fuel for two crossings taken on board.')).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      });
+    }
+
+    test('a cancelled crossing says so in the sidebar', async ({ page }) => {
+      await open(page, '/departures', { design });
+      const sidebar = page.getByRole('navigation', { name: 'Crossings' });
+      await expect(sidebar.getByRole('button', { name: '19:05 Kråkvik Cancelled' })).toBeVisible();
+      await expect(sidebar.getByRole('button', { name: '17:40 Sundholm +35' })).toBeVisible();
+    });
+
     test('works on a phone', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 700 });
       await open(page, '/departures', { design });
+      const title = page.getByRole('heading', { level: 1 });
+      expect(await title.evaluate((one) => one.scrollWidth - one.clientWidth), 'the title is cut').toBeLessThanOrEqual(
+        0,
+      );
       await page.getByRole('button', { name: 'Show sidebar' }).click();
       const drawer = page.getByRole('dialog', { name: 'Veldhaven Ferries' });
       const crossing = drawer.locator('[data-slot="sidebar-item"]:not([data-selected])').first();

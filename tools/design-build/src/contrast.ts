@@ -3,10 +3,11 @@ import path from 'node:path';
 import type { TokenNormalizedSet } from '@terrazzo/parser';
 import { categoryNames } from '../../../packages/ui/src/design/tokens.ts';
 import type { DesignPackage } from './paths.ts';
-import { accentDarkening, loadTokens } from './tokens.ts';
+import { accentDarkening, loadTokens, modifierBlocks } from './tokens.ts';
 
 /**
- * Contrast of every pair of tokens that components may put on each other, in every design, scheme and modifier.
+ * Contrast of every pair of tokens that components may put on each other, in every design, scheme and modifier, and in
+ * every two modifiers together.
  * 4.5:1 for text and 3:1 for focus rings and chart lines (WCAG 2.2 AA).
  */
 
@@ -137,15 +138,17 @@ export async function checkContrast({ id, dir }: DesignPackage): Promise<{ probl
   const pairs = [...publicPairs(), ...(own.pairs ?? [])];
   const problems: string[] = [];
 
-  const situations: Record<string, string>[] = [{}];
-  const names = new Set<string>();
-  for (const [modifier, [, ...contexts]] of tokens.modifiers) {
-    if (modifier === 'scheme') continue;
-    for (const context of contexts) {
-      names.add(`${modifier}=${context}`);
-      if (!own.exempt?.[`${modifier}=${context}`]) situations.push({ [modifier]: context });
-    }
-  }
+  const blocks = modifierBlocks(tokens);
+  const names = new Set(blocks.map(({ name }) => name));
+  const checkedBlocks = blocks.filter(({ name }) => !own.exempt?.[name]);
+  // One alone comes first: a pair that is weak anyway is then reported in the simplest situation.
+  const situations = [
+    [],
+    ...checkedBlocks.map((block) => [block]),
+    ...checkedBlocks.flatMap((block, index) =>
+      checkedBlocks.slice(index + 1).flatMap((later) => (later.modifier === block.modifier ? [] : [[block, later]])),
+    ),
+  ];
   for (const name of Object.keys(own.exempt ?? {})) {
     if (!names.has(name)) problems.push(`tokens/contrast.json: there is no "${name}" to exempt`);
   }
@@ -155,8 +158,14 @@ export async function checkContrast({ id, dir }: DesignPackage): Promise<{ probl
   const reported = new Set<string>();
   for (const situation of situations) {
     for (const scheme of ['light', 'dark']) {
-      const values = tokens.apply({ ...situation, scheme });
-      const where = [scheme, ...Object.entries(situation).map(([modifier, context]) => `${modifier}=${context}`)];
+      // As the browser does it: the values of each block over the ones before, and not what the resolver would make of
+      // two modifiers together.
+      const values = { ...tokens.apply({ scheme }) };
+      for (const { modifier, context, changes } of situation) {
+        const changed = tokens.apply({ [modifier]: context, scheme });
+        for (const token of changes) values[token] = changed[token]!;
+      }
+      const where = [scheme, ...situation.map(({ name }) => name)];
       for (const { text, grounds, minimum, darken = 0 } of pairs) {
         checked += 1;
         const [back, ...rest] = grounds.map((ground) => paintOf(values, ground));

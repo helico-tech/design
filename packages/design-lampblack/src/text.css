@@ -1,0 +1,99 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Titles are heavier and darker than the rest, and hardly larger. */
+    [data-slot='text'] {
+      color: var(--ui-color-text);
+
+      &[data-variant='body'] {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      &[data-variant='caption'] {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-variant='label'] {
+        font-size: var(--ui-text-ui-md);
+        font-weight: var(--ui-weight-medium);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      &[data-variant='heading'] {
+        font-size: var(--ui-text-ui-lg);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-lg);
+        letter-spacing: -0.005em;
+        text-wrap-style: balance;
+      }
+
+      &[data-variant='title'] {
+        font-size: var(--ui-text-ui-2xl);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-2xl);
+        letter-spacing: -0.012em;
+        text-wrap-style: balance;
+      }
+
+      /* Mono letters are wide, so inside a sentence they are a little smaller. */
+      &[data-variant='code'] {
+        /* Also as an item of a stack, which would stretch it. */
+        inline-size: fit-content;
+        padding: 1px 4px;
+        border-radius: var(--ui-radius-sm);
+        background: var(--lb-fill-hover);
+        font-family: var(--ui-font-mono);
+        font-size: 0.92em;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+
+      &[data-variant='reading'] {
+        max-inline-size: 68ch;
+        font-family: var(--ui-font-reading);
+        font-size: var(--ui-text-reading-md);
+        line-height: var(--ui-leading-reading-md);
+        letter-spacing: -0.005em;
+        text-wrap-style: pretty;
+      }
+
+      /* One line may be longer than a line of reading text. */
+      &[data-truncate] {
+        max-inline-size: 100%;
+      }
+
+      &[data-tone='secondary'] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      /* The name of a fact is not heavier than the fact next to it. */
+      &[data-variant='label'][data-tone='secondary'] {
+        font-weight: var(--ui-weight-regular);
+      }
+
+      &[data-tone='accent'] {
+        color: var(--ui-color-accent-text);
+      }
+
+      &[data-tone='success'] {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    /* In a narrow pane a title is a label for a few lines, not the start of a chapter. */
+    :is([data-pane='inspector'], [data-slot='app-shell-drawer']) [data-slot='text'][data-variant='heading'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      letter-spacing: normal;
+    }
+  }
+}

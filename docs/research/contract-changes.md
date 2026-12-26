@@ -13,7 +13,9 @@ every design.
 
 ## 0. Summary
 
-- None of the gaps is closed today (VERIFIED).
+- **Done since this review:** A1 to A9. What was built differently from the text here is in
+  `docs/adr/0002-the-frame-of-an-app-in-six-designs.md`. The rest is open.
+- None of the gaps was closed when this was written (VERIFIED).
 - **Nine changes come before Lampblack.** Two of them (A1, A2) are defects that people see today in Cupertino and
   Switchyard.
 - Every change to the 18 built components gets dearer with each design: it costs CSS in 2 designs now and in 6 later.

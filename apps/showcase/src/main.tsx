@@ -1,5 +1,6 @@
 import '@fontsource-variable/geist-mono/index.css';
 import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/jetbrains-mono/index.css';
 import '@helico-tech/ui/structure.css';
 import './showcase.css';
 import * as React from 'react';

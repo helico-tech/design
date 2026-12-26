@@ -10,13 +10,16 @@ export {
 } from './provider';
 export {
   checkShellLayout,
+  omittableParts,
   shellParts,
   shellRegions,
+  type OmittablePart,
   type ShellLayout,
   type ShellPart,
   type ShellRegion,
   type ShellRegionName,
   type ShellRow,
+  type ShellSituation,
 } from './shell-layout';
 export { englishStrings, type UiStrings } from './strings';
 export {

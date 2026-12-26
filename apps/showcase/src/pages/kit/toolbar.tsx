@@ -5,7 +5,7 @@ import { lookOf, looks, Matrix, Panel, Specimen } from '../../kit/matrix';
 export default function ToolbarKit(): React.ReactElement {
   return (
     <>
-      <Matrix title="Display and size" rows={['xs', 'sm', 'md', 'lg']} columns={['icon', 'label']}>
+      <Matrix title="Display and size" rows={['xs', 'sm', 'md', 'lg']} columns={['icon', 'primaryLabel', 'label']}>
         {(size, display) => (
           <Toolbar label={`Text, ${size} ${display}`} size={size} display={display}>
             <ToolbarGroup label="Style">
@@ -22,19 +22,24 @@ export default function ToolbarKit(): React.ReactElement {
               <ToolbarButton icon={<AlignCenter />}>Centre</ToolbarButton>
               <ToolbarButton icon={<AlignRight />}>Right</ToolbarButton>
             </ToolbarGroup>
+            <ToolbarButton icon={<Printer />} primary>
+              Print
+            </ToolbarButton>
           </Toolbar>
         )}
       </Matrix>
       <Matrix
         title="States of a button"
-        rows={['icon', 'label']}
-        columns={[...looks, 'disabled', 'loading', 'primary', 'danger']}
+        note="With primaryLabel only the main action shows its name."
+        rows={['icon', 'primaryLabel', 'label']}
+        columns={[...looks, 'pressed', 'disabled', 'loading', 'primary', 'danger']}
       >
         {(display, state) => (
           <Toolbar label={`${display} ${state}`} display={display}>
             <ToolbarButton
               icon={state === 'danger' ? <Trash2 /> : <Printer />}
               data-look={lookOf(state)}
+              pressed={state === 'pressed' ? true : undefined}
               disabled={state === 'disabled'}
               loading={state === 'loading'}
               primary={state === 'primary'}

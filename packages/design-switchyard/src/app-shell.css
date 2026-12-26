@@ -32,11 +32,6 @@
       border-block-end: 1px solid var(--ui-color-separator);
       background: var(--ui-color-chrome);
 
-      /* The search has a smallest width, so the bar must not make its place smaller than that. */
-      > [data-slot='app-shell-row'] > [data-side='end'] {
-        min-inline-size: min-content;
-      }
-
       [data-narrow] > & {
         padding-inline: var(--ui-space-sm) var(--ui-space-md);
 
@@ -101,7 +96,10 @@
       )
       > [data-region='topBar']
       [data-part='brand'] {
+      /* The empty room behind the name goes before the trail does. */
+      flex-shrink: 99999;
       inline-size: calc(var(--ui-sidebar-width) + var(--ui-pane-padding) - 17px - var(--ui-space-sm));
+      min-inline-size: min-content;
 
       + [data-part='breadcrumbs']::before {
         display: none;
@@ -124,22 +122,13 @@
       }
 
       &[data-part='search'] {
-        flex: 0 1 auto;
-        inline-size: 280px;
         min-inline-size: 132px;
-
-        > * {
-          flex: 1;
-          min-inline-size: 0;
-        }
+        max-inline-size: 280px;
       }
     }
 
-    /* A block and not a flex row, so that a long name ends in an ellipsis on a small phone. */
     [data-slot='app-shell-brand'] {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      gap: 10px;
       color: var(--sy-text-strong);
       font-size: var(--ui-text-ui-md);
       font-weight: var(--ui-weight-strong);
@@ -148,11 +137,8 @@
 
     /* The mark is the one place where the brand colour is always on. */
     [data-slot='app-shell-brand-icon'] {
-      display: inline-block;
       inline-size: 20px;
       block-size: 20px;
-      margin-inline-end: 10px;
-      vertical-align: -5px;
       color: var(--ui-color-brand);
     }
 

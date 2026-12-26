@@ -18,8 +18,16 @@ export default function BreadcrumbsKit(): React.ReactElement {
           </ForceLook>
         )}
       </Matrix>
-      <Panel title="Little room" note="The page that is open is cut last.">
-        {([160, 240, 320, 480] as const).map((width) => (
+      <Panel title="Beside a title" note="The heading names the page, so the path stops before it.">
+        <Specimen>
+          <Breadcrumbs aria-label="Trail of parents" items={trail.slice(0, -1)} endsWithCurrent={false} />
+        </Specimen>
+      </Panel>
+      <Panel
+        title="Little room"
+        note="Without room for every step only the way back to the level above is left. Screen readers still hear the open page."
+      >
+        {([160, 240, 320, 480, 720] as const).map((width) => (
           <Specimen key={width} width={width}>
             <Breadcrumbs
               aria-label={`Trail, ${width} px`}

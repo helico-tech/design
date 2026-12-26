@@ -2,7 +2,7 @@
 
 One component library (`packages/ui`) whose components work unchanged in every design (`packages/design-*`). The owner's
 decisions in `docs/research/000-owner-decisions.md` are binding. The contract is explained in
-`docs/adr/0001-one-library-many-designs.md`.
+`docs/adr/0001-one-library-many-designs.md`, the frame of an app in `docs/adr/0002-the-frame-of-an-app-in-six-designs.md`.
 
 ## Rules
 
@@ -46,7 +46,11 @@ Finish with `pnpm run ci`.
      empty ones (`data-loading=""`).
    - Pass `...props` and `ref` on. Say in the props what a person must know and TypeScript cannot say.
    - Popups go in the portal of `useDesign()`. Words come from `strings`. Sizes come from `useControlSize`.
+   - Something in a list that can be late or cancelled takes `StatusProps` from `core/status.ts`.
+   - A part of a bar that gives up something when there is no room uses `useRoom`.
    - A part that scrolls uses `useScrollTabStop`, or the keyboard cannot scroll a long text in it.
+   - A component with a title renders its header first, and the title has a slot of its own. A design may put it elsewhere
+     with CSS.
    - The content of a popup goes in `LayerBoundary`, or it inherits settings of the bar or field it opens from.
    - A container that handles events ignores those from outside its own element: React events pass through portals.
    - A control that keeps its value in React uses `useFormReset`.
@@ -85,7 +89,17 @@ Finish with `pnpm run ci`.
 - No `!important`, `url()`, `@font-face` or browser prefixes that the browsers in the tests do not need.
 - If a slot or state needs nothing in this design, say why: `/* @unstyled hover: a Mac shows only another pointer */`.
   A variant cannot be left out.
+- Never `::placeholder`, because Firefox does not paint it in `@scope`. For another colour, set
+  `--ui-color-text-placeholder` on the input.
+- `text-wrap-style`, never `text-wrap`: that also ends the `nowrap` of a text that is cut off.
+- A finger and more contrast win from density. A size for touch is at least the one of `relaxed`, or `pnpm gen` fails.
 - Check forced colours (`@media (forced-colors: active)`) for anything that shows a state by its background alone.
+- The value of a meter, progress bar, slider, switch or bar in a chart is an element of its own. In forced colours it gets
+  a border, or `forced-color-adjust: none` with `CanvasText`, or it is gone. Test it with pixels in Chromium: WebKit
+  reports forced colours but does not paint them.
+- On a selected row a design gives the public text, status and border tokens new values, and components read only public
+  tokens there. Then an icon, badge or chart in the row is right too. If the normal colours stay, prove them in
+  `tokens/contrast.json`.
 
 ## Add a design
 
@@ -96,16 +110,20 @@ and write it down in an ADR.
 2. `tokens/<id>.resolver.json` with the token files. `pnpm gen` lists each public token that is missing. Every token has a
    light and a dark value. Private tokens have one short prefix.
 3. `src/index.ts` exports `export const <id> = defineDesign({...})`. TypeScript asks for every option, and `defineDesign`
-   checks that each part of the app frame has one place or is in `omit`.
+   checks that each part of the app frame has one place on the screen. Only `brand`, `breadcrumbs` and `history` may be in
+   `omit`. `closed: null` puts the parts of a closed sidebar beside the title. `breadcrumbs: 'parents'` is for a path right
+   next to the title.
 4. One CSS file per component and `src/styles.css` that imports them. `pnpm check <id>` lists what is missing.
 5. Pairs of private colours that lie on each other go in `tokens/contrast.json`, so that their contrast is checked too.
 
-Showcase, tests and checks find the folder by themselves.
+Showcase, tests and checks find the folder by themselves. Only a font that no other design uses needs a hand: the package of
+Fontsource in `apps/showcase` (`package.json` and `src/main.tsx`), a row in `THIRD_PARTY_NOTICES.md` and a line in `README.md`.
 
 ## Add a page
 
 1. Write `apps/showcase/src/pages/<name>.tsx` with components of `ui` only, and invented data in `src/data`. Layout is
-   `AppShell`, `Stack` and `FormSection`.
+   `AppShell`, `Stack` and `FormSection`. Other views of the page go in `views`, filter and order in `viewActions`. Always
+   give the whole path in `breadcrumbs`: the design decides how much of it shows.
 2. Add it to `pages/registry.ts`. The tests then open it in every design, light and dark, on a phone and mirrored.
 3. State that a link must keep, such as the open row, goes in the address with `useQueryState`.
 4. Add a test of one real task to `tests/e2e`.
@@ -115,6 +133,8 @@ Showcase, tests and checks find the folder by themselves.
 - `pnpm test components/button` runs one file. `pnpm test --project tools` runs only the Node tests.
 - A console warning fails a test. `takeConsoleMessages()` is for a test that causes one on purpose.
 - WebKit skips buttons with Tab, as Safari does. Use `pressTab()` from `tests/support/render.tsx`.
+- `components/pixels.test.tsx` looks at what a browser paints, and is the only file that also runs in Firefox. Use it for
+  a defect that `getComputedStyle` does not show.
 - `pnpm e2e` tests `dist`. Run `pnpm build` first, or you test yesterday's code.
 - A new rule in `check` needs a test that breaks it: `tests/tools/check-designs.test.ts` or `check-source.test.ts`.
 - `tests/fixtures/third-design.ts` makes a design from the contract alone. If a change breaks it, the change also breaks

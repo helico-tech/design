@@ -1,0 +1,36 @@
+{
+  "ui": {
+    "color": {
+      "text-secondary": {
+        "$type": "color",
+        "$value": "{ui.color.text}"
+      },
+      "text-tertiary": {
+        "$type": "color",
+        "$value": "{lb.strong-tertiary}"
+      },
+      "text-placeholder": {
+        "$type": "color",
+        "$value": "{lb.strong-tertiary}"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "{lb.strong-separator}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{ui.color.border-control}"
+      }
+    }
+  },
+  "lb": {
+    "control-edge": {
+      "$type": "color",
+      "$value": "{ui.color.border-control}"
+    },
+    "on-edge": {
+      "$type": "color",
+      "$value": "{ui.color.text}"
+    }
+  }
+}

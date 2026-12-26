@@ -1,0 +1,43 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='tooltip-positioner'] {
+      /* It never answers to the pointer, so it cannot cover the control below it. */
+      pointer-events: none;
+    }
+
+    /* The same ground as a menu. No arrow and no animation. */
+    [data-slot='tooltip'] {
+      display: flex;
+      gap: var(--ui-space-sm);
+      align-items: center;
+      max-inline-size: min(260px, var(--available-width));
+      padding: 4px 7px;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-md);
+      background: var(--lb-overlay-high);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='tooltip-shortcut'] {
+      display: flex;
+      flex: none;
+      gap: 2px;
+      margin-inline-end: -2px;
+    }
+
+    /* A key cap. It is as high as the line of text, so a tooltip with keys is not taller than one without. */
+    [data-slot='tooltip-key'] {
+      min-inline-size: 16px;
+      padding-inline: 3px;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      line-height: 14px;
+      text-align: center;
+    }
+  }
+}

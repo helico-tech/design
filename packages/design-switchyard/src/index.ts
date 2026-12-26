@@ -23,7 +23,10 @@ export const switchyard: DesignDefinition = defineDesign({
           toolbarDisplay: 'icon',
         },
         pageHeader: {
-          rows: [{ start: ['title'], end: ['actions'] }],
+          rows: [
+            { start: ['title'], end: ['actions'] },
+            { start: ['views'], end: ['viewActions'] },
+          ],
           controlSize: 'md',
           toolbarDisplay: 'label',
         },
@@ -41,12 +44,16 @@ export const switchyard: DesignDefinition = defineDesign({
           rows: [
             { start: ['breadcrumbs'], end: ['search'] },
             { start: ['title'], end: ['actions'] },
+            { start: ['views'], end: ['viewActions'] },
           ],
           controlSize: 'md',
           toolbarDisplay: 'label',
         },
         omit: ['history'],
       },
+      closed: null,
+      // The path is in the bar of the app, far from the title of the page.
+      breadcrumbs: 'full',
       collapsedSidebar: 'rail',
       sidebarRange: [208, 384],
       inspectorRange: [280, 480],

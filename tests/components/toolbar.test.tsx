@@ -1,10 +1,10 @@
 import { DesignProvider, Select, Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from '@helico-tech/ui';
-import type * as React from 'react';
+import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { designs } from '../support/designs';
-import { pressTab, renderIn, slot, slots } from '../support/render';
+import { pressTab, renderIn, settle, settleSize, slot, slots } from '../support/render';
 
 const icon = <svg viewBox="0 0 24 24" />;
 
@@ -90,6 +90,34 @@ describe.each(designs)('Toolbar in $id', (design) => {
     }
   });
 
+  test.each(['icon', 'primaryLabel', 'label'] as const)(
+    'the main action has its name, its place and its look when others show as %s',
+    async (display) => {
+      const screen = await renderIn(
+        design,
+        <Toolbar label="Crossing" display={display}>
+          <ToolbarButton icon={icon}>Print</ToolbarButton>
+          <ToolbarButton icon={icon} primary>
+            Add crossing
+          </ToolbarButton>
+          <ToolbarButton icon={icon}>Copy</ToolbarButton>
+        </Toolbar>,
+      );
+      const main = screen.getByRole('button', { name: 'Add crossing' });
+      await expect.element(main).toHaveAttribute('data-variant', 'primary');
+      await expect.element(main).toHaveAttribute('data-slot', display === 'icon' ? 'icon-button' : 'button');
+      const other = screen.getByRole('button', { name: 'Print' });
+      await expect.element(other).toHaveAttribute('data-slot', display === 'label' ? 'button' : 'icon-button');
+      await expect.element(other).toHaveAttribute('data-variant', display === 'label' ? 'secondary' : 'ghost');
+      await pressTab();
+      await expect.element(other).toHaveFocus();
+      await userEvent.keyboard('{ArrowRight}');
+      await expect.element(main).toHaveFocus();
+      await userEvent.keyboard('{ArrowRight}');
+      await expect.element(screen.getByRole('button', { name: 'Copy' })).toHaveFocus();
+    },
+  );
+
   test('blocks an action that is still working', async () => {
     const onClick = vi.fn();
     const screen = await renderIn(
@@ -169,6 +197,64 @@ describe.each(designs)('Toolbar in $id', (design) => {
       await expect.poll(shown).toEqual(['Print', 'Watch', 'Mute', 'Copy', 'Add']);
     },
   );
+
+  test('the focus goes with an action into the menu, and back out of it', async () => {
+    const at = (width: number, names = ['Print', 'Copy to tomorrow', 'Assign a berth']): React.ReactElement => (
+      <DesignProvider design={design}>
+        <div style={{ width }}>
+          <Toolbar label="Crossing" display="label">
+            {names.map((name) => (
+              <ToolbarButton key={name}>{name}</ToolbarButton>
+            ))}
+          </Toolbar>
+        </div>
+      </DesignProvider>
+    );
+    const screen = await render(at(900));
+    const more = screen.getByRole('button', { name: 'More actions' });
+    // Room for the first one and the menu.
+    const little = screen.getByRole('button', { name: 'Print' }).element().getBoundingClientRect().width + 80;
+    screen.getByRole('button', { name: 'Assign a berth' }).element().focus();
+    await screen.rerender(at(little));
+    await expect.element(more).toHaveFocus();
+    await settleSize();
+    await expect.element(more).toHaveFocus();
+    // The arrow keys go on from there.
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.element(screen.getByRole('button', { name: 'Print' })).toHaveFocus();
+    // An action that stays keeps the focus.
+    await screen.rerender(at(little - 10));
+    await settleSize();
+    await expect.element(screen.getByRole('button', { name: 'Print' })).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(more).toHaveFocus();
+    await screen.rerender(at(900));
+    await expect.element(screen.getByRole('button', { name: 'Copy to tomorrow' })).toHaveFocus();
+  });
+
+  test('a choice in the menu that makes the menu go away does not lose the focus', async () => {
+    function Views(): React.ReactElement {
+      const [view, setView] = React.useState('Log');
+      return (
+        <div style={{ width: view === 'Log' ? 200 : 900 }}>
+          <Toolbar label="Views" display="label">
+            {['Plan', 'Log', 'Timeline of the day', 'Map of the harbour'].map((name) => (
+              <ToolbarButton key={name} pressed={view === name} onClick={() => setView(name)}>
+                {name}
+              </ToolbarButton>
+            ))}
+          </Toolbar>
+        </div>
+      );
+    }
+    const screen = await renderIn(design, <Views />);
+    await screen.getByRole('button', { name: 'More actions' }).click();
+    await screen.getByRole('menuitemcheckbox', { name: 'Map of the harbour' }).click();
+    await expect.element(screen.getByRole('button', { name: 'Map of the harbour' })).toBeVisible();
+    await settle();
+    expect(slot('toolbar').contains(document.activeElement), document.activeElement?.outerHTML).toBe(true);
+  });
 
   test('an action in the menu does not keep a stop for the arrow keys, and a Select has one', async () => {
     const screen = await renderIn(

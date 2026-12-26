@@ -1,9 +1,10 @@
 import { Breadcrumbs, Button, DesignProvider, Field, FormSection, Stack, Text, TextField } from '@helico-tech/ui';
-import type * as React from 'react';
+import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { designs } from '../support/designs';
-import { renderIn, slot, slots } from '../support/render';
+import { pressTab, renderIn, slot, slots } from '../support/render';
 
 describe.each(designs)('Content in $id', (design) => {
   test('Breadcrumbs: links to the levels above, and names the page itself', async () => {
@@ -68,6 +69,31 @@ describe.each(designs)('Content in $id', (design) => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 
+  test('Text: cuts one line in every variant', async () => {
+    const long = 'The night boat to Oosterbaai leaves from the northern terminal while the bridge is closed. '.repeat(
+      4,
+    );
+    const variants = ['body', 'caption', 'label', 'heading', 'title', 'code', 'reading'] as const;
+    await renderIn(
+      design,
+      <div style={{ width: 300 }}>
+        {variants.map((variant) => (
+          <React.Fragment key={variant}>
+            <Text variant={variant} truncate>
+              Boat
+            </Text>
+            <Text variant={variant} truncate>
+              {long}
+            </Text>
+          </React.Fragment>
+        ))}
+      </div>,
+    );
+    const height = (index: number): number => slots('text')[index]!.getBoundingClientRect().height;
+    expect(variants.map((_, index) => height(index * 2 + 1))).toEqual(variants.map((_, index) => height(index * 2)));
+    for (const text of slots('text')) expect(text.getBoundingClientRect().width).toBeLessThanOrEqual(300);
+  });
+
   test('Stack: goes down or across, and mirrors itself', async () => {
     await renderIn(
       design,
@@ -103,7 +129,7 @@ describe.each(designs)('Content in $id', (design) => {
     for (const name of ['breadcrumbSeparator', 'search'])
       expect(icon(name)?.closest('[aria-hidden="true"]')).not.toBeNull();
     const direction = (name: string): string => getComputedStyle(icon(name) ?? document.body).scale;
-    expect(direction('breadcrumbSeparator')).toBe('-1 1');
+    for (const name of ['breadcrumbSeparator', 'back']) expect(direction(name), name).toBe('-1 1');
     expect(direction('search')).toBe('none');
   });
 
@@ -127,35 +153,96 @@ describe.each(designs)('Content in $id', (design) => {
     expect(slots('breadcrumbs-item').map((item) => item.textContent)).toEqual(['Fleet', 'Tij', 'Tij']);
   });
 
-  test('Breadcrumbs: the levels above make room before the page itself does', async () => {
-    const at = (width: number): React.ReactElement => (
-      <DesignProvider design={design}>
-        <div style={{ width }}>
-          <Breadcrumbs
-            items={[
-              { label: 'Veldhaven Ferries', href: '#home' },
-              { label: 'Maintenance and inspection', href: '#maintenance' },
-              { label: 'Yearly dry dock' },
-            ]}
-          />
-        </div>
-      </DesignProvider>
+  test('Breadcrumbs: stops at the level above when a heading names the page', async () => {
+    const screen = await renderIn(
+      design,
+      <Breadcrumbs
+        endsWithCurrent={false}
+        items={[
+          { label: 'Fleet', href: '#fleet' },
+          { label: 'Ferries', href: '#ferries' },
+        ]}
+      />,
     );
-    const screen = await render(at(1000));
-    const cut = (element: HTMLElement | undefined): boolean =>
-      (element?.scrollWidth ?? 0) > (element?.clientWidth ?? 0);
-    const current = (): HTMLElement | undefined => slots('breadcrumbs-text').at(-1);
-    const links = (): HTMLElement[] => slots('breadcrumbs-link');
-    expect([...links(), current()].map(cut)).toEqual([false, false, false]);
-    const full = slot('breadcrumbs-list').lastElementChild!.getBoundingClientRect().right;
-    await screen.rerender(at(Math.ceil(full * 0.7)));
-    expect(cut(links()[1])).toBe(true);
-    expect(cut(current())).toBe(false);
-    // What is left of a name ends where the next separator starts, without a hole.
-    const [, second] = links();
-    const separator = slots('breadcrumbs-separator')[1];
-    const gap = (separator?.getBoundingClientRect().left ?? 0) - (second?.getBoundingClientRect().right ?? 0);
-    expect(gap).toBeLessThanOrEqual(12);
+    expect(
+      screen
+        .getByRole('link')
+        .all()
+        .map((link) => link.element().textContent),
+    ).toEqual(['Fleet', 'Ferries']);
+    expect(slots('breadcrumbs-separator')).toHaveLength(2);
+    expect(document.querySelector('[aria-current]')).toBeNull();
+  });
+
+  test.each(['ltr', 'rtl'] as const)(
+    'Breadcrumbs: without room for every step only the way back is left, %s',
+    async (direction) => {
+      const at = (width: number): React.ReactElement => (
+        <DesignProvider design={design} direction={direction}>
+          <div style={{ width }}>
+            <Breadcrumbs
+              items={[
+                { label: 'Veldhaven Ferries', href: '#home' },
+                { label: 'Maintenance', href: '#maintenance' },
+                { label: 'Yearly dry dock' },
+              ]}
+            />
+          </div>
+          <button type="button">After</button>
+        </DesignProvider>
+      );
+      const screen = await render(at(1000));
+      const seen = (): string[] =>
+        [...slots('breadcrumbs-link'), ...slots('breadcrumbs-text')]
+          .filter((element) => element.closest('li')!.getBoundingClientRect().width > 1)
+          .map((element) => element.textContent);
+      const all = ['Veldhaven Ferries', 'Maintenance', 'Yearly dry dock'];
+      expect(seen()).toEqual(all);
+      expect(slots('breadcrumbs-back').every((arrow) => arrow.getBoundingClientRect().width === 0)).toBe(true);
+
+      const boxes = slots('breadcrumbs-item').map((item) => item.getBoundingClientRect());
+      const full = Math.max(...boxes.map(({ right }) => right)) - Math.min(...boxes.map(({ left }) => left));
+      const first = screen.getByRole('link', { name: 'Veldhaven Ferries' });
+      first.element().focus();
+      await screen.rerender(at(Math.floor(full - 20)));
+      await expect.poll(seen).toEqual(['Maintenance']);
+      const link = screen.getByRole('link', { name: 'Maintenance', exact: true });
+      // Its own name is whole, and the arrow points back in the direction of reading.
+      expect(link.element().scrollWidth).toBeLessThanOrEqual(link.element().clientWidth);
+      const arrow = link.element().querySelector('[data-slot="breadcrumbs-back"]')!.getBoundingClientRect();
+      const box = link.element().getBoundingClientRect();
+      expect(arrow.width).toBeGreaterThan(0);
+      expect(arrow.left - box.left < box.right - arrow.right).toBe(direction === 'ltr');
+      // Screen readers still hear where they are, and the keyboard finds only what people see.
+      await expect.element(screen.getByText('Yearly dry dock')).toHaveAttribute('aria-current', 'page');
+      expect(screen.getByRole('listitem').all()).toHaveLength(2);
+      expect(slots('breadcrumbs-separator').every((one) => one.getBoundingClientRect().width === 0)).toBe(true);
+      // The link that had the focus is gone, so the way back has it.
+      await expect.element(link).toHaveFocus();
+      await pressTab();
+      await expect.element(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+
+      await screen.rerender(at(40));
+      await expect.poll(() => link.element().scrollWidth > link.element().clientWidth).toBe(true);
+      expect(slot('breadcrumbs').getBoundingClientRect().width).toBeLessThanOrEqual(40);
+
+      await screen.rerender(at(1000));
+      await expect.poll(seen).toEqual(all);
+    },
+  );
+
+  test('Breadcrumbs: without a link above it keeps the name of the page', async () => {
+    await renderIn(
+      design,
+      <div style={{ width: 100 }}>
+        <Breadcrumbs items={[{ label: 'Maintenance and inspection' }, { label: 'Yearly dry dock and paint' }]} />
+      </div>,
+    );
+    const [above, current] = slots('breadcrumbs-item').map((item) => item.getBoundingClientRect());
+    expect(above?.width).toBe(0);
+    expect(current?.width).toBeGreaterThan(50);
+    expect(current?.width).toBeLessThanOrEqual(112);
   });
 
   test('A word without a place to break never makes the page wider', async () => {

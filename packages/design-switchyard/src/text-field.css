@@ -75,11 +75,6 @@
       :is([data-size='md'], [data-size='lg']) > & {
         padding-block-end: 1px;
       }
-
-      &::placeholder {
-        color: var(--ui-color-text-placeholder);
-        opacity: 1;
-      }
     }
 
     /* An icon stands in the field. Text such as `https://` or `ms` gets a compartment of its own. */
@@ -154,8 +149,8 @@
       ) {
       background: var(--ui-color-raised);
 
-      > [data-slot='text-field-input']::placeholder {
-        color: var(--ui-color-text-secondary);
+      > [data-slot='text-field-input'] {
+        --ui-color-text-placeholder: var(--ui-color-text-secondary);
       }
     }
 
@@ -215,10 +210,10 @@
 
       > :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix'], [data-slot='text-field-input']) {
         color: inherit;
+      }
 
-        &::placeholder {
-          color: inherit;
-        }
+      > [data-slot='text-field-input'] {
+        --ui-color-text-placeholder: currentColor;
       }
     }
 

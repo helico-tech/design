@@ -2,7 +2,7 @@ import { Field, Select, TextField } from '@helico-tech/ui';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs, packagedDesigns } from '../support/designs';
-import { openPopups, pressTab, renderIn, settle, slot, slots } from '../support/render';
+import { holdFrames, openPopups, pressTab, renderIn, settle, slot, slots } from '../support/render';
 
 const ports = [
   { value: 'veldhaven', label: 'Veldhaven' },
@@ -34,6 +34,21 @@ describe.each(designs)('Select in $id', (design) => {
     await expect.element(trigger).toHaveFocus();
     await expect.element(trigger).toHaveTextContent('Oosterbaai');
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith('oosterbaai');
+  });
+
+  test('takes the next key at once, before the browser has drawn a frame', async () => {
+    const screen = await renderIn(design, <Select aria-label="Port" items={ports} defaultValue="veldhaven" />);
+    await pressTab();
+    const release = holdFrames();
+    try {
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(highlighted).toBe('Veldhaven');
+      await userEvent.keyboard('{End}');
+      await expect.poll(highlighted).toBe('Oosterbaai');
+      await expect.element(screen.getByRole('option', { name: 'Oosterbaai' })).toHaveFocus();
+    } finally {
+      release();
+    }
   });
 
   test('finds an option by typing, and Escape changes nothing', async () => {

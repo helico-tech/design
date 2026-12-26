@@ -7,22 +7,28 @@ Date: 2026-12-26. Status: proposal, ready to build. The owner chose this look fr
 DRAWN: built with the real components of `packages/ui` and looked at in Chromium. ASSUMED: not checked, so check it
 before you rely on it.
 
-**What was proven.** A copy of this repo in a scratch folder held a full `design-rulingpen`: tokens, options and one CSS
-file per component. The checks of the repo itself passed on it: `styles all 103 slots of 18 components, with every
-variant and state` and `contrast rulingpen: 3318 pairs`. The source of that package is in the appendix, because scratch
-folders disappear. Not run: the component tests, Firefox and WebKit.
+**What was proven.** On 2026-12-26 this file was repaired: tables, code and CSS were taken out of it by script and built as
+the package `design-rulingpen` in a copy of the repo. At commit `e550aa5` its own checks say
+`styles all 115 slots of 20 components, with every variant and state` and `contrast rulingpen: 3374 pairs`. A second copy
+has the contract changes A1 to A9 as they were in the repo later that day, not yet committed
+([ADR 2](../adr/0002-the-frame-of-an-app-in-six-designs.md)). There it says 117 slots and 10122 pairs, and the build, the
+types, the component tests and the browser tests of the repo pass for this design in Chromium and WebKit. One tool test
+fails for every new design, because it holds a list with the names of two (`check-source.test.ts`). Firefox was not run. The pictures below are older than the repair: they
+show another text font (see D7) and no row for views.
+
+**It needs the changes A1 to A9** of [contract-changes.md](contract-changes.md). This spec is written for them.
 
 ## 0. Decisions
 
 | No. | Question | Decision |
 | --- | --- | --- |
-| **D1** | Cancelled, late and destructive things did not stand out | A **red pencil** is the second ink, as on a real corrected drawing. Red words mean wrong or lost. A red line under words in ink means late or watch. Everything else stays ink. The version without red is one attribute: `data-rp-pencil="none"` |
+| **D1** | Cancelled, late and destructive things did not stand out | A **red pencil** is the second ink, as on a real corrected drawing. Red words mean wrong or lost. A red line under words in ink means late or watch. Everything else stays ink. **Red is the standard: the coordinator chose it as the default and told the owner. The owner has not confirmed it.** The version without red stays one attribute: `data-rp-pencil="none"` |
 | **D2** | The numeral 1 in titles was a bare stroke | **National Park Variable** at weight 480 replaces Routed Gothic. Same drawn letters, but the 1 has a flag, figures can be tabular and there is kerning |
 | **D3** | Focus marks touched the neighbours in bars and tables | Three forms of one mark. Free controls: outline with lines that run past the corners. Bars and small controls: outline only. Rows and cells: outline inside |
 | **D4** | Hatch on 1x screens | At 1x the hatch is made of whole pixels: no grey, no moiré. Sharper screens get a gradient |
 | **D5** | Many outlined boxes in long forms | From four fields in one section on, the fields of that page or dialog join into one block with thin lines, as in a parts list |
 | **D6** | No paper margin on phones | The top bar carries a scale ruler instead of the margin. The title block becomes the last strip |
-| **D7** | Fonts and licences for all scripts | Everything is OFL-1.1 and on npm. Table in 3.4 |
+| **D7** | Fonts and licences | Everything is OFL-1.1 and on npm. Table in 3.4. Text is Fira Sans and Fira Mono. The first draft had IBM Plex, but the house rules allow no fonts or names of IBM in `packages` and `apps`. **Not confirmed by the owner:** the pictures still show Plex |
 
 Pictures, all in `.shots/`:
 
@@ -74,12 +80,13 @@ Real corrected drawings use two inks: the drawing, and the corrector. So red has
 | Destructive, primary | Solid red | Solid ink: **the same as every main button** |
 | Question before a loss | Dense red hatch along the start edge, red framed icon | The same in ink |
 | Error in a field | 2 px red edge, red name, icon and words | 2 px ink edge, icon and words |
-| Late, watch | Words in ink, 2 px red line under them, red icon | 2 px ink line under them |
-| Cancelled | Red words with icon; the row is struck through, thin and red | Bold with a double line; row struck through in ink |
+| Late, watch (`tone="warning"`) | Words in ink, 2 px red line under them, red icon | 2 px ink line under them |
+| Cancelled (`tone="danger"` with `struck="Cancelled"`) | Red words with icon; the name is struck through, thin and red | Bold with a double line; name struck through in ink |
 | Corrected value | Old value struck in red, new value red | Old value struck, new value bold |
-| Good, on time | Ink with icon | The same |
+| Good, on time | Ink in 500, with icon | The same |
 
-**Advice: A, the red pencil.** The one-ink version is purer, and it still says everything in words and icons. But its
+**Standard: A, the red pencil.** This is the default that the coordinator chose and told the owner; the owner has not
+confirmed it. If the owner takes one ink, set the attribute on the page, or make `none` the default of the modifier. The one-ink version is purer, and it still says everything in words and icons. But its
 Delete button looks exactly like Save, and in a list a late crossing is hard to find. Both were drawn, light and dark.
 
 Red against ink is also safe for people who are colour-blind: difference 14.7 for red-blind (protan) and 28.2 for normal
@@ -141,7 +148,7 @@ real form of the drawing world, the parts list.
 - The bar has a 2 px line with a ruler under it: a division every 8 px, a long one every 40 px, the first long one on the
   content edge (16 px).
 - The title block is a strip of 44 px at the bottom: name of the app, then the person. It keeps the safe area free.
-- Words stay on buttons, icons go: three actions fit on one line of 358 px.
+- Words stay on buttons, icons go: three actions fit on one line of 358 px. What does not fit goes into the menu "More".
 - Dialogs come from the bottom edge with a 2 px line on top. The red hatch stays at the start edge.
 
 ## 3. Tokens
@@ -149,7 +156,8 @@ real form of the drawing world, the parts list.
 All public tokens of `packages/ui/src/design/tokens.ts`, in its order. Files: `base`, `light`, `dark`,
 `density-compact`, `density-relaxed`, `pointer-coarse`, `contrast-more`, `motion-reduced`, `pencil-none` and
 `rulingpen.resolver.json`. Order of the modifiers: scheme, density, pointer, pencil, contrast, motion. `pencil` is a
-private modifier with the contexts `red` and `none`; the token tool turns it into `[data-rp-pencil='none']` (VERIFIED).
+private modifier with the contexts `red` (the default, no file) and `none`; the token tool turns it into
+`[data-rp-pencil='none']` (VERIFIED). Its values are in 3.8.
 
 ### 3.1 Colour
 
@@ -245,17 +253,24 @@ nearly black grounds, and here they need it for contrast. Hue is never alone: da
 
 | `--rp-…` | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `grid` | `#CBD7E8` | `#34548A` | Lines of 40 px in charts and canvas |
-| `grid-minor` | `#E7EDF5` | `#24426F` | Lines of 8 px |
 | `line-field` | `#7389B1` | `#86A3D3` | Lighter edge: joined fields, chips |
 | `line-off` | `#8CA0C2` | `#7E9CCF` | Dashed edge of what is not available |
 | `pencil` | `#B4232A` | `#FF9C93` | Red pencil: lines and icons |
 | `danger-hover` | `#981A21` | `#FFB9B3` |  |
 | `danger-active` | `#7C1118` | `#FFCCC7` |  |
 
+**These come with a later component.** No CSS uses them yet, so they are not in the token files of the first build. Add
+them with `ChartFrame` (batch 13) or `Canvas` (batch 18), together with their pair in `contrast.json`: `text` on `grid`.
+
+| `--rp-…` of later | Light | Dark | More contrast, light | More contrast, dark | Use |
+| --- | --- | --- | --- | --- | --- |
+| `grid` | `#CBD7E8` | `#34548A` | `#A6B7D2` | `#51719F` | Lines of 40 px |
+| `grid-minor` | `#E7EDF5` | `#24426F` | | | Lines of 8 px |
+
+
 | `--rp-…` | Value | Compact | Relaxed | Touch | Use |
 | --- | --- | --- | --- | --- | --- |
-| `font-lettering` | `"National Park Variable", "National Park", "IBM Plex Sans Variable", "IBM Plex Sans", sans-serif` |  |  |  | Titles, names, heads |
+| `font-lettering` | `"National Park Variable", "National Park", "Fira Sans", sans-serif` |  |  |  | Titles, names, heads |
 | `weight-lettering` | `480` |  |  |  |  |
 | `line-thin` | `1px` |  |  |  | Rows, margin (see G3) |
 | `line-regular` | `1px` |  |  |  |  |
@@ -273,9 +288,9 @@ nearly black grounds, and here they need it for contrast. Hue is never alone: da
 
 | Token | Value |
 | --- | --- |
-| `font-ui` | `"IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Arabic", "IBM Plex Sans Hebrew", system-ui, sans-serif` |
-| `font-reading` | `"IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans Arabic", "IBM Plex Sans Hebrew", system-ui, sans-serif` |
-| `font-mono` | `"IBM Plex Mono", ui-monospace, Menlo, monospace` |
+| `font-ui` | `"Fira Sans", system-ui, sans-serif` |
+| `font-reading` | `"Fira Sans", system-ui, sans-serif` |
+| `font-mono` | `"Fira Mono", ui-monospace, monospace` |
 
 | Ramp | Text / leading | Use |
 | --- | --- | --- |
@@ -293,23 +308,24 @@ nearly black grounds, and here they need it for contrast. Hue is never alone: da
 | `reading-3xl` | 36 / 44 px |  |
 
 Weights: 400, 500, 600. Lettering: 480, letter spacing 0.03em, capitals 0.06em. Lettering is used for titles, section
-names, field names, table heads and the name of the app. Everything a person types or reads at length is Plex Sans.
-Numbers that must line up are Plex Mono, or Plex Sans with `tabular-nums`.
+names, field names, table heads and the name of the app. Everything a person types or reads at length is Fira Sans.
+Numbers that must line up are Fira Mono, or Fira Sans with `tabular-nums` (MEASURED: all ten figures 0.56 em wide).
 
 | Script | Package (all version 6.0.0, OFL-1.1, VERIFIED) | Weight of the file |
 | --- | --- | --- |
-| Latin, Latin Extended | `@fontsource-variable/ibm-plex-sans` | 46 + 29 kB |
-| Greek, Cyrillic, Vietnamese | the same package, other files | Greek 18 kB |
+| Text: Latin, Extended | `@fontsource/fira-sans` (400, 500, 600) | per weight 25 + 45 kB |
+| Text: Greek, Cyrillic, Vietnamese | the same package, other files | per weight 12, 10 and 8 kB |
 | Titles: Latin, Extended, Vietnamese | `@fontsource-variable/national-park` | 38 + 30 + 10 kB |
-| Mono: Latin, Extended, Vietnamese, Cyrillic, signs such as ⌘ | `@fontsource/ibm-plex-mono` (400, 500, 600) | per weight |
-| Arabic, Hebrew | `@fontsource/ibm-plex-sans-arabic`, `-hebrew` | per weight |
-| Devanagari, Thai | `@fontsource/ibm-plex-sans-devanagari`, `-thai` | per weight |
-| Japanese, Korean, Chinese (simplified, traditional) | `@fontsource/ibm-plex-sans-jp`, `-kr`, `-sc`, `-tc` | 11 to 34 MB in the package; the browser takes only the parts it needs (ASSUMED) |
+| Mono: Latin, Extended, Greek, Cyrillic, signs such as ⌘ and ⇧ | `@fontsource/fira-mono` (400, 500, 700; there is no 600) | per weight 17 + 11 kB |
+| Arabic, Hebrew, Devanagari, Thai, Chinese, Japanese, Korean | none: the font of the system | |
 
-- The app loads the fonts, the design does not (no `@font-face` in a design). The minimum is Plex Sans, National Park and
-  Plex Mono in Latin.
-- National Park has no Greek and no Cyrillic. Titles then fall to Plex Sans, which has. That is planned (ASSUMED to look right, not drawn).
-- Plex Mono has **no Greek**. Greek code falls back to the mono font of the system.
+- The app loads the fonts, the design does not (no `@font-face` in a design). The minimum is Fira Sans, National Park and
+  Fira Mono in Latin.
+- Why Fira: open letters drawn for screens, a 1 with a flag, a clear difference between I, l and 1, and Greek and Cyrillic
+  in the same drawing. It was made for Mozilla, not for a company of the house rules. Fonts for other scripts are the
+  choice of the app: it can load its own and name it after ours.
+- National Park has no Greek and no Cyrillic. Titles then fall to Fira Sans, which has. That is planned (ASSUMED to look right, not drawn).
+- Fira Mono has **no Vietnamese** letters with two marks. They fall back to the mono font of the system.
 - Scripts without capitals (Arabic, Persian, Urdu, Hebrew, Hindi, Thai) get letter spacing 0. The space would break
   Arabic words apart.
 - `font-synthesis: none`: no false bold or slant.
@@ -351,7 +367,9 @@ Numbers that must line up are Plex Mono, or Plex Sans with `tabular-nums`.
 | `inspector-width` | 320px |  |  |  |
 | `sticky-offset` | 0px |  |  |  |
 
-Touch: icons keep their size, targets grow. A text field gets 16 px text, or Safari zooms in.
+Touch: icons keep their size, targets grow. A text field gets 16 px text, or Safari zooms in. Touch wins over density (A1),
+and no size is smaller on touch than in relaxed. An empty cell means: as regular. Touch also sets `color-accent-hover` to
+`color-accent`, because after a tap `:hover` stays on.
 
 ### 3.6 Elevation and motion
 
@@ -371,7 +389,10 @@ three durations to 0. The spinner is a circle that is three quarters drawn, with
 
 ### 3.7 More contrast
 
-`contrast-more` changes only these. `pencil-none` sets the danger and warning group and `pencil` to ink.
+`contrast-more` changes only these. A file of a modifier has one value for light and dark together. So these values stand as
+private tokens `--rp-more-…` in `light.tokens.json` and `dark.tokens.json`, and `contrast-more.tokens.json` only points to
+them, for example `{rp.more-text}`. Red words are not in the list: they already reach 6.7:1, and a red here would win from
+one ink (3.8), because `contrast` comes after `pencil`.
 
 | Token | Light | Dark |
 | --- | --- | --- |
@@ -382,23 +403,39 @@ three durations to 0. The spinner is a circle that is three quarters drawn, with
 | `ui-color-text-placeholder` | `#1F3F77` | `#E3ECFA` |
 | `ui-color-separator` | `#6F87AF` | `#86A3D3` |
 | `ui-color-border` | `#1F3F77` | `#FFFFFF` |
-| `ui-color-danger-text` | `#8F141C` | `#FFCCC7` |
 | `rp-line-field` | `#1F3F77` | `#FFFFFF` |
 | `rp-line-off` | `#456092` | `#BBD0F2` |
-| `rp-grid` | `#A6B7D2` | `#51719F` |
 
-### 3.8 Contrast, computed
+### 3.8 One ink: `data-rp-pencil="none"`
 
-| Check | Result |
+`pencil-none.tokens.json` sets the danger and warning group to ink. It points to private tokens `--rp-plain-…` in the files
+of the schemes, as 3.7 does.
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `ui-color-warning` | `#1F3F77` | `#FFFFFF` |
+| `ui-color-on-warning` | `#FBFCFD` | `#1B3766` |
+| `ui-color-warning-tint` | `#E3EAF4` | `#2C4C82` |
+| `ui-color-danger` | `#1F3F77` | `#FFFFFF` |
+| `ui-color-on-danger` | `#FBFCFD` | `#1B3766` |
+| `ui-color-danger-text` | `#1F3F77` | `#FFFFFF` |
+| `ui-color-danger-tint` | `#E3EAF4` | `#2C4C82` |
+| `rp-pencil` | `#1F3F77` | `#FFFFFF` |
+| `rp-danger-hover` | `#17315F` | `#E3ECFA` |
+| `rp-danger-active` | `#0F2347` | `#C9DAF5` |
+
+### 3.9 Contrast, computed
+
+| Check of the repo, with `tokens/contrast.json` | Result |
 | --- | --- |
-| The check of the repo with `tokens/contrast.json` | 3318 pairs, 0 too weak |
-| Own script: also one-ink, more contrast, red on tints, coloured pencils | 1710 pairs, 0 too weak |
+| At `e550aa5`: light and dark, each modifier by itself | 3374 pairs, 0 too weak |
+| After A1: also every two modifiers together, such as one ink with more contrast, or touch with compact | 10122 pairs, 0 too weak |
 
 The weakest pairs (needed: 4.5:1 for text, 3:1 for edges):
 
 | Ratio | Scheme | Pair |
 | --- | --- | --- |
-| 4.57:1 | light | yellow-on-fill on yellow-fill |
+| 4.57:1 | light | yellow-on-fill on yellow-fill, 16% darker |
 | 4.67:1 | dark | text-secondary on selection-focused |
 | 4.67:1 | light | danger-text on surface+danger-tint+active |
 | 4.67:1 | light | danger-text on overlay+danger-tint+active |
@@ -430,13 +467,13 @@ Read for daily use:
 | `text-tertiary` | `surface` | 3.0:1 | 4.2:1 |
 | `separator` | `surface` | 2.0:1 | 2.4:1 |
 
-`text-tertiary` is below 4.5:1, `separator` and the grid are below 3:1, on purpose. They never carry information and are never
+`text-tertiary` is below 4.5:1, `separator` is below 3:1, on purpose. They never carry information and are never
 the only edge of a control. Disabled text is not checked by rule, and is 3.7:1 (light) and 5.1:1 (dark) here.
 
 ## 4. Icons
 
 - **Shared glyphs:** `createIcons({ strokeWidth: 1.75, overrides })`. Own drawings, no artwork of others: crumb (a slash),
-  danger (the revision triangle of a drawing), clear, sidebar, inspector, spinner.
+  danger (the revision triangle of a drawing), clear, sidebar, inspector, spinner, more (three square dots).
 - **Square ends, mitred corners.** `createIcons` writes round ones. CSS overrides that for all icons, also those that an
   app brings. Thin line icons work best (Tabler 3.62.0 is MIT, VERIFIED; Lucide is what the showcase uses).
 - **Sizes:** 18 px, in small controls 14 px.
@@ -454,13 +491,15 @@ The full code is in the appendix. It passes `defineDesign` (VERIFIED).
 | `tooltip` | 400 ms, 6 px | |
 | `formSection.fieldOrientation` | `vertical` | The name stands in the edge of the box |
 | `collapsedSidebar` | `hidden` | A strip of icons is not a drawing |
+| `closed` | `null` | No part stands on the sidebar, so nothing moves when it is closed |
+| `breadcrumbs` | `full` | The title block stands far from the title, so the path names the page too |
 | `sidebarRange`, `inspectorRange` | 200 to 360, 280 to 480 | |
 
 **Regular (700 px and wider)**
 
 | Region | Rows | Size, display |
 | --- | --- | --- |
-| `contentBar` | start: sidebarToggle, title; end: search, actions, inspectorToggle | `md`, words |
+| `contentBar` | 1: start: sidebarToggle, title; end: search, actions, inspectorToggle. 2: start: views; end: viewActions | `md`, words |
 | `contentFooter` (title block) | 1: brand, account; 2: breadcrumbs | `md`, icons |
 | `omit` | history | |
 
@@ -469,36 +508,51 @@ The full code is in the appendix. It passes `defineDesign` (VERIFIED).
 | Region | Rows | Size, display |
 | --- | --- | --- |
 | `contentBar` | start: sidebarToggle, title; end: inspectorToggle | `md`, icons |
-| `pageHeader` | 1: search; 2: actions | `md`, words |
+| `pageHeader` | 1: views, viewActions; 2: search; 3: actions | `md`, words |
 | `contentFooter` | brand, account | `md`, icons |
 | `omit` | breadcrumbs, history | |
+
+**The second row** is a strip of 44 px under the title row, parted from it by a thin line. A page without views and view
+options has no such row and no line. The view that is on has a 3 px bar at its foot.
 
 **The title block has two forms, one markup:**
 
 - **Page, window 600 px or higher:** 428 px wide, two rows, in the bottom end corner of the content. The page gets 104 px
   padding below and `scroll-padding-block-end: 92px`, so it hides nothing and focus never ends up behind it.
-- **`flush` content, low window or phone:** one strip under the content: brand, path, person. Below 720 px the strip
-  shows only the last crumb.
+- **`flush` content, low window or phone:** one strip under the content: brand, path, person. When the
+  whole path has no room, `ui` shows only the way back.
 
 **The bar adapts to its own width, not to the window:**
 
 | Bar | Change |
 | --- | --- |
-| under 940 px | Buttons lose their icon, never their word. Search 120 px |
-| under 700 px | Title on the first line, search and actions on the second, no separators |
+| any | The search is 200 px wide and gives way first, down to 100 px |
+| under 940 px | Buttons lose their icon, never their word |
+| under 700 px | Smaller title, less space in the buttons, no separators. A row stays one line: what has no room goes into "More" (ADR 2) |
+
+What still does not fit goes into the menu "More" of the toolbar (C6 of [contract-changes.md](contract-changes.md), already
+built), the main action last. A5 offers `primaryLabel` for this width. This design does not need it: words are its look, and
+a word without its icon is shorter than a word with one. A `Toolbar` of an app may still use it: then the other actions are
+icons, 8 px apart and not 4, because the main one is a solid box.
 
 DRAWN at 1440, 1280, 1180, 1100 x 560, 768 and 390 px.
 
-## 6. Recipes: the 18 components that exist
+## 6. Recipes: the components that exist
 
-Every slot, axis value and state of `slots.json` has a rule in the appendix or a reason why not. Here is what a person
-should see.
+The repo has 20 at commit `e550aa5`; `form`, `icon`, `stack` and `portal-root` need no CSS. Every slot, axis value and state
+of `slots.json` has a rule in the appendix or a reason why not. Here is what a person should see.
 
 ### 6.1 `design-root`, `portal-root`
 
-Sets the ink, Plex Sans 14/20, the hatch, the focus marks and `--rp-ground`. **`--rp-ground` is the colour behind a
+Sets the ink, Fira Sans 14/20, the hatch, the focus marks and `--rp-ground`. **`--rp-ground` is the colour behind a
 control.** Everything with an own ground (dialog, popup, later card) sets it, so a field name can cut a gap in its line.
 `portal-scope` gets the same. Selected text: ink at 20%.
+
+**The root of a scope needs `:scope`.** The page, a `design-root`, the `app-shell` and the `portal-scope` each carry
+`data-design`, so each is the root of its own scope and the limit of the one around it. A rule that starts with
+`[data-slot='app-shell']`, `[data-narrow]` or `[data-rp-pencil='none']` alone then matches nothing on that element (MEASURED
+in Chromium), and `pnpm check` does not see it. Write `:scope[data-slot='app-shell']`, or name the root before a nested `&`,
+as in `[data-rp-pencil='none'] &`.
 
 ### 6.2 `button`
 
@@ -513,20 +567,27 @@ control.** Everything with an own ground (dialog, popup, later card) sets it, so
 
 Sizes: `xs` 24 px, 12 px text, padding 6; `sm` 28 px, 13 px, padding 10; `md` 32 px, padding 12; `lg` 40 px, padding 16.
 `button-icon` 18 px, in `xs` and `sm` 14 px, 2 px closer to the edge. `button-label` never wraps. `button-spinner` has the
-colour of the words.
+colour of the words. On touch the small sizes keep their look and take a target of 44 px from `::before`; `::after` belongs to
+the focus marks.
+
+`ButtonLink` is a link that looks like a button: an `<a>` with the slot `button`, a variant, a tone and a size. It is never
+disabled or busy. So no rule may ask for the element `button`. In forced colours the main one sets its own colours, the
+others keep the link colour, and that is right: it is a link.
 
 ### 6.3 `icon-button`
 
 Square. `ghost` in secondary ink, ink on hover; `secondary` with edge; `primary` solid. `danger` red. **`pressed`:** ink
 edge and a 3 px bar at the foot; on `primary` the bar is a light line. Sizes as Button. Disabled: dashed edge, `ghost`
-without edge. Loading: only the circle. Focus never has run-on lines.
+without edge. Loading: only the circle. Focus never has run-on lines. Target 44 px on touch.
 
 ### 6.4 `text-field`
 
 1 px ink edge, no fill, padding 12. Alone 32 px, in a Field 40 px (small 36), so that the name in the edge has room.
 `search`: icon before, clear button 24 px. `cell`: no edge, the ruled row is its box, focus inside. `chip`: 28 px, lighter
 edge. States: focus 2.3; invalid 2 px red; readonly only the line it stands on; disabled dashed. Prefix and suffix in
-secondary ink. Hover does nothing: the text cursor says enough (`@unstyled`).
+secondary ink. Hover does nothing: the text cursor says enough (`@unstyled`). The colour of a placeholder comes from the
+token `text-placeholder` in `ui`; a design has no `::placeholder` rule (A2). When disabled the input sets that token to
+`currentcolor`.
 
 ### 6.5 `select`
 
@@ -546,7 +607,7 @@ the Field adds nothing. Disabled: the name is grey.
 ### 6.7 `form-section`
 
 Title 18/24 lettering, description 13 px, 10 px between boxes, at most 640 px wide. Footer at the end side, 12 px between
-buttons. Four or more fields: see 2.5.
+buttons. Four or more fields: see 2.5. `form` itself has no look: it is `structural`.
 
 ### 6.8 `dialog`, `confirm-dialog`
 
@@ -559,14 +620,17 @@ the end. A dialog behind another one lies under tracing paper too. Confirm: icon
 
 Items 32 px, 20 px in from the edge so the hatch strip has room. Hover tint, pressed tint, focus frame inside. **Open
 page:** 2 px frame, hatch strip of 12 px, 600. With focus: a second frame after the strip. Disabled: dashed frame. Badge:
-mono 13 px. Section name: small capitals; its toggle 24 px. As a rail (not used by this design, but another app may): the
-strip is 6 px, section names become a line.
+mono 13 px. **Tone:** `warning` keeps the ink and gets a 2 px red line under the name; `danger` makes icon, name and badge
+red. **Struck:** the name in secondary ink with a thin red line through it. So a cancelled crossing is a struck name with a
+red icon and a red badge. The reason, for example "Cancelled", is hidden text that `ui` makes from `struck`. Section name: small capitals; its toggle 24 px. A strip of icons does not exist
+here: a closed sidebar is gone (`@unstyled rail`).
 
 ### 6.10 `app-shell`
 
 - **Sheet:** desk colour outside, a thin line at 5 px, 14 px margin with eight zones across and six down, centring marks
   of 2 px that run through the frame, then the 2 px frame. All inside one padding of 20 px.
 - **Bar:** 56 px, a 1 px line below. Title 25/32 lettering, second line beside it on one base line, below it if narrow.
+  Views and view options: a row of 44 px under it, between two lines.
 - **Panes:** sidebar 2 px line, inspector 1 px line. Same ground as the sheet.
 - **Resizer:** hover shows a second line beside the first, pressed 4 px, focus 6 px.
 - **Skip link:** a 2 px framed box. **Drawers:** 2 px line at the free side, head 56 px, scrim. Opacity only.
@@ -575,11 +639,16 @@ strip is 6 px, section names become a line.
 
 ### 6.11 The rest
 
-- **`toolbar`:** `label` 8 px gap, `icon` 4 px. A group shares its edges. Separator 1 x 20 px in `separator`.
+- **`toolbar`:** `label` and `primaryLabel` 8 px gap, `icon` 4 px. A group shares its edges. Separator 1 x 20 px in
+  `separator`. A toggle that is on: tint and a 3 px bar at its foot, with words and as an icon. "More" looks like the others.
+- **`menu`:** the frame and rows of the select popup, 32 px, touch 44. Highlighted: hatch strip and 1 px frame. A check at
+  the end when `checked`. Shortcut in mono, secondary ink. Groups in small capitals, a 1 px line between them. `danger`: red
+  words and icon, no red ground, strip in ink. Disabled: grey.
 - **`breadcrumbs`:** 13 px, slash between, last one 600. Link: underline on hover, tint when pressed, frame on focus.
+  Without room for the whole path only the way back, with an arrow (`breadcrumbs-back`); `ui` does that.
 - **`tooltip`:** overlay ground, 1 px ink edge, 13 px, shortcut in mono. No arrow.
 - **`text`:** `title` 25/32 and `heading` 18/24 in lettering; `body` 14/20; `label` 13/18; `caption` 12/16; `code` mono
-  13; `reading` 16/26, at most 68 characters. Tones as in 2.1: `warning` is ink with a red line, `success` is ink,
+  13; `reading` 16/26, at most 68 characters. Tones as in 2.1: `warning` is ink with a red line, `success` is ink in 500,
   `accent` is ink in 600, `secondary` the lighter ink.
 - **`stack`, `icon`:** structure only.
 
@@ -606,7 +675,7 @@ Names are from `components.md`. All use the same few parts: frame, hatch strip, 
 
 | Component | Look |
 | --- | --- |
-| Menu, ContextMenu | As the select popup, 32 px rows, shortcut in mono, line between groups. Danger: red words, no red ground |
+| ContextMenu, submenus | As `menu` in 6.11. The row that opened a submenu keeps its strip |
 | Popover, HoverCard, InfoTip | 2 px frame, overlay ground, no arrow; a 1 px leader line to the trigger is allowed |
 | Drawer | 2 px line at the free side. From below on phones |
 | Toast | 1 px frame, hatch strip at the start: ink, red for danger. Bottom end, above the title block |
@@ -660,9 +729,10 @@ ink, red line, status cell not struck.
 
 ### 7.2 Charts
 
-- Ground: grid of 8 and 40 px. Base line 2 px. Numbers mono 12 px in secondary ink. Names in ink.
-- **Series in ink first:** 1 solid 3 px, 2 dashed 7-3, 3 dotted, 4 dash-dot, 5 long dash, 6 double. The named series is
-  thick, with ringed points. A second tint (`line` of a category) only from the fourth series, or when the app asks.
+- Ground: grid of 8 and 40 px (add `rp-grid` here, see 3.3). Base line 2 px. Numbers mono 12 px in secondary ink. Names in ink.
+- **Series in ink first:** 1 solid, 2 dashed 7-3, 3 dotted, 4 dash-dot, 5 long dash, 6 double. The named series is 2 px
+  (`line-strong`, F1 of [contract-changes.md](contract-changes.md)) with ringed points, the others 1 px. No line is wider than
+  2 px. A second tint (`line` of a category) only from the fourth series, or when the app asks.
 - **Bars and areas:** hatch, dense hatch, cross hatch, dots, horizontal lines, empty. With a 1 px edge. Cancelled or
   missing: dashed edge, empty.
 - Names at the end of the line, not in a legend, for four series or less.
@@ -671,7 +741,7 @@ ink, red line, status cell not struck.
 
 ### 7.3 Canvas, graph, timeline
 
-Grid of 8 and 40 px in `rp-grid`. Objects 2 px, helper lines 1 px, hidden parts dashed, centre lines dash-dot, cut
+Grid of 8 and 40 px in `rp-grid` (add it here, see 3.3). Objects 2 px, helper lines 1 px, hidden parts dashed, centre lines dash-dot, cut
 surfaces hatched. Numbers of parts in balloons of 20 px on leader lines. Chosen object: 2 px frame with 6 px square grips
 and its size as dimension lines. Comments and problems: red cloud, red leader, red balloon. Connections turn at right
 angles, 1 px; running ones 2 px. Tools: a small framed bar in the corner. The dense picture shows most of this.
@@ -680,23 +750,24 @@ angles, 1 px; running ones 2 px. Tools: a small framed bar in the corner. The de
 
 | Mode | What happens |
 | --- | --- |
-| **Forced colours** | DRAWN. Fills go, lines stay, and this design is lines. Chosen rows take `Highlight`. Pressed and primary take `ButtonText`. Invalid is 3 px instead of red. Hidden edges (`transparent`) become `Canvas`, because this mode paints them. Meter, slider and progress must draw their value with a border, not a background: on the first drawing the value was gone |
-| **More contrast** | Ink `#12294F`, secondary text in ink, field lines in ink. Checked with the red pencil; one ink with more contrast was not checked together |
+| **Forced colours** | DRAWN in Chromium, which really repaints in this mode. WebKit only reports the mode and keeps its colours. Fills go, lines stay, and this design is lines. Chosen rows take `Highlight`. Pressed and primary take `ButtonText`. Invalid is 3 px instead of red. Hidden edges (`transparent`) become `Canvas`, because this mode paints them. Meter, slider and progress must draw their value with a border, not a background: on the first drawing the value was gone |
+| **More contrast** | Ink `#12294F`, secondary text in ink, field lines in ink. Checked with the red pencil and with one ink |
 | **Less movement** | All durations 0 |
 | **Right to left** | DRAWN at 1280. Everything mirrors through logical properties. The hatch keeps its direction, as on drawings |
-| **Touch** | Controls 44, targets 44, nav rows 44, fields 48 with 16 px text |
+| **Touch** | Controls 44, targets 44, nav rows 44, fields 48 with 16 px text. Also when the density is compact (A1) |
 | **Colour-blind** | Each status has a word and an icon |
-| **Zoom to 200%** | Container queries move the bar to two lines, then the narrow layout. ASSUMED, not looked at |
+| **Zoom to 200%** | Actions go into "More", then the narrow layout. ASSUMED, not looked at |
 | **Print** | Ink on white, with the title block. ASSUMED, not printed |
 
 ## 9. What the shared contract lacks
 
-Checked against `packages/ui/src` on 2026-12-26. Nothing blocks the 18 components that exist. C2 is from `linear.md`,
-G2 and G3 are from `more-designs.md`.
+Checked against `packages/ui/src` on 2026-12-26. C2 is from `linear.md`, G2 and G3 are from `more-designs.md`.
+[contract-changes.md](contract-changes.md) puts the gaps of all designs together and decides. **Closed there before this
+design is built:** R1 (A7), C2 (A5 and C6). Later: R5 (B1), R2 (D2), G3 (F1), G2 (F2). Rejected, and CSS does it: R3, R4.
 
 | No. | Gap | Where | General change | Weight |
 | --- | --- | --- | --- | --- |
-| **R1** | An app cannot say that a row is late or cancelled. The ferry page can only change the icon, so the red pencil cannot reach the sidebar | `sidebar/sidebar.tsx` (`SidebarItemProps`), `sidebar.spec.ts`; later `Item`, `List`, `TableRow` | `tone?: 'neutral' \| 'warning' \| 'danger'` as axis `tone`. For cancelled also `struck?: boolean`, written as `<s>` or with hidden words, so it is heard too | High |
+| **R1** | An app cannot say that a row is late or cancelled. The ferry page can only change the icon, so the red pencil cannot reach the sidebar | `sidebar/sidebar.tsx` (`SidebarItemProps`), `sidebar.spec.ts`; later `Item`, `List`, `TableRow` | `tone?: 'neutral' \| 'warning' \| 'danger'` as axis `tone`. For cancelled also `struck?: string`: the reason in words. The name stands in `<s>`, and the reason, for example "Cancelled", is hidden text. A plain yes or no is not enough, because most screen readers do not read `<s>` out (ASSUMED) | High |
 | **G2** | A chart series differs by colour only | `design/definition.ts`, new `chart` | `chart.seriesMark: 'color' \| 'pattern'`, `chart.seriesLabels: 'legend' \| 'direct'`. `ui` draws a fixed set of six dashes and six patterns in the text colour, with tiles of whole pixels | High, before batch 13 |
 | **G3** | Charts, canvas and graph cannot read line widths | `design/tokens.ts`, `design/use-resolved-tokens.ts` | Public tokens `line-thin`, `line-regular`, `line-strong` | High, before batch 13 |
 | **C2** | A bar shows all words or all icons. At 700 to 1000 px three words, a search field and a title are too much. Our CSS now removes icons and shrinks the search | `design/shell-layout.ts` (`toolbarDisplay`), `toolbar/toolbar.tsx` | Value `'primaryLabel'`, and actions that do not fit move into a menu | Medium |
@@ -715,7 +786,7 @@ at 1x and 2x.
 1. **It reads as a drawing sheet at first sight, and still as a normal, quick app.**
 2. In greyscale everything can still be told apart, except which button deletes.
 3. **No shadow, gradient, blur or rounded corner, except radio, count and avatar.**
-4. No made-up drawing text and no name or artwork of a company.
+4. No made-up drawing text, and no name, font or artwork of a company.
 5. Three line weights at most on one page, and each keeps its meaning.
 
 **Sheet and shell**
@@ -741,8 +812,8 @@ at 1x and 2x.
 **Type**
 
 20. **The 1 in `11:10` is clear in titles.**
-21. Title, heading, field name and table head are lettering; everything else is Plex.
-22. National Park and Plex really load; no false bold.
+21. Title, heading, field name and table head are lettering; everything else is Fira.
+22. National Park, Fira Sans and Fira Mono really load; no false bold.
 23. Numbers in a column line up.
 24. Polish, Vietnamese, Greek, Cyrillic and Arabic text shows without boxes.
 25. Arabic and Hebrew names have no letter spacing.
@@ -785,14 +856,19 @@ at 1x and 2x.
 
 ## 11. Order of work
 
-1. Owner: choose A or B in 2.1. 2. Take tokens, options and CSS from the appendix, run `pnpm gen` and `pnpm check
-rulingpen`. 3. Tests in three browsers, then the kit pages. 4. Add the fonts to the showcase and
-`THIRD_PARTY_NOTICES.md`. 5. R1 with an ADR, so the ferry page shows late and cancelled. 6. Score with part 10. 7. Use it
-for one full day in the dark scheme before the later batches. 8. G2 and G3 before batch 13.
+1. The contract changes A1 to A9, with their ADR (decision 6 of the owner). Without them the layout of part 5 does not
+   compile.
+2. Take tokens, options and CSS from this file, run `pnpm gen` and `pnpm check rulingpen`. Build with the red pencil, and ask
+   the owner to confirm it, and the font of D7, with new pictures.
+3. Tests in three browsers, then the kit pages.
+4. Add the fonts to the showcase and `THIRD_PARTY_NOTICES.md`.
+5. Give the ferry page `tone` and `struck`, if that did not come with A7.
+6. Score with part 10. Use it for one full day in the dark scheme before the later batches.
+7. F1 and F2 before batch 13.
 
 ## 12. Limits
 
-- Chromium only. `:has()`, `@scope`, `conic-gradient` and container queries are in all current browsers (ASSUMED for the
+- The pictures were made in Chromium only. `:has()`, `@scope`, `conic-gradient` and container queries are in all current browsers (ASSUMED for the
   exact versions of the tests).
 - The tables, chart and canvas in the pictures are drawings with scratch CSS.
 - The names of fonts in other scripts were checked in packages, not looked at on screen, except in the font test.
@@ -801,7 +877,9 @@ for one full day in the dark scheme before the later batches. 8. G2 and G3 befor
 
 ## Appendix: working source
 
-Copied from the package that passed the checks. `tokens/*.json` follow from the tables in part 3.
+Complete: a script took it out of this file and the package passed the checks. `tokens/*.json` follow from the tables in
+part 3. The keys `closed` and `breadcrumbs`, the parts `views` and `viewActions`, `data-tone` and `data-struck` on a sidebar
+item and the display `primaryLabel` come with A3 to A7 of [contract-changes.md](contract-changes.md).
 
 ### `src/index.ts`
 
@@ -811,7 +889,7 @@ import { rulingpenIcons } from './icons';
 
 /**
  * A drawing sheet: one ink, line weights and hatch, a title block, and a red pencil for what is wrong. Import
- * `@helico-tech/design-rulingpen/styles.css` once. The app loads IBM Plex Sans, IBM Plex Mono and National Park.
+ * `@helico-tech/design-rulingpen/styles.css` once. The app loads Fira Sans, Fira Mono and National Park.
  */
 export const rulingpen: DesignDefinition = defineDesign({
   id: 'rulingpen',
@@ -826,7 +904,10 @@ export const rulingpen: DesignDefinition = defineDesign({
     appShell: {
       regular: {
         contentBar: {
-          rows: [{ start: ['sidebarToggle', 'title'], end: ['search', 'actions', 'inspectorToggle'] }],
+          rows: [
+            { start: ['sidebarToggle', 'title'], end: ['search', 'actions', 'inspectorToggle'] },
+            { start: ['views'], end: ['viewActions'] },
+          ],
           controlSize: 'md',
           toolbarDisplay: 'label',
         },
@@ -845,7 +926,7 @@ export const rulingpen: DesignDefinition = defineDesign({
           toolbarDisplay: 'icon',
         },
         pageHeader: {
-          rows: [{ start: ['search'] }, { start: ['actions'] }],
+          rows: [{ start: ['views'], end: ['viewActions'] }, { start: ['search'] }, { start: ['actions'] }],
           controlSize: 'md',
           toolbarDisplay: 'label',
         },
@@ -853,6 +934,10 @@ export const rulingpen: DesignDefinition = defineDesign({
         // The bar already names the page, and the drawer shows where it belongs.
         omit: ['breadcrumbs', 'history'],
       },
+      // No part stands on the sidebar.
+      closed: null,
+      // The title block stands far from the title, so the path names the page too.
+      breadcrumbs: 'full',
       collapsedSidebar: 'hidden',
       sidebarRange: [200, 360],
       inspectorRange: [280, 480],
@@ -883,6 +968,7 @@ export const rulingpenIcons: IconSet = createIcons({
     clear: draw('m7 7 10 10M17 7 7 17'),
     inspector: draw('M3.5 4.5h17v15h-17ZM15 4.5v15M17.6 8.5h.4M17.6 12h.4'),
     sidebar: draw('M3.5 4.5h17v15h-17ZM9 4.5v15M6 8.5h.4M6 12h.4'),
+    more: draw('M4.5 11h2v2h-2ZM11 11h2v2h-2ZM17.5 11h2v2h-2Z'),
     // A circle still being drawn: three quarters done.
     spinner: draw('M12 3.5a8.5 8.5 0 1 1-8.5 8.5M12 12h.01'),
   },
@@ -912,7 +998,11 @@ export const rulingpenIcons: IconSet = createIcons({
 | `rp.line-field` | `ui.color.canvas` | 3 |
 | `rp.pencil` | `ui.color.canvas` | 3 |
 | `ui.color.warning` | `ui.color.surface` | 3 |
-| `ui.color.text` | `rp.grid` | 4.5 |
+| `ui.color.danger-text` | `ui.color.sidebar`, `ui.color.active` | 4.5 |
+| `ui.color.danger-text` | `ui.color.sidebar`, `ui.color.selected` | 4.5 |
+| `ui.color.danger-text` | `ui.color.overlay`, `ui.color.selected` | 4.5 |
+| `rp.pencil` | `ui.color.sidebar`, `ui.color.active` | 3 |
+| `rp.pencil` | `ui.color.sidebar`, `ui.color.selected` | 3 |
 
 ### CSS
 
@@ -920,7 +1010,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
 ```css
 @layer components {
-  @scope ([data-design='rulingpen']) to ([data-design]:not([data-design='rulingpen'])) {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
     /* the file */
   }
 }
@@ -932,7 +1022,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 /* ---- The sheet ---- */
 
 /* Desk, paper with a margin, and a thick frame. The margin has a tick every 120 px and a centring mark in the middle. */
-[data-slot='app-shell'] {
+:scope[data-slot='app-shell'] {
   isolation: isolate;
   padding: var(--rp-margin);
   background: var(--ui-color-canvas);
@@ -1022,6 +1112,19 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
 [data-region='contentBar'] > [data-slot='app-shell-row'] {
   gap: var(--ui-space-lg);
+
+  /* Views and view options: a strip under the title, between two lines. */
+  &:has(> [data-slot='app-shell-side'] > :is([data-part='views'], [data-part='viewActions'])) {
+    min-block-size: 44px;
+    margin-inline: calc(-1 * var(--ui-pane-padding));
+    padding-inline: var(--ui-pane-padding);
+    border-block-start: var(--rp-line-thin) solid var(--ui-color-separator);
+  }
+
+  /* With a second row the bar grows, and the title keeps its own 56 px. */
+  &:has([data-part='title']):not(:only-child) {
+    min-block-size: var(--ui-toolbar-height);
+  }
 }
 
 [data-slot='app-shell-part'] {
@@ -1032,14 +1135,10 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     column-gap: var(--ui-space-md);
   }
 
+  /* `ui` lets the search give way before the title is cut, down to its smallest width. */
   &[data-part='search'] {
-    flex: 0 1 200px;
-    min-inline-size: 120px;
-
-    > * {
-      flex: 1;
-      min-inline-size: 0;
-    }
+    min-inline-size: 100px;
+    max-inline-size: 200px;
   }
 
   &[data-part='sidebarToggle'] {
@@ -1047,59 +1146,21 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   }
 }
 
-[data-region='contentBar'] [data-side='end'] {
-  flex: 0 1 auto;
-  min-inline-size: min-content;
-}
-
-/* A small window: words stay, icons go. */
-@container rp-bar (inline-size < 940px) {
-  [data-slot='toolbar'] [data-slot='button']:has([data-slot='button-label']) > [data-slot='button-icon'] {
-    display: none;
-  }
-
-  [data-slot='app-shell-part'][data-part='search'] {
-    flex-basis: 120px;
-  }
-}
-
-/* Smaller still: the actions get a line of their own, and the title is never cut for them. */
-@container rp-bar (inline-size < 700px) {
-  [data-slot='app-shell-row'] {
-    flex-wrap: wrap;
-    row-gap: var(--ui-space-sm);
-    padding-block: 10px;
-
-    > [data-side='start'] {
-      flex: 1 0 100%;
-    }
-
-    > [data-slot='app-shell-side'][data-side='end'] {
-      flex: 1 1 auto;
-      min-inline-size: 0;
-    }
-  }
-
-  [data-slot='toolbar-separator'] {
-    display: none;
-  }
-
-  [data-slot='toolbar'] [data-slot='button'] {
-    padding-inline: var(--ui-space-sm);
-  }
-
-  [data-slot='app-shell-part'][data-part='search'] {
-    flex: 1 1 80px;
-    min-inline-size: 80px;
-  }
-}
-
+/* A small window: words stay, icons go. Those rules are about buttons, so they stand in `toolbar.css`. */
 [data-slot='app-shell-title'] {
   font-family: var(--rp-font-lettering);
   font-size: var(--ui-text-ui-2xl);
   font-weight: var(--rp-weight-lettering);
   line-height: var(--ui-leading-ui-2xl);
   letter-spacing: var(--rp-tracking);
+}
+
+/* A tablet with the sidebar open: a smaller title is better than a cut one. */
+@container rp-bar (inline-size < 700px) {
+  [data-slot='app-shell-title'] {
+    font-size: var(--ui-text-ui-xl);
+    line-height: var(--ui-leading-ui-xl);
+  }
 }
 
 [data-slot='app-shell-subtitle'] {
@@ -1166,16 +1227,9 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   }
 }
 
-/* No room for the whole path: only the place itself. The sidebar has the way back. */
-@container rp-title-block (inline-size < 720px) {
-  [data-slot='breadcrumbs-item']:not([data-selected]) {
-    display: none;
-  }
-}
-
 /* On a page it stands in the corner of the sheet, in two rows. The page keeps free what lies behind it. */
 @media (height >= 600px) {
-  :not([data-narrow]) > [data-slot='app-shell-body'] [data-slot='app-shell-main'][data-content='page'] {
+  :scope:not([data-narrow]) > [data-slot='app-shell-body'] [data-slot='app-shell-main'][data-content='page'] {
     scroll-padding-block-end: 92px;
 
     > [data-slot='app-shell-content'] {
@@ -1210,10 +1264,6 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
           > [data-side='start'] {
             border-inline-start: 0;
-          }
-
-          [data-slot='breadcrumbs-item'] {
-            display: flex;
           }
         }
       }
@@ -1295,7 +1345,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
  * No room for a margin. The bar at the top becomes the scale ruler of the sheet: thick line, a division every 8 px, a
  * long one every 40. The title block is the last strip.
  */
-[data-slot='app-shell'][data-narrow] {
+:scope[data-narrow] {
   --ui-pane-padding: var(--ui-space-lg);
 
   padding: 0;
@@ -1336,13 +1386,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     margin-inline-start: -12px;
   }
 
-  [data-region='contentBar'] [data-slot='app-shell-side'][data-side='end'] {
-    flex: none;
+  [data-region='contentBar'] [data-side='end']:has(> [data-part='inspectorToggle']) {
     margin-inline-end: -12px;
-
-    > * {
-      flex: none;
-    }
   }
 
   [data-slot='app-shell-title'] {
@@ -1360,13 +1405,12 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   }
 
   [data-region='pageHeader'] [data-part='search'] {
-    flex: 1;
+    max-inline-size: none;
   }
 
-  /* Three actions fit beside each other without their icons. */
+  /* Three actions fit beside each other without their icons. The rest goes into the menu "More". */
   [data-region='pageHeader'] {
     [data-slot='toolbar'] {
-      flex-wrap: wrap;
       justify-content: flex-start;
     }
 
@@ -1434,7 +1478,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
 /* A printed page is the drawing itself, with its title block. */
 @media print {
-  [data-slot='app-shell'] [data-region='contentFooter'] {
+  :scope[data-slot='app-shell'] [data-region='contentFooter'] {
     display: flex;
   }
 }
@@ -1474,11 +1518,27 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     outline: 2px solid var(--ui-color-focus);
     outline-offset: -1px;
   }
+
+  @media (pointer: coarse) {
+    padding-block: calc((var(--ui-target-size) - var(--ui-leading-ui-sm)) / 2);
+  }
 }
 
 [data-slot='breadcrumbs-item'][data-selected] {
   color: var(--ui-color-text);
   font-weight: var(--ui-weight-strong);
+}
+
+/* The arrow back, when there is room for one step only: `ui` then shows just the level above. */
+[data-slot='breadcrumbs-back'] {
+  margin-block-start: -2px;
+  margin-inline-end: var(--ui-space-xs);
+  color: var(--ui-color-text-tertiary);
+
+  > [data-slot='icon'] {
+    inline-size: 14px;
+    block-size: 14px;
+  }
 }
 
 [data-slot='breadcrumbs-separator'] {
@@ -1532,15 +1592,16 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     }
   }
 
-  /* A toggle in a toolbar that is on: a bar at the foot. */
-  &[data-pressed] {
-    --_ground: var(--ui-color-selected);
-    box-shadow: inset 0 -3px var(--_text);
-  }
-
   &[data-tone='danger'] {
     --_text: var(--ui-color-danger-text);
     --_line: var(--rp-pencil);
+  }
+
+  /* The pointer target may be larger than the picture: 44 px for a finger. `::after` belongs to the focus marks. */
+  &::before {
+    position: absolute;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+    content: '';
   }
 }
 
@@ -1612,8 +1673,10 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 /* One ink: nothing is red, so what destroys gets the thick line. */
-[data-rp-pencil='none'] [data-slot='button'][data-tone='danger']:not([data-variant='ghost'], [data-disabled]) {
-  box-shadow: inset 0 0 0 1px var(--_line);
+[data-slot='button'][data-tone='danger']:not([data-variant='ghost'], [data-disabled]) {
+  [data-rp-pencil='none'] & {
+    box-shadow: inset 0 0 0 1px var(--_line);
+  }
 }
 
 /* Not available: a broken line, as for an edge that is hidden. */
@@ -1657,10 +1720,6 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     outline-color: Highlight;
   }
 
-  [data-slot='button'][data-pressed] {
-    border-block-end-width: 4px;
-  }
-
   [data-slot='button'][data-disabled]:not([data-loading]) {
     border-color: GrayText;
     color: GrayText;
@@ -1689,7 +1748,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   --_mark: var(--ui-color-border-control);
 
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  /* Title, rest of the icon, body, error, buttons. Only the body gives way and scrolls. */
+  grid-template: auto auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr);
   inline-size: min(440px, 100% - 2 * var(--ui-space-xl));
   max-block-size: calc(100% - 2 * var(--ui-space-xl));
   padding: 20px;
@@ -1748,19 +1808,23 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 [data-slot='confirm-dialog-description'] {
-  grid-column: 2;
   margin-block-start: var(--ui-space-xs);
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 
+/* Ten pixels of room, or the scroll edge cuts the focus marks of the field. */
 [data-slot='confirm-dialog-body'] {
-  grid-column: 1 / -1;
-  overflow: visible;
+  grid-area: 3 / 1 / auto / -1;
+  margin: calc(var(--ui-space-md) - 10px) -10px -10px;
+  padding: 10px;
+}
+
+[data-slot='confirm-dialog-body'] > * + [data-slot='field'] {
   margin-block-start: var(--ui-space-md);
 }
 
 [data-slot='confirm-dialog-error'] {
-  grid-column: 1 / -1;
+  grid-area: 4 / 1 / auto / -1;
   display: flex;
   gap: 6px;
   margin-block-start: var(--ui-space-md);
@@ -1770,7 +1834,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 [data-slot='confirm-dialog-footer'] {
-  grid-column: 1 / -1;
+  grid-area: 5 / 1 / auto / -1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--ui-space-md);
@@ -1839,15 +1903,13 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   }
 }
 
-:scope,
-[data-slot='design-root'],
-[data-slot='portal-scope'] {
+:scope:is(:root, [data-slot='design-root'], [data-slot='portal-scope'], [data-slot='app-shell']) {
   color: var(--ui-color-text);
   font-family: var(--ui-font-ui);
   font-size: var(--ui-text-ui-md);
   font-style: normal;
   font-weight: var(--ui-weight-regular);
-  font-variant-numeric: normal;
+  font-variant: normal;
   line-height: var(--ui-leading-ui-md);
   letter-spacing: normal;
   text-align: start;
@@ -1861,8 +1923,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   -webkit-tap-highlight-color: transparent;
 }
 
-:scope:is([data-painted], :root),
-[data-slot='design-root'][data-painted] {
+:scope:root,
+:scope[data-slot='design-root'][data-painted] {
   background: var(--ui-color-surface);
 }
 
@@ -2016,7 +2078,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 /* The name stands in a gap of the top edge. If it needs two lines, the last one stands in the gap. */
-[data-slot='field'][data-orientation='vertical'] > [data-slot='field-label'] {
+[data-slot='field'][data-orientation='vertical'] > [data-slot='field-label']:not([data-visually-hidden]) {
   z-index: 1;
   justify-self: start;
   max-inline-size: calc(100% - 16px);
@@ -2042,7 +2104,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   color: var(--ui-color-text-secondary);
   font-size: var(--ui-text-ui-sm);
   line-height: var(--ui-leading-ui-sm);
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 
 [data-slot='field-error'] {
@@ -2111,7 +2173,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   color: var(--ui-color-text-secondary);
   font-size: var(--ui-text-ui-sm);
   line-height: var(--ui-leading-ui-sm);
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 
 [data-slot='form-section-body'] {
@@ -2267,6 +2329,13 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     --_line: var(--ui-color-border-control);
     box-shadow: inset 0 -3px var(--_line);
   }
+
+  /* The pointer target may be larger than the picture: 44 px for a finger. */
+  &::after {
+    position: absolute;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px);
+    content: '';
+  }
 }
 
 [data-slot='icon-button'][data-variant='secondary'] {
@@ -2367,6 +2436,147 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 ```
 
+#### `src/menu.css`
+
+```css
+[data-slot='menu-positioner'] {
+  outline: none;
+}
+
+[data-slot='menu'] {
+  --rp-ground: var(--ui-color-overlay);
+
+  min-inline-size: 200px;
+  padding: var(--ui-space-xs);
+  border: var(--rp-line-strong) solid var(--ui-color-border-control);
+  background: var(--ui-color-overlay);
+  color: var(--ui-color-text);
+  font-size: var(--ui-text-ui-md);
+  line-height: var(--ui-leading-ui-md);
+  outline: none;
+  scrollbar-width: thin;
+  transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+}
+
+/* The same row as in the list of a select: the hatched strip marks it. */
+[data-slot='menu-item'] {
+  position: relative;
+  gap: var(--ui-space-sm);
+  min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+  padding: 5px 10px 5px 20px;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+
+  &[data-tone='danger'] {
+    color: var(--ui-color-danger-text);
+  }
+
+  &[data-highlighted] {
+    outline: 1px solid var(--ui-color-border-control);
+    outline-offset: -1px;
+
+    &::before {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: var(--rp-strip);
+      border-inline-end: 1px solid;
+      background: var(--rp-hatch);
+      color: var(--ui-color-text);
+      content: '';
+    }
+  }
+
+  &[data-disabled] {
+    color: var(--ui-color-text-disabled);
+    cursor: default;
+  }
+}
+
+/* The check stands at the end, where it does not push the names to the side. */
+[data-slot='menu-item-indicator'] {
+  order: 1;
+  visibility: hidden;
+
+  [data-checked] > & {
+    visibility: visible;
+  }
+}
+
+[data-slot='menu-item-icon'] {
+  color: var(--ui-color-text-secondary);
+
+  :is([data-disabled], [data-tone='danger']) > & {
+    color: inherit;
+  }
+}
+
+[data-slot='menu-item-label'] {
+  padding-inline-end: var(--ui-space-lg);
+}
+
+[data-slot='menu-item-shortcut'] {
+  color: var(--ui-color-text-secondary);
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-ui-sm);
+  line-height: var(--ui-leading-ui-sm);
+
+  [data-disabled] > & {
+    color: inherit;
+  }
+}
+
+[data-slot='menu-separator'] {
+  block-size: var(--rp-line-thin);
+  margin-block: var(--ui-space-xs);
+  background: var(--ui-color-separator);
+}
+
+[data-slot='menu-group'] + [data-slot='menu-group'] {
+  margin-block-start: var(--ui-space-xs);
+}
+
+[data-slot='menu-group-label'] {
+  padding: 6px 10px 4px 20px;
+  color: var(--ui-color-text-secondary);
+  font-family: var(--rp-font-lettering);
+  font-size: var(--ui-text-ui-sm);
+  font-weight: var(--rp-weight-lettering);
+  line-height: 16px;
+  letter-spacing: var(--rp-tracking-capitals);
+  text-transform: uppercase;
+}
+
+@media (forced-colors: active) {
+  [data-slot='menu-separator'] {
+    background: CanvasText;
+  }
+
+  [data-slot='menu-item'][data-highlighted] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+
+    &::before {
+      color: inherit;
+    }
+
+    > * {
+      color: inherit;
+    }
+  }
+
+  [data-slot='menu-item'][data-disabled] {
+    color: GrayText;
+  }
+}
+```
+
 #### `src/select.css`
 
 ```css
@@ -2406,6 +2616,12 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
       content: '';
       pointer-events: none;
     }
+  }
+
+  &:not([data-appearance='cell'])::before {
+    position: absolute;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+    content: '';
   }
 }
 
@@ -2661,6 +2877,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 #### `src/sidebar.css`
 
 ```css
+/* @unstyled rail: a closed sidebar is gone, a strip of icons is not a drawing */
 [data-slot='sidebar'] {
   display: flex;
   flex-direction: column;
@@ -2686,7 +2903,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
 [data-slot='sidebar-section-toggle'] {
   inline-size: max(24px, var(--ui-target-size));
-  block-size: 24px;
+  block-size: max(24px, var(--ui-target-size));
   margin-inline-end: -4px;
   color: var(--ui-color-text-secondary);
   cursor: pointer;
@@ -2745,7 +2962,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
         position: absolute;
         inset: 4px;
         inset-inline-start: calc(var(--rp-strip) + 5px);
-        border: 2px solid var(--ui-color-focus);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
         content: '';
         pointer-events: none;
       }
@@ -2801,36 +3019,48 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   font-size: var(--ui-text-ui-sm);
 }
 
-/* Only icons: the strip becomes a bar at the start edge. */
-[data-slot='sidebar'][data-rail] {
-  padding-inline: 10px;
+/* Late: still valid, so the words stay ink, and the red pencil draws a line under them. */
+[data-slot='sidebar-item'][data-tone='warning']:not([data-disabled]) > [data-slot='sidebar-item-label'] {
+  text-decoration: underline 2px var(--rp-pencil);
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
 
-  [data-slot='sidebar-section-label'] {
-    min-block-size: 0;
-    block-size: 1px;
-    margin-block-end: var(--ui-space-sm);
-    overflow: hidden;
-    background: var(--ui-color-separator);
-    color: transparent;
+/* Wrong or lost: the words themselves are red. */
+[data-slot='sidebar-item'][data-tone='danger']:not([data-disabled]) {
+  color: var(--ui-color-danger-text);
+
+  > [data-slot='sidebar-item-icon'] {
+    color: var(--rp-pencil);
   }
 
-  [data-slot='sidebar-item'] {
-    padding-inline: 0;
-
-    &[data-selected]::before {
-      inline-size: 6px;
-    }
+  > [data-slot='sidebar-item-badge'] {
+    font-weight: var(--ui-weight-medium);
   }
+
+  [data-rp-pencil='none'] & > [data-slot='sidebar-item-badge'] {
+    font-weight: var(--ui-weight-strong);
+    text-decoration: underline double 1px;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Cancelled: a thin red line through the name, which can still be read. */
+[data-slot='sidebar-item'][data-struck]:not([data-disabled]) s {
+  color: var(--ui-color-text-secondary);
+  text-decoration: line-through 1px var(--rp-pencil);
 }
 
 @media (forced-colors: active) {
   [data-slot='sidebar-item'][data-selected] {
+    --rp-pencil: currentcolor;
+
     background: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
 
     &:is(:focus-visible, [data-look='focus'])::after {
-      border-color: HighlightText;
+      outline-color: HighlightText;
     }
   }
 
@@ -2847,6 +3077,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   --_line: var(--ui-color-border-control);
 
   position: relative;
+  isolation: isolate;
   gap: var(--ui-space-sm);
   block-size: var(--ui-control-md);
   padding-inline: var(--ui-space-md);
@@ -2866,16 +3097,19 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
       pointer-events: none;
     }
   }
+
+  /* The pointer target may be larger than the picture: 44 px for a finger. */
+  &:not([data-appearance='cell'])::before {
+    position: absolute;
+    z-index: -1;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+    content: '';
+  }
 }
 
 [data-slot='text-field-input'] {
   block-size: 100%;
   outline: none;
-
-  &::placeholder {
-    color: var(--ui-color-text-placeholder);
-    opacity: 1;
-  }
 
   /* Safari zooms in on smaller text. */
   @media (pointer: coarse) {
@@ -2889,6 +3123,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 [data-slot='text-field-clear'] {
+  position: relative;
   inline-size: 24px;
   block-size: 24px;
   margin-inline-end: -4px;
@@ -2898,6 +3133,12 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   &:hover {
     background: var(--ui-color-hover);
     color: var(--ui-color-text);
+  }
+
+  &::after {
+    position: absolute;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2);
+    content: '';
   }
 }
 
@@ -2963,6 +3204,10 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
   > * {
     color: inherit;
+  }
+
+  > [data-slot='text-field-input'] {
+    --ui-color-text-placeholder: currentcolor;
   }
 }
 
@@ -3042,9 +3287,10 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   font-weight: var(--ui-weight-strong);
 }
 
-/* Good news needs no mark: it is drawn in the same ink as the rest. */
+/* Good news needs no colour: the same ink, with a little more pressure. */
 [data-slot='text'][data-tone='success'] {
   color: var(--ui-color-success-text);
+  font-weight: var(--ui-weight-medium);
 }
 
 /* Late: still valid, so the ink stays, and the red pencil draws a line under it. */
@@ -3075,8 +3321,23 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   gap: var(--ui-space-xs);
 
   /* Outlined buttons need 8 px between them, or their focus outlines touch the next one. */
-  &[data-display='label'] {
+  &:is([data-display='label'], [data-display='primaryLabel']) {
     gap: var(--ui-space-sm);
+  }
+}
+
+/* A toggle with words that is on: a bar at the foot. */
+[data-slot='toolbar'] [data-slot='button'][data-pressed]:not([data-disabled]) {
+  box-shadow: inset 0 -3px var(--_text);
+
+  &:not([data-variant='primary']) {
+    background: var(--ui-color-selected);
+  }
+
+  &[data-variant='primary'] {
+    box-shadow:
+      inset 0 -3px var(--_ground),
+      inset 0 -5px var(--_text);
   }
 }
 
@@ -3098,6 +3359,33 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   block-size: 20px;
   margin-inline: var(--ui-space-xs);
   background: var(--ui-color-separator);
+}
+
+/* The bar of the page in a small window: words stay, icons go. */
+@container rp-bar (inline-size < 940px) {
+  [data-slot='toolbar'] [data-slot='button']:has([data-slot='button-label']) > [data-slot='button-icon'] {
+    display: none;
+  }
+}
+
+@container rp-bar (inline-size < 700px) {
+  [data-slot='toolbar-separator'] {
+    display: none;
+  }
+
+  [data-slot='toolbar'] [data-slot='button'] {
+    padding-inline: var(--ui-space-sm);
+  }
+}
+
+@media (forced-colors: active) {
+  [data-slot='toolbar-separator'] {
+    background: CanvasText;
+  }
+
+  [data-slot='toolbar'] [data-slot='button'][data-pressed]:not([data-disabled]) {
+    border-block-end-width: 4px;
+  }
 }
 ```
 

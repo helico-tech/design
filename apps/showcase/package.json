@@ -11,6 +11,7 @@
   "dependencies": {
     "@fontsource-variable/geist-mono": "catalog:",
     "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/jetbrains-mono": "catalog:",
     "@helico-tech/design-cupertino": "workspace:*",
     "@helico-tech/design-switchyard": "workspace:*",
     "@helico-tech/ui": "workspace:*",

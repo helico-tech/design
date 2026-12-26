@@ -19,6 +19,7 @@ const plainLayout: ShellLayout = {
         end: ['history', 'inspectorToggle', 'account'],
       },
       { start: ['title'], end: ['actions'] },
+      { start: ['views'], end: ['viewActions'] },
     ],
   },
   omit: [],
@@ -39,6 +40,8 @@ function plainDefinition(id: string): DesignDefinition {
       appShell: {
         regular: plainLayout,
         narrow: plainLayout,
+        closed: null,
+        breadcrumbs: 'full',
         collapsedSidebar: 'hidden',
         sidebarRange: [180, 400],
         inspectorRange: [240, 480],

@@ -3,6 +3,7 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type * as React from 'react';
 import type { ButtonTone } from '../button/button';
+import { useFocusWhenMarked } from '../core/use-focus-when-marked';
 import { useDesign } from '../design/provider';
 import { Icon } from '../icons/icon';
 
@@ -70,8 +71,16 @@ function Content({ children, icon, shortcut }: MenuItemProps): React.ReactElemen
 
 export function MenuItem(props: MenuItemProps): React.ReactElement {
   const { children, tone = 'neutral', disabled, onClick } = props;
+  const marked = useFocusWhenMarked();
   return (
-    <BaseMenu.Item data-slot="menu-item" data-tone={tone} label={children} disabled={disabled} onClick={onClick}>
+    <BaseMenu.Item
+      {...marked}
+      data-slot="menu-item"
+      data-tone={tone}
+      label={children}
+      disabled={disabled}
+      onClick={onClick}
+    >
       <Content {...props} />
     </BaseMenu.Item>
   );
@@ -85,8 +94,10 @@ export interface MenuCheckboxItemProps extends MenuItemProps {
 /** Something that is on or off. The menu closes after the choice, as it does for an action. */
 export function MenuCheckboxItem({ checked, onCheckedChange, ...props }: MenuCheckboxItemProps): React.ReactElement {
   const { children, tone = 'neutral', disabled, onClick } = props;
+  const marked = useFocusWhenMarked();
   return (
     <BaseMenu.CheckboxItem
+      {...marked}
       data-slot="menu-item"
       data-tone={tone}
       label={children}

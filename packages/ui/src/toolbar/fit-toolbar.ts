@@ -1,15 +1,7 @@
-import type { ToolbarActions, ToolbarRoom } from './toolbar-context';
+import { type Room, sticksOut } from '../core/room';
+import type { ToolbarActions } from './toolbar-context';
 
 const hide = (element: Element, hidden: boolean): boolean => element.toggleAttribute('data-overflow', hidden);
-
-/** Whether the children stick out of the toolbar. By their boxes, because rings and pointer targets may stick out. */
-function sticksOut(root: HTMLElement): boolean {
-  const boxes = [...root.children].map((child) => child.getBoundingClientRect()).filter(({ width }) => width > 0);
-  const start = Math.min(...boxes.map(({ left }) => left));
-  const end = Math.max(...boxes.map(({ right }) => right));
-  // Browsers round to parts of a pixel.
-  return end - start > root.getBoundingClientRect().width + 0.5;
-}
 
 /** Without its actions a group is an empty frame, and a separator separates nothing. */
 function tidy(root: HTMLElement, menu: Element): void {
@@ -32,23 +24,31 @@ function tidy(root: HTMLElement, menu: Element): void {
   }
 }
 
+const menuOf = (root: HTMLElement): Element | null => root.querySelector(':scope > [data-overflow-menu]');
+
+/** Shows every action again, and no menu. */
+export function resetToolbar(root: HTMLElement): void {
+  for (const element of root.querySelectorAll('[data-overflow]')) hide(element, false);
+  const menu = menuOf(root);
+  if (menu) hide(menu, true);
+}
+
 /**
  * Hides actions until the others have room, from the end, and returns the ids of the hidden ones. The primary action goes
- * last, and only when the toolbar itself is too narrow for it.
+ * last, and only when the toolbar itself is too narrow for it. Among views the open one goes after the others. Starts from a toolbar after `resetToolbar`.
  *
  * It asks the browser and does not add up widths, so gaps, separators and frames of any design are right.
  */
-export function fitToolbar(root: HTMLElement, actions: ToolbarActions, room: ToolbarRoom | null): string[] {
-  const menu = root.querySelector(':scope > [data-overflow-menu]');
+export function fitToolbar(root: HTMLElement, actions: ToolbarActions, room: Room | null): string[] {
+  const menu = menuOf(root);
   if (!menu) return [];
-  for (const element of root.querySelectorAll('[data-overflow]')) hide(element, false);
-  hide(menu, true);
   if (!sticksOut(root) && !room?.crowded()) return [];
 
   const buttons = [...root.querySelectorAll('[data-action]')].toReversed();
-  const isPrimary = (button: Element): boolean =>
-    actions.get(button.getAttribute('data-action') ?? '')?.primary ?? false;
-  const rest = buttons.filter((button) => !isPrimary(button));
+  const actionOf = (button: Element) => actions.get(button.getAttribute('data-action') ?? '');
+  const isPrimary = (button: Element): boolean => actionOf(button)?.primary ?? false;
+  const isOpen = (button: Element): boolean => Boolean(room?.keepsPressed && actionOf(button)?.pressed);
+  const rest = buttons.filter((button) => !isPrimary(button)).toSorted((a, b) => Number(isOpen(a)) - Number(isOpen(b)));
   const hidden = new Set<string>();
   hide(menu, rest.length === 0);
   for (const button of [...rest, ...buttons.filter(isPrimary)]) {

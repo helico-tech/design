@@ -4,7 +4,7 @@ Date 2026-12-26. Follows owner decisions 4, 6 and 9, and the brief in [more-desi
 
 Pictures: `.shots/idea-pebblework-controls-{light,dark}.png`, `-phone-{light,dark}.png`, `-dense-{light,dark}.png`. The look that the owner chose is `.shots/idea-pebblework-{light,dark}.png`.
 
-How sure we are: the CSS of appendix A dresses the **real components** of `packages/ui`. A copy of our own `checkDesign` says "complete, 18 components", and a copy of `checkShellLayout` accepts both layouts. Only the parts marked *new* are drawings.
+How sure we are: the CSS of appendix A dresses the **real components** of `packages/ui`. On 2026-12-26 this file was repaired: tables, CSS and definition were taken out of it by script and built as a package in a copy of the repo at `e550aa5`. `gen` and `check` pass there. Only the parts marked *new* are drawings. The pictures are older than the repair: they show the Material icons and a path that ends with the page itself.
 
 ## 0. Decisions
 
@@ -13,10 +13,10 @@ How sure we are: the CSS of appendix A dresses the **real components** of `packa
 3. **2 px apart, 4 px where they meet.** Neighbours form one block of stones. This replaces lines.
 4. **Green means: you can use it, or you chose it.** Never decoration, data, brand or status. This answers "too much green all day" (part 3.6).
 5. **A real compact size.** Rows of 28, controls of 32, text of 13, half the padding. One attribute (`density="compact"`) turns the friendly page into a tool. There are no shape changes in table cells.
-6. **Phone: a bar for the thumb, not a tab bar.** Menu at the start, actions at the end, the main one with its name. The menu opens as a sheet from below. It needs no change in `ui`. A real tab bar is a later option (gap 4).
+6. **Phone: a bar for the thumb, not a tab bar.** Menu at the start, actions at the end, the main one with its name (`primaryLabel`). The menu opens as a sheet from below, and so does the inspector. A real tab bar is a later option (gap 4).
 7. A selected navigation item does not grow. The first mock-up let it grow from 40 to 48, which would push the whole list down at each click.
 8. Springs work today: `linear()` in a private variable of `design-root.css`. Gap G5 of more-designs.md can be closed without a change.
-9. **Nothing blocks this design.** Ten gaps are worth fixing. Three of them are defects that all designs have today (gaps 1, 2 and 10 in part 12).
+9. **Build it after the changes A1 to A9** of [contract-changes.md](contract-changes.md). They close gaps 1, 2, 7, 8 and 10 of part 12, and this spec is written for them.
 
 ## 1. Evidence
 
@@ -39,7 +39,7 @@ How sure we are: the CSS of appendix A dresses the **real components** of `packa
 | Figtree has numbers of one width | yes, all ten digits, 400, 500 and 600, upright and italic | MEASURED in Chromium. This was still open in more-designs.md |
 | Compact sizes for tables and canvas | Material defines none that is good enough | ASSUMED. Ours come from our own dense page |
 
-**Rights.** Compose and Material Symbols are Apache-2.0, Figtree and JetBrains Mono are OFL-1.1 (VERIFIED on npm). Do not use the names Google or Material, a logo, or the standard purple in `packages` or `apps`. Our colours come from our own seed `#6B7F10`. `design-pebblework` is free on npm (VERIFIED: 404).
+**Rights.** Compose is Apache-2.0, Figtree and JetBrains Mono are OFL-1.1 (VERIFIED on npm). Do not use the names Google or Material, a logo, Material Symbols, or the standard purple in `packages` or `apps`. Our colours come from our own seed `#6B7F10`. `design-pebblework` is free on npm (VERIFIED: 404).
 
 ## 2. The idea
 
@@ -113,7 +113,7 @@ What it never does:
 | `color-warning-tint` | `#FFE5AE` | `#4C3A08` |  |
 | `color-danger` | `#BA1A1A` | `#FFB4AB` |  |
 | `color-on-danger` | `#FFFFFF` | `#5C0A08` |  |
-| `color-danger-text` | `#A01212` | `#FFB9B0` |  |
+| `color-danger-text` | `#A01212` | `#FFC0B8` |  |
 | `color-danger-tint` | `#FFDCD7` | `#6A1713` |  |
 | `color-info` | `#2C6390` | `#9FC9EC` |  |
 | `color-on-info` | `#FFFFFF` | `#08324F` |  |
@@ -153,11 +153,17 @@ Names in the kit: lake (blue), clay (orange), river (teal), sand (yellow), heath
 | `--pb-on-tonal-on` | `#FFFFFF` | `#2C311C` | text on it |
 | `--pb-lime` | `#DAEA98` | `#404C0A` | the open page in the navigation. Does not follow a local accent |
 | `--pb-on-lime` | `#404C0A` | `#DAEA98` | text on it |
-| `--pb-badge` | `#5A4300` | `#FFDF9E` | count that asks for attention, solid |
-| `--pb-on-badge` | `#FFDF9E` | `#5A4300` | text on it |
-| `--pb-track` | `#D3D3C6` | `#45463C` | free part of a meter or slider |
-| `--pb-grid` | `#1B1C15/.09` | `#E5E4DA/.10` | lines in a chart |
-| `--pb-canvas-ground` | `#F5F4EA` | `#181914` | ground of a canvas |
+
+**Private tokens that come with a later component.** No CSS uses them yet, so they are not in the token files of the first build. Add each one together with the component that needs it, and add its pair to `tokens/contrast.json` in the same change.
+
+| Private token of later | Light | Dark | Comes with |
+|---|---|---|---|
+| `--pb-badge` | `#5A4300` | `#FFDF9E` | `Badge` (batch 3): a count that asks for attention, solid |
+| `--pb-on-badge` | `#FFDF9E` | `#5A4300` | same. 7.28 on `badge` |
+| `--pb-track` | `#D3D3C6` | `#45463C` | `Slider` (batch 1), `Meter` (batch 3): the free part. `accent` on it: 4.28 light, 5.62 dark |
+| `--pb-grid` | `#1B1C15/.09` | `#E5E4DA/.10` | `ChartFrame` (batch 13) |
+| `--pb-canvas-ground` | `#F5F4EA` | `#181914` | `Canvas` (batch 18) |
+| `--pb-status-stone` | 28, compact 20 (a size) | same | `StatusIcon` (batch 3), with the soft shapes of part 5 |
 
 ### 3.5 More contrast (`prefers-contrast: more`)
 
@@ -170,6 +176,8 @@ Names in the kit: lake (blue), clay (orange), river (teal), sand (yellow), heath
 | `color-separator` | `#46483C` | `#C7C8BB` |
 | `color-border` | `#46483C` | `#C7C8BB` |
 | `color-border-control` | `#1B1C15` | `#E5E4DA` |
+
+A file of a modifier has one value for light and dark together. So these values stand as private tokens `--pb-more-…` in `light.tokens.json` and `dark.tokens.json`, and `contrast-more.tokens.json` only points to them, for example `{pb.more-text}`. Switchyard does the same with `--sy-strong-…`.
 
 Two more things change there, in CSS: the stones of a form and the panes get an edge of 1 px in `--ui-color-border`, and a selected item gets an inner edge of 2 px in its own text colour. Tested on the ferry page.
 
@@ -211,7 +219,7 @@ The app loads fonts, the design only names them. Weights: 400, 500, 600. Never 7
 
 ### 4.3 Sizes that change with density and touch
 
-An empty cell means: as regular. Touch (`pointer: coarse`) must win over density: a compact page on a tablet needs large targets. **Today it does not**, see gap 10. Touch also sets `color-hover` to transparent, `color-accent-hover` to `color-accent` and the hover layer to 0%, because after a tap `:hover` stays on. Switchyard does the same.
+An empty cell means: as regular. Touch (`pointer: coarse`) wins over density, because a compact page on a tablet needs large targets (A1 of [contract-changes.md](contract-changes.md)). So no size may be smaller on touch than in `relaxed`: a relaxed page would then shrink on a tablet. Write a touch value also when it is the same as the regular one, or `compact` would keep its own (`--pb-field-text` is such a value). Touch also sets `color-hover` to transparent, `color-accent-hover` to `color-accent` and the hover layer to 0%, because after a tap `:hover` stays on. Switchyard does the same.
 
 | Token | Regular | Compact | Relaxed | Touch |
 |---|---|---|---|---|
@@ -237,27 +245,26 @@ An empty cell means: as regular. Touch (`pointer: coarse`) must win over density
 | `control-lg` | 48 | 40 | 56 | 56 |
 | `target-size` | 24 |  |  | 44 |
 | `icon-md` | 20 | 18 |  | 24 |
-| `row` | 44 | 28 | 56 | 48 |
+| `row` | 44 | 28 | 56 | 56 |
 | `pane-padding` | 28 | 16 | 36 |  |
 | `toolbar-height` | 64 | 48 |  |  |
 | `sidebar-width` | 272 | 232 | 296 |  |
 | `sidebar-rail-width` | 72 | 56 |  |  |
 | `inspector-width` | 320 | 280 |  |  |
 | `--pb-radius-inner` | 4 | 3 |  |  |
-| `--pb-control-hero` | 56 | 40 | 64 | 56 |
+| `--pb-control-hero` | 56 | 40 | 64 | 64 |
 | `--pb-field-xs` | 28 | 24 |  | 36 |
 | `--pb-field-sm` | 40 | 28 | 44 | 44 |
-| `--pb-field-md` | 56 | 36 | 60 | 56 |
-| `--pb-field-lg` | 64 | 40 | 68 | 64 |
+| `--pb-field-md` | 56 | 36 | 60 | 60 |
+| `--pb-field-lg` | 64 | 40 | 68 | 68 |
 | `--pb-field-text` | 16 | 13 |  | 16 |
 | `--pb-nav-row` | 44 | 32 | 48 | 48 |
 | `--pb-stone-pad` | 20 | 12 | 24 |  |
 | `--pb-cell-pad` | 8 | 6 |  |  |
-| `--pb-status-stone` | 28 | 20 |  |  |
 
-Rows by name: `row-xs` 24, `row-sm` 28, `row-md` 36, `row-lg` 44, `row-xl` 56. `row` is the default for the density: 44, compact 28, relaxed 56, touch 48.
+Rows by name: `row-xs` 24, `row-sm` 28, `row-md` 36, `row-lg` 44, `row-xl` 56. `row` is the default for the density: 44, compact 28, relaxed 56, touch 56.
 
-**A field has two heights.** In a bar it is as high as the buttons beside it. Inside a `Field` it is a stone of its own: 56, or 36 in compact. `field.css` does this with four local variables (`--pb-control-box-*`) that the box reads first, so no prop is needed. Text in a field is 16 px, 13 in compact, 16 on touch (below 16 a phone zooms in).
+**A field has two heights.** In a bar it is as high as the buttons beside it. Inside a `Field` it is a stone of its own: 56, or 36 in compact and 60 in relaxed and on touch. `field.css` does this with four local variables (`--pb-control-box-*`) that the box reads first, so no prop is needed. Text in a field is 16 px, 13 in compact, 16 on touch (below 16 a phone zooms in).
 
 ## 5. Shape
 
@@ -287,7 +294,7 @@ In pixels, for `rest / on / pressed`:
 | On | 7.2 | 8.4 | 9.6 | 10.8 | 12 | 13.2 | 14.4 | 16.8 | 19.2 |
 | Pressed | 4.8 | 5.6 | 6.4 | 7.2 | 8 | 8.8 | 9.6 | 11.2 | 12.8 |
 
-Which size has which height: regular `xs` 28, `sm` 32, `md` 40, `lg` 48, main action 56. Compact 24, 28, 32, 40 and 40. Relaxed 32, 36, 44, 56 and 64. Touch 36, 40, 48, 56 and 56.
+Which size has which height: regular `xs` 28, `sm` 32, `md` 40, `lg` 48, main action 56. Compact 24, 28, 32, 40 and 40. Relaxed 32, 36, 44, 56 and 64. Touch 36, 40, 48, 56 and 64.
 
 **Easing.** Corners go with `--ui-ease-emphasized`: `cubic-bezier(0.2, 0.9, 0.25, 1)`. A spring is of no use there: a pill cannot get rounder than round, so the overshoot is cut off. Springs are for things that travel.
 
@@ -298,7 +305,7 @@ Which size has which height: regular `xs` 28, `sm` 32, `md` 40, `lg` 48, main ac
 | `--pb-ease-spring` | `linear(…)`, damping 0.8, 1.5% too far | panels, menus, dialogs, resizers |
 | `--pb-ease-pop` | `linear(…)`, damping 0.6, 9.5% too far | thumb of a switch, a check that appears, a reaction |
 
-**Soft shapes.** Three `polygon()` clip paths of 60 points, made from `r = R(1 + a cos n(t - t0))`: three-lobed (a 0.11, t0 -90°), four-lobed (0.10, 45°), six-lobed (0.085, 0°), with R = 50% / (1 + a). They are for status stones and the mark of an item, at 20 to 40 px. Never for something you press, never around text. Private variables `--pb-stone-three`, `-four`, `-six`, declared in `design-root.css` like the springs. The brand mark uses `border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%`.
+**Soft shapes.** Three `polygon()` clip paths of 60 points, made from `r = R(1 + a cos n(t - t0))`: three-lobed (a 0.11, t0 -90°), four-lobed (0.10, 45°), six-lobed (0.085, 0°), with R = 50% / (1 + a). They are for status stones and the mark of an item, at 20 to 40 px. Never for something you press, never around text. **They are not in the first build**, because no component that exists uses them. `StatusIcon` (batch 3) brings them as private variables `--pb-stone-three`, `-four` and `-six`, declared in `design-root.css` like the springs. Point k of 60 is `x = 50% + r cos t`, `y = 50% + r sin t` with `t = 6° k`, on one digit; t runs clockwise, because y points down. The brand mark uses `border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%`.
 
 | State of a thing | Shape | Colours |
 |---|---|---|
@@ -310,12 +317,12 @@ Which size has which height: regular `xs` 28, `sm` 32, `md` 40, `lg` 48, main ac
 
 ## 6. Elevation and motion
 
-| Token | Light and dark | Used by |
-|---|---|---|
-| `shadow-control` | `none` | |
-| `shadow-raised` | `0 1px 2px` `#282A14/.10` / `#000000/.35` | a card that is being dragged |
-| `shadow-overlay` | `0 1px 2px` `/.18` / `/.5`, `0 8px 24px` `/.16` / `/.45` | menus, choice lists, palettes on a canvas |
-| `shadow-dialog` | `0 2px 6px` `/.16` / `/.5`, `0 24px 64px` `/.24` / `/.55` | dialogs, drawers |
+| Token | Light | Dark | Used by |
+|---|---|---|---|
+| `shadow-control` | `none` | `none` | |
+| `shadow-raised` | `0 1px 2px #282A14/.10` | `0 1px 2px #000000/.35` | a card that is being dragged |
+| `shadow-overlay` | `0 1px 2px #282A14/.18, 0 8px 24px #282A14/.16` | `0 1px 2px #000000/.5, 0 8px 24px #000000/.45` | menus, choice lists, palettes on a canvas |
+| `shadow-dialog` | `0 2px 6px #282A14/.16, 0 24px 64px #282A14/.24` | `0 2px 6px #000000/.5, 0 24px 64px #000000/.55` | dialogs, drawers |
 
 `duration-fast` 140 ms, `duration-base` 240, `duration-slow` 360. All 0 with `prefers-reduced-motion`.
 
@@ -332,7 +339,7 @@ Which size has which height: regular `xs` 28, `sm` 32, `md` 40, `lg` 48, main ac
 
 ## 7. Contrast
 
-CALCULATED: 338 pairs in four situations (light, dark, and both with more contrast), 1352 checks, **0 failures**. The pairs are all pairs of our `publicPairs` plus our own: text on each second-tone button with the layers of 8% and 12%, on lime, on pale lime, edges and focus on every ground, chart lines on the canvas. Lowest text ratio: 5.04 light, 4.74 dark.
+CALCULATED by `pnpm check` of the repo, on the tokens of this file: **0 failures**. It takes all public pairs plus the private ones below, in light and dark, with every density, on touch, with more contrast, and with every two of those together. Lowest text ratio: 5.01 light, 4.61 dark, both `danger-text` on `tonal` with `active`. The rows with a 12% layer are calculated apart, because the check can only stack tokens.
 
 | Pair | Needs | Light | Dark |
 |---|---|---|---|
@@ -345,8 +352,9 @@ CALCULATED: 338 pairs in four situations (light, dark, and both with more contra
 | `on-accent` on `accent` | 4.5 | 6.46 | 7.75 |
 | `on-accent` on `accent-active` | 4.5 | 9.55 | 10.19 |
 | `on-danger` on `danger` with 8% layer | 4.5 | 5.78 | 7.16 |
-| `danger-text` on `tonal` | 4.5 | 6.20 | 6.09 |
-| `danger-text` on `tonal` with 12% layer | 4.5 | 5.04 | 4.74 |
+| `danger-text` on `tonal` | 4.5 | 6.20 | 6.40 |
+| `danger-text` on `tonal` with 12% layer | 4.5 | 5.04 | 4.93 |
+| `danger-text` on `tonal` with `active` | 4.5 | 5.01 | 4.61 |
 | `on-tonal` on `tonal` with 12% layer | 4.5 | 6.60 | 5.74 |
 | `on-tonal-on` on `tonal-on` with 12% layer | 4.5 | 5.63 | 6.76 |
 | `on-lime` on `lime` | 4.5 | 7.18 | 7.18 |
@@ -355,52 +363,106 @@ CALCULATED: 338 pairs in four situations (light, dark, and both with more contra
 | `on-selection-unfocused` on `surface` + `selection-unfocused` | 4.5 | 12.31 | 8.87 |
 | `success-text` on `surface` + `success-tint` | 4.5 | 6.41 | 7.12 |
 | `warning-text` on `surface` + `warning-tint` | 4.5 | 6.71 | 7.21 |
-| `danger-text` on `surface` + `danger-tint` | 4.5 | 6.36 | 7.35 |
+| `danger-text` on `surface` + `danger-tint` | 4.5 | 6.36 | 7.73 |
 | `info-text` on `surface` + `info-tint` | 4.5 | 6.21 | 6.62 |
-| `on-badge` on `badge` | 4.5 | 7.28 | 7.28 |
 | `border-control` on `surface` | 3 | 4.03 | 5.25 |
 | `border-control` on `raised` | 3 | 4.32 | 4.58 |
 | `focus` on `canvas` | 3 | 6.22 | 10.86 |
 | `focus` on `tonal` | 3 | 4.94 | 5.85 |
 | `focus` on `lime` | 3 | 4.99 | 5.46 |
 | `tonal-on` on `tonal` | 3 | 5.90 | 6.11 |
-| `accent` on `track` | 3 | 4.28 | 5.62 |
 | `blue-line` on `raised` | 3 | 4.53 | 4.71 |
 | `yellow-line` on `surface` | 3 | 3.15 | 5.93 |
 
 Below 3:1 on purpose: the tint of a selected item (about 1.2:1 on the sidebar), so it always has three more signs: pill shape, bolder text and a filled or heavier icon. In a table the check is the second sign. Disabled text is exempt. `text-tertiary` is only for separators and icons that repeat a word.
 
-Put these pairs in `tokens/contrast.json`: the private ones of the table, and `on-tonal`, `danger-text`, `on-lime` and `on-tonal-on` on their ground **with `ui.color.active` on top**. That file can only stack tokens and our layers are a mix with the text colour, so `active` (11% to 13%) stands in for the 12% layer.
+`tokens/contrast.json`. It can only stack tokens, and our layers are a mix with the text colour, so `active` (11% to 13%) stands in for the 12% layer. The dark `danger-text` was `#FFB9B0` and failed exactly here: 4.38 on `tonal` with `active`.
+
+```json
+{
+  "pairs": [
+    { "text": "ui.color.text-secondary", "grounds": ["ui.color.selection-range"], "minimum": 4.5 },
+    { "text": "ui.color.danger-text", "grounds": ["pb.tonal"], "minimum": 4.5 },
+    { "text": "ui.color.danger-text", "grounds": ["pb.tonal", "ui.color.active"], "minimum": 4.5 },
+    { "text": "ui.color.danger-text", "grounds": ["ui.color.sidebar", "ui.color.active"], "minimum": 4.5 },
+    { "text": "ui.color.danger-text", "grounds": ["ui.color.overlay", "ui.color.active"], "minimum": 4.5 },
+    { "text": "pb.on-tonal", "grounds": ["pb.tonal"], "minimum": 4.5 },
+    { "text": "pb.on-tonal", "grounds": ["pb.tonal", "ui.color.active"], "minimum": 4.5 },
+    { "text": "pb.on-tonal-on", "grounds": ["pb.tonal-on"], "minimum": 4.5 },
+    { "text": "pb.on-tonal-on", "grounds": ["pb.tonal-on", "ui.color.active"], "minimum": 4.5 },
+    { "text": "pb.on-lime", "grounds": ["pb.lime"], "minimum": 4.5 },
+    { "text": "pb.on-lime", "grounds": ["pb.lime", "ui.color.active"], "minimum": 4.5 },
+    { "text": "pb.lime", "grounds": ["pb.on-lime"], "minimum": 4.5 },
+    { "text": "ui.color.text", "grounds": ["ui.color.overlay", "ui.color.active"], "minimum": 4.5 },
+    { "text": "ui.color.text-secondary", "grounds": ["ui.color.overlay", "ui.color.active"], "minimum": 4.5 },
+    { "text": "ui.color.accent-text", "grounds": ["ui.color.surface", "ui.color.active"], "minimum": 4.5 },
+    { "text": "ui.color.on-danger", "grounds": ["ui.color.danger", "ui.color.active"], "minimum": 4.5 },
+    { "text": "ui.color.warning-text", "grounds": ["ui.color.warning-tint"], "minimum": 4.5 },
+    { "text": "ui.color.danger-text", "grounds": ["ui.color.danger-tint"], "minimum": 4.5 },
+    { "text": "ui.color.border-control", "grounds": ["ui.color.surface"], "minimum": 3 },
+    { "text": "ui.color.border-control", "grounds": ["ui.color.raised"], "minimum": 3 },
+    { "text": "ui.color.focus", "grounds": ["pb.tonal"], "minimum": 3 },
+    { "text": "ui.color.focus", "grounds": ["pb.lime"], "minimum": 3 },
+    { "text": "pb.tonal-on", "grounds": ["pb.tonal"], "minimum": 3 },
+    { "text": "ui.color.blue-line", "grounds": ["ui.color.raised"], "minimum": 3 }
+  ]
+}
+```
 
 ## 8. Icons
 
-Material Symbols **Rounded**, weight 500, from `@material-symbols/svg-500` 0.51.0 (Apache-2.0, VERIFIED). Copy the 16 drawings into `src/icons.tsx`, so that there is no dependency, and add the licence to `THIRD_PARTY_NOTICES.md`.
+The outlines that `createIcons` of `ui` already has, with a line of **2.25** on the grid of 24 and round ends, and four drawings of our own. The first draft and the pictures use Material Symbols. **They are out:** the repo may not have symbols of Google in `packages` or `apps`. The lines of 2.25 look just as thick at 20 px, and an icon name that `ui` adds later, such as `more`, comes by itself.
 
-| Our name | Symbol | Our name | Symbol |
-|---|---|---|---|
-| `back` | `arrow_back` | `breadcrumbSeparator` | `chevron_right` |
-| `check` | `check` | `clear` | `close` |
-| `close` | `close` | `danger` | `error-fill` |
-| `disclosure` | `chevron_right` | `forward` | `arrow_forward` |
-| `inspector` | `right_panel_open` | `menu` | `menu` |
-| `scrollDown` | `keyboard_arrow_down` | `scrollUp` | `keyboard_arrow_up` |
-| `search` | `search` | `selectArrow` | `keyboard_arrow_down` |
-| `sidebar` | `left_panel_open` |  |  |
+| Our own | Drawing | Why |
+|---|---|---|
+| `back`, `forward` | an arrow with a stem | an angle alone is `disclosure` here |
+| `clear` | a cross without a circle | the button around it is already a circle |
+| `danger` | a filled circle with the sign cut out | the sign of an error is the heaviest one |
 
-`spinner` is our own: three quarters of a circle, line 3 of 24, round ends. Sizes: 16 in `xs` and `sm`, 20 otherwise (compact 18, touch 24). App icons come from the app, mostly thin line icons. Here they get a line of 2.5 when their item is selected. If the app supplies a filled one for the selected item, the design uses it as it is.
+`spinner`, `more`, `check` and the rest are those of `createIcons`. `src/icons.tsx`:
+
+```tsx
+import { createIcons, type IconSet } from '@helico-tech/ui';
+
+const line = (path: string): React.ReactElement => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
+    <path d={path} />
+  </svg>
+);
+
+/** The sign is a hole, so it has the colour of whatever the icon lies on. */
+const danger = (
+  <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd">
+    <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 4.75c-.7 0-1.25.55-1.25 1.25v4.5a1.25 1.25 0 0 0 2.5 0V8c0-.7-.55-1.25-1.25-1.25Zm0 8a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z" />
+  </svg>
+);
+
+/** Thick lines with round ends. The rest comes from `ui`, so a new icon name needs no change here. */
+export const pebbleworkIcons: IconSet = createIcons({
+  strokeWidth: 2.25,
+  overrides: {
+    back: line('M20 12H4m6.5-6.5L4 12l6.5 6.5'),
+    clear: line('M17.5 6.5 6.5 17.5m0-11 11 11'),
+    danger,
+    forward: line('M4 12h16m-6.5-6.5L20 12l-6.5 6.5'),
+  },
+});
+```
+
+Sizes: 16 in `xs` and `sm`, 20 otherwise (compact 18, touch 24). App icons come from the app, mostly thin line icons. Here they get a line of 2.5 when their item is selected. If the app supplies a filled one for the selected item, the design uses it as it is.
 
 ## 9. `DesignDefinition`
 
-Checked against `packages/ui/src/design/shell-layout.ts` with a copy of `checkShellLayout`: both layouts are complete.
+Written for the contract with the changes A3 to A6 of [contract-changes.md](contract-changes.md): the parts `views` and `viewActions`, `closed`, `breadcrumbs` and `primaryLabel`. A scratch copy with those changes compiles it and `checkShellLayout` accepts both layouts. On the commit `e550aa5`, before those changes, TypeScript refuses the new keys.
 
 ```ts
 import { defineDesign, type DesignDefinition } from '@helico-tech/ui';
-import { glyphs } from './icons';
+import { pebbleworkIcons } from './icons';
 
 export const pebblework: DesignDefinition = defineDesign({
   id: 'pebblework',
   name: 'Pebblework',
-  icons: glyphs,
+  icons: pebbleworkIcons,
   options: {
     density: 'regular',
     select: { overlapTrigger: false },
@@ -417,8 +479,9 @@ export const pebblework: DesignDefinition = defineDesign({
         sidebarFooter: { rows: [{ start: ['account'] }], controlSize: 'md', toolbarDisplay: 'icon' },
         contentBar: {
           rows: [
-            { start: ['breadcrumbs'] },
-            { start: ['title'], end: ['search', 'inspectorToggle', 'actions'] },
+            { start: ['breadcrumbs'], end: ['inspectorToggle'] },
+            { start: ['title'], end: ['search', 'actions'] },
+            { start: ['views'], end: ['viewActions'] },
           ],
           controlSize: 'lg',
           toolbarDisplay: 'label',
@@ -432,11 +495,16 @@ export const pebblework: DesignDefinition = defineDesign({
           controlSize: 'md',
           toolbarDisplay: 'icon',
         },
-        pageHeader: { rows: [{ start: ['title'] }], controlSize: 'md', toolbarDisplay: 'label' },
+        pageHeader: {
+          rows: [{ start: ['title'] }, { start: ['views'], end: ['viewActions'] }],
+          controlSize: 'md',
+          toolbarDisplay: 'icon',
+        },
+        // The bar for the thumb: only the main action has its name.
         contentFooter: {
           rows: [{ start: ['sidebarToggle'], end: ['actions'] }],
           controlSize: 'lg',
-          toolbarDisplay: 'label',
+          toolbarDisplay: 'primaryLabel',
         },
         // Below 700 px this region is the foot of the drawer: close to the thumb.
         sidebarFooter: {
@@ -447,6 +515,10 @@ export const pebblework: DesignDefinition = defineDesign({
         // The drawer shows the name of the product as its title.
         omit: ['brand', 'history'],
       },
+      // The strip of icons keeps brand, button and account. Only a page without a sidebar moves them beside the title.
+      closed: null,
+      // The title stands right below the path.
+      breadcrumbs: 'parents',
       collapsedSidebar: 'rail',
       sidebarRange: [208, 384],
       inspectorRange: [260, 480],
@@ -455,17 +527,17 @@ export const pebblework: DesignDefinition = defineDesign({
 });
 ```
 
-**Wide.** The title is part of the page and not of a frame: path above it, actions beside it, 56 px main button (compact 40). The inspector is a stone that comes out of the right edge: round corners at its start only, free above and below. No lines between the columns. The sidebar has the page mark, the button to close it, and the person at its foot. Closed, it is a strip of 72 px (compact 56) with pills of 56 x 32 to 44.
+**Wide.** The title is part of the page and not of a frame: path above it, actions beside it, 56 px main button (compact 40). The button for the inspector stands at the end of the path row, above the pane that it opens, and as on a phone. Beside the title it took the room of an action: at 1280 px with both panes open "Cancel crossing" went into the menu "More" (MEASURED). The inspector is a stone that comes out of the right edge: round corners at its start only, free above and below. No lines between the columns. Other views of the page and its filters stand in a third row, 8 px below the title and with controls of `control-md`, so that they are smaller than the main action. A page without them has no such row. The sidebar has the page mark, the button to close it, and the person at its foot. Closed, it is a strip of 72 px (compact 56) with pills of 56 x 32 to 44.
 
-**Narrow (below 700 px).** From top to bottom: a bar with the way up and the button for the inspector, the title in the page, the content, the thumb bar. The bar has round upper corners and a seam of 2 px; the page goes on behind its corners. The menu button opens the sidebar as a sheet from below, at most 100% minus 72 px high, with search and the person at its foot, close to the thumb.
+**Narrow (below 700 px).** From top to bottom: a bar with the way up and the button for the inspector, the title in the page, the views with the filters as icons, the content, the thumb bar. The bar has round upper corners and a seam of 2 px; the page goes on behind its corners. The menu button opens the sidebar as a sheet from below, at most 100% minus 72 px high, with search and the person at its foot, close to the thumb.
 
 **Why not a tab bar.** A tab bar is right for 3 to 5 equal destinations. Our sidebar holds lists of any length: crossings, harbours, saved views. The first four of those would be a wrong choice made by a design. So the honest answer is one button that is always in reach, plus the action that people came for. An app that does have 3 to 5 main places can get a tab bar after gap 4, and then it takes the place of the menu button.
 
-**The words in the thumb bar.** `toolbarDisplay: 'label'` is chosen so that `ui` still says which action is the main one (gap 2). CSS then hides the words of the others in the way that keeps them for a screen reader, but only if they have an icon. More than two second actions do not fit at 390 px: `Toolbar` needs its overflow menu of batch 2.
+**The words in the thumb bar.** `toolbarDisplay: 'primaryLabel'` (A5) shows the main action with its name and the others as circles, so this design needs no CSS that hides words. The table of A5 says `icon` for this bar. That would also hide the name of the main action, against decision 6 and rubric 35, so this spec keeps the name. What does not fit goes into the menu "More" at the end, the main action last; `Toolbar` does that by itself.
 
 ## 10. Recipes: what exists
 
-Each slot, axis value and state of `slots.json`. The exact CSS is in appendix A. "Layer" = a mix of the text colour of the control into its own ground.
+Each slot, axis value and state of `slots.json` at commit `e550aa5`: 20 components, of which `form`, `icon`, `stack` and `portal-root` need no CSS. The exact CSS is in appendix A. "Layer" = a mix of the text colour of the control into its own ground.
 
 ### 10.1 `button`
 
@@ -480,6 +552,8 @@ Each slot, axis value and state of `slots.json`. The exact CSS is in appendix A.
 | `loading` | Pressed shape, words stay in place but unseen, spinner in the middle |
 | `button-icon`, `button-label`, `button-spinner` | Icon 4 px nearer to the edge; label in the middle; spinner in the text colour |
 
+`ButtonLink` is a link that looks like a button: an `<a>` with the slot `button`, a variant, a tone and a size. It is never disabled or busy. So no rule may ask for the element `button`. In forced colours a browser paints a link in `LinkText`; the main button sets its own colours there, the others keep the link colour, and that is right: it is a link.
+
 ### 10.2 `icon-button`
 
 A circle of `control-*`. `ghost` (default): no ground, `text-secondary`. `secondary`: `--pb-tonal`. `primary`: accent. `pressed`: soft square 0.3 in `--pb-tonal-on`, and danger when the tone is danger. `loading`: soft square 0.2 with the spinner. Disabled and on at once: no ground, the filled icon stays. `::after` makes the target at least `target-size`. `icon-button-icon`: 20, or 16 in `xs` and `sm`.
@@ -491,7 +565,7 @@ A circle of `control-*`. `ghost` (default): no ground, `text-secondary`. `second
 | `text-field` | Ground `raised`, edge 1 px `border-control`, corner 0.3 of the height up to `radius-md` |
 | kind `text`; kind `search` | Search is always a pill, on `surface`, as high as the buttons beside it |
 | appearance `form`, `cell`, `chip` | `cell`: no ground, no edge, fills the cell, ring inside. `chip`: pill of `control-sm`, as wide as its text |
-| size `xs` to `lg` | In a bar 28, 32, 40, 48. In a `Field` 28, 40, 56, 64 |
+| size `xs` to `lg` | In a bar 28, 32, 40, 48. In a `Field` 28, 40, 56, 64 (touch 36, 44, 60, 68) |
 | `focus` | Ring outside. The edge does not get thicker, so the text does not move |
 | `readonly` | No ground, soft edge. `disabled`: ground `selected`, no edge. `invalid`: 2 px edge in `danger` |
 | `text-field-prefix`, `-suffix` | `text-secondary`. `-input`: placeholder in `text-placeholder`. `-clear`: circle of 24 with a target of `target-size` |
@@ -520,13 +594,13 @@ Turned around: ground `text`, words `canvas`, 12, 500, corner 14, delay 500 ms, 
 
 ### 10.8 `toolbar` and `breadcrumbs`
 
-`toolbar` with display `label`: neighbours are one block, 2 px apart with 4 px inner corners. The main action never joins: a `toolbar-separator` before it is a gap of 10 px without a line. The one you press or turn on lets go of the block and shows its own shape. Display `icon`: circles 4 px apart. `toolbar-group` as the toolbar.
+`toolbar` with display `label`: neighbours are one block, 2 px apart with 4 px inner corners. The main action never joins: a `toolbar-separator` before it is a gap of 10 px without a line. The one you press or turn on lets go of the block and shows its own shape. Display `icon`: circles 4 px apart. Display `primaryLabel`: 8 px apart, and the main action is the only pill. `toolbar-group` as the toolbar. The button "More" is always there and hidden while there is room, so a block looks past what is hidden (`data-overflow`) to find its last stone. A toggle with its name that is on takes `--pb-tonal-on` and a corner of 0.3.
 
-`breadcrumbs`: 13 secondary. `-list`, `-item` 2 px apart. `-link` is a quiet pill of 28 (touch 44): hover ground, pressed corner 6, ring. `-item` when `selected`: text colour, 600. `-separator`: small arrow, tertiary. On a phone only the last two. The words stand exactly above the title, the pill sticks out 8 px.
+`breadcrumbs`: 13 secondary. `-list`, `-item` 2 px apart. `-link` is a quiet pill of 28 (touch 44): hover ground, pressed corner 6, ring. `-item` when `selected`: text colour, 600; only a path outside the shell has one, because `appShell.breadcrumbs` is `parents`. `-separator`: small arrow, tertiary, and none after the last item. On a phone, and where the path has no room, only the last item with `-back`, an arrow before it: the way up. The words stand exactly above the title, the pill sticks out 8 px.
 
 ### 10.9 `sidebar`
 
-`sidebar`: padding 12 (compact 8), sections 20 apart. `sidebar-section-label` 13, 600, secondary. `sidebar-section-toggle`: circle of 28 whose arrow turns with the spring. `sidebar-list`: 2 px gaps. `sidebar-item`: `--pb-nav-row` high (44, compact 32), corner `radius-md`; `hover`, `active` (0.2), `focus` ring inside; `selected` lime pill, 600, heavier icon; `disabled` pale. `-icon` secondary, `-label` cuts off, `-badge` a pill in `active`, turned around when selected. In the strip: only icons, sections parted by one short line.
+`sidebar`: padding 12 (compact 8), sections 20 apart. `sidebar-section-label` 13, 600, secondary. `sidebar-section-toggle`: circle of 28 whose arrow turns with the spring. `sidebar-list`: 2 px gaps. `sidebar-item`: `--pb-nav-row` high (44, compact 32), corner `radius-md`; `hover`, `active` (0.2), `focus` ring inside; `selected` lime pill, 600, heavier icon; `disabled` pale. `-icon` secondary, `-label` cuts off, `-badge` a pill in `active`, turned around when selected. With a `tone` the badge takes the tint and the text colour of its status, also when selected; nothing at the edge. `struck`: a line of 1 px through words in `text-secondary`. In the strip: only icons, sections parted by one short line.
 
 ### 10.10 `app-shell`
 
@@ -534,18 +608,24 @@ Turned around: ground `text`, words `canvas`, 12, 500, corner 14, delay 500 ms, 
 |---|---|
 | `app-shell`, `-main`, `-content` | `canvas`. `page`: 20 above the content. `flush`: padding 12 above, `pane-padding` around; the page scrolls inside itself |
 | `-skip-link` | Pill in the accent, seen on focus |
-| `-bar`, `-row`, `-side`, `-part` | Rows with gaps of 12 (compact 8). `sidebarBar` 24 from the top, `contentBar` 20 (compact 12 and 12). No line under a bar |
-| `-brand`, `-brand-icon` | Name 16, 600. The mark is the only uneven stone: 40 (compact 28), `brand` |
+| `-bar`, `-row`, `-side`, `-part` | Rows with gaps of 12 (compact 8). The row of `views` and `viewActions` has 8 above it and controls of `control-md`. `sidebarBar` 24 from the top, `contentBar` 20 (compact 12 and 12). No line under a bar |
+| `-brand`, `-brand-icon`, `-brand-name` | Name 16, 600; unseen in the strip, but a screen reader still hears it. The mark is the only uneven stone: 40 (compact 28), `brand` |
 | `-title`, `-subtitle` | 36/44, 600 (compact 24, phone 28). Below it 16 secondary |
 | `-pane` | `sidebar` ground. Inspector: `radius-xl` at its start, free above and below |
 | `-pane-scroll` | Thin scrollbar; `stone-pad` in the inspector |
 | `-resizer` | Nothing at rest. `hover`: a handle of 4 x 48. `active`: 4 x 80 in the accent. `focus`: full height |
-| `-drawer`, `-drawer-backdrop`, `-drawer-bar`, `-drawer-title` | `side=start`: sheet from below. `side=end`: from the end, round at its start. Title 22, 600 |
+| `-drawer`, `-drawer-backdrop`, `-drawer-bar`, `-drawer-title` | `side=start`, and on a phone (`data-narrow`) also `side=end`: sheet from below. `side=end` on a wider page: from the end, round at its start. Title 22, 600 |
 | account in `sidebarFooter` | A stone of 48 (compact 36), corner 0.3, full width |
 
 ### 10.11 `text`, `design-root` and the structural ones
 
 `text`: `caption` 12, `label` 600, `heading` 16/600, `title` 36/600, `code` mono on `sunken` with corner 6, `reading` 16/26 with at most 66 characters. Tones use the `-text` colours. `design-root` and `portal-scope` set the font, the springs and `accent-color`. `icon`, `stack`, `portal-root` have no look.
+
+### 10.12 `menu` and `form`
+
+`menu`: the surface of the choice list, at least 200 wide, `menu-positioner` has no look. `menu-item`: as high as `control-md`, corner `radius-lg` minus 4; `highlighted` ground `active`; `disabled` pale; tone `danger` in `danger-text`. `menu-item-icon` 20, secondary. `menu-item-indicator`: the check at the end, seen when `checked`; the row does not turn lime, because a menu has many of them. `menu-item-shortcut` 13 secondary. `menu-separator`: the gap of 2 px in the colour of the page, over the full width. `menu-group` parted by 4 px, `menu-group-label` as in the choice list. It opens as the choice list does.
+
+`form` has no look: it is `structural`.
 
 ## 11. Recipes: what is not built yet
 
@@ -564,14 +644,14 @@ Sizes are regular, with compact in brackets. All use the 5-3-2 rule unless the t
 | `SegmentedControl` | A block. The chosen one is a full pill in `--pb-tonal-on` **with a check** |
 | `TextArea` | As `text-field`, corner `radius-md`, at least three lines, no handle: it grows |
 | `NumberField` | A block of three: minus, value, plus. Outer ends round, the value has the edge of a field. 56 (28). Value 28/600 (13/500) |
-| `Slider` | Two stones and a bar: track 16 (8), 4 px free on both sides of a handle of 4 x 36 (20). Pressed: handle 2 wide. Value beside it or in a tooltip |
+| `Slider` | Two stones and a bar: track 16 (8), 4 px free on both sides of a handle of 4 x 36 (20). The free part is `--pb-track` (add it here, see 3.4). Pressed: handle 2 wide. Value beside it or in a tooltip |
 | `Label`, `Fieldset` | 14/600. A fieldset is a `form-section` |
 
 ### 11.2 Batch 2, menus and tabs
 
 | Component | Look |
 |---|---|
-| `Menu`, `ContextMenu` | The surface of the choice list. Rows 40 (28), corner `radius-lg` minus 4. Highlighted: `active`. Danger: `danger-text`. Groups are parted by a 2 px gap, not a line. Submenu: its row stays highlighted |
+| `ContextMenu`, submenus | As `menu` (10.12). The row that opened a submenu stays highlighted |
 | `Popover`, `HoverCard`, `InfoTip` | `overlay`, `radius-lg`, padding 16 (12), no arrow |
 | `Drawer` | As the drawers of the shell |
 | `Toast` | Turned around like the tooltip, corner `radius-lg`, 48 high, status stone at the start, one quiet action. Bottom middle; on a phone above the thumb bar |
@@ -584,7 +664,7 @@ Sizes are regular, with compact in brackets. All use the 5-3-2 rule unless the t
 
 | Component | Look |
 |---|---|
-| `Badge` | 20 high, pill, 12/600. Status: tint with text. Count: `active`. Dot: 8 |
+| `Badge` | 20 high, pill, 12/600. Status: tint with text. Count: `active`; a count that asks for attention: `--pb-badge` (add it here, see 3.4). Dot: 8 |
 | `Tag` | `control-xs` high, corner 0.3, category `-muted` with `-text`. So a tag is never taken for a badge |
 | `Avatar` | Circle in the river colour, or a category by name. Group: 2 px of the ground between them |
 | `Card` | `surface`, `radius-lg`, no edge, no shadow. Clickable: layer of 8%, corner `radius-md` while pressed. Dragged: `shadow-raised` |
@@ -651,7 +731,7 @@ This is where the design has to prove that it can work. See the dense picture.
 
 - Bars at most 24 wide, 2 px free between parts, 7 px round at the top end, 2 px on inner ends. The base stands on the axis.
 - Lines 2 px with round ends, last point 9 px with a ring in the colour of the ground.
-- Grid `--pb-grid`, 1 px, only horizontal; no axis lines. Labels 11 or 12, secondary.
+- Grid `--pb-grid` (add it here, see 3.4), 1 px, only horizontal; no axis lines. Labels 11 or 12, secondary.
 - Names in words beside a round dot of 8. Direct numbers on the largest or the present bar only.
 - "Now" or the chosen period: the label on the axis is a lime pill, not another bar colour.
 - A goal range: a stone in `success-tint` behind the line.
@@ -663,7 +743,7 @@ This is where the design has to prove that it can work. See the dense picture.
 
 ### 11.8 Canvas, tools and graph (batches 18 and 19)
 
-- Ground `--pb-canvas-ground` with dots of 1.6 px, 16 apart, in `border`. Objects keep their own colours.
+- Ground `--pb-canvas-ground` (add it here, see 3.4) with dots of 1.6 px, 16 apart, in `border`. Objects keep their own colours.
 - **Selection:** 2 px `selection-cell`, 3 px outside the object. Handles are **circles** of 8 with `raised` inside, target 24. Further selected objects have 1.5 px without handles.
 - Guides and distances in rose (`pink-line`) with the number in a pill. Never green, because the selection is green.
 - `ToolPalette`: `overlay`, `shadow-overlay`, corner 20, 8 px from the edge. Tools are circles of 32, 2 px apart; the active one is a soft square in `--pb-tonal-on`. Zoom is the same shape at the other end.
@@ -674,20 +754,20 @@ This is where the design has to prove that it can work. See the dense picture.
 
 ## 12. What the shared contract lacks
 
-Checked against `packages/ui/src` on 2026-12-26. All changes are general and help other designs too. None blocks Pebblework.
+Checked against `packages/ui/src` on 2026-12-26. All changes are general and help other designs too. [contract-changes.md](contract-changes.md) puts the gaps of all designs together and decides. **Closed there before this design is built:** 1 (A3), 2 (A5), 7 and 8 (A8), 10 (A1). Later: 3 (E1), 4 (D1), 6 (F3), 9 (C4, as `selectedIcon`). Open: 5.
 
 | No. | Gap | Where | Change | Weight |
 |---|---|---|---|---|
 | 1 | `withoutSidebar()` moves the parts of the sidebar into `contentBar`, or else `topBar`. If a layout has neither, or the first has no rows, it returns the layout as it is and brand, search, account and the **button that opens the sidebar** are gone without a message. A design that puts everything in `pageHeader` and `contentFooter` hits this. Ours has a `contentBar` in both, so we are safe | `packages/ui/src/app-shell/app-shell.tsx`, `withoutSidebar`; `packages/ui/src/design/shell-layout.ts`, `checkShellLayout` | Make a `contentBar` with one row when there is none. Or let `checkShellLayout` report: "parts in sidebarBar or sidebarFooter need a contentBar or a topBar". Goes well with C7 of linear.md | High |
-| 2 | In icon display `ToolbarButton` drops `primary` without a sign, so CSS cannot draw the main action. Same as C2 in linear.md. We work around it on phones with label display and CSS | `packages/ui/src/toolbar/toolbar.tsx` | Pass `variant={primary ? 'primary' : 'ghost'}` to `IconButton`, which already has it, and add `'primaryLabel'` to `toolbarDisplay` | High |
+| 2 | In icon display `ToolbarButton` drops `primary` without a sign, so CSS cannot draw the main action. Same as C2 in linear.md | `packages/ui/src/toolbar/toolbar.tsx` | Pass `variant={primary ? 'primary' : 'ghost'}` to `IconButton`, which already has it, and add `'primaryLabel'` to `toolbarDisplay` | High |
 | 3 | Row heights in the plan are pixels (20, 24, 28, 32, 40). Ours are 24, 28, 36, 44, 56. Same as G4 | `docs/research/components.md`, `DataTable`, `List`, `Tree`, `MatrixGrid`, `PivotTable`; later `packages/ui/src` | `rowHeight?: 'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`, read from `--ui-row-*`. Default `--ui-row` | High, before batch 8 |
 | 4 | No tab bar on phones for an app with 3 to 5 main places. Same as G1. A design should not choose the places, the app must name them | `AppShellProps` in `app-shell.tsx`, `shellParts` in `shell-layout.ts` | Optional prop `destinations` (at most 5: label, icon, href, selected, badge) and part `'destinations'`. A design puts it in `contentFooter`, or in `omit` when the sidebar already shows them. Better than an option `narrowNavigation`, because that one would have to guess | Medium |
 | 5 | A closed sidebar shows icons without names. For a design made for thumbs, names under the icons are better, but the name is hidden in a way that CSS should not undo, and the tooltip would repeat it | `packages/ui/src/design/definition.ts`, `collapsedSidebar`; `packages/ui/src/sidebar/sidebar.tsx` | Third value `'labelledRail'`: the name stays, no tooltip, `data-rail="labelled"` | Medium |
 | 6 | No colours for amounts (light to dark) or for two directions. Same as C8 in linear.md | `packages/ui/src/design/tokens.ts` | `color-scale-1` to `-5`, `color-diverge-1` to `-5` | Medium, before batch 13 |
-| 7 | The brand name is loose text in `app-shell-brand`. In the strip we can only hide it with `font-size: 0` | `packages/ui/src/app-shell/app-shell.tsx`, `brand` | Slot `app-shell-brand-name` around the name | Low |
+| 7 | The brand name is loose text in `app-shell-brand`. In the strip CSS cannot hide it without hiding the mark too | `packages/ui/src/app-shell/app-shell.tsx`, `brand` | Slot `app-shell-brand-name` around the name | Low |
 | 8 | The drawers are in the portal and do not know that the app is narrow. The inspector is a drawer below 1000 px **and** on a phone, but only on a phone should it be a sheet | `app-shell.tsx`, `Drawer` | `data-narrow` on `app-shell-drawer` and its backdrop, as on `app-shell` | Low |
 | 9 | A selected item often has a filled icon, and the app cannot give one. Same as G6 | `packages/ui/src/sidebar/sidebar.tsx`; later `Tabs`, `Toggle` | `iconSelected?: ReactNode`; without it, `icon` | Low |
-| 10 | **Density beats touch.** The resolver files say that `pointer` comes after `density`, but the generated CSS does not follow: `[data-design][data-density='compact']` is stronger than `[data-design]` inside `@media (pointer: coarse)`. So a compact page on a tablet gets buttons and rows of 28 to 32 px. MEASURED in our copy: `--ui-control-md` was 32 and not 48. Switchyard sets the same tokens in both files, and Cupertino sets `--ui-row` in its compact file. The same happens to `accent-hover` in an area with a local accent | `tools/design-build/src/tokens.ts`, the selectors of `density` (line 22) and of the local accents | Write the extra attribute inside `:where()`: `[data-design='x']:where([data-density='compact'])`. All blocks are then equally strong and their order decides, as the resolver says. Tested in our copy: 48. Add a test for compact with touch | High |
+| 10 | **Density beats touch.** The resolver files say that `pointer` comes after `density`, but the generated CSS does not follow: `[data-design][data-density='compact']` is stronger than `[data-design]` inside `@media (pointer: coarse)`. So a compact page on a tablet gets buttons and rows of 28 to 32 px. MEASURED in our copy: `--ui-control-md` was 32 and not 48. Switchyard sets the same tokens in both files, and Cupertino sets `--ui-row` in its compact file. `accent-hover` of a local accent also stays visible after a tap | `tools/design-build/src/tokens.ts`, the selectors of `density` and of the local accents | Write the extra attribute inside `:where()`: `[data-design='x']:where([data-density='compact'])`. All blocks are then equally strong and their order decides, as the resolver says. Tested in our copy: 48. **This does not repair `accent-hover`**: the blocks of the accents come after the touch block and win again. It needs a touch block of its own after them, `--ui-color-accent-hover: var(--ui-color-accent)` | High |
 
 Already planned for batch 1, and this design needs all of them: the states `checked`, `indeterminate`, `dragging`, `target`, `empty` and `complete`. For joined rows a list must give `data-selection-edge="start|middle|end|single"`, as linear.md asks: in a virtual list CSS cannot see the neighbour.
 
@@ -701,7 +781,7 @@ For the plan of List and Table: see also part 9 of linear.md.
 - **More contrast.** Part 3.5.
 - **Less motion.** All times are 0. Tested: no element has a transition above 0 s. Shapes still change, at once.
 - **Right to left.** Only logical sides. Arrows turn, brackets of blocks turn, drawers come from the other side. Tested on the ferry page.
-- **Touch.** 44 px targets, also where the look is smaller. Rows and fields grow with `pointer: coarse`, also in compact once gap 10 is closed. No hover that stays after a tap.
+- **Touch.** 44 px targets, also where the look is smaller. Rows and fields grow with `pointer: coarse`, also in compact (A1). No hover that stays after a tap.
 - **Zoom.** Phone layout at 390 has no sideways scroll. Text in fields is at least 16 on touch.
 - **Colour-blind.** Part 3.3. Olive against amber: the warning has three lobes, an icon and a word. Olive against danger: the main button and the delete button differ in ratio too, and the delete button has a word.
 
@@ -712,7 +792,7 @@ One point per line. 38 of 42 is good enough. **Bold** lines must pass.
 **Idea**
 1. The page reads as tinted areas on pale sand; you see no line between columns, bars and cards.
 2. **It is clearly the picture that the owner chose, only calmer.**
-3. No name, logo, purple or icon of Google.
+3. No name, logo, purple or icon of Google, so no Material Symbols either.
 4. Nothing blurs, shines or lets the ground through.
 
 **Shape**
@@ -741,7 +821,7 @@ One point per line. 38 of 42 is good enough. **Bold** lines must pass.
 23. Figtree 400, 500, 600 only.
 24. Numbers in columns stand exactly below each other.
 25. The words of the path stand exactly above the title.
-26. Fields in a form are 56 high, in a bar as high as the buttons.
+26. Fields in a form are 56 high (60 on touch), in a bar as high as the buttons.
 27. All sizes come from tokens; density changes them without a rule for a single page.
 
 **Dense**
@@ -755,7 +835,7 @@ One point per line. 38 of 42 is good enough. **Bold** lines must pass.
 **Phone**
 34. **At 390 px menu, second actions and the main action are in reach of the thumb.**
 35. Only the main action has a word; a screen reader hears all of them.
-36. The menu comes from below and has search at its foot.
+36. The menu comes from below and has search at its foot. The inspector comes from below too.
 37. The page goes on behind the round corners of the bar.
 38. The home indicator of the phone covers nothing.
 
@@ -767,16 +847,16 @@ One point per line. 38 of 42 is good enough. **Bold** lines must pass.
 
 ## 15. Order of work
 
-1. Token files (parts 3 and 4) and `contrast.json`. `pnpm gen` must say that nothing is missing.
-2. `icons.tsx`, `index.ts` (part 9), the 15 CSS files and `styles.css` (appendix A). `pnpm check pebblework`.
+0. First the contract changes A1 to A9, with their ADR (decision 6 of the owner). Without them the shell of part 9 does not compile.
+1. Token files (parts 3 and 4) and `contrast.json` (part 7). `pnpm gen` must say that nothing is missing.
+2. `icons.tsx` (part 8), `index.ts` (part 9), the 16 CSS files and `styles.css` (appendix A). `pnpm check pebblework`.
 3. Kit pages in light, dark, compact, touch, forced colours, right to left.
-4. Gaps 1, 2 and 10, with an ADR (decision 6).
-5. Batch 1 with the drawings of part 11.1. Gap 3 before batch 8, gap 6 before batch 13.
+4. Batch 1 with the drawings of part 11.1. Gap 3 before batch 8, gap 6 before batch 13.
 
 ## 16. Limits
 
-- The proof ran on a **copy** in a scratch folder with the built `ui` of that moment. It is not a package yet, and the repo's own tests have not run on it.
-- Pictures and measurements are from Chromium only. `linear()`, `color-mix()`, `light-dark()` and `@scope` are used by our other designs or are in all current browsers (ASSUMED for the last test in WebKit and Firefox).
+- The proof ran on two **copies** in a scratch folder. The first is the repo at `e550aa5`: `gen` and `check` pass, but the shell of part 9 needs keys that do not exist there. The second has the changes A1 to A9 as they were in the repo later that day, not yet committed ([ADR 2](../adr/0002-the-frame-of-an-app-in-six-designs.md)): 117 slots, 7230 pairs, and the types, the build and the browser tests pass, in Chromium and WebKit. Of the component tests one fails: "the search gets smaller before a name is cut" starts at 1500 px, and its title of 60 letters never fits there in this large size. From 2100 px the same test passes. `check-source.test.ts` fails too: it holds a list with the names of two designs. Firefox was not run.
+- Between about 700 and 900 px wide, with the sidebar open, the search field shrinks to 120 px, only the main action has a button (the rest is in "More"), and a title of 14 letters is still cut at 820 px. Close the sidebar, or make search a button in a later step.
 - Search at the foot of the sheet: when the keyboard of a phone opens, it may cover the field. ASSUMED to be fine because the browser scrolls to a field; test on a real iPhone.
 - In the closed sidebar a person without an avatar is cut off ("Ine…"). `Avatar` (batch 3) solves it.
 - Not drawn: the parts of batches 9 to 12 and 14 to 20 except table, chart and canvas, and most of batches 2 to 5. Their recipes are ASSUMED.
@@ -788,11 +868,11 @@ Read on 2026-12-26: [Compose tokens and motion](https://android.googlesource.com
 
 ## Appendix A. The CSS that made the pictures
 
-The files are complete: they passed the copy of `checkDesign`. Token values are in parts 3 and 4, so `tokens.gen.css` is left out. To save room the wrapper of each file is written once:
+The files are complete: `pnpm check` passes with them. Token values are in parts 3 and 4, so `tokens.gen.css` is left out, and so is `styles.css`, which only imports `tokens.gen.css` and every file below. The slot `app-shell-brand-name`, `data-narrow` on a drawer, `data-tone` and `data-struck` on a sidebar item and the display `primaryLabel` come with the changes A5, A7 and A8 of [contract-changes.md](contract-changes.md). The colour of a placeholder comes from `ui` after A2. **The root of a scope needs `:scope`.** The page, a `design-root`, the `app-shell` and the `portal-scope` each carry `data-design`, so each is the root of its own scope and the limit of the one around it. A rule that starts with `[data-slot='app-shell']` or `[data-narrow]` alone then matches nothing (MEASURED), and `pnpm check` does not see it. Write `:scope[data-slot='app-shell']`, or name the root before a nested `&`, as in `[data-density='compact'] &`. To save room the wrapper of each file is written once:
 
 ```css
 @layer components {
-  @scope ([data-design='pebblework']) to ([data-design]:not([data-design='pebblework'])) {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
     /* the rules of the file */
   }
 }
@@ -802,7 +882,7 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
 <summary><code>app-shell.css</code></summary>
 
 ```css
-[data-slot='app-shell'] {
+:scope[data-slot='app-shell'] {
   background: var(--ui-color-canvas);
 
   &[data-narrow] {
@@ -885,6 +965,19 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   padding: 8px var(--ui-pane-padding) 0;
 }
 
+/* The path is small text, and so is what stands beside it. */
+[data-region='contentBar'] > [data-slot='app-shell-row']:has([data-part='breadcrumbs']) {
+  --ui-control-lg: var(--ui-control-sm);
+}
+
+/* Views and filters: below the title, and smaller than the main action next to it. */
+:is([data-region='contentBar'], [data-region='pageHeader'])
+  > [data-slot='app-shell-row']:has([data-part='views'], [data-part='viewActions']) {
+  --ui-control-lg: var(--ui-control-md);
+
+  margin-block-start: 8px;
+}
+
 [data-region='sidebarFooter'] {
   gap: 8px;
   padding: 8px 12px 12px;
@@ -948,43 +1041,17 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   border-start-end-radius: var(--ui-radius-xl);
   background: var(--ui-color-sidebar);
 
-  [data-part='sidebarToggle'] > [data-slot='icon-button'] {
+  /* Circles with a ground of their own: they lie on a bar and not in a line of text. */
+  [data-slot='icon-button'][data-variant='ghost'] {
     --_face: var(--pb-tonal);
     --_text: var(--pb-on-tonal);
   }
-
-  [data-slot='toolbar'] > [data-slot='button']:not([data-variant='primary']):has(> [data-slot='button-icon']) {
-    inline-size: var(--_h);
-    padding: 0;
-
-    > [data-slot='button-icon'] {
-      margin: 0;
-    }
-
-    > [data-slot='button-label'] {
-      position: absolute;
-      clip-path: inset(50%);
-      inline-size: 1px;
-      block-size: 1px;
-    }
-  }
 }
 
-[data-slot='app-shell-part'][data-part='search'] {
-  flex: 0 1 auto;
-
-  > * {
-    flex: 1;
-    min-inline-size: 0;
-  }
-}
-
+/* `ui` lets the search give way before the title is cut, down to this smallest width. */
 [data-region='contentBar'] [data-part='search'] {
-  inline-size: 212px;
-}
-
-[data-region='sidebarFooter'] [data-slot='app-shell-part'][data-part='search'] {
-  flex: 1;
+  min-inline-size: 120px;
+  max-inline-size: 200px;
 }
 
 [data-slot='app-shell-brand'] {
@@ -995,8 +1062,15 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
 
   [data-state='rail'] & {
     gap: 0;
-    font-size: 0;
   }
+}
+
+/* The strip shows only the mark. A screen reader still hears the name. */
+[data-state='rail'] [data-slot='app-shell-brand-name'] {
+  position: absolute;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
 }
 
 /* The one stone that is not regular: the mark of the app. */
@@ -1130,7 +1204,7 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   outline: none;
   transition: translate var(--ui-duration-slow) var(--pb-ease-spring);
 
-  &[data-side='end'] {
+  &[data-side='end']:not([data-narrow]) {
     border-start-start-radius: var(--ui-radius-xl);
     border-end-start-radius: var(--ui-radius-xl);
 
@@ -1147,8 +1221,8 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
     }
   }
 
-  /* The menu of a phone comes from below, where the button is that opens it. */
-  &[data-side='start'] {
+  /* On a phone every drawer comes from below, close to the thumb. The menu is a drawer only there. */
+  &:is([data-side='start'], [data-narrow]) {
     inset-inline: 0;
     inset-block: auto 0;
     inline-size: 100%;
@@ -1160,6 +1234,10 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
     &:is([data-starting-style], [data-ending-style]) {
       translate: 0 100%;
     }
+  }
+
+  &[data-side='end'][data-narrow] > [data-slot='app-shell-pane-scroll'] {
+    padding: 8px 16px 20px;
   }
 }
 
@@ -1201,14 +1279,14 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
 
 ```css
 [data-slot='breadcrumbs'] {
-  /* The words, not the pointer targets, stand above the title. */
-  margin-inline-start: -8px;
   color: var(--ui-color-text-secondary);
   font-size: var(--ui-text-ui-sm);
   line-height: var(--ui-leading-ui-sm);
 }
 
+/* The words, not the pointer targets, stand above the title. */
 [data-slot='breadcrumbs-list'] {
+  margin-inline-start: -8px;
   gap: 2px;
 }
 
@@ -1254,6 +1332,18 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   }
 }
 
+/* The arrow back, when there is room for one step only: `ui` then shows just the level above. */
+[data-slot='breadcrumbs-back'] {
+  margin-block-start: -2px;
+  margin-inline-end: 4px;
+  color: var(--ui-color-text-tertiary);
+
+  > [data-slot='icon'] {
+    inline-size: var(--ui-icon-sm);
+    block-size: var(--ui-icon-sm);
+  }
+}
+
 [data-slot='breadcrumbs-separator'] {
   color: var(--ui-color-text-tertiary);
 
@@ -1263,13 +1353,22 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   }
 }
 
-[data-slot='app-shell'][data-narrow] [data-slot='breadcrumbs'] {
+/* The shell leaves out the page itself, so the last item is its parent. An arrow after it would point at nothing. */
+[data-slot='breadcrumbs-item']:last-child > [data-slot='breadcrumbs-separator'] {
+  display: none;
+}
+
+:scope[data-narrow] [data-slot='breadcrumbs-list'] {
   margin-inline-start: 0;
 }
 
-/* A phone shows the way up and the place where you are. */
-[data-slot='app-shell'][data-narrow] [data-slot='breadcrumbs-item']:not(:nth-last-child(-n + 2)) {
+/* A phone shows only the way up, with its arrow. */
+:scope[data-narrow] [data-slot='breadcrumbs-item']:not(:last-child) {
   display: none;
+}
+
+:scope[data-narrow] [data-slot='breadcrumbs-back'] {
+  display: inline-flex;
 }
 ```
 
@@ -1298,12 +1397,20 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   border-radius: calc(var(--_h) * var(--_r));
   background: color-mix(in srgb, var(--_over) var(--_veil), var(--_face)) border-box;
   color: var(--_text);
+  position: relative;
   cursor: pointer;
   user-select: none;
   /* Release: slow and round. Press: fast, see :active. */
   transition:
     border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
     background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+  /* Small to the eye, large enough for a finger. */
+  &::after {
+    position: absolute;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+    content: '';
+  }
 
   &:is(:hover, [data-look='hover']) {
     --_veil: var(--pb-veil-hover);
@@ -1543,7 +1650,7 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   font-size: var(--ui-text-ui-xl);
   font-weight: var(--ui-weight-strong);
   line-height: var(--ui-leading-ui-xl);
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 
 [data-slot='confirm-dialog-description'] {
@@ -1581,9 +1688,7 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
 <summary><code>design-root.css</code></summary>
 
 ```css
-:scope,
-[data-slot='design-root'],
-[data-slot='portal-scope'] {
+:scope:is(:root, [data-slot='design-root'], [data-slot='portal-scope'], [data-slot='app-shell']) {
   /* Springs. A token can only be a cubic Bezier, so these live here. Damping 0.8 goes 1.5% too far, 0.6 goes 9.5%. */
   --pb-ease-spring: linear(0, 0.016 2.5%, 0.069 5.5%, 0.174 9.5%, 0.538 21.3%, 0.687 27%, 0.799 32.5%, 0.885 38.3%, 0.949 44.8%, 0.991 52.5%, 1.013 63.2%, 1.006 94.3%, 1);
   --pb-ease-pop: linear(0, 0.013 1.8%, 0.063 4%, 0.159 6.8%, 0.349 11%, 0.639 17.3%, 0.796 21.3%, 0.912 25%, 0.997 28.7%, 1.055 32.8%, 1.088 37.3%, 1.093 43%, 1.007 66.8%, 0.991 80.5%, 1);
@@ -1602,19 +1707,22 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   font-size: var(--ui-text-ui-md);
   font-style: normal;
   font-weight: var(--ui-weight-regular);
-  font-variant-numeric: normal;
+  font-variant: normal;
+  font-synthesis: weight style small-caps;
   line-height: var(--ui-leading-ui-md);
   letter-spacing: normal;
   text-align: start;
   text-transform: none;
   accent-color: var(--ui-color-accent);
+  caret-color: auto;
+  cursor: auto;
   scrollbar-color: var(--ui-color-border-control) transparent;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
-:scope:is([data-painted], :root),
-[data-slot='design-root'][data-painted] {
+:scope:root,
+:scope[data-slot='design-root'][data-painted] {
   background: var(--ui-color-canvas);
 }
 
@@ -2078,6 +2186,136 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
 </details>
 
 <details>
+<summary><code>menu.css</code></summary>
+
+```css
+[data-slot='menu-positioner'] {
+  outline: none;
+}
+
+[data-slot='menu'] {
+  min-inline-size: 200px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-overlay);
+  box-shadow: var(--ui-shadow-overlay);
+  color: var(--ui-color-text);
+  font-size: var(--ui-text-ui-md);
+  line-height: var(--ui-leading-ui-md);
+  outline: none;
+  scrollbar-width: thin;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--ui-duration-fast) var(--ui-ease-standard),
+    scale var(--ui-duration-base) var(--pb-ease-spring);
+
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    scale: 0.96 0.9;
+  }
+}
+
+/* The same rows as in the choice list: inset 4, so the corner is the corner of the menu minus 4. */
+[data-slot='menu-item'] {
+  gap: 12px;
+  min-block-size: max(var(--ui-control-md), var(--ui-target-size));
+  padding: 4px 12px;
+  border-radius: calc(var(--ui-radius-lg) - 4px);
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+
+  &[data-tone='danger'] {
+    color: var(--ui-color-danger-text);
+  }
+
+  &[data-highlighted] {
+    background: var(--ui-color-active);
+  }
+
+  &[data-disabled] {
+    background: none;
+    color: var(--ui-color-text-disabled);
+    cursor: default;
+  }
+}
+
+[data-slot='menu-item-icon'] {
+  color: var(--ui-color-text-secondary);
+
+  :is([data-disabled], [data-tone='danger']) > & {
+    color: inherit;
+  }
+}
+
+/* The check stands at the end, where it does not push the names to the side. */
+[data-slot='menu-item-indicator'] {
+  order: 1;
+  visibility: hidden;
+
+  [data-checked] > & {
+    visibility: visible;
+  }
+}
+
+[data-slot='menu-item-label'] {
+  padding-inline-end: 16px;
+}
+
+[data-slot='menu-item-shortcut'] {
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-text-ui-sm);
+  line-height: var(--ui-leading-ui-sm);
+
+  [data-disabled] > & {
+    color: inherit;
+  }
+}
+
+/* The 2 px gap between two stones, over the full width. */
+[data-slot='menu-separator'] {
+  block-size: var(--pb-gap);
+  margin: 4px -3px;
+  background: var(--ui-color-canvas);
+}
+
+[data-slot='menu-group'] + [data-slot='menu-group'] {
+  margin-block-start: 4px;
+}
+
+[data-slot='menu-group-label'] {
+  padding: 8px 12px 4px;
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-text-ui-xs);
+  font-weight: var(--ui-weight-strong);
+  line-height: var(--ui-leading-ui-xs);
+}
+
+@media (forced-colors: active) {
+  [data-slot='menu-separator'] {
+    background: CanvasText;
+  }
+
+  [data-slot='menu-item'][data-highlighted] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+
+    > * {
+      color: inherit;
+    }
+  }
+
+  [data-slot='menu-item'][data-disabled] {
+    color: GrayText;
+  }
+}
+```
+
+</details>
+
+<details>
 <summary><code>select.css</code></summary>
 
 ```css
@@ -2089,6 +2327,8 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   --_inset: calc(var(--_h) * 0.28);
   --_face: var(--ui-color-raised);
 
+  position: relative;
+  isolation: isolate;
   block-size: var(--_h);
   border: 1px solid var(--_edge);
   border-radius: var(--_r);
@@ -2100,6 +2340,14 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   transition:
     border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
     background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+  /* Small to the eye, large enough for a finger. Below the text, so that a press still goes to it. */
+  &:not([data-appearance='cell'])::after {
+    position: absolute;
+    z-index: -1;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+    content: '';
+  }
 
   &:is(:focus-visible, [data-look='focus']) {
     outline: 3px solid var(--ui-color-focus);
@@ -2530,6 +2778,27 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
     background: var(--pb-on-lime);
     color: var(--pb-lime);
   }
+
+  /* A status keeps its own tint, also in the item that is open. */
+  [data-tone='warning'] > & {
+    background: var(--ui-color-warning-tint);
+    color: var(--ui-color-warning-text);
+  }
+
+  [data-tone='danger'] > & {
+    background: var(--ui-color-danger-tint);
+    color: var(--ui-color-danger-text);
+  }
+}
+
+/* Cancelled: struck through and still easy to read. */
+[data-slot='sidebar-item'][data-struck] s {
+  color: var(--ui-color-text-secondary);
+  text-decoration-thickness: 1px;
+
+  :is([data-selected], [data-disabled]) & {
+    color: inherit;
+  }
 }
 
 /* Closed: a pill of 56 by 32 around each icon. */
@@ -2591,6 +2860,8 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   --_inset: calc(var(--_h) * 0.28);
   --_face: var(--ui-color-raised);
 
+  position: relative;
+  isolation: isolate;
   block-size: var(--_h);
   border: 1px solid var(--_edge);
   border-radius: var(--_r);
@@ -2602,6 +2873,14 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   transition:
     border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
     background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+  /* Small to the eye, large enough for a finger. Below the text, so that a press still goes to it. */
+  &:not([data-appearance='cell'])::after {
+    position: absolute;
+    z-index: -1;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+    content: '';
+  }
 
   &:is(:focus-within, [data-look='focus']) {
     outline: 3px solid var(--ui-color-focus);
@@ -2665,12 +2944,12 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   line-height: var(--ui-leading-ui-sm);
 }
 
-[data-slot='text-field']:is([data-readonly], :has(> [data-readonly])) {
+[data-slot='text-field'][data-readonly] {
   --_face: transparent;
   --_edge: var(--ui-color-border);
 }
 
-[data-slot='text-field']:is([data-disabled], :has(> [data-disabled])) {
+[data-slot='text-field'][data-disabled] {
   --_face: var(--ui-color-selected);
   --_edge: transparent;
   color: var(--ui-color-text-disabled);
@@ -2682,17 +2961,17 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
 }
 
 /* Wrong: a thicker edge as well as another colour, and the words below it. */
-[data-slot='text-field']:is([data-invalid], :has(> [data-invalid])) {
+[data-slot='text-field'][data-invalid] {
   --_edge: var(--ui-color-danger);
   --_line: 2px;
 }
 
 @media (forced-colors: active) {
-  [data-slot='text-field']:is([data-invalid], :has(> [data-invalid])) {
+  [data-slot='text-field'][data-invalid] {
     border-width: 3px;
   }
 
-  [data-slot='text-field']:is([data-disabled], :has(> [data-disabled])) {
+  [data-slot='text-field'][data-disabled] {
     border-color: GrayText;
     color: GrayText;
   }
@@ -2707,9 +2986,9 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   padding-inline: var(--_inset);
   outline: none;
 
-  &::placeholder {
-    color: var(--ui-color-text-placeholder);
-    opacity: 1;
+  /* `ui` paints the placeholder with this token. Firefox does not paint a `::placeholder` rule of a design. */
+  :is([data-disabled] > &, &[data-disabled]) {
+    --ui-color-text-placeholder: currentcolor;
   }
 }
 
@@ -2806,7 +3085,7 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
     font-size: var(--ui-text-ui-lg);
     font-weight: var(--ui-weight-strong);
     line-height: var(--ui-leading-ui-lg);
-    text-wrap: balance;
+    text-wrap-style: balance;
   }
 
   &[data-variant='title'] {
@@ -2814,7 +3093,7 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
     font-weight: var(--ui-weight-strong);
     line-height: var(--ui-leading-ui-2xl);
     letter-spacing: -0.011em;
-    text-wrap: balance;
+    text-wrap-style: balance;
   }
 
   &[data-variant='code'] {
@@ -2831,7 +3110,7 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
     font-family: var(--ui-font-reading);
     font-size: var(--ui-text-reading-md);
     line-height: var(--ui-leading-reading-md);
-    text-wrap: pretty;
+    text-wrap-style: pretty;
   }
 
   &[data-tone='secondary'] {
@@ -2876,21 +3155,62 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
   block-size: 1px;
 }
 
-/* Neighbours are one block of stones: round outside, 4 px where they meet. The one you press gets smaller corners. */
-[data-slot='toolbar'][data-display='label'] :is([data-slot='button'], [data-slot='icon-button']):not([data-variant='primary']):not(:active, [data-look='active'], [data-pressed]) {
-  &:has(+ :is([data-slot='button'], [data-slot='icon-button'])) {
+/* Neighbours are one block of stones: round outside, 4 px where they meet. The one you press gets smaller corners. The main
+ * action never joins, and what has no room (`data-overflow`) is in the page but not on the screen. */
+[data-slot='toolbar'][data-display='label']
+  :is([data-slot='button'], [data-slot='icon-button']):not([data-variant='primary']):not(:active, [data-look='active'], [data-pressed]) {
+  &:has(+ :is([data-slot='button'], [data-slot='icon-button']):not([data-variant='primary'], [data-overflow])) {
     border-start-end-radius: var(--pb-radius-inner);
     border-end-end-radius: var(--pb-radius-inner);
   }
 
-  :is([data-slot='button'], [data-slot='icon-button']) + & {
+  :is([data-slot='button'], [data-slot='icon-button']):not([data-variant='primary'], [data-overflow]) + & {
+    border-start-start-radius: var(--pb-radius-inner);
+    border-end-start-radius: var(--pb-radius-inner);
+  }
+
+  /* Between the last stone and "More" stand only hidden ones. */
+  &:has(+ [data-overflow]):has(~ [data-overflow-menu]:not([data-overflow])):not(
+      :has(~ [data-variant='primary']:not([data-overflow]))
+    ) {
+    border-start-end-radius: var(--pb-radius-inner);
+    border-end-end-radius: var(--pb-radius-inner);
+  }
+
+  :is([data-slot='button'], [data-slot='icon-button']):not([data-variant='primary'], [data-overflow])
+    ~ [data-overflow]
+    + &[data-overflow-menu] {
     border-start-start-radius: var(--pb-radius-inner);
     border-end-start-radius: var(--pb-radius-inner);
   }
 }
 
+/* On, with its name: it lets go of the block and has its own shape and tone. */
+[data-slot='toolbar'] [data-slot='button'][data-pressed]:not([data-disabled]) {
+  --_face: var(--pb-tonal-on);
+  --_text: var(--pb-on-tonal-on);
+
+  &:not(:active, [data-look='active']) {
+    --_r: 0.3;
+  }
+}
+
 [data-slot='toolbar'][data-display='icon'] {
   gap: 4px;
+}
+
+/* A pill between circles needs a little more air. */
+[data-slot='toolbar'][data-display='primaryLabel'] {
+  gap: 8px;
+}
+
+/* The main action never joins: not with the stone before it, and not with "More". */
+[data-slot='toolbar'][data-display='label'] > :is([data-slot='button'], [data-slot='icon-button']) + [data-variant='primary'] {
+  margin-inline-start: 8px;
+}
+
+[data-slot='toolbar'][data-display='label'] > [data-variant='primary']:not([data-overflow]) ~ [data-overflow-menu] {
+  margin-inline-start: 8px;
 }
 
 @media (forced-colors: active) {
@@ -2899,6 +3219,13 @@ The files are complete: they passed the copy of `checkDesign`. Token values are 
     block-size: 24px;
     margin-inline: 5px;
     background: CanvasText;
+  }
+
+  [data-slot='toolbar'] [data-slot='button'][data-pressed]:not([data-disabled]) {
+    background: Highlight;
+    color: HighlightText;
+    outline-color: CanvasText;
+    forced-color-adjust: none;
   }
 }
 ```

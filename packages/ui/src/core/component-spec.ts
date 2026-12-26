@@ -11,6 +11,7 @@ export const componentStates = [
   'pressed',
   'readonly',
   'selected',
+  'struck',
 ] as const;
 export type ComponentState = (typeof componentStates)[number];
 

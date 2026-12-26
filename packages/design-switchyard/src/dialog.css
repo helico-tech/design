@@ -81,7 +81,7 @@
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-md);
       line-height: var(--ui-leading-ui-md);
-      text-wrap: pretty;
+      text-wrap-style: pretty;
     }
 
     [data-slot='dialog-body'] {

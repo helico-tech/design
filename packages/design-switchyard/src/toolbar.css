@@ -11,6 +11,10 @@
       &[data-display='icon'] {
         gap: 2px;
       }
+
+      &[data-display='primaryLabel'] {
+        gap: var(--ui-space-xs);
+      }
     }
 
     /* One frame for controls that belong together, with cells that share their lines. */

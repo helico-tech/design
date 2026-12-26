@@ -9,7 +9,11 @@ const regular: ShellLayout = {
   sidebarBar: { rows: [{ end: ['sidebarToggle'] }], controlSize: 'lg', toolbarDisplay: 'icon' },
   sidebarFooter: { rows: [{ start: ['account'] }], controlSize: 'md', toolbarDisplay: 'icon' },
   contentBar: {
-    rows: [{ start: ['history', 'title'], end: ['actions', 'search', 'inspectorToggle'] }],
+    rows: [
+      { start: ['history', 'title'], end: ['actions', 'search', 'inspectorToggle'] },
+      // A bar of its own, as for the scope of a search on a Mac. In the toolbar they would cut the title in a small window.
+      { start: ['views'], end: ['viewActions'] },
+    ],
     controlSize: 'lg',
     toolbarDisplay: 'icon',
   },
@@ -23,12 +27,15 @@ const narrow: ShellLayout = {
   sidebarBar: undefined,
   contentBar: {
     rows: [
-      { start: ['sidebarToggle', 'history', 'title'], end: ['actions', 'inspectorToggle'] },
+      { start: ['sidebarToggle', 'title'], end: ['actions', 'inspectorToggle'] },
+      { start: ['views'], end: ['viewActions'] },
       { start: ['search'] },
     ],
     controlSize: 'lg',
     toolbarDisplay: 'icon',
   },
+  // On a phone the browser has its own way back, and next to two more buttons the title has no room.
+  omit: ['brand', 'history'],
 };
 
 /** The look of macOS 15. Where the native colours are too weak to read (WCAG AA), it uses slightly stronger ones. */
@@ -45,6 +52,9 @@ export const cupertino: DesignDefinition = defineDesign({
     appShell: {
       regular,
       narrow,
+      closed: null,
+      // The path bar is at the other end of the window, so it names the page too.
+      breadcrumbs: 'full',
       collapsedSidebar: 'hidden',
       sidebarRange: [180, 340],
       inspectorRange: [220, 420],

@@ -1,5 +1,6 @@
 import { type DesignDefinition, DesignProvider, type DesignProviderProps } from '@helico-tech/ui';
 import type * as React from 'react';
+import { vi } from 'vitest';
 import { server, userEvent } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
 
@@ -32,14 +33,61 @@ export const slots = (name: string): HTMLElement[] => [
 /** Base UI keeps the list of a select in the page after it was open once, so count only the ones that people see. */
 export const openPopups = (): number => document.querySelectorAll('[data-slot="select-popup"][data-open]').length;
 
+/**
+ * Whether a person sees all of it: inside the window, not cut off by a clip and with nothing on top. `toBeInViewport`
+ * does not know about a clip or what is on top, and it waits for a frame, which WebKit on a busy Linux computer can take
+ * seconds to draw.
+ */
+export function isInSight(element: Element): boolean {
+  const { left, top, right, bottom, width, height } = element.getBoundingClientRect();
+  if (left < 0 || top < 0 || right > innerWidth || bottom > innerHeight) return false;
+  const [x, y] = [left + width / 2, top + height / 2];
+  // Not the corners, because they can be round.
+  const points = [
+    [x, y],
+    [left + 1, y],
+    [right - 1, y],
+    [x, top + 1],
+    [x, bottom - 1],
+  ] as const;
+  return points.every((point) => element.contains(document.elementFromPoint(...point)));
+}
+
 /** WebKit skips buttons and links with Tab, as Safari does by default. With Option it visits everything. */
 const tabKeys = server.browser === 'webkit' ? '{Alt>}{Tab}{/Alt}' : '{Tab}';
 const tabBackKeys = server.browser === 'webkit' ? '{Alt>}{Shift>}{Tab}{/Shift}{/Alt}' : '{Shift>}{Tab}{/Shift}';
 export const pressTab = (): Promise<void> => userEvent.keyboard(tabKeys);
 export const pressTabBack = (): Promise<void> => userEvent.keyboard(tabBackKeys);
 
+/** A slow computer, made certain: no code gets its animation frame until the function that this returns is called. */
+export function holdFrames(): () => void {
+  const held: FrameRequestCallback[] = [];
+  const frames = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => held.push(callback));
+  return () => {
+    frames.mockRestore();
+    for (const callback of held) requestAnimationFrame(callback);
+  };
+}
+
 /** Lets React and the browser finish, for a test that something did not happen. */
 export const settle = (milliseconds = 100): Promise<void> =>
   new Promise((resolve) => {
     setTimeout(resolve, milliseconds);
   });
+
+const nextFrame = (): Promise<void> =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() => resolve());
+  });
+
+/**
+ * As `settle`, for after a change of size. A `ResizeObserver` only hears about it when the browser draws, and WebKit on a
+ * busy computer can take longer for a frame than any fixed time. The callbacks of a frame run before its observers, so
+ * only the next frame is sure to come after them, and the one after that sees what React made of it.
+ */
+export async function settleSize(): Promise<void> {
+  await settle();
+  await nextFrame();
+  await nextFrame();
+  await nextFrame();
+}

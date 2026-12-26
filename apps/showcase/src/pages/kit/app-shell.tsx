@@ -7,9 +7,11 @@ import {
   Stack,
   Text,
   TextField,
+  Toolbar,
   ToolbarButton,
+  ToolbarGroup,
 } from '@helico-tech/ui';
-import { Anchor, Gauge, Printer, Ship, Waves } from 'lucide-react';
+import { Anchor, ArrowDownUp, Funnel, Gauge, Printer, Ship, Waves } from 'lucide-react';
 import { ForceLook, Panel } from '../../kit/matrix';
 import { PressOnce } from '../../kit/press';
 import { Scene } from '../../kit/scene';
@@ -71,12 +73,14 @@ export default function AppShellKit(): React.ReactElement {
       <Scene id="app-shell/page" height={480} />
       <Scene id="app-shell/inspector" height={480} />
       <Scene id="app-shell/sidebar-closed" height={480} />
+      <Scene id="app-shell/views" height={480} />
       <Scene id="app-shell/flush" height={480} />
       <Scene id="app-shell/minimal" height={320} />
       <Scene id="app-shell/skip-link" height={320} />
       <Scene id="app-shell/edge-hover" height={240} />
       <Scene id="app-shell/edge-active" height={240} />
       <Scene id="app-shell/page" height={640} width={390} />
+      <Scene id="app-shell/views" height={640} width={390} />
       <Scene id="app-shell/drawer" height={640} width={860} />
     </Panel>
   );
@@ -88,6 +92,31 @@ export const scenes = {
   page: () => <Frame />,
   inspector: () => <Frame defaultInspectorOpen />,
   'sidebar-closed': () => <Frame defaultSidebarOpen={false} />,
+  /** Every part of the frame at once, with long names. */
+  views: () => (
+    <Frame
+      product={{ name: 'Veldhaven and Lisse aan Zee United Ferries', icon: <Waves /> }}
+      breadcrumbs={[
+        { label: 'Veldhaven Ferries', href: '#home', onClick: stay },
+        { label: 'Fleet and maintenance', href: '#fleet', onClick: stay },
+        { label: 'Ships' },
+      ]}
+      views={
+        <Toolbar label="Views">
+          <ToolbarGroup label="Show">
+            <ToolbarButton pressed>In service</ToolbarButton>
+            <ToolbarButton pressed={false}>Dry dock</ToolbarButton>
+          </ToolbarGroup>
+        </Toolbar>
+      }
+      viewActions={
+        <>
+          <ToolbarButton icon={<Funnel />}>Filter</ToolbarButton>
+          <ToolbarButton icon={<ArrowDownUp />}>Order</ToolbarButton>
+        </>
+      }
+    />
+  ),
   flush: () => (
     <Frame content="flush">
       <Text>The content has the whole area, up to the edges.</Text>

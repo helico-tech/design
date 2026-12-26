@@ -11,7 +11,7 @@
       -webkit-user-select: text;
 
       &[data-variant='body'] {
-        text-wrap: pretty;
+        text-wrap-style: pretty;
       }
 
       &[data-variant='caption'] {
@@ -27,14 +27,14 @@
 
       &[data-variant='heading'] {
         font-weight: var(--ui-weight-strong);
-        text-wrap: balance;
+        text-wrap-style: balance;
       }
 
       &[data-variant='title'] {
         font-size: var(--ui-text-ui-2xl);
         font-weight: var(--ui-weight-strong);
         line-height: var(--ui-leading-ui-2xl);
-        text-wrap: balance;
+        text-wrap-style: balance;
       }
 
       &[data-variant='code'] {
@@ -46,7 +46,7 @@
         font-family: var(--ui-font-reading);
         font-size: var(--ui-text-reading-md);
         line-height: var(--ui-leading-reading-md);
-        text-wrap: pretty;
+        text-wrap-style: pretty;
       }
 
       &[data-tone='secondary'] {
@@ -67,13 +67,6 @@
 
       &[data-tone='danger'] {
         color: var(--ui-color-danger-text);
-      }
-
-      &[data-truncate] {
-        display: block;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
       }
     }
   }

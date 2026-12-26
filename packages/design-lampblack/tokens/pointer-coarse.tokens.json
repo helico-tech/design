@@ -1,0 +1,87 @@
+{
+  "ui": {
+    "control": {
+      "xs": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        }
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        }
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        }
+      }
+    },
+    "target-size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      }
+    },
+    "toolbar-height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      }
+    },
+    "color": {
+      "hover": {
+        "$type": "color",
+        "$description": "A finger does not hover: after a tap `:hover` stays on until the next tap. So the hover looks equal the resting ones.",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0, 0],
+          "alpha": 0
+        }
+      },
+      "accent-hover": {
+        "$type": "color",
+        "$value": "{ui.color.accent}"
+      }
+    }
+  },
+  "lb": {
+    "fill-hover": {
+      "$type": "color",
+      "$value": "{lb.fill}"
+    },
+    "danger-hover": {
+      "$type": "color",
+      "$value": "{ui.color.danger}"
+    },
+    "nav-row": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    }
+  }
+}

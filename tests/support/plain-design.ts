@@ -3,20 +3,43 @@ import { publicTokens, type TokenType } from '@helico-tech/ui/tokens';
 
 /**
  * A third design that is no more than the contract asks: tokens, icons, options and its own order of the shell. If the
- * components need something else to work, this design breaks before a real new one does.
+ * components need something else to work, this design breaks before a real new one does. It also takes the options that no
+ * real design takes yet: `closed`, `parents` and `primaryLabel`.
  */
 
-const layout: ShellLayout = {
+const narrow: ShellLayout = {
   topBar: {
     controlSize: 'sm',
-    toolbarDisplay: 'icon',
+    toolbarDisplay: 'primaryLabel',
     rows: [
       { start: ['brand'], center: ['title'], end: ['account'] },
       { start: ['sidebarToggle', 'history'], center: ['search'], end: ['actions', 'inspectorToggle'] },
     ],
   },
+  contentBar: {
+    controlSize: 'xs',
+    toolbarDisplay: 'icon',
+    rows: [{ start: ['viewActions'], center: ['views'] }],
+  },
   contentFooter: { controlSize: 'xs', toolbarDisplay: 'label', rows: [{ end: ['breadcrumbs'] }] },
   omit: [],
+};
+
+const regular: ShellLayout = {
+  ...narrow,
+  sidebarBar: { controlSize: 'sm', toolbarDisplay: 'icon', rows: [{ start: ['views'] }] },
+  contentBar: { controlSize: 'xs', toolbarDisplay: 'icon', rows: [{ start: ['viewActions'] }] },
+};
+
+/** Has a place of its own for the views, which would stand beside the view options without this layout. */
+const closed: ShellLayout = {
+  ...narrow,
+  contentBar: undefined,
+  contentFooter: {
+    controlSize: 'xs',
+    toolbarDisplay: 'label',
+    rows: [{ start: ['views', 'viewActions'], end: ['breadcrumbs'] }],
+  },
 };
 
 export const plain: DesignDefinition = defineDesign({
@@ -30,8 +53,10 @@ export const plain: DesignDefinition = defineDesign({
     tooltip: { delay: 0, offset: 0 },
     formSection: { fieldOrientation: 'horizontal' },
     appShell: {
-      regular: layout,
-      narrow: layout,
+      regular,
+      narrow,
+      closed,
+      breadcrumbs: 'parents',
       collapsedSidebar: 'hidden',
       sidebarRange: [100, 300],
       inspectorRange: [100, 300],

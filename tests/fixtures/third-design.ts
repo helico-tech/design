@@ -75,11 +75,14 @@ const code = `import { createIcons, defineDesign, type DesignDefinition, type Sh
 
 const layout: ShellLayout = {
   contentBar: {
-    rows: [{ start: ['title'], center: ['search'], end: ['actions'] }],
+    rows: [
+      { start: ['sidebarToggle', 'title'], center: ['search'], end: ['actions', 'inspectorToggle', 'account'] },
+      { start: ['views'], end: ['viewActions'] },
+    ],
     controlSize: 'md',
     toolbarDisplay: 'label',
   },
-  omit: ['account', 'brand', 'breadcrumbs', 'history', 'inspectorToggle', 'sidebarToggle'],
+  omit: ['brand', 'breadcrumbs', 'history'],
 };
 
 export const ${thirdDesign}: DesignDefinition = defineDesign({
@@ -95,6 +98,8 @@ export const ${thirdDesign}: DesignDefinition = defineDesign({
     appShell: {
       regular: layout,
       narrow: layout,
+      closed: null,
+      breadcrumbs: 'full',
       collapsedSidebar: 'hidden',
       sidebarRange: [200, 300],
       inspectorRange: [200, 300],

@@ -3,6 +3,7 @@ export * from './breadcrumbs';
 export * from './button';
 export * from './confirm-dialog';
 export { ControlSizeProvider, type ControlSize, type ControlSizeProviderProps } from './core/control-size';
+export type { StatusProps, StatusTone } from './core/status';
 export * from './design';
 export * from './dialog';
 export * from './field';

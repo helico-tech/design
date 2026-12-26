@@ -185,7 +185,7 @@
     --ui-weight-strong: 600;
   }
 
-  [data-design='switchyard'][data-density='compact'] {
+  [data-design='switchyard']:where([data-density='compact']) {
     --sy-sidebar-row: 28px;
     --ui-control-lg: 36px;
     --ui-control-md: 32px;
@@ -193,7 +193,7 @@
     --ui-row: 32px;
   }
 
-  [data-design='switchyard'][data-density='relaxed'] {
+  [data-design='switchyard']:where([data-density='relaxed']) {
     --sy-sidebar-row: 40px;
     --ui-control-lg: 44px;
     --ui-control-md: 40px;
@@ -232,7 +232,7 @@
     }
   }
 
-  [data-design='switchyard'][data-accent='blue'] {
+  [data-design='switchyard']:where([data-accent='blue']) {
     --ui-color-accent: var(--ui-color-blue-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-blue-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-blue-fill) 84%, black);
@@ -245,7 +245,7 @@
     --ui-color-selection-cell: var(--ui-color-blue-line);
   }
 
-  [data-design='switchyard'][data-accent='orange'] {
+  [data-design='switchyard']:where([data-accent='orange']) {
     --ui-color-accent: var(--ui-color-orange-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-orange-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-orange-fill) 84%, black);
@@ -258,7 +258,7 @@
     --ui-color-selection-cell: var(--ui-color-orange-line);
   }
 
-  [data-design='switchyard'][data-accent='teal'] {
+  [data-design='switchyard']:where([data-accent='teal']) {
     --ui-color-accent: var(--ui-color-teal-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-teal-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-teal-fill) 84%, black);
@@ -271,7 +271,7 @@
     --ui-color-selection-cell: var(--ui-color-teal-line);
   }
 
-  [data-design='switchyard'][data-accent='yellow'] {
+  [data-design='switchyard']:where([data-accent='yellow']) {
     --ui-color-accent: var(--ui-color-yellow-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-yellow-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-yellow-fill) 84%, black);
@@ -284,7 +284,7 @@
     --ui-color-selection-cell: var(--ui-color-yellow-line);
   }
 
-  [data-design='switchyard'][data-accent='purple'] {
+  [data-design='switchyard']:where([data-accent='purple']) {
     --ui-color-accent: var(--ui-color-purple-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-purple-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-purple-fill) 84%, black);
@@ -297,7 +297,7 @@
     --ui-color-selection-cell: var(--ui-color-purple-line);
   }
 
-  [data-design='switchyard'][data-accent='pink'] {
+  [data-design='switchyard']:where([data-accent='pink']) {
     --ui-color-accent: var(--ui-color-pink-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-pink-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-pink-fill) 84%, black);
@@ -310,7 +310,7 @@
     --ui-color-selection-cell: var(--ui-color-pink-line);
   }
 
-  [data-design='switchyard'][data-accent='green'] {
+  [data-design='switchyard']:where([data-accent='green']) {
     --ui-color-accent: var(--ui-color-green-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-green-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-green-fill) 84%, black);
@@ -323,7 +323,7 @@
     --ui-color-selection-cell: var(--ui-color-green-line);
   }
 
-  [data-design='switchyard'][data-accent='gray'] {
+  [data-design='switchyard']:where([data-accent='gray']) {
     --ui-color-accent: var(--ui-color-gray-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-gray-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-gray-fill) 84%, black);
@@ -334,6 +334,12 @@
     --ui-color-selection-focused: var(--ui-color-gray-fill);
     --ui-color-on-selection-focused: var(--ui-color-gray-on-fill);
     --ui-color-selection-cell: var(--ui-color-gray-line);
+  }
+
+  @media (pointer: coarse) {
+    [data-design='switchyard']:where([data-accent]:not([data-accent='default'])) {
+      --ui-color-accent-hover: var(--ui-color-accent);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

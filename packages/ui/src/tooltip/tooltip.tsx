@@ -23,6 +23,25 @@ export interface TooltipProps {
   onOpenChange?: (open: boolean) => void;
 }
 
+/** `⌘⇧P` is three keys and `Ctrl+K` two, with a plus between them that is no key. */
+function Keys({ shortcut }: { shortcut: string }): React.ReactElement {
+  const parts = shortcut.match(/[⌘⌥⇧⌃]|[^⌘⌥⇧⌃+]+|\+/gu) ?? [];
+  return (
+    <kbd data-slot="tooltip-shortcut">
+      {parts.map((part, index) =>
+        part === '+' && index > 0 && index < parts.length - 1 ? (
+          part
+        ) : (
+          // oxlint-disable-next-line react/no-array-index-key -- Keys never change their order.
+          <kbd key={index} data-slot="tooltip-key">
+            {part}
+          </kbd>
+        ),
+      )}
+    </kbd>
+  );
+}
+
 /** Explains a control on hover and keyboard focus. Never the only place for something that people must know. */
 export function Tooltip({
   content,
@@ -54,7 +73,7 @@ export function Tooltip({
         >
           <BaseTooltip.Popup data-slot="tooltip">
             {content}
-            {shortcut ? <kbd data-slot="tooltip-shortcut">{shortcut}</kbd> : null}
+            {shortcut ? <Keys shortcut={shortcut} /> : null}
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
       </BaseTooltip.Portal>

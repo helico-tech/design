@@ -194,18 +194,11 @@
       user-select: text;
       -webkit-user-select: text;
 
-      &::placeholder {
-        color: var(--ui-color-text-placeholder);
-        opacity: 1;
-      }
-
       &:disabled {
+        --ui-color-text-placeholder: currentColor;
+
         opacity: 1;
         -webkit-text-fill-color: currentColor;
-
-        &::placeholder {
-          color: currentColor;
-        }
       }
 
       /* Below 16 px a phone zooms in on every field that gets the focus. */
@@ -305,8 +298,8 @@
         color: var(--cup-toolbar-icon);
       }
 
-      :scope[data-window='inactive'] & > [data-slot='text-field-input']::placeholder {
-        color: var(--cup-title);
+      :scope[data-window='inactive'] & > [data-slot='text-field-input'] {
+        --ui-color-text-placeholder: var(--cup-title);
       }
     }
 

@@ -3,7 +3,7 @@ import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { pressTab, renderIn, settle, slot, slots } from '../support/render';
+import { holdFrames, pressTab, renderIn, settle, slot, slots } from '../support/render';
 
 const highlighted = (): string | undefined =>
   document.querySelector('[data-slot="menu-item"][data-highlighted] [data-slot="menu-item-label"]')?.textContent;
@@ -48,6 +48,27 @@ describe.each(designs)('Menu in $id', (design) => {
     await userEvent.keyboard('{Enter}');
     await closed();
     expect(onPrint).toHaveBeenCalledTimes(1);
+  });
+
+  test('takes the next key at once, before the browser has drawn a frame', async () => {
+    const screen = await renderIn(
+      design,
+      <Menu trigger={<Button>Actions</Button>}>
+        <MenuItem>Print</MenuItem>
+        <MenuItem>Move</MenuItem>
+      </Menu>,
+    );
+    await pressTab();
+    const release = holdFrames();
+    try {
+      await userEvent.keyboard('{Enter}');
+      await expect.poll(highlighted).toBe('Print');
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(highlighted).toBe('Move');
+      await expect.element(screen.getByRole('menuitem', { name: 'Move' })).toHaveFocus();
+    } finally {
+      release();
+    }
   });
 
   test('works with the pointer, and shows what is on', async () => {

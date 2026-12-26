@@ -173,6 +173,9 @@ catalogs:
     '@fontsource-variable/inter':
       specifier: 6.0.0
       version: 6.0.0
+    '@fontsource-variable/jetbrains-mono':
+      specifier: 6.0.0
+      version: 6.0.0
     '@playwright/test':
       specifier: 1.66.1
       version: 1.66.1
@@ -265,6 +268,9 @@ importers:
       '@fontsource-variable/inter':
         specifier: 'catalog:'
         version: 6.0.0
+      '@fontsource-variable/jetbrains-mono':
+        specifier: 'catalog:'
+        version: 6.0.0
       '@helico-tech/design-cupertino':
         specifier: workspace:*
         version: link:../../packages/design-cupertino
@@ -298,6 +304,24 @@ importers:
         version: 8.4.6(@types/node@24.19.5)
 
   packages/design-cupertino:
+    devDependencies:
+      '@helico-tech/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.25
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.12(publint@0.3.25)(typescript@7.1.2)
+
+  packages/design-lampblack:
     devDependencies:
       '@helico-tech/ui':
         specifier: workspace:*
@@ -616,6 +640,9 @@ packages:
 
   '@fontsource-variable/inter@6.0.0':
     resolution: {integrity: sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng==}
+
+  '@fontsource-variable/jetbrains-mono@6.0.0':
+    resolution: {integrity: sha512-AT+eaG6UbSPcSRfaavnNI7qQMYWUW8lZEOM88VXM5LnTjCyIcLEkQvq8SK2/tvMpSUnBB3m40Ac6WoqhVR4eXg==}
 
   '@humanwhocodes/momoa@3.3.16':
     resolution: {integrity: sha512-DCWRt3+bpkqufboz3ITteXTTK/O59SZ9g+j3uuzhgcS7gk5QzWVN38ghNpXfwRJmyG3JIpBwR2sonTlgw7fE+A==}
@@ -2056,6 +2083,8 @@ snapshots:
   '@fontsource-variable/geist-mono@6.0.0': {}
 
   '@fontsource-variable/inter@6.0.0': {}
+
+  '@fontsource-variable/jetbrains-mono@6.0.0': {}
 
   '@humanwhocodes/momoa@3.3.16': {}
 

@@ -1,0 +1,154 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='dialog-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+
+      &[data-ending-style] {
+        transition-duration: var(--ui-duration-fast);
+      }
+    }
+
+    [data-slot='dialog-viewport'] {
+      container: lb-dialog / size;
+    }
+
+    /* It hangs near the top and grows down, so that its title never moves. */
+    [data-slot='dialog'] {
+      /* Whole pixels, or the thin lines inside become blurred. */
+      --_top: round(min(13cqb, 120px), 1px);
+
+      align-self: start;
+      inline-size: min(560px, 100% - 2 * var(--ui-space-md));
+      max-block-size: calc(100% - var(--_top) - var(--ui-space-md));
+      margin-block-start: var(--_top);
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      outline: none;
+      transition:
+        opacity var(--ui-duration-base) var(--ui-ease-emphasized),
+        scale var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &[data-size='sm'] {
+        inline-size: min(400px, 100% - 2 * var(--ui-space-md));
+      }
+
+      &[data-size='lg'] {
+        inline-size: min(760px, 100% - 2 * var(--ui-space-md));
+      }
+
+      &[data-starting-style] {
+        opacity: 0;
+        scale: 0.97;
+      }
+
+      &[data-ending-style] {
+        opacity: 0;
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      /* Another dialog stands in front of this one. It stays in view, under the scrim. */
+      &[data-nested-dialog-open]::after {
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        background: var(--ui-color-scrim);
+        content: '';
+      }
+
+      /* The close button. It is the last element, so that the first field gets the focus. */
+      > [data-slot='icon-button']:last-child {
+        --_size: var(--ui-control-md);
+
+        position: absolute;
+        /* In line with the title, and its cross with the end of the fields. */
+        inset-block-start: calc(27px - var(--_size) / 2);
+        inset-inline-end: calc(24px - var(--_size) / 2);
+      }
+    }
+
+    [data-slot='dialog-header'] {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      gap: 2px;
+      padding: var(--ui-space-lg) 20px 0;
+      /* Room for the close button. */
+      padding-inline-end: calc(24px + var(--ui-control-md));
+    }
+
+    [data-slot='dialog-title'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+      letter-spacing: -0.005em;
+    }
+
+    [data-slot='dialog-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      text-wrap-style: pretty;
+    }
+
+    /*
+     * A line shows at an edge where more text is hidden. Two covers move with the text, and hide the lines at the start and
+     * at the end of it.
+     */
+    [data-slot='dialog-body'] {
+      --_cover: linear-gradient(var(--ui-color-overlay) 0 0);
+      --_line: linear-gradient(var(--ui-color-separator) 0 0);
+
+      margin-block-start: var(--ui-space-xs);
+      padding: var(--ui-space-md) 20px;
+      background:
+        var(--_cover) 0 0 / 100% 1px local,
+        var(--_cover) 0 100% / 100% 1px local,
+        var(--_line) 0 0 / 100% 1px scroll,
+        var(--_line) 0 100% / 100% 1px scroll;
+      background-repeat: no-repeat;
+      scrollbar-width: thin;
+
+      &:last-child,
+      &:nth-last-child(2):not(:has(+ [data-slot='dialog-footer'])) {
+        padding-block-end: 20px;
+      }
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-md);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* No line above the answers. */
+    [data-slot='dialog-footer'] {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      gap: var(--ui-space-sm);
+      justify-content: flex-end;
+      padding: var(--ui-space-sm) 20px 20px;
+    }
+
+    @container lb-dialog (inline-size < 600px) {
+      [data-slot='dialog'],
+      [data-slot='dialog']:is([data-size='sm'], [data-size='lg']) {
+        inline-size: calc(100% - 2 * var(--ui-space-sm));
+        max-block-size: calc(100% - var(--_top) - var(--ui-space-sm));
+      }
+
+      [data-slot='dialog-footer'] > * {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}

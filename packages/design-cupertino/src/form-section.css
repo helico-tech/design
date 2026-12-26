@@ -26,7 +26,7 @@
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-sm);
       line-height: var(--ui-leading-ui-sm);
-      text-wrap: pretty;
+      text-wrap-style: pretty;
     }
 
     /* Barely darker than the window. Never a white card with a shadow. */

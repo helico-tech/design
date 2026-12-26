@@ -15,6 +15,40 @@
       &[data-display='label'] {
         gap: var(--ui-space-sm);
       }
+
+      /* A push button has a face, so it needs air next to the bare icons. */
+      &[data-display='primaryLabel'] {
+        gap: var(--ui-space-xs);
+      }
+    }
+
+    /* Between icons the main action is as bare as the others: a Mac toolbar has no filled button. */
+    [data-slot='toolbar'][data-display='icon'] [data-slot='icon-button'][data-variant='primary'] {
+      --_face: transparent;
+      --_hover: var(--cup-toolbar-selected);
+      --_press: var(--ui-color-active);
+      --_text: var(--cup-toolbar-icon);
+      --_press-text: var(--_text);
+
+      padding-inline: 0;
+      box-shadow: none;
+
+      &[data-tone='danger']:not([data-window='inactive'] *) {
+        --_text: var(--ui-color-danger-text);
+      }
+
+      &[data-pressed]:not([data-disabled]) {
+        --_face: var(--cup-toolbar-selected);
+        --_hover: var(--cup-toolbar-selected);
+      }
+
+      @media (forced-colors: active) {
+        &:not([data-pressed], [data-disabled]) {
+          forced-color-adjust: auto;
+          background: ButtonFace;
+          color: ButtonText;
+        }
+      }
     }
 
     [data-slot='toolbar-group'] {
@@ -33,6 +67,13 @@
     /* A toggle that shows its name. */
     [data-slot='toolbar'] [data-slot='button'][data-pressed]:not([data-disabled]) {
       background: var(--_press);
+
+      @media (forced-colors: active) {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
     }
 
     [data-slot='toolbar-separator'] {

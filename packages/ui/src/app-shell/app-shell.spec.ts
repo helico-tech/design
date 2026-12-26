@@ -18,6 +18,7 @@ export const appShellSpec = {
     'app-shell-part',
     'app-shell-brand',
     'app-shell-brand-icon',
+    'app-shell-brand-name',
     'app-shell-title',
     'app-shell-subtitle',
     'app-shell-drawer-backdrop',
@@ -40,6 +41,8 @@ export const appShellSpec = {
       'search',
       'sidebarToggle',
       'title',
+      'viewActions',
+      'views',
     ],
     pane: ['sidebar', 'inspector'],
     state: ['open', 'closed', 'rail'],
@@ -48,5 +51,5 @@ export const appShellSpec = {
   },
   // Each design has its own regions and places. `structure.css` does what must work in all of them.
   optional: ['region', 'side', 'part', 'pane', 'state', 'narrow', 'dragging'],
-  structural: ['app-shell-body', 'app-shell-column', 'app-shell-split', 'app-shell-center'],
+  structural: ['app-shell-body', 'app-shell-column', 'app-shell-split', 'app-shell-center', 'app-shell-brand-name'],
 } as const;

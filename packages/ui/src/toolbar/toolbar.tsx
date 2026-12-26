@@ -4,61 +4,82 @@ import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar';
 import * as React from 'react';
 import { Button, type ButtonTone } from '../button/button';
 import { type ControlSize, ControlSizeProvider, useControlSize } from '../core/control-size';
+import { RoomContext, useRoom } from '../core/room';
 import { useDesign } from '../design/provider';
+import type { ToolbarDisplay } from '../design/shell-layout';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
 import { Menu, MenuCheckboxItem, MenuGroup, MenuItem, MenuSeparator } from '../menu/menu';
-import { fitToolbar } from './fit-toolbar';
+import { fitToolbar, resetToolbar } from './fit-toolbar';
 import {
   createToolbarActions,
   type ToolbarAction,
   type ToolbarActions,
   ToolbarContext,
-  type ToolbarDisplay,
   ToolbarDisplayContext,
   ToolbarGroupContext,
-  ToolbarRoomContext,
 } from './toolbar-context';
 
-export type { ToolbarDisplay } from './toolbar-context';
+export type { ToolbarDisplay } from '../design/shell-layout';
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((id, index) => id === b[index]);
 }
 
-/** The ids of the actions that do not fit now. Measures before the first paint and again when the room changes. */
+/**
+ * What gets the focus when the thing that has it goes away: the menu when an action moves into it, and an action when the
+ * menu is not needed any more. `null` when the focus can stay where it is.
+ */
+function nextFocus(
+  root: HTMLElement,
+  actions: ToolbarActions,
+  before: readonly string[],
+  next: readonly string[],
+): string | null {
+  const focused = document.activeElement;
+  const id = root.contains(focused) ? (focused?.getAttribute('data-action') ?? '') : '';
+  if (next.includes(id)) return '[data-overflow-menu]';
+  const menu = root.querySelector('[data-overflow-menu]');
+  if (next.length > 0 || !menu || !(menu === focused || menu.getAttribute('aria-expanded') === 'true')) return null;
+  const back = before.find((one) => actions.get(one)?.pressed) ?? before[0];
+  return back === undefined ? null : `[data-action="${CSS.escape(back)}"]`;
+}
+
+/** The ids of the actions that do not fit now. */
 function useHiddenActions(root: HTMLElement | null, actions: ToolbarActions): readonly string[] {
-  const room = React.useContext(ToolbarRoomContext);
+  const room = React.useContext(RoomContext);
   const [hidden, setHidden] = React.useState<readonly string[]>([]);
-  const measure = React.useEffectEvent(() => {
-    if (!root) return;
-    const next = fitToolbar(root, actions, room);
-    setHidden((before) => (sameIds(before, next) ? before : next));
+  // What was found last. The state is a step behind when it is measured twice before React draws.
+  const found = React.useRef(hidden);
+  const toFocus = React.useRef<string | null>(null);
+  const measure = useRoom(root, {
+    reset: resetToolbar,
+    fit: (element) => {
+      const next = fitToolbar(element, actions, room);
+      if (sameIds(found.current, next)) return;
+      toFocus.current ??= nextFocus(element, actions, found.current, next);
+      found.current = next;
+      setHidden(next);
+    },
   });
 
-  // Every time, because anything between the buttons can have another width now.
-  // oxlint-disable-next-line react/set-state-in-effect -- Only the browser knows what fits, and only after it was drawn.
-  React.useLayoutEffect(() => measure());
-
-  const roomElement = room ? room.element : (root?.parentElement ?? null);
+  // After React has drawn it: the menu is another element while people can use it.
   React.useLayoutEffect(() => {
-    if (!root) return;
-    const observer = new ResizeObserver(() => measure());
-    observer.observe(root);
-    if (roomElement) observer.observe(roomElement);
-    // A part of the app inside the toolbar can add or rename an action by itself.
+    if (toFocus.current === null) return;
+    root?.querySelector<HTMLElement>(toFocus.current)?.focus({ preventScroll: true });
+    toFocus.current = null;
+  }, [root, hidden]);
+
+  // A part of the app inside the toolbar can add or rename an action by itself.
+  React.useLayoutEffect(() => {
     let layoutKey = actions.layoutKey();
-    const unsubscribe = actions.subscribe(() => {
+    return actions.subscribe(() => {
       const next = actions.layoutKey();
       if (next === layoutKey) return;
       layoutKey = next;
-      queueMicrotask(measure);
+      queueMicrotask(() => measure.current());
     });
-    return () => {
-      observer.disconnect();
-      unsubscribe();
-    };
-  }, [root, roomElement, actions]);
+  }, [actions, measure]);
   return hidden;
 }
 
@@ -173,7 +194,7 @@ export interface ToolbarButtonProps {
   icon?: React.ReactNode;
   /** Also runs when the action was chosen in the menu of a toolbar that has no room for it. */
   onClick?: (event: React.MouseEvent) => void;
-  /** For the one main action. Shown as filled where the design uses text buttons, and the last one to go into the menu. */
+  /** For the one main action. It has a look of its own in most designs, and it is the last one to go into the menu. */
   primary?: boolean;
   tone?: ButtonTone;
   /** Makes it a toggle. */
@@ -211,13 +232,15 @@ export function ToolbarButton({
   }, [actions, id, children, primary, icon, tone, pressed, blocked, shortcut, group, onClick]);
   React.useLayoutEffect(() => () => actions?.set(id, null), [actions, id]);
 
-  let variant: 'ghost' | 'primary' | 'secondary' = 'ghost';
-  if (display === 'label') variant = primary ? 'primary' : 'secondary';
+  const words = display === 'label' || (display === 'primaryLabel' && primary);
+  const quiet = display === 'label' ? 'secondary' : 'ghost';
+  const variant = primary ? 'primary' : quiet;
   const button =
-    display === 'icon' && icon ? (
+    icon && !words ? (
       <IconButton
         label={children}
         icon={icon}
+        variant={variant}
         tone={tone}
         pressed={pressed}
         shortcut={shortcut}

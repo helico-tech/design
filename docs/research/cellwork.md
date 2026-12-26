@@ -4,7 +4,7 @@ Date 2026-12-26. Follows owner decisions 4, 6 and 9, and the brief in [more-desi
 
 Pictures: `.shots/idea-cellwork-controls-{light,dark}.png`, `-phone-{light,dark}.png`, `-dense-{light,dark}.png`. The look that the owner chose is `.shots/idea-cellwork-{light,dark}.png`.
 
-How sure we are: the CSS of appendix A dresses the **real components** of `packages/ui`, in a copy outside the repo. In that copy our own `checkDesign` finds 0 problems, our own contrast check finds 0 problems in 2570 pairs, and `defineDesign` accepts both layouts. Only parts marked *new* are drawings. Our copy of `ui` and the tools has two small patches, the changes that gaps 1 and 2 ask for; nothing in the repo was changed.
+How sure we are: the CSS of appendix A dresses the **real components** of `packages/ui`. On 2026-12-26 this file was repaired: tables, code and CSS were taken out of it by script and built as the package `design-cellwork` in a copy of the repo. At commit `e550aa5` its own checks say `styles all 115 slots of 20 components, with every variant and state` and `contrast cellwork: 2530 pairs`. A second copy has the contract changes A1 to A9 as they were in the repo later that day, not yet committed ([ADR 2](../adr/0002-the-frame-of-an-app-in-six-designs.md)). There it says 117 slots and 5060 pairs, and the build, the types and the browser tests of the repo pass for this design in Chromium and WebKit. Of the other tests **three fail, because this design has no movement at all** (part 13, row 12), and one because it holds a list with the names of two designs (`check-source.test.ts`). The tests of the grid in part 1 are older and were not run again. Only the parts marked *new* are drawings. The pictures are older than the repair.
 
 ## 0. Decisions
 
@@ -17,7 +17,7 @@ How sure we are: the CSS of appendix A dresses the **real components** of `packa
 7. **Names are never cut.** Buttons, menu items, field labels and navigation go on to the next line, in whole lines.
 8. **Nothing decorative is text.** Boxes, brackets, tree lines and icons are drawn by CSS and SVG. A screen reader gets words only. This changes the brief, which wanted icons as characters: three of the characters we needed are not in the font (part 1).
 9. **Two small changes to the picture you chose:** search is a magnifier, not `/`, and the chosen option has a tick, not a dot. Both are clearer for people who never used a terminal.
-10. **Nothing blocks this design.** Two defects hurt every design today and should be fixed first: placeholder text in Firefox, and density that beats touch (gaps 1 and 2 in part 13).
+10. **Build it after the changes A1 to A9** of [contract-changes.md](contract-changes.md). They repair two defects that hurt every design today (gaps 1 and 2 in part 13) and close gaps 10 and 11. This spec is written for them.
 
 ## 1. Evidence
 
@@ -126,9 +126,21 @@ Grounds are flat: canvas, surface, raised, overlay and sidebar are the same colo
 | `selection-range` | `#FFE7B3` | `#3F3110` |
 | `selection-cell` | `#1A1C1A` | `#FFC24B` |
 
-**More contrast** (`prefers-contrast: more`): secondary, tertiary and placeholder text and both borders become `text`; `text-disabled` and `separator` become `#5A5F59` / `#9DA299`; `cw-rev-secondary` and `cw-rev-line` become the full text colour of the plate; `cw-tick` becomes 999, so every bracket closes.
+**More contrast** (`prefers-contrast: more`) changes only these, and `--cw-tick` becomes 999, so every bracket closes. A file of a modifier has one value for light and dark together. So these values stand as private tokens `--cw-more-…` in `light.tokens.json` and `dark.tokens.json`, and `contrast-more.tokens.json` only points to them, for example `{cw.more-border}`.
 
-**On touch:** `hover` is fully transparent and `accent-hover` equals `accent`, because after a tap the browser keeps `:hover` on.
+| Token | Light | Dark |
+|---|---|---|
+| `ui-color-text-secondary` | `#1A1C1A` | `#DADDD6` |
+| `ui-color-text-tertiary` | `#1A1C1A` | `#DADDD6` |
+| `ui-color-text-placeholder` | `#1A1C1A` | `#DADDD6` |
+| `ui-color-border` | `#1A1C1A` | `#DADDD6` |
+| `ui-color-border-control` | `#1A1C1A` | `#DADDD6` |
+| `ui-color-text-disabled` | `#5A5F59` | `#9DA299` |
+| `ui-color-separator` | `#5A5F59` | `#9DA299` |
+| `cw-rev-secondary` | `#FFFFFF` | `#101210` |
+| `cw-rev-line` | `#FFFFFF` | `#101210` |
+
+**On touch:** `hover` is fully transparent and `accent-hover` equals `accent` (`{ui.color.accent}`), because after a tap the browser keeps `:hover` on. So a contrast pair on `hover` always names a ground under it, as in `["ui.color.surface", "ui.color.hover"]`. Without that `pnpm check` says that the colour is see-through.
 
 ### 3.1 Categories
 
@@ -162,12 +174,13 @@ A row in reverse video is light on dark in light mode and the other way round in
 | `accent-line` | `#1A1C1A` | `#FFC24B` | box of the amber button |
 | `rev-secondary` | `#C6CAC2` | `#40453F` | secondary on a plate |
 | `rev-line` | `#8B9088` | `#5A5F59` | lines, tertiary text and marks on a plate |
-| `rev-ground` | `#333733` | `#C4C8BF` | hover on a plate |
 | `rev-accent` | `#FFC24B` | `#5F4200` | accent on a plate |
 | `rev-success` | `#7FD07A` | `#17531F` | success on a plate |
 | `rev-warning` | `#FFC24B` | `#5F4200` | warning on a plate |
 | `rev-danger` | `#FF8F86` | `#8F1A14` | danger on a plate |
 | `rev-info` | `#86B0FF` | `#173F86` | info on a plate |
+
+Later, not in the first build: `rev-ground` (`#333733` / `#C4C8BF`), the hover on a plate. No CSS uses it yet. Add it with `DataTable` (batch 8), where a selected row can be hovered.
 
 ## 4. Type, size, space
 
@@ -204,26 +217,27 @@ A row in reverse video is light on dark in light mode and the other way round in
 | `row-lg` | 30 | 40 | 50 | 60 |
 | `row-xl` | 40 | 60 | 70 | 72 |
 | `target-size` | 24 | 24 | 24 | 48 |
-| `pane-padding` | 10 | 20 | 30 | 24 |
+| `pane-padding` | 10 | 20 | 30 | 36 |
 | `space-2xs`, `space-xs` | 0 | 0 | 0 | 0 |
 | `space-sm` | 10 | 10 | 10 | 12 |
-| `space-md` | 10 | 10 | 20 | 12 |
+| `space-md` | 10 | 10 | 20 | 24 |
 | `space-lg` | 10 | 20 | 20 | 24 |
-| `space-xl` | 10 | 20 | 30 | 24 |
-| `space-2xl` | 20 | 30 | 40 | 36 |
-| `space-3xl` | 60 | 60 | 80 | 72 |
+| `space-xl` | 10 | 20 | 30 | 36 |
+| `space-2xl` | 20 | 30 | 40 | 48 |
+| `space-3xl` | 60 | 60 | 80 | 84 |
 | `--cw-field` (a field with its label) | 30 | 40 | 40 | 48 |
-| `--cw-nav-row` | 20 | 30 | 40 | 48 |
-| `--cw-margin` (left and right of the page) | 8 | 16 | 24 | 9 |
-| `--cw-bar-gap` | 0 | 10 | 10 | as the density |
+| `--cw-nav-row` | 30 | 30 | 40 | 48 |
+| `--cw-margin` (left and right of the page) | 8 | 16 | 24 | 27, on a phone 9 |
+| `--cw-bar-gap` | 0 | 10 | 10 | 12 |
 | `--cw-tick` (arm of a bracket) | 6 | 6 | 999 | 999 |
+
+Touch wins over density (A1), and it is never smaller than relaxed: a relaxed page would shrink on a tablet. So the touch sizes are whole half lines of 12 px, at or above relaxed. Three cells of margin are too much at 390 px. There `app-shell.css` sets `--cw-margin` to one cell, by `[data-narrow]` and not by the token.
 
 ### 4.3 Sizes that do not change
 
 | Token | Mouse | Touch |
 |---|---|---|
 | `--cw-cell` / `--cw-line` / `--cw-half` | 8 / 20 / 10 | 9 / 24 / 12 |
-| `--cw-reading-cell` | 9 | 9 |
 | `radius-sm` to `radius-full` | 0 | 0 |
 | `icon-sm`, `icon-md` | 16 (2 cells) | 18 |
 | `toolbar-height` | 40 | 48 |
@@ -234,7 +248,7 @@ A row in reverse video is light on dark in light mode and the other way round in
 | `duration-fast`, `-base`, `-slow` | 0 ms | 0 ms |
 | `ease-standard`, `-emphasized` | linear | linear |
 
-**Compact and small targets.** Rows and buttons of 20 px are smaller than the 24 px that WCAG 2.5.8 asks for. Buttons get a hit area of 24 px by `::after`. Table rows of 20 px that touch each other cannot. A page that must meet WCAG 2.2 AA uses regular density, or opens rows with a control that is 24 px high.
+**Compact and small targets.** Rows and buttons of 20 px are smaller than the 24 px that WCAG 2.5.8 asks for. Buttons get a hit area of 24 px by `::after`. Rows that touch each other cannot, so the rows of the sidebar, a menu and a select stay 30 px in compact (`--cw-nav-row`); a test of the repo refuses 20. Table rows of 20 px have the same problem. A page that must meet WCAG 2.2 AA uses regular density, or opens rows with a control that is 24 px high.
 
 **The space tokens are one number for both directions**, and our cell is not square. They count half lines. In a row (`Stack direction="row"`) CSS replaces them with cells: xs and sm 1, md and lg 2, xl 3, 2xl 4 (gap 5).
 
@@ -250,7 +264,7 @@ A row in reverse video is light on dark in light mode and the other way round in
 
 ## 5. Icons and marks
 
-The 16 icons of the contract are drawn on 16 px, which is two cells. 1.5 px strokes with square ends, or solid shapes. Paths: appendix B.
+The 17 icons of the contract are drawn on 16 px, which is two cells. 1.5 px strokes with square ends, or solid shapes. Paths: appendix B.
 
 | Name | Drawing | Name | Drawing |
 |---|---|---|---|
@@ -259,6 +273,7 @@ The 16 icons of the contract are drawn on 16 px, which is two cells. 1.5 px stro
 | `check` | tick | `sidebar`, `inspector` | box with the left or right part filled |
 | `clear`, `close` | cross, small and normal | `scrollUp`, `scrollDown`, `selectArrow`, `disclosure` | solid triangle |
 | `danger` | solid square with `!` | `spinner` | eight blocks in a ring, one bright |
+| `more` | three blocks | | |
 
 Icons of the app keep their own drawing (G6). They get 16 px and `text-secondary`, with one cell between icon and name.
 
@@ -293,6 +308,7 @@ export const cellwork: DesignDefinition = defineDesign({
           rows: [
             { start: ['breadcrumbs'], end: ['search', 'inspectorToggle'] },
             { start: ['title'], end: ['actions'] },
+            { start: ['views'], end: ['viewActions'] },
           ],
           controlSize: 'md',
           toolbarDisplay: 'label',
@@ -308,7 +324,13 @@ export const cellwork: DesignDefinition = defineDesign({
           toolbarDisplay: 'icon',
         },
         pageHeader: {
-          rows: [{ start: ['breadcrumbs'] }, { start: ['title'] }, { start: ['actions'] }, { start: ['search'] }],
+          rows: [
+            { start: ['breadcrumbs'] },
+            { start: ['title'] },
+            { start: ['views'], end: ['viewActions'] },
+            { start: ['actions'] },
+            { start: ['search'] },
+          ],
           controlSize: 'md',
           toolbarDisplay: 'label',
         },
@@ -316,6 +338,10 @@ export const cellwork: DesignDefinition = defineDesign({
         // A phone has its own way back.
         omit: ['history'],
       },
+      // Brand and account go beside the path when the sidebar is closed.
+      closed: null,
+      // The title stands right below the path and ends it.
+      breadcrumbs: 'parents',
       collapsedSidebar: 'hidden',
       // 26 to 48 cells, and 32 to 60.
       sidebarRange: [208, 384],
@@ -325,11 +351,13 @@ export const cellwork: DesignDefinition = defineDesign({
 });
 ```
 
-**Regular.** No top bar. The sidebar has the brand; the content bar has two lines: path, search and details, then title and actions. Account and history form one grey status line at the bottom of the window. If the sidebar closes, `withoutSidebar` puts its parts in the first line of the content bar. **If title, subtitle and actions do not fit on one line, the actions take a line of their own** (tested at 820 and 1024 px). The title gives way last.
+**Regular.** No top bar. The sidebar has the brand; the content bar has three lines: path, search and details; title and actions; views and view options. A page without views has no third line. Account and history form one grey status line at the bottom of the window. `closed` is `null`: if the sidebar closes, its parts go into the first line of the content bar. **A row is always one line.** If title, subtitle and actions do not fit on it, actions go into the menu "More" and the title is cut last: `ui` decides that order for every design ([ADR 2](../adr/0002-the-frame-of-an-app-in-six-designs.md)). An earlier version of this spec gave the actions a line of their own; the tests of the repo refuse that.
 
-**Narrow** (below 700 px). Bar: menu, brand, details. Then, scrolling with the page: path, title over the full width, subtitle, actions that share the width, search. The drawer has a double line on its open side.
+**Narrow** (below 700 px). Bar: menu, brand, details. Then, scrolling with the page: path, title over the full width, subtitle, views and view options, actions that share the width, search. The drawer has a double line on its open side.
 
-**Why the path ends in a slash.** The last crumb is the page title, and the title stands right below it. We hide that last crumb for the eye only; `aria-current` still works. Change C1/C3 of linear.md would make this trick unnecessary.
+**Why the path ends in a slash.** With `breadcrumbs: 'parents'` (A6) the path stops before the page itself, and the title right below it goes on where the slash points. `ui` says `aria-current` on the title. So this design has no CSS that hides a crumb.
+
+**Words or icons.** `toolbarDisplay` is `label`: words are the look. What has no room goes into the menu "More". A `Toolbar` of an app may still use `primaryLabel` (A5): the main action has its name, the others are icons, one cell apart, because the amber box must not touch its neighbour.
 
 ## 7. Recipes: what exists
 
@@ -362,7 +390,8 @@ export const cellwork: DesignDefinition = defineDesign({
 | `button-icon` | as high as one line |
 | `loading`, `button-spinner` | label stays in place but invisible, spinner in the middle, cursor `progress` |
 | `disabled` | no ground, brackets and text in `text-disabled`, not bold |
-| hit area | `::after` makes it at least `target-size` high |
+| hit area | `::after` makes it at least `target-size` high. Fields and select triggers have it too |
+| `ButtonLink` | a link that looks like a button: an `<a>` with the slot `button`, a variant, a tone and a size. Never disabled or busy. So no rule may ask for the element `button` |
 | `icon-button` | always 4 cells: bracket, icon, bracket. `xs` 3, `lg` 5. Rounded **up** to whole cells: on touch 54 px, not 48. `secondary`, `primary` and `pressed` use the big brackets or the box. Loading, disabled, focus as above |
 
 The brackets are seven layers of one `background`, not characters and not borders. So they take no room and are not read out:
@@ -393,12 +422,13 @@ background:
 | `text-field-prefix`, `-suffix` | `text-secondary`, 1 cell away |
 | `text-field-clear` | small cross, 2 cells |
 | `kind="search"` | magnifier at the start |
+| placeholder | the colour comes from the token `text-placeholder` in `ui`. A design has no `::placeholder` rule (A2). When disabled the input sets that token to `currentcolor` |
 | sizes | as buttons |
 | `focus` | ring instead of the line |
 | `invalid` | 2 px red. With focus: amber ring, red line outside |
 | `readonly` | no box, one `separator` line below |
 | `disabled` | dotted box, no ground |
-| `select-trigger` | the same box and the same states; `hover` grey ground, `active` darker, `open` as focus |
+| `select-trigger` | the same box and the same states; `hover` grey ground, `active` darker, open as `hover` until it has the focus, or nobody sees where the focus is |
 | `select-value`, `select-icon` | placeholder in `text-placeholder`; triangle, points up while open |
 | `select-positioner`, `select-popup` | hangs on the field and shares its line (`margin-block-start: -5px`, because the distance of 4 px is fixed: gap 7). No shadow |
 | `select-list` | at most 12 rows |
@@ -406,6 +436,10 @@ background:
 | `select-item`, `-indicator`, `-text`, `-description` | tick in cells 2 and 3, text from cell 5; description on a line of its own |
 | `highlighted` / `selected` / `disabled` | plate / tick and bold / `text-disabled` |
 | `select-scroll-arrow` | one line high, triangle |
+| `menu`, `menu-positioner` | a box as the list of a select, at least 24 cells wide, 4 px below its button |
+| `menu-item` | min `row-md`, on touch 48. `highlighted` is the plate, `danger` red (on the plate `rev-danger`), `disabled` in `text-disabled` |
+| `menu-item-icon`, `-label`, `-shortcut`, `-indicator` | icon `text-secondary`; the name goes on below itself; keys at the end in `text-secondary`; a tick at the end when `checked` |
+| `menu-separator`, `menu-group`, `menu-group-label` | a line from edge to edge / half a line apart / name with a line that runs to the edge |
 
 ### 7.4 Navigation and frame
 
@@ -417,13 +451,16 @@ background:
 | `sidebar-item` | min `--cw-nav-row`, 1 cell padding. `hover`, `active` grey; `focus` ring; `disabled` text only |
 | `selected` | plate, with an amber cell in front of it |
 | `sidebar-item-icon`, `-label`, `-badge` | icon `text-secondary`; label goes on below itself; badge at the end, amber on the plate |
-| rail | not used by us (`collapsedSidebar: 'hidden'`), but styled: no tree, a line between sections |
-| `breadcrumbs`, `-list`, `-item`, `-link`, `-separator` | `text-secondary` with slashes. Hover underlines. Focus inside the box, or the next crumb covers it. `selected` in full text colour |
-| `toolbar`, `icon` / `label` | no gap / 1 cell between buttons, wraps |
+| tone `warning`, `danger` | icon, name and badge in `warning-text` or `danger-text`, on the plate in `rev-warning` or `rev-danger` |
+| `struck` | one thin line through the name, in its own colour. The reason, for example "Cancelled", is hidden text of `ui` |
+| rail | not used: a closed sidebar is gone (`@unstyled rail`) |
+| `breadcrumbs`, `-list`, `-item`, `-link`, `-separator`, `-back` | `text-secondary` with slashes, also one at the end. Without room for the whole path only the way back, with an arrow (`-back`); `ui` does that. Hover underlines. Focus inside the box, or the next crumb covers it. `selected` in full text colour |
+| `toolbar`, `icon` / `primaryLabel`, `label` | no gap / 1 cell between buttons |
+| a toggle with words that is on | `accent-tint`, amber text, closed box |
 | `toolbar-group`, `-separator` | brackets touch and form cells / 1 px line, one line high |
 | `tooltip`, `-positioner`, `-shortcut` | plate without bold, at most 40 characters wide, shortcut in amber. Shown after 400 ms, 4 px away |
 | `app-shell` and its layout slots | `canvas` |
-| `app-shell-bar`, `-row`, `-side`, `-part` | rows of 40. Status line at the bottom on `chrome` |
+| `app-shell-bar`, `-row`, `-side`, `-part` | rows of 40, the row of views as high as its buttons. Status line at the bottom on `chrome` |
 | `app-shell-title` | the plate: half a line above and below, amber cell at its start |
 | `app-shell-subtitle` | `text-secondary`, then a double line up to the actions |
 | `app-shell-brand`, `-brand-icon` | bold; icon in `brand` |
@@ -448,16 +485,19 @@ background:
 | `form-section`, `-header`, `-title`, `-description` | 1 px box with the bold title in its edge |
 | `form-section-body` | two columns as soon as each has room for 32 characters, else one |
 | `form-section-footer` | buttons at the end |
+| `form` | no look: it is `structural` |
 | `text`, `body` / `label` | 14/20 / the same |
 | `caption` | `text-secondary`, same size |
 | `heading` | bold, with a line that runs to the edge |
-| `title` | the plate |
+| `title` | the plate. A tone takes its `rev` colour there: the normal ones reach only 1.2 to 2.6 on it (MEASURED by the tests of the repo) |
 | `code` | ground `sunken`, same font, so only the ground tells |
 | `reading` | 16/24 cell, at most 68 characters |
 | tones | the `-text` colour of the tone. A tone needs a mark or a word: the app gives it |
 | `design-root`, `portal-scope` | font, tracking, ligatures off, `caret-shape: block` where it exists, selected text in amber at 60% / 32% |
 
-**Write `text-wrap-style`, not `text-wrap`.** `text-wrap: pretty` also switches wrapping on again and undoes `truncate` (MEASURED here). Cupertino and Switchyard use the shorthand too, but repeat a rule for `[data-truncate]` at the end of `text.css`, so they are fine (MEASURED). See gap 11.
+**The root of a scope needs `:scope`.** The page, a `design-root`, the `app-shell` and the `portal-scope` each carry `data-design`, so each is the root of its own scope and the limit of the one around it. A rule that starts with `[data-slot='app-shell']` or `[data-narrow]` alone then matches nothing (MEASURED in Chromium), and `pnpm check` does not see it. Write `:scope[data-slot='app-shell']`, or name the root before a nested `&`.
+
+**Write `text-wrap-style`, not `text-wrap`.** `text-wrap: pretty` also switches wrapping on again and undoes `truncate` (MEASURED here). Cupertino and Switchyard use the shorthand too, but repeat a rule for `[data-truncate]` at the end of `text.css`, so they are fine (MEASURED). `pnpm check` refuses the short form after A9.
 
 ## 8. The six weak points
 
@@ -497,7 +537,7 @@ Short, for the builder. States that are not named follow 7.1. *new* = drawn in t
 |---|---|
 | `Kbd` | text in small brackets, `text-secondary` |
 | `Popover`, `HoverCard`, `InfoTip` | 1 px box on `overlay`, title in the edge; no arrow |
-| `Menu`, `ContextMenu` | rows as `select-item`; shortcuts right-aligned; separators run from edge to edge; danger items red, on a plate `rev-danger` |
+| `ContextMenu`, submenus | as `menu` in 7.3. The row that opened a submenu stays a plate |
 | `Drawer` | as the app drawer; double line on the open side |
 | `Toast` | box of 48 characters at the bottom end, mark of its tone in cell 2, 2 px line in the tone at its start |
 | `Tabs` *new* | names on a line; the open one is a box without a bottom, bold, 2 px amber on top. Vertical: as the sidebar tree |
@@ -555,17 +595,17 @@ Short, for the builder. States that are not named follow 7.1. *new* = drawn in t
 
 **`DataTable`, `List`, `Tree`** *new*. Rows of whole lines: 20, 30, 40. No zebra, no lines between rows. Header 20 px with one line below. Two cells between columns. Sort: triangle after the name. Frozen column: 1 px line. Selected row: plate; rows that are selected together: amber tint, no lines between them. A cell that you edit: 2 px `text` (dark: amber). `BarCell`: blocks as in `Meter`. Tree lines as in the sidebar. Log: time dim, level with its mark, the line of an error on `danger-tint`. Truncated cells show the full text in a tooltip.
 
-**Charts** *new*. One hue is enough: grey `gray-line` for what was, amber with a dark line for now or for the chosen thing. The second series is a pattern of dots on `surface` with a 1 px line, the third is hatched. Bars are 3 cells wide with 2 between, 1 px of ground between stacked parts. Lines are 1.5 px, straight or stepped, never curved; the second one is dashed. Direct names at the end of a line or bar, no legend up to 4 series. Grid: one dot per cell. More series: the categories of 3.1 in their order. Axis text 14 px with tracking. `PieChart`: slices with 2 px gaps, patterns, names with numbers beside it. `Heatmap`: cells of 2 x 1 with the value in them. `Sparkline`: 1.5 px line, or bars of half a cell.
+**Charts** *new*. One hue is enough: grey `gray-line` for what was, amber with a dark line for now or for the chosen thing. The second series is a pattern of dots on `surface` with a 1 px line, the third is hatched. Bars are 3 cells wide with 2 between, 1 px of ground between stacked parts. Lines are 2 px (`line-strong`, F1), straight or stepped, never curved; the second one is dashed. Direct names at the end of a line or bar, no legend up to 4 series. Grid: one dot per cell. More series: the categories of 3.1 in their order. Axis text 14 px with tracking. `PieChart`: slices with 2 px gaps, patterns, names with numbers beside it. `Heatmap`: cells of 2 x 1 with the value in them. `Sparkline`: 2 px line, or bars of half a cell.
 
 **Canvas and graph.** Ground with a dot at each cell corner (8 x 20). Things move and snap to cells. Nodes are boxes with the title in the edge; status is a mark in the title. Edges are right-angled lines with solid triangles. Selection: 2 px `text`, square handles of 8 px. The minimap has solid blocks. Zoomed out below 50% names disappear, boxes stay. On a canvas that zooms the tracking must scale too, so it is given in `em` there: `-0.0286em` for 14 px.
 
 ## 10. Motion
 
-All durations are 0, so a transition of `ui` never shows. There is **no `motion` modifier**: our token check rejects a modifier that changes nothing, and it is right. What moves: the spinner (8 jumps in 0.9 s; with reduced motion 2.4 s, because "still busy" must stay visible) and the caret of the browser. Loading text appears in whole lines. Following a log jumps, it does not glide. Dragging follows the pointer in whole cells.
+All durations are 0, so a transition of `ui` never shows. There is **no `motion` modifier**: our token check rejects a modifier that changes nothing, and it is right. What moves: the spinner (8 jumps in 0.9 s, also with reduced motion: `ui` decides that, because "still busy" must stay visible; a slower one needs a time of its own, and `pnpm check` allows only `--ui-duration-*`, which are all 0 here) and the caret of the browser. Loading text appears in whole lines. Following a log jumps, it does not glide. Dragging follows the pointer in whole cells.
 
 ## 11. Accessibility
 
-- **Forced colours.** Firefox drops gradients there, so our brackets would vanish. In that mode each button gets a real 1 px outline; focus is 3 px `Highlight`, 1 px away; primary, pressed, checked and selected use `Highlight` with `HighlightText`; the title gets an outline. Tested in Firefox, which really replaces the colours. Chromium on a Mac only pretends (the media query is true but colours stay), so **test this in Firefox or on Windows**.
+- **Forced colours.** Firefox drops gradients there, so our brackets would vanish. In that mode each button gets a real 1 px outline; focus is 3 px `Highlight`, 1 px away; primary, pressed, checked and selected use `Highlight` with `HighlightText`; the title gets an outline. Tested in Firefox. Chromium 161 really repaints too (backgrounds go, borders and text change colour), so the browser tests of the repo in Chromium do check this mode. **WebKit only pretends**: the media query is true, but the colours stay. The gradients of the brackets are the one difference: Chromium keeps them, Firefox drops them.
 - **More contrast.** Every bracket closes and every line is in text colour.
 - **Reduced motion.** Part 10.
 - **Right to left.** All positions are logical. Tree, plate, brackets, resizer and drawer mirror. A pseudo-element cannot be styled with `&:dir(rtl)`: use `border-inline-start`, as we do. Numbers and times keep their order only with the right `dir` or `<bdi>` in the text, as in every design.
@@ -574,7 +614,7 @@ All durations are 0, so a transition of `ui` never shows. There is **no `motion`
 
 ## 12. Contrast
 
-CALCULATED with the check of our own repo on the token files of this spec, in light and dark, with compact, relaxed, touch and more contrast: **2570 pairs, 0 below their minimum** (4.5 for text, 3 for lines and marks). First value light, second dark.
+CALCULATED with the check of our own repo on the token files of this spec: **2530 pairs, each modifier by itself. After A1 the check also takes every two modifiers together, such as touch with more contrast: 5060 pairs, 0 below their minimum** (4.5 for text, 3 for lines and marks). First value light, second dark.
 
 | Text or line | on `surface` | `sunken` | `hover` | `active` | `selected` | `selection-range` |
 |---|---|---|---|---|---|---|
@@ -637,11 +677,54 @@ CALCULATED with the check of our own repo on the token files of this spec, in li
 
 Allowed below 4.5: `text-tertiary` and `text-disabled`, which the contract forbids for information. Below 3 and not needed to recognise a control: `separator` 1.6 / 1.6, and amber on white 1.6, which always has its dark box. The placeholder of a select while you hold the mouse button down is 4.2 / 4.0. We accept that.
 
-Private pairs for `tokens/contrast.json`: each `cw-rev-*` colour on `selection-focused` (4.5, `rev-line` 3); `text`, `text-secondary` on `selection-range`; the four status texts on `hover`, `active` and `selected`; `border` and `border-control` on `surface` and `sunken`; `border-control` on `hover`, `active` and `selected`; `cw-accent-line` on `surface` and `sunken`; `selection-cell`, `selection-focused`, `selection-unfocused`, `danger` on `surface`; `text-placeholder` on `sunken` and `hover`.
+`tokens/contrast.json`, our own pairs. The public ones come from `ui`. `hover` always has `surface` under it, because it is transparent on touch:
+
+```json
+{
+  "pairs": [
+    {"text": "cw.rev-secondary", "grounds": ["ui.color.selection-focused"], "minimum": 4.5},
+    {"text": "cw.rev-accent", "grounds": ["ui.color.selection-focused"], "minimum": 4.5},
+    {"text": "cw.rev-success", "grounds": ["ui.color.selection-focused"], "minimum": 4.5},
+    {"text": "cw.rev-warning", "grounds": ["ui.color.selection-focused"], "minimum": 4.5},
+    {"text": "cw.rev-danger", "grounds": ["ui.color.selection-focused"], "minimum": 4.5},
+    {"text": "cw.rev-info", "grounds": ["ui.color.selection-focused"], "minimum": 4.5},
+    {"text": "cw.rev-line", "grounds": ["ui.color.selection-focused"], "minimum": 3},
+    {"text": "ui.color.text", "grounds": ["ui.color.selection-range"], "minimum": 4.5},
+    {"text": "ui.color.text-secondary", "grounds": ["ui.color.selection-range"], "minimum": 4.5},
+    {"text": "ui.color.success-text", "grounds": ["ui.color.surface", "ui.color.hover"], "minimum": 4.5},
+    {"text": "ui.color.success-text", "grounds": ["ui.color.surface", "ui.color.active"], "minimum": 4.5},
+    {"text": "ui.color.success-text", "grounds": ["ui.color.surface", "ui.color.selected"], "minimum": 4.5},
+    {"text": "ui.color.warning-text", "grounds": ["ui.color.surface", "ui.color.hover"], "minimum": 4.5},
+    {"text": "ui.color.warning-text", "grounds": ["ui.color.surface", "ui.color.active"], "minimum": 4.5},
+    {"text": "ui.color.warning-text", "grounds": ["ui.color.surface", "ui.color.selected"], "minimum": 4.5},
+    {"text": "ui.color.danger-text", "grounds": ["ui.color.surface", "ui.color.hover"], "minimum": 4.5},
+    {"text": "ui.color.danger-text", "grounds": ["ui.color.surface", "ui.color.active"], "minimum": 4.5},
+    {"text": "ui.color.danger-text", "grounds": ["ui.color.surface", "ui.color.selected"], "minimum": 4.5},
+    {"text": "ui.color.info-text", "grounds": ["ui.color.surface", "ui.color.hover"], "minimum": 4.5},
+    {"text": "ui.color.info-text", "grounds": ["ui.color.surface", "ui.color.active"], "minimum": 4.5},
+    {"text": "ui.color.info-text", "grounds": ["ui.color.surface", "ui.color.selected"], "minimum": 4.5},
+    {"text": "ui.color.border", "grounds": ["ui.color.surface"], "minimum": 3},
+    {"text": "ui.color.border", "grounds": ["ui.color.sunken"], "minimum": 3},
+    {"text": "ui.color.border-control", "grounds": ["ui.color.surface"], "minimum": 3},
+    {"text": "ui.color.border-control", "grounds": ["ui.color.sunken"], "minimum": 3},
+    {"text": "ui.color.border-control", "grounds": ["ui.color.surface", "ui.color.hover"], "minimum": 3},
+    {"text": "ui.color.border-control", "grounds": ["ui.color.surface", "ui.color.active"], "minimum": 3},
+    {"text": "ui.color.border-control", "grounds": ["ui.color.surface", "ui.color.selected"], "minimum": 3},
+    {"text": "cw.accent-line", "grounds": ["ui.color.surface"], "minimum": 3},
+    {"text": "cw.accent-line", "grounds": ["ui.color.sunken"], "minimum": 3},
+    {"text": "ui.color.selection-cell", "grounds": ["ui.color.surface"], "minimum": 3},
+    {"text": "ui.color.selection-focused", "grounds": ["ui.color.surface"], "minimum": 3},
+    {"text": "ui.color.selection-unfocused", "grounds": ["ui.color.surface"], "minimum": 3},
+    {"text": "ui.color.danger", "grounds": ["ui.color.surface"], "minimum": 3},
+    {"text": "ui.color.text-placeholder", "grounds": ["ui.color.sunken"], "minimum": 4.5},
+    {"text": "ui.color.text-placeholder", "grounds": ["ui.color.surface", "ui.color.hover"], "minimum": 4.5}
+  ]
+}
+```
 
 ## 13. What the shared contract lacks
 
-All changes are general. None blocks Cellwork.
+All changes are general. [contract-changes.md](contract-changes.md) puts the gaps of all designs together and decides. **Closed there before this design is built:** 1 (A2), 2 (A1), 10 (A6), 11 (A9). Later: 3 (E1), 4 (F1 and F2, without `tracking-ui`), 6 (C5), 8 (C3), 9 (E2, as a rule and not as a token). Rejected, and CSS does it: 5, 7.
 
 | No. | Gap | Where | Change | Weight |
 |---|---|---|---|---|
@@ -654,12 +737,13 @@ All changes are general. None blocks Cellwork.
 | 7 | The distance between a select and its list is fixed at 4 px. We join them with a negative margin | `packages/ui/src/select/select.tsx`, `sideOffset={4}` | Option `select.offset` in `DesignOptions`, next to `overlapTrigger`; later for `Menu` and `Combobox` too | Low |
 | 8 | The list item of the sidebar has no slot, so tree lines must select `li` | `packages/ui/src/sidebar/sidebar.tsx`, `sidebar.spec.ts` | Slot `sidebar-list-item`. The later `Tree` needs one too | Low |
 | 9 | Status and dim text on a selected row have no public token. We use private ones and map them. A chart, icon or cell drawn by the app on such a row cannot read them | `packages/ui/src/design/tokens.ts` | `color-on-selection-focused-secondary`. Write the rule down: a design maps the public status tokens again inside a selected row, and components read only public tokens there | Low |
-| 10 | The path repeats the page title. We hide the last crumb with CSS and leave a slash at the end | `packages/ui/src/app-shell/app-shell.tsx`; C1 and C3 of linear.md | As in linear.md | Low |
+| 10 | The path repeats the page title. We hide the last crumb with CSS and leave a slash at the end | `packages/ui/src/app-shell/app-shell.tsx`; C1 and C3 of linear.md | `appShell.breadcrumbs: 'parents'` (A6). C3 of linear.md as first written was not enough: it only looked at a path and a title in the same row, and ours stand in two | Low |
 | 11 | A design can undo `truncate` without a message, by `text-wrap` in its own CSS. Both designs repair it by hand | `packages/ui/src/structure.css`, `[data-truncate]`; `tools/design-build/src/check-designs.ts` | Let `pnpm check` ask for `text-wrap-style`, or test `truncate` in each design | Low |
+| 12 | **Three tests of the repo want movement**: `tokens.test.ts` looks for `@media (prefers-reduced-motion: reduce)`, and `design-provider.test.tsx` wants a time above 0 ("movement stops", `useResolvedTokens`). Here every time is 0, and the token check refuses a `motion` modifier that changes nothing. So these tests fail for this design (MEASURED) | `tests/tools/tokens.test.ts`, `tests/components/design-provider.test.tsx` | Let the tests read the times of the design first: with all times 0, assert that nothing moves in both settings | High, with the package |
 
 Already planned and needed: the states `checked`, `indeterminate`, `dragging`, `target`, `empty` and `complete`, and `data-selection-edge` for selected neighbours in a virtual list (linear.md, part 9).
 
-**Solved without a change:** title without a size, brackets, closed boxes for consumers, touch in whole cells, forced colours, actions on their own line.
+**Solved without a change:** title without a size, brackets, closed boxes for consumers, touch in whole cells, forced colours.
 
 ## 14. Visual rubric
 
@@ -724,7 +808,7 @@ Already planned and needed: the states `checked`, `indeterminate`, `dragging`, `
 
 38. **All contrast pairs pass, with the check of the repo.**
 39. **A screen reader reads no bracket, line or triangle.**
-40. In forced colours every button has an edge and every selection is visible (Firefox).
+40. In forced colours every button has an edge and every selection is visible (Chromium and Firefox; WebKit does not repaint).
 41. With more contrast all brackets are closed.
 42. **No name, logo, theme or picture of a company or program.**
 
@@ -732,17 +816,17 @@ We did not give our own pictures a total: the score must come from someone who d
 
 ## 15. Order of work
 
-1. Fix gaps 1 and 2. They help the designs that exist.
+1. The contract changes A1 to A9, with their ADR (decision 6 of the owner). Without them the layout of part 6 does not compile.
 2. Package, tokens and `contrast.json` from parts 3, 4 and 12. Then `pnpm gen`.
 3. `design-root`, `text`, `button`, `icon-button`. Look at the kit in three browsers before going on: the grid is right here or nowhere.
-4. `text-field`, `field`, `select`, `form-section`, dialogs.
+4. `text-field`, `field`, `select`, `menu`, `form-section`, dialogs.
 5. `sidebar`, `breadcrumbs`, `toolbar`, `tooltip`, `app-shell`.
 6. A test for the grid: check 1 and 2 of the rubric in the three browsers. It belongs to this design, not to `ui`. Ours was 25 lines: walk over all text nodes, measure with a `Range`, compare with the cell.
 7. The rubric, by someone who did not build it.
 
 ## 16. Limits
 
-- Drawings, not a package: nothing was run with `pnpm run ci`, and no keyboard test was done in this look.
+- A package in a scratch copy, not in the repo: `pnpm run ci` as a whole was not run.
 - *New* components are drawings with invented markup.
 - Hyphens: German words were split at a syllable in Chromium, WebKit and Firefox on a Mac. Other systems need a word list for the language. Without one, a word breaks at any letter. Safari does not know `hyphenate-limit-chars` (ASSUMED), so there also shorter words may split.
 - Windows, Linux, real phones and real screen readers: not tested. Text on Windows is often drawn at whole pixels; -0.4 px of tracking may look uneven at ratio 1 there. If so, the plan is `font-size: 13.3333px` without tracking, which gives 7.998 to 8.000 px.
@@ -758,7 +842,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 
 ```css
 @layer components {
-  @scope ([data-design='cellwork']) to ([data-design]:not([data-design='cellwork'])) {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
     /* the rules of the file */
   }
 }
@@ -767,9 +851,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 ### design-root.css
 
 ```css
-:scope,
-[data-slot='design-root'],
-[data-slot='portal-scope'] {
+:scope:is(:root, [data-slot='design-root'], [data-slot='portal-scope'], [data-slot='app-shell']) {
   --cw-ground: var(--ui-color-surface);
 
   color: var(--ui-color-text);
@@ -778,8 +860,8 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   font-style: normal;
   font-synthesis: none;
   font-weight: var(--ui-weight-regular);
+  font-variant: normal;
   font-variant-ligatures: none;
-  font-variant-numeric: normal;
   line-height: var(--ui-leading-ui-md);
   /* JetBrains Mono is 0.6 em wide. This brings every character to a whole cell. */
   letter-spacing: var(--cw-tracking);
@@ -787,9 +869,9 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   text-transform: none;
   accent-color: var(--ui-color-accent);
   caret-color: auto;
-  caret-shape: block;
   cursor: auto;
   scrollbar-color: var(--ui-color-border-control) transparent;
+  -webkit-font-smoothing: auto;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -798,8 +880,8 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   letter-spacing: normal;
 }
 
-:scope:is([data-painted], :root),
-[data-slot='design-root'][data-painted] {
+:scope:root,
+:scope[data-slot='design-root'][data-painted] {
   background: var(--ui-color-canvas);
 }
 
@@ -830,10 +912,6 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 
 [data-icon='spinner'] {
   animation-timing-function: steps(8);
-
-  @media (prefers-reduced-motion: reduce) {
-    animation-duration: 2.4s;
-  }
 }
 ```
 
@@ -879,6 +957,13 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
     background: var(--ui-color-selection-focused);
     color: var(--ui-color-on-selection-focused);
     font-weight: var(--ui-weight-strong);
+
+    /* A tone keeps its meaning on the plate, in the colours of the other side. */
+    --ui-color-text-secondary: var(--cw-rev-secondary);
+    --ui-color-accent-text: var(--cw-rev-accent);
+    --ui-color-success-text: var(--cw-rev-success);
+    --ui-color-warning-text: var(--cw-rev-warning);
+    --ui-color-danger-text: var(--cw-rev-danger);
   }
 
   &[data-variant='code'] {
@@ -1292,7 +1377,8 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   }
 }
 
-[data-slot='field-label'] {
+/* In a cell or chip `ui` hides the label, and it must stay hidden. */
+[data-slot='field-label']:not([data-visually-hidden]) {
   position: relative;
   z-index: 1;
   justify-self: start;
@@ -1384,12 +1470,22 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   --_edge: var(--ui-color-border-control);
   --_height: var(--ui-control-md);
 
+  position: relative;
   min-block-size: var(--_height);
   padding-inline: calc(2 * var(--cw-cell) - 1px);
   border: 1px solid var(--_edge);
   background: var(--cw-ground);
   color: var(--ui-color-text);
   cursor: text;
+  isolation: isolate;
+
+  /* The pointer target may be larger than the picture: 48 px for a finger. */
+  &:not([data-appearance='cell'])::after {
+    position: absolute;
+    z-index: -1;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+    content: '';
+  }
 
   &:is(:focus-within, [data-look='focus']) {
     border-color: transparent;
@@ -1415,12 +1511,9 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 
 [data-slot='text-field-input'] {
   block-size: calc(var(--cw-line) - 2px);
+  /* Not on the scope: a design inside this one would inherit it. */
+  caret-shape: block;
   outline: none;
-
-  &::placeholder {
-    color: var(--ui-color-text-placeholder);
-    opacity: 1;
-  }
 }
 
 [data-slot='text-field-prefix'] {
@@ -1497,19 +1590,22 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 }
 
 /* Nothing to fill in: no box, one line below. */
-[data-slot='text-field']:is([data-readonly], :has(> [data-readonly])) {
+[data-slot='text-field'][data-readonly] {
   border-color: transparent;
   border-block-end-color: var(--ui-color-separator);
 }
 
-[data-slot='text-field']:is([data-disabled], :has(> [data-disabled])) {
+[data-slot='text-field'][data-disabled] {
   border-style: dotted;
   color: var(--ui-color-text-disabled);
   cursor: default;
 
-  > *,
-  > *::placeholder {
+  > * {
     color: inherit;
+  }
+
+  > [data-slot='text-field-input'] {
+    --ui-color-text-placeholder: currentcolor;
   }
 }
 
@@ -1532,7 +1628,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
       outline-color: Highlight;
     }
 
-    &:is([data-disabled], :has(> [data-disabled])) {
+    &[data-disabled] {
       border-color: GrayText;
       color: GrayText;
     }
@@ -1551,6 +1647,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   --_edge: var(--ui-color-border-control);
   --_height: var(--ui-control-md);
 
+  position: relative;
   gap: var(--cw-cell);
   min-block-size: var(--_height);
   padding-inline: calc(2 * var(--cw-cell) - 1px) calc(var(--cw-cell) - 1px);
@@ -1560,7 +1657,14 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   cursor: pointer;
   user-select: none;
 
-  &:is(:hover, [data-look='hover']) {
+  /* The pointer target may be larger than the picture: 48 px for a finger. */
+  &:not([data-appearance='cell'])::after {
+    position: absolute;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+    content: '';
+  }
+
+  &:is(:hover, [data-popup-open], [data-look='hover']) {
     --_edge: var(--ui-color-text);
 
     background: linear-gradient(var(--ui-color-hover) 0 0) var(--cw-ground);
@@ -1572,7 +1676,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
     background: var(--ui-color-active);
   }
 
-  &:is(:focus-visible, [data-popup-open], [data-look='focus']) {
+  &:is(:focus-visible, [data-look='focus']) {
     border-color: transparent;
     outline: 2px solid var(--ui-color-accent);
     outline-offset: -1px;
@@ -1616,7 +1720,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   padding-inline: var(--cw-cell);
   border: 0;
 
-  &:is(:focus-visible, [data-popup-open], [data-look='focus']) {
+  &:is(:focus-visible, [data-look='focus']) {
     outline-color: var(--ui-color-selection-cell);
     outline-offset: -2px;
     box-shadow: none;
@@ -1670,7 +1774,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   outline: 1px solid var(--_edge);
   outline-offset: -2px;
 
-  &:is(:focus-visible, [data-popup-open], [data-look='focus']) {
+  &:is(:focus-visible, [data-look='focus']) {
     outline: 2px solid var(--ui-color-accent);
     outline-offset: -1px;
     box-shadow: 0 0 0 2px var(--_edge);
@@ -1691,13 +1795,13 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   color: var(--ui-color-text);
   outline: none;
 
-  /* The list hangs on the field and shares its line. */
+  /* The list hangs on the field: line against line, and it never covers the field. `ui` leaves 4 px. */
   &[data-side='bottom'] {
-    margin-block-start: -5px;
+    margin-block-start: -4px;
   }
 
   &[data-side='top'] {
-    margin-block-end: -5px;
+    margin-block-end: -4px;
   }
 
   &:is([data-size='xs'], [data-size='sm']) {
@@ -1736,7 +1840,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   grid-template-columns: calc(2 * var(--cw-cell)) minmax(0, 1fr);
   column-gap: var(--cw-cell);
   align-content: center;
-  min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+  min-block-size: var(--cw-nav-row);
   padding-inline: var(--cw-cell) calc(2 * var(--cw-cell));
   outline: none;
   cursor: default;
@@ -1804,7 +1908,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 
 @media (forced-colors: active) {
   [data-slot='select-trigger'] {
-    &:is(:focus-visible, [data-popup-open], [data-look='focus']) {
+    &:is(:focus-visible, [data-look='focus']) {
       outline-color: Highlight;
     }
 
@@ -1829,6 +1933,134 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   }
 
   [data-slot='select-item'][data-disabled] {
+    color: GrayText;
+  }
+}
+```
+
+### menu.css
+
+```css
+[data-slot='menu-positioner'] {
+  outline: none;
+}
+
+[data-slot='menu'] {
+  min-inline-size: calc(24 * var(--cw-cell));
+  padding-block: calc(var(--cw-half) - 1px);
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-overlay);
+  color: var(--ui-color-text);
+  outline: none;
+  scrollbar-width: thin;
+}
+
+[data-slot='menu-item'] {
+  gap: var(--cw-cell);
+  min-block-size: var(--cw-nav-row);
+  padding-inline: calc(2 * var(--cw-cell));
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+
+  &[data-tone='danger'] {
+    color: var(--ui-color-danger-text);
+  }
+
+  /* The plate, as in the list of a select. */
+  &[data-highlighted]:not([data-disabled]) {
+    --ui-color-text: var(--ui-color-on-selection-focused);
+    --ui-color-text-secondary: var(--cw-rev-secondary);
+    --ui-color-danger-text: var(--cw-rev-danger);
+
+    background: var(--ui-color-selection-focused);
+
+    &:not([data-tone='danger']) {
+      color: var(--ui-color-on-selection-focused);
+    }
+  }
+
+  &[data-disabled] {
+    background: none;
+    color: var(--ui-color-text-disabled);
+    cursor: default;
+  }
+}
+
+/* The tick stands at the end, where it does not push the names to the side. */
+[data-slot='menu-item-indicator'] {
+  order: 1;
+  visibility: hidden;
+
+  [data-checked] > & {
+    visibility: visible;
+  }
+}
+
+[data-slot='menu-item-icon'] {
+  color: var(--ui-color-text-secondary);
+
+  :is([data-disabled], [data-tone='danger']) > & {
+    color: inherit;
+  }
+}
+
+/* A name is never cut. It goes on below itself. */
+[data-slot='menu-item-label'] {
+  padding-inline-end: calc(2 * var(--cw-cell));
+  hyphenate-limit-chars: 14 5 5;
+  hyphens: auto;
+}
+
+[data-slot='menu-item-shortcut'] {
+  color: var(--ui-color-text-secondary);
+
+  [data-disabled] > & {
+    color: inherit;
+  }
+}
+
+[data-slot='menu-separator'] {
+  block-size: 1px;
+  margin-block: calc(var(--cw-half) / 2) calc(var(--cw-half) / 2 - 1px);
+  background: var(--ui-color-border);
+}
+
+[data-slot='menu-group'] + [data-slot='menu-group'] {
+  margin-block-start: var(--cw-half);
+}
+
+/* A group name with a line that runs to the edge. */
+[data-slot='menu-group-label'] {
+  display: flex;
+  gap: var(--cw-cell);
+  align-items: center;
+  padding-inline: calc(2 * var(--cw-cell)) 0;
+  color: var(--ui-color-text-secondary);
+
+  &::after {
+    flex: 1;
+    border-block-start: 1px solid var(--ui-color-border);
+    content: '';
+  }
+}
+
+@media (forced-colors: active) {
+  [data-slot='menu-separator'] {
+    background: CanvasText;
+  }
+
+  [data-slot='menu-item'][data-highlighted] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+
+    > * {
+      color: inherit;
+    }
+  }
+
+  [data-slot='menu-item'][data-disabled] {
     color: GrayText;
   }
 }
@@ -1995,7 +2227,8 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 /* The double line. An outline draws the outer one, so it takes no room and forced colours keep it. */
 [data-slot='confirm-dialog'] {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  /* Title, body, error, buttons. Only the body gives way and scrolls. */
+  grid-template: auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr);
   inline-size: min(56 * var(--cw-cell), 100%);
   padding: calc(var(--cw-half) - 1px) calc(2 * var(--cw-cell) - 1px) var(--cw-line);
   overflow: hidden auto;
@@ -2033,10 +2266,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 }
 
 [data-slot='confirm-dialog-description'],
-[data-slot='confirm-dialog-body'],
-[data-slot='confirm-dialog-error'],
-[data-slot='confirm-dialog-footer'] {
-  grid-column: 1 / -1;
+[data-slot='confirm-dialog-error'] {
   margin-block-start: var(--cw-half);
 }
 
@@ -2045,11 +2275,19 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   text-wrap-style: pretty;
 }
 
+/* Two pixels of room, or the scroll edge cuts the focus ring of the field. */
 [data-slot='confirm-dialog-body'] {
-  overflow: visible;
+  grid-area: 2 / 1 / auto / -1;
+  margin: calc(var(--cw-half) - 2px) -2px -2px;
+  padding: 2px;
+}
+
+[data-slot='confirm-dialog-body'] > * + [data-slot='field'] {
+  margin-block-start: var(--cw-half);
 }
 
 [data-slot='confirm-dialog-error'] {
+  grid-area: 3 / 1 / auto / -1;
   display: flex;
   gap: var(--cw-cell);
   color: var(--ui-color-danger-text);
@@ -2060,6 +2298,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 }
 
 [data-slot='confirm-dialog-footer'] {
+  grid-area: 4 / 1 / auto / -1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--cw-half) var(--cw-cell);
@@ -2080,7 +2319,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 [data-slot='toolbar'] {
   justify-content: flex-start;
 
-  &[data-display='label'] {
+  &:is([data-display='label'], [data-display='primaryLabel']) {
     gap: var(--cw-half) var(--cw-cell);
   }
 
@@ -2170,16 +2409,6 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   }
 }
 
-/* The title stands right below the path and ends it. The eye does not need the name twice, a screen reader does. */
-:is([data-region='contentBar'], [data-region='pageHeader']):has([data-part='title'])
-  [data-slot='breadcrumbs-item'][data-selected] {
-  position: absolute;
-  overflow: hidden;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  block-size: 1px;
-}
-
 [data-slot='breadcrumbs-link'] {
   min-inline-size: calc(3 * var(--cw-cell));
   padding-block: calc((var(--ui-target-size) - var(--cw-line)) / 2);
@@ -2198,6 +2427,18 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
     outline: 2px solid var(--ui-color-accent);
     outline-offset: -2px;
     box-shadow: 0 0 0 1px var(--ui-color-focus);
+  }
+}
+
+/* The arrow back, when there is room for one step only: `ui` then shows just the level above. */
+[data-slot='breadcrumbs-back'] {
+  margin-block-start: -2px;
+  margin-inline-end: var(--cw-cell);
+  color: var(--ui-color-text-tertiary);
+
+  > [data-slot='icon'] {
+    inline-size: calc(2 * var(--cw-cell));
+    block-size: calc(2 * var(--cw-cell));
   }
 }
 
@@ -2224,6 +2465,8 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 ### sidebar.css
 
 ```css
+/* @unstyled rail: a closed sidebar is gone, a tree without names says nothing */
+
 /* A tree drawn with lines: a corner or a triangle at the name of a section, a branch for each page. */
 [data-slot='sidebar'] {
   display: flex;
@@ -2402,24 +2645,23 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   }
 }
 
-[data-slot='sidebar'][data-rail] {
-  padding-inline: 0;
+/* Late or lost: the words in the colour of a terminal. On the plate the names above point to its own colours. */
+[data-slot='sidebar-item'][data-tone='warning']:not([data-disabled]) {
+  color: var(--ui-color-warning-text);
+}
 
-  [data-slot='sidebar-section-label'] {
-    block-size: 1px;
-    min-block-size: 0;
-    overflow: hidden;
-    background: var(--ui-color-border);
-  }
+[data-slot='sidebar-item'][data-tone='danger']:not([data-disabled]) {
+  color: var(--ui-color-danger-text);
+}
 
-  [data-slot='sidebar-list'] > li {
-    padding: 0;
+[data-slot='sidebar-item']:is([data-tone='warning'], [data-tone='danger'])
+  > :is([data-slot='sidebar-item-icon'], [data-slot='sidebar-item-badge']) {
+  color: inherit;
+}
 
-    &::before,
-    &::after {
-      display: none;
-    }
-  }
+/* Cancelled: one thin line through the name, which can still be read. */
+[data-slot='sidebar-item'][data-struck] s {
+  text-decoration: line-through 1px;
 }
 
 @media (forced-colors: active) {
@@ -2448,8 +2690,13 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 ### app-shell.css
 
 ```css
-[data-slot='app-shell'] {
+:scope[data-slot='app-shell'] {
   background: var(--ui-color-canvas);
+}
+
+/* Three cells of margin are too much on a phone. */
+:scope[data-narrow] {
+  --cw-margin: var(--cw-cell);
 }
 
 [data-slot='app-shell-skip-link'] {
@@ -2482,17 +2729,9 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
     padding-block: var(--cw-half);
   }
 
-  /* No room for the title, its subtitle and the actions on one line: the actions get a line of their own. */
-  &[data-region='contentBar'] > [data-slot='app-shell-row']:has([data-part='title']) {
-    flex-wrap: wrap;
-    row-gap: var(--cw-half);
-
-    [data-part='actions'],
-    [data-part='actions'] > [data-slot='toolbar'] {
-      flex-shrink: 1;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
+  /* Views and view options: as high as their buttons. */
+  > [data-slot='app-shell-row']:has([data-part='views'], [data-part='viewActions']) {
+    min-block-size: 0;
   }
 
   &[data-region='sidebarBar'] {
@@ -2516,7 +2755,7 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
       min-block-size: 0;
     }
 
-    > [data-slot='app-shell-row'] > [data-slot='app-shell-side'],
+    > [data-slot='app-shell-row']:not(:has([data-part='views'], [data-part='viewActions'])) > [data-slot='app-shell-side'],
     [data-part='actions'],
     [data-part='search'] {
       flex: 1 1 auto;
@@ -2524,10 +2763,10 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
 
     [data-part='actions'] > [data-slot='toolbar'] {
       flex: 1;
-      flex-wrap: wrap;
 
+      /* They grow and never shrink: what has no room must go into "More". */
       > [data-slot='button'] {
-        flex: 1 1 auto;
+        flex: 1 0 auto;
       }
 
       > [data-slot='toolbar-separator'] {
@@ -2537,18 +2776,19 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   }
 }
 
-[data-slot='app-shell'][data-narrow] > [data-slot='app-shell-body'] [data-region='contentBar'] {
+:scope[data-narrow] > [data-slot='app-shell-body'] [data-region='contentBar'] {
   padding: 0 var(--cw-margin) 0 0;
   border-block-end: 1px solid var(--ui-color-border);
 }
 
 [data-slot='app-shell-part'] {
+  /* `ui` lets the search give way before a name is cut, down to its smallest width. */
   &[data-part='search'] {
-    inline-size: calc(36 * var(--cw-cell));
+    min-inline-size: calc(16 * var(--cw-cell));
+    max-inline-size: calc(36 * var(--cw-cell));
 
-    > * {
-      flex: 1;
-      min-inline-size: 0;
+    [data-region='pageHeader'] & {
+      max-inline-size: none;
     }
   }
 
@@ -2594,8 +2834,10 @@ Complete: these files passed `checkDesign`. Token values are in parts 3 and 4, s
   }
 }
 
+/* Gives way before the title does. */
 [data-slot='app-shell-subtitle'] {
-  flex: 0 1 auto;
+  flex: 0 99999 auto;
+  min-inline-size: 0;
   color: var(--ui-color-text-secondary);
 }
 
@@ -2757,6 +2999,7 @@ const icons: Record<IconName, React.ReactNode> = {
       <path d="M9.5 4H13v8H9.5z" fill="currentColor" stroke="none" />
     </svg>
   ),
+  more: fill('M2 6.5h3v3H2zM6.5 6.5h3v3h-3zM11 6.5h3v3h-3z'),
   /* Eight blocks in a ring. The design turns it in eight steps, so it jumps from place to place as in a terminal. */
   spinner: (
     <svg viewBox="0 0 16 16" fill="currentColor">

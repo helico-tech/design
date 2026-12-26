@@ -54,6 +54,47 @@ describe.each(designPackages())('$id', (design) => {
     await expect(build(copy)).rejects.toThrow(/sparkle/);
   });
 
+  test('gives every block the same weight, so that the last one wins', async () => {
+    const css = await build(design);
+    const selectors = [...css.matchAll(/^ *(\[data-design.*) \{$/gm)].map(([, selector = '']) => selector);
+    const start = `[data-design='${design.id}']`;
+    for (const selector of selectors) expect(selector.replace(/:where\(.*\)$/, '')).toBe(start);
+
+    // What a person needs comes after what an app chooses.
+    const chosen = Math.max(...[...css.matchAll(/\[data-(?:density|\w+-\w+)=/g)].map(({ index }) => index));
+    expect(css.indexOf(':where([data-accent]:not(')).toBeGreaterThan(css.lastIndexOf(":where([data-accent='"));
+    expect(css.indexOf('@media (pointer: coarse)')).toBeGreaterThan(chosen);
+    expect(css.indexOf('@media (prefers-contrast: more)')).toBeGreaterThan(chosen);
+  });
+
+  const editSize = (copy: ReturnType<typeof copyDesign>, file: string, size: number): void =>
+    copy.edit(`tokens/${file}.tokens.json`, (text) => {
+      const tokens = JSON.parse(text) as Record<string, Record<string, unknown>>;
+      tokens['ui']!['row'] = { $type: 'dimension', $value: { value: size, unit: 'px' } };
+      return JSON.stringify(tokens);
+    });
+
+  test('refuses a size that is smaller for a finger than in relaxed', async () => {
+    const copy = copyDesign(design.id);
+    editSize(copy, 'density-relaxed', 60);
+    await expect(build(copy)).rejects.toThrow(
+      /--ui-row is \d+px on touch and 60px in the density "relaxed"\. Touch wins, so it must not be smaller/,
+    );
+  });
+
+  test('keeps a size for a finger that is also the normal one, because compact is smaller', async () => {
+    const copy = copyDesign(design.id);
+    for (const [file, size] of [
+      ['base', 50],
+      ['density-compact', 30],
+      ['density-relaxed', 50],
+      ['pointer-coarse', 50],
+    ] as const)
+      editSize(copy, file, size);
+    const css = await build(copy);
+    expect(/@media \(pointer: coarse\) \{[^}]*\}/.exec(css)?.[0]).toContain('--ui-row: 50px;');
+  });
+
   test('refuses a token file that nothing uses', async () => {
     const copy = copyDesign(design.id);
     copy.edit('tokens/forgotten.tokens.json', () => '{}');

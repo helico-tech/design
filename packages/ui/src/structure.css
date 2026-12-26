@@ -32,6 +32,15 @@
     text-align: inherit;
   }
 
+  /*
+   * The only look in this file. Firefox does not paint a `::placeholder` rule in `@scope`, although it reports the colour,
+   * so a design cannot have one. For another colour it sets the token on the input.
+   */
+  :where([data-slot])::placeholder {
+    color: var(--ui-color-text-placeholder);
+    opacity: 1;
+  }
+
   :where(a)[data-slot] {
     color: inherit;
     text-decoration: none;
@@ -45,8 +54,12 @@
     display: none;
   }
 
-  /* For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. */
-  [data-visually-hidden] {
+  /*
+   * For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. A path without room
+   * still says which page is open.
+   */
+  [data-visually-hidden],
+  [data-slot='breadcrumbs'][data-collapsed] [data-slot='breadcrumbs-item'][data-selected]:not([data-kept]) {
     position: absolute;
     overflow: hidden;
     clip-path: inset(50%);
@@ -325,6 +338,11 @@
     block-size: var(--ui-icon-md);
   }
 
+  /* A `Select` with a name has an input for the form that nobody sees. It stays here, or it makes the whole page wider. */
+  [data-slot='field-control'] {
+    position: relative;
+  }
+
   [data-slot='field'],
   [data-slot='field-control'],
   [data-slot='form-section'] {
@@ -467,13 +485,20 @@
     white-space: nowrap;
   }
 
-  /*
-   * The current page is the one that people need most, so the others give way first: to one letter and the dots, which is
-   * less than the narrowest whole name.
-   */
-  [data-slot='breadcrumbs-item']:not([data-selected]) {
-    flex-shrink: 1000;
-    min-inline-size: 2.5em;
+  /* The whole path, or only the way back: a row of cut names tells nobody where they are. */
+  [data-slot='breadcrumbs']:not([data-collapsed]) [data-slot='breadcrumbs-item'] {
+    flex: none;
+  }
+
+  [data-slot='breadcrumbs']:not([data-collapsed]) [data-slot='breadcrumbs-back'],
+  [data-slot='breadcrumbs'][data-collapsed]
+    :is([data-slot='breadcrumbs-separator'], [data-slot='breadcrumbs-item']:not([data-kept], [data-selected])) {
+    display: none;
+  }
+
+  [data-slot='breadcrumbs-back'] {
+    display: inline-flex;
+    vertical-align: middle;
   }
 
   [data-slot='breadcrumbs-separator'] {
@@ -487,6 +512,11 @@
     align-items: center;
     inline-size: 100%;
     min-inline-size: 0;
+  }
+
+  /* Words for screen readers in it stay in the box that scrolls, or they make the whole page wider. */
+  [data-slot='sidebar-item'] {
+    position: relative;
   }
 
   [data-slot='sidebar-section-toggle'] {
@@ -673,15 +703,96 @@
   /* Equal sides keep the middle in the middle. */
   [data-slot='app-shell-row']:has(> [data-side='center']) > :is([data-side='start'], [data-side='end']) {
     flex: 1 1 0;
+
+    /* A long middle leaves room for the menu of the actions beside it. */
+    &:has(> :is([data-part='actions'], [data-part='viewActions'])) {
+      min-inline-size: var(--ui-control-lg);
+    }
   }
 
-  /* Names give way to buttons. */
+  /*
+   * Names give way to buttons. One side takes everything (99999): with 1000 the other one still loses a hundredth of a pixel,
+   * and that is enough for an ellipsis.
+   */
+  [data-slot='app-shell-row']:not(:has(> [data-side='center'])):has(
+      > [data-side='start'] > :is([data-part='title'], [data-part='brand'], [data-part='breadcrumbs'])
+    ) {
+    > [data-side='start'] {
+      flex-shrink: 99999;
+    }
+
+    /* A search field gives way before a name does, down to its own smallest width. */
+    &:has(> [data-side='end'] > [data-part='search']) {
+      > [data-side='start'] {
+        flex: 0 1 auto;
+      }
+
+      > [data-side='end'] {
+        flex: 1 99999 auto;
+        min-inline-size: min-content;
+      }
+    }
+  }
+
+  /*
+   * First the search gets small, then the view options go into their menu, and only then the names of the views do. The menu
+   * button and the smallest search always have their place.
+   */
+  [data-slot='app-shell-row']:has(> [data-side='start'] > [data-part='views'])
+    > [data-side='end']:not(:has(> :not([data-part='viewActions'], [data-part='search']))) {
+    flex-shrink: 99999;
+    min-inline-size: var(--ui-control-lg);
+
+    &:has(> [data-part='search']) {
+      min-inline-size: 100px;
+    }
+
+    &:has(> [data-part='search']):has(> [data-part='viewActions']) {
+      min-inline-size: calc(100px + var(--ui-space-sm) + var(--ui-control-lg));
+    }
+
+    > [data-part='search']:not(:only-child) {
+      flex-shrink: 99999;
+    }
+
+    > [data-part='viewActions']:not(:only-child) {
+      flex-shrink: 1;
+      min-inline-size: var(--ui-control-lg);
+    }
+  }
+
   [data-slot='app-shell-part'] {
     flex: none;
     max-inline-size: 100%;
 
-    &:is([data-part='title'], [data-part='brand'], [data-part='breadcrumbs'], [data-part='search']) {
+    /*
+     * Beside a middle a side has a fixed share, and the actions share it with others. Without this they believe that all of
+     * it is theirs, and lie over the middle.
+     */
+    [data-slot='app-shell-row']:has(> [data-side='center']) &:is([data-part='actions'], [data-part='viewActions']) {
+      flex-shrink: 1;
+    }
+
+    &:is([data-part='title'], [data-part='brand'], [data-part='breadcrumbs']) {
       flex: 0 1 auto;
+    }
+
+    /*
+     * As wide as the design allows with `max-inline-size`, and never too small to type in. Without its own width the input
+     * does not hold it open.
+     */
+    &[data-part='search'] {
+      flex: 1 1 auto;
+      min-inline-size: 100px;
+
+      > * {
+        flex: 1;
+        min-inline-size: 0;
+      }
+
+      [data-slot='text-field-input'] {
+        inline-size: 100%;
+      }
     }
 
     &[data-part='title'] {
@@ -697,6 +808,7 @@
     white-space: nowrap;
   }
 
+  [data-slot='app-shell-brand-name'],
   [data-slot='app-shell-title'],
   [data-slot='app-shell-subtitle'],
   [data-slot='app-shell-drawer-title'] {

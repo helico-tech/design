@@ -90,7 +90,7 @@
     --ui-color-canvas: light-dark(#ececec, #282828);
     --ui-color-chrome: light-dark(#f3f3f3, #363636);
     --ui-color-danger: light-dark(#d70015, #d92b22);
-    --ui-color-danger-text: light-dark(#b80012, #ff8a82);
+    --ui-color-danger-text: light-dark(#b40012, #ff8a82);
     --ui-color-danger-tint: light-dark(rgb(255 59 48 / 0.12), rgb(255 69 58 / 0.18));
     --ui-color-focus: light-dark(rgb(0 103 244 / 0.85), rgb(26 169 255 / 0.75));
     --ui-color-gray-fill: #69696e;
@@ -238,7 +238,7 @@
     --ui-weight-strong: 600;
   }
 
-  [data-design='cupertino'][data-cup-fidelity='faithful'] {
+  [data-design='cupertino']:where([data-cup-fidelity='faithful']) {
     --cup-accent-face-press-text: rgb(255 255 255 / 0.847);
     --cup-accent-face-text: light-dark(#ffffff, rgb(255 255 255 / 0.847));
     --cup-accent-from: light-dark(#2891ff, #1769e6);
@@ -259,14 +259,14 @@
     --ui-text-ui-xs: 9px;
   }
 
-  [data-design='cupertino'][data-density='compact'] {
+  [data-design='cupertino']:where([data-density='compact']) {
     --cup-form-row: 30px;
     --cup-sidebar-row: 24px;
     --ui-pane-padding: 12px;
     --ui-row: 20px;
   }
 
-  [data-design='cupertino'][data-density='relaxed'] {
+  [data-design='cupertino']:where([data-density='relaxed']) {
     --cup-form-row: 42px;
     --cup-sidebar-row: 32px;
     --ui-pane-padding: 24px;
@@ -311,7 +311,7 @@
     }
   }
 
-  [data-design='cupertino'][data-accent='blue'] {
+  [data-design='cupertino']:where([data-accent='blue']) {
     --ui-color-accent: var(--ui-color-blue-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-blue-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-blue-fill) 84%, black);
@@ -324,7 +324,7 @@
     --ui-color-selection-cell: var(--ui-color-blue-line);
   }
 
-  [data-design='cupertino'][data-accent='orange'] {
+  [data-design='cupertino']:where([data-accent='orange']) {
     --ui-color-accent: var(--ui-color-orange-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-orange-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-orange-fill) 84%, black);
@@ -337,7 +337,7 @@
     --ui-color-selection-cell: var(--ui-color-orange-line);
   }
 
-  [data-design='cupertino'][data-accent='teal'] {
+  [data-design='cupertino']:where([data-accent='teal']) {
     --ui-color-accent: var(--ui-color-teal-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-teal-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-teal-fill) 84%, black);
@@ -350,7 +350,7 @@
     --ui-color-selection-cell: var(--ui-color-teal-line);
   }
 
-  [data-design='cupertino'][data-accent='yellow'] {
+  [data-design='cupertino']:where([data-accent='yellow']) {
     --ui-color-accent: var(--ui-color-yellow-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-yellow-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-yellow-fill) 84%, black);
@@ -363,7 +363,7 @@
     --ui-color-selection-cell: var(--ui-color-yellow-line);
   }
 
-  [data-design='cupertino'][data-accent='purple'] {
+  [data-design='cupertino']:where([data-accent='purple']) {
     --ui-color-accent: var(--ui-color-purple-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-purple-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-purple-fill) 84%, black);
@@ -376,7 +376,7 @@
     --ui-color-selection-cell: var(--ui-color-purple-line);
   }
 
-  [data-design='cupertino'][data-accent='pink'] {
+  [data-design='cupertino']:where([data-accent='pink']) {
     --ui-color-accent: var(--ui-color-pink-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-pink-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-pink-fill) 84%, black);
@@ -389,7 +389,7 @@
     --ui-color-selection-cell: var(--ui-color-pink-line);
   }
 
-  [data-design='cupertino'][data-accent='green'] {
+  [data-design='cupertino']:where([data-accent='green']) {
     --ui-color-accent: var(--ui-color-green-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-green-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-green-fill) 84%, black);
@@ -402,7 +402,7 @@
     --ui-color-selection-cell: var(--ui-color-green-line);
   }
 
-  [data-design='cupertino'][data-accent='gray'] {
+  [data-design='cupertino']:where([data-accent='gray']) {
     --ui-color-accent: var(--ui-color-gray-fill);
     --ui-color-accent-hover: color-mix(in oklab, var(--ui-color-gray-fill) 92%, black);
     --ui-color-accent-active: color-mix(in oklab, var(--ui-color-gray-fill) 84%, black);
@@ -415,7 +415,13 @@
     --ui-color-selection-cell: var(--ui-color-gray-line);
   }
 
-  [data-design='cupertino'][data-transparency='reduced'] {
+  @media (pointer: coarse) {
+    [data-design='cupertino']:where([data-accent]:not([data-accent='default'])) {
+      --ui-color-accent-hover: var(--ui-color-accent);
+    }
+  }
+
+  [data-design='cupertino']:where([data-transparency='reduced']) {
     --cup-menu-tint: light-dark(#e8e8e8, #2e2e2e);
     --cup-panel-tint: light-dark(#e8e8e8, #2e2e2e);
   }
@@ -427,7 +433,7 @@
     }
   }
 
-  [data-design='cupertino'][data-window='inactive'] {
+  [data-design='cupertino']:where([data-window='inactive']) {
     --cup-accent-face-press-text: light-dark(rgb(0 0 0 / 0.847), rgb(255 255 255 / 0.96));
     --cup-accent-face-text: light-dark(rgb(0 0 0 / 0.847), rgb(255 255 255 / 0.96));
     --cup-accent-from: light-dark(#ffffff, #656565);

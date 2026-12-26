@@ -1,4 +1,4 @@
-import type { Frame } from '@playwright/test';
+import type { Frame, Page } from '@playwright/test';
 
 /**
  * Looks at the kit as people do: with eyes, not with the source. For every variant and state of a component it takes one
@@ -60,6 +60,49 @@ export function visibleToggles(frame: Frame, toggles: readonly Toggle[]): Promis
     }
     return seen;
   }, toggles);
+}
+
+/**
+ * Everything that is on, open or chosen and looks the same when it is not. By pictures, because with the colours of the
+ * system the browser reports other colours than it paints: it says "a hint of grey on white", and paints white.
+ */
+export async function chosenLooksTheSame(page: Page, frame: Frame): Promise<string[]> {
+  const same: string[] = [];
+  const view = page.viewportSize() ?? { width: 0, height: 0 };
+  for (const attribute of ['data-checked', 'data-highlighted', 'data-pressed', 'data-selected']) {
+    // At rest: a ring of the focus can differ while the chosen row itself does not. Without the last step of a path, which
+    // is the only one that is no link, without buttons that have their menu open, and the mark in a row belongs to the row.
+    const others =
+      '[data-look], [data-disabled], [data-popup-open], [data-slot^="breadcrumbs"], [data-slot$="indicator"]';
+    const selector = `[data-slot][${attribute}]:not(${others})`;
+    // oxlint-disable no-await-in-loop -- There is one page to take pictures of.
+    for (const element of await frame.$$(selector)) {
+      if (frame.parentFrame()) await (await frame.frameElement()).scrollIntoViewIfNeeded();
+      if (!(await element.isVisible())) continue;
+      await element.scrollIntoViewIfNeeded();
+      const box = await element.boundingBox();
+      const value = await element.getAttribute(attribute);
+      if (!box || value === null) continue;
+      // With what stands around it, such as a ring. Nothing is outside the window.
+      const x = Math.max(0, box.x - 4);
+      const y = Math.max(0, box.y - 4);
+      const width = Math.min(view.width, box.x + box.width + 4) - x;
+      const height = Math.min(view.height, box.y + box.height + 4) - y;
+      if (width < 8 || height < 8) continue;
+      const picture = (): Promise<Buffer> => page.screenshot({ animations: 'disabled', clip: { x, y, width, height } });
+      const before = await picture();
+      await element.evaluate((one, name) => one.removeAttribute(name), attribute);
+      const after = await picture();
+      await element.evaluate((one, [name = '', old = '']) => one.setAttribute(name, old), [attribute, value]);
+      if (before.equals(after)) {
+        const slot = await element.getAttribute('data-slot');
+        const text = await element.textContent();
+        same.push(`${slot ?? ''} ${attribute}: ${text ?? ''}`);
+      }
+    }
+    // oxlint-enable no-await-in-loop
+  }
+  return same;
 }
 
 /** Focuses everything that the keyboard can reach, by slot. Returns the slots whose focus nobody can see. */

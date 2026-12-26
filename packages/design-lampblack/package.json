@@ -1,0 +1,52 @@
+{
+  "name": "@helico-tech/design-lampblack",
+  "version": "0.1.0",
+  "description": "Calm, dense, keyboard-first look for @helico-tech/ui.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/helico-tech/design.git",
+    "directory": "packages/design-lampblack"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "@helico-tech/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": {
+      "@helico-tech/source": "./src/styles.css",
+      "default": "./dist/styles.css"
+    },
+    "./tokens.css": {
+      "@helico-tech/source": "./src/tokens.gen.css",
+      "default": "./dist/tokens.css"
+    },
+    "./css/*.css": "./dist/css/*.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsdown && node ../../tools/design-build/src/css.ts . styles.css tokens.gen.css:tokens.css --components css --limit 14 && publint --strict"
+  },
+  "devDependencies": {
+    "@helico-tech/ui": "workspace:*",
+    "@types/react": "catalog:",
+    "publint": "catalog:",
+    "react": "catalog:",
+    "tsdown": "catalog:"
+  },
+  "peerDependencies": {
+    "@helico-tech/ui": "workspace:^",
+    "react": "^19.0.0"
+  }
+}

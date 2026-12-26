@@ -1,0 +1,193 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* As wide as high, so the pill becomes a circle. */
+    [data-slot='icon-button'] {
+      --_size: var(--ui-control-md);
+      --_face: transparent;
+      --_text: var(--ui-color-text-secondary);
+      --_edge: transparent;
+
+      position: relative;
+      inline-size: var(--_size);
+      block-size: var(--_size);
+      border: 1px solid var(--_edge);
+      border-radius: var(--lb-radius-control);
+      background: var(--_face);
+      color: var(--_text);
+      cursor: pointer;
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease-standard),
+        color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* The pointer target may be larger than the picture: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+        --_text: var(--ui-color-text);
+
+        transition-duration: 0s;
+      }
+
+      &:is(:active, [data-look='active'], [data-pressed], [data-popup-open]) {
+        --_face: var(--ui-color-active);
+        --_text: var(--ui-color-text);
+
+        transition-duration: 0s;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 0;
+      }
+    }
+
+    [data-slot='icon-button'][data-variant='secondary'] {
+      --_face: var(--lb-fill);
+      --_edge: var(--lb-control-edge);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--lb-fill-hover);
+      }
+
+      &:is(:active, [data-look='active'], [data-pressed], [data-popup-open]) {
+        --_face: var(--lb-fill-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline-offset: 2px;
+      }
+    }
+
+    /* Only seen with more contrast: a grey ground alone does not say enough. */
+    [data-slot='icon-button']:is([data-pressed], [data-popup-open]) {
+      --_edge: var(--lb-on-edge);
+    }
+
+    [data-slot='icon-button'][data-tone='danger'] {
+      --_text: var(--ui-color-danger-text);
+
+      @media (hover: hover) {
+        &:is(:hover, [data-look='hover']) {
+          --_face: var(--ui-color-danger-tint);
+        }
+      }
+
+      &:is(:active, [data-look='active'], [data-pressed]) {
+        --_face: color-mix(in oklab, var(--ui-color-danger-tint) 88%, var(--ui-color-danger-text));
+      }
+    }
+
+    [data-slot='icon-button'][data-variant='primary'] {
+      --_face: var(--ui-color-accent);
+      --_text: var(--ui-color-on-accent);
+
+      box-shadow: var(--ui-shadow-control);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-accent-hover);
+        --_text: var(--ui-color-on-accent);
+      }
+
+      &:is(:active, [data-look='active'], [data-pressed], [data-popup-open]) {
+        --_face: var(--ui-color-accent-active);
+        --_text: var(--ui-color-on-accent);
+
+        box-shadow: none;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline-offset: 2px;
+      }
+
+      &[data-tone='danger'] {
+        --_face: var(--ui-color-danger);
+        --_text: var(--ui-color-on-danger);
+
+        &:is(:hover, [data-look='hover']) {
+          --_face: var(--lb-danger-hover);
+        }
+
+        &:is(:active, [data-look='active'], [data-pressed]) {
+          --_face: var(--lb-danger-active);
+        }
+      }
+    }
+
+    [data-slot='icon-button'][data-size='xs'] {
+      --_size: var(--ui-control-xs);
+    }
+
+    [data-slot='icon-button'][data-size='sm'] {
+      --_size: var(--ui-control-sm);
+    }
+
+    [data-slot='icon-button'][data-size='lg'] {
+      --_size: var(--ui-control-lg);
+    }
+
+    [data-slot='icon-button-icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+
+      [data-size='xs'] > & {
+        --lb-stroke: 2.5;
+
+        inline-size: 12px;
+        block-size: 12px;
+      }
+
+      [data-size='lg'] > & {
+        --lb-stroke: 2;
+
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+    }
+
+    [data-slot='icon-button'][data-disabled]:not([data-loading]) {
+      background: none;
+      box-shadow: none;
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      &:not([data-variant='ghost']) {
+        background: var(--lb-fill);
+      }
+    }
+
+    [data-slot='icon-button'][data-loading] {
+      cursor: progress;
+    }
+
+    @media (forced-colors: active) {
+      /* The main action is not something that is on, so it has the colours of the main button. */
+      [data-slot='icon-button'][data-variant='primary']:not([data-disabled]) {
+        border-color: ButtonText;
+        background: ButtonText;
+        color: ButtonFace;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='icon-button'][data-pressed]:not([data-disabled]) {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='icon-button']:is(:focus-visible, [data-look='focus']) {
+        outline-color: CanvasText;
+      }
+
+      [data-slot='icon-button'][data-disabled]:not([data-loading]) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+}

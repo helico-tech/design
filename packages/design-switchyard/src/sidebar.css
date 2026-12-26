@@ -103,19 +103,37 @@
         }
       }
 
+      /* A lamp at both ends: the name stays as easy to read as the others. */
+      &[data-tone='warning'] {
+        --_status: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_status: var(--ui-color-danger-text);
+      }
+
+      &[data-struck] > [data-slot='sidebar-item-label'] {
+        color: var(--ui-color-text-secondary);
+      }
+
       &[data-disabled] {
+        --_status: initial;
         background: none;
         color: var(--ui-color-text-disabled);
         cursor: default;
+
+        > [data-slot='sidebar-item-label'] {
+          color: inherit;
+        }
       }
     }
 
     /* Icons are quiet, so that the eye reads names. */
     [data-slot='sidebar-item-icon'] {
-      color: var(--ui-color-text-tertiary);
+      color: var(--_status, var(--ui-color-text-tertiary));
 
       [data-slot='sidebar-item']:is(:hover, :active, [data-selected], [data-look='hover'], [data-look='active']) > & {
-        color: inherit;
+        color: var(--_status, inherit);
       }
 
       [data-disabled] > & {
@@ -129,7 +147,7 @@
 
     [data-slot='sidebar-item-badge'] {
       min-inline-size: 20px;
-      color: var(--ui-color-text-secondary);
+      color: var(--_status, var(--ui-color-text-secondary));
       font-size: var(--ui-text-ui-xs);
       font-variant-numeric: tabular-nums;
       font-weight: var(--ui-weight-regular);
@@ -192,8 +210,10 @@
         background: Highlight;
         color: HighlightText;
         forced-color-adjust: none;
+        --_status: initial;
 
-        > [data-slot='sidebar-item-badge'] {
+        > *,
+        > [data-slot='sidebar-item-label'] {
           color: inherit;
         }
 

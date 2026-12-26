@@ -17,16 +17,21 @@ import { categoryNames, publicTokens, type TokenType } from '../../../packages/u
 
 const schemes = ['light', 'dark'] as const;
 
-/** Modifiers that mean the same in every design, in the order in which their blocks are written. */
+/**
+ * Modifiers that mean the same in every design, in the order in which their blocks are written.
+ *
+ * All blocks have the same weight, because extra attributes stand in `:where()`. So the last one wins, and that is what a
+ * person needs (a finger, more contrast) and not what an app chose (density, a private modifier).
+ */
 const sharedModifiers: Record<string, (design: string, context: string) => { selector: string; media?: string }[]> = {
-  density: (design, context) => [{ selector: `${design}[data-density='${context}']` }],
+  density: (design, context) => [{ selector: `${design}:where([data-density='${context}'])` }],
   pointer: (design) => [{ selector: design, media: '(pointer: coarse)' }],
   contrast: (design) => [{ selector: design, media: '(prefers-contrast: more)' }],
   transparency: (design) => [
-    { selector: `${design}[data-transparency='reduced']` },
+    { selector: `${design}:where([data-transparency='reduced'])` },
     { selector: design, media: '(prefers-reduced-transparency: reduce)' },
   ],
-  window: (design) => [{ selector: `${design}[data-window='inactive']` }],
+  window: (design) => [{ selector: `${design}:where([data-window='inactive'])` }],
   motion: (design) => [{ selector: design, media: '(prefers-reduced-motion: reduce)' }],
 };
 const lateModifiers = new Set(['transparency', 'window', 'motion']);
@@ -247,9 +252,9 @@ const darker = (color: string, share: number): string =>
 
 /** A local accent replaces the whole accent group with one category. Same names in every design. */
 function accentBlocks(selector: string): string[] {
-  return categoryNames.map((name) => {
+  const blocks = categoryNames.map((name) => {
     const category = (part: string): string => `var(--ui-color-${name}-${part})`;
-    return block(`${selector}[data-accent='${name}']`, [
+    return block(`${selector}:where([data-accent='${name}'])`, [
       `--ui-color-accent: ${category('fill')}`,
       `--ui-color-accent-hover: ${darker(category('fill'), accentDarkening.hover)}`,
       `--ui-color-accent-active: ${darker(category('fill'), accentDarkening.active)}`,
@@ -263,6 +268,71 @@ function accentBlocks(selector: string): string[] {
       `--ui-color-selection-cell: ${category('line')}`,
     ]);
   });
+  // A finger does not hover: after a tap `:hover` stays on until the next one.
+  const touch = block(
+    `${selector}:where([data-accent]:not([data-accent='default']))`,
+    ['--ui-color-accent-hover: var(--ui-color-accent)'],
+    '(pointer: coarse)',
+  );
+  return [...blocks, touch];
+}
+
+/** The modifiers of a design in the order of their blocks, so that a later one wins. `scheme` has no block. */
+function modifiersInOrder(tokens: LoadedTokens): string[] {
+  const known = Object.keys(sharedModifiers);
+  const own = [...tokens.modifiers.keys()].filter((name) => name !== 'scheme' && !known.includes(name));
+  return [...own, ...known.filter((name) => tokens.modifiers.has(name))];
+}
+
+/**
+ * The declarations that one modifier changes. This is what its block has. It also has a value that is the normal one when
+ * a block before it has another: 44 px on touch is no change of 44 px, but it is one of the 32 px of `compact`.
+ */
+function changesOf(tokens: LoadedTokens, modifier: string, context: string): [name: string, value: string][] {
+  const order = modifiersInOrder(tokens);
+  const before = order
+    .slice(0, order.indexOf(modifier))
+    .flatMap((earlier) => (tokens.modifiers.get(earlier)?.slice(1) ?? []).map((other) => ({ [earlier]: other })));
+  const comparisons = [{}, ...before].map((situation) => ({
+    without: declarations(tokens, situation),
+    along: declarations(tokens, { ...situation, [modifier]: context }),
+  }));
+  return [...declarations(tokens, { [modifier]: context })].filter(([name]) =>
+    comparisons.some(({ without, along }) => without.get(name) !== along.get(name)),
+  );
+}
+
+/** Every context that is not the default, with the ids of the tokens in its block, in the order of the blocks. */
+export function modifierBlocks(
+  tokens: LoadedTokens,
+): { name: string; modifier: string; context: string; changes: ReadonlySet<string> }[] {
+  const ids = new Map(Object.keys(tokens.apply({ scheme: 'light' })).map((id) => [variable(id), id]));
+  return modifiersInOrder(tokens).flatMap((modifier) =>
+    (tokens.modifiers.get(modifier)?.slice(1) ?? []).map((context) => ({
+      name: `${modifier}=${context}`,
+      modifier,
+      context,
+      changes: new Set(changesOf(tokens, modifier, context).map(([name]) => ids.get(name)!)),
+    })),
+  );
+}
+
+/** Touch wins from density, so a size that is smaller there would make a page with more room shrink on a tablet. */
+function checkTouchSizes(tokens: LoadedTokens): void {
+  const touch = new Map(
+    (tokens.modifiers.get('pointer')?.slice(1) ?? []).flatMap((context) => changesOf(tokens, 'pointer', context)),
+  );
+  const problems = (tokens.modifiers.get('density')?.slice(1) ?? []).flatMap((density) =>
+    changesOf(tokens, 'density', density).flatMap(([name, value]) => {
+      const onTouch = touch.get(name);
+      return onTouch?.endsWith('px') && Number.parseFloat(onTouch) < Number.parseFloat(value)
+        ? [
+            `${name} is ${onTouch} on touch and ${value} in the density "${density}". Touch wins, so it must not be smaller`,
+          ]
+        : [];
+    }),
+  );
+  if (problems.length > 0) throw new TokenError(tokens.design, problems);
 }
 
 /** Returns the complete `tokens.css` of a design, or throws a `TokenError` that lists every problem. */
@@ -276,19 +346,16 @@ export async function buildTokensCss(design: string, dir: string): Promise<strin
   const early: string[] = [];
   const late: string[] = [];
 
-  const known = Object.keys(sharedModifiers);
-  const own = [...tokens.modifiers.keys()].filter((name) => name !== 'scheme' && !known.includes(name));
-  for (const modifier of [...own, ...known]) {
+  checkTouchSizes(tokens);
+  for (const modifier of modifiersInOrder(tokens)) {
     for (const context of tokens.modifiers.get(modifier)?.slice(1) ?? []) {
-      const changed = [...declarations(tokens, { [modifier]: context })].filter(
-        ([name, value]) => base.get(name) !== value,
-      );
+      const changed = changesOf(tokens, modifier, context);
       if (changed.length === 0) {
         throw new TokenError(design, [`"${context}" of the modifier "${modifier}" changes nothing`]);
       }
       const lines = changed.map(([name, value]) => `${name}: ${value}`);
       const targets = sharedModifiers[modifier]?.(selector, context) ?? [
-        { selector: `${selector}[data-${privatePrefix}-${modifier}='${context}']` },
+        { selector: `${selector}:where([data-${privatePrefix}-${modifier}='${context}'])` },
       ];
       const output = lateModifiers.has(modifier) ? late : early;
       for (const target of targets) output.push(block(target.selector, lines, target.media));

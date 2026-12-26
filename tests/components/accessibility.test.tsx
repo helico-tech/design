@@ -54,6 +54,12 @@ const everything = (
           Departures
         </SidebarItem>
         <SidebarItem href="#b">Ships</SidebarItem>
+        <SidebarItem href="#c" icon={icon} tone="warning" badge="+35">
+          17:40 Sundholm
+        </SidebarItem>
+        <SidebarItem href="#d" icon={icon} tone="danger" struck="Cancelled">
+          19:05 Kråkvik
+        </SidebarItem>
       </SidebarSection>
     </Sidebar>
     <FormSection

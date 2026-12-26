@@ -1,4 +1,4 @@
-import { Button, Stack, Tooltip } from '@helico-tech/ui';
+import { Button, Stack, Text, Tooltip } from '@helico-tech/ui';
 import { Panel, Specimen } from '../../kit/matrix';
 import { Scene } from '../../kit/scene';
 
@@ -16,7 +16,7 @@ export default function TooltipKit(): React.ReactElement {
         </Stack>
       </Panel>
       <Panel title="Open">
-        <Scene id="tooltip/sides" height={320} />
+        <Scene id="tooltip/sides" height={480} />
       </Panel>
     </>
   );
@@ -25,7 +25,9 @@ export default function TooltipKit(): React.ReactElement {
 export const scenes = {
   sides: () => (
     <Specimen width={480}>
+      {/* The lines of text make room, or a tooltip has to go to the other side. */}
       <Stack gap="2xl" align="center">
+        <Text tone="secondary">On each side</Text>
         <Tooltip content="Above" side="top" open>
           <Button>top</Button>
         </Tooltip>
@@ -40,6 +42,7 @@ export const scenes = {
         <Tooltip content="Save the timetable" shortcut="⌘S" side="bottom" open>
           <Button>bottom, with keys</Button>
         </Tooltip>
+        <Text tone="secondary">A long one</Text>
         <Tooltip
           content="Passengers with a car check in forty minutes ahead, everybody else can walk on until ten minutes before departure."
           side="bottom"

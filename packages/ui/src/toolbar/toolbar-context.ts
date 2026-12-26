@@ -1,7 +1,6 @@
 import * as React from 'react';
 import type { ButtonTone } from '../button/button';
-
-export type ToolbarDisplay = 'icon' | 'label';
+import type { ToolbarDisplay } from '../design/shell-layout';
 
 /** Set by `AppShell` for each region, because the same actions are icons in a Mac toolbar and words in a page header. */
 export const ToolbarDisplayContext: React.Context<ToolbarDisplay> = React.createContext<ToolbarDisplay>('icon');
@@ -47,7 +46,8 @@ export function createToolbarActions(): ToolbarActions {
       return () => listeners.delete(listener);
     },
     version: () => version,
-    layoutKey: () => JSON.stringify([...actions].map(([id, { name, primary }]) => [id, name, primary])),
+    layoutKey: () =>
+      JSON.stringify([...actions].map(([id, { name, primary, pressed }]) => [id, name, primary, pressed])),
   };
 }
 
@@ -65,12 +65,3 @@ export const ToolbarContext: React.Context<ToolbarContextValue | null> =
 export const ToolbarGroupContext: React.Context<string | undefined> = React.createContext<string | undefined>(
   undefined,
 );
-
-/** The element whose room the toolbar shares with others, such as a title. Without one it is the parent element. */
-export interface ToolbarRoom {
-  element: HTMLElement | null;
-  /** Whether something that comes first, such as the title, is being cut. */
-  crowded: () => boolean;
-}
-
-export const ToolbarRoomContext: React.Context<ToolbarRoom | null> = React.createContext<ToolbarRoom | null>(null);

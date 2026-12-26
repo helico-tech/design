@@ -1,0 +1,102 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='breadcrumbs'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='breadcrumbs-list'] {
+      /* The words, not the hover grounds, line up with what stands above and below. */
+      margin-inline-start: -4px;
+    }
+
+    [data-slot='breadcrumbs-item'] {
+      &[data-selected] {
+        color: var(--ui-color-text);
+      }
+
+      /* The same inset as a link, so the path keeps one rhythm. */
+      > [data-slot='breadcrumbs-text'] {
+        padding: 2px 4px;
+      }
+    }
+
+    [data-slot='breadcrumbs-link'] {
+      min-inline-size: var(--ui-target-size);
+      padding: 2px 4px;
+      border-radius: var(--ui-radius-md);
+      cursor: pointer;
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease-standard),
+        color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+        transition-duration: 0s;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+        transition-duration: 0s;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+
+      /* Taller for a finger. It grows into the free room of the bar, not into the text. */
+      @media (pointer: coarse) {
+        padding-block: calc((var(--ui-target-size) - var(--ui-leading-ui-md)) / 2);
+      }
+    }
+
+    [data-slot='breadcrumbs-separator'] {
+      color: var(--ui-color-text-tertiary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* Instead of a path without room: one step back, with the arrow of the history buttons. */
+    [data-slot='breadcrumbs-back'] {
+      margin-block-start: -2px;
+      margin-inline-end: var(--ui-space-xs);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /*
+     * A name that is cut to less than 72 px would be one or two letters. Then the link is only the three dots. The
+     * percentage is the room of the step, and the empty first piece lets browsers put the dots before the first letter.
+     */
+    [data-cut] [data-kept] {
+      justify-content: flex-end;
+
+      > [data-slot='breadcrumbs-link'] {
+        max-inline-size: max(var(--ui-target-size), (100% - 72px) * 999);
+
+        &::before {
+          display: inline-block;
+          inline-size: 1px;
+          content: '';
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='breadcrumbs-link'] {
+        text-decoration: underline;
+      }
+    }
+  }
+}

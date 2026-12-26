@@ -21,6 +21,8 @@ export interface UiStrings {
   skipToContent: string;
   /** `{text}` is replaced by the word that the user must type. */
   typeToConfirm: string;
+  /** The toolbar with what changes how a page shows its data, such as a filter. */
+  viewOptions: string;
 }
 
 export const englishStrings: UiStrings = {
@@ -43,4 +45,5 @@ export const englishStrings: UiStrings = {
   showSidebar: 'Show sidebar',
   skipToContent: 'Skip to content',
   typeToConfirm: 'Type “{text}” to confirm',
+  viewOptions: 'View options',
 };

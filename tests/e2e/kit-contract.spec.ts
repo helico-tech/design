@@ -3,7 +3,7 @@ import path from 'node:path';
 import { stateSelectors } from '@helico-tech/design-build/check-designs';
 import { designPackages } from '@helico-tech/design-build/paths';
 import type { DesignDefinition } from '@helico-tech/ui';
-import { invisibleFocus, type Toggle, visibleToggles } from './kit-looks';
+import { chosenLooksTheSame, invisibleFocus, type Toggle, visibleToggles } from './kit-looks';
 import { components, designs, expect, open, test } from './showcase';
 
 /** Parts of the app frame that a design never shows, such as the name of the app on a Mac. */
@@ -55,21 +55,36 @@ for (const design of designs) {
       }).toPass({ timeout: 5000 });
     });
 
+    test(`${design}: with the colours of the system people can see what is chosen in ${name}`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(browserName === 'webkit', 'only Chromium paints with these colours');
+      await page.emulateMedia({ forcedColors: 'active' });
+      await open(page, `/kit/${name}`, { design });
+      const same: string[] = [];
+      // oxlint-disable-next-line no-await-in-loop -- There is one page to take pictures of.
+      for (const frame of page.frames()) same.push(...(await chosenLooksTheSame(page, frame)));
+      expect(same, 'looks the same as without it').toEqual([]);
+    });
+
     if (structural === true) continue;
     test(`${design}: people can see every variant, state and focus of ${name}`, async ({ page, browserName }) => {
       const left = new Set(unstyled(design, name));
       const own = `:is(${slots.map((slot) => `[data-slot="${slot}"]`).join(', ')})`;
       const toggles: Toggle[] = [];
       for (const [axis, values] of Object.entries(axes)) {
-        const [first = '', ...others] = values;
-        for (const value of others) {
+        // Each value looks different from each other one, and not only from the default.
+        for (const [index, value] of values.entries()) {
           const attribute = `data-${axis}`;
-          toggles.push({
-            label: `${axis} ${value}`,
-            selector: `${own}[${attribute}="${value}"]`,
-            attribute,
-            instead: first,
-          });
+          for (const other of values.slice(0, index)) {
+            toggles.push({
+              label: `${axis} ${value} and not ${other}`,
+              selector: `${own}[${attribute}="${value}"]`,
+              attribute,
+              instead: other,
+            });
+          }
         }
       }
       for (const [attribute, values] of Object.entries(attributes ?? {})) {

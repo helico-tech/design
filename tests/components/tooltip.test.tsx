@@ -51,6 +51,23 @@ describe.each(designs)('Tooltip in $id', (design) => {
     await expect.poll(() => slot('tooltip').textContent).toBe('Only the harbour office can do this');
   });
 
+  test.each([
+    ['⌘⇧P', ['⌘', '⇧', 'P']],
+    ['Ctrl+Shift+K', ['Ctrl', 'Shift', 'K']],
+    // A plus can be a key too.
+    ['Ctrl++', ['Ctrl', '+']],
+    ['⌘+', ['⌘', '+']],
+  ])('has a part for each key of %s', async (shortcut, keys) => {
+    await renderIn(
+      design,
+      <Tooltip content="Print" shortcut={shortcut} open>
+        <Button>Print</Button>
+      </Tooltip>,
+    );
+    await expect.poll(() => slots('tooltip-key').map((key) => key.textContent)).toEqual(keys);
+    expect(slot('tooltip-shortcut').textContent).toBe(shortcut);
+  });
+
   test('stays away while it is disabled', async () => {
     const screen = await renderIn(
       design,

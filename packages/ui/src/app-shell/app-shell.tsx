@@ -5,18 +5,25 @@ import * as React from 'react';
 import { type Breadcrumb, Breadcrumbs } from '../breadcrumbs/breadcrumbs';
 import { LayerBoundary } from '../core/boundaries';
 import { ControlSizeProvider } from '../core/control-size';
+import { createRoom, type Room, RoomContext } from '../core/room';
 import { useControlled } from '../core/use-controlled';
 import { useElementWidth } from '../core/use-element-width';
 import { useScrollTabStop } from '../core/use-scroll-tab-stop';
 import { useWindowActive } from '../core/use-window-active';
 import { DesignScope, useDesign, type WindowState } from '../design/provider';
-import type { ShellLayout, ShellPart, ShellRegion, ShellRegionName, ShellRow } from '../design/shell-layout';
+import {
+  type ShellPart,
+  type ShellRegion,
+  type ShellRegionName,
+  type ShellRow,
+  withoutSidebar,
+} from '../design/shell-layout';
 import { useResolvedTokens } from '../design/use-resolved-tokens';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
 import { SidebarContext } from '../sidebar/sidebar-context';
 import { Toolbar, ToolbarButton } from '../toolbar/toolbar';
-import { ToolbarDisplayContext, ToolbarRoomContext } from '../toolbar/toolbar-context';
+import { ToolbarDisplayContext } from '../toolbar/toolbar-context';
 import type { appShellSpec } from './app-shell.spec';
 import { PaneResizer } from './pane-resizer';
 
@@ -36,11 +43,19 @@ export interface AppShellProps {
   /** Name of the page. Under 15 characters fits everywhere. */
   title: string;
   subtitle?: React.ReactNode;
+  /** Always the whole path, with this page at the end. The design decides whether the path repeats the title. */
   breadcrumbs?: readonly Breadcrumb[];
   /** A `Sidebar`. */
   sidebar?: React.ReactNode;
   /** `ToolbarButton`s, the main action last. What does not fit beside the title goes into a menu. */
   actions?: React.ReactNode;
+  /** Other ways to look at the same page, for example "Plan" and "Log". A `Toolbar` with toggles, until there are `Tabs`. */
+  views?: React.ReactNode;
+  /**
+   * `ToolbarButton`s that change how the page shows its data, such as a filter or the order. What people do with the page
+   * goes in `actions`.
+   */
+  viewActions?: React.ReactNode;
   /** A `TextField type="search"`. */
   search?: React.ReactNode;
   /** The signed-in person or team. */
@@ -102,52 +117,33 @@ function Region({
 
 function Row({ row, parts }: { row: ShellRow; parts: Parts }): React.ReactElement {
   const [element, setElement] = React.useState<HTMLElement | null>(null);
-  // The name of the page comes first, so the actions make room for it.
-  const room = React.useMemo(
-    () => ({
-      element,
-      crowded: () => {
-        const title = element?.querySelector('[data-slot="app-shell-title"]');
-        return title ? title.scrollWidth > title.clientWidth : false;
-      },
-    }),
-    [element],
-  );
+  // The name of the page comes first, so the path and the actions make room for it. View options and views only give way
+  // when they have no room themselves, and after the others.
+  const rooms = React.useMemo((): Partial<Record<ShellPart, Room>> & { others: Room } => {
+    const others = createRoom(element, () => {
+      const title = element?.querySelector('[data-slot="app-shell-title"]');
+      return title ? title.scrollWidth > title.clientWidth : false;
+    });
+    const own = { ...others, crowded: () => false };
+    return { others, viewActions: { ...own, order: 2 }, views: { ...own, order: 3, keepsPressed: true } };
+  }, [element]);
   return (
-    <ToolbarRoomContext value={room}>
-      <div ref={setElement} data-slot="app-shell-row">
-        {(['start', 'center', 'end'] as const).map((side) => {
-          const present = row[side]?.filter((part) => Boolean(parts[part])) ?? [];
-          if (present.length === 0) return null;
-          return (
-            <div key={side} data-slot="app-shell-side" data-side={side}>
-              {present.map((part) => (
-                <div key={part} data-slot="app-shell-part" data-part={part}>
-                  {parts[part]}
-                </div>
-              ))}
-            </div>
-          );
-        })}
-      </div>
-    </ToolbarRoomContext>
+    <div ref={setElement} data-slot="app-shell-row">
+      {(['start', 'center', 'end'] as const).map((side) => {
+        const present = row[side]?.filter((part) => Boolean(parts[part])) ?? [];
+        if (present.length === 0) return null;
+        return (
+          <div key={side} data-slot="app-shell-side" data-side={side}>
+            {present.map((part) => (
+              <div key={part} data-slot="app-shell-part" data-part={part}>
+                <RoomContext value={rooms[part] ?? rooms.others}>{parts[part]}</RoomContext>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </div>
   );
-}
-
-/** Parts that stand on the sidebar need another place while there is no sidebar: next to the title. */
-function withoutSidebar(layout: ShellLayout): ShellLayout {
-  const target = layout.contentBar ? 'contentBar' : 'topBar';
-  const region = layout[target];
-  const [first, ...rest] = region?.rows ?? [];
-  if (!region || !first) return layout;
-  const moved = (name: 'sidebarBar' | 'sidebarFooter'): ShellPart[] =>
-    layout[name]?.rows.flatMap((row) => [...(row.start ?? []), ...(row.center ?? []), ...(row.end ?? [])]) ?? [];
-  const row: ShellRow = {
-    ...first,
-    start: [...moved('sidebarBar'), ...(first.start ?? [])],
-    end: [...(first.end ?? []), ...moved('sidebarFooter')],
-  };
-  return { ...layout, sidebarBar: undefined, sidebarFooter: undefined, [target]: { ...region, rows: [row, ...rest] } };
 }
 
 function PaneScroll({ children }: { children: React.ReactNode }): React.ReactElement {
@@ -164,22 +160,26 @@ function PaneScroll({ children }: { children: React.ReactNode }): React.ReactEle
 function Drawer({
   title,
   side,
+  narrow,
   open,
   onOpenChange,
   children,
 }: {
   title: string;
   side: 'end' | 'start';
+  /** Whether the frame around it is narrow. The inspector is a drawer in a frame of middle width too. */
+  narrow: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
 }): React.ReactElement {
   const { portal, strings } = useDesign();
+  const dataNarrow = narrow ? '' : undefined;
   return (
     <BaseDialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
       <BaseDialog.Portal container={portal}>
-        <BaseDialog.Backdrop data-slot="app-shell-drawer-backdrop" />
-        <BaseDialog.Popup data-slot="app-shell-drawer" data-side={side}>
+        <BaseDialog.Backdrop data-slot="app-shell-drawer-backdrop" data-narrow={dataNarrow} />
+        <BaseDialog.Popup data-slot="app-shell-drawer" data-side={side} data-narrow={dataNarrow}>
           <div data-slot="app-shell-drawer-bar">
             <BaseDialog.Title data-slot="app-shell-drawer-title" render={<div />}>
               {title}
@@ -214,6 +214,8 @@ function Frame({
   breadcrumbs,
   sidebar,
   actions,
+  views,
+  viewActions,
   search,
   account,
   history,
@@ -280,8 +282,12 @@ function Frame({
   const rail = !sidebarOpen && options.collapsedSidebar === 'rail';
   const sidebarVisible = Boolean(sidebar) && !narrow && (sidebarOpen || rail);
   let layout = narrow ? options.narrow : options.regular;
-  if (!sidebar || (!narrow && !sidebarVisible)) layout = withoutSidebar(layout);
+  if (!narrow && !sidebarVisible) layout = options.closed ?? withoutSidebar(layout, 'closed');
+  else if (!sidebar) layout = withoutSidebar(layout, 'narrow');
 
+  // The last level is this page. A path may stop before it, and then the title says that it is the open one.
+  const titleEndsPath = options.breadcrumbs === 'parents' && Boolean(breadcrumbs?.length);
+  const path = (titleEndsPath ? breadcrumbs?.slice(0, -1) : breadcrumbs) ?? [];
   const sidebarExpanded = narrow ? sidebarDrawerOpen : sidebarOpen;
   const parts: Parts = {
     account,
@@ -293,12 +299,12 @@ function Frame({
             {product.icon}
           </span>
         ) : null}
-        {product.name}
+        <span data-slot="app-shell-brand-name">{product.name}</span>
       </div>
     ),
-    breadcrumbs: breadcrumbs && breadcrumbs.length > 0 ? <Breadcrumbs items={breadcrumbs} /> : null,
+    breadcrumbs: path.length > 0 ? <Breadcrumbs items={path} endsWithCurrent={!titleEndsPath} /> : null,
     history: history ? (
-      <ToolbarRoomContext value={null}>
+      <RoomContext value={null}>
         <Toolbar label={strings.history} display="icon">
           <ToolbarButton icon={<Icon name="back" />} disabled={!history.onBack} onClick={() => history.onBack?.()}>
             {strings.back}
@@ -311,7 +317,7 @@ function Frame({
             {strings.forward}
           </ToolbarButton>
         </Toolbar>
-      </ToolbarRoomContext>
+      </RoomContext>
     ) : null,
     inspectorToggle: inspector ? (
       <IconButton
@@ -340,10 +346,14 @@ function Frame({
     ) : null,
     title: (
       <>
-        <h1 data-slot="app-shell-title">{title}</h1>
+        <h1 data-slot="app-shell-title" aria-current={titleEndsPath ? 'page' : undefined}>
+          {title}
+        </h1>
         {subtitle ? <div data-slot="app-shell-subtitle">{subtitle}</div> : null}
       </>
     ),
+    viewActions: viewActions ? <Toolbar label={strings.viewOptions}>{viewActions}</Toolbar> : null,
+    views,
   };
 
   const region = (name: ShellRegionName): React.ReactElement => (
@@ -436,7 +446,13 @@ function Frame({
         </div>
       </div>
       {sidebar && narrow ? (
-        <Drawer title={product.name} side="start" open={sidebarDrawerOpen} onOpenChange={setSidebarDrawerOpen}>
+        <Drawer
+          title={product.name}
+          side="start"
+          narrow={narrow}
+          open={sidebarDrawerOpen}
+          onOpenChange={setSidebarDrawerOpen}
+        >
           <PaneScroll>
             <SidebarContext value={{ rail: false, onChoose: () => setSidebarDrawerOpen(false) }}>
               {sidebar}
@@ -446,7 +462,13 @@ function Frame({
         </Drawer>
       ) : null}
       {inspector && inspectorAsDrawer ? (
-        <Drawer title={inspectorTitle ?? strings.details} side="end" open={inspectorShown} onOpenChange={showInspector}>
+        <Drawer
+          title={inspectorTitle ?? strings.details}
+          side="end"
+          narrow={narrow}
+          open={inspectorShown}
+          onOpenChange={showInspector}
+        >
           <PaneScroll>{inspector}</PaneScroll>
         </Drawer>
       ) : null}

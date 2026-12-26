@@ -11,7 +11,8 @@ const ports = [
 export default function PortalRootKit(): React.ReactElement {
   return (
     <Panel title="Popups of nested scopes" note="Each popup has the design and scheme of the button that opened it.">
-      <Scene id="portal-root/nested" height={320} />
+      {/* 120 for each design. */}
+      <Scene id="portal-root/nested" height={720} />
       <Scene id="portal-root/dark-select" height={240} />
     </Panel>
   );

@@ -35,6 +35,32 @@ describe.each(designs)('Sidebar in $id', (design) => {
     await expect.element(current).toHaveFocus();
   });
 
+  test('says in words what is late and what is cancelled', async () => {
+    const screen = await renderIn(
+      design,
+      <Sidebar label="Main">
+        <SidebarSection>
+          <SidebarItem href="#sundholm" tone="warning" badge="+35">
+            17:40 Sundholm
+          </SidebarItem>
+          <SidebarItem href="#krakvik" tone="danger" struck="Cancelled">
+            19:05 Kråkvik
+          </SidebarItem>
+        </SidebarSection>
+      </Sidebar>,
+    );
+    await expect
+      .element(screen.getByRole('link', { name: /^17:40 Sundholm \+35$/ }))
+      .toHaveAttribute('data-tone', 'warning');
+    const cancelled = screen.getByRole('link', { name: '19:05 Kråkvik Cancelled', exact: true });
+    await expect.element(cancelled).toHaveAttribute('data-struck');
+    // Only the name has a line through it, and people do not see the reason twice.
+    const [name, reason] = cancelled.element().querySelector('[data-slot="sidebar-item-label"]')!.children;
+    expect(name?.localName).toBe('s');
+    expect(getComputedStyle(name!).textDecorationLine).toBe('line-through');
+    expect(reason?.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+  });
+
   test('folds a section', async () => {
     const screen = await renderIn(
       design,

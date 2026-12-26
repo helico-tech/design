@@ -5,6 +5,7 @@ import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar';
 import * as React from 'react';
 import { type ControlSize, useControlSize } from '../core/control-size';
 import { useControlled } from '../core/use-controlled';
+import { useFocusWhenMarked } from '../core/use-focus-when-marked';
 import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
 import { type FieldAppearance, FieldContext } from '../field/field-context';
@@ -50,8 +51,15 @@ export interface SelectProps<Value extends string = string> extends Omit<
 }
 
 function Item({ option }: { option: SelectOption }): React.ReactElement {
+  const marked = useFocusWhenMarked();
   return (
-    <BaseSelect.Item data-slot="select-item" value={option.value} label={option.label} disabled={option.disabled}>
+    <BaseSelect.Item
+      {...marked}
+      data-slot="select-item"
+      value={option.value}
+      label={option.label}
+      disabled={option.disabled}
+    >
       <BaseSelect.ItemIndicator data-slot="select-item-indicator" keepMounted>
         <Icon name="check" />
       </BaseSelect.ItemIndicator>

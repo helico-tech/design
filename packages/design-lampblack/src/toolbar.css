@@ -1,0 +1,96 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='toolbar'] {
+      gap: var(--ui-space-xs);
+      justify-content: flex-start;
+
+      &[data-display='label'] {
+        gap: var(--ui-space-sm);
+      }
+
+      /* The main action is the only pill between icons, so it needs a little more room beside it. */
+      &[data-display='primaryLabel'] > [data-slot='button'][data-variant='primary'] {
+        margin-inline: var(--ui-space-xs);
+      }
+    }
+
+    /* Space says what belongs together. A frame around it would be one more line. */
+    [data-slot='toolbar-group'] {
+      gap: 2px;
+
+      /* Pills with a ground of their own melt together when they stand that close. */
+      [data-display='label'] > & {
+        gap: var(--ui-space-xs);
+      }
+    }
+
+    [data-slot='toolbar-separator'] {
+      flex: none;
+      align-self: center;
+      inline-size: 1px;
+      block-size: 16px;
+      margin-inline: var(--ui-space-xs);
+      background: var(--ui-color-border);
+    }
+
+    /* A toggle with a word has no style of its own in Button, because only a toolbar has them. */
+    [data-slot='toolbar'] [data-slot='button'][data-pressed] {
+      --_face: var(--lb-fill-active);
+      --_edge: var(--lb-on-edge);
+
+      > [data-slot='button-icon'] {
+        color: inherit;
+      }
+    }
+
+    /* The views of a page are free pills: the open one has full ink, the others are quieter. */
+    [data-part='views'] [data-slot='toolbar-group'] {
+      gap: 6px;
+    }
+
+    [data-part='views'] [data-slot='button']:not([data-variant='primary'], [data-pressed], [data-disabled]) {
+      --_face: var(--lb-fill);
+      --_text: var(--ui-color-text-secondary);
+      --_edge: var(--lb-control-edge);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--lb-fill-hover);
+        --_text: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--lb-fill-active);
+        --_text: var(--ui-color-text);
+      }
+    }
+
+    /* A finger needs 44 px and the eye does not: the disc of the main action keeps the size of a pill in a bar. */
+    @media (pointer: coarse) and (forced-colors: none) {
+      [data-slot='toolbar'] [data-slot='icon-button'][data-variant='primary'] {
+        border-width: 6px;
+        background-clip: padding-box;
+        box-shadow: none;
+      }
+    }
+
+    /* The same for the views. They are wide enough, and what a finger can hit reaches above and below the pill. */
+    @media (pointer: coarse) {
+      [data-part='views'] [data-slot='button'][data-size] {
+        block-size: var(--ui-control-sm);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='toolbar-separator'] {
+        background: CanvasText;
+      }
+
+      [data-slot='toolbar'] [data-slot='button'][data-pressed] {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

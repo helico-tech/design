@@ -38,6 +38,19 @@ for (const design of designs) {
       }
     }
 
+    test('nothing in the kit makes a phone scroll sideways', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 700 });
+      const wide: string[] = [];
+      for (const { name } of components) {
+        // oxlint-disable-next-line no-await-in-loop -- There is one page.
+        await open(page, `/kit/${name}`, { design });
+        // oxlint-disable-next-line no-await-in-loop -- There is one page.
+        const width = await page.evaluate(() => document.documentElement.scrollWidth);
+        if (width > 390) wide.push(`${name} is ${width} px wide`);
+      }
+      expect(wide).toEqual([]);
+    });
+
     for (const id of pageIds) {
       test(`page ${id} mirrors itself`, async ({ page }) => {
         await open(page, `/${id}`, { design, dir: 'rtl' });
@@ -102,6 +115,11 @@ test('the switcher changes the design and keeps the page', async ({ page }) => {
   await page.getByRole('option').nth(1).click();
   await expect(page.locator('html')).toHaveAttribute('data-design', second);
   expect(new URL(page.url()).searchParams.get('design')).toBe(second);
+  // The new design loads its font now, and a reload in the middle of that is a failed request in the console.
+  await page.evaluate(async () => {
+    document.body.getBoundingClientRect();
+    await document.fonts.ready;
+  });
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-design', second);
   await page.getByRole('combobox', { name: 'Direction' }).click();

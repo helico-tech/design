@@ -1,0 +1,206 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* @unstyled rail: a closed sidebar is gone in this design, so there is no strip of icons */
+
+    /* Part of the frame: no ground of its own, no line, and quieter than the page. */
+    [data-slot='sidebar'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-md);
+      /* The end of the list fades out in the app frame. The last item stands above that. */
+      padding: var(--ui-space-2xs) var(--ui-space-sm) var(--ui-space-xl);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='sidebar-section'] {
+      min-inline-size: 0;
+    }
+
+    [data-slot='sidebar-section-label'] {
+      min-block-size: 28px;
+      padding-inline: var(--ui-space-sm);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* The arrow follows the word. It only shows when the pointer is near, or when something is folded away. */
+    [data-slot='sidebar-section-toggle'] {
+      position: relative;
+      inline-size: 18px;
+      block-size: 18px;
+      margin-inline: 2px auto;
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+
+      &::after {
+        position: absolute;
+        inset: calc((18px - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        transition: rotate var(--ui-duration-fast) var(--ui-ease-standard);
+      }
+
+      @media (hover: hover) {
+        [data-slot='sidebar-section']:not(:hover, :focus-within) &[data-panel-open]:not([data-look]) {
+          opacity: 0;
+        }
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='sidebar-list'] {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    [data-slot='sidebar-item'] {
+      --_face: transparent;
+
+      gap: var(--ui-space-sm);
+      min-block-size: var(--lb-nav-row);
+      padding-inline: 7px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-md);
+      background: var(--_face);
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease-standard),
+        color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+
+        color: var(--ui-color-text);
+        transition-duration: 0s;
+      }
+
+      /* The open page: a grey ground and full ink. No accent, and no bar at the side. */
+      &[data-selected] {
+        --_face: var(--ui-color-selected);
+
+        /* Only seen with more contrast, when all words have full ink. */
+        border-color: var(--lb-on-edge);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+
+        color: var(--ui-color-text);
+        transition-duration: 0s;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      /* A status colours the icon and nothing else, so that a list with three delays stays calm. */
+      &[data-tone='warning'] > [data-slot='sidebar-item-icon'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] > [data-slot='sidebar-item-icon'] {
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-struck] > [data-slot='sidebar-item-label'] {
+        color: var(--ui-color-text-secondary);
+        text-decoration-thickness: 1px;
+      }
+
+      &[data-disabled] {
+        --_face: transparent;
+
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+
+        > :is([data-slot='sidebar-item-icon'], [data-slot='sidebar-item-label']) {
+          color: inherit;
+        }
+      }
+    }
+
+    [data-slot='sidebar-item-icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+    }
+
+    [data-slot='sidebar-item-label'] {
+      text-align: start;
+    }
+
+    [data-slot='sidebar-item-badge'] {
+      /* Smaller words, and yet on one line with the name. */
+      padding-block-start: 1px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+      text-align: end;
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='sidebar-item'] {
+        border-color: Canvas;
+      }
+
+      [data-slot='sidebar-item']:is(:hover, [data-look='hover']) {
+        border-color: Highlight;
+      }
+
+      [data-slot='sidebar-item'][data-selected] {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        /* Also the icon with the colour of a status. */
+        > [data-slot] {
+          color: inherit;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: HighlightText;
+          outline-offset: -4px;
+        }
+      }
+
+      [data-slot='sidebar-item'][data-disabled] {
+        border-color: Canvas;
+        background: Canvas;
+        color: GrayText;
+      }
+    }
+  }
+}

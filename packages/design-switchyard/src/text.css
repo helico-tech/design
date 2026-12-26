@@ -25,7 +25,7 @@
         font-size: var(--ui-text-ui-lg);
         font-weight: var(--ui-weight-strong);
         line-height: var(--ui-leading-ui-lg);
-        text-wrap: balance;
+        text-wrap-style: balance;
       }
 
       &[data-variant='title'] {
@@ -33,7 +33,7 @@
         font-size: var(--ui-text-ui-2xl);
         font-weight: var(--ui-weight-strong);
         line-height: var(--ui-leading-ui-2xl);
-        text-wrap: balance;
+        text-wrap-style: balance;
       }
 
       /* Mono letters are wide, so inside a sentence they are a little smaller. The ground sets them apart. */
@@ -55,7 +55,7 @@
         font-size: var(--ui-text-reading-md);
         line-height: var(--ui-leading-reading-md);
         max-inline-size: 68ch;
-        text-wrap: pretty;
+        text-wrap-style: pretty;
       }
 
       &[data-tone='default'] {
@@ -82,13 +82,9 @@
         color: var(--ui-color-danger-text);
       }
 
+      /* One line may be longer than a line of reading text. */
       &[data-truncate] {
-        display: block;
-        min-inline-size: 0;
         max-inline-size: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
       }
     }
   }

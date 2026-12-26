@@ -1,0 +1,225 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* A flat pill. The colour comes at once and goes away slowly, so that a list of buttons never lags behind. */
+    [data-slot='button'] {
+      --_face: var(--lb-fill);
+      --_text: var(--ui-color-text);
+      --_edge: var(--lb-control-edge);
+
+      gap: 6px;
+      block-size: var(--ui-control-md);
+      /* With the border, 10 px. The border shows with more contrast and with forced colours. */
+      padding-inline: 9px;
+      border: 1px solid var(--_edge);
+      border-radius: var(--lb-radius-control);
+      background: var(--_face);
+      color: var(--_text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* The pointer target may be larger than the picture: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2) -1px;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--lb-fill-hover);
+
+        transition-duration: 0s;
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--lb-fill-active);
+
+        transition-duration: 0s;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='button'][data-variant='ghost'] {
+      --_face: transparent;
+      --_edge: transparent;
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+      }
+    }
+
+    [data-slot='button'][data-tone='danger'] {
+      --_text: var(--ui-color-danger-text);
+
+      /* After a tap `:hover` stays on, and a red ground then looks like a warning. */
+      @media (hover: hover) {
+        &:is(:hover, [data-look='hover']) {
+          --_face: var(--ui-color-danger-tint);
+        }
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: color-mix(in oklab, var(--ui-color-danger-tint) 88%, var(--ui-color-danger-text));
+      }
+    }
+
+    [data-slot='button'][data-variant='primary'] {
+      --_face: var(--ui-color-accent);
+      --_text: var(--ui-color-on-accent);
+      --_edge: transparent;
+
+      box-shadow: var(--ui-shadow-control);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-accent-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-accent-active);
+
+        box-shadow: none;
+      }
+
+      &[data-tone='danger'] {
+        --_face: var(--ui-color-danger);
+        --_text: var(--ui-color-on-danger);
+
+        &:is(:hover, [data-look='hover']) {
+          --_face: var(--lb-danger-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_face: var(--lb-danger-active);
+        }
+      }
+    }
+
+    [data-slot='button'][data-size='xs'] {
+      gap: var(--ui-space-xs);
+      block-size: var(--ui-control-xs);
+      padding-inline: 6px;
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='button'][data-size='sm'] {
+      gap: 5px;
+      block-size: var(--ui-control-sm);
+      padding-inline: 8px;
+    }
+
+    /* The answers in a dialog are a step larger than the buttons in a bar. */
+    [data-slot='button'][data-size='lg'],
+    :is([data-slot='dialog-footer'], [data-slot='confirm-dialog-footer']) [data-slot='button'][data-size='md'] {
+      block-size: var(--ui-control-lg);
+      padding-inline: 13px;
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='button-icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+
+      /* A drawing has air of its own. Without this the side with the icon looks wider. */
+      &:first-child {
+        margin-inline-start: -2px;
+      }
+
+      &:not(:first-child) {
+        margin-inline-end: -2px;
+      }
+
+      [data-size='xs'] > & {
+        --lb-stroke: 2.5;
+
+        inline-size: 12px;
+        block-size: 12px;
+      }
+
+      [data-size='lg'] > & {
+        --lb-stroke: 2;
+
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+
+      :is([data-variant='secondary'], [data-variant='ghost'])[data-tone='neutral'] > & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* Off: grey words, also for a danger button. */
+    [data-slot='button'][data-disabled]:not([data-loading]) {
+      background: var(--lb-fill);
+      box-shadow: none;
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      &[data-variant='primary'] {
+        border-color: var(--lb-control-edge);
+      }
+
+      &[data-variant='ghost'] {
+        background: none;
+      }
+
+      > [data-slot='button-icon'] {
+        color: inherit;
+      }
+    }
+
+    /* Busy: the button keeps its colour and width, and the words stay there for screen readers. */
+    [data-slot='button'][data-loading] {
+      cursor: progress;
+
+      > :is([data-slot='button-label'], [data-slot='button-icon']) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='button-spinner'] {
+      color: inherit;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+
+        [data-size='xs'] & {
+          inline-size: 12px;
+          block-size: 12px;
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='button'][data-variant='primary']:not([data-disabled]) {
+        border-color: ButtonText;
+        background: ButtonText;
+        color: ButtonFace;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='button']:is(:focus-visible, [data-look='focus']) {
+        outline-color: Highlight;
+      }
+
+      [data-slot='button'][data-variant][data-disabled]:not([data-loading]) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+}

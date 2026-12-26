@@ -11,7 +11,7 @@ Date 2026-12-26. Follows owner decision 6. Part 1 says what Linear looks like no
 5. Neutral greys with a trace of violet. One accent, iris, used only for the main button, focus, checks and selection.
 6. Menus open with no animation. Dialogs take 200 ms.
 7. Where Linear is below WCAG AA, we deviate (section 3.9).
-8. The shell needs **two contract changes before this design can be built properly** (C1, C2 in part 9).
+8. **Build it after the changes A1 to A9** of [contract-changes.md](contract-changes.md). They close C1, C2, C3 and C7 of part 9, and the layouts in part 5 are written for them.
 
 ## 1. Evidence
 
@@ -171,9 +171,12 @@ Private fills for controls that have a ground at rest (secondary button, tab, ic
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--lb-fill` | `rgb(0 0 0 / .04)` | `rgb(255 255 255 / .06)` | Rest |
-| `--lb-fill-hover` | `rgb(0 0 0 / .07)` | `rgb(255 255 255 / .1)` | Hover |
-| `--lb-fill-active` | `rgb(0 0 0 / .1)` | `rgb(255 255 255 / .14)` | Pressed, open. Label must be `color-text` here |
+| `--lb-fill` | `rgb(0 0 0 / .06)` | `rgb(255 255 255 / .06)` | Rest |
+| `--lb-fill-hover` | `rgb(0 0 0 / .09)` | `rgb(255 255 255 / .1)` | Hover |
+| `--lb-fill-active` | `rgb(0 0 0 / .13)` | `rgb(255 255 255 / .14)` | Pressed, open. Label must be `color-text` here |
+| `--lb-overlay-high` | `#fff` | `oklch(0.28 0.005 290)` | Ground of menu, Select list and tooltip. In dark they lie lighter on a dialog, which has `color-overlay` |
+
+The first light values were .04, .07 and .1. A quiet button then had only 1.09:1 against its ground, and nobody saw it.
 
 ### 3.3 Status and selection
 
@@ -255,13 +258,15 @@ Series take `-line` in the fixed contract order: blue, orange, teal, yellow, pur
 | Scale | Light, low to high | Dark, low to high |
 |---|---|---|
 | Sequential (iris) | `#e3e1ff #bab3fe #9282f1 #6e53d4 #483194` | `#2d274f #493a8b #6a55c6 #9284eb #c1bbfc` |
-| Diverging | `#016968 #50b0af #e8e7ea #f09866 #a84815` | `#58cdc9 #218180 #353538 #ab572a #f6a069` |
+| Diverging | `#016968 #50b0af #e8e7ea #f09866 #a84815` | `#58cdc9 #207f7e #353538 #ab572a #f6a069` |
+
+In a heat map the value stands on the colour in `text`. The dark step 2 was `#218180`: only 4.46 against `text` (`#fafafb`), too little. `#207f7e` has 4.58 (CALCULATED).
 
 A chart by state or priority uses the state colours and shows the glyph or the word next to each one.
 
 ### 3.6 Type
 
-`font-ui` and `font-reading`: `"Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif`. `font-mono`: `"JetBrains Mono Variable", ui-monospace, Menlo, monospace`. `weight-regular` **450**, `weight-medium` **500**, `weight-strong` **600**. They need the variable font; the fallback rounds 450 to 400.
+`font-ui` and `font-reading`: `"Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif`. `font-mono`: `"JetBrains Mono Variable", ui-monospace, Menlo, monospace`. `weight-regular` **445**, `weight-medium` **500**, `weight-strong` **600**. They need the variable font; the fallback rounds 445 to 400. Not 450: Inter has no Arabic or Japanese letters, and from 450 on Chromium on a Mac takes the bold cut of the system font for them (MEASURED). In Inter nobody sees the difference.
 
 | Ramp `ui` | Size/line | Use |
 |---|---|---|
@@ -329,9 +334,11 @@ Shadows are black with low alpha. Every floating layer also has a 1 px `color-bo
 | Token | Light | Dark |
 |---|---|---|
 | `shadow-control` | `0 1px 1px rgb(0 0 0 / .05)` | `0 1px 1px rgb(0 0 0 / .3)` |
-| `shadow-raised` | `0 1px 1px rgb(0 0 0 / .04), 0 2px 6px -1px rgb(0 0 0 / .05)` | `0 1px 2px rgb(0 0 0 / .35)` |
+| `shadow-raised` | `0 1px 1px rgb(0 0 0 / .04), 0 2px 6px -1px rgb(0 0 0 / .05)` | `0 1px 1px rgb(0 0 0 / .3), 0 2px 6px -1px rgb(0 0 0 / .25)` |
 | `shadow-overlay` | `0 1px 1px rgb(0 0 0 / .06), 0 4px 10px rgb(0 0 0 / .05), 0 12px 28px -4px rgb(0 0 0 / .1)` | `0 1px 1px rgb(0 0 0 / .3), 0 4px 10px rgb(0 0 0 / .25), 0 12px 28px -4px rgb(0 0 0 / .4)` |
 | `shadow-dialog` | `0 2px 4px rgb(0 0 0 / .06), 0 12px 32px rgb(0 0 0 / .12), 0 24px 64px rgb(0 0 0 / .12)` | `0 2px 4px rgb(0 0 0 / .3), 0 12px 32px rgb(0 0 0 / .35), 0 24px 64px rgb(0 0 0 / .4)` |
+
+Light and dark have the same number of layers with the same sizes, and only other colours: `pnpm gen` refuses anything else.
 
 | Token | Value | Use |
 |---|---|---|
@@ -341,7 +348,7 @@ Shadows are black with low alpha. Every floating layer also has a 1 px `color-bo
 | `ease-standard` | `cubic-bezier(0.2, 0.6, 0.35, 1)` | Everything small |
 | `ease-emphasized` | `cubic-bezier(0.16, 1, 0.3, 1)` | Dialog, toast, sidebar |
 
-Reduced motion: all durations 0. More contrast: `separator` takes the value of `border`, `border` that of `border-control`, `text-secondary` that of `text`, `text-tertiary` that of `text-secondary`, and the active tab gets a 1 px `border-control` ring. Forced colours: keep `outline` for focus and a transparent 1 px border on fills. Print: light scheme, no shadow, no inset panel, no bars.
+Reduced motion: all durations 0. More contrast: `separator` takes the value of `border`, `border` that of `border-control`, `text-secondary` that of `text`, `text-tertiary` that of `text-secondary`, and whatever is on, open or highlighted gets a 1 px ring in `text` (`--lb-on-edge`): tab, toggle, selected sidebar item, row in a menu. Forced colours: keep `outline` for focus and a transparent 1 px border on fills. Print: light scheme, no shadow, no inset panel, no bars.
 
 ### 3.9 Contrast
 
@@ -455,7 +462,7 @@ Pill (`--lb-radius-control`), weight 500, sizes from 3.7, gap 6. No border, no s
 | Variant | Rest | Hover | Active | Disabled |
 |---|---|---|---|---|
 | `secondary` | `--lb-fill`, `text` | `--lb-fill-hover` | `--lb-fill-active` | `--lb-fill`, `text-disabled` |
-| `primary` | `accent`, `on-accent`, `shadow-control` | `accent-hover` | `accent-active`, no shadow | `--lb-fill-hover`, `text-disabled` |
+| `primary` | `accent`, `on-accent`, `shadow-control` | `accent-hover` | `accent-active`, no shadow | `--lb-fill`, `text-disabled` |
 | `ghost` | none, `text` | `color-hover` | `color-active` | none, `text-disabled` |
 | `secondary` + danger | `--lb-fill`, `danger-text` | `danger-tint` | `danger-tint` plus `color-active` | as secondary |
 | `primary` + danger | `danger`, `on-danger` | `color-mix(in oklab, var(--ui-color-danger) 90%, black)` | 82% | as primary |
@@ -483,7 +490,7 @@ Changed from default (a filter is set, display options differ): a 6 px `accent` 
 | `cell` | No edge or ground. Fills the cell, padding 8. Hover `color-hover`; open `selection-cell` outline |
 | `chip` | Pill, 24, 1 px `border`, 12 px, `text-secondary`. Hover: edge `border-control`, `text`. Open: `--lb-fill-active` |
 
-Popup: `overlay`, radius 10, 1 px `border` ring, `shadow-overlay`, inset 4, at least as wide as the trigger, 4 px below it, at most 320 high. Item: `row-md` 32, radius 6, padding 8, gap 8. Highlighted: `color-active`. Selected: check 14 **on the right**, text stays regular. Description: second line 12 px, row grows to 44. Group label: 12/16 medium, `text-secondary`, padding 8 top and 4 bottom. Disabled item: `text-disabled`. No animation.
+Popup: `--lb-overlay-high`, radius 10, 1 px `border` ring, `shadow-overlay`, inset 4, 4 px wider than the trigger on both sides, so that its words stand below the words of the trigger, 4 px below it, at most 320 high. Item: `row-md` 32, radius 6, padding 8, gap 8. Highlighted: `color-active`. Selected: check 14 **on the right**, text stays regular. Description: second line 12 px, row grows to 44. Group label: 12/16 medium, `text-secondary`, padding 8 top and 4 bottom. Disabled item: `text-disabled`. No animation.
 
 ### 4.4 Dialog (`dialog`)
 
@@ -499,7 +506,7 @@ As Dialog with these differences: 400 wide, no close button, no icon for `neutra
 
 ### 4.6 Tooltip (`tooltip`)
 
-`overlay` ground, 1 px `border` ring, `shadow-overlay`, radius 6, padding 5 8, 12/16 at 450, `text`. Not inverted. At most 260 wide. Shortcut: key caps at the right, 8 from the text. One cap per key: at least 16x16, radius 4, padding 0 4, 1 px `border`, 11 px, `text-secondary`; "then" between two strokes is plain text (C4). First tooltip after 450 ms, next ones at once, no animation, no arrow.
+`--lb-overlay-high` ground, 1 px `border` ring, `shadow-overlay`, radius 6, padding 5 8, 12/16 at `weight-regular`, `text`. Not inverted. At most 260 wide. Shortcut: key caps at the right, 8 from the text. One cap per key, 2 px apart: at least 16x16, radius 4, padding 0 3, 1 px `border`, 11 px, `text-secondary`; "then" between two strokes is plain text (C4). First tooltip after 450 ms, next ones at once, no animation, no arrow.
 
 ### 4.7 Field (`field`) and TextField (`text-field`)
 
@@ -512,22 +519,33 @@ As Dialog with these differences: 400 wide, no close button, no icon for `neutra
 ### 4.8 AppShell (`app-shell`)
 
 ```css
-[data-design='lampblack'] {
-  & [data-slot='app-shell'] { background: var(--ui-color-canvas); }
-  & [data-slot='app-shell-column'] {
-    margin: var(--lb-panel-gap) var(--lb-panel-gap) var(--lb-panel-gap) 0;
-    background: var(--ui-color-surface);
-    border: 1px solid var(--ui-color-separator);
-    border-radius: var(--ui-radius-lg);
-    overflow: clip;
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    :scope[data-slot='app-shell'] {
+      background: var(--ui-color-canvas);
+    }
+
+    [data-slot='app-shell-column'] {
+      margin: var(--lb-panel-gap) var(--lb-panel-gap) var(--lb-panel-gap) 0;
+      background: var(--ui-color-surface);
+      border: 1px solid var(--ui-color-separator);
+      border-radius: var(--ui-radius-lg);
+      overflow: clip;
+    }
+
+    [data-pane='sidebar'][data-state='closed'] ~ [data-slot='app-shell-column'] {
+      margin-inline-start: var(--lb-panel-gap);
+    }
   }
-  & [data-pane='sidebar'][data-state='closed'] ~ [data-slot='app-shell-column'] { margin-inline-start: var(--lb-panel-gap); }
 }
 ```
 
-- `sidebarBar`: 44 high and aligned with the location bar (it starts 8 lower, so its padding does too). Row 1: brand and account. Row 2: search.
+The page, a `design-root`, the `app-shell` and the `portal-scope` each carry `data-design`, so each is the root of its own scope. A rule for such an element, or for `[data-narrow]`, needs `:scope`: without it the rule matches nothing (MEASURED in Chromium), and `pnpm check` does not see it.
+
+- `sidebarBar`: 44 high and aligned with the location bar (it starts 8 lower, so its padding does too). Row 1: brand. Row 2: search. The account stands in the footer of the sidebar: two names do not fit in 240.
 - `contentBar` row 1, location bar: 44, 1 px `separator` below, padding 8 end and 16 start. Breadcrumbs and title left, page actions right.
-- `contentBar` row 2, view bar: 44, **no line**, padding 8. Tabs left, view tools right. Needs C1.
+- `contentBar` row 2, view bar: 44, **no line**, padding 8. `views` left, `viewActions` right. A page without them has no second bar.
+- With the sidebar closed (`closed`): account at the end of row 1, search at the end of row 2, and the brand is left out. Search is then 200 wide.
 - There is no `pageHeader` region. Only the *content* may repeat the title in large type, on a document or a detail page.
 - Inspector: inside the panel. Its pane is a `raised` card with radius 6, 1 px `separator`, 4 from the panel edges. It starts below the view bar.
 - Resizer: invisible 8 px strip on the gap between sidebar and panel. Hover or drag: a 2 px line in `border`, `focus` when it has the keyboard.
@@ -553,8 +571,13 @@ As Dialog with these differences: 400 wide, no close button, no icon for `neutra
 ### 4.10 Toolbar (`toolbar`) and Breadcrumbs (`breadcrumbs`)
 
 - Toolbar: `md` controls, gap 4 in the location bar (ghost) and 6 in the view bar (secondary). No group outline. Separator: 1x16 `border`, 4 at both sides. When space runs out, actions go into a "More" menu, the main one last.
-- Breadcrumbs: 13/18 at 500. Links `text-secondary`, hover `text` on `color-hover`, radius 6, padding 2 4. Separator: small angle in `text-tertiary`. Current page `text`. An icon in its category colour may stand before a crumb. Truncate the middle first; the last crumb last.
-- The last crumb and the page title are the same thing here. Until C3 is fixed: hide `breadcrumbs-item[data-selected]` inside the location bar and let the `h1` follow the last separator.
+- Breadcrumbs: 13/18 at 500. Links `text-secondary`, hover `text` on `color-hover`, radius 6, padding 2 4. Separator: small angle in `text-tertiary`. An icon in its category colour may stand before a crumb. Truncate the middle first.
+- Without room for the whole path, `ui` shows only the way back, with an arrow before it: slot `breadcrumbs-back`, `text-tertiary`, `icon-sm` (ADR 2).
+- The path stops before the page itself (`appShell.breadcrumbs: 'parents'`), and the `h1` follows the last separator, 13/18 at 500 in `text`. `ui` says `aria-current` on it. No CSS hides a crumb. In a `Breadcrumbs` outside the shell the current page is `text`.
+- Beside the history buttons the arrow of that way back is left out, and a name that does not fit becomes three dots (`data-cut` of `ui`).
+- `views`: until `Tabs` exists they are the free pills of 4.16, gap 6.
+- `primaryLabel`: the main action is a pill with its name between ghost icons, with 8 before and after it.
+- Sidebar item with a tone (A7): only the icon gets the colour (`warning-text`, `danger-text`), its words stay neutral. `struck`: a 1 px line through the name in `text-secondary`.
 
 ### 4.11 List rows and group headers (*new* `list`)
 
@@ -578,11 +601,11 @@ Row, left to right: check box 14 (hover, focus or any selection), priority, id 1
 
 ### 4.12 Menu and context menu (*new* `menu`)
 
-Same surface as the Select popup. Item 32, icon 14 `text-secondary`, label 13 at 450, shortcut at the right as plain 11 px text without caps, submenu arrow `text-tertiary`. Highlighted `color-active` with icon `text`. Danger item: `danger-text`; highlighted `danger-tint`. Separator: 1 px over the full width, 4 above and below. Long menus start with a borderless filter field, 36 high, with a `separator` below. Submenu: opens after 100 ms of pointer rest or at once with the arrow key, 4 overlap, with a safe triangle. Width 180 to 320.
+Same surface as the Select popup. Item 32, icon 14 `text-secondary`, label 13 at `weight-regular`, shortcut at the right as plain 11 px text without caps, submenu arrow `text-tertiary`. Highlighted `color-active` with icon `text`. Danger item: `danger-text`; highlighted `danger-tint`. Separator: 1 px over the full width, 4 above and below. Long menus start with a borderless filter field, 36 high, with a `separator` below. Submenu: opens after 100 ms of pointer rest or at once with the arrow key, 4 overlap, with a safe triangle. Width 180 to 320.
 
 ### 4.13 Command palette (*new* `command`)
 
-640 wide, at most 440 high, `padding-top: min(13vh, 120px)`, radius 16, `overlay`, ring, `shadow-dialog`, **no scrim**, no animation. Context chip ("2 items") above the field if something is selected. Field: 48 high, 15/22, no edge, no ring because it is the only focus. Item: 44, inset 4, radius 6, icon 16, label 13 at 450, detail `text-secondary`, key caps at the right. First item highlighted from the start; highlight `color-active`. Group label as in a menu. Empty: one line in `text-secondary` with the typed words. Loading: a 2 px moving line under the field; results never jump. Esc goes one level back, then closes.
+640 wide, at most 440 high, `padding-top: min(13vh, 120px)`, radius 16, `overlay`, ring, `shadow-dialog`, **no scrim**, no animation. Context chip ("2 items") above the field if something is selected. Field: 48 high, 15/22, no edge, no ring because it is the only focus. Item: 44, inset 4, radius 6, icon 16, label 13 at `weight-regular`, detail `text-secondary`, key caps at the right. First item highlighted from the start; highlight `color-active`. Group label as in a menu. Empty: one line in `text-secondary` with the typed words. Loading: a 2 px moving line under the field; results never jump. Esc goes one level back, then closes.
 
 ### 4.14 Filter bar (*new* `filter-bar`)
 
@@ -642,25 +665,43 @@ export const lampblack = defineDesign({
       inspectorRange: [280, 480],
       regular: {
         sidebarBar: {
-          rows: [{ start: ['brand'], end: ['account'] }, { start: ['search'] }],
+          rows: [{ start: ['brand'] }, { start: ['search'] }],
           controlSize: 'md',
           toolbarDisplay: 'icon',
         },
+        sidebarFooter: { rows: [{ start: ['account'] }], controlSize: 'md', toolbarDisplay: 'icon' },
         contentBar: {
           rows: [
             { start: ['sidebarToggle', 'history', 'breadcrumbs', 'title'], end: ['actions', 'inspectorToggle'] },
-            // after C1: { start: ['views'], end: ['viewActions'] }
+            { start: ['views'], end: ['viewActions'] },
           ],
           controlSize: 'md',
-          toolbarDisplay: 'icon', // after C2: 'primaryLabel'
+          toolbarDisplay: 'primaryLabel',
         },
         omit: [],
       },
+      // No sidebar: the person and search move into the panel, and the path says enough without the brand.
+      closed: {
+        contentBar: {
+          rows: [
+            {
+              start: ['sidebarToggle', 'history', 'breadcrumbs', 'title'],
+              end: ['actions', 'inspectorToggle', 'account'],
+            },
+            { start: ['views'], end: ['viewActions', 'search'] },
+          ],
+          controlSize: 'md',
+          toolbarDisplay: 'primaryLabel',
+        },
+        omit: ['brand'],
+      },
+      // The title stands right after the path and ends it.
+      breadcrumbs: 'parents',
       narrow: {
         contentBar: {
           rows: [
-            { start: ['sidebarToggle'], center: ['title'], end: ['actions', 'inspectorToggle'] },
-            { start: ['search'] },
+            { start: ['sidebarToggle', 'title'], end: ['actions', 'inspectorToggle'] },
+            { start: ['views'], end: ['search', 'viewActions'] },
           ],
           controlSize: 'lg',
           toolbarDisplay: 'icon',
@@ -673,9 +714,9 @@ export const lampblack = defineDesign({
 });
 ```
 
-Both layouts pass `checkShellLayout`. The delay is MEASURED at about 460 ms, rounded. The ranges are ASSUMED.
+All three layouts pass `checkShellLayout`, and the definition passes TypeScript, in a scratch copy with A3 to A6. The delay is MEASURED at about 460 ms, rounded. The ranges are ASSUMED.
 
-Icon choices: `selectArrow` one chevron down; `disclosure` a small filled triangle; `breadcrumbSeparator` a thin angle; `sidebar` and `inspector` a rounded rectangle with a filled strip; `spinner` an arc of 270 degrees, 1.5 px, one turn in 800 ms.
+Icon choices: `selectArrow` one chevron down; `disclosure` a thin angle, as heavy as the other signs; `breadcrumbSeparator` a thin angle; `sidebar` and `inspector` a rounded rectangle with a filled strip; `spinner` an arc of 270 degrees, 1.5 px, one turn in 800 ms.
 
 ## 6. Interaction
 
@@ -735,7 +776,7 @@ Two safety rules. Single-letter shortcuts work only when no field has the focus 
 6. **One inset panel: 8 px gap at top, end and bottom, 0 next to the sidebar, radius 10.**
 7. Sidebar and frame are one colour, without a line between them.
 8. Location bar and view bar are both 44 px. Only the first has a line.
-9. The title appears once in the chrome, as the last crumb.
+9. The title appears once in the chrome, right after the path.
 10. The first list row starts at most 150 px from the top (without a filter bar).
 11. Sidebar text is clearly quieter than row titles; the selected item is grey, not accent.
 12. With the sidebar closed the panel has an 8 px gap at the start too.
@@ -754,7 +795,7 @@ Two safety rules. Single-letter shortcuts work only when no field has the focus 
 **Type**
 
 21. **Rows, menus and navigation are 13 px; metadata 12 px; nothing readable under 11 px.**
-22. Weights are 450, 500 and 600 only. The variable font really loads: 450 is not drawn as 400.
+22. Weights are 445, 500 and 600 only. The variable font really loads: 445 is not drawn as 400. Arabic and Japanese body text is not bold.
 23. Titles are heavier than metadata by weight and colour, not by size.
 24. Ids, dates and counts are tabular and line up from row to row.
 25. Sentence case everywhere, no capitals for section labels.
@@ -805,7 +846,7 @@ Two safety rules. Single-letter shortcuts work only when no field has the focus 
 
 ## 9. What the shared contract lacks
 
-Checked against `packages/ui/src` on 2026-12-26 (other agents are still changing it). Decision 6 says to record each accepted change in an ADR.
+Checked against `packages/ui/src` on 2026-12-26 (other agents are still changing it). Decision 6 says to record each accepted change in an ADR. [contract-changes.md](contract-changes.md) puts the gaps of all designs together and decides, with other names than here. **Closed there before this design is built:** C1 (A4), C2 (A5), C3 (A6), C7 (A3, as the required key `closed`). Later: C4 and C4b (C1), C5 (C3), C6 (C2), C8 (F3), C9 (C4), C10 (B2).
 
 | No. | Gap | Where | Change | Weight |
 |---|---|---|---|---|
@@ -839,7 +880,7 @@ No change needed for: the inset panel, the top anchored dialog, pills, menu with
 
 ## 10. Order of work
 
-1. Decide C1 to C6; write the ADR. 2. Token files with the pairs of 3.9 as a test. 3. Shell, Sidebar, Breadcrumbs, Toolbar, Button, IconButton. 4. List, group header, chips, glyphs, selection bar: score the list page with the rubric. 5. Menu, Select, Tooltip, palette, dialogs, toast. 6. Filter bar, tabs, table, charts, board.
+1. The contract changes A1 to A9 with their ADR. 2. Token files with the pairs of 3.9 as a test. 3. Shell, Sidebar, Breadcrumbs, Toolbar, Button, IconButton. 4. List, group header, chips, glyphs, selection bar: score the list page with the rubric. 5. Menu, Select, Tooltip, palette, dialogs, toast. 6. Filter bar, tabs, table, charts, board.
 
 A static specimen with these exact colours and the main sizes (shell, list, filter bar, menu, dialog, selection bar, in both schemes) was rendered in Chromium and looked at. Its shadows were single approximations, not the `shadow-*` tokens of 3.8, and it had no motion, chart, table or toast: check those when built. It led to two changes: the group tint went down to 60% and the sidebar search lost its strong edge. Those two changes were not rendered again. It lives in scratch only.
 

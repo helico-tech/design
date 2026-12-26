@@ -1,8 +1,23 @@
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { playwright } from '@vitest/browser-playwright';
+import { playwright, type PlaywrightProviderOptions } from '@vitest/browser-playwright';
 import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { emulateMedia, movePointerAway } from './support/commands.ts';
+
+const browserOptions: PlaywrightProviderOptions = {
+  actionTimeout: 5_000,
+  contextOptions: { reducedMotion: 'reduce', colorScheme: 'light', locale: 'en-GB' },
+};
+
+/**
+ * On a Mac, Firefox also wants a folder in the library of the user, although it gets a profile of its own. On the Mac of
+ * the owner it then stopped with "Could not find profile folder". With another home it starts, and it leaves nothing
+ * behind in the real one. Other systems ignore this variable.
+ */
+const firefoxHome = fileURLToPath(new URL('node_modules/.cache/firefox-home', import.meta.url));
+mkdirSync(firefoxHome, { recursive: true });
 
 export default defineConfig({
   test: {
@@ -29,12 +44,21 @@ export default defineConfig({
             headless: true,
             screenshotFailures: false,
             viewport: { width: 1200, height: 800 },
-            provider: playwright({
-              actionTimeout: 5_000,
-              contextOptions: { reducedMotion: 'reduce', colorScheme: 'light', locale: 'en-GB' },
-            }),
+            provider: playwright(browserOptions),
             commands: { emulateMedia, movePointerAway },
-            instances: [{ browser: 'chromium' }, { browser: 'webkit' }],
+            instances: [
+              { browser: 'chromium' },
+              { browser: 'webkit' },
+              // Only for what it paints in another way than it reports.
+              {
+                browser: 'firefox',
+                include: ['components/pixels.test.tsx'],
+                provider: playwright({
+                  ...browserOptions,
+                  launchOptions: { env: { ...process.env, CFFIXED_USER_HOME: firefoxHome } },
+                }),
+              },
+            ],
           },
         },
       },

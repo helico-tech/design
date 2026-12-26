@@ -4,6 +4,7 @@ import { Collapsible } from '@base-ui/react/collapsible';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import * as React from 'react';
+import type { StatusProps } from '../core/status';
 import { Icon } from '../icons/icon';
 import { Tooltip } from '../tooltip/tooltip';
 import { SidebarContext } from './sidebar-context';
@@ -93,7 +94,7 @@ export function SidebarSection({
   );
 }
 
-export interface SidebarItemProps extends Omit<useRender.ComponentProps<'a'>, 'children'> {
+export interface SidebarItemProps extends Omit<useRender.ComponentProps<'a'>, 'children'>, StatusProps {
   /** The name. Plain text, because it is also the tooltip when only the icon shows. */
   children: string;
   /** Always give one when the design may collapse the sidebar to a strip of icons. */
@@ -112,6 +113,8 @@ export function SidebarItem({
   icon,
   selected = false,
   badge,
+  tone = 'neutral',
+  struck,
   disabled = false,
   render,
   href,
@@ -119,12 +122,15 @@ export function SidebarItem({
   ...props
 }: SidebarItemProps): React.ReactElement {
   const { rail, onChoose } = React.useContext(SidebarContext);
+  const hasBadge = badge !== undefined;
   const isLink = href !== undefined || render !== undefined;
   const ownProps: Record<string, unknown> = {
     ...(isLink ? { href: disabled ? undefined : href } : { type: 'button' }),
     'aria-current': selected ? 'page' : undefined,
     'aria-disabled': disabled || undefined,
     'data-slot': 'sidebar-item',
+    'data-tone': tone,
+    'data-struck': struck ? '' : undefined,
     'data-selected': selected ? '' : undefined,
     'data-disabled': disabled ? '' : undefined,
     onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -139,9 +145,18 @@ export function SidebarItem({
       <>
         {icon ? <span data-slot="sidebar-item-icon">{icon}</span> : null}
         <span data-slot="sidebar-item-label" data-visually-hidden={rail && icon ? '' : undefined}>
-          {children}
+          {struck ? (
+            <>
+              {/* The space keeps two words for screen readers. */}
+              <s>{children}</s> <span data-visually-hidden="">{struck}</span>
+            </>
+          ) : (
+            children
+          )}
         </span>
-        {badge !== undefined && !rail ? <span data-slot="sidebar-item-badge">{badge}</span> : null}
+        {hasBadge && !rail ? <span data-slot="sidebar-item-badge">{badge}</span> : null}
+        {/* A strip of icons has no room for it. It can be the only words for what the colour of the icon says. */}
+        {hasBadge && rail ? <span data-visually-hidden="">{badge}</span> : null}
       </>
     ),
   };
@@ -153,7 +168,17 @@ export function SidebarItem({
   return (
     <li>
       {rail ? (
-        <Tooltip content={children} side="inline-end" describes={false}>
+        <Tooltip
+          content={
+            <>
+              {children}
+              {struck ? `, ${struck}` : null}
+              {hasBadge ? <>, {badge}</> : null}
+            </>
+          }
+          side="inline-end"
+          describes={false}
+        >
           {element}
         </Tooltip>
       ) : (

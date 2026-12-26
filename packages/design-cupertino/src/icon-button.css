@@ -129,8 +129,17 @@
       @media (forced-colors: active) {
         border: 1px solid ButtonBorder;
 
-        &:is([data-pressed], [data-variant='primary']):not([data-disabled]) {
+        /* The main action is not something that is on, so it has the colours of the main button. */
+        &[data-variant='primary']:not([data-disabled]) {
           forced-color-adjust: none;
+          border-color: ButtonText;
+          background: ButtonText;
+          color: ButtonFace;
+        }
+
+        &[data-pressed]:not([data-disabled]) {
+          forced-color-adjust: none;
+          border-color: Highlight;
           background: Highlight;
           color: HighlightText;
         }

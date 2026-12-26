@@ -42,7 +42,8 @@ for (const design of designs) {
           const reach = (dx: number, dy: number): number => {
             for (let step = 1; step < wanted; step += 1) {
               const [px, py] = [x + dx * step, y + dy * step];
-              if (px < edge.left || px > edge.right || py < edge.top || py > edge.bottom) return wanted;
+              // A box ends just before its right and its bottom edge: a point on them is outside.
+              if (px < edge.left || px >= edge.right || py < edge.top || py >= edge.bottom) return wanted;
               const hit = document.elementFromPoint(px, py);
               if (target.contains(hit)) continue;
               return hit?.closest(`${all}, [data-slot="text-field"]`) ? wanted : step - 1;

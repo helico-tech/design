@@ -24,6 +24,35 @@ export default function SidebarKit(): React.ReactElement {
           </Specimen>
         )}
       </Matrix>
+      <Matrix
+        title="Status"
+        note="Colour is never alone: the badge or the reason says it too."
+        rows={['neutral', 'warning', 'danger', 'struck', 'danger, struck']}
+        columns={[...looks, 'open page', 'disabled']}
+      >
+        {(status, state) => {
+          const tone = (['warning', 'danger'] as const).find((name) => status.startsWith(name));
+          return (
+            <Specimen width={160}>
+              <Sidebar label={`${status} ${state}`}>
+                <SidebarSection>
+                  <SidebarItem
+                    icon={<Ship />}
+                    badge={tone === 'warning' ? '+35' : 6}
+                    tone={tone}
+                    struck={status.endsWith('struck') ? 'Cancelled' : undefined}
+                    selected={state === 'open page'}
+                    disabled={state === 'disabled'}
+                    data-look={lookOf(state)}
+                  >
+                    Sundholm
+                  </SidebarItem>
+                </SidebarSection>
+              </Sidebar>
+            </Specimen>
+          );
+        }}
+      </Matrix>
       <Matrix title="States of a section that can close" rows={looks} columns={['heading']}>
         {(look) => (
           <Specimen width={160}>

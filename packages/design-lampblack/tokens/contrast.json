@@ -1,0 +1,284 @@
+{
+  "pairs": [
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.surface", "lb.fill-active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.surface", "lb.fill-hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.surface", "lb.fill"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.surface", "ui.color.danger-tint", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.border-control",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.canvas", "lb.fill-active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.canvas", "lb.fill-hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.canvas", "lb.fill"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.canvas", "ui.color.danger-tint", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.border-control",
+      "grounds": ["ui.color.canvas"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.overlay", "lb.fill-active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.overlay", "lb.fill-hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.overlay", "lb.fill"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.overlay", "ui.color.danger-tint", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.border-control",
+      "grounds": ["ui.color.overlay"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.raised", "lb.fill-active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.raised", "lb.fill-hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.raised", "lb.fill"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.raised", "ui.color.danger-tint", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.border-control",
+      "grounds": ["ui.color.raised"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.border-control",
+      "grounds": ["ui.color.sunken"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.overlay", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.overlay", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.overlay", "ui.color.danger-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-placeholder",
+      "grounds": ["ui.color.raised", "ui.color.hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-placeholder",
+      "grounds": ["ui.color.sidebar", "ui.color.hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.on-danger",
+      "grounds": ["lb.danger-hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.on-danger",
+      "grounds": ["lb.danger-active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger",
+      "grounds": ["ui.color.raised"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.danger",
+      "grounds": ["ui.color.overlay"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.accent",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.accent",
+      "grounds": ["ui.color.overlay"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.surface", "ui.color.selection-focused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.surface", "ui.color.selection-unfocused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.surface", "ui.color.selection-range"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.surface", "ui.color.selection-focused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.surface", "ui.color.selection-unfocused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.surface", "ui.color.selection-range"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.accent-text",
+      "grounds": ["ui.color.surface", "ui.color.selection-focused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.accent-text",
+      "grounds": ["ui.color.surface", "ui.color.selection-unfocused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.accent-text",
+      "grounds": ["ui.color.surface", "ui.color.selection-range"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.focus",
+      "grounds": ["ui.color.surface", "ui.color.selection-focused"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.selection-cell",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.warning-text",
+      "grounds": ["ui.color.sidebar", "ui.color.hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.warning-text",
+      "grounds": ["ui.color.sidebar", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.warning-text",
+      "grounds": ["ui.color.sidebar", "ui.color.selected"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.sidebar", "ui.color.hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.sidebar", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.sidebar", "ui.color.selected"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["lb.overlay-high"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["lb.overlay-high"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["lb.overlay-high"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["lb.overlay-high", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["lb.overlay-high", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["lb.overlay-high", "ui.color.danger-tint"],
+      "minimum": 4.5
+    }
+  ]
+}

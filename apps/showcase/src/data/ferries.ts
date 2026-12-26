@@ -115,3 +115,31 @@ export const crossings: readonly Crossing[] = [
     notice: '',
   },
 ];
+
+export interface LogEntry {
+  /** Local time in 24 hours. */
+  time: string;
+  text: string;
+  /** Passengers got it too. */
+  message: boolean;
+}
+
+/** What happened to a crossing, by its id. Oldest first. */
+export const logs: Readonly<Record<string, readonly LogEntry[]>> = {
+  '1615-oosterbaai': [
+    { time: '15:20', text: 'Tij arrived at berth 2.', message: false },
+    { time: '15:45', text: 'Boarding started.', message: true },
+  ],
+  '1740-sundholm': [
+    { time: '14:05', text: 'Fuel for two crossings taken on board.', message: false },
+    { time: '15:30', text: 'Moved from berth 3 to berth 4.', message: true },
+    { time: '16:10', text: 'The train from the south reported 30 minutes late.', message: false },
+    { time: '16:25', text: 'New departure 35 minutes later.', message: true },
+    { time: '16:26', text: 'Free coffee on deck 5.', message: true },
+  ],
+  '1905-krakvik': [
+    { time: '12:40', text: 'Storm warning for the northern terminal.', message: false },
+    { time: '13:15', text: 'Crossing cancelled, tickets paid back.', message: true },
+  ],
+  '2030-lisse': [{ time: '15:00', text: 'Captain changed to Yuki Hoshino.', message: false }],
+};

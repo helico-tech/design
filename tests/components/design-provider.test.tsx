@@ -7,6 +7,8 @@ import {
   Select,
   Text,
   TextField,
+  Toolbar,
+  ToolbarButton,
   Tooltip,
   useResolvedTokens,
 } from '@helico-tech/ui';
@@ -230,6 +232,28 @@ describe.each(packagedDesigns)('System settings in $id', (design) => {
     expect(outlineStyle).not.toBe('none');
     expect(Number.parseFloat(outlineWidth)).toBeGreaterThanOrEqual(1);
   });
+
+  test.each(['icon', 'label'] as const)(
+    'with the colours of the system the main action does not look like something that is on, %s',
+    async (display) => {
+      await commands.emulateMedia({ forcedColors: 'active' });
+      const icon = <svg viewBox="0 0 24 24" />;
+      const screen = await renderIn(
+        design,
+        <Toolbar label="Crossing" display={display}>
+          <ToolbarButton icon={icon} pressed>
+            Follow
+          </ToolbarButton>
+          <ToolbarButton icon={icon} primary>
+            Add crossing
+          </ToolbarButton>
+        </Toolbar>,
+      );
+      const ground = (name: string): string =>
+        getComputedStyle(screen.getByRole('button', { name }).element()).backgroundColor;
+      expect(ground('Add crossing')).not.toBe(ground('Follow'));
+    },
+  );
 
   test('movement stops when the user asked for less of it, except the spinner', async () => {
     const screen = await renderIn(

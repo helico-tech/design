@@ -118,18 +118,14 @@
       }
     }
 
-    /* A second row is as wide as the bar, and so is the search field in it. */
-    [data-slot='app-shell-row'] + [data-slot='app-shell-row'] [data-part='search'] {
-      flex: 1;
-    }
-
     [data-slot='app-shell-part'] {
-      > search {
-        inline-size: 100%;
-      }
-
       &[data-part='search'] {
-        inline-size: 200px;
+        max-inline-size: 200px;
+
+        /* A row for the search alone. */
+        [data-side='start'] > &:only-child {
+          max-inline-size: none;
+        }
       }
 
       &[data-part='title'] {
@@ -148,7 +144,7 @@
 
     /* Toolbar buttons are wider than high. */
     :is([data-region='contentBar'], [data-region='topBar'], [data-region='sidebarBar'])
-      [data-slot='icon-button'][data-variant='ghost'] {
+      [data-slot='icon-button']:is([data-variant='ghost'], [data-slot='toolbar'][data-display='icon'] *) {
       inline-size: var(--cup-toolbar-item-width);
     }
 

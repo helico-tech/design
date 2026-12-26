@@ -116,13 +116,35 @@
         color: var(--ui-color-text-disabled);
       }
 
+      /* The name keeps its colour, so that a list with trouble in it can still be read. */
+      &[data-tone='warning'] {
+        --_status: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_status: var(--ui-color-danger-text);
+      }
+
+      &[data-struck] > [data-slot='sidebar-item-label'] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &:is([data-disabled], [data-selected]:is([data-look='focus'], [data-slot='sidebar']:focus-within *)) {
+        --_status: initial;
+
+        > [data-slot='sidebar-item-label'] {
+          color: inherit;
+        }
+      }
+
       @media (forced-colors: active) {
         &[data-selected] {
           forced-color-adjust: none;
           background: Highlight;
           color: HighlightText;
 
-          > * {
+          > *,
+          > [data-slot='sidebar-item-label'] {
             color: inherit;
           }
         }
@@ -141,7 +163,7 @@
       inline-size: 20px;
       block-size: 20px;
       padding: 2px;
-      color: var(--cup-sidebar-icon);
+      color: var(--_status, var(--cup-sidebar-icon));
 
       [data-disabled] > &,
       [data-selected]:is([data-look='focus'], [data-slot='sidebar']:focus-within *) > & {
@@ -160,7 +182,7 @@
 
     /* A plain number, without a pill. */
     [data-slot='sidebar-item-badge'] {
-      color: var(--ui-color-text-secondary);
+      color: var(--_status, var(--ui-color-text-secondary));
       font-variant-numeric: tabular-nums;
 
       [data-disabled] > &,

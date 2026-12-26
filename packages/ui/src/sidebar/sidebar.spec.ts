@@ -11,7 +11,7 @@ export const sidebarSpec = {
     'sidebar-item-label',
     'sidebar-item-badge',
   ],
-  axes: {},
-  states: ['hover', 'active', 'focus', 'disabled', 'selected'],
+  axes: { tone: ['neutral', 'warning', 'danger'] },
+  states: ['hover', 'active', 'focus', 'disabled', 'selected', 'struck'],
   attributes: { rail: [] },
 } as const;

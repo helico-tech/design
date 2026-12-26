@@ -25,6 +25,7 @@ export const stateSelectors: Record<ComponentState, readonly string[]> = {
   pressed: ['[data-pressed]'],
   readonly: ['[data-readonly]'],
   selected: ['[data-selected]'],
+  struck: ['[data-struck]'],
 };
 /** Browsers make these states, so the kit and the screenshots need a way to force them. */
 const forcedStates = new Set<ComponentState>(['active', 'focus', 'hover']);
@@ -188,6 +189,11 @@ function checkScope({ id }: DesignPackage, { name, css, rules }: DesignFile, pre
   const rootSelector = new RegExp(`^:root\\[data-design=['"]${id}['"]\\]`);
   for (const { atRules, selectors, line, declarations } of rules) {
     if (declarations.length === 0) continue;
+    if (selectors.some((selector) => /::[\w-]*placeholder\b/.test(selector))) {
+      problems.push(
+        `src/${name}:${line}: Firefox does not paint "::placeholder" in @scope. Set --ui-color-text-placeholder on the input`,
+      );
+    }
     const keyframes = atRules.find((rule) => rule.startsWith('@keyframes'));
     if (keyframes) {
       if (!keyframes.startsWith(`@keyframes ${prefix}-`)) {
@@ -228,6 +234,9 @@ function checkValues({ name, rules }: DesignFile, variables: ReadonlySet<string>
         if (next === ')' && !variables.has(variable)) {
           problems.push(`${where}\n      uses ${variable}, which nothing defines`);
         }
+      }
+      if (property === 'text-wrap') {
+        problems.push(`${where}\n      also ends the "nowrap" of a text that is cut off. Use text-wrap-style`);
       }
       if (/\burl\(/.test(value))
         problems.push(`${where}\n      loads a file, which a strict content policy blocks. Use an icon`);

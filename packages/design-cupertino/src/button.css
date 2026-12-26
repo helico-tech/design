@@ -125,10 +125,12 @@
       @media (forced-colors: active) {
         border: 1px solid ButtonBorder;
 
+        /* Not the colour of something that is on. */
         &[data-variant='primary']:not([data-disabled]) {
           forced-color-adjust: none;
-          background: Highlight;
-          color: HighlightText;
+          border-color: ButtonText;
+          background: ButtonText;
+          color: ButtonFace;
         }
 
         &[data-disabled] {

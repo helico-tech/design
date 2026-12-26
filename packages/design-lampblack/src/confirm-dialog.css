@@ -1,0 +1,157 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='confirm-dialog-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+
+      &[data-ending-style] {
+        transition-duration: var(--ui-duration-fast);
+      }
+    }
+
+    [data-slot='confirm-dialog-viewport'] {
+      container: lb-confirm / size;
+    }
+
+    /* The icon stands on the line of the title. All that follows starts below the icon. */
+    [data-slot='confirm-dialog'] {
+      /* Whole pixels, or the thin lines inside become blurred. */
+      --_top: round(min(13cqb, 120px), 1px);
+
+      display: grid;
+      grid-template: auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr);
+      align-self: start;
+      inline-size: min(400px, 100% - 2 * var(--ui-space-md));
+      max-block-size: calc(100% - var(--_top) - var(--ui-space-md));
+      margin-block-start: var(--_top);
+      padding: var(--ui-space-lg) 20px 20px;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      outline: none;
+      transition:
+        opacity var(--ui-duration-base) var(--ui-ease-emphasized),
+        scale var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &[data-starting-style] {
+        opacity: 0;
+        scale: 0.97;
+      }
+
+      &[data-ending-style] {
+        opacity: 0;
+        transition-duration: var(--ui-duration-fast);
+      }
+    }
+
+    [data-slot='confirm-dialog-icon'] {
+      --lb-stroke: 2;
+
+      grid-area: 1 / 1;
+      block-size: var(--ui-leading-ui-lg);
+      margin-inline-end: var(--ui-space-sm);
+      color: var(--ui-color-text-secondary);
+
+      > svg {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+
+      [data-tone='danger'] > & {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='confirm-dialog-title'] {
+      grid-area: 1 / 2;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+      letter-spacing: -0.005em;
+
+      &:first-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    [data-slot='confirm-dialog-body'] {
+      --_cover: linear-gradient(var(--ui-color-overlay) 0 0);
+      --_line: linear-gradient(var(--ui-color-separator) 0 0);
+
+      grid-area: 2 / 1 / auto / -1;
+      /* As wide as the dialog. The padding also has room for a focus ring, which a scrolling box would cut off. */
+      margin-inline: -20px;
+      /* Below the title, so that the line of hidden text does not touch its letters. */
+      margin-block-start: 3px;
+      padding: 1px 20px var(--ui-space-xs);
+      /* A line shows at an edge where more text is hidden, as in Dialog. */
+      background:
+        var(--_cover) 0 0 / 100% 1px local,
+        var(--_cover) 0 100% / 100% 1px local,
+        var(--_line) 0 0 / 100% 1px scroll,
+        var(--_line) 0 100% / 100% 1px scroll;
+      background-repeat: no-repeat;
+      scroll-padding-block: var(--ui-space-sm);
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-md);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      > * + * {
+        margin-block-start: var(--ui-space-md);
+      }
+    }
+
+    [data-slot='confirm-dialog-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='confirm-dialog-error'] {
+      grid-area: 3 / 1 / auto / -1;
+      display: flex;
+      gap: 6px;
+      margin-block-start: var(--ui-space-sm);
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='confirm-dialog-footer'] {
+      grid-area: 4 / 1 / auto / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-sm);
+      justify-content: flex-end;
+      padding-block-start: var(--ui-space-lg);
+    }
+
+    @container lb-confirm (inline-size < 600px) {
+      [data-slot='confirm-dialog'] {
+        inline-size: calc(100% - 2 * var(--ui-space-sm));
+        max-block-size: calc(100% - var(--_top) - var(--ui-space-sm));
+      }
+
+      [data-slot='confirm-dialog-footer'] > * {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}
