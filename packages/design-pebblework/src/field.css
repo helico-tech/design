@@ -1,0 +1,88 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='field'] {
+      display: grid;
+      gap: 8px;
+      align-content: start;
+
+      &[data-orientation='horizontal'] {
+        grid-template-columns: minmax(88px, 2fr) minmax(0, 3fr);
+        column-gap: 12px;
+        align-items: center;
+
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+          grid-column: 2;
+        }
+      }
+
+      &[data-appearance='cell'],
+      &[data-appearance='chip'] {
+        gap: 2px;
+      }
+
+      [data-density='compact'] & {
+        row-gap: 4px;
+      }
+    }
+
+    [data-slot='field-label'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+
+      [data-slot='field'][data-disabled] > & {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='field-required'] {
+      margin-inline-start: 4px;
+      color: var(--ui-color-danger-text);
+    }
+
+    /* Inside a Field a control is a stone of its own: taller than the same control in a bar. */
+    [data-slot='field-control'] {
+      --pb-control-box-xs: var(--pb-field-xs);
+      --pb-control-box-sm: var(--pb-field-sm);
+      --pb-control-box-md: var(--pb-field-md);
+      --pb-control-box-lg: var(--pb-field-lg);
+    }
+
+    [data-slot='field-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='field-error'] {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+
+      [data-slot='field'][data-invalid] > & {
+        animation: pb-settle var(--ui-duration-base) var(--ui-ease-emphasized);
+      }
+    }
+
+    [data-slot='field-error-text'] {
+      min-inline-size: 0;
+    }
+
+    @keyframes pb-settle {
+      from {
+        translate: 0 -4px;
+        opacity: 0;
+      }
+    }
+  }
+}

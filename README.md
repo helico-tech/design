@@ -8,6 +8,7 @@ One set of React components that can wear different designs. An app is written o
 | `@helico-tech/design-cupertino`  | Looks like an app on macOS 15.                                                                  |
 | `@helico-tech/design-switchyard` | A warm, dense web console, inspired by Cloudflare's design system, with an identity of its own. |
 | `@helico-tech/design-lampblack`  | Calm and dense, for work with the keyboard, with an identity of its own.                        |
+| `@helico-tech/design-pebblework` | Friendly, round and roomy, and compact for busy screens, with an identity of its own.           |
 
 The packages are not published yet. For now they are used inside this repo only.
 
@@ -58,9 +59,10 @@ Good to know:
 - Something that goes to another address is a `ButtonLink` and not a `Button`, so that people can open it in a new tab.
 - An app that uses few components can load `css/design-root.css`, `tokens.css` and `css/<component>.css` of a design instead
   of `styles.css`.
-- Switchyard uses the fonts Inter and Geist Mono, Lampblack uses Inter and JetBrains Mono. The app loads them, for example
-  with `@fontsource-variable/inter` and `@fontsource-variable/geist-mono` or `-jetbrains-mono`. Take the variable fonts:
-  Lampblack has weights in between. Cupertino uses the font of the computer.
+- Switchyard uses the fonts Inter and Geist Mono, Lampblack uses Inter and JetBrains Mono, Pebblework uses Figtree and
+  JetBrains Mono. The app loads them, for example with `@fontsource-variable/inter` and `@fontsource-variable/geist-mono`,
+  `-jetbrains-mono` or `-figtree`. Take the variable fonts: Lampblack has weights in between. Cupertino uses the font of
+  the computer.
 - An app without Tailwind sets `body { margin: 0 }` itself.
 - It works under a strict content security policy (`style-src 'self'`).
 - With Tailwind 4 you can also import `@helico-tech/ui/tailwind.css`. Then classes such as `bg-background` use the

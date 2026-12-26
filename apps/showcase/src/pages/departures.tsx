@@ -190,9 +190,9 @@ function Log({
   onlyMessages: boolean;
 }): React.ReactElement {
   const entries = (logs[crossing.id] ?? []).filter(({ message }) => message || !onlyMessages);
-  if (entries.length === 0) return <Text tone="secondary">Nothing has happened yet.</Text>;
   return (
-    <Stack gap="md">
+    <FormSection title="Log" description="What the harbour and the crew did for this crossing.">
+      {entries.length === 0 ? <Text tone="secondary">Nothing has happened yet.</Text> : null}
       {(newestFirst ? entries.toReversed() : entries).map(({ time, text, message }) => (
         <Stack key={time} gap="none">
           <Text>{text}</Text>
@@ -201,7 +201,7 @@ function Log({
           </Text>
         </Stack>
       ))}
-    </Stack>
+    </FormSection>
   );
 }
 

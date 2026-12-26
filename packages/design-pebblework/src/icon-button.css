@@ -1,0 +1,173 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='icon-button'] {
+      /* 5-3-2: half the height at rest, 0.3 of it when on, 0.2 while pressed. A radius of 9999 px cannot animate. */
+      --_h: var(--ui-control-md);
+      --_r: 0.5;
+      --_face: var(--pb-tonal);
+      --_text: var(--pb-on-tonal);
+      --_veil: 0%;
+      --_over: var(--_text);
+
+      inline-size: var(--_h);
+      block-size: var(--_h);
+      border: 1px solid transparent;
+      border-radius: calc(var(--_h) * var(--_r));
+      background: color-mix(in srgb, var(--_over) var(--_veil), var(--_face)) border-box;
+      color: var(--_text);
+      cursor: pointer;
+      user-select: none;
+      /* Release: slow and round. Press: fast, see :active. */
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--pb-veil-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: var(--pb-veil-active);
+        --_r: 0.2;
+        transition-duration: var(--ui-duration-fast), 0s;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &[data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='icon-button'][data-variant='primary'] {
+      --_face: var(--ui-color-accent);
+      --_text: var(--ui-color-on-accent);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-accent-hover);
+        --_veil: 0%;
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-accent-active);
+        --_veil: 0%;
+      }
+
+      &[data-tone='danger'] {
+        --_face: var(--ui-color-danger);
+        --_text: var(--ui-color-on-danger);
+
+        &:is(:hover, [data-look='hover']) {
+          --_face: var(--pb-danger-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_face: var(--pb-danger-active);
+        }
+      }
+    }
+
+    [data-slot='icon-button'][data-variant='ghost'] {
+      --_face: transparent;
+
+      --_text: var(--ui-color-text-secondary);
+
+      &[data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='icon-button'][data-variant='secondary'] {
+      --_face: var(--pb-tonal);
+    }
+
+    [data-slot='icon-button'][data-size='xs'] {
+      --_h: var(--ui-control-xs);
+    }
+
+    [data-slot='icon-button'][data-size='sm'] {
+      --_h: var(--ui-control-sm);
+    }
+
+    [data-slot='icon-button'][data-size='lg'] {
+      --_h: var(--ui-control-lg);
+    }
+
+    /* Small to the eye, large enough for the pointer. */
+    [data-slot='icon-button']::after {
+      position: absolute;
+      inset: min(0px, calc((var(--_h) - var(--ui-target-size)) / 2 - 1px));
+      content: '';
+    }
+
+    [data-slot='icon-button'] {
+      position: relative;
+    }
+
+    [data-slot='icon-button-icon'] {
+      :is([data-size='xs'], [data-size='sm']) > & {
+        --pb-line: 2.4;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* On: another shape and another tone. The shape alone would be too little, and so would the tone. */
+    [data-slot='icon-button'][data-pressed][data-tone] {
+      --_face: var(--pb-tonal-on);
+      --_text: var(--pb-on-tonal-on);
+      --_r: 0.3;
+
+      &[data-tone='danger'] {
+        --_face: var(--ui-color-danger);
+        --_text: var(--ui-color-on-danger);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_r: 0.2;
+      }
+    }
+
+    [data-slot='icon-button'][data-size][data-disabled]:not([data-loading]) {
+      --_face: var(--ui-color-selected);
+      --_text: var(--ui-color-text-disabled);
+      --_veil: 0%;
+      --_r: 0.5;
+      cursor: default;
+
+      &[data-variant='ghost'] {
+        --_face: transparent;
+      }
+    }
+
+    [data-slot='icon-button'][data-loading] {
+      --_r: 0.2;
+      cursor: progress;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='icon-button'][data-variant='primary']:not([data-disabled]) {
+        background: ButtonText;
+        color: ButtonFace;
+        outline-color: Highlight;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='icon-button'][data-pressed]:not([data-disabled]) {
+        background: Highlight;
+        color: HighlightText;
+        outline-color: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='icon-button'][data-disabled]:not([data-loading]) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+}

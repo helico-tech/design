@@ -1,0 +1,132 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='menu-positioner'] {
+      outline: none;
+    }
+
+    [data-slot='menu'] {
+      min-inline-size: 200px;
+      padding: 3px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      outline: none;
+      scrollbar-width: thin;
+      transform-origin: var(--transform-origin);
+      transition:
+        opacity var(--ui-duration-fast) var(--ui-ease-standard),
+        scale var(--ui-duration-base) var(--pb-ease-spring);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        scale: 0.96 0.9;
+      }
+    }
+
+    /* The same rows as in the choice list: inset 4, so the corner is the corner of the menu minus 4. */
+    [data-slot='menu-item'] {
+      gap: 12px;
+      min-block-size: max(var(--ui-control-md), var(--ui-target-size));
+      padding: 4px 12px;
+      border-radius: calc(var(--ui-radius-lg) - 4px);
+      outline: none;
+      cursor: pointer;
+      user-select: none;
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-highlighted] {
+        background: var(--ui-color-active);
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    /* One row with an icon: the words of all the others start in line with its word. */
+    [data-slot='menu']:has([data-slot='menu-item-icon'])
+      [data-slot='menu-item']:not(:has(> [data-slot='menu-item-icon'])) {
+      padding-inline-start: calc(24px + var(--ui-icon-md));
+    }
+
+    [data-slot='menu-item-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      :is([data-disabled], [data-tone='danger']) > & {
+        color: inherit;
+      }
+    }
+
+    /* The check stands at the end, where it does not push the names to the side. */
+    [data-slot='menu-item-indicator'] {
+      order: 1;
+      visibility: hidden;
+
+      [data-checked] > & {
+        visibility: visible;
+      }
+    }
+
+    [data-slot='menu-item-label'] {
+      padding-inline-end: 16px;
+    }
+
+    [data-slot='menu-item-shortcut'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    /* The 2 px gap between two stones, over the full width. */
+    [data-slot='menu-separator'] {
+      block-size: var(--pb-gap);
+      margin: 4px -3px;
+      background: var(--ui-color-canvas);
+    }
+
+    [data-slot='menu-group'] + [data-slot='menu-group'] {
+      margin-block-start: 4px;
+    }
+
+    [data-slot='menu-group-label'] {
+      padding: 8px 12px 4px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='menu-separator'] {
+        background: CanvasText;
+      }
+
+      [data-slot='menu-item'][data-highlighted] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        > * {
+          color: inherit;
+        }
+      }
+
+      [data-slot='menu-item'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

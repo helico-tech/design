@@ -671,7 +671,8 @@ describe.each(designs)('AppShell in $id', (design) => {
       subtitle: undefined,
     });
     const seen: { cut: boolean; search: number }[] = [];
-    for (let width = 1500; width >= 720; width -= 30) {
+    // Wide enough for this title in the design with the largest letters.
+    for (let width = 2100; width >= 720; width -= 30) {
       // oxlint-disable-next-line no-await-in-loop -- There is one window.
       await page.viewport(width, 700);
       // oxlint-disable-next-line no-await-in-loop -- There is one window.

@@ -11,6 +11,7 @@ not listed.
 | Inter            | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
 | Geist Mono       | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
 | JetBrains Mono   | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
+| Figtree          | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
 
 The published packages have no font files. Cupertino names the system font of the reader and ships nothing of Apple.
 Before the first publish, this file must also go into the package `@helico-tech/ui`, because the Lucide shapes are in it.
@@ -115,12 +116,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Inter, Geist Mono and JetBrains Mono
+## Inter, Geist Mono, JetBrains Mono and Figtree
 
 ```
 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
