@@ -26,6 +26,18 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* A local accent also colours the plate, and the colours that are made for the plate of ink do not suit it. */
+    :scope[data-accent]:not([data-accent='default']) {
+      --cw-rev-ground: var(--ui-color-accent-hover);
+      --cw-rev-secondary: var(--ui-color-on-selection-focused);
+      --cw-rev-line: var(--ui-color-on-selection-focused);
+      --cw-rev-accent: var(--ui-color-on-selection-focused);
+      --cw-rev-success: var(--ui-color-on-selection-focused);
+      --cw-rev-warning: var(--ui-color-on-selection-focused);
+      --cw-rev-danger: var(--ui-color-on-selection-focused);
+      --cw-rev-info: var(--ui-color-on-selection-focused);
+    }
+
     /* Joined scripts come from another font. Less space between letters would push them over each other. */
     :lang(ar, fa, ur, he, yi, syr, hi, bn, th) {
       letter-spacing: normal;

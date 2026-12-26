@@ -1,0 +1,88 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='focus-shell'] {
+      gap: var(--cw-line);
+      padding: var(--cw-line) var(--cw-cell);
+      background: var(--ui-color-canvas);
+    }
+
+    /* One box of 48 characters. The name of the app stands in its edge. */
+    [data-slot='focus-shell-panel'] {
+      inline-size: calc(52 * var(--cw-cell));
+      padding: calc(var(--cw-half) - 1px) calc(2 * var(--cw-cell) - 1px) calc(var(--cw-line) - 1px);
+      border: 1px solid var(--ui-color-border);
+
+      @media (width < 480px) {
+        padding-inline: calc(var(--cw-cell) - 1px);
+      }
+    }
+
+    [data-slot='focus-shell-header'] {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    [data-slot='focus-shell-brand'] {
+      max-inline-size: 100%;
+      margin-block: calc(-1 * var(--cw-line)) var(--cw-half);
+      margin-inline: calc(-1 * var(--cw-cell));
+      padding-inline: var(--cw-cell);
+      background: var(--cw-ground);
+      color: var(--ui-color-brand-text);
+      font-weight: var(--ui-weight-strong);
+      overflow-wrap: anywhere;
+
+      /* The words start one cell from the line there, and the corner stays. */
+      @media (width < 480px) {
+        margin-inline: 0;
+      }
+    }
+
+    /* The plate with the amber cell, as over every page. */
+    [data-slot='focus-shell-title'] {
+      align-self: stretch;
+      padding: var(--cw-half) calc(2 * var(--cw-cell)) var(--cw-half) var(--cw-cell);
+      border-inline-start: var(--cw-cell) solid var(--ui-color-accent);
+      background: var(--ui-color-selection-focused);
+      color: var(--ui-color-on-selection-focused);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='focus-shell-description'] {
+      margin-block-start: var(--cw-half);
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='focus-shell-body'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--cw-half);
+      margin-block-start: var(--cw-line);
+    }
+
+    [data-slot='focus-shell-legal'] {
+      inline-size: calc(52 * var(--cw-cell));
+      max-inline-size: 100%;
+      padding-inline: calc(2 * var(--cw-cell));
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+
+      @media (width < 480px) {
+        padding-inline: var(--cw-cell);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='focus-shell-title'] {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+    }
+  }
+}

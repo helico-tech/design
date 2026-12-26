@@ -106,6 +106,11 @@
     :scope[data-narrow] > [data-slot='app-shell-body'] [data-region='contentBar'] {
       padding: 0 var(--cw-margin) 0 0;
       border-block-end: 1px solid var(--ui-color-border);
+
+      /* The button of the sidebar stands against the edge of the screen. A name does not. */
+      &:not(:has([data-part='sidebarToggle'])) {
+        padding-inline-start: var(--cw-margin);
+      }
     }
 
     [data-slot='app-shell-part'] {

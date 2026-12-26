@@ -1,0 +1,37 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='label'] {
+      color: var(--ui-color-text-secondary);
+      overflow-wrap: break-word;
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='label-required'] {
+      margin-inline-start: var(--cw-cell);
+      color: var(--ui-color-danger-text);
+      font-weight: var(--ui-weight-strong);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    /* `(optional)`, in the brackets of a radio button. They are lines, so nobody hears them. */
+    [data-slot='label-optional'] {
+      padding-inline: calc(var(--cw-cell) - 1px);
+      border-inline: 1px solid;
+      border-radius: calc(var(--cw-cell) / 2) / calc(var(--cw-half) - 1px);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='label'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

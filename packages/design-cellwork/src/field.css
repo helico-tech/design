@@ -5,8 +5,12 @@
     /* The label is the title of the box: it sits in the top edge, on the ground of whatever is around it. */
     [data-slot='field'] {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
       align-content: start;
+
+      /* A box or switch stands beside its name in a grid of `ui`. */
+      &:not([data-control='checkbox'], [data-control='switch']) {
+        grid-template-columns: minmax(0, 1fr);
+      }
 
       &:is([data-appearance='cell'], [data-appearance='chip']) {
         block-size: 100%;
@@ -16,7 +20,8 @@
     /* In a cell or chip `ui` hides the label, and it must stay hidden. */
     [data-slot='field-label']:not([data-visually-hidden]) {
       position: relative;
-      z-index: 1;
+      /* Above the line of the box, also the one that a field draws itself. */
+      z-index: 2;
       justify-self: start;
       margin-block-end: calc(-1 * var(--cw-half));
       margin-inline: var(--cw-cell) calc(2 * var(--cw-cell));
@@ -26,6 +31,23 @@
       hyphenate-limit-chars: 14 5 5;
       hyphens: auto;
       overflow-wrap: anywhere;
+
+      /*
+       * Its lower half lies over the control. For a finger the lowest part is a part of the control, which is 44 px high then.
+       * The middle stays with the name: a press there gives a select the focus and does not open it.
+       */
+      @media (pointer: coarse) {
+        [data-slot='field'][data-orientation='vertical']:not([data-control='checkbox'], [data-control='switch']) > & {
+          pointer-events: none;
+
+          &::before {
+            position: absolute;
+            inset: 0 0 8px;
+            pointer-events: auto;
+            content: '';
+          }
+        }
+      }
 
       [data-slot='field']:is(:focus-within, :has([data-popup-open])) > & {
         color: var(--ui-color-text);
@@ -54,6 +76,8 @@
       font-weight: var(--ui-weight-strong);
     }
 
+    /* @unstyled field-description invalid: the help is still true */
+    /* @unstyled field-description disabled: it often says who can change what is off here */
     [data-slot='field-description'],
     [data-slot='field-error'] {
       margin-inline: calc(2 * var(--cw-cell)) 0;
@@ -76,18 +100,23 @@
     }
 
     [data-slot='field'][data-orientation='vertical']:not([data-appearance='cell'], [data-appearance='chip'])
-      > [data-slot='field-control']
-      > :is([data-slot='text-field'], [data-slot='select-trigger']) {
-      min-block-size: var(--cw-field);
-      padding-block: var(--cw-half) max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half));
+      > [data-slot='field-control'] {
+      > :is([data-slot='field-frame'], [data-slot='select-trigger']),
+      > [data-slot='number-field'] > [data-slot='field-frame'] {
+        min-block-size: var(--cw-field);
+        --_end: max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half));
+
+        padding-block: var(--cw-half) var(--_end);
+      }
     }
 
-    [data-slot='field'][data-orientation='horizontal']:not([data-appearance='cell'], [data-appearance='chip']) {
+    [data-slot='field'][data-orientation='horizontal'][data-appearance='form'] {
       grid-template-columns: minmax(14ch, 1fr) minmax(0, 2fr);
       column-gap: calc(2 * var(--cw-cell));
 
       > [data-slot='field-label'] {
-        margin: calc((var(--ui-control-md) - var(--cw-line)) / 2) 0 0;
+        align-self: start;
+        margin: calc((var(--ui-control-md) - var(--cw-line)) / 2) 0;
         padding: 0;
         background: none;
       }
@@ -99,6 +128,13 @@
       > :is([data-slot='field-description'], [data-slot='field-error']) {
         margin-inline: 0;
       }
+
+      /* As high as the box of any other control, with its mark in the middle. */
+      &:is([data-control='checkbox'], [data-control='switch']) > [data-slot='field-control'] {
+        display: flex;
+        align-items: center;
+        min-block-size: var(--ui-control-md);
+      }
     }
 
     [data-slot='field'][data-disabled] > [data-slot='field-label'] {
@@ -109,8 +145,89 @@
       color: var(--ui-color-danger-text);
     }
 
-    [data-slot='field-control'] {
-      grid-column: 1;
+    /*
+     * Choices, a slider and segments have no box of their own, so the field draws one, with the name in its edge as over every
+     * other control. Cards have boxes, and the name stands above them.
+     */
+    [data-slot='field'][data-orientation='vertical'][data-appearance='form'][data-control='group'] {
+      --_edge: 1px solid var(--ui-color-border-control);
+
+      &[data-invalid] {
+        --_edge: 2px solid var(--ui-color-danger);
+      }
+
+      &[data-disabled] {
+        --_edge: 1px dotted var(--ui-color-border-control);
+      }
+
+      > [data-slot='field-control']:not(:has(> [data-appearance='card'])) {
+        min-block-size: var(--cw-field);
+        padding: var(--cw-half) calc(2 * var(--cw-cell)) max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half));
+
+        /* A line that takes no room, so the lines in it stand on those of the page. */
+        &::before {
+          position: absolute;
+          z-index: 1;
+          inset: 0;
+          border: var(--_edge);
+          pointer-events: none;
+          content: '';
+        }
+      }
+
+      &:has(> [data-slot='field-control'] > [data-appearance='card']) > [data-slot='field-label'] {
+        margin-block-end: 0;
+        background: none;
+      }
+    }
+
+    /* One box or switch has no edge to cut a name into: they stand in one line. The names of a list of them are in one column. */
+    [data-slot='field'][data-orientation='vertical']:is([data-control='checkbox'], [data-control='switch']) {
+      column-gap: var(--cw-cell);
+      /* With the space of a form around it, it is as high as a row of a list. */
+      padding-block: calc((var(--cw-nav-row) - var(--cw-half) - var(--cw-line)) / 2);
+
+      > [data-slot='field-label'] {
+        justify-self: stretch;
+        margin: 0;
+        padding: 0;
+        background: none;
+        font-weight: var(--ui-weight-regular);
+      }
+
+      > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-inline: 0;
+      }
+
+      &:not([data-disabled], [data-invalid]) > [data-slot='field-label'] {
+        color: var(--ui-color-text);
+      }
+    }
+
+    /* A switch stands at the end of its line. One dot in each cell leads the eye to it. */
+    [data-slot='field'][data-orientation='vertical'][data-control='switch'] > [data-slot='field-label'] {
+      display: flex;
+      align-items: flex-end;
+
+      &::after {
+        flex: 1;
+        block-size: var(--cw-line);
+        margin-inline-start: var(--cw-cell);
+        background: radial-gradient(circle, var(--ui-color-border) 0.75px, transparent 1.25px) right center /
+          var(--cw-cell) var(--cw-cell) repeat-x;
+        content: '';
+      }
+    }
+
+    /* Words in place of a name: the message stands close below them. */
+    [data-slot='field'][data-appearance='plain'] > :is([data-slot='field-description'], [data-slot='field-error']) {
+      margin-inline: 0;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='field'][data-disabled] > [data-slot='field-label'] {
+        color: GrayText;
+      }
     }
   }
 }

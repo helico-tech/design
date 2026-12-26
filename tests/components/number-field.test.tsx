@@ -448,7 +448,8 @@ describe.each(designs)('NumberField in $id', (design) => {
     );
     const input = screen.getByRole('textbox');
     await input.click();
-    await userEvent.keyboard('+1{Escape}');
+    // In a design with the number at the end, a press in the middle puts the caret in front of it.
+    await userEvent.keyboard('{ArrowRight}+1{Escape}');
     await expect.element(input).toHaveValue('7');
     await expect.element(screen.getByRole('dialog')).toBeVisible();
     await userEvent.keyboard('{Escape}');

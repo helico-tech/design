@@ -1,0 +1,232 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* @unstyled segmented-control-thumb: the chosen segment is a plate itself, and nothing slides here */
+
+    /* Cells in one box. The lines take no room, so the words stand in the cells. */
+    [data-slot='segmented-control'] {
+      --_edge: var(--ui-color-border-control);
+      --_height: var(--ui-control-md);
+      --_air: calc(2 * var(--cw-cell));
+
+      isolation: isolate;
+      min-block-size: var(--_height);
+      color: var(--ui-color-text);
+      vertical-align: top;
+      user-select: none;
+
+      &[data-size='sm'] {
+        --_height: var(--ui-control-sm);
+        --_air: var(--cw-cell);
+      }
+
+      &[data-size='lg'] {
+        --_height: var(--ui-control-lg);
+        --_air: calc(3 * var(--cw-cell));
+      }
+
+      /* Segments of the same width need the room for the words. */
+      &[data-full-width] {
+        --_air: var(--cw-cell);
+      }
+
+      &[data-invalid] {
+        --_edge: var(--ui-color-danger);
+      }
+
+      &[data-readonly]:not([data-disabled]) {
+        --_edge: var(--ui-color-separator);
+
+        box-shadow: inset 0 -1px 0 var(--_edge);
+      }
+
+      /* Over the ground of a segment, and below the plate. */
+      &::after {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        border: 1px solid var(--_edge);
+        pointer-events: none;
+        content: '';
+      }
+
+      /* Wrong: also around the plate. */
+      &[data-invalid]::after {
+        z-index: 3;
+        border-width: 2px;
+      }
+
+      &[data-readonly]:not([data-disabled])::after {
+        display: none;
+      }
+
+      &[data-disabled]::after {
+        border-style: dotted;
+      }
+
+      /* The box of the field is the box of the cells. They are one line high there, as the text of every field. */
+      [data-slot='field'][data-orientation='vertical'][data-appearance='form'] > [data-slot='field-control'] > & {
+        --_height: var(--cw-line);
+
+        box-shadow: none;
+
+        &::after {
+          display: none;
+        }
+      }
+    }
+
+    [data-slot='segment'] {
+      gap: var(--cw-cell);
+      min-inline-size: min-content;
+      padding: calc((var(--_height) - var(--cw-line)) / 2) var(--_air);
+      cursor: pointer;
+
+      /* Narrower than its longest word in a place that is too small, and not wider than the others. */
+      [data-full-width] > & {
+        min-inline-size: 0;
+      }
+
+      /* With only an icon: four cells, or 48 px for a finger. */
+      &:has(> [data-slot='segment-icon']:only-child) {
+        flex-shrink: 0;
+        min-inline-size: max(4 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell)));
+        padding-inline: 0;
+      }
+
+      /* The line between two cells. Beside the plate its edge is the line. */
+      ~ [data-slot='segment']:not([data-checked])::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        border-inline-start: 1px solid var(--_edge);
+        content: '';
+      }
+
+      /* A hidden input stands between them. */
+      &[data-checked] + input + [data-slot='segment']::before {
+        display: none;
+      }
+
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2) 0;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      /* The plate: this one is on. */
+      &[data-checked]:not([data-disabled]) {
+        z-index: 2;
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+        font-weight: var(--ui-weight-strong);
+
+        /* It is on already, so the pointer only draws a line under its name. */
+        &:is(:hover, :active, [data-look='hover'], [data-look='active']) {
+          text-decoration: underline;
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 4;
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+
+        /* An amber ring around the light plate of the dark needs a line between them. */
+        &[data-checked] {
+          box-shadow:
+            0 0 0 3px var(--ui-color-focus),
+            inset 0 0 0 1px var(--ui-color-on-selection-focused);
+        }
+      }
+
+      [data-readonly] > &[data-slot] {
+        cursor: default;
+
+        &:not([data-checked]) {
+          background: none;
+          color: var(--ui-color-text-secondary);
+        }
+
+        /* A quiet plate: people can read it and not change it. */
+        &[data-checked] {
+          background: var(--ui-color-selected);
+          color: var(--ui-color-text);
+          text-decoration: none;
+        }
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+
+        /* Still on: a heavy box around it, as around a card that is chosen. */
+        &[data-checked] {
+          box-shadow: inset 0 0 0 2px var(--ui-color-text-disabled);
+          font-weight: var(--ui-weight-strong);
+        }
+      }
+    }
+
+    [data-slot='segment-icon'] {
+      block-size: var(--cw-line);
+    }
+
+    /* Never cut: the name goes on below itself. */
+    [data-slot='segment-label'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      min-inline-size: 0;
+      overflow: visible;
+      overflow-wrap: anywhere;
+      text-align: center;
+      white-space: normal;
+
+      :not([data-full-width]) > * > & {
+        overflow-wrap: break-word;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='segmented-control'] {
+        --_edge: ButtonText;
+
+        &[data-disabled] {
+          --_edge: GrayText;
+        }
+      }
+
+      [data-slot='segment'][data-slot] {
+        &[data-checked]:not([data-disabled]) {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+
+          &[data-checked] {
+            outline: 3px solid GrayText;
+            outline-offset: -3px;
+          }
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px solid CanvasText;
+          outline-offset: 1px;
+        }
+      }
+    }
+  }
+}

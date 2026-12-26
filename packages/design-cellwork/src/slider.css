@@ -1,0 +1,227 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A thin line, a heavy part that says how much, and a handle of one cell. */
+    [data-slot='slider'] {
+      /* One cell, or two for a finger. */
+      --_thumb: var(--cw-cell);
+      --_long: var(--cw-line);
+      --_rest: var(--ui-color-border);
+      --_fill: var(--ui-color-text);
+      --_face: var(--ui-color-accent);
+      --_edge: var(--cw-accent-line);
+
+      &[data-size='sm'] {
+        --_long: calc(var(--cw-line) - 6px);
+      }
+
+      @media (pointer: coarse) {
+        --_thumb: calc(2 * var(--cw-cell));
+        --_long: calc(1.5 * var(--cw-line));
+
+        &[data-size='sm'] {
+          --_long: var(--cw-line);
+        }
+      }
+
+      &[data-invalid] {
+        --_rest: var(--ui-color-danger);
+        --_fill: var(--ui-color-danger);
+        --_edge: var(--ui-color-danger);
+      }
+
+      &[data-disabled] {
+        --_rest: var(--ui-color-text-disabled);
+        --_fill: var(--ui-color-text-disabled);
+        --_face: var(--cw-ground);
+        --_edge: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* In a field it is as high as a line of text, and stands where that would stand. */
+      [data-slot='field'][data-orientation='vertical'][data-appearance='form']
+        > [data-slot='field-control']
+        > &[data-orientation='horizontal'] {
+        --_line: var(--cw-line);
+      }
+    }
+
+    [data-slot='slider-control'] {
+      cursor: pointer;
+
+      &[data-disabled] {
+        cursor: default;
+      }
+    }
+
+    [data-slot='slider-track'] {
+      block-size: 4px;
+      background: linear-gradient(var(--_rest) 0 0) 0 2px / 100% 1px no-repeat;
+
+      &[data-orientation='vertical'] {
+        inline-size: 4px;
+        block-size: 100%;
+        background: linear-gradient(var(--_rest) 0 0) 2px 0 / 1px 100% no-repeat;
+      }
+
+      /* Dots, one in each half cell: a line that is not there for you. */
+      &[data-disabled] {
+        background: repeating-linear-gradient(to right, var(--_rest) 0 2px, transparent 2px calc(var(--cw-cell) / 2)) 0
+          2px / 100% 1px no-repeat;
+
+        &[data-orientation='vertical'] {
+          background: repeating-linear-gradient(var(--_rest) 0 2px, transparent 2px calc(var(--cw-cell) / 2)) 2px 0 /
+            1px 100% no-repeat;
+        }
+      }
+    }
+
+    [data-slot='slider-indicator'] {
+      background: var(--_fill);
+    }
+
+    [data-slot='slider-thumb'] {
+      inline-size: var(--_thumb);
+      block-size: var(--_long);
+      border: 1px solid var(--_edge);
+      background: var(--_face);
+
+      &[data-orientation='vertical'] {
+        inline-size: var(--_long);
+        block-size: var(--_thumb);
+      }
+
+      /* The place to press: 24 px, or 48 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      /* Wrong: a heavier line too, for people who do not see the red. */
+      [data-invalid] & {
+        outline: 1px solid var(--_edge);
+      }
+
+      &:not([data-disabled]):hover,
+      [data-look='hover'] & {
+        background: var(--ui-color-accent-hover);
+      }
+
+      /* A press on the line drags the nearest handle, not both. */
+      &:not([data-disabled]):active,
+      [data-dragging] &:is(:focus-within, :nth-child(2):last-child),
+      [data-look='active'] & {
+        outline: 1px solid var(--ui-color-text);
+        background: var(--ui-color-accent-active);
+      }
+
+      &:has(:focus-visible),
+      [data-look='focus'] & {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+
+      /* An amber ring around an amber handle needs a line between them. */
+      &:has(:focus-visible):not([data-disabled]),
+      [data-look='focus'] & {
+        border-color: var(--ui-color-on-accent);
+      }
+    }
+
+    /* @unstyled marked: the marks themselves show it */
+    [data-slot='slider-marks'] {
+      /* Below the heavy part of the line. */
+      z-index: -1;
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+
+      [data-orientation='vertical'] > & {
+        padding-inline-start: var(--cw-cell);
+      }
+    }
+
+    /* A ruler: the ticks hang on the line, and the names stand below them on a line of the grid. */
+    [data-slot='slider-mark']::before {
+      position: absolute;
+      inset-block-start: calc(var(--_line) / -2);
+      inset-inline-start: -0.5px;
+      inline-size: 1px;
+      block-size: calc(var(--_long) / 2);
+      background: var(--_rest);
+      content: '';
+    }
+
+    [data-orientation='vertical'] > * > [data-slot='slider-mark']::before {
+      inset-block-start: 0;
+      inset-inline-start: calc(var(--ui-target-size) / -2 - var(--cw-cell));
+      inline-size: calc(var(--_long) / 2);
+      block-size: 1px;
+    }
+
+    [data-slot='slider-mark-label'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--cw-line);
+    }
+
+    /* @unstyled slider-value invalid: the line is red, and a number reads best in the colour of the text */
+    [data-slot='slider-value'] {
+      font-variant-numeric: tabular-nums;
+      margin-inline-start: calc(2 * var(--cw-cell));
+
+      [data-orientation='vertical'] > & {
+        margin-inline-start: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='slider'][data-orientation] {
+        --_rest: CanvasText;
+        --_fill: CanvasText;
+        --_face: ButtonFace;
+        --_edge: ButtonText;
+
+        color: CanvasText;
+        /* The heavy part says the value, and the colours of the system would take it away. */
+        forced-color-adjust: none;
+
+        &[data-disabled] {
+          --_rest: GrayText;
+          --_fill: GrayText;
+          --_edge: GrayText;
+
+          color: GrayText;
+        }
+      }
+
+      [data-slot='slider-marks'] {
+        color: inherit;
+      }
+
+      /* An empty track with a line around it, so that nobody takes the rest for a part of the value. */
+      [data-slot='slider-track'][data-slot] {
+        outline: 1px solid var(--_rest);
+        background: Canvas;
+      }
+
+      [data-slot='slider-thumb'][data-slot] {
+        border: 2px solid var(--_edge);
+        &,
+        [data-dragging] &:is(:focus-within, :nth-child(2):last-child) {
+          background: ButtonFace;
+        }
+
+        &:has(:focus-visible),
+        [data-look='focus'] & {
+          outline: 3px solid Highlight;
+          outline-offset: 1px;
+        }
+      }
+    }
+  }
+}

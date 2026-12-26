@@ -1,0 +1,79 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The lines of a field, one on each line of the grid. The line of the frame lies in the air around them. */
+    [data-slot='text-area-input'] {
+      margin-block: -1px;
+      /* Not on the scope: a design inside this one would inherit it. */
+      caret-shape: block;
+      outline: none;
+      /* The browser brings only the words into view. This brings the box and its ring along. */
+      scroll-margin-block: calc(var(--cw-half) + 4px);
+      scrollbar-width: thin;
+    }
+
+    /*
+     * Cut into the lower edge of the box, as a name is cut into the upper one: it says how much is in there. The space above it
+     * makes the box a number of half lines high.
+     */
+    [data-slot='text-area-count'] {
+      font-variant-numeric: tabular-nums;
+      z-index: 1;
+      margin-block: calc(1px + mod(-1 * var(--_end), var(--cw-half))) calc(-1 * (var(--cw-half) + 1px + var(--_end)));
+      margin-inline-end: calc(-1 * var(--cw-cell));
+      padding-inline: var(--cw-cell);
+      background: var(--cw-ground);
+      color: var(--ui-color-text-secondary);
+      user-select: none;
+
+      /* These have no edge to cut into, so it is the last line in them. */
+      :is([data-appearance='cell'], [data-appearance='plain']) > & {
+        margin-block: 1px -1px;
+        margin-inline-end: 0;
+        padding-inline: 0;
+        background: none;
+      }
+
+      [data-appearance='chip'] > & {
+        margin-inline-end: 0;
+        padding-inline: 0;
+      }
+
+      /* One cell from the corner, also where the text stands closer to the line. */
+      [data-size='xs'][data-appearance='form'] > & {
+        margin-inline-end: 0;
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    /* Room for the half of the count that hangs below the box. The ring of the focus stays behind the count. */
+    [data-slot='field-frame'][data-kind='area']:not([data-appearance='cell'], [data-appearance='plain']):has(
+        > [data-slot='text-area-count']
+      ) {
+      isolation: auto;
+      margin-block-end: var(--cw-half);
+
+      &::after {
+        display: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      /* Firefox lays a ground behind words, and in a low box it covers the line of the box. */
+      [data-slot='text-area-input'] {
+        --ui-color-text-placeholder: GrayText;
+
+        color: CanvasText;
+        forced-color-adjust: none;
+
+        [data-disabled] > & {
+          color: GrayText;
+        }
+      }
+    }
+  }
+}

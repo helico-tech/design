@@ -1,0 +1,157 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='checkbox-group'] {
+      gap: 0;
+
+      &[data-orientation='horizontal'] {
+        column-gap: calc(3 * var(--cw-cell));
+      }
+
+      &[data-appearance='card'] {
+        gap: var(--cw-half);
+
+        &[data-orientation='horizontal'] {
+          column-gap: var(--cw-cell);
+        }
+      }
+
+      &[data-appearance='list'] {
+        /* As wide as its words: a click beside them is no choice. */
+        > * {
+          align-self: flex-start;
+        }
+
+        > [data-slot='checkbox'],
+        > [data-slot='checkbox-group-all'] > [data-slot='checkbox'] {
+          padding-block: calc((var(--cw-nav-row) - var(--cw-line)) / 2);
+        }
+      }
+
+      /* In the box of a field the first line stands where the text of every field stands. */
+      [data-slot='field'][data-orientation='vertical'][data-appearance='form']
+        > [data-slot='field-control']
+        > &[data-appearance='list'] {
+        margin-block: calc((var(--cw-line) - var(--cw-nav-row)) / 2);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* The box that switches the others is the root of a tree: a trunk below it and a branch to each one. */
+    [data-slot='checkbox-group-all'] {
+      display: flex;
+
+      [data-orientation='vertical'][data-appearance='list'] > & ~ [data-slot='checkbox'] {
+        margin-inline-start: calc(4 * var(--cw-cell));
+
+        &::before,
+        &::after {
+          position: absolute;
+          inset-inline-start: calc(-2.5 * var(--cw-cell));
+          content: '';
+        }
+
+        &::before {
+          inset-block: 0;
+          border-inline-start: 1px solid var(--ui-color-border);
+        }
+
+        &:last-child::before {
+          inset-block-end: calc(100% - var(--cw-nav-row) / 2);
+        }
+
+        &::after {
+          inset-block-start: calc(var(--cw-nav-row) / 2);
+          inline-size: calc(2 * var(--cw-cell));
+          border-block-start: 1px solid var(--ui-color-border);
+        }
+      }
+
+      /* Above a row of cards, and in one line with their boxes. */
+      [data-appearance='card'] > & {
+        flex: 1 0 100%;
+        padding-inline-start: calc(2 * var(--cw-cell));
+      }
+    }
+
+    [data-slot='checkbox-group'][data-appearance='card'] > [data-slot='checkbox'] {
+      --_edge: var(--ui-color-border-control);
+
+      align-content: start;
+      /* The line of a card is a part of its first cell. */
+      padding: calc(var(--cw-half) - 1px) calc(2 * var(--cw-cell) - 1px);
+      border: 1px solid var(--_edge);
+
+      &:is(:hover, [data-look='hover']) {
+        --_edge: var(--ui-color-text);
+
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_edge: var(--ui-color-text);
+
+        background: var(--ui-color-active);
+      }
+
+      /* The chosen one has a line of two pixels in the colour of the text, and a bold name. */
+      &:has(> [data-checked]) {
+        --_edge: var(--ui-color-text);
+
+        outline: 1px solid var(--_edge);
+        outline-offset: -2px;
+
+        > [data-slot$='-label'] {
+          font-weight: var(--ui-weight-strong);
+        }
+      }
+
+      [data-invalid] > &:not([data-disabled]) {
+        --_edge: var(--ui-color-danger);
+      }
+
+      &:has(> [data-readonly]) {
+        --_edge: var(--ui-color-separator);
+
+        background: none;
+
+        &:has(> [data-checked]) {
+          --_edge: var(--ui-color-border);
+        }
+      }
+
+      &[data-disabled] {
+        --_edge: var(--ui-color-border-control);
+
+        border-style: dotted;
+        background: none;
+
+        &:has(> [data-checked]) {
+          --_edge: var(--ui-color-text-disabled);
+
+          outline: 0;
+          border-style: solid;
+
+          > [data-slot$='-label'] {
+            font-weight: var(--ui-weight-regular);
+          }
+        }
+      }
+
+      @media (forced-colors: active) {
+        &:has(> [data-checked]) {
+          outline-width: 2px;
+          outline-offset: -3px;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+        }
+      }
+    }
+  }
+}
