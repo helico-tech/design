@@ -5,6 +5,8 @@
   [data-design='pebblework'] {
     --pb-cell-pad: 8px;
     --pb-control-hero: 56px;
+    --pb-danger-active: light-dark(#851010, #ffdad4);
+    --pb-danger-hover: light-dark(#9e1414, #ffcbc4);
     --pb-field-lg: 64px;
     --pb-field-md: 56px;
     --pb-field-sm: 40px;
@@ -26,7 +28,7 @@
     --pb-radius-inner: 4px;
     --pb-stone-pad: 20px;
     --pb-tonal: light-dark(#e1e3cb, #40443a);
-    --pb-tonal-on: light-dark(#4f5638, #c9cdb4);
+    --pb-tonal-on: light-dark(#4f5638, #a9ae92);
     --ui-color-accent: light-dark(#576421, #bece7f);
     --ui-color-accent-active: light-dark(#3f4a11, #daea98);
     --ui-color-accent-hover: light-dark(#4b5719, #cbdb8c);

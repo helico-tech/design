@@ -42,12 +42,22 @@
     [data-region='sidebarBar'] {
       --ui-icon-sm: var(--ui-icon-md);
 
+      /* The icon of the button ends where the badges below it end. */
+      --_end: 28px;
+
       padding-block: 24px 12px;
-      padding-inline: 20px 12px;
+      padding-inline: 20px calc(var(--_end) - (var(--ui-control-sm) - var(--ui-icon-md)) / 2);
 
       [data-density='compact'] & {
+        --_end: 20px;
+
         padding-block: 12px 4px;
-        padding-inline: 12px 8px;
+        padding-inline-start: 12px;
+      }
+
+      /* A quiet button has air of its own. On touch the name needs this room. */
+      > [data-slot='app-shell-row'] {
+        gap: 4px;
       }
 
       /* The strip is one icon wide: the mark above, the button below it. */
@@ -67,10 +77,11 @@
     [data-region='contentBar'] {
       container: pb-content-bar / inline-size;
       gap: 4px;
-      padding: 20px var(--ui-pane-padding) 0;
+      /* The air below keeps what scrolls away from the buttons. The page and the inspector start with the rest of it. */
+      padding: 20px var(--ui-pane-padding) 12px;
 
       [data-density='compact'] & {
-        padding-block-start: 12px;
+        padding-block: 12px 8px;
       }
 
       [data-narrow] & {
@@ -78,6 +89,12 @@
         justify-content: center;
         padding: 4px 8px;
       }
+    }
+
+    /* `ui` lets the search give way before the title is cut, down to this smallest width. */
+    [data-region='contentBar'] [data-part='search'] {
+      min-inline-size: 100px;
+      max-inline-size: 200px;
     }
 
     /* Little room beside the title: a smaller name and smaller buttons, before the name is cut. */
@@ -96,9 +113,32 @@
         --ui-control-lg: var(--ui-control-md);
         --pb-control-hero: var(--ui-control-md);
       }
+    }
 
-      [data-region='contentBar'] [data-part='search'] {
-        min-inline-size: 100px;
+    /* A tablet beside an open sidebar: once more smaller, because the name, the search and the main action all stay. */
+    @container pb-content-bar (inline-size < 520px) {
+      :scope:not([data-density='compact'])
+        [data-region='contentBar']
+        > [data-slot='app-shell-row']:has([data-part='title']):has([data-part='actions']) {
+        gap: 8px;
+
+        > [data-slot='app-shell-side'] {
+          gap: 8px;
+        }
+
+        [data-slot='app-shell-title'] {
+          font-size: var(--ui-text-ui-xl);
+          line-height: var(--ui-leading-ui-xl);
+        }
+
+        [data-slot='app-shell-subtitle'] {
+          font-size: var(--ui-text-ui-sm);
+          line-height: var(--ui-leading-ui-sm);
+        }
+
+        [data-slot='button'][data-variant='primary'] {
+          padding-inline: 14px;
+        }
       }
     }
 
@@ -128,6 +168,12 @@
     :scope:not([data-narrow]) [data-region='contentBar'] [data-part='inspectorToggle']:last-child {
       position: relative;
       inset-inline-end: calc((var(--ui-icon-md) - var(--ui-control-lg)) / 2);
+    }
+
+    /* On a phone the bar is wider than the page below it. */
+    :scope[data-narrow] [data-region='contentBar'] [data-part='inspectorToggle']:last-child {
+      position: relative;
+      inset-inline-end: -6px;
     }
 
     /* A page without a sidebar has no menu on a phone. What stood in it gets a row of its own, and the search takes the room. */
@@ -165,19 +211,14 @@
         max-inline-size: none;
       }
 
-      /* The person is a stone of its own at the foot of the column. */
+      /* The person is a pill at the foot of the column, in the tone of every other second button. */
       [data-part='account'] > [data-slot='button'] {
         --_h: max(var(--pb-nav-row), 48px);
-        --_r: 0.3;
-        --_face: color-mix(in srgb, var(--ui-color-text) 6%, transparent);
-        --_text: var(--ui-color-text);
+        --_face: var(--pb-tonal);
+        --_text: var(--pb-on-tonal);
 
         justify-content: flex-start;
         padding-inline: 15px;
-
-        &:is(:active, [data-look='active']) {
-          --_r: 0.2;
-        }
       }
 
       /* A name without a button stands below the names of the pages. */
@@ -294,12 +335,6 @@
       }
     }
 
-    /* `ui` lets the search give way before the title is cut, down to this smallest width. */
-    [data-region='contentBar'] [data-part='search'] {
-      min-inline-size: 120px;
-      max-inline-size: 200px;
-    }
-
     [data-slot='app-shell-brand'] {
       gap: 12px;
       font-size: var(--ui-text-ui-lg);
@@ -358,10 +393,10 @@
         visibility var(--ui-duration-slow);
 
       &[data-pane='inspector'] {
-        margin-block: 20px;
+        margin-block: 8px 20px;
 
         [data-density='compact'] & {
-          margin-block: 12px 16px;
+          margin-block: 4px 16px;
         }
 
         border-start-start-radius: var(--ui-radius-xl);
@@ -421,15 +456,28 @@
     [data-slot='app-shell-content'] {
       /* The first stone starts level with the inspector. */
       &[data-content='page'] {
-        padding-block-start: 20px;
+        padding-block-start: 8px;
 
         [data-density='compact'] & {
+          padding-block-start: 4px;
+        }
+
+        /* On a phone the title and the views scroll with the page. */
+        [data-narrow] & {
+          padding-block-start: 20px;
+        }
+
+        [data-narrow][data-density='compact'] & {
           padding-block-start: 12px;
         }
       }
 
       &[data-content='flush'] {
-        padding: 12px var(--ui-pane-padding) var(--ui-pane-padding);
+        padding: 0 var(--ui-pane-padding) var(--ui-pane-padding);
+
+        [data-narrow] & {
+          padding-block-start: 12px;
+        }
       }
 
       [data-slot='app-shell-center']:has(> [data-region='contentFooter']) & {

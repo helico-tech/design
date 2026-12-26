@@ -119,6 +119,21 @@
       "text": "ui.color.blue-line",
       "grounds": ["ui.color.raised"],
       "minimum": 3
+    },
+    {
+      "text": "ui.color.on-danger",
+      "grounds": ["pb.danger-hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.on-danger",
+      "grounds": ["pb.danger-active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.info-text",
+      "grounds": ["ui.color.info-tint"],
+      "minimum": 4.5
     }
   ]
 }

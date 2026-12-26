@@ -821,7 +821,7 @@
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.788235294117647, 0.803921568627451, 0.7058823529411765]
+        "components": [0.6627450980392157, 0.6823529411764706, 0.5725490196078431]
       }
     },
     "on-tonal-on": {
@@ -892,6 +892,20 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [0.8980392156862745, 0.8941176470588236, 0.8549019607843137]
+      }
+    },
+    "danger-hover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1.0, 0.796078431372549, 0.7686274509803922]
+      }
+    },
+    "danger-active": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1.0, 0.8549019607843137, 0.8313725490196079]
       }
     }
   }

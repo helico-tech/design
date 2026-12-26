@@ -52,6 +52,12 @@
       }
     }
 
+    /* One row with an icon: the words of all the others start in line with its word. */
+    [data-slot='menu']:has([data-slot='menu-item-icon'])
+      [data-slot='menu-item']:not(:has(> [data-slot='menu-item-icon'])) {
+      padding-inline-start: calc(24px + var(--ui-icon-md));
+    }
+
     [data-slot='menu-item-icon'] {
       color: var(--ui-color-text-secondary);
 

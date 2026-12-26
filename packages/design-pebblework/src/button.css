@@ -77,15 +77,13 @@
       &[data-tone='danger'] {
         --_face: var(--ui-color-danger);
         --_text: var(--ui-color-on-danger);
-        /* Darker in light and lighter in dark, as the green one. */
-        --_over: var(--ui-color-text);
 
         &:is(:hover, [data-look='hover']) {
-          --_veil: var(--pb-veil-hover);
+          --_face: var(--pb-danger-hover);
         }
 
         &:is(:active, [data-look='active']) {
-          --_veil: var(--pb-veil-active);
+          --_face: var(--pb-danger-active);
         }
       }
     }

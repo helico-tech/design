@@ -95,28 +95,38 @@
 
     /*
      * The gap of 2 px between two stones shows where more text is hidden. Two covers move with the text, and hide the gaps
-     * at the start and at the end of it. The padding has room for a ring of the focus, which this box would cut.
+     * at the start and at the end of it. They are 1 px larger on each side, or a screen of 150% shows a pale line where the
+     * edge falls between two pixels. The padding has room for a ring of the focus, which this box would cut. A long text is
+     * a tab stop: its gaps are edges outside the part that scrolls, or halves of letters would lie on them.
      */
     [data-slot='dialog-body'] {
       --_cover: linear-gradient(var(--ui-color-overlay) 0 0);
       --_seam: linear-gradient(var(--ui-color-canvas) 0 0);
 
       margin-block-start: 8px;
-      padding: 8px var(--_pad);
+      padding: calc(8px - var(--pb-gap)) var(--_pad);
+      border-block: var(--pb-gap) solid transparent;
       background:
-        var(--_cover) 0 0 / 100% var(--pb-gap) local,
-        var(--_cover) 0 100% / 100% var(--pb-gap) local,
-        var(--_seam) 0 0 / 100% var(--pb-gap) scroll,
-        var(--_seam) 0 100% / 100% var(--pb-gap) scroll;
+        var(--_cover) 0 0 / 100% calc(var(--pb-gap) + 2px) local,
+        var(--_cover) 0 100% / 100% calc(var(--pb-gap) + 2px) local,
+        var(--_seam) 0 1px / 100% var(--pb-gap) scroll,
+        var(--_seam) 0 calc(100% - 1px) / 100% var(--pb-gap) scroll;
       background-repeat: no-repeat;
       scrollbar-width: thin;
+
+      &[tabindex='0'] {
+        border-color: var(--ui-color-canvas);
+        background: none;
+      }
 
       &:last-child,
       &:nth-last-child(2):not(:has(+ [data-slot='dialog-footer'])) {
         padding-block-end: var(--_pad);
+        border-block-end: 0;
       }
 
       &:focus-visible {
+        border-color: transparent;
         border-radius: var(--ui-radius-md);
         outline: 3px solid var(--ui-color-focus);
         outline-offset: -3px;

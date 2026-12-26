@@ -5,7 +5,8 @@
       --_r: min(var(--ui-radius-md), calc(var(--_h) * 0.3));
       --_edge: var(--ui-color-border-control);
       --_line: 1px;
-      --_inset: calc(var(--_h) * 0.28);
+      /* At least as far as the words in the list of a Select. */
+      --_inset: max(15px, calc(var(--_h) * 0.28));
       --_face: var(--ui-color-raised);
 
       position: relative;
@@ -31,6 +32,8 @@
       }
 
       &:is(:focus-visible, [data-look='focus']) {
+        --_edge: var(--ui-color-focus);
+
         outline: 3px solid var(--ui-color-focus);
         outline-offset: 2px;
       }
@@ -38,12 +41,14 @@
 
     [data-slot='select-trigger'][data-size='xs'] {
       --_h: var(--pb-control-box-xs, var(--ui-control-xs));
+      --_inset: calc(var(--_h) * 0.28);
 
       gap: 4px;
     }
 
     [data-slot='select-trigger'][data-size='sm'] {
       --_h: var(--pb-control-box-sm, var(--ui-control-sm));
+      --_inset: calc(var(--_h) * 0.28);
 
       gap: 6px;
     }

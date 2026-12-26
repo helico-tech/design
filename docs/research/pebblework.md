@@ -149,10 +149,12 @@ Names in the kit: lake (blue), clay (orange), river (teal), sand (yellow), heath
 |---|---|---|---|
 | `--pb-tonal` | `#E1E3CB` | `#40443A` | second-tone button, segments, filters |
 | `--pb-on-tonal` | `#3D422B` | `#E2E5CF` | text on it |
-| `--pb-tonal-on` | `#4F5638` | `#C9CDB4` | a toggle or segment that is on |
+| `--pb-tonal-on` | `#4F5638` | `#A9AE92` | a toggle or segment that is on. Dark is quieter than the main action (1.35:1) |
 | `--pb-on-tonal-on` | `#FFFFFF` | `#2C311C` | text on it |
 | `--pb-lime` | `#DAEA98` | `#404C0A` | the open page in the navigation. Does not follow a local accent |
 | `--pb-on-lime` | `#404C0A` | `#DAEA98` | text on it |
+| `--pb-danger-hover` | `#9E1414` | `#FFCBC4` | the filled danger button under the pointer |
+| `--pb-danger-active` | `#851010` | `#FFDAD4` | the same while pressed |
 
 **Private tokens that come with a later component.** No CSS uses them yet, so they are not in the token files of the first build. Add each one together with the component that needs it, and add its pair to `tokens/contrast.json` in the same change.
 
@@ -580,13 +582,13 @@ The box is as `text-field`, plus: `hover` layer 8%; `active` corner 0.15 and lay
 
 `field`: label above, gap 8 (compact 4). `horizontal`: label 2 parts, control 3 parts. `field-label` 14, 600; pale when `disabled`. `field-required` in `danger-text`. `field-control` sets the taller boxes. `field-description` 13 secondary. `field-error` 13, 500, `danger-text`, icon 16, drops in when `invalid`; `field-error-text` may break.
 
-`form-section`: a stack of stones 2 px apart. Header, each field and footer are areas of their own (`surface`, padding `stone-pad`), 4 px corners inside, `radius-lg` at the ends. `form-section-title` 16, 600. `-description` secondary. `-body` is the stack. `-footer`: 0.8 of the padding, buttons at the end. No lines at all.
+`form-section`: a stack of stones 2 px apart. Header, each field and footer are areas of their own (`surface`, padding `stone-pad`), 4 px corners inside, `radius-lg` at the ends. `form-section-title` 16, 600. `-description` secondary. `-body` is the stack; from 600 wide two fields share a row, and with an odd number the first one has a row of its own. `-footer`: 0.8 of the padding, buttons at the end. No lines at all.
 
 ### 10.6 `dialog` and `confirm-dialog`
 
 Both: `overlay`, `radius-xl`, `shadow-dialog`, scrim `scrim`, in the middle. `dialog` sizes `sm` 400, `md` 560, `lg` 800; close button top right. Header 24 px padding, `dialog-title` 22, 600; `-description` secondary; `-body` scrolls; `-footer` buttons at the end, 8 apart. If the viewport is narrower than 600: a sheet at the bottom, full width, buttons share the width.
 
-`confirm-dialog`: 440 wide. `confirm-dialog-icon` stands on a stone of 48: a circle in `accent-tint`, or for `danger` a soft square in `danger-tint`. The way back is the second-tone button and has the focus, the danger is a filled button. `-error`: a stone in `danger-tint`. `-title`, `-description`, `-body`, `-footer`, `-backdrop`, `-viewport`: as the dialog.
+`confirm-dialog`: 440 wide. `confirm-dialog-icon` stands on a stone of 48: a circle in `info-tint` (it is no button, so it is not green), or for `danger` a soft square in `danger-tint`. The way back is the second-tone button and has the focus, the danger is a filled button. `-error`: a stone in `danger-tint`. `-title`, `-description`, `-body`, `-footer`, `-backdrop`, `-viewport`: as the dialog.
 
 ### 10.7 `tooltip`
 
@@ -606,7 +608,7 @@ Turned around: ground `text`, words `canvas`, 12, 500, corner 14, delay 500 ms, 
 
 | Slot | Look |
 |---|---|
-| `app-shell`, `-main`, `-content` | `canvas`. `page`: 20 above the content. `flush`: padding 12 above, `pane-padding` around; the page scrolls inside itself |
+| `app-shell`, `-main`, `-content` | `canvas`. `page`: 20 above the content, of which 12 (compact 8 of 12) belong to the bar, so that what scrolls away does not touch the buttons. `flush`: padding 12 above, `pane-padding` around; the page scrolls inside itself |
 | `-skip-link` | Pill in the accent, seen on focus |
 | `-bar`, `-row`, `-side`, `-part` | Rows with gaps of 12 (compact 8). The row of `views` and `viewActions` has 8 above it and controls of `control-md`. `sidebarBar` 24 from the top, `contentBar` 20 (compact 12 and 12). No line under a bar |
 | `-brand`, `-brand-icon`, `-brand-name` | Name 16, 600; unseen in the strip, but a screen reader still hears it. The mark is the only uneven stone: 40 (compact 28), `brand` |
@@ -615,11 +617,11 @@ Turned around: ground `text`, words `canvas`, 12, 500, corner 14, delay 500 ms, 
 | `-pane-scroll` | Thin scrollbar; `stone-pad` in the inspector |
 | `-resizer` | Nothing at rest. `hover`: a handle of 4 x 48. `active`: 4 x 80 in the accent. `focus`: full height |
 | `-drawer`, `-drawer-backdrop`, `-drawer-bar`, `-drawer-title` | `side=start`, and on a phone (`data-narrow`) also `side=end`: sheet from below. `side=end` on a wider page: from the end, round at its start. Title 22, 600 |
-| account in `sidebarFooter` | A stone of 48 (compact 36), corner 0.3, full width |
+| account in `sidebarFooter` | A pill of 48 (compact 36) in `--pb-tonal`, full width |
 
 ### 10.11 `text`, `design-root` and the structural ones
 
-`text`: `caption` 12, `label` 600, `heading` 16/600, `title` 36/600, `code` mono on `sunken` with corner 6, `reading` 16/26 with at most 66 characters. Tones use the `-text` colours. `design-root` and `portal-scope` set the font, the springs and `accent-color`. `icon`, `stack`, `portal-root` have no look.
+`text`: `caption` 12, `label` 600, `heading` 16/600, `title` 36/600, `code` mono on `sunken` with corner 6, `reading` 16/26 with at most 66 characters. Tones use the `-text` colours; `accent` uses `info-text`, because green text would look like a button. `label` with `secondary` is 400: the name of a fact is lighter than its value. `design-root` and `portal-scope` set the font, the springs and `accent-color`. `icon`, `stack`, `portal-root` have no look.
 
 ### 10.12 `menu` and `form`
 

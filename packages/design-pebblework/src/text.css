@@ -47,10 +47,16 @@
 
       &[data-tone='secondary'] {
         color: var(--ui-color-text-secondary);
+
+        /* The name of a fact. The value beside it is what people look for. */
+        &[data-variant='label'] {
+          font-weight: var(--ui-weight-regular);
+        }
       }
 
+      /* Lake blue. Green only means that you can click it or have chosen it, and this is text. */
       &[data-tone='accent'] {
-        color: var(--ui-color-accent-text);
+        color: var(--ui-color-info-text);
       }
 
       &[data-tone='success'] {

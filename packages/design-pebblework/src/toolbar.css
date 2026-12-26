@@ -61,6 +61,17 @@
       }
     }
 
+    /* Views are a choice, not a switch: the chosen one is a whole pill between stones with small corners. */
+    [data-part='views']
+      [data-slot='toolbar']
+      :is([data-slot='button'], [data-slot='icon-button'])[data-pressed]:not(
+        :only-child,
+        :active,
+        [data-look='active']
+      ) {
+      --_r: 0.5;
+    }
+
     /* Circles without a ground of their own do not touch each other. */
     [data-slot='toolbar']:is([data-display='icon'], [data-display='primaryLabel']) {
       &:not([data-part='views'] *, [data-region='contentFooter'] *),
@@ -83,11 +94,20 @@
       }
     }
 
-    /* The main action never joins: not with the stone before it, and not with "More". A separator has that room already. */
+    /*
+     * The main action never joins: not with the stone before it, and not with "More". A separator has that room already.
+     * With its name it is a wide pill and stands further away than a circle among circles.
+     */
     [data-slot='toolbar'] {
+      --_apart: 8px;
+
+      &[data-display='icon'] {
+        --_apart: 4px;
+      }
+
       > :not([data-overflow]) ~ [data-variant='primary'],
       > [data-variant='primary']:not([data-overflow]) ~ [data-overflow-menu] {
-        margin-inline-start: 8px;
+        margin-inline-start: var(--_apart);
       }
 
       > [data-slot='toolbar-separator']:not([data-overflow]) + [data-variant='primary'] {

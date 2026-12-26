@@ -43,7 +43,8 @@
       /* Icons have lines of about 1.7 px at every size, near the stems of the words beside them. */
       --pb-line: 2;
 
-      &[data-density='compact'] {
+      /* `:where()` keeps it as weak as the rule for a finger below: there the icons are large in every density. */
+      &:where([data-density='compact']) {
         --pb-line: 2.2;
       }
 

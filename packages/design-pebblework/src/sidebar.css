@@ -17,18 +17,27 @@
     }
 
     [data-slot='sidebar-section-label'] {
+      /* The arrow ends where the badges end. */
+      --_end: 16px;
+
       min-block-size: 28px;
-      padding-inline: 16px 8px;
+      padding-inline: 16px calc(var(--_end) - (max(28px, var(--ui-target-size)) - 18px) / 2);
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-sm);
       font-weight: var(--ui-weight-strong);
       line-height: var(--ui-leading-ui-sm);
+
+      [data-density='compact'] & {
+        --_end: 12px;
+      }
     }
 
     [data-slot='sidebar-section-toggle'] {
-      inline-size: max(28px, var(--ui-target-size));
-      block-size: max(28px, var(--ui-target-size));
-      border-radius: 14px;
+      --_h: max(28px, var(--ui-target-size));
+
+      inline-size: var(--_h);
+      block-size: var(--_h);
+      border-radius: calc(var(--_h) * 0.5);
       cursor: pointer;
       transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
 
@@ -43,7 +52,7 @@
       }
 
       &:is(:active, [data-look='active']) {
-        border-radius: 6px;
+        border-radius: calc(var(--_h) * 0.2);
         background: var(--ui-color-active);
         transition-duration: var(--ui-duration-fast);
       }
