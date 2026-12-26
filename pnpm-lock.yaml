@@ -173,10 +173,19 @@ catalogs:
     '@fontsource-variable/geist-mono':
       specifier: 6.0.0
       version: 6.0.0
+    '@fontsource-variable/ibm-plex-sans':
+      specifier: 6.0.0
+      version: 6.0.0
     '@fontsource-variable/inter':
       specifier: 6.0.0
       version: 6.0.0
     '@fontsource-variable/jetbrains-mono':
+      specifier: 6.0.0
+      version: 6.0.0
+    '@fontsource-variable/national-park':
+      specifier: 6.0.0
+      version: 6.0.0
+    '@fontsource/ibm-plex-mono':
       specifier: 6.0.0
       version: 6.0.0
     '@playwright/test':
@@ -271,10 +280,19 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: 'catalog:'
         version: 6.0.0
+      '@fontsource-variable/ibm-plex-sans':
+        specifier: 'catalog:'
+        version: 6.0.0
       '@fontsource-variable/inter':
         specifier: 'catalog:'
         version: 6.0.0
       '@fontsource-variable/jetbrains-mono':
+        specifier: 'catalog:'
+        version: 6.0.0
+      '@fontsource-variable/national-park':
+        specifier: 'catalog:'
+        version: 6.0.0
+      '@fontsource/ibm-plex-mono':
         specifier: 'catalog:'
         version: 6.0.0
       '@helico-tech/design-cupertino':
@@ -346,6 +364,24 @@ importers:
         version: 0.23.12(publint@0.3.25)(typescript@7.1.2)
 
   packages/design-pebblework:
+    devDependencies:
+      '@helico-tech/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.25
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.12(publint@0.3.25)(typescript@7.1.2)
+
+  packages/design-rulingpen:
     devDependencies:
       '@helico-tech/ui':
         specifier: workspace:*
@@ -668,11 +704,20 @@ packages:
   '@fontsource-variable/geist-mono@6.0.0':
     resolution: {integrity: sha512-xdi6aauEbw+BpLHJbgjR3Q1nV1cuCeXMmYW+UWIGYGjFFPd4/dRkLJsQrRS5i2Oz/8wpGs+He7+KM2KcvAWMQw==}
 
+  '@fontsource-variable/ibm-plex-sans@6.0.0':
+    resolution: {integrity: sha512-XuTi4BvcZcSWqGz2nnmUUPUrX86DooWbYVTQ5118aBZ5EesQe+tzPw0si2eKUcDnzDtATSltPiwnAVYzj/RGXQ==}
+
   '@fontsource-variable/inter@6.0.0':
     resolution: {integrity: sha512-sMmOXLk3u91uicB3uoUosbHxmCsVDkUmoLLWerjtW84E7GM7+l7UWnL88QpLGBu+Q+LSVGRUAke1POLzaTCFng==}
 
   '@fontsource-variable/jetbrains-mono@6.0.0':
     resolution: {integrity: sha512-AT+eaG6UbSPcSRfaavnNI7qQMYWUW8lZEOM88VXM5LnTjCyIcLEkQvq8SK2/tvMpSUnBB3m40Ac6WoqhVR4eXg==}
+
+  '@fontsource-variable/national-park@6.0.0':
+    resolution: {integrity: sha512-iNEVGiORsz2FF4dRI/PwMDUDUXqI22F7gPuvF2zLG55MFKfZVzL2ZehLS63+TONKz7Jy/u0lXPUIS1EP/75qtw==}
+
+  '@fontsource/ibm-plex-mono@6.0.0':
+    resolution: {integrity: sha512-tx9ksbWJzCJLroqro+mscU1O82pkhY1EnMmzToY6GPJ+wmVPYiQfgykYzzk/XX59PP0PexpbpDZANHbidMAsQw==}
 
   '@humanwhocodes/momoa@3.3.16':
     resolution: {integrity: sha512-DCWRt3+bpkqufboz3ITteXTTK/O59SZ9g+j3uuzhgcS7gk5QzWVN38ghNpXfwRJmyG3JIpBwR2sonTlgw7fE+A==}
@@ -2114,9 +2159,15 @@ snapshots:
 
   '@fontsource-variable/geist-mono@6.0.0': {}
 
+  '@fontsource-variable/ibm-plex-sans@6.0.0': {}
+
   '@fontsource-variable/inter@6.0.0': {}
 
   '@fontsource-variable/jetbrains-mono@6.0.0': {}
+
+  '@fontsource-variable/national-park@6.0.0': {}
+
+  '@fontsource/ibm-plex-mono@6.0.0': {}
 
   '@humanwhocodes/momoa@3.3.16': {}
 

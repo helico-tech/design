@@ -1,0 +1,105 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    :scope {
+      /* What lies behind a control. Dialogs, popups and cards set it, so that a label can cut a gap in a line. */
+      --rp-ground: var(--ui-color-surface);
+
+      --rp-tracking: 0.03em;
+      --rp-tracking-capitals: 0.06em;
+
+      /* Hatch in the text colour of the element. One tile, so every strip starts the same. */
+      --rp-hatch: linear-gradient(
+          135deg,
+          currentColor 5.9%,
+          transparent 0 44.1%,
+          currentColor 0 55.9%,
+          transparent 0 94.1%,
+          currentColor 0
+        )
+        0 0 / 6px 6px;
+      --rp-hatch-dense: linear-gradient(
+          135deg,
+          currentColor 12.5%,
+          transparent 0 37.5%,
+          currentColor 0 62.5%,
+          transparent 0 87.5%,
+          currentColor 0
+        )
+        0 0 / 4px 4px;
+
+      /* The four lines of a focus outline, drawn on past its corners. Lies in a box of 10 px around the control. */
+      --_f: linear-gradient(var(--ui-color-focus) 0 0) no-repeat;
+      --_e: calc(100% - 6px);
+      --rp-focus-marks:
+        var(--_f) 0 6px / 6px 2px, var(--_f) 100% 6px / 6px 2px, var(--_f) 0 var(--_e) / 6px 2px,
+        var(--_f) 100% var(--_e) / 6px 2px, var(--_f) 6px 0 / 2px 6px, var(--_f) var(--_e) 0 / 2px 6px,
+        var(--_f) 6px 100% / 2px 6px, var(--_f) var(--_e) 100% / 2px 6px;
+    }
+
+    /* On a 1x screen a slanted gradient turns grey. There the hatch is built from whole pixels: one dot per row, one step aside. */
+    @media (resolution <= 1dppx) {
+      :scope {
+        --_d: conic-gradient(from 270deg at 1px 1px, currentColor 90deg, transparent 0);
+        --rp-hatch:
+          var(--_d) 0 4px / 5px 5px, var(--_d) 1px 3px / 5px 5px, var(--_d) 2px 2px / 5px 5px,
+          var(--_d) 3px 1px / 5px 5px, var(--_d) 4px 0 / 5px 5px;
+        --rp-hatch-dense: var(--_d) 0 2px / 3px 3px, var(--_d) 1px 1px / 3px 3px, var(--_d) 2px 0 / 3px 3px;
+      }
+    }
+
+    /* These scripts have no capitals, and space between their letters breaks words apart. */
+    :scope,
+    * {
+      &:is(:lang(ar), :lang(fa), :lang(ur), :lang(he), :lang(hi), :lang(th)) {
+        --rp-tracking: 0;
+        --rp-tracking-capitals: 0;
+      }
+    }
+
+    /*
+     * The outline stays. The marks are a background, and the browser takes those away from some controls only. On paper
+     * Chrome makes them a white box over the control.
+     */
+    @media print, (forced-colors: active) {
+      :scope {
+        --rp-focus-marks: none;
+      }
+    }
+
+    :scope:is(:root, [data-slot='design-root'], [data-slot='portal-scope'], [data-slot='app-shell']) {
+      color: var(--ui-color-text);
+      font-family: var(--ui-font-ui);
+      font-size: var(--ui-text-ui-md);
+      font-style: normal;
+      font-weight: var(--ui-weight-regular);
+      font-variant: normal;
+      line-height: var(--ui-leading-ui-md);
+      letter-spacing: normal;
+      text-align: start;
+      text-transform: none;
+      font-synthesis: none;
+      accent-color: var(--ui-color-accent);
+      caret-color: auto;
+      cursor: auto;
+      scrollbar-color: var(--ui-color-border) transparent;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :scope:root,
+    :scope[data-slot='design-root'][data-painted] {
+      background: var(--ui-color-surface);
+    }
+
+    ::selection {
+      background: var(--ui-color-text-selection);
+    }
+
+    /* Drawn with a pen of one width: square ends, sharp corners. Also for icons that the app brings. */
+    :is([data-slot='icon'], [data-slot$='-icon']) > svg {
+      stroke-width: 1.75;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+  }
+}

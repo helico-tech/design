@@ -1,0 +1,80 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='breadcrumbs'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='breadcrumbs-list'],
+    [data-slot='breadcrumbs-item'] {
+      gap: var(--ui-space-xs);
+    }
+
+    [data-slot='breadcrumbs-link'] {
+      padding: 3px 4px;
+      margin-inline: -4px;
+      text-decoration: underline 1px transparent;
+      text-underline-offset: 3px;
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text);
+        text-decoration-color: currentColor;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+
+      @media (pointer: coarse) {
+        padding-block: calc((var(--ui-target-size) - var(--ui-leading-ui-sm)) / 2);
+      }
+    }
+
+    [data-slot='breadcrumbs-item'][data-selected] {
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /*
+     * Cut to less than 72 px the way back would be one or two letters. Then it is only the three dots. The percentage is
+     * the room of the step, and the empty first piece lets browsers put the dots before the first letter.
+     */
+    [data-cut] [data-kept] > [data-slot='breadcrumbs-link'] {
+      max-inline-size: max(var(--ui-target-size), (100% - 72px) * 999);
+
+      &::before {
+        display: inline-block;
+        inline-size: 1px;
+        content: '';
+      }
+    }
+
+    /* The arrow back, when there is room for one step only: `ui` then shows just the level above. */
+    [data-slot='breadcrumbs-back'] {
+      margin-block-start: -2px;
+      margin-inline-end: var(--ui-space-xs);
+      color: var(--ui-color-text-tertiary);
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+    }
+
+    [data-slot='breadcrumbs-separator'] {
+      color: var(--ui-color-text-tertiary);
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+    }
+  }
+}

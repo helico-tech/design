@@ -1,0 +1,121 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Tracing paper over the drawing. */
+    [data-slot='dialog-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='dialog-viewport'] {
+      container: rp-dialog / inline-size;
+    }
+
+    [data-slot='dialog'] {
+      --rp-ground: var(--ui-color-overlay);
+
+      inline-size: min(520px, 100% - 2 * var(--ui-space-xl));
+      max-block-size: calc(100% - 2 * var(--ui-space-xl));
+      border: var(--rp-line-strong) solid var(--ui-color-border-control);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &[data-size='sm'] {
+        inline-size: min(400px, 100% - 2 * var(--ui-space-xl));
+      }
+
+      &[data-size='lg'] {
+        inline-size: min(760px, 100% - 2 * var(--ui-space-xl));
+      }
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+
+      &[data-nested-dialog-open]::after {
+        position: absolute;
+        inset: 0;
+        background: var(--ui-color-scrim);
+        content: '';
+      }
+
+      > [data-slot='icon-button']:last-child {
+        position: absolute;
+        inset-block-start: 11px;
+        inset-inline-end: 12px;
+      }
+    }
+
+    [data-slot='dialog-header'] {
+      flex: none;
+      padding: 13px 20px 12px;
+      padding-inline-end: 56px;
+      border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+    }
+
+    [data-slot='dialog-title'] {
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--rp-weight-lettering);
+      line-height: var(--ui-leading-ui-lg);
+      letter-spacing: var(--rp-tracking);
+    }
+
+    [data-slot='dialog-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* At least 10 px at every side, so that the focus marks are not cut off. */
+    [data-slot='dialog-body'] {
+      padding: 14px 20px 10px;
+      scroll-padding-block: var(--ui-space-lg);
+      /*
+       * A thin line where more is hidden, and at both sides of it what covers it elsewhere. A body often starts between two
+       * pixels, and then a line at its very edge would show through.
+       */
+      background:
+        linear-gradient(var(--rp-ground) 0 0) 0 0 / 100% 3px local,
+        linear-gradient(var(--rp-ground) 0 0) 0 100% / 100% 3px local,
+        linear-gradient(var(--ui-color-separator) 0 0) 0 1px / 100% 1px scroll,
+        linear-gradient(var(--ui-color-separator) 0 0) 0 calc(100% - 1px) / 100% 1px scroll;
+      background-repeat: no-repeat;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='dialog-footer'] {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      gap: var(--ui-space-md);
+      justify-content: flex-end;
+      padding: 10px 20px 20px;
+    }
+
+    /* Phone: the sheet lies at the bottom edge, close to the thumb. */
+    @container rp-dialog (inline-size < 600px) {
+      [data-slot='dialog'],
+      [data-slot='dialog']:is([data-size='sm'], [data-size='lg']) {
+        align-self: end;
+        inline-size: 100%;
+        border-width: 2px 0 0;
+        padding-block-end: env(safe-area-inset-bottom);
+      }
+
+      [data-slot='dialog-footer'] > * {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}

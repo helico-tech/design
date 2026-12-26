@@ -1,0 +1,81 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='text'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='text'][data-variant='caption'] {
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='text'][data-variant='label'] {
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='text'][data-variant='heading'] {
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--rp-weight-lettering);
+      line-height: var(--ui-leading-ui-lg);
+      letter-spacing: var(--rp-tracking);
+    }
+
+    [data-slot='text'][data-variant='title'] {
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-2xl);
+      font-weight: var(--rp-weight-lettering);
+      line-height: var(--ui-leading-ui-2xl);
+      letter-spacing: var(--rp-tracking);
+    }
+
+    [data-slot='text'][data-variant='code'] {
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-sm);
+    }
+
+    [data-slot='text'][data-variant='reading'] {
+      max-inline-size: 68ch;
+      font-family: var(--ui-font-reading);
+      font-size: var(--ui-text-reading-md);
+      line-height: var(--ui-leading-reading-md);
+    }
+
+    [data-slot='text'][data-tone='secondary'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='text'][data-tone='accent'] {
+      color: var(--ui-color-accent-text);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /* Good news needs no colour: the same ink, with a little more pressure. */
+    [data-slot='text'][data-tone='success'] {
+      color: var(--ui-color-success-text);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    /* Late: still valid, so the ink stays, and the red pencil draws a line under it. */
+    [data-slot='text'][data-tone='warning'] {
+      color: var(--ui-color-warning-text);
+      text-decoration: underline 2px var(--rp-pencil);
+      text-underline-offset: 4px;
+      text-decoration-skip-ink: none;
+    }
+
+    /* Cancelled or wrong: the words themselves are red. */
+    [data-slot='text'][data-tone='danger'] {
+      color: var(--ui-color-danger-text);
+      font-weight: var(--ui-weight-medium);
+
+      [data-rp-pencil='none'] & {
+        font-weight: var(--ui-weight-strong);
+        text-decoration: underline double 1px;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+}

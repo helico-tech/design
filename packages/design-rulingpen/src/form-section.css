@@ -1,0 +1,143 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='form-section'] {
+      display: grid;
+    }
+
+    [data-slot='form-section-header'] {
+      max-inline-size: 60ch;
+    }
+
+    [data-slot='form-section-title'] {
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--rp-weight-lettering);
+      line-height: var(--ui-leading-ui-lg);
+      letter-spacing: var(--rp-tracking);
+    }
+
+    [data-slot='form-section-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='form-section-body'] {
+      display: grid;
+      gap: 10px;
+      max-inline-size: 640px;
+      margin-block-start: 10px;
+    }
+
+    [data-slot='form-section-footer'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-md);
+      justify-content: flex-end;
+      max-inline-size: 640px;
+      margin-block-start: var(--ui-space-lg);
+
+      /* Room for the focus marks between two buttons. */
+      > [data-slot='stack'] {
+        gap: var(--ui-space-md);
+      }
+    }
+
+    /*
+ * A long form is a parts list: one frame, thin lines between the cells, the name inside its cell. From four fields on,
+ * and then for all sections of that page or dialog, so that two looks never stand on one page.
+ */
+    :is([data-slot='app-shell-content'], [data-slot='dialog-body']):has(
+        [data-slot='form-section-body'] > [data-slot='field'][data-orientation='vertical']:nth-child(4)
+      )
+      [data-slot='form-section-body'] {
+      gap: 0;
+      border: var(--rp-line-regular) solid var(--ui-color-border-control);
+
+      > [data-slot='field'] {
+        position: relative;
+        padding-block-end: 2px;
+
+        + [data-slot='field'] {
+          border-block-start: 1px solid var(--rp-line-field);
+        }
+
+        /* The cell is the control now: hover, focus and error are drawn on it. */
+        &:is(:focus-within, :has([data-look='focus'])) {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -4px;
+        }
+
+        &:has(> :not([data-slot='field-label']) [data-slot='select-trigger']:is(:hover, [data-look='hover'])),
+        &:has([data-slot='select-trigger']:is(:active, [data-popup-open])) {
+          background: var(--ui-color-hover);
+        }
+
+        &[data-invalid] {
+          box-shadow: inset 0 0 0 2px var(--rp-pencil);
+
+          &:is(:focus-within, :has([data-look='focus'])) {
+            outline-offset: -6px;
+          }
+        }
+
+        &[data-disabled] {
+          outline: 1px dashed var(--rp-line-off);
+          outline-offset: -4px;
+        }
+
+        > [data-slot='field-label'] {
+          margin-block: 7px -3px;
+          inset-block-start: 0;
+          margin-inline: 8px 0;
+          background: none;
+        }
+
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+          margin-block-start: -3px;
+          padding-block-end: 6px;
+        }
+
+        :is([data-slot='text-field'], [data-slot='select-trigger']) {
+          block-size: max(32px, var(--ui-target-size));
+          border-color: transparent;
+          outline: none;
+          box-shadow: none;
+
+          &::after {
+            display: none;
+          }
+        }
+      }
+    }
+
+    /* Here a line without colour gets one, and would cut a gap in the frame. A shadow gets none. */
+    @media (forced-colors: active) {
+      :is([data-slot='app-shell-content'], [data-slot='dialog-body']):has(
+          [data-slot='form-section-body'] > [data-slot='field'][data-orientation='vertical']:nth-child(4)
+        )
+        [data-slot='form-section-body']
+        > [data-slot='field'] {
+        isolation: isolate;
+
+        /* The ground of a control has a colour here, so it lies under the focus frame of the cell. */
+        :is([data-slot='text-field'], [data-slot='select-trigger']) {
+          --_width: 0px;
+
+          z-index: -1;
+          border-width: 0;
+        }
+
+        &[data-invalid] {
+          outline: 3px solid CanvasText;
+          outline-offset: -3px;
+        }
+
+        &:focus-within {
+          outline-color: Highlight;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='toolbar'] {
+      gap: var(--ui-space-xs);
+
+      /* Outlined buttons need 8 px between them, or their focus outlines touch the next one. */
+      &[data-display='label'] {
+        gap: var(--ui-space-sm);
+      }
+
+      /* Icons without an edge beside one solid box. */
+      &[data-display='primaryLabel'] {
+        gap: 6px;
+      }
+    }
+
+    /* A toggle with words that is on: a bar at the foot. */
+    [data-slot='toolbar'] [data-slot='button'][data-pressed]:not([data-disabled]) {
+      background:
+        linear-gradient(var(--_text) 0 0) 0 100% / 100% 4px no-repeat border-box,
+        var(--ui-color-selected);
+
+      &[data-variant='primary'] {
+        background:
+          linear-gradient(var(--_text) 0 0) 0 calc(100% - 3px) / 100% 2px no-repeat border-box,
+          var(--_ground);
+      }
+    }
+
+    /* Actions of one kind share their edges. */
+    [data-slot='toolbar-group'] {
+      gap: 0;
+
+      > :not(:first-child) {
+        margin-inline-start: -1px;
+      }
+
+      > :is(:hover, :focus-visible, [data-pressed]) {
+        z-index: 1;
+      }
+    }
+
+    /*
+     * The views of a page are cells of the strip under its title, from line to line. The bar of the open one stands on the
+     * line of the strip, and the others have the lighter ink.
+     */
+    [data-region='contentBar'] [data-part='views'] [data-slot='button'] {
+      block-size: var(--rp-bar-strip);
+      padding-inline: var(--ui-space-lg);
+      border-block: 0;
+
+      &:not([data-pressed], [data-variant='primary'], [data-disabled]) {
+        --_line: var(--ui-color-separator);
+        --_text: var(--ui-color-text-secondary);
+      }
+
+      &:not([data-pressed], [data-disabled]):is(:hover, :active, [data-look='hover'], [data-look='active']) {
+        --_text: var(--ui-color-text);
+      }
+
+      &[data-pressed]:not([data-disabled], [data-variant='primary']) {
+        --_line: var(--ui-color-separator);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='toolbar-separator'] {
+      inline-size: var(--rp-line-regular);
+      block-size: 20px;
+      margin-inline: var(--ui-space-xs);
+      background: var(--ui-color-separator);
+    }
+
+    /* The bar of the page in a small window: words stay, icons go. */
+    @container rp-bar (inline-size < 940px) {
+      [data-slot='toolbar'] [data-slot='button']:has([data-slot='button-label']) > [data-slot='button-icon'] {
+        display: none;
+      }
+    }
+
+    @container rp-bar (inline-size < 700px) {
+      [data-slot='toolbar-separator'] {
+        display: none;
+      }
+
+      [data-slot='toolbar'] [data-slot='button'] {
+        padding-inline: var(--ui-space-sm);
+      }
+    }
+
+    @container rp-bar (inline-size < 500px) {
+      [data-slot='toolbar'][data-display='label'] {
+        gap: 5px;
+      }
+
+      [data-slot='toolbar'] [data-slot='button'] {
+        padding-inline: 7px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='toolbar-separator'] {
+        background: CanvasText;
+      }
+
+      :is([data-region='contentBar'] [data-part='views'], [data-slot='toolbar'])
+        [data-slot='button'][data-pressed]:not([data-disabled]) {
+        border-block-end: 4px solid;
+      }
+    }
+  }
+}

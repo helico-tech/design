@@ -1,0 +1,170 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='icon-button'] {
+      --_ground: transparent;
+      --_text: var(--ui-color-text-secondary);
+      --_line: transparent;
+
+      position: relative;
+      inline-size: var(--ui-control-md);
+      block-size: var(--ui-control-md);
+      border: var(--rp-line-regular) solid var(--_line);
+      background: var(--_ground);
+      color: var(--_text);
+      cursor: pointer;
+
+      &:is(:hover, [data-look='hover']) {
+        --_ground: var(--ui-color-hover);
+        --_text: var(--ui-color-text);
+      }
+
+      /* Also while its menu is open, see `button.css`. */
+      &:is(:active, [data-look='active'], [aria-haspopup][aria-expanded='true']) {
+        --_ground: var(--ui-color-active);
+        --_text: var(--ui-color-text);
+      }
+
+      /* No marks past the corners: icon buttons nearly always have a neighbour. */
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      &[data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+      }
+
+      &[data-pressed] {
+        --_ground: var(--ui-color-selected);
+        --_text: var(--ui-color-text);
+        --_line: var(--ui-color-border-control);
+
+        background:
+          linear-gradient(var(--_line) 0 0) 0 100% / 100% 4px no-repeat border-box,
+          var(--_ground);
+      }
+
+      &[data-pressed][data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+      }
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px);
+        content: '';
+      }
+    }
+
+    [data-slot='icon-button'][data-variant='secondary'] {
+      --_line: var(--ui-color-border-control);
+      --_text: var(--ui-color-text);
+
+      &[data-tone='danger'] {
+        --_line: var(--rp-pencil);
+        --_text: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='icon-button'][data-variant='primary'] {
+      --_ground: var(--ui-color-accent);
+      --_text: var(--ui-color-on-accent);
+      --_line: var(--_ground);
+
+      &:is(:hover, [data-look='hover']) {
+        --_ground: var(--ui-color-accent-hover);
+      }
+
+      &:is(:active, [data-look='active'], [data-pressed], [aria-haspopup][aria-expanded='true']) {
+        --_ground: var(--ui-color-accent-active);
+      }
+
+      &[data-pressed] {
+        background:
+          linear-gradient(var(--_text) 0 0) 0 calc(100% - 3px) / 100% 2px no-repeat border-box,
+          var(--_ground);
+      }
+
+      &[data-tone='danger'] {
+        --_ground: var(--ui-color-danger);
+        --_text: var(--ui-color-on-danger);
+
+        &:is(:hover, [data-look='hover']) {
+          --_ground: var(--rp-danger-hover);
+        }
+
+        &:is(:active, [data-look='active'], [data-pressed], [aria-haspopup][aria-expanded='true']) {
+          --_ground: var(--rp-danger-active);
+        }
+      }
+    }
+
+    [data-slot='icon-button'][data-size='xs'] {
+      inline-size: var(--ui-control-xs);
+      block-size: var(--ui-control-xs);
+    }
+
+    [data-slot='icon-button'][data-size='sm'] {
+      inline-size: var(--ui-control-sm);
+      block-size: var(--ui-control-sm);
+    }
+
+    [data-slot='icon-button'][data-size='lg'] {
+      inline-size: var(--ui-control-lg);
+      block-size: var(--ui-control-lg);
+    }
+
+    [data-slot='icon-button-icon'] {
+      :is([data-size='xs'], [data-size='sm']) > & {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    [data-slot='icon-button'][data-disabled]:not([data-loading]) {
+      border: var(--rp-line-regular) dashed var(--rp-line-off);
+      background: none;
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      &[data-variant='ghost'] {
+        border-color: transparent;
+      }
+    }
+
+    [data-slot='icon-button'][data-loading] {
+      cursor: progress;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='icon-button'][data-variant='primary']:not([data-disabled]) {
+        border-color: ButtonText;
+        background: ButtonText;
+        color: ButtonFace;
+        forced-color-adjust: none;
+      }
+
+      /* The light bar of a main action that is on. */
+      [data-slot='icon-button'][data-variant='primary'][data-pressed]:not([data-disabled]) {
+        background: linear-gradient(ButtonFace 0 0) 0 calc(100% - 3px) / 100% 2px no-repeat border-box ButtonText;
+      }
+
+      /* On is not the same as the main action, so it keeps the bar at its foot and no fill. */
+      [data-slot='icon-button'][data-pressed]:not([data-variant='primary'], [data-disabled]) {
+        border-block-end: 4px solid;
+      }
+
+      [data-slot='icon-button'][aria-haspopup][aria-expanded='true'] {
+        border: 2px solid;
+      }
+
+      [data-slot='icon-button']:is(:focus-visible, [data-look='focus']) {
+        outline-color: Highlight;
+      }
+
+      [data-slot='icon-button'][data-disabled]:not([data-loading]) {
+        color: GrayText;
+      }
+    }
+  }
+}

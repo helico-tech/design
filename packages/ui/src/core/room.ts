@@ -131,7 +131,13 @@ export function useRoom(
     const observer = new ResizeObserver(() => measureRef.current());
     observer.observe(root);
     if (roomElement) observer.observe(roomElement);
-    return () => observer.disconnect();
+    // A font that comes late makes the words of a cut title wider, and the size of no box says so.
+    const onFonts = (): void => measureRef.current();
+    document.fonts.addEventListener('loadingdone', onFonts);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', onFonts);
+    };
   }, [root, roomElement]);
   return measureRef;
 }
