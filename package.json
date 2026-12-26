@@ -17,7 +17,8 @@
     "fidelity": "node tools/fidelity/src/fidelity.ts",
     "registry": "node tools/registry/src/build.ts",
     "shots": "pnpm --filter @helico-tech/tests shots",
-    "ci": "pnpm gen --check && pnpm lint && pnpm typecheck && pnpm check && pnpm build && pnpm test && pnpm e2e"
+    "ci": "pnpm ci:code && pnpm test && pnpm e2e",
+    "ci:code": "pnpm gen --check && pnpm lint && pnpm typecheck && pnpm check && pnpm build"
   },
   "devDependencies": {
     "@types/node": "catalog:",

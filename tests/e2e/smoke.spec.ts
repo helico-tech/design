@@ -38,18 +38,13 @@ for (const design of designs) {
       }
     }
 
-    test('nothing in the kit makes a phone scroll sideways', async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 700 });
-      const wide: string[] = [];
-      for (const { name } of components) {
-        // oxlint-disable-next-line no-await-in-loop -- There is one page.
+    for (const { name } of components) {
+      test(`kit ${name} does not make a phone scroll sideways`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 700 });
         await open(page, `/kit/${name}`, { design });
-        // oxlint-disable-next-line no-await-in-loop -- There is one page.
-        const width = await page.evaluate(() => document.documentElement.scrollWidth);
-        if (width > 390) wide.push(`${name} is ${width} px wide`);
-      }
-      expect(wide).toEqual([]);
-    });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+      });
+    }
 
     for (const id of pageIds) {
       test(`page ${id} mirrors itself`, async ({ page }) => {
@@ -83,11 +78,17 @@ for (const design of designs) {
       }
     }
 
-    test('home, all components and compare', async ({ page }) => {
+    test('home', async ({ page }) => {
       await open(page, '/', { design, embed: false });
       await expectAccessible(page);
+    });
+
+    test('all components', async ({ page }) => {
       await open(page, '/kit', { design, embed: false });
       await expect(page.locator('article')).toHaveCount(components.length);
+    });
+
+    test('compare', async ({ page }) => {
       await open(page, '/compare', { design, embed: false });
       await expect(page.locator('iframe')).toHaveCount(designs.length);
     });

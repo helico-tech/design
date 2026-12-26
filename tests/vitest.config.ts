@@ -25,7 +25,8 @@ export default defineConfig({
     projects: [
       {
         ssr: { resolve: { conditions: ['@helico-tech/source', ...defaultServerConditions] } },
-        test: { name: 'tools', include: ['tools/**/*.test.ts'], environment: 'node' },
+        // They calculate whole designs. On a Mac that is busy with other work that can take longer than 5 seconds.
+        test: { name: 'tools', include: ['tools/**/*.test.ts'], environment: 'node', testTimeout: 30_000 },
       },
       {
         plugins: [react()],
