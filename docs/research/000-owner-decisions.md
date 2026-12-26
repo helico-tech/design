@@ -22,3 +22,5 @@ These come from the repo owner. They override any recommendation in the other re
    - It gets its own original name. No Linear name, logo, icons, illustrations, copy or proprietary fonts in packages or the showcase.
    - It is the real test of decision 4: it must be added as a design package only. Any change it forces in `packages/ui` is a contract defect to record in an ADR.
    - It starts after the wave 0 contract is reviewed and fixed. Wave 0 agents must not build it, but must not block it either.
+7. **Pie and donut charts are in the library (2026-12-26).** One component, `PieChart`, in batch 13. The rule "no pie, donut or gauge" in `consumers.md` section 4 belongs to the data pages of one project and does not limit the library. Radar, radial and gauge charts were not asked for.
+8. **Batches 17 (hospital, trading, pivot) and 20 (media and timeline) are built too (2026-12-26),** although no project needs them today. The build order stays as in `components.md`: they come late, but they are not optional.

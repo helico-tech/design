@@ -3,16 +3,16 @@
  "date": "2026-12-26",
  "readme": "docs/research/components.md explains this file. status exists = in packages/ui/src; planned = design proposal. pages.named = found by script in complex-pages.md or example-uis.md under this name or a name it replaces; pages.proposed = our suggestion. libraries = how many of 20 surveyed libraries have it (its own row in the survey, else the rows of names it replaces), null = no row. replaces = names in our own older files. alsoKnownAs = names in the surveyed libraries. note = remarks. shadcn = names it covers.",
  "totals": {
-  "components": 238,
+  "components": 239,
   "exists": 17,
-  "planned": 221,
+  "planned": 222,
   "batches": 20,
   "patterns": 34,
   "notBuilt": 13,
   "byPriority": {
    "P1": 89,
    "P2": 53,
-   "P3": 53,
+   "P3": 54,
    "P4": 26
   },
   "byTier": {
@@ -22,7 +22,7 @@
    "3 Frame and navigation": 13,
    "4 Data and lists": 14,
    "5 Reading, code and conversation": 23,
-   "6 Charts and live data": 22,
+   "6 Charts and live data": 23,
    "7 Work apps and special tools": 52
   }
  },
@@ -10441,6 +10441,58 @@
    "shadcn": []
   },
   {
+   "name": "PieChart",
+   "status": "planned",
+   "batch": 13,
+   "tier": "6 Charts and live data",
+   "priority": "P3",
+   "purpose": "Shares of one whole; with a hole it is a donut, with a label in the centre.",
+   "base": [],
+   "dependencies": [
+    "d3-shape"
+   ],
+   "own": [],
+   "entry": "./chart",
+   "parts": [],
+   "props": [
+    "data",
+    "hole",
+    "centerLabel",
+    "showValues",
+    "maxSlices",
+    "format",
+    "onSelect"
+   ],
+   "axes": {
+    "shape": [
+     "pie",
+     "donut"
+    ]
+   },
+   "states": [
+    "hover",
+    "selected"
+   ],
+   "designs": {
+    "cupertino": "Soft slices, legend at the side",
+    "switchyard": "Slices with hairline gaps, legend with values",
+    "lampblack": "Thin ring, others fade on hover"
+   },
+   "needs": [
+    "ChartFrame"
+   ],
+   "replaces": [],
+   "note": "Owner decision 7. After maxSlices the rest becomes one slice 'Other'. Radar, radial and gauge are not built.",
+   "alsoKnownAs": [],
+   "pages": {
+    "named": [],
+    "proposed": [],
+    "everyPage": false
+   },
+   "libraries": 7,
+   "shadcn": []
+  },
+  {
    "name": "Stat",
    "status": "planned",
    "batch": 13,
@@ -14567,6 +14619,7 @@
     "ScatterChart",
     "Heatmap",
     "FunnelChart",
+    "PieChart",
     "Stat",
     "BarList",
     "StatusGrid",
@@ -14659,7 +14712,7 @@
    "name": "Extreme data",
    "tier": "7 Work apps and special tools",
    "priority": "P4",
-   "why": "For the hard pages: roles, database studio, pivot, hospital, trading. Needs prototypes of rows and columns that are both virtual, so it comes after the normal table is proven.",
+   "why": "For the hard pages: roles, database studio, pivot, hospital, trading. Needs prototypes of rows and columns that are both virtual, so it comes after the normal table is proven. The owner wants it built (decision 8).",
    "core": [
     "core/lattice (rows and columns virtual), core/cell-range, core/clipboard-table"
    ],
@@ -14727,7 +14780,7 @@
    "name": "Media and timeline",
    "tier": "7 Work apps and special tools",
    "priority": "P4",
-   "why": "No project needs it and it costs most, so it is last and may be cut.",
+   "why": "No project needs it and it costs most, so it is last. The owner wants it built (decision 8).",
    "core": [
     "core/clock, core/tint"
    ],
@@ -14913,7 +14966,7 @@
    "mapping": "direct",
    "status": "planned",
    "batch": 13,
-   "reason": "Own SVG charts instead of recharts; ready charts instead of 70 examples; no pie, radar or radial (question 1)",
+   "reason": "Own SVG charts instead of recharts; ready charts instead of 70 examples; pie and donut are PieChart; no radar or radial",
    "kind": "registry"
   },
   {
@@ -15915,6 +15968,7 @@
     "ScatterChart",
     "Heatmap",
     "FunnelChart",
+    "PieChart",
     "StateTimeline",
     "SankeyChart",
     "Treemap",
@@ -16536,8 +16590,8 @@
    "reason": "NumberField with unit deg does the job on the one page that needs it."
   },
   {
-   "name": "DonutChart, PieChart, radial and radar charts, gauge",
-   "reason": "consumers.md section 4 (rules for data pages, taken from the owner's observability console): no pie, donut or gauge. BarList, Meter and the Progress ring do the job. shadcn does have them: question 1."
+   "name": "Radial and radar charts, gauge",
+   "reason": "BarList, Meter, RangeIndicator and the Progress ring do the job. Pie and donut are built as PieChart (owner decision 7)."
   },
   {
    "name": "Floating action button, speed dial",

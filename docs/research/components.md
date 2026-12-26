@@ -6,7 +6,7 @@
 
 ## 1. Result
 
-- **238 components: 17 exist, 221 to build in 20 batches.** A batch has 4 to 14 components and needs only earlier batches (checked by script).
+- **239 components: 17 exist, 222 to build in 20 batches.** A batch has 4 to 14 components and needs only earlier batches (checked by script).
 - **All 68 shadcn/ui components are covered.** 63 have a direct counterpart; 5 are merged into another part, with the reason in section 3. 10 of the 68 are built today.
 - **All 40 Base UI components are used.** 9 are in use today.
 - **General primitives come first.** Batches 1 to 5 are 64 general parts. After batch 8 all priority 1 needs of the real projects are met, after batch 14 priority 2, after batch 19 priority 3.
@@ -29,7 +29,7 @@
 | 10 | Files, pictures and colour | 13 | P2 | Composites |
 | 11 | Reading and code | 12 | P2 | Reading, code and conversation |
 | 12 | Conversation and agents | 11 | P2 | Reading, code and conversation |
-| 13 | Charts and dashboard parts | 12 | P2 | Charts and live data |
+| 13 | Charts and dashboard parts | 13 | P2 | Charts and live data |
 | 14 | Live data, time and traces | 10 | P2 | Charts and live data |
 | 15 | Work apps | 11 | P3 | Work apps and special tools |
 | 16 | Commerce, site and start-up | 8 | P3 | Work apps and special tools |
@@ -102,7 +102,7 @@ VERIFIED: 65 items in the live registry index (`ui.shadcn.com/r/index.json`, rea
 | calendar | `Calendar` | batch 9 | Also months, quarters and years |
 | card | `Card` | batch 3 |  |
 | carousel | `Carousel` | batch 10 | CSS scroll snap instead of embla |
-| chart | `ChartFrame` | batch 13 | Own SVG charts instead of recharts; ready charts instead of 70 examples; no pie, radar or radial (question 1) |
+| chart | `ChartFrame` | batch 13 | Own SVG charts instead of recharts; ready charts instead of 70 examples; pie and donut are `PieChart`; no radar or radial |
 | checkbox | `Checkbox` | batch 1 | CheckboxGroup adds select all |
 | code-block | `CodeBlock` | batch 11 |  |
 | collapsible | `Collapsible` | batch 3 |  |
@@ -157,7 +157,7 @@ VERIFIED: 65 items in the live registry index (`ui.shadcn.com/r/index.json`, rea
 | trace | `ActivityTrace` | batch 12 | Longer name, because Trace also means a request trace in observability |
 | typography | `Text`, `Heading`, `Link`, `Code`, `BulletList`, `Prose` | batch 11 | A page of classes in shadcn, components here |
 
-**The five merged ones:** Bubble, Direction, Native Select, Sheet, Sonner. **The one real gap:** of the 70 chart examples, 31 are pie, radar or radial, and those are not built (question 1).
+**The five merged ones:** Bubble, Direction, Native Select, Sheet, Sonner. **The one real gap:** of the 70 chart examples, 31 are pie, radar or radial. Pie and donut are `PieChart` (owner decision 7); radar and radial are not built.
 
 | Other shadcn material | Count | Ours |
 |---|---|---|
@@ -165,7 +165,7 @@ VERIFIED: 65 items in the live registry index (`ui.shadcn.com/r/index.json`, rea
 | Helpers: hooks use-mobile and use-highlighted-code, function utils | 3 | Not needed: components follow the width of their container; CodeBlock takes a highlight function; no Tailwind classes to join |
 | Styles and guides: shimmer, scroll-fade, Typeset | 3 | Loading state of ActivityTrace and Marker; ScrollArea fade; Prose |
 | Chart examples: area, bar, line, tooltip | 39 | TimeSeriesChart, BarChart, ChartTooltip |
-| Chart examples: pie, radar, radial | 31 | NOT built: the rule for data pages in consumers.md section 4. Question 1 |
+| Chart examples: pie, radar, radial | 31 | PieChart for pie and donut (owner decision 7). Radar and radial are NOT built |
 | Blocks: dashboard, login, signup, sidebar | 27 | Showcase pages and patterns; the 16 sidebars are a test list for Sidebar |
 
 Extra packages of shadcn that we do not need: `cmdk`, `embla-carousel-react`, `input-otp`, `recharts`, `sonner`, `next-themes`, `@shadcn/react` (VERIFIED in the registry index).
@@ -462,7 +462,7 @@ Two of the four React projects are chats and one is an agent app. shadcn added t
 | **`ApprovalRequest`** P2 | Asks to allow or refuse an action; never steals the focus. | own; Button, Kbd, CodeBlock | `title`, `detail`, `onApprove`, `onDeny`, `scopes`, `status` | status: open, approved, denied, expired; risk: normal, high; focus, loading | Box with two buttons / Banner with details / Row with key hints | agent-chat |
 | **`Questionnaire`** P2 | Questions one by one, with choices or free text. | own; RadioGroup, CheckboxGroup, Steps | `questions`, `value`, `onValueChange`, `onSubmit`, `onSkip` | layout: steps, page; focus, invalid, complete | Sheet with radio buttons / Card with progress / Plain list | agent-chat |
 
-### Batch 13: Charts and dashboard parts (12)
+### Batch 13: Charts and dashboard parts (13)
 
 Stat tiles, line, bar, sparkline, meter and heatmap are priority 2 needs of three projects.
 
@@ -478,6 +478,7 @@ Stat tiles, line, bar, sparkline, meter and heatmap are priority 2 needs of thre
 | **`ScatterChart`** P3 `./chart` | Points on two number axes, with percentile lines. | d3-scale; ChartFrame | `points`, `x`, `y`, `size`, `percentiles`, `onSelect`, `onBrush` | -; hover, selected | Filled dots / Ringed dots / Small dots, lines for 50 and 95 percent | *traces*, *analytics* |
 | **`Heatmap`** P2 `./chart` | Values as colour in a grid; also retention tables. | d3-scale; ChartFrame | `cells`, `xLabels`, `yLabels`, `scale`, `showValues`, `format` | kind: grid, retention, calendar; hover, selected | Radius 2 cells / Flush cells with hairline / Cells with 2 px gap | analytics |
 | **`FunnelChart`** P3 `./chart` | Loss from step to step. | d3-scale; ChartFrame | `steps`, `compare`, `format` | orientation: horizontal, vertical; hover | Bars with share / Bars with loss between / Bars with numbers first | analytics |
+| **`PieChart`** P3 `./chart` | Shares of one whole; with a hole it is a donut, with a label in the centre. After `maxSlices` the rest becomes one slice "Other". | d3-shape; ChartFrame | `data`, `hole`, `centerLabel`, `showValues`, `maxSlices`, `format`, `onSelect` | shape: pie, donut; hover, selected | Soft slices, legend at the side / Slices with hairline gaps, legend with values / Thin ring, others fade on hover | none yet: shown in the kit |
 | **`Stat`** P2 | One number with label, change and trend; also as a strip or selectable tiles. | own; FormattedNumber, InfoTip, Card | StatGroup; `label`, `value`, `format`, `delta`, `better`, `trend`, `info`, `selected`, `onClick` | size: md, sm, lg; better: up, down, neutral; hover, focus, selected, loading | Large number, grey label / Strip in one tray, split by hairlines / Number in text size, no box | todo, analytics, observability |
 | **`BarList`** P2 | Ranked list with a bar behind each value; include or exclude. | own; ShowMore, FormattedNumber | `items`, `max`, `format`, `onInclude`, `onExclude`, `limit` | -; hover, focus, selected | Accent bar, light / Bar with hairline / Grey bar | analytics |
 | **`StatusGrid`** P2 | Many states at once as small blocks, in groups; also uptime. | own; Tooltip | `cells`, `groups`, `onSelect`, `label` | size: sm, md, lg; hover, focus, selected | Rounded blocks / Flush blocks / Blocks with gap | observability |
@@ -594,7 +595,7 @@ A flow graph is a priority 3 need of one project. Ship the read-only graph first
 
 ### Batch 20: Media and timeline (9)
 
-No project needs it and it costs most, so it is last and may be cut.
+No project needs it and it costs most, so it is last. The owner wants it built (decision 8).
 
 - **First, in core:** core/clock, core/tint.
 - **Built components to extend:** `Slider`: Marks for decibels (scale log) and a double click to reset.
@@ -740,7 +741,7 @@ Differences from `complex-pages.md` 6.9: `DiffView` is in the main entry, becaus
 | Affix, back to top | Sticky places are slots of AppShell and SiteShell. |
 | AI voice parts, persona, JSX preview (AI SDK Elements) | No page or project needs them; shadcn did not rebuild them either. |
 | Angle knob | NumberField with unit deg does the job on the one page that needs it. |
-| DonutChart, PieChart, radial and radar charts, gauge | consumers.md section 4 (rules for data pages, taken from the owner's observability console): no pie, donut or gauge. BarList, Meter and the Progress ring do the job. shadcn does have them: question 1. |
+| Radial and radar charts, gauge | BarList, Meter, RangeIndicator and the Progress ring do the job. Pie and donut are built as PieChart (owner decision 7). |
 | Floating action button, speed dial | A phone pattern that fits none of the three designs. |
 | Globe and world map | In reserve by example-uis.md section 8; no page needs it and map data is large. |
 | LogoCloud, FeatureGrid | Dropped before in example-uis.md 6.2. Shown as a pattern with Grid. |
@@ -812,13 +813,13 @@ Differences from `complex-pages.md` 6.9: `DiffView` is in the main entry, becaus
 
 - Batch 9 (dates) may go before 7 and 8, and should if a normal app comes soon: 13 of 20 libraries have a date picker, and `todo`, in the first page wave, needs `DateField`. Nothing in 7 and 8 uses it.
 - Batch 18 (canvas) needs `Tree` and `SortableList` from 8, `ColorField` from 10 and earlier parts only. It can move up when the canvas project starts.
-- Batches 16, 17 and 20 can be cut or delayed without effect on the real projects.
+- Batches 16, 17 and 20 can be delayed without effect on the real projects. 17 and 20 are not to be cut (owner decision 8).
 - "Independent" means: each batch can be released alone. A batch is done when all its parts are styled in every design that exists, with a kit page and passing checks (owner decision 4). Lampblack starts after wave 0 (owner decision 6); parts built before that get its CSS then.
 
 ## 12. Questions for the owner
 
-1. Pie, donut, gauge and radar. Not planned, because `consumers.md` section 4 says "no pie, donut or gauge". That rule was written for the data pages of one of your projects; your decisions file does not repeat it. shadcn shows 31 such charts and 7 of 20 libraries have pie or donut. Keep the rule for the library too? Recommendation: keep it. If you want it, one `PieChart` with a hole and a centre label in batch 13 is enough.
-2. Batches 17 and 20 (hospital, trading, media) serve no project of yours. Build them? Recommendation: decide after batch 14.
+1. Pie and donut charts: answered, yes. `PieChart` is in batch 13 (owner decision 7). Radar, radial and gauge stay out.
+2. Batches 17 and 20 (hospital, trading, media): answered, yes, build them (owner decision 8).
 3. `Icon` exists but app code cannot import it. Export it, so that apps can use the icons of the design? Recommendation: yes, in batch 3.
 
 Settled, not a question: the big table is `DataTable`. Your decision 4 uses that name; the page plans still say `DataGrid`.
