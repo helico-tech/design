@@ -10,7 +10,7 @@
       font-style: normal;
       font-weight: var(--ui-weight-regular);
       font-optical-sizing: auto;
-      font-variant-numeric: normal;
+      font-variant: normal;
       line-height: var(--ui-leading-ui-md);
       letter-spacing: normal;
       text-align: start;

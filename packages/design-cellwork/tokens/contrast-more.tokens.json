@@ -1,0 +1,51 @@
+{
+  "cw": {
+    "tick": {
+      "$type": "dimension",
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      }
+    },
+    "rev-secondary": {
+      "$type": "color",
+      "$value": "{cw.more-rev-secondary}"
+    },
+    "rev-line": {
+      "$type": "color",
+      "$value": "{cw.more-rev-line}"
+    }
+  },
+  "ui": {
+    "color": {
+      "text-secondary": {
+        "$type": "color",
+        "$value": "{cw.more-text-secondary}"
+      },
+      "text-tertiary": {
+        "$type": "color",
+        "$value": "{cw.more-text-tertiary}"
+      },
+      "text-placeholder": {
+        "$type": "color",
+        "$value": "{cw.more-text-placeholder}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{cw.more-border}"
+      },
+      "border-control": {
+        "$type": "color",
+        "$value": "{cw.more-border-control}"
+      },
+      "text-disabled": {
+        "$type": "color",
+        "$value": "{cw.more-text-disabled}"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "{cw.more-separator}"
+      }
+    }
+  }
+}

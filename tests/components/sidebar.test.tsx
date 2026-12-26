@@ -35,7 +35,7 @@ describe.each(designs)('Sidebar in $id', (design) => {
     await expect.element(current).toHaveFocus();
   });
 
-  test('cuts a long name with dots, and keeps every row and number inside the sidebar', async () => {
+  test('cuts a long name with dots or puts it on more lines, and keeps every row and number inside the sidebar', async () => {
     const screen = await renderIn(
       design,
       <div style={{ inlineSize: 220 }}>
@@ -54,8 +54,17 @@ describe.each(designs)('Sidebar in $id', (design) => {
     expect(parts).toHaveLength(4);
     for (const part of parts) expect(part.getBoundingClientRect().right).toBeLessThanOrEqual(end);
     const [name] = slots('sidebar-item-label');
-    expect(name!.scrollWidth).toBeGreaterThan(name!.clientWidth);
-    expect(getComputedStyle(name!).textOverflow).toBe('ellipsis');
+    const { whiteSpace, textOverflow, overflowX } = getComputedStyle(name!);
+    if (whiteSpace === 'nowrap') {
+      expect(name!.scrollWidth).toBeGreaterThan(name!.clientWidth);
+      expect([textOverflow, overflowX]).toEqual(['ellipsis', 'hidden']);
+    } else {
+      // Whole, so nothing sticks out of its row.
+      expect(name!.scrollWidth).toBeLessThanOrEqual(name!.clientWidth);
+      const row = slots('sidebar-item')[0]!.getBoundingClientRect();
+      expect(name!.getBoundingClientRect().height).toBeGreaterThan(30);
+      expect(name!.getBoundingClientRect().bottom).toBeLessThanOrEqual(row.bottom);
+    }
   });
 
   test('says in words what is late and what is cancelled', async () => {

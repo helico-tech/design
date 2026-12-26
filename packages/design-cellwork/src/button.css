@@ -1,0 +1,222 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='button'] {
+      --_face: var(--ui-color-sunken);
+      --_line: var(--ui-color-border-control);
+      --_text: var(--ui-color-text);
+      --_tick: var(--cw-tick);
+      --_height: var(--ui-control-md);
+
+      gap: var(--cw-cell);
+      min-block-size: var(--_height);
+      padding: calc((var(--_height) - var(--cw-line)) / 2) calc(2 * var(--cw-cell));
+      background:
+        linear-gradient(var(--_line) 0 0) left top / min(var(--_tick), 100%) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right top / min(var(--_tick), 100%) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left bottom / min(var(--_tick), 100%) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right bottom / min(var(--_tick), 100%) 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left / 1px 100% no-repeat,
+        linear-gradient(var(--_line) 0 0) right / 1px 100% no-repeat,
+        var(--_face);
+      color: var(--_text);
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: linear-gradient(var(--ui-color-hover) 0 0) var(--ui-color-sunken);
+        --_line: var(--_text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+        --_line: var(--_text);
+        --_tick: 100%;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+
+      &[data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+      }
+
+      /* A target of 20 px is too small to hit. This makes it 24 px without a change to the eye. */
+      &::after {
+        position: absolute;
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+        inset-inline: 0;
+        content: '';
+      }
+    }
+
+    [data-slot='button'][data-variant='primary'] {
+      --_face: var(--ui-color-accent);
+      --_line: var(--cw-accent-line);
+      --_text: var(--ui-color-on-accent);
+      --_tick: 100%;
+
+      font-weight: var(--ui-weight-strong);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-accent-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-accent-active);
+      }
+
+      /* An amber ring on an amber button needs a line between them, in the dark most of all. */
+      &:is(:focus-visible, [data-look='focus']) {
+        box-shadow:
+          0 0 0 3px var(--ui-color-focus),
+          inset 0 0 0 2px var(--_text);
+      }
+
+      &[data-tone='danger'] {
+        --_face: var(--ui-color-danger);
+        --_line: var(--ui-color-danger);
+        --_text: var(--ui-color-on-danger);
+
+        &:is(:hover, :active, [data-look='hover'], [data-look='active']) {
+          --_line: var(--ui-color-text);
+          text-decoration: underline;
+        }
+
+        /* A press thickens the line. The focus has a line of its own there. */
+        &:is(:active, [data-look='active']):not(:focus-visible, [data-look='focus']) {
+          box-shadow: inset 0 0 0 2px var(--_line);
+        }
+      }
+    }
+
+    [data-slot='button'][data-variant='ghost'] {
+      --_face: linear-gradient(transparent 0 0);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+      }
+    }
+
+    /* Brackets of one line high. A press closes the box, and then it is the box of every other button. */
+    [data-slot='button'][data-variant='ghost']:is(:not(:active, [data-look='active']), [data-disabled]) {
+      background:
+        linear-gradient(var(--_line) 0 0) left 2px top calc(50% - 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right 2px top calc(50% - 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left 2px top calc(50% + 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right 2px top calc(50% + 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left 2px center / 1px 17px no-repeat,
+        linear-gradient(var(--_line) 0 0) right 2px center / 1px 17px no-repeat,
+        var(--_face);
+
+      /* Two pixels from the edge, so that two of them side by side have no line of two pixels between them. */
+      @media (prefers-contrast: more) {
+        background:
+          linear-gradient(var(--_line) 0 0) center top 2px / calc(100% - 4px) 1px no-repeat,
+          linear-gradient(var(--_line) 0 0) center bottom 2px / calc(100% - 4px) 1px no-repeat,
+          linear-gradient(var(--_line) 0 0) left 2px center / 1px calc(100% - 4px) no-repeat,
+          linear-gradient(var(--_line) 0 0) right 2px center / 1px calc(100% - 4px) no-repeat,
+          var(--_face);
+      }
+    }
+
+    [data-slot='button'][data-size='xs'] {
+      --_height: var(--ui-control-xs);
+
+      padding-inline: var(--cw-cell);
+    }
+
+    [data-slot='button'][data-size='sm'] {
+      --_height: var(--ui-control-sm);
+    }
+
+    [data-slot='button'][data-size='lg'] {
+      --_height: var(--ui-control-lg);
+
+      padding-inline: calc(3 * var(--cw-cell));
+    }
+
+    [data-slot='button-icon'] {
+      block-size: var(--cw-line);
+    }
+
+    /* Two lines of text start next to their icon. */
+    [data-slot='button-icon'] + [data-slot='button-label'] {
+      text-align: start;
+    }
+
+    /*
+     * Never cut: the name goes on below itself and the button grows by one line. `break-word` and not `anywhere`: that one
+     * tells a table or a grid that one letter is wide enough, and "Print" breaks before its last letter.
+     */
+    [data-slot='button-label'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      overflow: visible;
+      overflow-wrap: break-word;
+      text-wrap-style: balance;
+      white-space: normal;
+    }
+
+    [data-slot='button'][data-disabled]:not([data-loading]) {
+      --_face: linear-gradient(transparent 0 0);
+      --_line: var(--ui-color-text-disabled);
+      --_text: var(--ui-color-text-disabled);
+      --_tick: var(--cw-tick);
+
+      cursor: default;
+      font-weight: var(--ui-weight-regular);
+      text-decoration: none;
+    }
+
+    [data-slot='button'][data-loading] {
+      cursor: progress;
+
+      > :is([data-slot='button-label'], [data-slot='button-icon']) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='button-spinner'] {
+      color: inherit;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='button'] {
+        --_line: ButtonText;
+
+        /* The brackets are gradients, and Firefox drops those here. A real line takes over. */
+        outline: 1px solid ButtonText;
+        outline-offset: -1px;
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px solid Highlight;
+          outline-offset: 1px;
+        }
+
+        /* Highlight is for what is on. The main action is only the strongest button. */
+        &[data-variant='primary']:not([data-disabled]) {
+          background: ButtonText;
+          color: ButtonFace;
+          forced-color-adjust: none;
+        }
+
+        &[data-disabled]:not([data-loading]) {
+          --_line: GrayText;
+
+          outline-color: GrayText;
+
+          color: GrayText;
+        }
+      }
+    }
+  }
+}

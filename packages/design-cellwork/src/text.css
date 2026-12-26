@@ -1,0 +1,105 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='text'] {
+      color: var(--ui-color-text);
+      overflow-wrap: break-word;
+
+      &[data-variant='body'] {
+        text-wrap-style: pretty;
+      }
+
+      &[data-variant='caption'] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-variant='label'] {
+        font-weight: var(--ui-weight-regular);
+
+        /* Beside its value a name keeps its longest word whole, and the value goes on below itself. */
+        [data-slot='stack'][data-direction='row'] > &:not([data-truncate]) {
+          min-inline-size: min-content;
+          max-inline-size: 100%;
+        }
+      }
+
+      /* A value at the other end of the row stays there when it needs a second line. */
+      [data-slot='stack'][data-direction='row'][data-justify='between'] > &:last-child:not(:first-child) {
+        text-align: end;
+      }
+
+      /* Bold with a line that runs to the edge. */
+      &[data-variant='heading'] {
+        display: flex;
+        gap: var(--cw-cell);
+        align-items: center;
+        font-weight: var(--ui-weight-strong);
+
+        &::after {
+          flex: 1;
+          min-inline-size: calc(2 * var(--cw-cell));
+          border-block-start: 1px solid var(--ui-color-border);
+          content: '';
+        }
+      }
+
+      /* The same plate as the title in the bar. */
+      &[data-variant='title'] {
+        inline-size: fit-content;
+        padding: var(--cw-half) calc(2 * var(--cw-cell)) var(--cw-half) var(--cw-cell);
+        border-inline-start: var(--cw-cell) solid var(--ui-color-accent);
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+        font-weight: var(--ui-weight-strong);
+
+        /* A tone keeps its meaning on the plate, in the colours of the other side. */
+        --ui-color-text-secondary: var(--cw-rev-secondary);
+        --ui-color-accent-text: var(--cw-rev-accent);
+        --ui-color-success-text: var(--cw-rev-success);
+        --ui-color-warning-text: var(--cw-rev-warning);
+        --ui-color-danger-text: var(--cw-rev-danger);
+      }
+
+      &[data-variant='code'] {
+        inline-size: fit-content;
+        background: var(--ui-color-sunken);
+      }
+
+      /* The reading cell: 9 by 24. */
+      &[data-variant='reading'] {
+        max-inline-size: 68ch;
+        font-size: var(--ui-text-reading-md);
+        letter-spacing: var(--cw-reading-tracking);
+        line-height: var(--ui-leading-reading-md);
+        text-wrap-style: pretty;
+      }
+
+      &[data-tone='default'] {
+        font-style: normal;
+      }
+
+      &[data-tone='secondary'] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      /* The amber of a warning is the same amber. Bold says that this one is a thing to do. */
+      &[data-tone='accent'] {
+        color: var(--ui-color-accent-text);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-tone='success'] {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+    }
+  }
+}

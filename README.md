@@ -10,6 +10,7 @@ One set of React components that can wear different designs. An app is written o
 | `@helico-tech/design-lampblack`  | Calm and dense, for work with the keyboard, with an identity of its own.                        |
 | `@helico-tech/design-pebblework` | Friendly, round and roomy, and compact for busy screens, with an identity of its own.           |
 | `@helico-tech/design-rulingpen`  | A drawing sheet: one blue ink, line weights and hatch, and a red pencil for what is wrong.      |
+| `@helico-tech/design-cellwork`   | A terminal: one size of letters, lines and brackets on a grid of characters. Nothing moves.     |
 
 The packages are not published yet. For now they are used inside this repo only.
 

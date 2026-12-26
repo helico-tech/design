@@ -33,6 +33,15 @@ const looksOf = (element: Element | null): Record<string, string> => {
       .map((name) => [name, getComputedStyle(element).getPropertyValue(name)]),
   );
 };
+/** What a time in the tokens is worth on this element. The browser does the sum, whatever its unit. */
+const secondsOf = (element: Element, token: string): number => {
+  const probe = document.createElement('i');
+  probe.style.transitionDuration = `var(--ui-${token})`;
+  element.append(probe);
+  const seconds = Number.parseFloat(getComputedStyle(probe).transitionDuration);
+  probe.remove();
+  return seconds;
+};
 const pairs = packagedDesigns.flatMap((outer) =>
   packagedDesigns.filter((inner) => inner !== outer).map((inner) => ({ outer, inner })),
 );
@@ -222,6 +231,10 @@ describe.each(packagedDesigns)('System settings in $id', (design) => {
     );
   };
 
+  /** The longest time in the tokens of the design, in seconds. Read with movement allowed. */
+  const slowest = (): number =>
+    Math.max(...['fast', 'base', 'slow'].map((name) => secondsOf(slot('dialog'), `duration-${name}`)));
+
   test('the focus stays visible with the colours of the system', async () => {
     const screen = await renderIn(design, <Button>Save</Button>);
     await commands.emulateMedia({ forcedColors: 'active' });
@@ -270,11 +283,17 @@ describe.each(packagedDesigns)('System settings in $id', (design) => {
     await screen.getByRole('button', { name: 'Open' }).click();
     await expect.element(screen.getByRole('dialog')).toBeVisible();
     const withLess = longest();
-    await commands.emulateMedia({ reducedMotion: 'no-preference' });
-    await expect.poll(longest).toBeGreaterThan(0.05);
-    expect(withLess).toBeLessThan(longest());
     // Short fades are fine: they do not move.
     expect(withLess).toBeLessThanOrEqual(0.1);
+    await commands.emulateMedia({ reducedMotion: 'no-preference' });
+    if (slowest() > 0) {
+      await expect.poll(longest).toBeGreaterThan(0.05);
+      expect(withLess).toBeLessThan(longest());
+    } else {
+      // A design in which nothing ever moves has nothing to stop, and then nothing may move in either setting.
+      expect(withLess).toBe(0);
+      expect(longest()).toBe(0);
+    }
   });
 });
 
@@ -329,7 +348,9 @@ test.each(packagedDesigns)('useResolvedTokens follows the settings of the comput
   await expect.poll(text).not.toBe(light);
   const dark = text();
   await commands.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect.poll(text).toBe(dark.replace('false', 'true'));
+  // Some designs never move. The tokens say so, and the hook has to say the same.
+  const moves = secondsOf(document.documentElement, 'duration-fast') > 0;
+  await expect.poll(text).toBe(moves ? dark.replace('false', 'true') : dark);
   await commands.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await expect.poll(text).toBe(light);
 });

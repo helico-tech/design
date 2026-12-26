@@ -1,0 +1,72 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A drawn box. Its title is cut into the top edge, so the box starts half a line below its own top. */
+    [data-slot='form-section'] {
+      /* A free line around the text and below the last thing in the box. Half of it in compact. */
+      --_air: min(var(--ui-pane-padding), var(--cw-line));
+
+      /* The lines of a phone are higher, and it shows fewer of them. */
+      @media (pointer: coarse) {
+        --_air: var(--cw-half);
+      }
+
+      display: flex;
+      flex-direction: column;
+      margin-block-start: var(--cw-half);
+      border: 1px solid var(--ui-color-border);
+      background: var(--ui-color-surface);
+    }
+
+    [data-slot='form-section-header'] {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-block-start: calc(-1 * var(--cw-half) - 1px);
+      /* The line of the box is a part of its first cell, here and below. */
+      padding-inline: calc(var(--cw-cell) - 1px);
+    }
+
+    [data-slot='form-section-title'] {
+      padding-inline: var(--cw-cell);
+      background: var(--cw-ground);
+      font-weight: var(--ui-weight-strong);
+      overflow-wrap: anywhere;
+    }
+
+    [data-slot='form-section-description'] {
+      max-inline-size: 72ch;
+      padding: var(--_air) var(--cw-cell) 0;
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    /* Two columns as soon as each has room for 30 characters. */
+    [data-slot='form-section-body'] {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 32 * var(--cw-cell)), 50% - var(--cw-cell)), 1fr));
+      gap: var(--cw-half) calc(2 * var(--cw-cell));
+      padding: var(--_air) calc(var(--cw-cell) - 1px);
+
+      &:last-child {
+        padding-block-end: calc(var(--_air) - 1px);
+      }
+
+      /* The box of a field starts one cell before its name. Everything else starts where the title starts. */
+      > :not([data-slot='field']) {
+        margin-inline: var(--cw-cell);
+      }
+    }
+
+    [data-slot='form-section-footer'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--cw-half) var(--cw-cell);
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 calc(var(--cw-cell) - 1px) calc(var(--_air) - 1px);
+      color: var(--ui-color-text-secondary);
+    }
+  }
+}

@@ -1,0 +1,28 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='tooltip-positioner'] {
+      pointer-events: none;
+    }
+
+    /* Reverse video, so it cannot be mistaken for a menu. */
+    [data-slot='tooltip'] {
+      display: flex;
+      gap: calc(2 * var(--cw-cell));
+      max-inline-size: min(40 * var(--cw-cell), var(--available-width));
+      padding-inline: var(--cw-cell);
+      background: var(--ui-color-selection-focused);
+      color: var(--ui-color-on-selection-focused);
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='tooltip-shortcut'] {
+      flex: none;
+      color: var(--cw-rev-accent);
+    }
+  }
+}

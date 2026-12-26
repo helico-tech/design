@@ -1,0 +1,88 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='breadcrumbs'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='breadcrumbs-list'] {
+      gap: var(--cw-cell);
+    }
+
+    [data-slot='breadcrumbs-item'] {
+      gap: var(--cw-cell);
+
+      &[data-selected] {
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='breadcrumbs-link'] {
+      min-inline-size: calc(3 * var(--cw-cell));
+      padding-block: calc((var(--ui-target-size) - var(--cw-line)) / 2);
+
+      /* A mouse can hit 24 px, but the path takes the room of its line. For a finger the target is whole lines already. */
+      @media (pointer: fine) {
+        margin-block: calc((var(--cw-line) - var(--ui-target-size)) / 2);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text);
+        text-decoration: underline;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      /* In the free cell beside it and above the slash. Inside it would cover the first and the last letter. */
+      &:is(:focus-visible, [data-look='focus']) {
+        position: relative;
+        z-index: 1;
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    /* The arrow back, when there is room for one step only: `ui` then shows just the level above. */
+    [data-slot='breadcrumbs-back'] {
+      margin-block-start: -2px;
+      margin-inline-end: var(--cw-cell);
+      color: var(--ui-color-text-tertiary);
+
+      > [data-slot='icon'] {
+        inline-size: calc(2 * var(--cw-cell));
+        block-size: calc(2 * var(--cw-cell));
+      }
+    }
+
+    [data-slot='breadcrumbs-separator'] {
+      color: var(--ui-color-text-tertiary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--cw-cell);
+
+        > svg {
+          inline-size: calc(2 * var(--cw-cell));
+          flex: none;
+        }
+      }
+    }
+
+    /*
+     * A name that is cut to less than six letters says nothing. Then the link is the arrow with three dots. The percentage is
+     * the room of the step, and the arrow is the first thing in the line, so browsers may put the dots right after it.
+     */
+    [data-cut] [data-kept] > [data-slot='breadcrumbs-link'] {
+      max-inline-size: max(var(--ui-target-size), 4 * var(--cw-cell), (100% - 9 * var(--cw-cell)) * 999);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='breadcrumbs-link'] {
+        text-decoration: underline;
+      }
+    }
+  }
+}

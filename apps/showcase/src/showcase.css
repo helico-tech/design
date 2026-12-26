@@ -202,6 +202,10 @@
       inline-size: 176px;
     }
 
+    &[data-width='200'] {
+      inline-size: 216px;
+    }
+
     &[data-width='240'] {
       inline-size: 256px;
     }
@@ -226,6 +230,10 @@
       inline-size: 160px;
     }
 
+    &[data-width='200'] {
+      inline-size: 200px;
+    }
+
     &[data-width='240'] {
       inline-size: 240px;
     }
@@ -242,7 +250,7 @@
 
   .kit-icons {
     display: grid;
-    grid-template-columns: repeat(4, 180px);
+    grid-template-columns: repeat(4, minmax(max-content, 180px));
     gap: var(--ui-space-md);
     margin: 0;
     padding: 0;

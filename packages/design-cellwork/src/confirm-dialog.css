@@ -1,0 +1,122 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='confirm-dialog-backdrop'] {
+      background: var(--ui-color-scrim);
+    }
+
+    [data-slot='confirm-dialog-viewport'] {
+      container: cw-confirm-dialog / inline-size;
+      padding: var(--cw-line);
+    }
+
+    /* The double line. An outline draws the outer one, so it takes no room and forced colours keep it. */
+    [data-slot='confirm-dialog'] {
+      display: grid;
+      /* Title, body, error, buttons. Only the body gives way and scrolls. */
+      grid-template: auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr);
+      inline-size: min(56 * var(--cw-cell), 100%);
+      padding: calc(var(--cw-half) - 1px) calc(2 * var(--cw-cell) - 1px) calc(var(--cw-line) - 1px);
+      overflow: hidden auto;
+      max-block-size: 100%;
+      border: 1px solid var(--_line);
+      outline: 1px solid var(--_line);
+      outline-offset: 2px;
+      background: var(--ui-color-overlay);
+      box-shadow: 0 0 0 3px var(--ui-color-overlay);
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='confirm-dialog'][data-tone='neutral'] {
+      --_line: var(--ui-color-text);
+    }
+
+    [data-slot='confirm-dialog'][data-tone='danger'] {
+      --_line: var(--ui-color-danger);
+    }
+
+    [data-slot='confirm-dialog-icon'] {
+      grid-area: 1 / 1;
+      block-size: var(--cw-line);
+      margin-inline-end: var(--cw-cell);
+
+      [data-tone='danger'] > & {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='confirm-dialog-title'] {
+      grid-area: 1 / 2;
+      font-weight: var(--ui-weight-strong);
+      overflow-wrap: anywhere;
+    }
+
+    [data-slot='confirm-dialog-description'] {
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    /* Three pixels of room, or the scroll edge cuts the focus ring of the field. */
+    [data-slot='confirm-dialog-body'] {
+      grid-area: 2 / 1 / auto / -1;
+      margin: calc(var(--cw-half) - 3px) calc(-1 * var(--cw-cell) - 3px) -3px;
+      padding: 3px calc(var(--cw-cell) + 3px);
+      /* Where the text is cut there is a line, and none where it ends: the ground scrolls along and covers it there. The
+         line lies one pixel inside: at the very edge it shines through when a pixel of the screen is half in the box. */
+      background:
+        linear-gradient(var(--ui-color-overlay) 0 0) top / 100% 4px no-repeat local,
+        linear-gradient(var(--ui-color-overlay) 0 0) bottom / 100% 4px no-repeat local,
+        linear-gradient(var(--ui-color-border) 0 0) 0 1px / 100% 1px no-repeat,
+        linear-gradient(var(--ui-color-border) 0 0) 0 calc(100% - 1px) / 100% 1px no-repeat;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+    }
+
+    /* The box of a field starts one cell before its name, so that the name stands below the title. */
+    [data-slot='confirm-dialog-body'] > [data-slot='field'] {
+      margin-inline: calc(-1 * var(--cw-cell));
+    }
+
+    [data-slot='confirm-dialog-body'] > * + [data-slot='field'] {
+      margin-block-start: var(--cw-half);
+    }
+
+    [data-slot='confirm-dialog-error'] {
+      grid-area: 3 / 1 / auto / -1;
+      display: flex;
+      gap: var(--cw-cell);
+      margin-block-start: var(--cw-half);
+      color: var(--ui-color-danger-text);
+
+      > [data-slot='icon'] {
+        block-size: var(--cw-line);
+      }
+    }
+
+    [data-slot='confirm-dialog-footer'] {
+      grid-area: 4 / 1 / auto / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--cw-half) var(--cw-cell);
+      justify-content: flex-end;
+      margin-block-start: var(--cw-line);
+    }
+
+    /* The buttons end where the box of a field ends. */
+    [data-slot='confirm-dialog-body']:has(> [data-slot='field']) ~ [data-slot='confirm-dialog-footer'] {
+      margin-inline: calc(-1 * var(--cw-cell));
+    }
+
+    @container cw-confirm-dialog (inline-size < 600px) {
+      [data-slot='confirm-dialog-footer'] > * {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}

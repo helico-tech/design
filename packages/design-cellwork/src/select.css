@@ -1,0 +1,367 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='select-trigger'] {
+      --_edge: var(--ui-color-border-control);
+      --_height: var(--ui-control-md);
+
+      position: relative;
+      gap: var(--cw-cell);
+      min-block-size: var(--_height);
+      vertical-align: top;
+      padding-inline: calc(2 * var(--cw-cell) - 1px) calc(var(--cw-cell) - 1px);
+      border: 1px solid var(--_edge);
+      background: var(--cw-ground);
+      color: var(--ui-color-text);
+      cursor: pointer;
+      user-select: none;
+
+      /* The pointer target may be larger than the picture: 48 px for a finger. */
+      &:not([data-appearance='cell'])::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_edge: var(--ui-color-text);
+
+        background: linear-gradient(var(--ui-color-hover) 0 0) var(--cw-ground);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_edge: var(--ui-color-text);
+
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        border-color: transparent;
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -1px;
+        box-shadow: 0 0 0 2px var(--ui-color-focus);
+      }
+
+      /* Open: you are working in this one, so it has the ring and the list hangs under it. The focus is on a row then. */
+      &[data-popup-open] {
+        border-color: transparent;
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -1px;
+        background: var(--cw-ground);
+        box-shadow: 0 0 0 2px var(--ui-color-focus);
+
+        /* For the moment in which it has both. */
+        &:is(:focus-visible, [data-look='focus']) {
+          box-shadow: 0 0 0 3px var(--ui-color-focus);
+        }
+      }
+    }
+
+    [data-slot='select-value'] {
+      margin-block: -1px;
+
+      [data-placeholder] > & {
+        color: var(--ui-color-text-placeholder);
+      }
+    }
+
+    [data-slot='select-icon'] {
+      block-size: calc(var(--cw-line) - 2px);
+      color: var(--ui-color-text-secondary);
+
+      [data-popup-open] > & {
+        rotate: 180deg;
+      }
+    }
+
+    [data-slot='select-trigger'][data-size='xs'] {
+      --_height: var(--ui-control-xs);
+
+      padding-inline-start: calc(var(--cw-cell) - 1px);
+    }
+
+    [data-slot='select-trigger'][data-size='sm'] {
+      --_height: var(--ui-control-sm);
+    }
+
+    [data-slot='select-trigger'][data-size='lg'] {
+      --_height: var(--ui-control-lg);
+    }
+
+    [data-slot='select-trigger'][data-appearance='cell'] {
+      min-block-size: 100%;
+      /* Above and below in place of the line, so it is one whole line high. */
+      padding: 1px var(--cw-cell);
+      border: 0;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline-color: var(--ui-color-selection-cell);
+        outline-offset: -2px;
+        box-shadow: none;
+      }
+
+      /* The list begins two pixels lower, below the ring of the other ones. */
+      &[data-popup-open] {
+        outline-color: var(--ui-color-selection-cell);
+        outline-offset: 0;
+        box-shadow: none;
+      }
+    }
+
+    [data-slot='select-trigger'][data-appearance='chip'] {
+      --_line: var(--_edge);
+
+      inline-size: auto;
+      max-inline-size: 100%;
+      padding-inline: calc(var(--cw-cell) - 1px);
+      border-color: transparent;
+      background:
+        linear-gradient(var(--_line) 0 0) left top / min(var(--_tick, var(--cw-tick)), 100%) 1px no-repeat border-box,
+        linear-gradient(var(--_line) 0 0) right top / min(var(--_tick, var(--cw-tick)), 100%) 1px no-repeat border-box,
+        linear-gradient(var(--_line) 0 0) left bottom / min(var(--_tick, var(--cw-tick)), 100%) 1px no-repeat border-box,
+        linear-gradient(var(--_line) 0 0) right bottom / min(var(--_tick, var(--cw-tick)), 100%) 1px no-repeat
+          border-box,
+        linear-gradient(var(--_line) 0 0) left / 1px 100% no-repeat border-box,
+        linear-gradient(var(--_line) 0 0) right / 1px 100% no-repeat border-box,
+        var(--_face, var(--ui-color-sunken));
+
+      /* As a quiet button. */
+      &:is(:hover, [data-look='hover']) {
+        --_face: linear-gradient(var(--ui-color-hover) 0 0) var(--ui-color-sunken);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+        --_tick: 100%;
+      }
+    }
+
+    [data-slot='select-trigger'][data-readonly] {
+      border-color: transparent;
+      border-block-end-color: var(--ui-color-separator);
+      background: none;
+      cursor: default;
+
+      > [data-slot='select-icon'] {
+        visibility: hidden;
+      }
+    }
+
+    [data-slot='select-trigger'][data-disabled] {
+      --_edge: var(--ui-color-text-disabled);
+
+      border-style: dotted;
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      > :is([data-slot='select-value'], [data-slot='select-icon']) {
+        color: inherit;
+      }
+
+      &:not([data-appearance='chip']) {
+        background: none;
+      }
+
+      &[data-appearance='chip'] {
+        --_face: linear-gradient(transparent 0 0);
+        --_tick: var(--cw-tick);
+      }
+    }
+
+    [data-slot='select-trigger'][data-invalid] {
+      --_edge: var(--ui-color-danger);
+
+      outline: 1px solid var(--_edge);
+      outline-offset: -2px;
+
+      &:is(:focus-visible, [data-popup-open], [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -1px;
+        box-shadow: 0 0 0 2px var(--_edge);
+      }
+
+      /* A cell has no line of its own to thicken, and the brackets of a chip close. */
+      &[data-appearance='cell']:not(:focus-visible, [data-popup-open], [data-look='focus']) {
+        outline-width: 2px;
+      }
+
+      &[data-appearance='chip']:not(:focus-visible, [data-popup-open], [data-look='focus']) {
+        border-color: var(--_edge);
+      }
+    }
+
+    /* ---- The list ---- */
+
+    [data-slot='select-positioner'] {
+      outline: none;
+    }
+
+    [data-slot='select-popup'] {
+      /* A row of a line and a half has its text a quarter line off the lines of the page. The rest goes above and below. */
+      --_air: calc(var(--cw-half) + mod(var(--cw-nav-row) / 2, var(--cw-half)));
+
+      min-inline-size: var(--anchor-width);
+      padding-block: calc(var(--_air) - 1px);
+      border: 1px solid var(--ui-color-border);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      outline: none;
+
+      /* The list hangs on the field and has no line where they meet: the ring does for both. It is 2 px, `ui` leaves 4 px. */
+      &[data-side='bottom'] {
+        margin-block-start: -2px;
+        padding-block-start: calc(var(--_air) - 2px);
+        border-block-start: 0;
+      }
+
+      /* Above the field it stays free of the name in the edge, which is half a line high there, and closes its own box. */
+      &[data-side='top'] {
+        margin-block-end: calc(var(--cw-half) - 4px);
+      }
+
+      &:is([data-size='xs'], [data-size='sm']) {
+        padding-block: 0;
+      }
+    }
+
+    [data-slot='select-list'] {
+      max-block-size: min(12 * var(--ui-row-md), var(--available-height));
+      outline: none;
+      scroll-padding-block: var(--cw-line);
+      scrollbar-width: thin;
+    }
+
+    [data-slot='select-group'] + [data-slot='select-group'] {
+      margin-block-start: var(--cw-half);
+    }
+
+    /* A group name with a line that runs to the edge. */
+    [data-slot='select-group-label'] {
+      display: flex;
+      gap: var(--cw-cell);
+      align-items: center;
+      /* The line of the list is a part of its first cell, here and below. */
+      padding-inline: calc(var(--cw-cell) - 1px) 0;
+      color: var(--ui-color-text-secondary);
+
+      &::after {
+        flex: 1;
+        border-block-start: 1px solid var(--ui-color-border);
+        content: '';
+      }
+    }
+
+    [data-slot='select-item'] {
+      display: grid;
+      grid-template-columns: calc(2 * var(--cw-cell)) minmax(0, 1fr);
+      column-gap: var(--cw-cell);
+      align-content: center;
+      min-block-size: var(--cw-nav-row);
+      padding-inline: calc(var(--cw-cell) - 1px) calc(2 * var(--cw-cell) - 1px);
+      outline: none;
+      cursor: default;
+      user-select: none;
+
+      &[data-selected] {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-highlighted] {
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--cw-rev-secondary);
+        --ui-color-text-tertiary: var(--cw-rev-line);
+        --ui-color-border: var(--cw-rev-line);
+        --ui-color-border-control: var(--cw-rev-line);
+        --ui-color-accent-text: var(--cw-rev-accent);
+        --ui-color-success-text: var(--cw-rev-success);
+        --ui-color-warning-text: var(--cw-rev-warning);
+        --ui-color-danger-text: var(--cw-rev-danger);
+        --ui-color-info-text: var(--cw-rev-info);
+
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='select-item-indicator'] {
+      grid-area: 1 / 1;
+      display: inline-flex;
+      align-items: center;
+      block-size: var(--cw-line);
+      visibility: hidden;
+
+      [data-selected] > & {
+        visibility: visible;
+      }
+    }
+
+    [data-slot='select-item-text'] {
+      grid-area: 1 / 2;
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      overflow-wrap: anywhere;
+    }
+
+    [data-slot='select-item-description'] {
+      grid-area: 2 / 2;
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='select-scroll-arrow'] {
+      block-size: var(--cw-line);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text-secondary);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='select-trigger'] {
+        /* Firefox gives a button the grey of a button here, and the name in the edge then lies on it as a white patch. */
+        &:not([data-appearance='chip']) {
+          background: Canvas;
+        }
+
+        &:is(:focus-visible, [data-popup-open], [data-look='focus']) {
+          outline-color: Highlight;
+        }
+
+        /* A line below and no box, also here, where every line has one colour. */
+        &[data-readonly]:not([data-appearance='cell']) {
+          border-color: Canvas Canvas CanvasText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+
+        &[data-invalid] {
+          border-width: 2px;
+        }
+      }
+
+      [data-slot='select-item'][data-highlighted] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        > * {
+          color: inherit;
+        }
+      }
+
+      [data-slot='select-item'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

@@ -37,7 +37,10 @@ export function visibleToggles(frame: Frame, toggles: readonly Toggle[]): Promis
     };
     const seen: string[] = [];
     for (const { label, selector, attribute, instead } of entries) {
-      for (const element of [...document.querySelectorAll(selector)].slice(0, 12)) {
+      // The smallest first, because one can be the whole page, and to look at all of that takes seconds.
+      const found = [...document.querySelectorAll(selector)].slice(0, 12);
+      const sizes = new Map(found.map((element) => [element, element.querySelectorAll('*').length]));
+      for (const element of found.toSorted((a, b) => (sizes.get(a) ?? 0) - (sizes.get(b) ?? 0))) {
         const value = element.getAttribute(attribute);
         if (value === null) continue;
         // Something around it can change as well, for example the frame of an input.

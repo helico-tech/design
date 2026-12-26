@@ -1,0 +1,203 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='text-field'] {
+      --_edge: var(--ui-color-border-control);
+      --_height: var(--ui-control-md);
+
+      position: relative;
+      min-block-size: var(--_height);
+      /* On the baseline a line of text would add a few pixels below it, and the grid is lost. */
+      vertical-align: top;
+      padding-inline: calc(2 * var(--cw-cell) - 1px);
+      border: 1px solid var(--_edge);
+      background: var(--cw-ground);
+      color: var(--ui-color-text);
+      cursor: text;
+      isolation: isolate;
+
+      /* The pointer target may be larger than the picture: 48 px for a finger. */
+      &:not([data-appearance='cell'])::after {
+        position: absolute;
+        z-index: -1;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+        content: '';
+      }
+
+      &:is(:focus-within, [data-look='focus']) {
+        border-color: transparent;
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -1px;
+        box-shadow: 0 0 0 2px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='text-field'][data-size='xs'] {
+      --_height: var(--ui-control-xs);
+
+      padding-inline: calc(var(--cw-cell) - 1px);
+    }
+
+    [data-slot='text-field'][data-size='sm'] {
+      --_height: var(--ui-control-sm);
+    }
+
+    [data-slot='text-field'][data-size='lg'] {
+      --_height: var(--ui-control-lg);
+    }
+
+    [data-slot='text-field-input'] {
+      block-size: calc(var(--cw-line) - 2px);
+      /* Not on the scope: a design inside this one would inherit it. */
+      caret-shape: block;
+      /* The browser brings only the words into view. This brings the box and its ring along. */
+      scroll-margin-block: calc(var(--cw-half) + 4px);
+      outline: none;
+    }
+
+    [data-slot='text-field-prefix'] {
+      margin-block: -1px;
+      margin-inline-end: var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='text-field-suffix'] {
+      margin-block: -1px;
+      margin-inline-start: var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='text-field-clear'] {
+      position: relative;
+      inline-size: calc(2 * var(--cw-cell));
+      block-size: calc(var(--cw-line) - 2px);
+      margin-inline-start: var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+
+      &::after {
+        position: absolute;
+        inset: calc((100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &:hover {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='text-field'][data-kind='search'] {
+      padding-inline-start: calc(var(--cw-cell) - 1px);
+    }
+
+    [data-slot='text-field'][data-appearance='cell'] {
+      min-block-size: 100%;
+      /* Above and below in place of the line, so it is one whole line high. */
+      padding: 1px var(--cw-cell);
+      border: 0;
+      background: none;
+
+      &:is(:focus-within, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-selection-cell);
+        outline-offset: -2px;
+        box-shadow: none;
+      }
+    }
+
+    [data-slot='text-field'][data-appearance='chip'] {
+      --_line: var(--_edge);
+
+      flex: none;
+      inline-size: auto;
+      max-inline-size: 100%;
+      padding-inline: calc(var(--cw-cell) - 1px);
+      border-color: transparent;
+      background:
+        linear-gradient(var(--_line) 0 0) left top / min(var(--cw-tick), 100%) 1px no-repeat border-box,
+        linear-gradient(var(--_line) 0 0) right top / min(var(--cw-tick), 100%) 1px no-repeat border-box,
+        linear-gradient(var(--_line) 0 0) left bottom / min(var(--cw-tick), 100%) 1px no-repeat border-box,
+        linear-gradient(var(--_line) 0 0) right bottom / min(var(--cw-tick), 100%) 1px no-repeat border-box,
+        linear-gradient(var(--_line) 0 0) left / 1px 100% no-repeat border-box,
+        linear-gradient(var(--_line) 0 0) right / 1px 100% no-repeat border-box,
+        var(--_face, var(--ui-color-sunken));
+
+      > [data-slot='text-field-input'] {
+        field-sizing: content;
+        min-inline-size: 6ch;
+        max-inline-size: 32ch;
+      }
+    }
+
+    /* Nothing to fill in: no box, one line below. */
+    [data-slot='text-field'][data-readonly] {
+      border-color: transparent;
+      border-block-end-color: var(--ui-color-separator);
+      background: none;
+    }
+
+    [data-slot='text-field'][data-disabled] {
+      border-style: dotted;
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      > * {
+        color: inherit;
+      }
+
+      > [data-slot='text-field-input'] {
+        --ui-color-text-placeholder: currentcolor;
+      }
+
+      &[data-appearance='chip'] {
+        --_face: linear-gradient(transparent 0 0);
+        --_line: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='text-field']:is([data-invalid], :has(> [data-invalid])) {
+      --_edge: var(--ui-color-danger);
+
+      outline: 1px solid var(--_edge);
+      outline-offset: -2px;
+
+      &:is(:focus-within, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -1px;
+        box-shadow: 0 0 0 2px var(--_edge);
+      }
+
+      /* A cell has no line of its own to thicken, and the brackets of a chip close. */
+      &[data-appearance='cell']:not(:focus-within, [data-look='focus']) {
+        outline-width: 2px;
+      }
+
+      &[data-appearance='chip']:not(:focus-within, [data-look='focus']) {
+        border-color: var(--_edge);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='text-field'] {
+        &:is(:focus-within, [data-look='focus']) {
+          outline-color: Highlight;
+        }
+
+        /* A line below and no box, also here, where every line has one colour. */
+        &[data-readonly]:not([data-appearance='cell']) {
+          border-color: Canvas Canvas CanvasText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+
+        &:is([data-invalid], :has(> [data-invalid])) {
+          border-width: 2px;
+        }
+      }
+    }
+  }
+}

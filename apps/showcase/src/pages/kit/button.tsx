@@ -42,8 +42,11 @@ export default function ButtonKit(): React.ReactElement {
           </Button>
         )}
       </Matrix>
-      <Panel title="Long and foreign text" note="One line, cut at the end when there is no room.">
-        <Specimen width={160}>
+      <Panel
+        title="Long and foreign text"
+        note="With no room a name is cut at the end or goes on to the next line, as the design wants it."
+      >
+        <Specimen width={160} lang="de">
           <Button icon={<Plus />}>Fahrplanabweichungsbenachrichtigung senden</Button>
         </Specimen>
         <Stack direction="row" wrap>
