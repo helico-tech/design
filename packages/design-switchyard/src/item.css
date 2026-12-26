@@ -110,10 +110,18 @@
         [data-selected],
         :has([data-slot='item-link']):is(:hover, [data-look='hover'])
       )::before,
-    [data-slot='item']:has(
-        > [data-slot='item-row']:is([data-selected], :has([data-slot='item-link']):is(:hover, [data-look='hover']))
-      )
+    [data-slot='item']:is(
+        [data-row-selected],
+        :has([data-slot='item-link']):hover,
+        :has(> [data-slot='item-row'][data-look='hover'] [data-slot='item-link'])
+      ):not(:has(> [data-slot='item-children']))
       + [data-slot='item']
+      > [data-slot='item-row']::before,
+    [data-slot='item-row']:is([data-selected], :has([data-slot='item-link']):is(:hover, [data-look='hover']))
+      + [data-slot='item-children']
+      > [data-slot='item-group']
+      > [data-slot='item-group-list']
+      > [data-slot='item']:first-child
       > [data-slot='item-row']::before {
       background: transparent;
     }
@@ -131,9 +139,15 @@
       }
     }
 
-    /* A field brings its own height. */
+    /* A field brings its own height. Words below it stay clear of its focus ring and of the line below the row. */
     [data-slot='item-row']:has([data-slot='item-title'] input) {
       padding-block: 1px;
+
+      [data-slot='item-description'] {
+        /* The room of the field below its words is not a gap between a name and what is said about it. */
+        margin-block-start: -4px;
+        padding-block-end: var(--ui-space-sm);
+      }
     }
 
     [data-slot='item-media'] {

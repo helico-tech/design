@@ -23,6 +23,10 @@ export function App({ designs }: { designs: readonly LoadedDesign[] }): React.Re
   const settings = readSettings(search, designs);
   const design = designs.find(({ id }) => id === settings.design)?.definition;
   const { scheme, density, dir, accent, transparency, embed } = settings;
+  const page = pages.find(({ id }) => path === `/${id}`);
+  React.useEffect(() => {
+    document.title = page ? `${page.title} - Veldhaven Ferries` : 'Showcase';
+  }, [page]);
   const view = (
     <React.Suspense>
       <View path={path} />

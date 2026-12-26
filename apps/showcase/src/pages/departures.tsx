@@ -46,6 +46,7 @@ import {
   today,
 } from '../data/ferries';
 import { useQueryState, useShowcase } from '../settings';
+import { AccountMenu } from './parts/account';
 
 const options = (names: readonly string[]): { value: string; label: string }[] =>
   names.map((name) => ({ value: name, label: name }));
@@ -334,11 +335,7 @@ export default function Departures(): React.ReactElement {
           onValueChange={setQuery}
         />
       }
-      account={
-        <Button variant="ghost" onClick={() => setInspectorOpen(true)}>
-          Ines Achterberg
-        </Button>
-      }
+      account={<AccountMenu app="departures" />}
       actions={
         <>
           <ToolbarButton icon={<Printer />} shortcut="⌘P" onClick={() => window.print()}>

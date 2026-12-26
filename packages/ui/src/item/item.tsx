@@ -108,7 +108,14 @@ export function Item({
       title
     );
   return (
-    <li {...props} data-slot="item" data-variant={variant} data-size={size}>
+    <li
+      {...props}
+      data-slot="item"
+      data-variant={variant}
+      data-size={size}
+      // For the row after it. With `:has()` a design makes Chromium look at every row below it: 0.1 s in a list of 200.
+      data-row-selected={selected ? '' : undefined}
+    >
       <div data-slot="item-row" data-selected={selected ? '' : undefined} data-disabled={disabled ? '' : undefined}>
         {media ? <div data-slot="item-media">{media}</div> : null}
         <div data-slot="item-content">

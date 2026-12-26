@@ -17,5 +17,7 @@ export const itemSpec = {
   ],
   axes: { size: ['md', 'sm', 'lg'], variant: ['plain', 'outline', 'muted'] },
   states: ['hover', 'active', 'focus', 'disabled', 'selected'],
+  attributes: { 'row-selected': [] },
+  optional: ['row-selected'],
   structural: ['item-group-list', 'item-content'],
 } as const;

@@ -198,6 +198,12 @@
       background: var(--ui-color-canvas);
     }
 
+    /* In a wide window they stay a column: with a name and its switch far apart, people read the wrong line. */
+    [data-slot='app-shell-content'][data-content='page']:has([data-slot='form-section']) {
+      max-inline-size: calc(720px + 2 * var(--ui-pane-padding));
+      margin-inline: auto;
+    }
+
     [data-slot='app-shell-content'][data-content='flush'] {
       background: inherit;
     }

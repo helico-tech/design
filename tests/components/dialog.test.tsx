@@ -41,6 +41,28 @@ describe.each(designs)('Dialog in $id', (design) => {
     await expect.element(screen.getByRole('button', { name: 'Add' })).toHaveFocus();
   });
 
+  test('gives the focus to what it has made', async () => {
+    function List(): React.ReactElement {
+      const made = React.useRef<HTMLInputElement>(null);
+      return (
+        <>
+          <Dialog
+            title="New list"
+            trigger={<Button>Add</Button>}
+            finalFocus={made}
+            footer={<DialogClose>Make</DialogClose>}
+          />
+          <TextField ref={made} aria-label="First task" />
+        </>
+      );
+    }
+    const screen = await renderIn(design, <List />);
+    await screen.getByRole('button', { name: 'Add' }).click();
+    await screen.getByRole('button', { name: 'Make' }).click();
+    await closed();
+    await expect.element(screen.getByRole('textbox', { name: 'First task' })).toHaveFocus();
+  });
+
   test('keeps the keyboard inside', async () => {
     const screen = await renderIn(design, example);
     await screen.getByRole('button', { name: 'Add' }).click();

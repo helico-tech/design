@@ -19,6 +19,24 @@ describe.each(designs)('TextField in $id', (design) => {
     expect(onValueChange).toHaveBeenLastCalledWith('Tij1');
   });
 
+  test.each(['ltr', 'rtl'] as const)(
+    'starts words of another direction where the field starts, %s',
+    async (direction) => {
+      const screen = await renderIn(
+        design,
+        <>
+          <TextField aria-label="Arabic" dir="auto" defaultValue="شهادة" />
+          <TextField aria-label="English" dir="auto" defaultValue="Papers" />
+        </>,
+        { direction },
+      );
+      for (const name of ['Arabic', 'English']) {
+        const input = screen.getByRole('textbox', { name }).element();
+        expect(getComputedStyle(input).textAlign).toBe(direction === 'rtl' ? 'right' : 'left');
+      }
+    },
+  );
+
   test('shows only what the parent gives it when it is controlled', async () => {
     function Upper(): React.ReactElement {
       const [value, setValue] = React.useState('A');
