@@ -1,5 +1,6 @@
 import { createServer } from 'node:net';
 import { defineConfig, devices } from '@playwright/test';
+import { mayRecordWebKit, withWebKit } from './support/browsers';
 
 /** Any free port, so that several people and agents can test at the same time. Workers get it from the first process. */
 async function freePort(): Promise<string> {
@@ -40,11 +41,19 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 } },
-      grepInvert: /@shots/,
-    },
+    ...(withWebKit
+      ? [
+          {
+            name: 'webkit',
+            use: {
+              ...devices['Desktop Safari'],
+              viewport: { width: 1280, height: 800 },
+              trace: mayRecordWebKit ? ('retain-on-failure' as const) : ('off' as const),
+            },
+            grepInvert: /@shots/,
+          },
+        ]
+      : []),
   ],
   webServer: {
     command: `pnpm --filter @helico-tech/showcase exec vite preview --host 127.0.0.1 --strictPort --port ${process.env['SHOWCASE_PORT']}`,

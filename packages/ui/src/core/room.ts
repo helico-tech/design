@@ -68,6 +68,15 @@ export function sticksOut(root: HTMLElement): boolean {
   return end - start > root.getBoundingClientRect().width + 0.5;
 }
 
+/** Whether the words of an element do not fit. `scrollWidth` is in whole pixels, but dots come for a part of one. */
+export function isCut(element: Element): boolean {
+  const words = document.createRange();
+  words.selectNodeContents(element);
+  const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(element);
+  const padding = Number.parseFloat(paddingInlineStart) + Number.parseFloat(paddingInlineEnd);
+  return words.getBoundingClientRect().width > element.getBoundingClientRect().width - padding + 0.02;
+}
+
 /** What `useRoom` gives back: fits everything in the room again. For changes that no render and no size tells about. */
 type Measure = () => void;
 

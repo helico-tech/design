@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { playwright, type PlaywrightProviderOptions } from '@vitest/browser-playwright';
 import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { withWebKit } from './support/browsers.ts';
 import { emulateMedia, movePointerAway } from './support/commands.ts';
 
 const browserOptions: PlaywrightProviderOptions = {
@@ -48,7 +49,7 @@ export default defineConfig({
             commands: { emulateMedia, movePointerAway },
             instances: [
               { browser: 'chromium' },
-              { browser: 'webkit' },
+              ...(withWebKit ? [{ browser: 'webkit' } as const] : []),
               // Only for what it paints in another way than it reports.
               {
                 browser: 'firefox',
