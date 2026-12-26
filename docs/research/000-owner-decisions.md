@@ -24,3 +24,8 @@ These come from the repo owner. They override any recommendation in the other re
    - It starts after the wave 0 contract is reviewed and fixed. Wave 0 agents must not build it, but must not block it either.
 7. **Pie and donut charts are in the library (2026-12-26).** One component, `PieChart`, in batch 13. The rule "no pie, donut or gauge" in `consumers.md` section 4 belongs to the data pages of one project and does not limit the library. Radar, radial and gauge charts were not asked for.
 8. **Batches 17 (hospital, trading, pivot) and 20 (media and timeline) are built too (2026-12-26),** although no project needs them today. The build order stays as in `components.md`: they come late, but they are not optional.
+9. **Three more designs: Pebblework, Rulingpen and Cellwork (2026-12-26).** The owner saw six drawings (`more-designs.md`) and called these three "absolutely stunning". Consequences:
+   - Six designs in total. The order is Cupertino, Switchyard, Lampblack, then these three.
+   - Each is a design package only, under the same rules as decision 6: original name, no names, logos, fonts or artwork of the companies behind the inspiration.
+   - The drawings in `.shots/idea-*` are the target for the look.
+   - Stonecourse, Latefinal and Puttywork were not chosen. Their briefs stay in `more-designs.md`.
