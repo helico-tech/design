@@ -27,9 +27,24 @@
       hyphens: auto;
       overflow-wrap: anywhere;
 
-      [data-slot='field']:focus-within > & {
+      [data-slot='field']:is(:focus-within, :has([data-popup-open])) > & {
         color: var(--ui-color-text);
         font-weight: var(--ui-weight-strong);
+      }
+
+      /* The lower half of the last line lies in the box, so it has the ground of the box when that one changes. */
+      [data-slot='field']:has([data-slot='select-trigger']:not([data-popup-open], [data-disabled], [data-readonly]))
+        > & {
+        background: linear-gradient(var(--_in-box, transparent) 0 0) bottom / 100% calc(var(--cw-half) - 1px) no-repeat
+          var(--cw-ground);
+      }
+
+      [data-slot='field']:has([data-slot='select-trigger']:is(:hover, [data-look='hover'])) > & {
+        --_in-box: var(--ui-color-hover);
+      }
+
+      [data-slot='field']:has([data-slot='select-trigger']:is(:active, [data-look='active'])) > & {
+        --_in-box: var(--ui-color-active);
       }
     }
 
@@ -64,7 +79,7 @@
       > [data-slot='field-control']
       > :is([data-slot='text-field'], [data-slot='select-trigger']) {
       min-block-size: var(--cw-field);
-      padding-block: calc(var(--cw-half) - 1px) max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half) - 1px);
+      padding-block: var(--cw-half) max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half));
     }
 
     [data-slot='field'][data-orientation='horizontal']:not([data-appearance='cell'], [data-appearance='chip']) {

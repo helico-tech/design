@@ -87,7 +87,9 @@ function Load({ crossing }: { crossing: Crossing }): React.ReactElement {
     <Stack gap="xl">
       <Stack gap="xs">
         <Text variant="heading">Status</Text>
-        <Text tone={status.tone}>{status.text}</Text>
+        <Text tone={status.tone}>
+          {status.icon} {status.text}
+        </Text>
         {crossing.notice ? <Text tone="secondary">{crossing.notice}</Text> : null}
       </Stack>
       <Stack gap="xs">

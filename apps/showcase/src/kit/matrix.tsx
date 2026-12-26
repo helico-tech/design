@@ -74,14 +74,16 @@ export function Panel({ title, note, children }: PanelProps): React.ReactElement
 
 export interface SpecimenProps {
   /** Width in pixels. Without it the component takes the width that it wants. */
-  width?: 160 | 240 | 320 | 480 | 720;
+  width?: 160 | 200 | 240 | 320 | 480 | 720;
+  /** Of the text in it. A design that breaks words asks the browser for the rules of the language. */
+  lang?: string;
   children: React.ReactNode;
 }
 
 /** A component at a fixed width, to see how it wraps and cuts text. */
-export function Specimen({ width, children }: SpecimenProps): React.ReactElement {
+export function Specimen({ width, lang, children }: SpecimenProps): React.ReactElement {
   return (
-    <div className="kit-specimen" data-width={width}>
+    <div className="kit-specimen" data-width={width} lang={lang}>
       {children}
     </div>
   );

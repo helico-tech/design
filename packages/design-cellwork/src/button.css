@@ -86,21 +86,16 @@
           --_line: var(--ui-color-text);
           text-decoration: underline;
         }
+
+        /* A press thickens the line. The focus has a line of its own there. */
+        &:is(:active, [data-look='active']):not(:focus-visible, [data-look='focus']) {
+          box-shadow: inset 0 0 0 2px var(--_line);
+        }
       }
     }
 
     [data-slot='button'][data-variant='ghost'] {
       --_face: linear-gradient(transparent 0 0);
-      --_inset: 2px;
-
-      background:
-        linear-gradient(var(--_line) 0 0) left var(--_inset) top calc(50% - 8px) / 4px 1px no-repeat,
-        linear-gradient(var(--_line) 0 0) right var(--_inset) top calc(50% - 8px) / 4px 1px no-repeat,
-        linear-gradient(var(--_line) 0 0) left var(--_inset) top calc(50% + 8px) / 4px 1px no-repeat,
-        linear-gradient(var(--_line) 0 0) right var(--_inset) top calc(50% + 8px) / 4px 1px no-repeat,
-        linear-gradient(var(--_line) 0 0) left var(--_inset) center / 1px 17px no-repeat,
-        linear-gradient(var(--_line) 0 0) right var(--_inset) center / 1px 17px no-repeat,
-        var(--_face);
 
       &:is(:hover, [data-look='hover']) {
         --_face: var(--ui-color-hover);
@@ -108,6 +103,28 @@
 
       &:is(:active, [data-look='active']) {
         --_face: var(--ui-color-active);
+      }
+    }
+
+    /* Brackets of one line high. A press closes the box, and then it is the box of every other button. */
+    [data-slot='button'][data-variant='ghost']:is(:not(:active, [data-look='active']), [data-disabled]) {
+      background:
+        linear-gradient(var(--_line) 0 0) left 2px top calc(50% - 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right 2px top calc(50% - 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left 2px top calc(50% + 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right 2px top calc(50% + 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left 2px center / 1px 17px no-repeat,
+        linear-gradient(var(--_line) 0 0) right 2px center / 1px 17px no-repeat,
+        var(--_face);
+
+      /* Two pixels from the edge, so that two of them side by side have no line of two pixels between them. */
+      @media (prefers-contrast: more) {
+        background:
+          linear-gradient(var(--_line) 0 0) center top 2px / calc(100% - 4px) 1px no-repeat,
+          linear-gradient(var(--_line) 0 0) center bottom 2px / calc(100% - 4px) 1px no-repeat,
+          linear-gradient(var(--_line) 0 0) left 2px center / 1px calc(100% - 4px) no-repeat,
+          linear-gradient(var(--_line) 0 0) right 2px center / 1px calc(100% - 4px) no-repeat,
+          var(--_face);
       }
     }
 

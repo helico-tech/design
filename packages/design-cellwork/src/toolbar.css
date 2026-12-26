@@ -18,6 +18,13 @@
           margin-inline-start: var(--cw-cell);
         }
       }
+
+      /* The only word in a row of icons: with two cells before it, it does not read as the name of the last icon. */
+      &[data-display='primaryLabel']
+        > :not([data-slot='toolbar-separator'])
+        + [data-slot='button'][data-variant='primary'] {
+        margin-inline-start: calc(2 * var(--cw-cell));
+      }
     }
 
     /*

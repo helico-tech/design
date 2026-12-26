@@ -61,8 +61,16 @@
         background: var(--ui-color-chrome);
       }
 
+      /* Over the line of the pane, which would cut the ground in two. */
       &[data-region='sidebarFooter'] {
+        position: relative;
+        z-index: 1;
+        margin-inline-end: -1px;
         padding-inline: calc(2 * var(--cw-cell));
+
+        @media (forced-colors: active) {
+          margin-inline-end: 0;
+        }
       }
 
       &[data-region='pageHeader'] {
@@ -125,6 +133,56 @@
       }
     }
 
+    /*
+     * Views are tabs: names on a line, and the open one stands on the ground of the page. Amber as a ground says "do this",
+     * and here it would only say "you are here". Forced colours keep the buttons.
+     */
+    @media not (forced-colors: active) {
+      [data-slot='app-shell-row']:has(> * > [data-part='views'] [data-slot='button']) {
+        background: linear-gradient(var(--ui-color-border) 0 0) bottom / 100% 1px no-repeat;
+      }
+
+      /* The page hangs on that line: the line of the details meets it, and a page without margins needs no second one. */
+      [data-slot='app-shell-bar'][data-region='contentBar']:has([data-part='views'] [data-slot='button']) {
+        padding-block-end: 0;
+
+        ~ * [data-slot='app-shell-content'][data-content='flush'] {
+          border-block-start: 0;
+        }
+      }
+
+      [data-slot='app-shell-part'][data-part='views'] [data-slot='button'] {
+        --_face: linear-gradient(transparent 0 0);
+
+        background: var(--_face) top / 100% calc(100% - 1px) no-repeat;
+
+        &[data-pressed] {
+          --_line: var(--ui-color-border);
+          --_text: var(--ui-color-text);
+
+          background:
+            linear-gradient(var(--_line) 0 0) left / 1px 100% no-repeat,
+            linear-gradient(var(--_line) 0 0) right / 1px 100% no-repeat,
+            linear-gradient(var(--ui-color-accent) 0 0) top / 100% 3px no-repeat,
+            var(--cw-ground);
+          font-weight: var(--ui-weight-strong);
+        }
+
+        &:is(:hover, [data-look='hover']) {
+          --_face: linear-gradient(var(--ui-color-hover) 0 0);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_face: linear-gradient(var(--ui-color-active) 0 0);
+        }
+
+        /* Never over the line of the open one beside it. */
+        &:not([data-pressed], :focus-visible, [data-look='focus']) {
+          z-index: 0;
+        }
+      }
+    }
+
     [data-region='pageHeader'] [data-part='title'] {
       flex-flow: column nowrap;
       align-items: stretch;
@@ -135,6 +193,8 @@
 
     [data-slot='app-shell-title'] {
       flex: 0 1 auto;
+      /* As wide as the plate in the sidebar, so that the title leads. It takes only what a subtitle of 28 cells leaves. */
+      min-inline-size: round(down, clamp(0px, 100% - 32 * var(--cw-cell), 28 * var(--cw-cell)), var(--cw-cell));
       padding: var(--cw-half) calc(2 * var(--cw-cell)) var(--cw-half) var(--cw-cell);
       border-inline-start: var(--cw-cell) solid var(--ui-color-accent);
       background: var(--ui-color-selection-focused);
@@ -148,25 +208,33 @@
       }
 
       [data-region='pageHeader'] & {
+        min-inline-size: 0;
         overflow-wrap: anywhere;
         box-shadow: none;
         white-space: normal;
       }
     }
 
-    /* Gives way before the title does: down to twenty letters, and then it is gone. It lies on the double line. */
+    /* Gives way before the title does: down to sixteen letters, and then it is gone. It lies on the double line. */
     [data-slot='app-shell-subtitle'] {
-      flex: 1 1 calc(24 * var(--cw-cell));
+      flex: 1 1 calc(18 * var(--cw-cell));
       max-inline-size: max-content;
-      padding-inline: calc(2 * var(--cw-cell));
+      padding-inline-start: calc(2 * var(--cw-cell));
       background: var(--cw-ground);
+      /* The ground before the double line takes no room from the words. */
+      box-shadow: calc(2 * var(--cw-cell)) 0 0 var(--cw-ground);
       color: var(--ui-color-text-secondary);
+
+      &:dir(rtl) {
+        box-shadow: calc(-2 * var(--cw-cell)) 0 0 var(--cw-ground);
+      }
 
       [data-region='pageHeader'] & {
         flex: none;
         max-inline-size: 100%;
         padding: 0;
         background: none;
+        box-shadow: none;
       }
     }
 
@@ -199,6 +267,11 @@
       [data-pane='inspector'] > &,
       [data-side='end'] > & {
         padding: var(--cw-half) calc(2 * var(--cw-cell)) var(--cw-line);
+      }
+
+      /* The line of the pane is a part of its first cell. */
+      [data-pane='inspector'] > & {
+        padding-inline-start: calc(2 * var(--cw-cell) - 1px);
       }
     }
 

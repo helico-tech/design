@@ -47,6 +47,23 @@ describe.each(designs)('Content in $id', (design) => {
     ]);
   });
 
+  test('Text: an icon before a word has the size that the design gives to icons, and the line stays as high', async () => {
+    await renderIn(
+      design,
+      <>
+        <Text>On time</Text>
+        <Text>
+          <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true" /> On time
+        </Text>
+      </>,
+    );
+    const [plain, withIcon] = slots('text');
+    const icon = withIcon!.querySelector('svg')!.getBoundingClientRect();
+    const size = getComputedStyle(withIcon!).getPropertyValue('--ui-icon-md');
+    expect([icon.width, icon.height].map((side) => `${side}px`)).toEqual([size, size]);
+    expect(withIcon!.getBoundingClientRect().height).toBeCloseTo(plain!.getBoundingClientRect().height, 0);
+  });
+
   test('Text: has the element of its role, another one with render, and cuts one line', async () => {
     const long = 'The night boat to Oosterbaai leaves from the northern terminal while the bridge is closed. '.repeat(
       4,

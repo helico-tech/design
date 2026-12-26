@@ -9,7 +9,13 @@
       display: flex;
       flex-direction: column;
       gap: var(--cw-line);
-      padding: var(--cw-half) var(--cw-cell) var(--cw-line);
+      /* A row of a line and a half has its text a quarter line off the lines of the page. The rest goes above the tree. */
+      padding: calc(var(--cw-half) + mod(var(--cw-nav-row) / 2, var(--cw-half))) var(--cw-cell) var(--cw-line);
+
+      /* The line of the pane is a part of its last cell. */
+      :is([data-slot='app-shell-pane'], [data-slot='app-shell-drawer']) & {
+        padding-inline-end: calc(var(--cw-cell) - 1px);
+      }
     }
 
     [data-slot='sidebar-section'] {
@@ -176,12 +182,12 @@
       }
     }
 
-    /* A name is never cut. It goes on below itself. */
+    /* A name is never cut. It goes on below itself. With `anywhere` a table would think that one letter is wide enough. */
     [data-slot='sidebar-item-label'] {
       hyphenate-limit-chars: 14 5 5;
       hyphens: auto;
       overflow: visible;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       white-space: normal;
     }
 

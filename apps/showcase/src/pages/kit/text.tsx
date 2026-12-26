@@ -1,4 +1,5 @@
 import { Stack, Text } from '@helico-tech/ui';
+import { CalendarX2, CircleCheck, Clock } from 'lucide-react';
 import { Matrix, Panel, Specimen } from '../../kit/matrix';
 
 export default function TextKit(): React.ReactElement {
@@ -16,6 +17,20 @@ export default function TextKit(): React.ReactElement {
           </Text>
         )}
       </Matrix>
+      <Panel
+        title="With an icon"
+        note="A tone says nothing to a person who does not see colours. An icon or a word does."
+      >
+        <Text tone="success">
+          <CircleCheck /> On time
+        </Text>
+        <Text tone="warning">
+          <Clock /> Delayed
+        </Text>
+        <Text tone="danger">
+          <CalendarX2 /> Cancelled
+        </Text>
+      </Panel>
       <Panel title="Paragraphs">
         <Specimen width={480}>
           <Stack gap="lg">

@@ -33,7 +33,7 @@ export default function SidebarKit(): React.ReactElement {
         {(status, state) => {
           const tone = (['warning', 'danger'] as const).find((name) => status.startsWith(name));
           return (
-            <Specimen width={160}>
+            <Specimen width={200}>
               <Sidebar label={`${status} ${state}`}>
                 <SidebarSection>
                   <SidebarItem

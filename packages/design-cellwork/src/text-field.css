@@ -51,6 +51,8 @@
       block-size: calc(var(--cw-line) - 2px);
       /* Not on the scope: a design inside this one would inherit it. */
       caret-shape: block;
+      /* The browser brings only the words into view. This brings the box and its ring along. */
+      scroll-margin-block: calc(var(--cw-half) + 4px);
       outline: none;
     }
 
@@ -92,7 +94,8 @@
 
     [data-slot='text-field'][data-appearance='cell'] {
       min-block-size: 100%;
-      padding-inline: var(--cw-cell);
+      /* Above and below in place of the line, so it is one whole line high. */
+      padding: 1px var(--cw-cell);
       border: 0;
       background: none;
 

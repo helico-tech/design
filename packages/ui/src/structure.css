@@ -242,6 +242,17 @@
     white-space: nowrap;
   }
 
+  /*
+   * An icon that an app puts before a word, as a status needs it. It is as large as every other icon. The margins keep the
+   * line as high as it is without one, and lift the icon from the middle of the small letters to that of the word.
+   */
+  :where([data-slot='text']) > svg {
+    inline-size: var(--ui-icon-md);
+    block-size: var(--ui-icon-md);
+    margin-block: -0.36em -0.2em;
+    vertical-align: middle;
+  }
+
   /* ---- Controls ---------------------------------------------------------------------------------------------- */
 
   [data-slot='button'],

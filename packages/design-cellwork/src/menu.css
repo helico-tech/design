@@ -19,7 +19,8 @@
     [data-slot='menu-item'] {
       gap: var(--cw-cell);
       min-block-size: var(--cw-nav-row);
-      padding-inline: calc(2 * var(--cw-cell));
+      /* The line of the menu is a part of its first cell, here and below. */
+      padding-inline: calc(2 * var(--cw-cell) - 1px);
       outline: none;
       cursor: pointer;
       user-select: none;
@@ -101,7 +102,7 @@
       display: flex;
       gap: var(--cw-cell);
       align-items: center;
-      padding-inline: calc(2 * var(--cw-cell)) 0;
+      padding-inline: calc(2 * var(--cw-cell) - 1px) 0;
       color: var(--ui-color-text-secondary);
 
       &::after {

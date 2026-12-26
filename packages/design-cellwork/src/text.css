@@ -24,6 +24,11 @@
         }
       }
 
+      /* A value at the other end of the row stays there when it needs a second line. */
+      [data-slot='stack'][data-direction='row'][data-justify='between'] > &:last-child:not(:first-child) {
+        text-align: end;
+      }
+
       /* Bold with a line that runs to the edge. */
       &[data-variant='heading'] {
         display: flex;

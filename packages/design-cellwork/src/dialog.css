@@ -61,12 +61,13 @@
 
     [data-slot='dialog-body'] {
       padding: var(--cw-half) calc(2 * var(--cw-cell) - 1px);
-      /* Where the text is cut there is a line, and none where it ends: the ground scrolls along and covers it there. */
+      /* Where the text is cut there is a line, and none where it ends: the ground scrolls along and covers it there. The
+         line lies one pixel inside: at the very edge it shines through when a pixel of the screen is half in the box. */
       background:
-        linear-gradient(var(--ui-color-overlay) 0 0) top / 100% 3px no-repeat local,
-        linear-gradient(var(--ui-color-overlay) 0 0) bottom / 100% 3px no-repeat local,
-        linear-gradient(var(--ui-color-border) 0 0) top / 100% 1px no-repeat,
-        linear-gradient(var(--ui-color-border) 0 0) bottom / 100% 1px no-repeat;
+        linear-gradient(var(--ui-color-overlay) 0 0) top / 100% 4px no-repeat local,
+        linear-gradient(var(--ui-color-overlay) 0 0) bottom / 100% 4px no-repeat local,
+        linear-gradient(var(--ui-color-border) 0 0) 0 1px / 100% 1px no-repeat,
+        linear-gradient(var(--ui-color-border) 0 0) 0 calc(100% - 1px) / 100% 1px no-repeat;
       scrollbar-width: thin;
 
       &:focus-visible {
@@ -91,6 +92,24 @@
       gap: var(--cw-half) var(--cw-cell);
       justify-content: flex-end;
       padding: var(--cw-half) calc(2 * var(--cw-cell) - 1px) calc(var(--cw-line) - 1px);
+    }
+
+    /* Below fields the buttons end where the boxes end, as in the footer of a form. Below text they end where the text does. */
+    [data-slot='dialog-body']:has(
+        > [data-slot='field'],
+        > [data-slot='stack']:not([data-direction='row']) > [data-slot='field'],
+        > [data-slot='form'] > [data-slot='field'],
+        > [data-slot='form'] > [data-slot='stack']:not([data-direction='row']) > [data-slot='field']
+      )
+      + [data-slot='dialog-footer'] {
+      padding-inline: calc(var(--cw-cell) - 1px);
+    }
+
+    /* For a finger a dialog has as little room as the page behind it, so its fields stand as close as they do there. */
+    @media (pointer: coarse) {
+      [data-slot='dialog-body'] [data-slot='stack']:not([data-direction='row']):has(> [data-slot='field']) {
+        row-gap: var(--cw-half);
+      }
     }
 
     /* `[x]` in the top edge. */

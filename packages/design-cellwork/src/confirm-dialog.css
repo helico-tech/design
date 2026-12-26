@@ -60,14 +60,15 @@
     /* Three pixels of room, or the scroll edge cuts the focus ring of the field. */
     [data-slot='confirm-dialog-body'] {
       grid-area: 2 / 1 / auto / -1;
-      margin: calc(var(--cw-half) - 3px) -3px -3px;
-      padding: 3px;
-      /* Where the text is cut there is a line, and none where it ends: the ground scrolls along and covers it there. */
+      margin: calc(var(--cw-half) - 3px) calc(-1 * var(--cw-cell) - 3px) -3px;
+      padding: 3px calc(var(--cw-cell) + 3px);
+      /* Where the text is cut there is a line, and none where it ends: the ground scrolls along and covers it there. The
+         line lies one pixel inside: at the very edge it shines through when a pixel of the screen is half in the box. */
       background:
-        linear-gradient(var(--ui-color-overlay) 0 0) top / 100% 3px no-repeat local,
-        linear-gradient(var(--ui-color-overlay) 0 0) bottom / 100% 3px no-repeat local,
-        linear-gradient(var(--ui-color-border) 0 0) top / 100% 1px no-repeat,
-        linear-gradient(var(--ui-color-border) 0 0) bottom / 100% 1px no-repeat;
+        linear-gradient(var(--ui-color-overlay) 0 0) top / 100% 4px no-repeat local,
+        linear-gradient(var(--ui-color-overlay) 0 0) bottom / 100% 4px no-repeat local,
+        linear-gradient(var(--ui-color-border) 0 0) 0 1px / 100% 1px no-repeat,
+        linear-gradient(var(--ui-color-border) 0 0) 0 calc(100% - 1px) / 100% 1px no-repeat;
       scrollbar-width: thin;
 
       &:focus-visible {
@@ -79,7 +80,7 @@
 
     /* The box of a field starts one cell before its name, so that the name stands below the title. */
     [data-slot='confirm-dialog-body'] > [data-slot='field'] {
-      margin-inline: 0;
+      margin-inline: calc(-1 * var(--cw-cell));
     }
 
     [data-slot='confirm-dialog-body'] > * + [data-slot='field'] {
@@ -105,6 +106,11 @@
       gap: var(--cw-half) var(--cw-cell);
       justify-content: flex-end;
       margin-block-start: var(--cw-line);
+    }
+
+    /* The buttons end where the box of a field ends. */
+    [data-slot='confirm-dialog-body']:has(> [data-slot='field']) ~ [data-slot='confirm-dialog-footer'] {
+      margin-inline: calc(-1 * var(--cw-cell));
     }
 
     @container cw-confirm-dialog (inline-size < 600px) {

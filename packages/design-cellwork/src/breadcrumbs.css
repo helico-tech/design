@@ -22,6 +22,11 @@
       min-inline-size: calc(3 * var(--cw-cell));
       padding-block: calc((var(--ui-target-size) - var(--cw-line)) / 2);
 
+      /* A mouse can hit 24 px, but the path takes the room of its line. For a finger the target is whole lines already. */
+      @media (pointer: fine) {
+        margin-block: calc((var(--cw-line) - var(--ui-target-size)) / 2);
+      }
+
       &:is(:hover, [data-look='hover']) {
         color: var(--ui-color-text);
         text-decoration: underline;
