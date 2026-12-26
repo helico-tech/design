@@ -1,0 +1,133 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='number-field'] {
+      --_unit: var(--ui-text-ui-sm);
+
+      font-size: var(--ui-text-ui-md);
+
+      /* As high as its field, so that it stands level with a button of its size. */
+      &:has(> [data-appearance='form']) {
+        min-block-size: var(--ui-control-md);
+      }
+
+      &[data-size='xs'] {
+        --_unit: var(--ui-text-ui-xs);
+
+        font-size: var(--ui-text-ui-xs);
+
+        &:has(> [data-appearance='form']) {
+          min-block-size: var(--ui-control-xs);
+        }
+      }
+
+      /* The unit is a step smaller than the number. */
+      &[data-size='sm'] {
+        --_unit: var(--ui-text-ui-xs);
+
+        font-size: var(--ui-text-ui-sm);
+
+        &:has(> [data-appearance='form']) {
+          min-block-size: var(--ui-control-sm);
+        }
+      }
+
+      &[data-size='lg']:has(> [data-appearance='form']) {
+        min-block-size: var(--ui-control-lg);
+      }
+
+      &:has(> :is([data-appearance='chip'], [data-appearance='plain'])) {
+        inline-size: auto;
+        max-inline-size: 100%;
+      }
+    }
+
+    [data-slot='number-field-input'] {
+      /* The unit is smaller and stands on the same line. */
+      align-self: baseline;
+      block-size: 100%;
+      padding-inline: var(--_inset);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+
+      /* A cell is as high as its row, so 100% may be nothing. This keeps the number in the middle. */
+      [data-appearance='cell'] > & {
+        min-block-size: calc(var(--ui-control-sm) - 2px);
+      }
+
+      /* A pill, or words in a line: as wide as the number, with the unit right behind it. */
+      :is([data-appearance='chip'], [data-appearance='plain']) > & {
+        field-sizing: content;
+        min-inline-size: 3ch;
+
+        &:has(+ [data-slot='number-field-unit']) {
+          min-inline-size: 1ch;
+          padding-inline-end: 0;
+        }
+      }
+
+      /* It stands in for a value and is no hint. */
+      [data-indeterminate]:not([data-disabled]) & {
+        --ui-color-text-placeholder: var(--ui-color-text-secondary);
+      }
+
+      [data-disabled] > & {
+        --ui-color-text-placeholder: currentColor;
+      }
+    }
+
+    [data-slot='number-field-unit'],
+    [data-slot='number-field-scrub'] {
+      color: var(--ui-color-text-secondary);
+      user-select: none;
+      -webkit-user-select: none;
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='number-field-unit'] {
+      align-self: baseline;
+      padding-inline-end: var(--_inset);
+      font-size: var(--_unit);
+
+      :is([data-appearance='chip'], [data-appearance='plain']) > & {
+        padding-inline-start: var(--ui-space-xs);
+      }
+    }
+
+    /* The letter in front of the number, as in the panel of a drawing app. */
+    [data-slot='number-field-scrub'] {
+      align-self: stretch;
+      min-inline-size: 16px;
+      padding-inline-start: var(--_inset);
+      font-size: var(--ui-text-ui-xs);
+
+      + [data-slot='number-field-input'] {
+        padding-inline-start: 6px;
+      }
+
+      &:not([data-disabled], [data-readonly]):is(:hover, [data-look='hover'], [data-dragging]) {
+        color: var(--ui-color-text);
+      }
+
+      &:is([data-disabled], [data-readonly]) {
+        cursor: default;
+      }
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* No buttons in this design: people type the number, step it with the arrow keys or drag its label. */
+    [data-slot='number-field-stepper'] {
+      display: none;
+    }
+
+    /* @unstyled number-field-decrease: the stepper is out of view */
+    /* @unstyled number-field-increase: the stepper is out of view */
+    /* @unstyled active: there is no button to press */
+  }
+}

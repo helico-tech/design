@@ -135,6 +135,21 @@ describe.each(designPackages())('$id', ({ id }) => {
     ['no index.ts', 'src/index.ts is missing', ({ dir }) => rmSync(path.join(dir, 'src/index.ts'))],
     ['CSS that no browser reads', 'src/button.css: ', ({ edit }) => edit('src/button.css', (css) => `${css}\n} a {`)],
     [
+      'a question about every element',
+      'asks :has() of every element',
+      append('src/button.css', ':is(:focus-within, :has([data-x])) > [data-slot="button"] { opacity: 1 }'),
+    ],
+    [
+      'a question about every element, in a rule in a rule',
+      'asks :has() of every element',
+      append('src/button.css', '[data-slot="button"] { :not([data-x]):has(> svg) & { opacity: 1 } }'),
+    ],
+    [
+      'an exception for a state that is not there',
+      '@unstyled "button-label ajar" is not a slot and a state of it',
+      ({ edit }) => edit('src/button.css', (css) => `${css}\n/* @unstyled button-label ajar: no doors here */`),
+    ],
+    [
       'an exception for something unknown',
       '@unstyled names "button-hat", which is no slot, state or attribute here',
       ({ edit }) => edit('src/button.css', (css) => `${css}\n/* @unstyled button-hat: nobody wears one */`),
@@ -180,6 +195,15 @@ describe.each(designPackages())('$id', ({ id }) => {
     const design = copyDesign(id);
     make(design);
     expect(checkDesign(design, specs).join('\n')).toContain(message);
+  });
+
+  test('asks for the look of a drag, and knows the attribute that a component sets for it', () => {
+    const design = copyDesign(id);
+    design.editAll((css) => css.replaceAll('[data-dragging]', '[data-drags]'));
+    const message = 'src/slider.css: no rule for the state "dragging" ([data-dragging])';
+    expect(checkDesign(design, specs).join('\n')).toContain(message);
+    append('src/slider.css', '[data-slot="slider-thumb"][data-dragging] { opacity: 1 }')(design);
+    expect(checkDesign(design, specs).join('\n')).not.toContain(message);
   });
 
   test.each([

@@ -1,0 +1,315 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a Mac shows only another pointer */
+    [data-slot='radio-group'] {
+      --_dot: 14px;
+      --_mark: 6px;
+      --_gap: 6px;
+
+      gap: 8px;
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      &[data-size='sm'] {
+        --_dot: 12px;
+        --_mark: 5px;
+        --_gap: 4px;
+
+        row-gap: 10px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-orientation='horizontal'] {
+        column-gap: 16px;
+      }
+
+      /* Room for the ring around a picture. */
+      &[data-appearance='card']:has(
+          > *
+            > [data-slot='radio-option-icon']
+            > :is(img, picture, svg:not([stroke='currentColor'], [fill='currentColor']))
+        ) {
+        gap: 14px;
+      }
+
+      @media (pointer: coarse) {
+        --_dot: 22px;
+        --_mark: 9px;
+        --_gap: 8px;
+
+        &[data-size='sm'] {
+          --_dot: 18px;
+          --_mark: 7px;
+          --_gap: 8px;
+        }
+
+        /* The rows are as high as a finger needs, so nothing between them. */
+        &[data-appearance='list'] {
+          row-gap: 0;
+        }
+      }
+    }
+
+    [data-slot='radio-option'] {
+      column-gap: var(--_gap);
+
+      /* As wide as its words: a click beside them is no choice. */
+      [data-appearance='list'] > & {
+        align-self: flex-start;
+
+        @media (pointer: coarse) {
+          align-content: center;
+          min-block-size: var(--ui-target-size);
+        }
+      }
+
+      [data-appearance='card'] > & {
+        align-content: start;
+        padding: 10px;
+        border-radius: var(--ui-radius-lg);
+        background: var(--cup-card);
+        box-shadow: var(--ui-shadow-raised);
+
+        /* Not the accent of a text or a button: this one turns grey in a window without the keyboard. */
+        &:has(> [data-checked]) {
+          box-shadow: inset 0 0 0 2px var(--cup-switch-on-from);
+        }
+
+        &:has(> [data-checked]:is([data-readonly], [data-disabled])) {
+          box-shadow: inset 0 0 0 2px var(--ui-color-border);
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='radio-dot'] {
+      --_face: linear-gradient(var(--cup-check-from), var(--cup-check-to));
+      --_edge: var(--cup-edge-check);
+
+      inline-size: var(--_dot);
+      block-size: var(--_dot);
+      border-radius: 50%;
+      background: var(--_face);
+      box-shadow: var(--_edge);
+      color: var(--cup-accent-face-text);
+
+      /* The pointer target: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      [data-slot='radio-option']:is(:active, [data-look='active']) > & {
+        --_face: var(--cup-check-press);
+      }
+
+      /* A screen with one pixel per point has no half pixels: without this a white dot has no edge on white. */
+      @media (resolution < 1.5dppx) {
+        --_edge: var(--cup-edge-check), inset 0 0 0 1px var(--ui-color-separator);
+      }
+
+      /* In a window without the keyboard these tokens are those of a dot that is off, with a dark mark. */
+      &[data-checked] {
+        --_face: linear-gradient(var(--cup-check-on-from), var(--cup-check-on-to));
+        --_edge: var(--cup-edge-check-on);
+
+        [data-slot='radio-option']:is(:active, [data-look='active']) > & {
+          --_face: linear-gradient(var(--cup-check-on-press-from), var(--cup-check-on-press-to));
+        }
+      }
+
+      /* The value without the button around it. */
+      &[data-readonly][data-readonly][data-readonly]:not([data-disabled]) {
+        --_face: none;
+        --_edge: 0 0 transparent;
+
+        /* There is nothing else to see of it, and Firefox hardly paints a shadow of half a pixel. */
+        border: 0.5px solid var(--ui-color-border-control);
+        color: var(--ui-color-text);
+      }
+
+      /* The accent goes too: only the mark stays. */
+      &[data-disabled][data-disabled][data-disabled] {
+        --_face: linear-gradient(var(--cup-check-off-from), var(--cup-check-off-to));
+        --_edge: var(--cup-edge-check-off);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      [data-invalid] > * > &:not([data-disabled]) {
+        box-shadow:
+          var(--_edge),
+          0 0 0 1px var(--ui-color-danger-text);
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+
+        [data-invalid] > * > & {
+          outline-color: color-mix(in srgb, var(--ui-color-danger-text) 60%, transparent);
+        }
+      }
+    }
+
+    [data-slot='radio-mark'] {
+      inline-size: var(--_mark);
+      block-size: var(--_mark);
+      border-radius: 50%;
+      background: currentColor;
+
+      &:not([data-checked]) {
+        visibility: hidden;
+      }
+    }
+
+    [data-slot='radio-option-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='radio-option-label'] {
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='radio-option-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+      }
+    }
+
+    /*
+     * A card with a picture. An icon has the colour of the text, a picture has colours of its own. The picture is the card,
+     * and the dot and the words stand below it.
+     */
+    [data-appearance='card']
+      > [data-slot='radio-option']:has(
+        > [data-slot='radio-option-icon'] > :is(img, picture, svg:not([stroke='currentColor'], [fill='currentColor']))
+      ) {
+      grid-template-columns: auto minmax(0, 1fr);
+      padding: 0;
+      background: none;
+      box-shadow: none;
+
+      > [data-slot='radio-option-icon'] {
+        grid-area: 1 / 1 / 2 / -1;
+        inline-size: 100%;
+        block-size: auto;
+        margin-block-end: 8px;
+        overflow: hidden;
+        border-radius: var(--ui-radius-lg);
+        box-shadow: 0 0 0 0.5px var(--ui-color-border);
+      }
+
+      &:has(> [data-checked]) > [data-slot='radio-option-icon'] {
+        box-shadow: 0 0 0 3px var(--cup-switch-on-from);
+      }
+
+      &:has(> [data-checked]:is([data-readonly], [data-disabled])) > [data-slot='radio-option-icon'] {
+        box-shadow: 0 0 0 3px var(--ui-color-border);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='radio-dot'] {
+        border: 1px solid ButtonBorder;
+
+        /* Filled, with the dot cut out: as it looks with other colours. */
+        &[data-checked][data-checked][data-checked][data-checked] {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+          background: CanvasText;
+
+          &[data-disabled] {
+            border-color: GrayText;
+            background: GrayText;
+          }
+        }
+
+        [data-invalid] > * > & {
+          border-width: 2px;
+        }
+
+        /* A full dot hides its edge, so a second line stands around it. */
+        [data-invalid] > * > &[data-checked]:not([data-disabled]) {
+          box-shadow:
+            0 0 0 1px Canvas,
+            0 0 0 2px CanvasText;
+        }
+
+        &[data-disabled][data-disabled][data-disabled] {
+          border-color: GrayText;
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='radio-mark'] {
+        forced-color-adjust: none;
+
+        &[data-checked] {
+          background: Canvas;
+        }
+      }
+
+      [data-slot='radio-option'] {
+        [data-appearance='card'] > & {
+          border: 1px solid ButtonBorder;
+
+          &:has(> [data-checked]) {
+            outline: 2px solid CanvasText;
+            outline-offset: -2px;
+          }
+        }
+
+        /* The picture has the edge here, as it has the ring elsewhere. */
+        [data-appearance='card']
+          > &:has(
+            > [data-slot='radio-option-icon']
+              > :is(img, picture, svg:not([stroke='currentColor'], [fill='currentColor']))
+          ) {
+          border: 0;
+          outline: 0;
+
+          > [data-slot='radio-option-icon'] {
+            outline: 1px solid ButtonBorder;
+          }
+
+          &:has(> [data-checked]) > [data-slot='radio-option-icon'] {
+            outline: 3px solid CanvasText;
+          }
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
+    }
+  }
+}

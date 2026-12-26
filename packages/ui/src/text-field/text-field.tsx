@@ -2,34 +2,27 @@
 
 import { Input as BaseInput } from '@base-ui/react/input';
 import * as React from 'react';
-import { type ControlSize, useControlSize } from '../core/control-size';
+import { useDisabled } from '../core/disabled-context';
 import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
-import { type FieldAppearance, FieldContext } from '../field/field-context';
+import { FieldContext } from '../field/field-context';
+import { FieldFrame, type FieldFrameOptions } from '../field-frame/field-frame';
 import { Icon } from '../icons/icon';
 
-export interface TextFieldProps extends Omit<
-  React.ComponentProps<typeof BaseInput>,
-  'className' | 'prefix' | 'render' | 'size' | 'style' | 'type'
-> {
+export interface TextFieldProps
+  extends
+    Omit<
+      React.ComponentProps<typeof BaseInput>,
+      'className' | 'prefix' | 'render' | 'size' | 'style' | 'type' | keyof FieldFrameOptions
+    >,
+    FieldFrameOptions {
   /** `search` has a magnifier and a clear button, and takes the search shape of the design. */
   type?: 'email' | 'password' | 'search' | 'tel' | 'text' | 'url';
-  /** Leave it out to follow the container. */
-  size?: ControlSize;
-  /** Leave it out to follow the `Field`. */
-  appearance?: FieldAppearance;
   /** An icon or a few characters inside the field, such as a unit or a protocol. */
   prefix?: React.ReactNode;
   suffix?: React.ReactNode;
   /** A button that empties the field. On by default for `search`. */
   clearable?: boolean;
-  /** Marks it as wrong without a `Field` around it. */
-  invalid?: boolean;
-  /** For the frame around the input. All other props go to the input itself. */
-  className?: string;
-  style?: React.CSSProperties;
-  /** Forces a look for screenshots: `hover`, `active` or `focus`. */
-  'data-look'?: string;
 }
 
 /** React keeps its own copy of the value, so it only notices a change that goes through the native setter. */
@@ -65,11 +58,10 @@ export function TextField({
 }: TextFieldProps): React.ReactElement {
   const { strings } = useDesign();
   const field = React.useContext(FieldContext);
-  const controlSize = useControlSize(size);
   const [input, setInput] = React.useState<HTMLElement | null>(null);
   const [typed, setTyped] = React.useState(String(defaultValue ?? ''));
   const filled = String(value ?? typed) !== '';
-  const blocked = Boolean(disabled || field?.disabled);
+  const blocked = useDisabled(disabled || field?.disabled);
   const showClear = clearable && filled && !blocked && !readOnly;
   useFormReset(input, () => setTyped(String(defaultValue ?? '')));
 
@@ -78,25 +70,17 @@ export function TextField({
   };
 
   return (
-    <div
+    <FieldFrame
+      kind={type === 'search' ? 'search' : 'text'}
+      input={input}
+      size={size}
+      appearance={appearance}
+      invalid={invalid}
+      disabled={disabled}
+      readOnly={readOnly}
       className={className}
       style={style}
-      data-slot="text-field"
-      data-kind={type === 'search' ? 'search' : 'text'}
-      data-appearance={appearance ?? field?.appearance ?? 'form'}
-      data-size={controlSize}
-      data-disabled={blocked ? '' : undefined}
-      data-readonly={readOnly ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
       data-look={look}
-      onPointerDown={(event) => {
-        // React also brings presses in a dialog that was opened from `suffix`. They are not in this frame.
-        if (!(event.target instanceof Element && event.currentTarget.contains(event.target))) return;
-        // The frame belongs to the field: a press next to the text must not take the focus away from it.
-        if (event.target.closest('input, button, a')) return;
-        event.preventDefault();
-        input?.focus();
-      }}
     >
       {type === 'search' || prefix ? (
         <span data-slot="text-field-prefix">{prefix ?? <Icon name="search" />}</span>
@@ -110,7 +94,7 @@ export function TextField({
         }}
         type={type}
         data-slot="text-field-input"
-        disabled={disabled}
+        disabled={blocked}
         readOnly={readOnly}
         required={required ?? field?.required}
         aria-invalid={invalid || undefined}
@@ -135,6 +119,6 @@ export function TextField({
         </button>
       ) : null}
       {suffix ? <span data-slot="text-field-suffix">{suffix}</span> : null}
-    </div>
+    </FieldFrame>
   );
 }

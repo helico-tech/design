@@ -2,12 +2,33 @@
   @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
     [data-slot='field'] {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
       justify-items: stretch;
+
+      &:not([data-control='checkbox'], [data-control='switch']) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* The box or the switch stands beside its name, not below it. */
+      &[data-orientation='vertical']:is([data-control='checkbox'], [data-control='switch']) {
+        column-gap: 8px;
+
+        > [data-slot='field-label'] {
+          margin-block-end: 0;
+        }
+
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+          margin-block-start: 2px;
+        }
+      }
 
       /* `cell` and `chip` hide the label and take only the room of the control. */
       &:is([data-appearance='cell'], [data-appearance='chip']) {
         block-size: 100%;
+      }
+
+      /* Words in place of a name: help and error stand close below them. */
+      &[data-appearance='plain'] > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block-start: 2px;
       }
     }
 
@@ -26,6 +47,10 @@
       color: var(--ui-color-danger-text);
     }
 
+    /* @unstyled field-label invalid: the edge of the control and the message say it */
+    /* @unstyled field-description invalid: the help is still true */
+    /* @unstyled field-description disabled: it often says who can change what is off here */
+    /* @unstyled field-control: only the place of the control, which has a look of its own */
     [data-slot='field-description'] {
       margin-block-start: 6px;
       color: var(--ui-color-text-secondary);
@@ -51,15 +76,19 @@
 
     [data-slot='field-error-text'] {
       min-inline-size: 0;
+      text-wrap-style: pretty;
     }
 
-    [data-slot='field'][data-orientation='horizontal']:not([data-appearance='cell'], [data-appearance='chip']) {
+    [data-slot='field'][data-orientation='horizontal'][data-appearance='form'] {
       grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
       column-gap: var(--ui-space-xl);
+      /* The name stands on the line of the words in the control. */
+      align-items: baseline;
 
+      /* A long name goes on beside the help. */
       > [data-slot='field-label'] {
-        /* Lines up with the text in the control. */
-        margin-block: calc((var(--ui-control-md) - var(--ui-leading-ui-md)) / 2) 0;
+        grid-row: 1 / span 3;
+        margin-block-end: 0;
       }
 
       > :not([data-slot='field-label']) {
@@ -67,19 +96,21 @@
       }
     }
 
-    [data-slot='field'][data-orientation='vertical'] > [data-slot='field-control'] {
-      grid-column: 1;
-    }
-
-    [data-slot='field'][data-disabled] {
-      > [data-slot='field-label'] {
-        color: var(--ui-color-text-secondary);
-      }
+    [data-slot='field'][data-disabled] > [data-slot='field-label'] {
+      color: var(--ui-color-text-disabled);
     }
 
     /* The colour of the frame says it for the eye, the message says it for everybody. */
     [data-slot='field'][data-invalid] > [data-slot='field-description'] {
       color: var(--ui-color-text-secondary);
+    }
+
+    /* In a joined fieldset the message stands in the same box, below its cell. */
+    [data-slot='fieldset'][data-layout='joined'] [data-slot='field'][data-appearance='cell'] {
+      > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block: 6px 8px;
+        padding-inline: 9px;
+      }
     }
   }
 }

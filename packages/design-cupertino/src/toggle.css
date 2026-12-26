@@ -1,0 +1,195 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* As a push button of the same size. Without a face it is as bare as the icons in a toolbar. */
+    [data-slot='toggle'] {
+      --_size: var(--ui-control-md);
+      --_icon: 14px;
+      --_face: transparent;
+      --_hover: var(--ui-color-hover);
+      --_press: var(--cup-tile);
+      --_text: var(--ui-color-text);
+      --_press-text: var(--_text);
+
+      position: relative;
+      gap: 2.5px;
+      max-inline-size: 100%;
+      block-size: var(--_size);
+      padding-inline: 10.25px;
+      border-radius: var(--ui-radius-md);
+      background: var(--_face);
+      color: var(--_text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be larger than the button: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &[data-size='xs'] {
+        --_size: var(--ui-control-xs);
+        --_icon: 10px;
+
+        gap: 2px;
+        padding-inline: 7.25px;
+        border-radius: calc(var(--ui-radius-sm) - 1px);
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        --_size: var(--ui-control-sm);
+        --_icon: var(--ui-icon-sm);
+
+        gap: 2px;
+        padding-inline: 8px;
+        border-radius: var(--ui-radius-sm);
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_size: var(--ui-control-lg);
+        --_icon: var(--cup-toolbar-icon-size);
+
+        border-radius: var(--ui-radius-lg);
+      }
+
+      &[data-icon-only] {
+        --_text: var(--cup-toolbar-icon);
+
+        inline-size: var(--_size);
+        padding-inline: 0;
+      }
+
+      &[data-variant='secondary'] {
+        --_face: var(--cup-face);
+        --_hover: var(--_face);
+        --_press: var(--cup-face-press);
+        --_text: var(--cup-face-text);
+
+        box-shadow: var(--ui-shadow-control);
+      }
+
+      &[data-pressed] {
+        --_face: var(--cup-tile);
+        --_hover: var(--_face);
+        --_press: linear-gradient(var(--cup-tile), var(--cup-tile)), var(--cup-tile);
+        --_text: var(--ui-color-accent-text);
+      }
+
+      /* A push button that stays down takes the accent. */
+      &[data-variant='secondary'][data-pressed]:not([data-disabled]) {
+        --_face: linear-gradient(var(--cup-accent-from), var(--cup-accent-to));
+        --_press: linear-gradient(var(--cup-accent-press-from), var(--cup-accent-press-to));
+        --_text: var(--cup-accent-face-text);
+        --_press-text: var(--cup-accent-face-press-text);
+
+        box-shadow: var(--cup-edge-accent);
+      }
+
+      &:not([data-disabled]):is(:hover, [data-look='hover']) {
+        background: var(--_hover);
+      }
+
+      &:not([data-disabled]):is(:active, [data-look='active']) {
+        background: var(--_press);
+        color: var(--_press-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-disabled][data-variant='secondary'] {
+        --_face: var(--cup-face-off);
+
+        box-shadow: var(--cup-edge-off);
+      }
+
+      /* Off and on: the ground still says that it is on. */
+      &[data-disabled][data-variant='secondary'][data-pressed] {
+        --_face: linear-gradient(var(--cup-tile), var(--cup-tile)), var(--cup-face-off);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid ButtonBorder;
+
+        &[data-pressed]:not([data-disabled]) {
+          forced-color-adjust: none;
+          border-color: Highlight;
+          background: Highlight;
+          color: HighlightText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+
+        /* A thick edge, because there is no grey ground. */
+        &[data-disabled][data-pressed] {
+          border-width: 2px;
+        }
+      }
+    }
+
+    /* Without the keyboard the accent is the face of a plain button, and nobody would see what is on. */
+    :scope[data-window='inactive'] [data-slot='toggle'][data-variant='secondary'][data-pressed]:not([data-disabled]) {
+      --_face: var(--ui-color-selection-unfocused);
+      --_press: var(--ui-color-selection-unfocused);
+      --_text: var(--ui-color-on-selection-unfocused);
+      --_press-text: var(--_text);
+    }
+
+    [data-slot='toggle-icon'] {
+      --_out: -2px;
+
+      inline-size: var(--ui-icon-md);
+      block-size: var(--ui-icon-md);
+      margin-inline-start: var(--_out);
+
+      [data-size='xs'] > & {
+        --_out: -1px;
+
+        inline-size: 11px;
+        block-size: 11px;
+      }
+
+      [data-size='sm'] > & {
+        --_out: -1.5px;
+
+        inline-size: 13px;
+        block-size: 13px;
+      }
+
+      [data-icon-only] > & {
+        inline-size: var(--_icon);
+        block-size: var(--_icon);
+        margin: 0;
+      }
+    }
+
+    [data-slot='toggle-label'] {
+      /* As in a push button: the letters are in the middle, not the line. */
+      :is([data-size='md'], [data-size='lg']) > & {
+        margin-block-end: 2px;
+      }
+    }
+
+    :is([data-size='md'], [data-size='lg']) > [data-slot='toggle-icon']::before {
+      margin-block-end: 2px;
+    }
+  }
+}

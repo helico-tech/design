@@ -22,6 +22,16 @@
       -webkit-user-select: none;
       transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
 
+      /* Its letters are a size smaller than those of a field. This puts both controls level when they stand on one line. */
+      &[data-size='md'] {
+        padding-block-start: 1px;
+      }
+
+      /* It is higher for a finger, and a short word would make it a ball. */
+      @media (pointer: coarse) {
+        padding-inline: 15px;
+      }
+
       /* The pointer target may be larger than the picture: 24 px, or 44 px for a finger. */
       &::after {
         position: absolute;
@@ -124,9 +134,14 @@
     [data-slot='button'][data-size='lg'],
     :is([data-slot='dialog-footer'], [data-slot='confirm-dialog-footer']) [data-slot='button'][data-size='md'] {
       block-size: var(--ui-control-lg);
+      padding-block-start: 0;
       padding-inline: 13px;
       font-size: var(--ui-text-ui-md);
       line-height: var(--ui-leading-ui-md);
+
+      @media (pointer: coarse) {
+        padding-inline: 17px;
+      }
     }
 
     [data-slot='button-icon'] {

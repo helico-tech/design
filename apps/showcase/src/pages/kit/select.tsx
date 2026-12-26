@@ -40,7 +40,7 @@ export default function SelectKit(): React.ReactElement {
   return (
     <>
       {Object.entries(stateGroups).map(([title, states]) => (
-        <Matrix key={title} title={title} rows={['form', 'cell', 'chip']} columns={states}>
+        <Matrix key={title} title={title} rows={['form', 'cell', 'chip', 'plain']} columns={states}>
           {(appearance, state) => (
             <Specimen width={160}>
               <Select
@@ -58,7 +58,7 @@ export default function SelectKit(): React.ReactElement {
           )}
         </Matrix>
       ))}
-      <Matrix title="Sizes" rows={['xs', 'sm', 'md', 'lg']} columns={['form', 'chip']}>
+      <Matrix title="Sizes" rows={['xs', 'sm', 'md', 'lg']} columns={['form', 'chip', 'plain']}>
         {(size, appearance) => (
           <Specimen width={160}>
             <Select

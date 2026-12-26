@@ -1,10 +1,113 @@
-import { Button, Field, FormSection, Select, Stack, Text, TextField } from '@helico-tech/ui';
+import {
+  Button,
+  Checkbox,
+  CheckboxGroup,
+  Field,
+  FormSection,
+  NumberField,
+  RadioGroup,
+  SegmentedControl,
+  Select,
+  Slider,
+  Stack,
+  Switch,
+  Text,
+  TextArea,
+  TextField,
+} from '@helico-tech/ui';
 import { Panel, Specimen } from '../../kit/matrix';
+import { Scene } from '../../kit/scene';
 
 const ports = [
   { value: 'veldhaven', label: 'Veldhaven' },
   { value: 'sundholm', label: 'Sundholm' },
 ];
+const units = [
+  { value: 'metres', label: 'Metres' },
+  { value: 'feet', label: 'Feet' },
+];
+
+const columns = (
+  <FormSection title="Papers" layout="columns" footer={<Button>Save</Button>}>
+    <Field label="First name" required>
+      <TextField defaultValue="Jet" />
+    </Field>
+    <Field label="Last name">
+      <TextField defaultValue="Brouwer" />
+    </Field>
+    <Field label="Number of the pass that the harbour office gave to this person">
+      <TextField defaultValue="4481" />
+    </Field>
+    <Field label="Postcode" error="Four digits and two letters.">
+      <TextField defaultValue="99" />
+    </Field>
+    <Field label="Home port" description="Where the ship stays at night.">
+      <Select items={ports} defaultValue="veldhaven" />
+    </Field>
+    <Field label="Crew">
+      <NumberField defaultValue={4} min={0} />
+    </Field>
+    <Field label="Shoe size">
+      <TextField defaultValue="41" />
+    </Field>
+    <Field label="May steer" description="With a licence.">
+      <Checkbox defaultChecked />
+    </Field>
+    <Field label="On board tonight">
+      <Switch defaultChecked />
+    </Field>
+  </FormSection>
+);
+
+const signals = [
+  { value: 'fog', label: 'Fog horn', description: 'Every two minutes.' },
+  { value: 'lights', label: 'Lights on the deck', description: 'From sunset.' },
+];
+
+const everyControl = (
+  <FormSection title="Departure">
+    <Field label="Harbour lights">
+      <Switch defaultChecked />
+    </Field>
+    <Field label="Papers are complete">
+      <Checkbox defaultChecked />
+    </Field>
+    <Field label="Home port">
+      <Select items={ports} defaultValue="veldhaven" />
+    </Field>
+    <Field label="Length">
+      <NumberField defaultValue={42} min={0} unit="m" />
+    </Field>
+    <Field label="Units">
+      <SegmentedControl items={units} defaultValue="metres" />
+    </Field>
+    <Field label="Load" description="Without the crew and the fuel.">
+      <Slider defaultValue={40} unit="t" showValue />
+    </Field>
+    <Field label="Notices">
+      <TextField defaultValue="harbour@veldhaven.example" />
+    </Field>
+    <Field label="Highest speed inside the breakwater" error="At most 12 knots there.">
+      <NumberField defaultValue={18} unit="knots" />
+    </Field>
+    <Field label="Lanes">
+      <Checkbox label="Keep one lane free" defaultChecked />
+    </Field>
+    <Field label="Signals">
+      <CheckboxGroup items={signals} defaultValue={['fog']} />
+    </Field>
+    <Field label="Watch">
+      <RadioGroup items={signals} defaultValue="lights" />
+    </Field>
+    <Field label="Remarks">
+      <TextArea defaultValue="Call the harbour office before arrival." />
+    </Field>
+  </FormSection>
+);
+
+export const scenes = {
+  phone: (): React.ReactElement => everyControl,
+};
 
 export default function FormSectionKit(): React.ReactElement {
   return (
@@ -32,6 +135,16 @@ export default function FormSectionKit(): React.ReactElement {
             </Field>
           </FormSection>
         </Specimen>
+      </Panel>
+      <Panel title="Every kind of control" note="Their ends lie on one line.">
+        <Specimen width={720}>{everyControl}</Specimen>
+      </Panel>
+      <Panel title="As wide as a phone">
+        <Scene id="form-section/phone" height={1080} width={390} />
+      </Panel>
+      <Panel title="Columns" note="As many as fit. Tab goes through them in the order of reading.">
+        <Specimen width={720}>{columns}</Specimen>
+        <Specimen width={320}>{columns}</Specimen>
       </Panel>
       <Panel title="Title and one row">
         <Specimen width={480}>

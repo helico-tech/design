@@ -2,8 +2,16 @@
 
 import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
+import { useDisabled } from '../core/disabled-context';
 import { Icon } from '../icons/icon';
-import { type FieldAppearance, FieldContext, type FieldOrientation, FieldOrientationContext } from './field-context';
+import {
+  type FieldAppearance,
+  FieldAppearanceContext,
+  FieldContext,
+  type FieldControl,
+  type FieldOrientation,
+  FieldOrientationContext,
+} from './field-context';
 
 export type { FieldAppearance, FieldOrientation } from './field-context';
 
@@ -20,7 +28,7 @@ export interface FieldProps extends Omit<React.ComponentProps<typeof BaseField.R
   required?: boolean;
   /** Leave it out to follow the container, for example a `FormSection`. */
   orientation?: FieldOrientation;
-  /** `cell` and `chip` hide the label from view. */
+  /** Leave it out to follow the container. Every value but `form` hides the label from view. */
   appearance?: FieldAppearance;
 }
 
@@ -35,22 +43,27 @@ export function Field({
   error,
   required = false,
   orientation,
-  appearance = 'form',
+  appearance: ownAppearance,
   invalid,
-  disabled = false,
+  disabled: ownDisabled,
   ...props
 }: FieldProps): React.ReactElement {
   const containerOrientation = React.useContext(FieldOrientationContext);
-  const [buttonControls, setButtonControls] = React.useState(0);
-  const registerButtonControl = React.useCallback(() => {
-    setButtonControls((count) => count + 1);
-    return () => setButtonControls((count) => count - 1);
+  const containerAppearance = React.useContext(FieldAppearanceContext);
+  const appearance = ownAppearance ?? containerAppearance;
+  const disabled = useDisabled(ownDisabled);
+  const [controls, setControls] = React.useState<readonly FieldControl[]>([]);
+  const registerControl = React.useCallback((one: FieldControl) => {
+    setControls((all) => [...all, one]);
+    return () => setControls((all) => all.filter((other) => other !== one));
   }, []);
+  const { kind: control = 'text', missing } = controls[0] ?? {};
+  const name = typeof label === 'string' ? label : undefined;
   const context = React.useMemo(
-    () => ({ appearance, required, disabled, registerButtonControl }),
-    [appearance, required, disabled, registerButtonControl],
+    () => ({ appearance, required, disabled, name, registerControl }),
+    [appearance, required, disabled, name, registerControl],
   );
-  const labelAsText = buttonControls > 0;
+  const labelAsText = control === 'button' || control === 'group';
 
   return (
     <FieldContext value={context}>
@@ -61,6 +74,7 @@ export function Field({
         data-slot="field"
         data-orientation={orientation ?? containerOrientation}
         data-appearance={appearance}
+        data-control={control}
       >
         <BaseField.Label
           data-slot="field-label"
@@ -87,7 +101,11 @@ export function Field({
           render={({ children: message, ...errorProps }) => (
             <div {...errorProps}>
               <Icon name="danger" />
-              <span data-slot="field-error-text">{message}</span>
+              <span data-slot="field-error-text">
+                <BaseField.Validity>
+                  {({ validity }) => (!error && missing && validity.valueMissing ? missing : message)}
+                </BaseField.Validity>
+              </span>
             </div>
           )}
           // Children that are there but undefined would hide the messages of `validate` and the browser.

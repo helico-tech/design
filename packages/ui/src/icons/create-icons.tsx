@@ -10,6 +10,7 @@ const lucide: Record<IconName, readonly Shape[]> = {
   back: [['path', 'm15 18-6-6 6-6']],
   breadcrumbSeparator: [['path', 'm9 18 6-6-6-6']],
   check: [['path', 'M20 6 9 17l-5-5']],
+  checkMixed: [['path', 'M5 12h14']],
   clear: [
     ['circle', { cx: 12, cy: 12, r: 10 }],
     ['path', 'm15 9-6 6'],
@@ -24,8 +25,13 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['path', 'M12 8v4'],
     ['path', 'M12 16h.01'],
   ],
+  decrease: [['path', 'M5 12h14']],
   disclosure: [['path', 'm9 18 6-6-6-6']],
   forward: [['path', 'm9 18 6-6-6-6']],
+  increase: [
+    ['path', 'M5 12h14'],
+    ['path', 'M12 5v14'],
+  ],
   inspector: [
     ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 2 }],
     ['path', 'M15 3v18'],

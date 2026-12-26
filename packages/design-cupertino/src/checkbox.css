@@ -1,0 +1,213 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a Mac shows only another pointer */
+    [data-slot='checkbox'] {
+      --_box: 14px;
+      --_radius: 3.5px;
+      --_mark: 12px;
+
+      column-gap: 6px;
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      &[data-size='sm'] {
+        --_box: 12px;
+        --_radius: 2.5px;
+        --_mark: 10px;
+
+        column-gap: 4px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      @media (pointer: coarse) {
+        --_box: 22px;
+        --_radius: 5.5px;
+        --_mark: 18px;
+
+        column-gap: 8px;
+
+        &[data-size='sm'] {
+          --_box: 19px;
+          --_radius: 4.5px;
+          --_mark: 15px;
+
+          column-gap: 8px;
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='checkbox-box'] {
+      --_face: linear-gradient(var(--cup-check-from), var(--cup-check-to));
+      --_edge: var(--cup-edge-check);
+
+      inline-size: var(--_box);
+      block-size: var(--_box);
+      border-radius: var(--_radius);
+      background: var(--_face);
+      box-shadow: var(--_edge);
+      color: var(--cup-accent-face-text);
+
+      /* The pointer target: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      [data-slot='checkbox']:is(:active, [data-look='active']) > & {
+        --_face: var(--cup-check-press);
+      }
+
+      /* A screen with one pixel per point has no half pixels: without this a white box has no edge on white. */
+      @media (resolution < 1.5dppx) {
+        --_edge: var(--cup-edge-check), inset 0 0 0 1px var(--ui-color-separator);
+      }
+
+      /* In a window without the keyboard these tokens are those of a box that is off, with a dark mark. */
+      &:is([data-checked], [data-indeterminate]) {
+        --_face: linear-gradient(var(--cup-check-on-from), var(--cup-check-on-to));
+        --_edge: var(--cup-edge-check-on);
+
+        [data-slot='checkbox']:is(:active, [data-look='active']) > & {
+          --_face: linear-gradient(var(--cup-check-on-press-from), var(--cup-check-on-press-to));
+        }
+      }
+
+      /* The value without the button around it. */
+      &[data-readonly][data-readonly][data-readonly]:not([data-disabled]) {
+        --_face: none;
+        --_edge: 0 0 transparent;
+
+        /* There is nothing else to see of it, and Firefox hardly paints a shadow of half a pixel. */
+        border: 0.5px solid var(--ui-color-border-control);
+        color: var(--ui-color-text);
+      }
+
+      /* The accent goes too: only the mark stays. */
+      &[data-disabled][data-disabled][data-disabled] {
+        --_face: linear-gradient(var(--cup-check-off-from), var(--cup-check-off-to));
+        --_edge: var(--cup-edge-check-off);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-invalid]:not([data-disabled]) {
+        box-shadow:
+          var(--_edge),
+          0 0 0 1px var(--ui-color-danger-text);
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+
+        &[data-invalid] {
+          outline-color: color-mix(in srgb, var(--ui-color-danger-text) 60%, transparent);
+        }
+      }
+    }
+
+    /* The lines are bolder than those of an icon: 2 px in a box of 14. */
+    [data-slot='checkbox-mark'] {
+      &:not([data-checked], [data-indeterminate]) {
+        visibility: hidden;
+      }
+
+      > [data-slot='icon'] {
+        inline-size: var(--_mark);
+        block-size: var(--_mark);
+      }
+
+      svg {
+        stroke-width: 4;
+      }
+    }
+
+    [data-slot='checkbox-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='checkbox-label'] {
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='checkbox-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='checkbox-box'] {
+        border: 1px solid ButtonBorder;
+
+        &:is([data-checked], [data-indeterminate]) {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+          background: CanvasText;
+          color: Canvas;
+
+          /* Stronger than the marks of read-only and disabled, which have a colour of their own. */
+          &[data-slot][data-slot][data-slot][data-slot] {
+            border-color: transparent;
+            color: Canvas;
+          }
+        }
+
+        &[data-invalid] {
+          border-width: 2px;
+        }
+
+        /* A full box hides its edge, so a second line stands around it. */
+        &[data-invalid]:not([data-disabled]):is([data-checked], [data-indeterminate]) {
+          box-shadow:
+            0 0 0 1px Canvas,
+            0 0 0 2px CanvasText;
+        }
+
+        &[data-disabled][data-disabled][data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+
+          &:is([data-checked], [data-indeterminate]) {
+            background: GrayText;
+            color: Canvas;
+          }
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='checkbox'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

@@ -83,7 +83,11 @@ async function run(): Promise<number> {
     const shots = await camera.shoot(selected);
     const results = shots.map((shot) =>
       Object.assign(shot, {
-        result: compare(shot.native, shot.ours, { masks: shot.masks, text: shot.case.origin !== undefined }),
+        result: compare(shot.native, shot.ours, {
+          masks: shot.masks,
+          text: shot.case.origin !== undefined && !shot.face,
+          face: shot.face,
+        }),
       }),
     );
 

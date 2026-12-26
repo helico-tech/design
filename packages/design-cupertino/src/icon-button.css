@@ -32,6 +32,8 @@
         --_size: var(--ui-control-xs);
         --_icon: 10px;
 
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
         border-radius: calc(var(--ui-radius-sm) - 1px);
       }
 
@@ -39,6 +41,8 @@
         --_size: var(--ui-control-sm);
         --_icon: var(--ui-icon-sm);
 
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
         border-radius: var(--ui-radius-sm);
       }
 
@@ -154,6 +158,11 @@
     [data-slot='icon-button-icon'] {
       inline-size: var(--_icon);
       block-size: var(--_icon);
+
+      /* The words of a button beside it stand one pixel up, and both have one line in a row. */
+      :is([data-size='md'], [data-size='lg']) > &::before {
+        margin-block-end: 2px;
+      }
     }
   }
 }

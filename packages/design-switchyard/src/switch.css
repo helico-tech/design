@@ -1,0 +1,229 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='switch'] {
+      --_width: 42px;
+      --_height: 26px;
+      --_inset: 3px;
+
+      column-gap: 10px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_width: 34px;
+        --_height: 20px;
+
+        column-gap: 8px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      @media (pointer: coarse) {
+        --_width: 51px;
+        --_height: 31px;
+        --_inset: 3px;
+
+        column-gap: 12px;
+
+        &[data-size='sm'] {
+          --_width: 46px;
+          --_height: 28px;
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:not([data-disabled]):has(> [data-slot='switch-label']) {
+        cursor: pointer;
+      }
+    }
+
+    [data-slot='switch-track'] {
+      --_ground: var(--ui-color-border-control);
+
+      inline-size: var(--_width);
+      block-size: var(--_height);
+      border-radius: var(--ui-radius-full);
+      background: var(--_ground);
+      cursor: pointer;
+      transition: background-color var(--ui-duration-base) var(--ui-ease-standard);
+
+      /* The pointer target: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      [data-slot='switch']:is(:hover, [data-look='hover']) > & {
+        --_ground: color-mix(in oklab, var(--ui-color-border-control) 88%, var(--ui-color-text));
+      }
+
+      /* On is dark and not blue: blue is for the one thing to press. */
+      &[data-checked] {
+        --_ground: var(--sy-inverse);
+
+        [data-slot='switch']:is(:hover, [data-look='hover']) > & {
+          --_ground: color-mix(in oklab, var(--sy-inverse) 86%, var(--sy-on-inverse));
+        }
+      }
+
+      &[data-readonly][data-readonly][data-readonly] {
+        --_ground: var(--ui-color-raised);
+
+        box-shadow: inset 0 0 0 1px var(--ui-color-border);
+        cursor: default;
+      }
+
+      &[data-disabled][data-disabled][data-disabled] {
+        --_ground: var(--ui-color-sunken);
+
+        box-shadow: inset 0 0 0 1px var(--ui-color-separator);
+        cursor: default;
+
+        &[data-checked] {
+          --_ground: var(--sy-inverse-muted);
+
+          box-shadow: none;
+        }
+      }
+
+      &[data-invalid]:not([data-disabled]) {
+        box-shadow: 0 0 0 2px var(--sy-danger-line);
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='switch-thumb'] {
+      --_size: calc(var(--_height) - 2 * var(--_inset));
+
+      position: absolute;
+      inset-block: var(--_inset);
+      inset-inline-start: var(--_inset);
+      inline-size: var(--_size);
+      border-radius: var(--ui-radius-full);
+      background: var(--sy-control);
+      transition:
+        inline-size var(--ui-duration-base) var(--ui-ease-standard),
+        inset-inline-start var(--ui-duration-base) var(--ui-ease-standard);
+
+      &[data-checked] {
+        inset-inline-start: calc(100% - var(--_size) - var(--_inset));
+        background: var(--sy-on-inverse);
+      }
+
+      /* It gives a little under the finger, to the side where it will go. */
+      [data-slot='switch']:is(:active, [data-look='active']) > :not([data-readonly], [data-disabled]) > & {
+        inline-size: calc(var(--_size) + 2px);
+
+        &[data-checked] {
+          inset-inline-start: calc(100% - var(--_size) - var(--_inset) - 2px);
+        }
+      }
+
+      /* Off is a ring, on is a disc. */
+      [data-readonly] > & {
+        background: none;
+        box-shadow: inset 0 0 0 1.5px var(--ui-color-text-secondary);
+
+        &[data-checked] {
+          background: var(--ui-color-text);
+          box-shadow: none;
+        }
+      }
+
+      [data-disabled] > & {
+        background: var(--ui-color-text-disabled);
+        box-shadow: none;
+
+        &[data-checked] {
+          background: var(--ui-color-surface);
+        }
+      }
+    }
+
+    [data-slot='switch-label'] {
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='switch-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='switch-track'] {
+        forced-color-adjust: none;
+        border: 1px solid ButtonText;
+        background: Canvas;
+
+        &[data-invalid] {
+          border-width: 2px;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+        }
+
+        /* A heavier edge, stronger than the ring of a wrong value. */
+        &[data-checked][data-checked][data-checked] {
+          box-shadow: inset 0 0 0 1px CanvasText;
+
+          &[data-disabled] {
+            box-shadow: inset 0 0 0 1px GrayText;
+          }
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      /* Off is a ring, on is a disc: the place alone says too little. */
+      [data-slot='switch-thumb'] {
+        border: 1px solid ButtonText;
+        background: Canvas;
+        box-shadow: none;
+
+        &[data-checked] {
+          border-color: CanvasText;
+          background: CanvasText;
+        }
+
+        [data-disabled] > & {
+          border-color: GrayText;
+
+          &[data-checked] {
+            background: GrayText;
+          }
+        }
+      }
+
+      [data-slot='switch'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

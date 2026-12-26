@@ -1,0 +1,226 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='item-group'] {
+      min-inline-size: 0;
+
+      + [data-slot='item-group'] {
+        margin-block-start: var(--ui-space-xl);
+      }
+    }
+
+    [data-slot='item-group-title'] {
+      padding-inline: 10px;
+      margin-block-end: var(--ui-space-sm);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+
+      [data-slot='item-group']:is([data-variant='outline'], [data-variant='muted']) > & {
+        padding-inline: 0;
+      }
+    }
+
+    /* The outer box also holds the levels below. */
+    [data-slot='item-group']:is([data-variant='outline'], [data-variant='muted']):not([data-slot='item-children'] > *)
+      > [data-slot='item-group-list'] {
+      overflow: clip;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-raised);
+    }
+
+    [data-slot='item-group'][data-variant='outline']:not([data-slot='item-children'] > *)
+      > [data-slot='item-group-list'] {
+      background: var(--ui-color-surface);
+      box-shadow: 0 0 0 1px var(--ui-color-border);
+    }
+
+    [data-slot='item'] {
+      --_inset: 10px;
+      --_space: 6px;
+      --_row: max(var(--ui-row), var(--ui-target-size));
+
+      min-inline-size: 0;
+
+      &:is([data-variant='outline'], [data-variant='muted']) {
+        --_inset: 14px;
+      }
+
+      &[data-size='sm'] {
+        --_space: 4px;
+        --_row: max(var(--ui-row) - 8px, var(--ui-target-size));
+      }
+
+      &[data-size='lg'] {
+        --_space: 8px;
+        --_row: calc(var(--ui-row) + 16px);
+      }
+    }
+
+    [data-slot='item-row'] {
+      --_ground: transparent;
+      --_veil: transparent;
+
+      gap: 10px;
+      min-block-size: var(--_row);
+      padding: var(--_space) var(--_inset);
+      border-radius: var(--ui-radius-lg);
+      background: linear-gradient(var(--_veil) 0 0) var(--_ground);
+
+      [data-size='lg'] > & {
+        gap: var(--ui-space-md);
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-selected);
+      }
+
+      /* Only a row that does something answers to the pointer. A press on a control in it is not a press on the row. */
+      &:has([data-slot='item-link']):is(:hover, [data-look='hover']):not([data-disabled]) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &:has([data-slot='item-link']):is(:has([data-slot='item-link']:active), [data-look='active']):not(
+          [data-disabled]
+        ) {
+        --_veil: var(--ui-color-active);
+      }
+
+      :is([data-variant='outline'], [data-variant='muted']) > & {
+        border-radius: 0;
+      }
+    }
+
+    /* A hairline between two rows. */
+    [data-slot='item'] + [data-slot='item'] > [data-slot='item-row'],
+    [data-slot='item-children'] [data-slot='item-row'] {
+      &::before {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: var(--_inset);
+        block-size: 1px;
+        background: var(--ui-color-separator);
+        content: '';
+      }
+    }
+
+    /* A row with a ground needs no line above or below it. */
+    [data-slot='item']:nth-child(n)
+      > [data-slot='item-row']:is(
+        [data-selected],
+        :has([data-slot='item-link']):is(:hover, [data-look='hover'])
+      )::before,
+    [data-slot='item']:has(
+        > [data-slot='item-row']:is([data-selected], :has([data-slot='item-link']):is(:hover, [data-look='hover']))
+      )
+      + [data-slot='item']
+      > [data-slot='item-row']::before {
+      background: transparent;
+    }
+
+    /*
+     * Beside words that wrap, the picture, the facts and the buttons stay on the first line. A large row has a picture of
+     * two lines, so there they stand in the middle.
+     */
+    [data-slot='item']:not([data-size='lg']) > [data-slot='item-row']:not(:has([data-slot='item-title'] input)) {
+      padding-block: max(var(--_space), (var(--_row) - var(--ui-leading-ui-md)) / 2);
+
+      > :is([data-slot='item-media'], [data-slot='item-meta'], [data-slot='item-actions']) {
+        align-self: flex-start;
+        block-size: var(--ui-leading-ui-md);
+      }
+    }
+
+    /* A field brings its own height. */
+    [data-slot='item-row']:has([data-slot='item-title'] input) {
+      padding-block: 1px;
+    }
+
+    [data-slot='item-media'] {
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+
+      [data-size='lg'] > [data-slot='item-row'] > & > :is(svg, [data-slot='icon']) {
+        inline-size: 20px;
+        block-size: 20px;
+      }
+    }
+
+    [data-slot='item-title'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='item-link'] {
+      cursor: pointer;
+      outline: none;
+
+      &::after {
+        border-radius: var(--ui-radius-lg);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::after {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='item-description'],
+    [data-slot='item-meta'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='item-description'] {
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='item-meta'] {
+      gap: var(--ui-space-sm);
+      white-space: nowrap;
+    }
+
+    [data-slot='item-actions'] {
+      gap: 2px;
+    }
+
+    [data-slot='item-row'][data-disabled] {
+      color: var(--ui-color-text-disabled);
+
+      > *,
+      > * > [data-slot='item-description'] {
+        color: inherit;
+      }
+
+      [data-slot='item-link'] {
+        cursor: default;
+      }
+    }
+
+    /* One level is as wide as a picture and the space after it. */
+    [data-slot='item-children'] {
+      padding-inline-start: 26px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='item-row'][data-selected] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+
+      [data-slot='item-row'][data-disabled] {
+        color: GrayText;
+      }
+
+      [data-slot='item-link']:is(:focus-visible, [data-look='focus'])::after {
+        outline-color: CanvasText;
+      }
+    }
+  }
+}

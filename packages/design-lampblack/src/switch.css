@@ -1,0 +1,241 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* @unstyled active: it changes at once when the pointer goes up */
+    [data-slot='switch'] {
+      --_width: 28px;
+      --_height: 16px;
+      --_inset: 2px;
+
+      column-gap: 8px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_width: 24px;
+        --_height: 14px;
+
+        column-gap: 8px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      @media (pointer: coarse) {
+        --_width: 44px;
+        --_height: 26px;
+        --_inset: 3px;
+
+        column-gap: 12px;
+
+        &[data-size='sm'] {
+          --_width: 38px;
+          --_height: 22px;
+        }
+      }
+
+      /* In a row of settings all controls end on one line. */
+      [data-slot='field'][data-orientation='horizontal'] > [data-slot='field-control'] > & {
+        display: grid;
+        inline-size: fit-content;
+        margin-inline-start: auto;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:not([data-disabled]):has(> [data-slot='switch-label']) {
+        cursor: pointer;
+      }
+    }
+
+    [data-slot='switch-track'] {
+      --_edge: var(--ui-color-border-control);
+      --_ground: var(--lb-fill-active);
+
+      inline-size: var(--_width);
+      block-size: var(--_height);
+      border: 1px solid var(--_edge);
+      border-radius: var(--ui-radius-full);
+      background: border-box var(--_ground);
+      cursor: pointer;
+
+      /* The pointer target: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      [data-slot='switch']:is(:hover, [data-look='hover']) > & {
+        --_ground: color-mix(in srgb, var(--lb-fill-active), var(--ui-color-text) 10%);
+      }
+
+      &[data-checked] {
+        --_edge: transparent;
+        --_ground: var(--ui-color-accent);
+
+        [data-slot='switch']:is(:hover, [data-look='hover']) > & {
+          --_ground: var(--ui-color-accent-hover);
+        }
+
+        /* With more contrast, everything that is on has a ring. */
+        @media (prefers-contrast: more) {
+          --_edge: var(--lb-on-edge);
+        }
+      }
+
+      &[data-readonly][data-readonly][data-readonly] {
+        --_edge: var(--ui-color-border);
+        --_ground: transparent;
+
+        cursor: default;
+      }
+
+      &[data-disabled][data-disabled][data-disabled] {
+        --_edge: var(--ui-color-separator);
+        --_ground: var(--lb-fill);
+
+        cursor: default;
+
+        &[data-checked] {
+          --_edge: transparent;
+          --_ground: var(--ui-color-text-disabled);
+        }
+      }
+
+      &[data-invalid]:not([data-disabled]) {
+        border-color: var(--ui-color-danger);
+
+        /* On the accent a line of the same weight is hard to see, so it stands around it. */
+        &[data-checked] {
+          border-color: transparent;
+          box-shadow: 0 0 0 1px var(--ui-color-danger);
+        }
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    /* Without movement, as all of this design. The border of the track counts as space. */
+    [data-slot='switch-thumb'] {
+      --_size: calc(var(--_height) - 2 * var(--_inset));
+
+      position: absolute;
+      inset-block: calc(var(--_inset) - 1px);
+      inset-inline-start: calc(var(--_inset) - 1px);
+      inline-size: var(--_size);
+      border-radius: 50%;
+      background: var(--lb-knob);
+      box-shadow: var(--lb-edge-knob);
+
+      &[data-checked] {
+        inset-inline-start: calc(100% - var(--_size) - var(--_inset) + 1px);
+      }
+
+      /* Off is a ring, on is a disc. */
+      [data-readonly] > & {
+        background: none;
+        box-shadow: inset 0 0 0 1.5px var(--ui-color-text-secondary);
+
+        &[data-checked] {
+          background: var(--ui-color-text);
+          box-shadow: none;
+        }
+      }
+
+      [data-disabled] > & {
+        background: var(--ui-color-text-disabled);
+        box-shadow: none;
+
+        &[data-checked] {
+          background: var(--ui-color-surface);
+        }
+      }
+    }
+
+    [data-slot='switch-label'] {
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='switch-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='switch-track'] {
+        forced-color-adjust: none;
+        border: 1px solid ButtonText;
+        background: Canvas;
+
+        &[data-invalid] {
+          border-width: 2px;
+        }
+
+        &[data-invalid][data-invalid]:not([data-disabled]) {
+          border-color: ButtonText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+        }
+
+        /* A heavier edge, stronger than the ring of a wrong value. */
+        &[data-checked][data-checked][data-checked] {
+          box-shadow: inset 0 0 0 1px CanvasText;
+
+          &[data-disabled] {
+            box-shadow: inset 0 0 0 1px GrayText;
+          }
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      /* Off is a ring, on is a disc: the place alone says too little. */
+      [data-slot='switch-thumb'] {
+        border: 1px solid ButtonText;
+        background: Canvas;
+        box-shadow: none;
+
+        &[data-checked] {
+          border-color: CanvasText;
+          background: CanvasText;
+        }
+
+        [data-disabled] > & {
+          border-color: GrayText;
+
+          &[data-checked] {
+            background: GrayText;
+          }
+        }
+      }
+
+      [data-slot='switch'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

@@ -70,6 +70,20 @@
     white-space: nowrap;
   }
 
+  /*
+   * The inputs that Base UI has for the form. It hides them with a style of their own, and a strict content security policy
+   * blocks that in the HTML of a server: people would see a second checkbox beside ours.
+   */
+  :where([data-design]) input[aria-hidden='true']:not([data-slot]) {
+    position: absolute;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+  }
+
   /* Base UI would add these two rules in a <style> element, which a strict content security policy blocks. */
   .base-ui-disable-scrollbar {
     scrollbar-width: none;
@@ -280,7 +294,12 @@
    * Gives the icon the baseline of the words, or a button with an icon would stand higher in a row than one without. A space
    * has a baseline and is not part of the name that screen readers say.
    */
-  [data-slot='button-icon']::before {
+  :is(
+    [data-slot='button-icon'],
+    [data-slot='icon-button-icon'],
+    [data-slot='toggle-icon'],
+    [data-slot='segment-icon']
+  )::before {
     inline-size: 0;
     white-space: pre;
     content: ' ';
@@ -294,7 +313,7 @@
     justify-content: center;
   }
 
-  [data-slot='text-field'],
+  [data-slot='field-frame'],
   [data-slot='select-trigger'] {
     display: inline-flex;
     align-items: center;
@@ -338,7 +357,11 @@
     block-size: var(--ui-icon-md);
   }
 
-  /* A `Select` with a name has an input for the form that nobody sees. It stays here, or it makes the whole page wider. */
+  /*
+   * A `Select` with a name has an input for the form that nobody sees, and a label can be there for screen readers only. They
+   * stay here, or they make the whole page wider.
+   */
+  [data-slot='field'],
   [data-slot='field-control'] {
     position: relative;
   }
@@ -361,9 +384,589 @@
   [data-slot='confirm-dialog-title'],
   [data-slot='confirm-dialog-description'],
   [data-slot='confirm-dialog-error'],
-  [data-slot='select-item-description'] {
+  [data-slot='select-item-description'],
+  [data-slot='checkbox-description'],
+  [data-slot='radio-option-description'],
+  [data-slot='switch-description'],
+  [data-slot='fieldset-legend'],
+  [data-slot='fieldset-description'],
+  [data-slot='fieldset-error-text'],
+  [data-slot='item-title'],
+  [data-slot='item-description'],
+  [data-slot='focus-shell-title'],
+  [data-slot='focus-shell-description'] {
     min-inline-size: 0;
     overflow-wrap: anywhere;
+  }
+
+  /*
+   * The words of a choice often stand in a row with other controls. There the longest word is the smallest width, or the row
+   * would press them together to one letter on each line. Only where one word alone has no room does it break.
+   */
+  :is([data-slot='checkbox-label'], [data-slot='radio-option-label'], [data-slot='switch-label']) {
+    min-inline-size: auto;
+    overflow-wrap: break-word;
+  }
+
+  /* ---- Choices ------------------------------------------------------------------------------------------------ */
+
+  /* The box and its words. The label lies over the whole row, so that a click anywhere counts, also in a card. */
+  [data-slot='checkbox'],
+  [data-slot='radio-option'],
+  [data-slot='switch'] {
+    position: relative;
+    display: inline-grid;
+    /* The words may be as wide as the rest of the row, and the box and its space are never less than the 1em. */
+    grid-template-columns: auto minmax(auto, calc(100% - 1em));
+    justify-content: start;
+    align-items: baseline;
+    max-inline-size: 100%;
+  }
+
+  /* In a field the words are those of the field, and a second column would leave a gap. */
+  :is([data-slot='checkbox'], [data-slot='switch']):not(:has(> [data-slot$='-label'])) {
+    grid-template-columns: auto;
+  }
+
+  :is([data-slot='checkbox'], [data-slot='radio-option']):has(> [data-slot$='-icon']) {
+    grid-template-columns: auto auto minmax(auto, calc(100% - 1em));
+  }
+
+  :is([data-slot='checkbox-label'], [data-slot='radio-option-label'], [data-slot='switch-label'])::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  /* Above the label, or a pointer could not reach them. */
+  :is([data-slot='checkbox-box'], [data-slot='radio-dot'], [data-slot='switch-track']) {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--ui-icon-md);
+    block-size: var(--ui-icon-md);
+  }
+
+  /*
+   * A line of text without a width in the middle of each. So a box stands right beside the first line of its words and in a
+   * row of a form, whatever the sizes are.
+   */
+  :is(
+    [data-slot='checkbox-box'],
+    [data-slot='checkbox-icon'],
+    [data-slot='radio-dot'],
+    [data-slot='radio-option-icon'],
+    [data-slot='switch-track']
+  )::before {
+    inline-size: 0;
+    white-space: pre;
+    content: ' ';
+    /* Forced colours put a ground behind text, which would cut a hole in the ring of the box. */
+    visibility: hidden;
+  }
+
+  :is([data-slot='checkbox-description'], [data-slot='radio-option-description'], [data-slot='switch-description']) {
+    grid-column: -2 / -1;
+  }
+
+  /* A box that is higher than its words may not push the description away from them. */
+  :is([data-slot='checkbox'], [data-slot='radio-option'], [data-slot='switch']):has(> [data-slot$='-description'])
+    > :is([data-slot='checkbox-box'], [data-slot='radio-dot'], [data-slot='switch-track']) {
+    grid-row: span 2;
+  }
+
+  :is([data-slot='checkbox-description'], [data-slot='radio-option-description'], [data-slot='switch-description'])
+    :is(a, button) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The mark stays in the page, so that a design can let it come and go. */
+  [data-slot='checkbox-mark'] {
+    display: inline-flex;
+
+    &[data-unchecked]:not([data-indeterminate]) {
+      visibility: hidden;
+    }
+  }
+
+  [data-slot='radio-mark'][data-unchecked] {
+    visibility: hidden;
+  }
+
+  [data-slot='checkbox-group'],
+  [data-slot='radio-group'] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    &[data-orientation='horizontal'] {
+      flex-flow: row wrap;
+    }
+
+    &[data-orientation='horizontal'][data-appearance='card'] > * {
+      flex: 1 1 0;
+    }
+  }
+
+  [data-slot='toggle'],
+  [data-slot='toggle-group'],
+  [data-slot='segment'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  /* A list stretches what is in it, but the ground behind these belongs to their buttons and not to the row. */
+  [data-slot='toggle-group'],
+  [data-slot='segmented-control']:not([data-full-width]) {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+
+  /* A table asks how small it can be, and the answer is not "on three lines". */
+  :is(td, th) [data-slot='toggle-group'] {
+    min-inline-size: max-content;
+  }
+
+  /* Words give up room before the page gets a scroll bar. A design whose toggles stand apart lets them wrap first. */
+  [data-slot='toggle-group'] > [data-slot='toggle']:not([data-icon-only]) {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  [data-slot='toggle-label'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The thumb is under the words. It is where `use-thumb.ts` measured the checked segment. */
+  [data-slot='segmented-control'] {
+    position: relative;
+    display: inline-flex;
+    max-inline-size: 100%;
+
+    &[data-full-width] {
+      display: flex;
+
+      > [data-slot='segment'] {
+        flex: 1 1 0;
+      }
+    }
+  }
+
+  [data-slot='segment'] {
+    position: relative;
+    z-index: 1;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  [data-slot='segment-label'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    /* Cut at the end of the words, also when they run against the direction of the page. */
+    unicode-bidi: plaintext;
+  }
+
+  [data-slot='segmented-control-thumb'] {
+    position: absolute;
+    inset-inline-start: var(--ui-thumb-start, 0);
+    inline-size: var(--ui-thumb-size, 0);
+  }
+
+  /* ---- Numbers and long text ---------------------------------------------------------------------------------- */
+
+  [data-slot='field-frame'][data-kind='area'] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* `content-box`, so that a number of lines is that many lines. */
+  [data-slot='text-area-input'] {
+    box-sizing: content-box;
+    inline-size: auto;
+    overflow-y: auto;
+    resize: none;
+    field-sizing: content;
+
+    &[data-fixed] {
+      resize: vertical;
+      field-sizing: fixed;
+    }
+  }
+
+  [data-slot='text-area-count'] {
+    align-self: flex-end;
+  }
+
+  [data-slot='number-field'] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  [data-slot='number-field-input'] {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  [data-slot='number-field-stepper'],
+  [data-slot='number-field-decrease'],
+  [data-slot='number-field-increase'],
+  [data-slot='number-field-unit'],
+  [data-slot='number-field-scrub'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-slot='number-field-scrub'] {
+    cursor: ew-resize;
+    touch-action: none;
+    user-select: none;
+  }
+
+  /* A design sets `--_thumb` on the slider: how much of the line the handle covers. The marks need to know it too. */
+  [data-slot='slider'] {
+    --_line: var(--ui-control-md);
+
+    /* The marks lie on the line and under the handle. */
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    inline-size: 100%;
+
+    &[data-size='sm'] {
+      --_line: var(--ui-control-sm);
+    }
+
+    &[data-orientation='vertical'] {
+      grid-template: minmax(0, 1fr) / auto auto;
+      inline-size: max-content;
+      block-size: 100%;
+    }
+  }
+
+  [data-slot='slider-control'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+    /* It takes as much room as a button, so that both stand on one line. The place to press may be higher. */
+    margin-block: calc((var(--_line) - var(--ui-target-size)) / 2);
+    touch-action: none;
+    user-select: none;
+
+    /* An empty text, so that the name beside a slider can stand on the same baseline as beside any other control. */
+    &::before {
+      inline-size: 0;
+      content: '\200b';
+    }
+
+    &[data-orientation='vertical'] {
+      justify-content: center;
+      block-size: 100%;
+      margin-block: 0;
+    }
+
+    /* Always as far from the marks, also when the value below it is wide. */
+    [data-slot='slider'][data-marked] > &[data-orientation='vertical'] {
+      justify-self: end;
+    }
+  }
+
+  [data-slot='slider-thumb'] {
+    z-index: 1;
+    inline-size: var(--_thumb, var(--ui-icon-md));
+    block-size: var(--_thumb, var(--ui-icon-md));
+  }
+
+  [data-slot='slider-track'] {
+    inline-size: 100%;
+
+    &[data-orientation='vertical'] {
+      inline-size: auto;
+      block-size: 100%;
+    }
+  }
+
+  /*
+   * Marks along the line, the value at its end. Beside a vertical line it is the other way around. The handle stops within
+   * the line, so the marks begin and end where its middle does.
+   */
+  [data-slot='slider-marks'] {
+    display: grid;
+    grid-area: 2 / 1;
+    margin-inline: calc(var(--_thumb, var(--ui-icon-md)) / 2);
+    pointer-events: none;
+
+    [data-slot='slider'][data-orientation='vertical'] > & {
+      grid-area: 1 / 2;
+      align-self: stretch;
+      margin-block: calc(var(--_thumb, var(--ui-icon-md)) / 2);
+      margin-inline: 0;
+    }
+  }
+
+  [data-slot='slider-mark'] {
+    position: relative;
+    display: flex;
+    grid-area: 1 / 1;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 0;
+    white-space: nowrap;
+
+    &[data-edge='start'] {
+      align-items: flex-start;
+    }
+
+    &[data-edge='end'] {
+      align-items: flex-end;
+    }
+
+    [data-slot='slider'][data-orientation='vertical'] & {
+      flex-direction: row;
+      align-items: center;
+      align-self: end;
+      inline-size: auto;
+      block-size: 0;
+    }
+  }
+
+  /* A short name stands in the middle of its mark. A long one at an end begins or ends with the slider. */
+  [data-slot='slider']:not([data-orientation='vertical']) [data-slot='slider-mark'][data-edge] > * {
+    min-inline-size: var(--_thumb, var(--ui-icon-md));
+    margin-inline: calc(var(--_thumb, var(--ui-icon-md)) / -2);
+    text-align: center;
+  }
+
+  [data-slot='slider-value'] {
+    grid-area: 1 / 2;
+    text-align: end;
+    white-space: nowrap;
+
+    /* Keeps room for the longest value, or the line would change its length while people drag. */
+    &::after {
+      display: block;
+      block-size: 0;
+      overflow: hidden;
+      visibility: hidden;
+      content: attr(data-widest);
+    }
+
+    [data-slot='slider'][data-orientation='vertical'] > & {
+      grid-area: 2 / 1;
+      text-align: center;
+    }
+
+    /* In the middle of the line. */
+    [data-slot='slider'][data-orientation='vertical'][data-marked] > & {
+      justify-self: end;
+      translate: calc(50% - var(--ui-target-size) / 2);
+
+      &:dir(rtl) {
+        translate: calc(var(--ui-target-size) / 2 - 50%);
+      }
+    }
+  }
+
+  /* ---- Groups ------------------------------------------------------------------------------------------------- */
+
+  [data-slot='fieldset'],
+  [data-slot='fieldset-body'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='fieldset'] {
+    border: 0;
+  }
+
+  [data-slot='fieldset-body'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* As many columns as fit. A design chooses the space between them. */
+  [data-slot='form-section'][data-layout='columns'] > [data-slot='form-section-body'] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    row-gap: 0;
+    align-items: start;
+
+    /*
+     * Name, control, help and error have a row each, so that controls stand on one line when a name beside them is long. The
+     * space between two fields is the margin of a field: a row that is empty would double a gap of the grid.
+     */
+    > * {
+      grid-row: span 4;
+    }
+
+    > [data-slot='field'][data-appearance] {
+      display: grid;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      align-items: start;
+
+      > [data-slot='field-label'] {
+        grid-area: 1 / 1;
+        align-self: end;
+      }
+
+      > [data-slot='field-control'] {
+        grid-area: 2 / 1;
+      }
+
+      > [data-slot='field-description'] {
+        grid-area: 3 / 1;
+      }
+
+      > [data-slot='field-error'] {
+        grid-area: 4 / 1;
+      }
+
+      /* Not below the help of the field beside it. */
+      &:not(:has(> [data-slot='field-description'])) > [data-slot='field-error'] {
+        grid-row: 3 / span 2;
+      }
+
+      /* A box or a switch has its name beside it, so both stand in the line of the other controls. */
+      &:is([data-control='checkbox'], [data-control='switch']) {
+        > :is([data-slot='field-label'], [data-slot='field-control']) {
+          grid-row: 2;
+          align-self: start;
+        }
+
+        /* Not on a baseline: in the rows of another grid Firefox lets each part keep its own. */
+        > [data-slot='field-control'] {
+          display: grid;
+          align-items: center;
+          block-size: var(--ui-control-md);
+        }
+
+        > [data-slot='field-label'] {
+          margin-block-start: calc((var(--ui-control-md) - 1lh) / 2);
+        }
+
+        /* As close below the name as in a field alone. */
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+          position: relative;
+          inset-block-start: calc((1lh - var(--ui-control-md)) / 2);
+        }
+      }
+
+      &[data-control='checkbox'] > :not([data-slot='field-control']),
+      &[data-control='switch'] > [data-slot='field-control'] {
+        grid-column: 2;
+      }
+    }
+  }
+
+  /* Label and switch on one line: the control is as small as it is, and the label takes the rest. */
+  [data-slot='field'][data-orientation='vertical']:is([data-control='checkbox'], [data-control='switch']) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+
+    > [data-slot='field-control'] {
+      grid-area: 1 / 1;
+    }
+
+    > [data-slot='field-label'] {
+      grid-area: 1 / 2;
+    }
+
+    > :is([data-slot='field-description'], [data-slot='field-error']) {
+      grid-column: 2;
+    }
+  }
+
+  [data-slot='field'][data-orientation='vertical'][data-control='switch'] {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    > [data-slot='field-control'] {
+      grid-area: 1 / 2;
+    }
+
+    > [data-slot='field-label'] {
+      grid-area: 1 / 1;
+    }
+
+    > :is([data-slot='field-description'], [data-slot='field-error']) {
+      grid-column: 1;
+    }
+  }
+
+  /* As above: the space below a name is the same with a high switch beside it. */
+  [data-slot='field'][data-orientation='vertical']:is([data-control='checkbox'], [data-control='switch']):has(
+      > :is([data-slot='field-description'], [data-slot='field-error'])
+    )
+    > [data-slot='field-control'] {
+    grid-row: 1 / 3;
+  }
+
+  /* ---- Rows and one-task pages --------------------------------------------------------------------------------- */
+
+  [data-slot='item-row'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='item-media'],
+  [data-slot='item-meta'],
+  [data-slot='item-actions'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  [data-slot='item-content'] {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /* The link lies over the row. What people can press beside it stands above. */
+  [data-slot='item-link']::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  [data-slot='item-row'] > :is([data-slot='item-media'], [data-slot='item-actions']) {
+    position: relative;
+    z-index: 1;
+  }
+
+  [data-slot='focus-shell'] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    min-block-size: 100dvh;
+  }
+
+  [data-contained] > [data-slot='focus-shell'] {
+    overflow: auto;
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
+  [data-slot='focus-shell-panel'] {
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 100%;
   }
 
   /* ---- Layers ------------------------------------------------------------------------------------------------ */

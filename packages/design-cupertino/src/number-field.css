@@ -1,0 +1,285 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The stepper stands beside the well and not in it. */
+    [data-slot='number-field'] {
+      gap: 4px;
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      /* A native stepper has no large size. Beside large buttons it only gets more room. */
+      &[data-size='lg'] {
+        gap: 6px;
+      }
+
+      &:has(> :is([data-appearance='chip'], [data-appearance='plain'])) {
+        inline-size: auto;
+        max-inline-size: 100%;
+      }
+    }
+
+    [data-slot='number-field-input'] {
+      /* The unit is smaller and stands on the same line. */
+      align-self: baseline;
+      block-size: 100%;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      user-select: text;
+      -webkit-user-select: text;
+
+      /* The well is lower than its letters: without this the end of a g is cut off. */
+      [data-size='xs'] > & {
+        align-self: center;
+        block-size: calc(100% + 4px);
+        margin-block: -2px;
+      }
+
+      &:disabled {
+        --ui-color-text-placeholder: currentColor;
+
+        opacity: 1;
+        -webkit-text-fill-color: currentColor;
+      }
+
+      /* A cell is as high as its row, so 100% may be nothing. This keeps the number in the middle. */
+      [data-appearance='cell'] > & {
+        min-block-size: var(--ui-control-md);
+      }
+
+      /* A pill, or words in a line: as wide as the number, with the unit right behind it. */
+      :is([data-appearance='chip'], [data-appearance='plain']) > & {
+        field-sizing: content;
+        min-inline-size: 3ch;
+
+        &:has(+ [data-slot='number-field-unit']) {
+          min-inline-size: 1ch;
+          padding-inline-end: 0;
+        }
+      }
+
+      /* It stands in for a value and is no hint. */
+      [data-indeterminate]:not([data-disabled]) & {
+        --ui-color-text-placeholder: var(--ui-color-text-secondary);
+      }
+
+      /* Below 16 px a phone zooms in on every field that gets the focus. */
+      @media (pointer: coarse) {
+        font-size: max(16px, 1em);
+      }
+    }
+
+    /* In a settings row the number stands at the end, beside its buttons. */
+    [data-slot='form-section'] [data-slot='field'][data-orientation='horizontal'] [data-slot='number-field'] {
+      justify-content: flex-end;
+    }
+
+    [data-slot='form-section']
+      [data-slot='field'][data-orientation='horizontal']
+      [data-appearance='form']
+      > [data-slot='number-field-input'] {
+      text-align: end;
+    }
+
+    [data-slot='number-field-unit'],
+    [data-slot='number-field-scrub'] {
+      color: var(--ui-color-text-secondary);
+      user-select: none;
+      -webkit-user-select: none;
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='number-field-unit'] {
+      align-self: baseline;
+      padding-inline-end: 1px;
+      cursor: default;
+
+      [data-size='xs'] > & {
+        align-self: center;
+      }
+    }
+
+    [data-slot='number-field-scrub'] {
+      align-self: stretch;
+      min-inline-size: 14px;
+      font-size: min(var(--ui-text-ui-sm), 1em);
+
+      &[data-dragging] {
+        color: var(--ui-color-text);
+      }
+
+      &:is([data-disabled], [data-readonly]) {
+        cursor: default;
+      }
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* @unstyled hover: a Mac shows only another pointer */
+
+    /* One body with the face of a push button, a line in the middle, and the increase above. */
+    [data-slot='number-field-stepper'] {
+      --_glyph: 16px;
+      --_line: var(--cup-stepper-divider);
+      --_shade: var(--cup-stepper-shade);
+
+      position: relative;
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 1px;
+      inline-size: 13px;
+      block-size: 20px;
+      /* On whole pixels, beside a well that is 19 high in a box of 21. */
+      margin-block-start: 1px;
+      border-radius: var(--ui-radius-md);
+      background: var(--_line);
+      color: var(--cup-face-text);
+
+      /* The edge lies over the halves: in dark it has a light line at the top. */
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: var(--ui-shadow-control);
+        content: '';
+        pointer-events: none;
+      }
+
+      [data-size='sm'] > & {
+        --_glyph: 13px;
+
+        inline-size: 11px;
+        block-size: 16px;
+        margin-block-start: 0;
+        border-radius: var(--ui-radius-sm);
+      }
+
+      [data-size='xs'] > & {
+        --_glyph: 11px;
+
+        inline-size: 9px;
+        block-size: 13px;
+        margin-block-start: 0;
+        border-radius: calc(var(--ui-radius-sm) - 1px);
+      }
+
+      [data-disabled] > & {
+        --_line: var(--cup-stepper-divider-off);
+        --_shade: color-mix(in srgb, var(--cup-stepper-shade) 50%, transparent);
+
+        &::after {
+          box-shadow: var(--cup-edge-off);
+        }
+      }
+
+      /* Two halves of 9.5 px are no target for a finger, so they stand beside each other. */
+      @media (pointer: coarse) {
+        &,
+        [data-size] > & {
+          --_glyph: 20px;
+
+          flex-direction: row;
+          inline-size: calc(2 * var(--ui-target-size) + 1px);
+          block-size: var(--ui-control-md);
+          margin-block-start: 0;
+          border-radius: var(--ui-radius-lg);
+        }
+
+        [data-size='xs'] > & {
+          block-size: var(--ui-control-xs);
+        }
+
+        [data-size='sm'] > & {
+          block-size: var(--ui-control-sm);
+        }
+
+        [data-size='lg'] > & {
+          block-size: var(--ui-control-lg);
+        }
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid ButtonBorder;
+        background: ButtonBorder;
+      }
+    }
+
+    [data-slot='number-field-decrease'],
+    [data-slot='number-field-increase'] {
+      /* In light both halves of the native one sink a little to the line between them. */
+      --_sink: linear-gradient(var(--_to), var(--_shade), transparent 2px);
+
+      position: relative;
+      flex: 1;
+      background: var(--_sink) var(--cup-face);
+
+      > [data-slot='icon'] {
+        inline-size: var(--_glyph);
+        block-size: var(--_glyph);
+        /* The drawing may be wider than the button. */
+        margin: -4px;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--_sink) var(--cup-face-press);
+      }
+
+      &[data-disabled] {
+        background: var(--_sink) var(--cup-face-off);
+        color: var(--ui-color-text-disabled);
+      }
+
+      @media (pointer: coarse) {
+        --_sink: none;
+
+        &::after {
+          position: absolute;
+          inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+          inset-inline: 0;
+          content: '';
+        }
+      }
+
+      @media (forced-colors: active) {
+        background: ButtonFace;
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='number-field-increase'] {
+      --_to: to top;
+
+      border-radius: inherit;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+
+      @media (pointer: coarse) {
+        border-radius: inherit;
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+      }
+    }
+
+    [data-slot='number-field-decrease'] {
+      --_to: to bottom;
+
+      border-radius: inherit;
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+
+      @media (pointer: coarse) {
+        border-radius: inherit;
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+      }
+    }
+  }
+}

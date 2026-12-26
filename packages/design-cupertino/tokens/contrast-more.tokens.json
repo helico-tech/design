@@ -77,6 +77,34 @@
     "panel-tint": {
       "$type": "color",
       "$value": "{ui.color.overlay}"
+    },
+    "edge-check": {
+      "$type": "shadow",
+      "$value": "{cup.edge-strong}"
+    },
+    "edge-check-off": {
+      "$type": "shadow",
+      "$value": "{cup.edge-strong}"
+    },
+    "edge-check-on": {
+      "$type": "shadow",
+      "$value": "{cup.edge-strong}"
+    },
+    "edge-switch": {
+      "$type": "shadow",
+      "$value": "{cup.edge-strong}"
+    },
+    "edge-knob": {
+      "$type": "shadow",
+      "$value": "{cup.edge-strong}"
+    },
+    "edge-slider": {
+      "$type": "shadow",
+      "$value": "{cup.edge-strong}"
+    },
+    "edge-segment-track": {
+      "$type": "shadow",
+      "$value": "{cup.edge-strong}"
     }
   }
 }

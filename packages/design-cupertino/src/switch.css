@@ -1,0 +1,219 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a Mac shows only another pointer */
+    [data-slot='switch'] {
+      --_width: 38px;
+      --_height: 22px;
+
+      column-gap: 8px;
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      /* A list of settings has the small one. */
+      [data-slot='form-section'] [data-slot='field'][data-orientation='horizontal'] &,
+      &[data-size='sm'] {
+        --_width: 26px;
+        --_height: 15px;
+      }
+
+      &[data-size='sm'] {
+        column-gap: 6px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      @media (pointer: coarse) {
+        &[data-size][data-size][data-size] {
+          --_width: 51px;
+          --_height: 31px;
+        }
+
+        &[data-size='sm'][data-size][data-size][data-size] {
+          --_width: 42px;
+          --_height: 26px;
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='switch-track'] {
+      --_press: transparent;
+      --_ring: var(--cup-edge-switch);
+
+      inline-size: var(--_width);
+      block-size: var(--_height);
+      border-radius: var(--ui-radius-full);
+      background:
+        linear-gradient(var(--_press) 0 0),
+        linear-gradient(var(--_from, var(--cup-switch)), var(--_to, var(--cup-switch)));
+      box-shadow: var(--_ring);
+
+      /* The pointer target: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      /* Lighter at the bottom, unlike a button. */
+      &[data-checked] {
+        --_from: var(--cup-switch-on-from);
+        --_to: var(--cup-switch-on-to);
+      }
+
+      [data-slot='switch']:is(:active, [data-look='active']) > &:not([data-readonly], [data-disabled]) {
+        --_press: var(--ui-color-active);
+      }
+
+      &[data-readonly] {
+        --_from: transparent;
+        --_to: transparent;
+        --_ring: inset 0 0 0 1px var(--ui-color-border-control);
+      }
+
+      &[data-disabled] {
+        --_from: var(--cup-switch-off);
+        --_to: var(--cup-switch-off);
+
+        &[data-checked] {
+          --_from: var(--cup-switch-on-off);
+          --_to: var(--cup-switch-on-off);
+
+          /* That blue is the one of a Mac. Another accent and the grey of a window without the keyboard fade as much. */
+          :is(:scope[data-window='inactive'], :scope[data-accent]:not([data-accent='default'])) & {
+            --_from: color-mix(in srgb, var(--cup-switch-on-from) 50%, var(--cup-switch-off));
+            --_to: color-mix(in srgb, var(--cup-switch-on-to) 50%, var(--cup-switch-off));
+          }
+        }
+      }
+
+      &[data-invalid]:not([data-disabled]) {
+        box-shadow:
+          var(--_ring),
+          0 0 0 1px var(--ui-color-danger-text);
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+
+        &[data-invalid] {
+          outline-color: color-mix(in srgb, var(--ui-color-danger-text) 60%, transparent);
+        }
+      }
+    }
+
+    /* Always a circle. */
+    [data-slot='switch-thumb'] {
+      position: absolute;
+      inset-block: 1px;
+      inset-inline-start: 1px;
+      inline-size: calc(var(--_height) - 2px);
+      border-radius: 50%;
+      background: var(--cup-knob);
+      box-shadow: var(--cup-edge-knob);
+      transition: inset-inline-start var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-checked] {
+        inset-inline-start: calc(100% - var(--_height) + 1px);
+      }
+
+      /* Off is a ring, on is a disc. */
+      [data-readonly] > & {
+        background: none;
+        box-shadow: inset 0 0 0 1.5px var(--ui-color-text-secondary);
+
+        &[data-checked] {
+          background: var(--ui-color-text);
+          box-shadow: none;
+        }
+      }
+
+      [data-disabled] > & {
+        background: var(--cup-knob-off);
+      }
+    }
+
+    [data-slot='switch-label'] {
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='switch-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='switch-track'] {
+        forced-color-adjust: none;
+        border: 1px solid ButtonText;
+        background: Canvas;
+
+        &[data-invalid] {
+          border-width: 2px;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+        }
+
+        /* A heavier edge, stronger than the ring of a wrong value. */
+        &[data-checked][data-checked][data-checked] {
+          box-shadow: inset 0 0 0 1px CanvasText;
+
+          &[data-disabled] {
+            box-shadow: inset 0 0 0 1px GrayText;
+          }
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      /* Off is a ring, on is a disc: the place alone says too little. */
+      [data-slot='switch-thumb'] {
+        border: 1px solid ButtonText;
+        background: Canvas;
+        box-shadow: none;
+
+        &[data-checked] {
+          border-color: CanvasText;
+          background: CanvasText;
+        }
+
+        [data-disabled] > & {
+          border-color: GrayText;
+
+          &[data-checked] {
+            background: GrayText;
+          }
+        }
+      }
+
+      [data-slot='switch'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

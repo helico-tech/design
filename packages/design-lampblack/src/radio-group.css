@@ -1,0 +1,347 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='radio-group'] {
+      --_dot: 14px;
+      --_mark: 6px;
+      --_gap: 8px;
+
+      gap: 0;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_dot: 12px;
+        --_mark: 5px;
+        --_gap: 6px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-orientation='horizontal'] {
+        column-gap: 16px;
+      }
+
+      &[data-appearance='card'] {
+        gap: 6px;
+      }
+
+      @media (pointer: coarse) {
+        --_dot: 20px;
+        --_mark: 8px;
+        --_gap: 10px;
+
+        &[data-size='sm'] {
+          --_dot: 18px;
+          --_mark: 7px;
+          --_gap: 10px;
+        }
+      }
+    }
+
+    [data-slot='radio-option'] {
+      column-gap: var(--_gap);
+
+      &:not([data-disabled]) {
+        cursor: pointer;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* As wide as its words: a click beside them is no choice. */
+      [data-appearance='list'] > & {
+        align-self: flex-start;
+        align-content: center;
+        min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+        padding-block: 6px;
+
+        [data-size='sm'] > & {
+          min-block-size: max(var(--ui-row-sm), var(--ui-target-size));
+        }
+      }
+
+      /*
+       * A card is its own mark: it has no dot that people see. The dot stays in the page, because it has the role and the
+       * focus, and so the ring stands around the card.
+       */
+      [data-appearance='card'] > & {
+        --_line: transparent;
+        --_ground: var(--lb-fill);
+
+        grid-template-columns: minmax(auto, 100%);
+        align-content: start;
+        padding: 9px 11px;
+        border: 1px solid var(--_line);
+        border-radius: 8px;
+        background: var(--_ground);
+
+        &:has(> [data-slot='radio-option-icon']) {
+          grid-template-columns: auto minmax(auto, calc(100% - 1em));
+        }
+
+        &:is(:hover, [data-look='hover']) {
+          --_ground: var(--lb-fill-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_ground: var(--lb-fill-active);
+        }
+
+        &:has(> [data-checked]) {
+          --_line: var(--ui-color-accent);
+          --_ground: var(--lb-fill-active);
+        }
+
+        &:has(> [data-readonly]) {
+          --_line: var(--ui-color-separator);
+          --_ground: transparent;
+
+          &:has(> [data-checked]) {
+            --_line: var(--ui-color-border-control);
+          }
+        }
+
+        &[data-disabled] {
+          --_line: transparent;
+          --_ground: var(--lb-fill);
+
+          &:has(> [data-checked]) {
+            --_line: var(--ui-color-border);
+          }
+        }
+
+        &:has(> :focus-visible),
+        &[data-look='focus'] {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: 2px;
+        }
+      }
+
+      [data-appearance='card'][data-invalid] > &:not([data-disabled]) {
+        --_line: var(--ui-color-danger);
+      }
+    }
+
+    [data-slot='radio-dot'] {
+      --_edge: var(--ui-color-border-control);
+      --_face: var(--ui-color-raised);
+      --_veil: transparent;
+
+      inline-size: var(--_dot);
+      block-size: var(--_dot);
+      border: 1px solid var(--_edge);
+      border-radius: 50%;
+      background: linear-gradient(var(--_veil) 0 0) border-box var(--_face);
+      color: var(--ui-color-on-accent);
+
+      /* The pointer target: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+      [data-slot='radio-option']:is(:hover, [data-look='hover']) > & {
+        --_veil: var(--ui-color-hover);
+      }
+
+      [data-slot='radio-option']:is(:active, [data-look='active']) > & {
+        --_veil: var(--lb-fill-active);
+      }
+
+      &[data-checked] {
+        --_edge: transparent;
+        --_face: var(--ui-color-accent);
+
+        [data-slot='radio-option']:is(:hover, [data-look='hover']) > & {
+          --_face: var(--ui-color-accent-hover);
+          --_veil: transparent;
+        }
+
+        [data-slot='radio-option']:is(:active, [data-look='active']) > & {
+          --_face: var(--ui-color-accent-active);
+          --_veil: transparent;
+        }
+
+        /* With more contrast, everything that is on has a ring. */
+        @media (prefers-contrast: more) {
+          --_edge: var(--lb-on-edge);
+        }
+      }
+
+      &[data-readonly][data-readonly][data-readonly] {
+        --_edge: var(--ui-color-border);
+        --_face: transparent;
+        --_veil: transparent;
+
+        color: var(--ui-color-text);
+      }
+
+      &[data-disabled][data-disabled][data-disabled] {
+        --_edge: var(--ui-color-separator);
+        --_face: var(--lb-fill);
+        --_veil: transparent;
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      [data-invalid] > * > &:not([data-disabled]) {
+        border-color: var(--ui-color-danger);
+
+        /* On the accent a line of the same weight is hard to see, so it stands around it. */
+        &[data-checked] {
+          border-color: transparent;
+          box-shadow: 0 0 0 1px var(--ui-color-danger);
+        }
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      [data-appearance='card'] > * > & {
+        position: absolute;
+        clip-path: inset(50%);
+      }
+    }
+
+    /* The mark stays in the page and only fades, so that it also goes away in peace. */
+    [data-slot='radio-mark'] {
+      inline-size: var(--_mark);
+      block-size: var(--_mark);
+      border-radius: 50%;
+      background: currentColor;
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-unchecked] {
+        visibility: visible;
+      }
+
+      &:not([data-checked]) {
+        opacity: 0;
+      }
+
+      /* Its dot is not there for the eye, so neither is the mark. */
+      [data-appearance='card'] > * > * > & {
+        display: none;
+      }
+    }
+
+    [data-slot='radio-option-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='radio-option-label'] {
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='radio-option-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+      }
+    }
+
+    /* A card with a picture. An icon has the colour of the text, a picture has colours of its own. The words stand below. */
+    [data-appearance='card']
+      > [data-slot='radio-option']:has(
+        > [data-slot='radio-option-icon'] > :is(img, picture, svg:not([stroke='currentColor'], [fill='currentColor']))
+      ) {
+      grid-template-columns: minmax(0, 1fr);
+
+      > [data-slot='radio-option-icon'] {
+        inline-size: calc(100% + 12px);
+        block-size: auto;
+        margin: -3px -6px 8px;
+        overflow: hidden;
+        border-radius: var(--ui-radius-sm);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='radio-dot'] {
+        border-color: ButtonBorder;
+
+        /* Filled, with the dot cut out: as it looks with other colours. */
+        &[data-checked][data-checked][data-checked][data-checked] {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+          background: CanvasText;
+
+          &[data-disabled] {
+            border-color: GrayText;
+            background: GrayText;
+          }
+        }
+
+        [data-invalid] > * > & {
+          border-width: 2px;
+        }
+
+        /* A full dot hides its edge, so a second line stands around it. */
+        [data-invalid] > * > &[data-checked]:not([data-disabled]) {
+          box-shadow:
+            0 0 0 1px Canvas,
+            0 0 0 2px CanvasText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='radio-mark'] {
+        forced-color-adjust: none;
+
+        &[data-checked] {
+          background: Canvas;
+        }
+      }
+
+      [data-slot='radio-option'] {
+        [data-appearance='card'] > & {
+          border-color: ButtonBorder;
+
+          &:has(> [data-checked]) {
+            border-color: CanvasText;
+            border-width: 3px;
+            padding: 7px 9px;
+          }
+
+          &:has(> :focus-visible),
+          &[data-look='focus'] {
+            outline-color: Highlight;
+          }
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
+    }
+  }
+}

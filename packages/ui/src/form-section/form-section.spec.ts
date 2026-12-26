@@ -8,6 +8,6 @@ export const formSectionSpec = {
     'form-section-body',
     'form-section-footer',
   ],
-  axes: {},
+  axes: { layout: ['rows', 'columns'] },
   states: [],
 } as const;

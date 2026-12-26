@@ -1,0 +1,220 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='checkbox'] {
+      --_box: 16px;
+      --_mark: 12px;
+
+      column-gap: 8px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_box: 14px;
+        --_mark: 10px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      @media (pointer: coarse) {
+        --_box: 20px;
+        --_mark: 16px;
+
+        column-gap: 10px;
+
+        &[data-size='sm'] {
+          --_box: 18px;
+          --_mark: 14px;
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:not([data-disabled]):has(> [data-slot='checkbox-label']) {
+        cursor: pointer;
+      }
+    }
+
+    /* On is dark and not blue: blue is for the one thing to press. */
+    [data-slot='checkbox-box'] {
+      --_edge: var(--ui-color-border-control);
+      --_face: var(--sy-control);
+      --_veil: transparent;
+
+      inline-size: var(--_box);
+      block-size: var(--_box);
+      border: 1px solid var(--_edge);
+      border-radius: var(--ui-radius-sm);
+      background: linear-gradient(var(--_veil) 0 0) border-box var(--_face);
+      color: var(--sy-on-inverse);
+      cursor: pointer;
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease-standard),
+        border-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* The pointer target: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      [data-slot='checkbox']:is(:hover, [data-look='hover']) > & {
+        --_edge: var(--ui-color-text-secondary);
+      }
+
+      [data-slot='checkbox']:is(:active, [data-look='active']) > & {
+        --_edge: var(--ui-color-text-secondary);
+        --_veil: var(--ui-color-active);
+      }
+
+      &:is([data-checked], [data-indeterminate]) {
+        --_edge: var(--_face);
+        --_face: var(--sy-inverse);
+
+        [data-slot='checkbox']:is(:hover, [data-look='hover']) > & {
+          --_edge: var(--_face);
+          --_face: color-mix(in oklab, var(--sy-inverse) 86%, var(--sy-on-inverse));
+        }
+
+        [data-slot='checkbox']:is(:active, [data-look='active']) > & {
+          --_edge: var(--_face);
+          --_face: color-mix(in oklab, var(--sy-inverse) 74%, var(--sy-on-inverse));
+          --_veil: transparent;
+        }
+      }
+
+      &[data-readonly][data-readonly][data-readonly] {
+        --_edge: var(--ui-color-border);
+        --_face: var(--ui-color-raised);
+        --_veil: transparent;
+
+        color: var(--ui-color-text);
+        cursor: default;
+      }
+
+      &[data-disabled][data-disabled][data-disabled] {
+        --_edge: var(--ui-color-separator);
+        --_face: var(--ui-color-sunken);
+        --_veil: transparent;
+
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+
+      /* Twice as thick as at rest: the border and a ring. */
+      &[data-invalid]:not([data-disabled]) {
+        border-color: var(--sy-danger-line);
+        box-shadow: 0 0 0 1px var(--sy-danger-line);
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    /* The mark stays in the page and only fades, so that it also goes away in peace. */
+    [data-slot='checkbox-mark'] {
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-unchecked]:not([data-indeterminate]) {
+        visibility: visible;
+      }
+
+      &:not([data-checked], [data-indeterminate]) {
+        opacity: 0;
+      }
+
+      > [data-slot='icon'] {
+        inline-size: var(--_mark);
+        block-size: var(--_mark);
+      }
+
+      svg {
+        stroke-width: 3;
+      }
+    }
+
+    [data-slot='checkbox-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='checkbox-label'] {
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='checkbox-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='checkbox-box'] {
+        border-color: ButtonBorder;
+
+        &:is([data-checked], [data-indeterminate]) {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+          background: CanvasText;
+          color: Canvas;
+
+          /* Stronger than the marks of read-only and disabled, which have a colour of their own. */
+          &[data-slot][data-slot][data-slot][data-slot] {
+            color: Canvas;
+          }
+        }
+
+        &[data-invalid] {
+          border-width: 2px;
+        }
+
+        /* A full box hides its edge, so a second line stands around it. */
+        &[data-invalid]:not([data-disabled]):is([data-checked], [data-indeterminate]) {
+          border-color: CanvasText;
+          box-shadow:
+            0 0 0 1px Canvas,
+            0 0 0 2px CanvasText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+
+          &:is([data-checked], [data-indeterminate]) {
+            background: GrayText;
+          }
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='checkbox'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

@@ -4,7 +4,13 @@ import { designs, expect, open, pageIds, test } from './showcase';
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 test.skip(({ browserName }) => browserName === 'webkit', 'only Chromium can say that the pointer is a finger');
 
-const controls = ':is(button, a, input, [role="combobox"])[data-slot]';
+const selectors = {
+  controls:
+    ':is(button, a, input, textarea, [role="combobox"], [role="checkbox"], [role="radio"], [role="switch"])[data-slot], ' +
+    '[data-slot="slider-thumb"]',
+  /** A press anywhere on these goes to the control in them. */
+  around: '[data-slot="field-frame"], [data-slot="checkbox"], [data-slot="radio-option"], [data-slot="switch"]',
+};
 
 for (const design of designs) {
   for (const id of [
@@ -15,15 +21,26 @@ for (const design of designs) {
     'kit/select',
     'kit/toolbar',
     'kit/sidebar',
+    'kit/checkbox',
+    'kit/checkbox-group',
+    'kit/radio-group',
+    'kit/switch',
+    'kit/toggle',
+    'kit/toggle-group',
+    'kit/segmented-control',
+    'kit/item',
+    'kit/text-area',
+    'kit/number-field',
+    'kit/slider',
   ]) {
     test(`${design}: ${id} can be used with a finger`, async ({ page }) => {
       await open(page, `/${id}`, { design });
       expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
       if (pageIds.includes(id)) await page.getByRole('button', { name: 'Show sidebar' }).tap();
-      const small = await page.evaluate((all) => {
+      const small = await page.evaluate(({ controls, around }) => {
         const wanted = 44;
         const result: string[] = [];
-        for (const control of document.querySelectorAll<HTMLElement>(all)) {
+        for (const control of document.querySelectorAll<HTMLElement>(controls)) {
           if (control.closest('[data-overflow], [data-visually-hidden], [aria-hidden="true"]')) continue;
           // A cell is as high as its row, and the skip link is for the keyboard.
           if (control.closest('[data-appearance="cell"], [data-slot="app-shell-skip-link"]')) continue;
@@ -31,8 +48,7 @@ for (const design of designs) {
           const box = control.getBoundingClientRect();
           if (box.width === 0) continue;
           const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-          // A press on the frame of a field goes to its input.
-          const target = control.matches('input') ? (control.closest('[data-slot="text-field"]') ?? control) : control;
+          const target = control.matches('button, a') ? control : (control.closest(around) ?? control);
           if (!target.contains(document.elementFromPoint(x, y))) continue;
           let clip = control.parentElement;
           while (clip && getComputedStyle(clip).overflowX === 'visible') clip = clip.parentElement;
@@ -46,7 +62,7 @@ for (const design of designs) {
               if (px < edge.left || px >= edge.right || py < edge.top || py >= edge.bottom) return wanted;
               const hit = document.elementFromPoint(px, py);
               if (target.contains(hit)) continue;
-              return hit?.closest(`${all}, [data-slot="text-field"]`) ? wanted : step - 1;
+              return hit?.closest(`${controls}, ${around}`) ? wanted : step - 1;
             }
             return wanted;
           };
@@ -59,8 +75,32 @@ for (const design of designs) {
           }
         }
         return [...new Set(result)];
-      }, controls);
+      }, selectors);
       expect(small, 'a finger misses').toEqual([]);
     });
   }
+
+  test(`${design}: a settings row shows its whole number and does not cut its name on the smallest phone`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await open(page, '/kit/form-section/phone', { design });
+    const faults = await page.evaluate(() => {
+      const result: string[] = [];
+      for (const field of document.querySelectorAll('[data-slot="field"]:has([data-slot="number-field"])')) {
+        const label = field.querySelector('[data-slot="field-label"]')!;
+        const rows = (): number => {
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+        };
+        if (rows() > label.textContent.split(' ').length) result.push(`${label.textContent}: a word is cut`);
+        const frame = field.querySelector('[data-slot="field-frame"]')!.getBoundingClientRect();
+        const unit = field.querySelector('[data-slot="number-field-unit"]')!.getBoundingClientRect();
+        if (unit.right > frame.right) result.push(`${label.textContent}: the unit is cut`);
+      }
+      return result;
+    });
+    expect(faults).toEqual([]);
+  });
 }

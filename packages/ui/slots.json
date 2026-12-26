@@ -162,6 +162,54 @@
       ]
     },
     {
+      "name": "checkbox",
+      "slots": [
+        "checkbox",
+        "checkbox-box",
+        "checkbox-mark",
+        "checkbox-icon",
+        "checkbox-label",
+        "checkbox-description"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "sm"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled",
+        "invalid",
+        "readonly",
+        "checked",
+        "indeterminate"
+      ]
+    },
+    {
+      "name": "checkbox-group",
+      "slots": [
+        "checkbox-group",
+        "checkbox-group-all"
+      ],
+      "axes": {
+        "appearance": [
+          "list",
+          "card"
+        ],
+        "orientation": [
+          "vertical",
+          "horizontal"
+        ]
+      },
+      "states": [
+        "disabled",
+        "invalid"
+      ]
+    },
+    {
       "name": "confirm-dialog",
       "slots": [
         "confirm-dialog-backdrop",
@@ -283,9 +331,94 @@
         "appearance": [
           "form",
           "cell",
-          "chip"
+          "chip",
+          "plain"
+        ],
+        "control": [
+          "text",
+          "button",
+          "checkbox",
+          "group",
+          "switch"
         ]
-      }
+      },
+      "optional": [
+        "control"
+      ]
+    },
+    {
+      "name": "field-frame",
+      "slots": [
+        "field-frame"
+      ],
+      "axes": {
+        "appearance": [
+          "form",
+          "cell",
+          "chip",
+          "plain"
+        ],
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "hover",
+        "focus",
+        "disabled",
+        "invalid",
+        "readonly"
+      ],
+      "attributes": {
+        "kind": [
+          "text",
+          "search",
+          "area",
+          "number"
+        ]
+      },
+      "optional": [
+        "kind"
+      ]
+    },
+    {
+      "name": "fieldset",
+      "slots": [
+        "fieldset",
+        "fieldset-legend",
+        "fieldset-description",
+        "fieldset-body",
+        "fieldset-error",
+        "fieldset-error-text"
+      ],
+      "axes": {
+        "layout": [
+          "stacked",
+          "joined"
+        ]
+      },
+      "states": [
+        "disabled",
+        "invalid"
+      ]
+    },
+    {
+      "name": "focus-shell",
+      "slots": [
+        "focus-shell",
+        "focus-shell-panel",
+        "focus-shell-header",
+        "focus-shell-brand",
+        "focus-shell-title",
+        "focus-shell-description",
+        "focus-shell-body",
+        "focus-shell-legal"
+      ],
+      "axes": {},
+      "states": []
     },
     {
       "name": "form",
@@ -306,7 +439,12 @@
         "form-section-body",
         "form-section-footer"
       ],
-      "axes": {},
+      "axes": {
+        "layout": [
+          "rows",
+          "columns"
+        ]
+      },
       "states": []
     },
     {
@@ -356,6 +494,59 @@
       ]
     },
     {
+      "name": "item",
+      "structural": [
+        "item-group-list",
+        "item-content"
+      ],
+      "slots": [
+        "item-group",
+        "item-group-title",
+        "item-group-list",
+        "item",
+        "item-row",
+        "item-media",
+        "item-content",
+        "item-title",
+        "item-link",
+        "item-description",
+        "item-meta",
+        "item-actions",
+        "item-children"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "sm",
+          "lg"
+        ],
+        "variant": [
+          "plain",
+          "outline",
+          "muted"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled",
+        "selected"
+      ]
+    },
+    {
+      "name": "label",
+      "slots": [
+        "label",
+        "label-required",
+        "label-optional"
+      ],
+      "axes": {},
+      "states": [
+        "disabled"
+      ]
+    },
+    {
       "name": "menu",
       "slots": [
         "menu-positioner",
@@ -382,6 +573,33 @@
       ]
     },
     {
+      "name": "number-field",
+      "slots": [
+        "number-field",
+        "number-field-input",
+        "number-field-unit",
+        "number-field-scrub",
+        "number-field-stepper",
+        "number-field-decrease",
+        "number-field-increase"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "disabled",
+        "dragging",
+        "indeterminate"
+      ]
+    },
+    {
       "name": "portal-root",
       "structural": true,
       "slots": [
@@ -389,6 +607,73 @@
       ],
       "axes": {},
       "states": []
+    },
+    {
+      "name": "radio-group",
+      "slots": [
+        "radio-group",
+        "radio-option",
+        "radio-dot",
+        "radio-mark",
+        "radio-option-icon",
+        "radio-option-label",
+        "radio-option-description"
+      ],
+      "axes": {
+        "appearance": [
+          "list",
+          "card"
+        ],
+        "orientation": [
+          "vertical",
+          "horizontal"
+        ],
+        "size": [
+          "md",
+          "sm"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled",
+        "invalid",
+        "readonly",
+        "checked"
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "slots": [
+        "segmented-control",
+        "segmented-control-thumb",
+        "segment",
+        "segment-icon",
+        "segment-label"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled",
+        "invalid",
+        "readonly",
+        "checked"
+      ],
+      "attributes": {
+        "full-width": []
+      },
+      "optional": [
+        "full-width"
+      ]
     },
     {
       "name": "select",
@@ -411,7 +696,8 @@
         "appearance": [
           "form",
           "cell",
-          "chip"
+          "chip",
+          "plain"
         ],
         "size": [
           "md",
@@ -465,6 +751,50 @@
       }
     },
     {
+      "name": "slider",
+      "slots": [
+        "slider",
+        "slider-control",
+        "slider-track",
+        "slider-indicator",
+        "slider-thumb",
+        "slider-marks",
+        "slider-mark",
+        "slider-mark-label",
+        "slider-value"
+      ],
+      "axes": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "size": [
+          "md",
+          "sm"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled",
+        "invalid",
+        "dragging"
+      ],
+      "attributes": {
+        "marked": [],
+        "edge": [
+          "start",
+          "end"
+        ],
+        "widest": []
+      },
+      "optional": [
+        "edge",
+        "widest"
+      ]
+    },
+    {
       "name": "stack",
       "structural": true,
       "slots": [
@@ -504,6 +834,31 @@
       }
     },
     {
+      "name": "switch",
+      "slots": [
+        "switch",
+        "switch-track",
+        "switch-thumb",
+        "switch-label",
+        "switch-description"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "sm"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled",
+        "invalid",
+        "readonly",
+        "checked"
+      ]
+    },
+    {
       "name": "text",
       "slots": [
         "text"
@@ -536,23 +891,42 @@
       ]
     },
     {
+      "name": "text-area",
+      "slots": [
+        "text-area-input",
+        "text-area-count"
+      ],
+      "axes": {},
+      "states": [],
+      "attributes": {
+        "fixed": []
+      },
+      "optional": [
+        "fixed"
+      ]
+    },
+    {
       "name": "text-field",
       "slots": [
-        "text-field",
         "text-field-prefix",
         "text-field-input",
         "text-field-suffix",
         "text-field-clear"
       ],
+      "axes": {},
+      "states": []
+    },
+    {
+      "name": "toggle",
+      "slots": [
+        "toggle",
+        "toggle-icon",
+        "toggle-label"
+      ],
       "axes": {
-        "appearance": [
-          "form",
-          "cell",
-          "chip"
-        ],
-        "kind": [
-          "text",
-          "search"
+        "variant": [
+          "ghost",
+          "secondary"
         ],
         "size": [
           "md",
@@ -562,10 +936,35 @@
         ]
       },
       "states": [
+        "hover",
+        "active",
         "focus",
         "disabled",
-        "invalid",
-        "readonly"
+        "pressed"
+      ],
+      "attributes": {
+        "icon-only": []
+      }
+    },
+    {
+      "name": "toggle-group",
+      "slots": [
+        "toggle-group"
+      ],
+      "axes": {
+        "variant": [
+          "ghost",
+          "secondary"
+        ],
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "disabled"
       ]
     },
     {

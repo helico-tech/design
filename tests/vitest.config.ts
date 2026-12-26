@@ -35,7 +35,12 @@ export default defineConfig({
         server: { fs: { allow: ['..'] } },
         // Found late, a dependency makes the page reload in the middle of a test.
         optimizeDeps: {
-          include: ['@helico-tech/ui > @base-ui/react > use-sync-external-store/shim', 'axe-core', 'react-dom/client'],
+          include: [
+            '@helico-tech/ui > @base-ui/react > use-sync-external-store/shim',
+            'axe-core',
+            'react-dom/client',
+            'react-dom/server',
+          ],
         },
         test: {
           name: 'components',

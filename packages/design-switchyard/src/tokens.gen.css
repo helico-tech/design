@@ -18,6 +18,7 @@
     --sy-sidebar-row: 34px;
     --sy-strong-secondary: light-dark(oklch(0.36 0.01 65), oklch(0.88 0.008 70));
     --sy-text-strong: light-dark(oklch(0.145 0.006 60), oklch(0.985 0.002 75));
+    --sy-thumb: light-dark(oklch(1 0 0), oklch(0.36 0.006 60));
     --ui-color-accent: light-dark(oklch(0.525 0.19 262), oklch(0.56 0.185 262));
     --ui-color-accent-active: light-dark(oklch(0.42 0.17 262), oklch(0.48 0.175 262));
     --ui-color-accent-hover: light-dark(oklch(0.47 0.185 262), oklch(0.52 0.185 262));

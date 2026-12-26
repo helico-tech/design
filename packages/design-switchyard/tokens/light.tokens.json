@@ -385,6 +385,11 @@
     }
   },
   "sy": {
+    "thumb": {
+      "$type": "color",
+      "$description": "The raised part of a segmented control.",
+      "$value": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 1 }
+    },
     "danger-hover-tint": { "$type": "color", "$value": "{ui.color.danger-tint}" },
     "text-strong": {
       "$type": "color",

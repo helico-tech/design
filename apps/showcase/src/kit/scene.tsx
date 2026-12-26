@@ -4,7 +4,7 @@ import { addressOf, useAddress } from '../settings';
 export interface SceneProps {
   /** `<component>/<name>`, where `name` is a key of `scenes` in the kit file of that component. */
   id: string;
-  height: 240 | 320 | 480 | 640 | 720;
+  height: 240 | 320 | 480 | 640 | 720 | 1080;
   /** Narrower than the page, for the phone layout. */
   width?: 390 | 860;
 }

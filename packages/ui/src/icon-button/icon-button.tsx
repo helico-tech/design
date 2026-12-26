@@ -4,6 +4,7 @@ import { Button as BaseButton } from '@base-ui/react/button';
 import type * as React from 'react';
 import type { ButtonTone } from '../button/button';
 import { type ControlSize, useControlSize } from '../core/control-size';
+import { useDisabled } from '../core/disabled-context';
 import { Icon } from '../icons/icon';
 import { Tooltip } from '../tooltip/tooltip';
 import type { iconButtonSpec } from './icon-button.spec';
@@ -36,12 +37,13 @@ export function IconButton({
   size,
   pressed,
   loading = false,
-  disabled = false,
+  disabled: ownDisabled,
   shortcut,
   tooltip = true,
   ...props
 }: IconButtonProps): React.ReactElement {
   const controlSize = useControlSize(size);
+  const disabled = useDisabled(ownDisabled);
   const button = (
     <BaseButton
       focusableWhenDisabled

@@ -20,6 +20,9 @@ async function freePort(): Promise<string> {
 process.env['SHOWCASE_PORT'] ??= await freePort();
 const url = `http://127.0.0.1:${process.env['SHOWCASE_PORT']}`;
 
+/** Without its scale of 1, which is the default: `shots.spec.ts` follows the scale of the screen, and refuses to start with one. */
+const { deviceScaleFactor: _scale, ...desktopChrome } = devices['Desktop Chrome'];
+
 /**
  * Tests of the built showcase: the packages as an app gets them, under a strict content security policy. Run
  * `pnpm build` first.
@@ -40,7 +43,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
+    { name: 'chromium', use: { ...desktopChrome, viewport: { width: 1280, height: 800 } } },
     ...(withWebKit
       ? [
           {

@@ -1,0 +1,218 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='slider'] {
+      --_thumb: 18px;
+      --_line-color: var(--ui-color-border);
+      --_line-edge: transparent;
+      --_tick: var(--ui-color-border-control);
+      --_fill: var(--sy-inverse);
+      --_knob: var(--sy-control);
+      --_text: var(--ui-color-text);
+
+      color: var(--_text);
+
+      /* The line is much thinner than a field, so the space to a name above it looks larger than it is. */
+      [data-slot='field'][data-orientation='vertical'] &[data-orientation='horizontal'] {
+        margin-block: -6px;
+      }
+
+      /* The letters are those of its value, for they set the line on which the slider stands in a row. */
+      &[data-size='sm'] {
+        --_thumb: 14px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      /* A finger needs a larger handle. */
+      @media (pointer: coarse) {
+        --_thumb: 28px;
+
+        &[data-size='sm'] {
+          --_thumb: 24px;
+        }
+      }
+
+      &[data-invalid] {
+        --_fill: var(--sy-danger-line);
+      }
+
+      &[data-disabled] {
+        --_line-color: var(--ui-color-separator);
+        --_tick: var(--ui-color-border);
+        --_fill: var(--ui-color-text-disabled);
+        --_knob: var(--ui-color-sunken);
+        --_text: var(--ui-color-text-disabled);
+
+        /* With more contrast a separator is darker than the filled part. */
+        @media (prefers-contrast: more) {
+          --_line-color: var(--ui-color-sunken);
+          --_line-edge: var(--ui-color-text-disabled);
+          --_tick: var(--ui-color-text-disabled);
+        }
+      }
+    }
+
+    [data-slot='slider-control'] {
+      cursor: pointer;
+
+      &[data-disabled] {
+        cursor: default;
+      }
+    }
+
+    /* @unstyled slider-track invalid: the part of it that is filled is red */
+    [data-slot='slider-track'] {
+      block-size: 4px;
+      border-radius: var(--ui-radius-full);
+      background: var(--_line-color);
+      box-shadow: inset 0 0 0 1px var(--_line-edge);
+
+      &[data-orientation='vertical'] {
+        inline-size: 4px;
+        block-size: 100%;
+      }
+    }
+
+    [data-slot='slider-indicator'] {
+      border-radius: var(--ui-radius-full);
+      background: var(--_fill);
+    }
+
+    [data-slot='slider-thumb'] {
+      --_halo: transparent;
+
+      inline-size: var(--_thumb);
+      block-size: var(--_thumb);
+      border: 2px solid var(--_fill);
+      border-radius: var(--ui-radius-full);
+      background: var(--_knob);
+      box-shadow: 0 0 0 4px var(--_halo);
+      transition: box-shadow var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* The place to press: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &:hover:not([data-disabled]),
+      [data-look='hover'] & {
+        --_halo: var(--ui-color-accent-tint);
+      }
+
+      &:active:not([data-disabled]),
+      /* A press on the line drags the nearest handle, not both. */
+      [data-dragging] &:is(:focus-within, :nth-child(2):last-child),
+      [data-look='active'] & {
+        --_halo: var(--ui-color-accent-tint);
+        --_knob: var(--_fill);
+      }
+
+      &:has(:focus-visible),
+      [data-look='focus'] & {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='slider-marks'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='slider-mark-label'] {
+      font-variant-numeric: tabular-nums;
+
+      [data-orientation='vertical'] > [data-slot='slider-marks'] & {
+        margin-inline-start: 6px;
+      }
+    }
+
+    /* @unstyled slider-value invalid: the line and the handle are red, and a number reads best in ink */
+    [data-slot='slider-value'] {
+      margin-inline-start: var(--ui-space-md);
+      font-size: var(--ui-text-ui-md);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-md);
+
+      [data-size='sm'] > & {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      [data-slot='slider'][data-orientation='vertical'] > & {
+        margin-block-start: var(--ui-space-sm);
+        margin-inline-start: 0;
+      }
+    }
+
+    /* @unstyled marked: the marks themselves show it */
+    /* A dot in the line, on the filled part too. */
+    [data-slot='slider-mark']::before {
+      position: absolute;
+      inset-block-start: calc(var(--_line) / -2 - 2px);
+      inline-size: 4px;
+      block-size: 4px;
+      margin-inline: -2px;
+      border-radius: var(--ui-radius-full);
+      background: var(--_tick);
+      content: '';
+    }
+
+    [data-slot='slider'][data-orientation='vertical'] [data-slot='slider-mark']::before {
+      inset-block-start: 0;
+      inset-inline-start: calc(var(--ui-target-size) / -2 - 2px);
+      margin-block: -2px;
+      margin-inline: 0;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='slider'][data-orientation] {
+        --_line-color: Canvas;
+        --_line-edge: CanvasText;
+        --_tick: currentColor;
+        --_fill: CanvasText;
+        --_knob: Canvas;
+        --_text: CanvasText;
+
+        /* The filled part says the value, and the colours of the system would take it away. */
+        forced-color-adjust: none;
+
+        &[data-disabled] {
+          --_line-edge: GrayText;
+          --_fill: GrayText;
+          --_text: GrayText;
+        }
+      }
+
+      [data-slot='slider-marks'] {
+        color: inherit;
+      }
+
+      /* Higher than the line, which has the same colour here. */
+      [data-slot='slider-mark']::before {
+        scale: 0.5 2.5;
+      }
+
+      [data-slot='slider'][data-orientation='vertical'] [data-slot='slider-mark']::before {
+        scale: 2.5 0.5;
+      }
+
+      [data-slot='slider-thumb'][data-orientation] {
+        box-shadow: none;
+
+        &:has(:focus-visible),
+        [data-look='focus'] & {
+          outline-color: Highlight;
+        }
+      }
+    }
+  }
+}

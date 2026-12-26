@@ -110,10 +110,10 @@ describe.each(designs)('${Component} in $id', (design) => {
     { file: uiIndex, content: insertSorted(uiIndex, `export * from './${name}';`, /^export \* from '\.\//) },
     ...designPackages().map(({ dir }) => {
       const styles = path.join(dir, 'src/styles.css');
-      // The tokens stay first.
+      // The tokens stay first, and after them the ground in a design that starts with it.
       return {
         file: styles,
-        content: insertSorted(styles, `@import './${name}.css';`, /^@import '\.\/(?!tokens\.gen)/),
+        content: insertSorted(styles, `@import './${name}.css';`, /^@import '\.\/(?!tokens\.gen|design-root)/),
       };
     }),
   ];

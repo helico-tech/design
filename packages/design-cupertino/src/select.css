@@ -67,7 +67,15 @@
         border-radius: 0;
       }
 
-      &:is([data-appearance='cell'], [data-appearance='chip'], [data-readonly]) {
+      /* The words stand below the words around it, and the button sticks out by 4 px. */
+      &[data-appearance='plain'] {
+        max-inline-size: calc(100% + 8px);
+        margin-inline: -4px;
+        padding-inline: 4px 2px;
+        border-radius: var(--ui-radius-sm);
+      }
+
+      &:is([data-appearance='cell'], [data-appearance='chip'], [data-appearance='plain'], [data-readonly]) {
         --_cap: none;
         --_cap-edge: none;
         --_cap-text: var(--ui-color-text-secondary);
@@ -85,11 +93,11 @@
         box-shadow: inset 0 0 0 0.5px var(--ui-color-border);
       }
 
-      /* No hover on a control with an edge. The other two have none, so they show their size. */
-      &:is([data-appearance='cell'], [data-appearance='chip']):not([data-disabled], [data-readonly]):is(
-          :hover,
-          [data-look='hover']
-        ) {
+      /* No hover on a control with an edge. The others have none, so they show their size. */
+      &:is([data-appearance='cell'], [data-appearance='chip'], [data-appearance='plain']):not(
+          [data-disabled],
+          [data-readonly]
+        ):is(:hover, [data-look='hover']) {
         background: var(--ui-color-hover);
       }
 
@@ -97,11 +105,10 @@
         background: var(--cup-face-press);
       }
 
-      &:is([data-appearance='cell'], [data-appearance='chip']):not([data-disabled], [data-readonly]):is(
-          :active,
-          [data-look='active'],
-          [data-popup-open]
-        ) {
+      &:is([data-appearance='cell'], [data-appearance='chip'], [data-appearance='plain']):not(
+          [data-disabled],
+          [data-readonly]
+        ):is(:active, [data-look='active'], [data-popup-open]) {
         background: var(--ui-color-active);
       }
 
@@ -113,6 +120,15 @@
 
       &[data-invalid][data-appearance='cell'] {
         box-shadow: inset 0 0 0 1px var(--ui-color-danger-text);
+      }
+
+      /* A line below the words. */
+      &[data-invalid][data-appearance='plain']:not([data-disabled]) {
+        background-image: linear-gradient(var(--ui-color-danger-text) 0 0);
+        background-position: center bottom;
+        background-repeat: no-repeat;
+        background-size: calc(100% - 8px) 1px;
+        box-shadow: none;
       }
 
       &:is(:focus-visible, [data-look='focus']) {
@@ -143,6 +159,12 @@
       @media (forced-colors: active) {
         border: 1px solid ButtonBorder;
 
+        /* There is no red here, so a wrong value has a thicker edge. */
+        &[data-invalid]:not(:focus-visible, [data-look='focus']) {
+          outline: 2px solid ButtonBorder;
+          outline-offset: -1px;
+        }
+
         &[data-disabled] {
           border-color: GrayText;
           color: GrayText;
@@ -156,7 +178,7 @@
     }
 
     /* On the grey face of a pop-up button words have one colour, also "Choose…". */
-    :is([data-appearance='cell'], [data-appearance='chip']):not([data-disabled])
+    :is([data-appearance='cell'], [data-appearance='chip'], [data-appearance='plain']):not([data-disabled])
       > [data-slot='select-value'][data-placeholder] {
       color: var(--ui-color-text-placeholder);
     }
@@ -208,6 +230,8 @@
       --_cap-text: var(--ui-color-text);
 
       gap: 4px;
+      /* So that its arrows end where the other controls end. */
+      margin-inline-end: -2px;
       background: none;
       color: var(--ui-color-text);
 

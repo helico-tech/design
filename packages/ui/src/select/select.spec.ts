@@ -16,7 +16,7 @@ export const selectSpec = {
     'select-scroll-arrow',
   ],
   axes: {
-    appearance: ['form', 'cell', 'chip'],
+    appearance: ['form', 'cell', 'chip', 'plain'],
     size: ['md', 'xs', 'sm', 'lg'],
   },
   states: ['hover', 'active', 'focus', 'open', 'disabled', 'invalid', 'readonly', 'highlighted', 'selected'],

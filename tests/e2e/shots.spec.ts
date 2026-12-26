@@ -10,8 +10,24 @@ async function save(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: path.join(root, '.shots', `${name}.png`) });
 }
 
-// The whole browser and not only its engine, which leaves out the blur behind menus and sidebars.
-test.use({ deviceScaleFactor: 2, channel: 'chromium' });
+/**
+ * A screen with 2 pixels for each CSS pixel. The `deviceScaleFactor` of Playwright only acts as if: Chromium then places
+ * everything on whole CSS pixels, and the picture has faults that nobody sees on a real screen. So the browser itself
+ * starts with the scale of the screen, and Playwright does not set a size.
+ */
+async function resize(page: Page, width: number, height: number): Promise<void> {
+  const session = await page.context().newCDPSession(page);
+  // 0 is the scale of the screen.
+  await session.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 0, mobile: false });
+}
+
+test.use({
+  // The whole browser and not only its engine, which leaves out the blur behind menus and sidebars.
+  channel: 'chromium',
+  launchOptions: { args: ['--force-device-scale-factor=2'] },
+  viewport: null,
+});
+test.beforeEach(({ page }) => resize(page, 1280, 800));
 
 test.describe('@shots', () => {
   for (const design of designs) {
@@ -20,7 +36,7 @@ test.describe('@shots', () => {
         test(`${id} in ${design}, ${scheme}`, async ({ page }) => {
           await open(page, `/${id}`, { design, scheme });
           await save(page, `page-${id}-${design}-${scheme}`);
-          await page.setViewportSize({ width: 390, height: 780 });
+          await resize(page, 390, 780);
           await save(page, `page-${id}-${design}-${scheme}-phone`);
         });
       }
@@ -30,7 +46,7 @@ test.describe('@shots', () => {
   for (const scheme of ['light', 'dark'] as const) {
     for (const id of pageIds) {
       test(`${id} in all designs, ${scheme}`, async ({ page }) => {
-        await page.setViewportSize({ width: 1680, height: 900 });
+        await resize(page, 1680, 900);
         await open(page, '/compare', { page: id, design: designs[0] ?? '', scheme, embed: false });
         await save(page, `compare-${id}-${scheme}`);
       });
@@ -40,7 +56,7 @@ test.describe('@shots', () => {
   for (const scheme of ['light', 'dark'] as const) {
     for (const { name } of components) {
       test(`${name} in all designs, ${scheme}`, async ({ page }) => {
-        await page.setViewportSize({ width: 1680, height: 900 });
+        await resize(page, 1680, 900);
         await open(page, '/compare', { page: `kit/${name}`, design: designs[0] ?? '', scheme, embed: false });
         // Tall enough for the longest of them. The width stays, so nothing in the frames moves or closes.
         const height = await page.evaluate(() => {
@@ -50,7 +66,7 @@ test.describe('@shots', () => {
           });
           return Math.ceil(Math.max(...bottoms)) + 24;
         });
-        await page.setViewportSize({ width: 1680, height: Math.max(500, height) });
+        await resize(page, 1680, Math.max(500, height));
         await save(page, `compare-kit-${name}${scheme === 'dark' ? '-dark' : ''}`);
       });
     }

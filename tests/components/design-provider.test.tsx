@@ -52,7 +52,7 @@ describe.each(pairs)('$inner.id inside $outer.id', ({ outer, inner }) => {
     </>
   );
   const sampleLooks = (root: Element | null): Record<string, string>[] =>
-    ['button', 'button-label', 'text-field', 'text-field-input', 'text'].map((name) =>
+    ['button', 'button-label', 'field-frame', 'text-field-input', 'text'].map((name) =>
       looksOf(root?.querySelector(`[data-slot="${name}"]`) ?? null),
     );
 

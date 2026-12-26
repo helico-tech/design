@@ -37,8 +37,6 @@
     }
 
     [data-slot='form-section-body'] {
-      display: flex;
-      flex-direction: column;
       gap: 20px;
       /* With the border of 1 px, the text stands below the title. */
       padding: 20px 15px;
@@ -47,13 +45,27 @@
       background: var(--ui-color-surface);
       box-shadow: var(--ui-shadow-raised);
 
-      /* A field as wide as the page is hard to read. The length also says how much text belongs in it. */
-      > [data-slot='field'][data-orientation='vertical'] {
-        max-inline-size: 480px;
+      [data-layout='rows'] > & {
+        display: flex;
+        flex-direction: column;
+
+        /* A field as wide as the page is hard to read. The length also says how much text belongs in it. */
+        > [data-slot='field'][data-orientation='vertical'] {
+          max-inline-size: 480px;
+        }
+
+        > [data-slot='field'][data-orientation='horizontal'] {
+          max-inline-size: 720px;
+        }
       }
 
-      > [data-slot='field'][data-orientation='horizontal'] {
-        max-inline-size: 720px;
+      [data-layout='columns'] > & {
+        row-gap: 0;
+        padding-block-end: 0;
+
+        > * {
+          margin-block-end: 20px;
+        }
       }
     }
 

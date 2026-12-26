@@ -4,7 +4,7 @@ import { type Browser, type Page, webkit } from 'playwright';
 import { PNG } from 'pngjs';
 import { createServer, defaultClientConditions, type ViteDevServer } from 'vite';
 import { toLab } from './color.ts';
-import { measureFace, type Rect } from './face.ts';
+import { measureFace, part, type Rect } from './face.ts';
 import { type Reference, readReference, root, type Scheme, schemes } from './references.ts';
 import type { Image } from './score.ts';
 
@@ -16,6 +16,7 @@ export interface PageCase {
   origin?: { x: number; y: number };
   placeLike?: string;
   flaw?: string;
+  face?: Rect;
 }
 
 /** One case at one place of the page. CSS px. */
@@ -46,6 +47,8 @@ export interface Shot {
   ours: Image;
   /** Device pixels. */
   masks: Rect[];
+  /** Device pixels. */
+  face?: Rect | undefined;
 }
 
 /** What AppKit paints behind the controls in the captures: NSColor.windowBackgroundColor. */
@@ -64,8 +67,13 @@ function crop(from: Image, stage: Stage): Image {
   return { data, width, height };
 }
 
-function faceOf(image: Image): Rect {
-  return measureFace(toLab(image.data), image.width, image.height);
+const inDevicePixels = (face: Rect | undefined): Rect | undefined =>
+  face && { x: face.x * scale, y: face.y * scale, w: face.w * scale, h: face.h * scale };
+
+/** With `inside`, the place is counted from there. Both pictures have the same one, so the way between them is right. */
+function faceOf({ data, width, height }: Image, inside: Rect | undefined): Rect {
+  const lab = toLab(data);
+  return inside ? measureFace(...part(lab, width, height, inside)) : measureFace(lab, width, height);
 }
 
 const alike = (stage: Stage, native = stage.native): Stage => ({ ...stage, native });
@@ -168,8 +176,9 @@ export class Camera {
     const placed = stages.map((stage, index): Stage => {
       const image = first.images[index];
       if (!image || wanted[index]?.item.origin) return stage;
-      const theirs = faceOf(readReference(plain[index]?.native ?? stage.native, stage.scheme));
-      const ours = faceOf(image);
+      const inside = inDevicePixels(wanted[index]?.item.face);
+      const theirs = faceOf(readReference(plain[index]?.native ?? stage.native, stage.scheme), inside);
+      const ours = faceOf(image, inside);
       return at(stage, stage.x + move(ours.x, theirs.x), stage.y + move(ours.y, theirs.y));
     });
     const { shown, images } = await this.#photograph(placed);
@@ -186,6 +195,7 @@ export class Camera {
         w: (w + 2) * scale,
         h: (h + 2) * scale,
       })),
+      face: inDevicePixels(item.face),
     }));
   }
 }

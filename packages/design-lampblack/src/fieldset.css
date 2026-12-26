@@ -1,0 +1,133 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='fieldset'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='fieldset-legend'] {
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='fieldset-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    /* The help keeps its colour: it often says who can change what is off here. */
+    [data-disabled] > [data-slot='fieldset-legend'] {
+      color: inherit;
+    }
+
+    [data-slot='fieldset-body'] {
+      gap: var(--ui-space-sm);
+      margin-block-start: 6px;
+
+      /* Fields have a name of their own, and need more air than a few boxes. */
+      &:has(> [data-slot='field']) {
+        gap: var(--ui-space-md);
+        margin-block-start: 10px;
+      }
+
+      [data-layout='joined'] > &[data-slot] {
+        --_edge: var(--ui-color-border-control);
+
+        /* The rows are as high as a field of their own would be. */
+        --ui-control-sm: var(--ui-control-md);
+
+        gap: 0;
+        margin-block-start: 6px;
+        overflow: clip;
+        border: 1px solid var(--_edge);
+        border-radius: var(--ui-radius-md);
+        background: var(--ui-color-raised);
+
+        > * + * {
+          border-block-start: 1px solid var(--ui-color-separator);
+        }
+
+        /* The box cuts the square ring of a cell at its round corners. This one follows them. */
+        > [data-slot='field']:is(:first-child, :last-child):has(:focus-visible, [data-look='focus']) {
+          position: relative;
+
+          &::after {
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--ui-color-selection-cell);
+            pointer-events: none;
+            content: '';
+          }
+
+          @media (forced-colors: active) {
+            &[data-slot]::after {
+              border-color: Highlight;
+            }
+          }
+        }
+
+        > :first-child::after {
+          border-start-start-radius: calc(var(--ui-radius-md) - 1px);
+          border-start-end-radius: calc(var(--ui-radius-md) - 1px);
+        }
+
+        > :last-child::after {
+          border-end-start-radius: calc(var(--ui-radius-md) - 1px);
+          border-end-end-radius: calc(var(--ui-radius-md) - 1px);
+        }
+      }
+
+      [data-layout='joined'][data-disabled] > & {
+        --_edge: var(--ui-color-separator);
+
+        background: var(--ui-color-sunken);
+      }
+
+      [data-layout='joined'][data-invalid] > & {
+        --_edge: var(--ui-color-danger);
+      }
+    }
+
+    [data-slot='fieldset-error'] {
+      display: flex;
+      gap: 6px;
+      margin-block-start: var(--ui-space-xs);
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      /* On the first line, also when the message wraps. */
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='fieldset-error-text'] {
+      min-inline-size: 0;
+      text-wrap-style: pretty;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='fieldset'][data-layout='joined']
+        :is([data-slot='field-frame'], [data-slot='select-trigger'])[data-appearance='cell'] {
+        outline-color: Highlight;
+      }
+
+      [data-slot='fieldset'][data-layout='joined'][data-invalid] > [data-slot='fieldset-body'] {
+        border-width: 2px;
+      }
+
+      [data-slot='fieldset'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

@@ -27,6 +27,10 @@ therefore not part of `pnpm run ci`. The tests of the score and the ratchet are.
 (colour of the areas), `detail` (colour of each pixel) and `edge` (distance between the outlines). Small differences that
 nobody can see are free. The numbers are in `src/score.ts`.
 
+Some captures show more than one shape. `face` in a case says where the box of a checkbox or the chosen segment is, so that
+`box` and `radius` do not measure its words. `origin` says where the control starts, for loose text and for controls with
+the colours of two faces, such as a switch: there the place cannot be found from the picture.
+
 Icons are drawings of our own, so they are left out (green in the sheet). A `flaw` in `page/cases.tsx` says what is
 wrong with a capture. Its score stays low and counts apart. What is not compared at all is in `src/skip.ts` with a
 reason. When `ui` gets a component that a reason waits for, the command says that its cases are still to do.

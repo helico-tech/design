@@ -23,7 +23,11 @@ export const icons: IconSet = createIcons({
   overrides: {
     back: glyph(<path d="M16 3 7.5 12l8.5 9" />),
     forward: glyph(<path d="m8 3 8.5 9L8 21" />),
+    // The two halves of a stepper: closer to each other than the arrows of a list.
+    decrease: glyph(<path d="m5 6.5 3 3 3-3" />, 16, 1.5),
+    increase: glyph(<path d="m5 9.5 3-3 3 3" />, 16, 1.5),
     check: glyph(<path d="m5 13.5 4.5 5.5L19 5" />, 24, 2.75),
+    checkMixed: glyph(<path d="M5 12h14" />, 24, 2.75),
     // A solid disc with the cross cut out.
     clear: glyph(
       <path

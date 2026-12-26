@@ -1,0 +1,45 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* @unstyled disabled: each toggle in it is grey by itself, and the group has no ground */
+
+    /* Pills of their own. Space says that they belong together, a frame would be one more line. */
+    [data-slot='toggle-group'] {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: var(--_gap);
+
+      &[data-variant='secondary'] {
+        --_gap: var(--ui-space-xs);
+      }
+
+      /* What is off has no ground, so there is air enough. */
+      &[data-variant='ghost'] {
+        --_gap: 2px;
+      }
+
+      &[data-size='xs'] {
+        --_gap: 2px;
+      }
+
+      &[data-variant='secondary'][data-size='sm'] {
+        --_gap: 3px;
+      }
+
+      &[data-size='lg'] {
+        --_gap: 6px;
+      }
+    }
+
+    /* A short word that is alone on the last line is wide enough for a finger. */
+    @media (pointer: coarse) {
+      [data-slot='toggle-group'] > [data-slot='toggle']:not([data-icon-only]) {
+        min-inline-size: calc(var(--ui-target-size) - var(--_gap));
+      }
+    }
+
+    /* The pointer targets meet halfway between two, so that none takes a press on the other. */
+    [data-slot='toggle-group'] > [data-slot='toggle']::after {
+      inset-inline: calc(var(--_gap) / -2 - 1px);
+    }
+  }
+}

@@ -1,0 +1,195 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='slider'] {
+      --_thumb: 12px;
+      --_line-color: var(--lb-fill-active);
+      --_line-edge: var(--lb-control-edge);
+      --_fill: var(--ui-color-accent);
+      --_knob: var(--lb-knob);
+      --_knob-edge: var(--lb-edge-knob);
+      --_tick: var(--ui-color-border-control);
+
+      /* The letters are those of its value, for they set the line on which the slider stands in a row. */
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      /* The line is much thinner than a field, so the space to a name above it looks larger than it is. */
+      [data-slot='field'][data-orientation='vertical'] &[data-orientation='horizontal'] {
+        margin-block: -4px;
+      }
+
+      &[data-size='sm'] {
+        --_thumb: 10px;
+      }
+
+      /* A finger needs a larger handle. */
+      @media (pointer: coarse) {
+        --_thumb: 24px;
+
+        &[data-size='sm'] {
+          --_thumb: 20px;
+        }
+      }
+
+      @media (prefers-contrast: more) {
+        --_knob-edge: 0 0 0 1px var(--ui-color-border-control);
+      }
+
+      &[data-invalid] {
+        --_fill: var(--ui-color-danger);
+        --_knob-edge: 0 0 0 1px var(--ui-color-danger);
+      }
+
+      &[data-disabled] {
+        --_line-color: var(--lb-fill);
+        --_fill: var(--lb-fill-active);
+        --_knob: var(--ui-color-text-disabled);
+        --_knob-edge: none;
+        --_tick: var(--ui-color-border);
+
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='slider-control'] {
+      cursor: pointer;
+
+      &[data-disabled] {
+        cursor: default;
+      }
+    }
+
+    /* @unstyled slider-track invalid: the part of it that is filled is red */
+    [data-slot='slider-track'] {
+      block-size: 4px;
+      border-radius: var(--ui-radius-full);
+      background: var(--_line-color);
+      box-shadow: inset 0 0 0 1px var(--_line-edge);
+
+      &[data-orientation='vertical'] {
+        inline-size: 4px;
+        block-size: 100%;
+      }
+    }
+
+    [data-slot='slider-indicator'] {
+      border-radius: var(--ui-radius-full);
+      background: var(--_fill);
+    }
+
+    /* The face is a layer of its own: it grows under the pointer, and the place on the line stays the same. */
+    [data-slot='slider-thumb'] {
+      inline-size: var(--_thumb);
+      block-size: var(--_thumb);
+      border-radius: var(--ui-radius-full);
+
+      &::before {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--_knob);
+        box-shadow: var(--_knob-edge);
+        content: '';
+        transition: inset var(--ui-duration-fast) var(--ui-ease-standard);
+      }
+
+      /* The place to press: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+    }
+
+    [data-slot='slider-thumb']:not([data-disabled]):hover::before,
+    [data-look='hover'] [data-slot='slider-thumb']::before {
+      inset: -1px;
+    }
+
+    [data-slot='slider-thumb']:not([data-disabled]):active::before,
+    /* A press on the line drags the nearest handle, not both. */
+    [data-dragging] [data-slot='slider-thumb']:is(:focus-within, :nth-child(2):last-child)::before,
+    [data-look='active'] [data-slot='slider-thumb']::before {
+      inset: -2px;
+    }
+
+    [data-slot='slider-thumb']:has(:focus-visible),
+    [data-look='focus'] [data-slot='slider-thumb'] {
+      outline: 2px solid var(--ui-color-focus);
+      outline-offset: 2px;
+    }
+
+    /* @unstyled marked: the marks themselves show it */
+    [data-slot='slider-marks'] {
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='slider-mark'] {
+      gap: 4px;
+    }
+
+    [data-slot='slider-mark']::before {
+      flex: none;
+      inline-size: 1px;
+      block-size: 6px;
+      margin-inline: -0.5px;
+      background: var(--_tick);
+      content: '';
+    }
+
+    [data-slot='slider'][data-orientation='vertical'] [data-slot='slider-mark']::before {
+      inline-size: 6px;
+      block-size: 1px;
+      margin-inline: 0;
+    }
+
+    [data-slot='slider-mark-label'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* @unstyled slider-value invalid: the line and the handle are red, and a number reads best in ink */
+    [data-slot='slider-value'] {
+      margin-inline-start: var(--ui-space-sm);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-slot='slider'][data-orientation='vertical'] > & {
+        margin-block-start: var(--ui-space-xs);
+        margin-inline-start: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='slider'][data-orientation] {
+        --_line-color: Canvas;
+        --_line-edge: CanvasText;
+        --_fill: CanvasText;
+        --_knob: ButtonFace;
+        --_knob-edge: 0 0 0 2px ButtonText;
+        --_tick: CanvasText;
+
+        color: CanvasText;
+        /* The filled part says the value, and the colours of the system would take it away. */
+        forced-color-adjust: none;
+
+        &[data-disabled] {
+          --_line-edge: GrayText;
+          --_fill: GrayText;
+          --_knob-edge: 0 0 0 2px GrayText;
+          --_tick: GrayText;
+
+          color: GrayText;
+        }
+      }
+
+      [data-slot='slider-thumb']:has(:focus-visible),
+      [data-look='focus'] [data-slot='slider-thumb'] {
+        outline-color: Highlight;
+        outline-offset: 4px;
+      }
+    }
+  }
+}

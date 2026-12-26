@@ -2,11 +2,35 @@
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='field'] {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
+
+      &:not([data-control='checkbox'], [data-control='switch']) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* The box or the switch stands beside its name, not below it. */
+      &[data-orientation='vertical']:is([data-control='checkbox'], [data-control='switch']) {
+        column-gap: 8px;
+
+        /* As the words of a box in a list, and the name in a row. */
+        > [data-slot='field-label'] {
+          margin-block-end: 0;
+          font-size: var(--ui-text-ui-md);
+          line-height: var(--ui-leading-ui-md);
+        }
+
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+          margin-block-start: 2px;
+        }
+      }
 
       /* `cell` and `chip` hide the label and take only the room of the control. */
       &:is([data-appearance='cell'], [data-appearance='chip']) {
         block-size: 100%;
+      }
+
+      /* Words in place of a name: help and error stand close below them. */
+      &[data-appearance='plain'] > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block-start: 2px;
       }
     }
 
@@ -50,13 +74,14 @@
 
     [data-slot='field-error-text'] {
       min-inline-size: 0;
+      text-wrap-style: pretty;
     }
 
     /*
      * One line of settings: the name and its help at the start, the control at the end, both in the middle of the row.
      * Only a message about the value stands below the control.
      */
-    [data-slot='field'][data-orientation='horizontal']:not([data-appearance='cell'], [data-appearance='chip']) {
+    [data-slot='field'][data-orientation='horizontal'][data-appearance='form'] {
       /* The control never takes so much that the name has no room, also outside a form section. */
       grid-template-columns: minmax(0, 1fr) minmax(0, min(320px, 60%));
       column-gap: var(--ui-space-xl);
@@ -91,8 +116,42 @@
         }
       }
 
+      /* The name of a list stands beside its first choice. */
+      &:has(
+        > [data-slot='field-control']
+          > :is([data-slot='checkbox-group'], [data-slot='radio-group'])[data-orientation='vertical']
+      ) {
+        grid-template-rows: auto 1fr;
+
+        > :is([data-slot='field-label'], [data-slot='field-control']) {
+          align-self: baseline;
+        }
+      }
+
+      /* And that of a long text beside its first line. */
+      &:has(> [data-slot='field-control'] > [data-kind='area']) {
+        grid-template-rows: auto 1fr;
+
+        > [data-slot='field-label'] {
+          align-self: start;
+          margin-block-start: calc((var(--ui-control-md) - var(--ui-leading-ui-md)) / 2);
+        }
+      }
+
+      /* Boxes that fill the row keep the space that others have in it. */
+      &:has(> [data-slot='field-control'] > :is([data-appearance='card'], [data-kind='area'])) {
+        padding-block: 2px;
+      }
+
       > [data-slot='field-error'] {
         grid-area: 3 / 2;
+      }
+
+      /* Below the control, also when that is at the end. */
+      &:is([data-control='checkbox'], [data-control='switch'], :has([data-slot='segmented-control'])) {
+        > [data-slot='field-error'] {
+          justify-self: end;
+        }
       }
 
       /* No room for two columns. */
@@ -108,18 +167,54 @@
         > [data-slot='field-description'] {
           margin-block-start: var(--ui-space-xs);
         }
+
+        &:has(> [data-slot='field-control'] > [data-kind='area']) > [data-slot='field-label'] {
+          margin-block-start: 0;
+        }
+
+        &:has([data-slot='segmented-control']) > [data-slot='field-error'] {
+          justify-self: auto;
+          inline-size: fit-content;
+        }
+
+        /* A box or a switch is small, so it stays at the end of its row. */
+        &:is([data-control='checkbox'], [data-control='switch']) {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+
+          > [data-slot='field-label'] {
+            margin-block-end: 0;
+          }
+
+          > [data-slot='field-description'] {
+            margin-block-start: 2px;
+          }
+
+          > [data-slot='field-error'] {
+            grid-column: 1 / -1;
+          }
+        }
       }
     }
 
-    [data-slot='field'][data-orientation='horizontal'] > [data-slot='field-label'] {
+    [data-slot='field']:is([data-orientation='horizontal'], [data-control='checkbox'], [data-control='switch'])
+      > [data-slot='field-label'] {
       color: var(--ui-color-text);
     }
 
-    [data-slot='field'][data-disabled][data-orientation]
-      > :is([data-slot='field-label'], [data-slot='field-description']) {
+    /* @unstyled field-description disabled: it often says who can change what is off here */
+    [data-slot='field'][data-disabled][data-orientation] > [data-slot='field-label'] {
       color: var(--ui-color-text-disabled);
     }
 
     /* @unstyled invalid: the edge of the control and the message say it */
+
+    /* In a joined fieldset the message stands in the same box, below its cell. */
+    [data-slot='fieldset'][data-layout='joined'] [data-slot='field'][data-appearance='cell'] {
+      > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block: 4px 6px;
+        padding-inline: 8px;
+      }
+    }
   }
 }

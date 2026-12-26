@@ -144,6 +144,24 @@
       }
     }
 
+    /* The words stand below the words around it, and the button sticks out by 4 px. */
+    [data-slot='select-trigger'][data-appearance='plain'] {
+      --_edge: transparent;
+      --_face: transparent;
+      --_inset: 3px;
+
+      gap: var(--ui-space-xs);
+      inline-size: fit-content;
+      max-inline-size: calc(100% + 8px);
+      margin-inline: -4px;
+      border-radius: var(--ui-radius-sm);
+
+      &[data-popup-open] {
+        --_edge: transparent;
+        --_veil: var(--ui-color-active);
+      }
+    }
+
     /* A choice between the buttons of a bar is a pill too. */
     [data-slot='toolbar'] [data-slot='select-trigger'][data-appearance='form'] {
       --_edge: var(--lb-control-edge);
@@ -199,6 +217,22 @@
 
     [data-slot='select-trigger'][data-appearance][data-size][data-invalid] {
       --_edge: var(--ui-color-danger);
+    }
+
+    /* Without an edge the ground says nothing either. A wrong value has a line below, and with the focus a red ring. */
+    [data-slot='select-trigger'][data-appearance='plain'][data-size]:is([data-readonly], [data-disabled]) {
+      --_edge: transparent;
+      --_face: transparent;
+    }
+
+    [data-slot='select-trigger'][data-appearance='plain'][data-size][data-invalid] {
+      border-color: transparent;
+
+      &:not(:focus-visible, [data-look='focus']) {
+        background:
+          linear-gradient(var(--_edge) 0 0) center bottom / calc(100% - 6px) 1px no-repeat,
+          linear-gradient(var(--_veil) 0 0) border-box;
+      }
     }
 
     /* ---- The list ---- */
@@ -362,8 +396,14 @@
         color: GrayText;
       }
 
-      [data-slot='select-trigger'][data-invalid] {
-        border-width: 2px;
+      /* There is no red here, so a wrong value has a thicker edge. An outline moves no words. */
+      [data-slot='select-trigger'][data-invalid]:not(:focus-visible, [data-look='focus']) {
+        outline: 1px solid ButtonBorder;
+        outline-offset: 0;
+      }
+
+      [data-slot='select-trigger'][data-invalid]:is(:focus-visible, [data-look='focus']) {
+        outline-width: 3px;
       }
 
       [data-slot='select-item'][data-highlighted] {

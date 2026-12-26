@@ -4,11 +4,12 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar';
 import * as React from 'react';
 import { type ControlSize, useControlSize } from '../core/control-size';
-import { useControlled } from '../core/use-controlled';
+import { useFormValue } from '../core/use-controlled';
+import { useDisabled } from '../core/disabled-context';
 import { useFocusWhenMarked } from '../core/use-focus-when-marked';
 import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
-import { type FieldAppearance, FieldContext } from '../field/field-context';
+import { type FieldAppearance, useFieldControl } from '../field/field-context';
 import { Icon } from '../icons/icon';
 import { ToolbarContext } from '../toolbar/toolbar-context';
 
@@ -76,13 +77,13 @@ function Item({ option }: { option: SelectOption }): React.ReactElement {
 export function Select<Value extends string = string>({
   items,
   value: valueProp,
-  defaultValue = null,
+  defaultValue,
   onValueChange,
   placeholder,
   size,
   appearance,
   name,
-  disabled,
+  disabled: ownDisabled,
   readOnly,
   required,
   invalid,
@@ -92,16 +93,15 @@ export function Select<Value extends string = string>({
   ...props
 }: SelectProps<Value>): React.ReactElement {
   const { design, portal } = useDesign();
-  const field = React.useContext(FieldContext);
+  const field = useFieldControl('button');
+  const disabled = useDisabled(ownDisabled);
   const toolbar = React.useContext(ToolbarContext);
   const controlSize = useControlSize(size);
   const [element, setElement] = React.useState<HTMLElement | null>(null);
-  const [value, setValue] = useControlled<Value | null>(valueProp, defaultValue, (next) => {
+  const [value, setValue, reset] = useFormValue<Value | null>(valueProp, defaultValue, null, (next) => {
     if (next !== null) onValueChange?.(next);
   });
-  useFormReset(element, () => setValue(defaultValue));
-  const registerButtonControl = field?.registerButtonControl;
-  React.useLayoutEffect(() => registerButtonControl?.(), [registerButtonControl]);
+  useFormReset(element, reset);
 
   const options = items.flatMap((item) => ('options' in item ? item.options : [item]));
   const { overlapTrigger } = design.options.select;

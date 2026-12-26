@@ -61,6 +61,15 @@
       --cup-accent-face-text: var(--cup-face-text);
       --cup-accent-face-press-text: var(--cup-face-text);
       --cup-edge-accent: var(--ui-shadow-control);
+      /* Boxes and dots that are on look as if they are off, with a dark mark. Switches and sliders turn grey. */
+      --cup-check-on-from: var(--cup-check-from);
+      --cup-check-on-to: var(--cup-check-to);
+      --cup-check-on-press-from: var(--cup-check-press);
+      --cup-check-on-press-to: var(--cup-check-press);
+      --cup-edge-check-on: var(--cup-edge-check);
+      --cup-switch-on-from: var(--cup-switch-on-inactive);
+      --cup-switch-on-to: var(--cup-switch-on-inactive);
+      --cup-slider-fill: var(--cup-slider-inactive);
     }
 
     @media not (prefers-contrast: more) {
@@ -79,6 +88,14 @@
       --cup-accent-face-text: var(--ui-color-on-accent);
       --cup-accent-face-press-text: var(--ui-color-on-accent);
       --cup-edge-accent: var(--ui-shadow-control);
+      --cup-check-on-from: var(--ui-color-accent);
+      --cup-check-on-to: var(--ui-color-accent-hover);
+      --cup-check-on-press-from: var(--ui-color-accent-active);
+      --cup-check-on-press-to: var(--ui-color-accent-active);
+      --cup-edge-check-on: var(--ui-shadow-control);
+      --cup-switch-on-from: var(--ui-color-accent-hover);
+      --cup-switch-on-to: var(--ui-color-accent);
+      --cup-slider-fill: var(--ui-color-accent);
       --cup-menu-selected: var(--ui-color-accent);
       --cup-sidebar-selected: var(--ui-color-accent);
       --cup-on-sidebar-selected: var(--ui-color-on-accent);

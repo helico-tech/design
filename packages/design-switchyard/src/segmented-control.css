@@ -1,0 +1,171 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    /* A track that lies deeper than the page, and a tile that slides in it. The corners share one centre. */
+    [data-slot='segmented-control'] {
+      --_inset: 12px;
+
+      block-size: var(--ui-control-md);
+      padding: 2px;
+      /* Only seen with forced colours. */
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-sunken);
+      box-shadow: var(--ui-shadow-raised);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+      vertical-align: middle;
+      user-select: none;
+
+      &[data-size='sm'] {
+        --_inset: 9px;
+
+        padding: 1px;
+        block-size: var(--ui-control-sm);
+        border-radius: var(--ui-radius-md);
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_inset: var(--ui-space-lg);
+
+        block-size: var(--ui-control-lg);
+      }
+
+      &[data-readonly] {
+        background: none;
+      }
+
+      &[data-invalid] {
+        border-color: var(--sy-danger-line);
+        box-shadow: 0 0 0 1px var(--sy-danger-line);
+      }
+    }
+
+    [data-slot='segmented-control-thumb'] {
+      inset-block: 2px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: var(--sy-thumb);
+      box-shadow: var(--ui-shadow-control);
+      transition:
+        inset-inline-start var(--ui-duration-base) var(--ui-ease-standard),
+        inline-size var(--ui-duration-base) var(--ui-ease-standard);
+
+      [data-size='sm'] > & {
+        inset-block: 1px;
+        border-radius: 4px;
+      }
+
+      [data-readonly] > & {
+        background: var(--ui-color-raised);
+        box-shadow: var(--ui-shadow-raised);
+      }
+
+      [data-disabled] > &,
+      [data-slot='segmented-control']:has(> [data-slot='segment'][data-checked][data-disabled]) > & {
+        background: var(--ui-color-surface);
+        box-shadow: var(--ui-shadow-raised);
+      }
+    }
+
+    [data-slot='segment'] {
+      gap: 6px;
+      padding-inline: var(--_inset);
+      border-radius: 5px;
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset-block: min(-3px, (100% - var(--ui-target-size)) / 2);
+        inset-inline: 0;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover'], :active, [data-look='active'], [data-checked]) {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 0;
+      }
+
+      &[data-readonly] {
+        cursor: default;
+
+        &:not([data-checked]) {
+          color: var(--ui-color-text-secondary);
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='segment-icon'] {
+      [data-size='sm'] & {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:not(:only-child) {
+        margin-inline-start: -2px;
+      }
+    }
+
+    [data-slot='segment-label'] {
+      min-inline-size: 0;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='segmented-control'] {
+        border-color: ButtonBorder;
+
+        &[data-invalid] {
+          outline: 1px solid ButtonBorder;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+        }
+      }
+
+      [data-slot='segmented-control-thumb'] {
+        forced-color-adjust: none;
+        background: Highlight;
+
+        /* The words on it have the colour that belongs to this ground, so no state may take the ground away. */
+        [data-readonly] > & {
+          background: Highlight;
+        }
+
+        [data-disabled] > &,
+        [data-slot='segmented-control']:has(> [data-slot='segment'][data-checked][data-disabled]) > & {
+          border-color: GrayText;
+          background: Canvas;
+        }
+      }
+
+      [data-slot='segment'] {
+        &[data-checked]:not([data-disabled]) {
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+        }
+      }
+    }
+  }
+}

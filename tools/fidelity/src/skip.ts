@@ -9,14 +9,16 @@ export interface Skip {
 
 const newer = 'Liquid Glass or a shape from after macOS 15 (macos-15.md 3.2)';
 const softEdge =
-  'Drawn 19.3 px high with soft edges; a real one is exactly 20 (macos-15.md 3.2). The small and large sizes are scored';
+  'Drawn 19.3 to 19.5 px high with soft edges; a real one is exactly 20 (macos-15.md 3.2). The small and large sizes are scored';
+
+const noSize = 'A size that ui does not have, or the same picture as regular';
 
 export const skips: readonly Skip[] = [
   { match: /^button\.glass|^glass\./, reason: newer },
   { match: /^segmented\.capsule|^button\.push-(?:capsule|circle|roundedRectangle)/, reason: newer },
   { match: /^segmented\.role/, reason: 'A role from after macOS 15; looks like selectOne' },
   { match: /\.extraLarge\./, reason: 'The same picture as large (macos-15.md 3.2)' },
-  { match: /^popup\.popup\.regular/, reason: softEdge },
+  { match: /^(?:popup\.popup|stepper\.default)\.regular/, reason: softEdge },
   { match: /^button\.(?:tintSecondary|destructive)/, reason: 'Drawn as a plain button; not a style of macOS 15 (3.2)' },
   { match: /^(?:spinner|progressBar)\.indeterminate/, reason: 'One random frame of an animation (3.2)' },
   { match: /^scroller\.overlay/, reason: 'The knob is missing in the capture (3.2)' },
@@ -32,18 +34,17 @@ export const skips: readonly Skip[] = [
     match: /^button\.(?:toolbar|borderless|accessoryBar|accessoryBarAction|badge|flexiblePush|smallSquare)/,
     reason: 'A bezel that no variant stands for. `ghost` follows the bare toolbar item of 2.14, which has no capture',
   },
-  { match: /^slider\.(?:circular|ticks|vertical)/, reason: 'A kind of slider that ui does not plan' },
+  { match: /^slider\.circular/, reason: 'A kind of slider that ui does not plan' },
+  { match: /^slider\.(?:ticks|vertical)/, reason: 'The capture has no words under the marks. Judged by eye' },
+  { match: /^(?:checkbox|radio)\.default\.(?:mini|large)\./, reason: noSize },
+  { match: /^switch\.default\.(?:small|large)\./, reason: noSize },
+  { match: /^segmented\.selectOne\.mini/, reason: noSize },
+  { match: /^slider\.default\.(?:mini|large)\./, reason: noSize },
   { match: /^button\.help/, reason: 'No component yet', waitsFor: 'info-tip' },
   { match: /^button\.(?:disclosure|pushDisclosure)/, reason: 'No component yet', waitsFor: 'collapsible' },
   { match: /^popup\.pulldown/, reason: 'A real one has an arrow. A Menu opens from a plain Button, which has none' },
-  { match: /^checkbox/, reason: 'No component yet', waitsFor: 'checkbox' },
-  { match: /^radio/, reason: 'No component yet', waitsFor: 'radio-group' },
-  { match: /^switch/, reason: 'No component yet', waitsFor: 'switch' },
   { match: /^combobox/, reason: 'No component yet', waitsFor: 'combobox' },
   { match: /^tokenfield/, reason: 'No component yet', waitsFor: 'tag-input' },
-  { match: /^segmented/, reason: 'No component yet', waitsFor: 'segmented-control' },
-  { match: /^stepper/, reason: 'No component yet. Regular is drawn 19.5 px high (3.2)', waitsFor: 'number-field' },
-  { match: /^slider/, reason: 'No component yet', waitsFor: 'slider' },
   { match: /^progressBar/, reason: 'No component yet', waitsFor: 'progress' },
   { match: /^spinner/, reason: 'No component yet', waitsFor: 'progress' },
   { match: /^datepicker/, reason: 'No component yet', waitsFor: 'date-field' },

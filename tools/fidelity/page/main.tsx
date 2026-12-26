@@ -69,12 +69,13 @@ declare global {
 }
 
 globalThis.fidelity = {
-  cases: cases.map(({ native, component, origin, placeLike, flaw }) => ({
+  cases: cases.map(({ native, component, origin, placeLike, flaw, face }) => ({
     native,
     component,
     origin,
     placeLike,
     flaw,
+    face,
   })),
   show,
 };
