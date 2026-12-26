@@ -31,6 +31,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env['CI']),
   // A test that only passes the second time has found something.
   retries: 0,
+  // Alone on the machine of GitHub it can use every processor. Here others work too, so the default is half of them.
+  ...(process.env['CI'] ? { workers: '100%' } : {}),
   reporter: process.env['CI'] ? [['github'], ['list']] : [['list']],
   use: {
     baseURL: url,
