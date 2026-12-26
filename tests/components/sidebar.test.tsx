@@ -3,7 +3,7 @@ import type * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { renderIn } from '../support/render';
+import { renderIn, slots } from '../support/render';
 
 describe.each(designs)('Sidebar in $id', (design) => {
   test('marks the open page and moves with the arrow keys past what cannot be used', async () => {
@@ -33,6 +33,29 @@ describe.each(designs)('Sidebar in $id', (design) => {
     await expect.element(screen.getByRole('link', { name: 'Veldhaven' })).toHaveFocus();
     await userEvent.keyboard('{ArrowUp}{ArrowUp}');
     await expect.element(current).toHaveFocus();
+  });
+
+  test('cuts a long name with dots, and keeps every row and number inside the sidebar', async () => {
+    const screen = await renderIn(
+      design,
+      <div style={{ inlineSize: 220 }}>
+        <Sidebar label="Main">
+          <SidebarSection title="Today">
+            <SidebarItem selected badge="+35">
+              17:40 Sundholm by way of Lisse aan Zee and Kråkvik
+            </SidebarItem>
+            <SidebarItem badge="+5">19:05 Kråkvik</SidebarItem>
+          </SidebarSection>
+        </Sidebar>
+      </div>,
+    );
+    const end = screen.getByRole('navigation').element().getBoundingClientRect().right;
+    const parts = slots('sidebar-item').concat(slots('sidebar-item-badge'));
+    expect(parts).toHaveLength(4);
+    for (const part of parts) expect(part.getBoundingClientRect().right).toBeLessThanOrEqual(end);
+    const [name] = slots('sidebar-item-label');
+    expect(name!.scrollWidth).toBeGreaterThan(name!.clientWidth);
+    expect(getComputedStyle(name!).textOverflow).toBe('ellipsis');
   });
 
   test('says in words what is late and what is cancelled', async () => {

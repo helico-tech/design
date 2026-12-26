@@ -37,14 +37,20 @@
       justify-self: start;
       max-inline-size: calc(100% - 16px);
       margin-block-end: -8px;
-      margin-inline-start: 7px;
+      margin-inline-start: 8px;
       padding-inline: 5px;
       background: var(--rp-ground);
+
+      /* While it divides a page, Chrome forgets a negative margin in a grid, and the name leaves its gap. */
+      @media print {
+        position: relative;
+        inset-block-start: 8px;
+        margin-block-end: 0;
+      }
     }
 
     [data-slot='field-required'] {
       margin-inline-start: 2px;
-      color: var(--ui-color-danger-text);
     }
 
     /* The frame that a design draws around the control. */
@@ -52,8 +58,9 @@
       position: relative;
     }
 
+    /* Below the focus frame, which ends 4 px under the box. */
     [data-slot='field-description'] {
-      margin-block-start: 6px;
+      margin-block-start: 9px;
       padding-inline-start: 13px;
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-sm);
@@ -64,7 +71,7 @@
     [data-slot='field-error'] {
       display: flex;
       gap: 6px;
-      margin-block-start: 6px;
+      margin-block-start: 9px;
       padding-inline-start: 13px;
       color: var(--ui-color-danger-text);
       font-size: var(--ui-text-ui-sm);
@@ -99,6 +106,7 @@
       color: var(--ui-color-danger-text);
     }
 
+    /* Not the help below it: that often says why the field is off, so people must be able to read it. */
     [data-slot='field'][data-disabled] > [data-slot='field-label'] {
       color: var(--ui-color-text-disabled);
     }

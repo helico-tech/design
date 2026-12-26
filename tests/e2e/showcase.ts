@@ -35,6 +35,8 @@ export async function open(page: Page, path: string, view: View): Promise<void> 
     const ready = (frame: Document | null): boolean =>
       frame !== null &&
       frame.readyState === 'complete' &&
+      // A font is only asked for when words have their place, so place them before asking whether all fonts are there.
+      frame.documentElement.getBoundingClientRect().width > 0 &&
       frame.fonts.status === 'loaded' &&
       frame.querySelector('main, .scene') !== null &&
       // These get their frame when they know their own size.

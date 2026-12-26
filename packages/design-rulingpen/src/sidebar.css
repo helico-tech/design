@@ -51,8 +51,10 @@
       }
     }
 
+    /* Never wider than the sidebar, or one long name pushes the numbers of all rows out of it. */
     [data-slot='sidebar-list'] {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     [data-slot='sidebar-item'] {
@@ -195,26 +197,20 @@
     }
 
     @media (forced-colors: active) {
-      [data-slot='sidebar-item'][data-selected] {
-        --rp-pencil: currentcolor;
+      /* On the colour of a selection every line and word has the one colour that belongs on it. */
+      [data-slot='sidebar-item'][data-selected]:not([data-disabled]) {
+        --ui-color-border-control: HighlightText;
+        --ui-color-danger-text: HighlightText;
+        --ui-color-focus: HighlightText;
+        --ui-color-text-secondary: HighlightText;
+        --rp-pencil: HighlightText;
 
         background: Highlight;
         color: HighlightText;
         forced-color-adjust: none;
-
-        /* The red and the blue of the page cannot be read on the colour of a selection. */
-        &:not([data-disabled]) :is(*, s) {
-          color: inherit;
-          text-decoration-color: currentcolor;
-        }
-
-        &:is(:focus-visible, [data-look='focus'])::after {
-          outline-color: HighlightText;
-        }
       }
 
       [data-slot='sidebar-item'][data-disabled] {
-        background: Canvas;
         color: GrayText;
       }
     }

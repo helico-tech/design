@@ -1,5 +1,6 @@
-import { Button, Field, FormSection, Select, Stack, Text, TextField } from '@helico-tech/ui';
+import { AppShell, Button, Field, FormSection, Select, Stack, Text, TextField } from '@helico-tech/ui';
 import { Panel, Specimen } from '../../kit/matrix';
+import { Scene } from '../../kit/scene';
 
 const ports = [
   { value: 'veldhaven', label: 'Veldhaven' },
@@ -47,6 +48,52 @@ export default function FormSectionKit(): React.ReactElement {
           </FormSection>
         </Specimen>
       </Panel>
+      <Panel title="A long form" note="In an app frame. A design may join the fields of a long form.">
+        <Scene id="form-section/long" height={720} />
+        <Scene id="form-section/long" height={720} width={390} />
+      </Panel>
     </>
   );
 }
+
+export const scenes = {
+  long: () => (
+    <AppShell product={{ name: 'Veldhaven Ferries' }} title="Meridiaan" content="page">
+      <Stack gap="xl">
+        <FormSection title="Ship" description="Passengers see these details on their ticket.">
+          <Field label="Name">
+            <TextField defaultValue="Meridiaan" />
+          </Field>
+          <Field label="Home port">
+            <Select items={ports} defaultValue="veldhaven" />
+          </Field>
+          <Field label="Passengers" description="As on the safety certificate.">
+            <TextField defaultValue="640" data-look="focus" />
+          </Field>
+          <Field label="Draught" error="Enter metres, for example 4.2.">
+            <TextField defaultValue="4,2 m" />
+          </Field>
+          <Field label="Winter port" disabled>
+            <Select items={ports} defaultValue="sundholm" />
+          </Field>
+        </FormSection>
+        <FormSection
+          title="Crew"
+          footer={
+            <Stack direction="row" gap="sm" justify="end">
+              <Button>Reset</Button>
+              <Button variant="primary">Save</Button>
+            </Stack>
+          }
+        >
+          <Field label="Captain" required>
+            <TextField defaultValue="Sofie Lindqvist-Børgesen" />
+          </Field>
+          <Field label="Engineer">
+            <TextField defaultValue="Bram Oosterling" />
+          </Field>
+        </FormSection>
+      </Stack>
+    </AppShell>
+  ),
+};

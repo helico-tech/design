@@ -72,16 +72,19 @@
       line-height: var(--ui-leading-ui-sm);
     }
 
-    /* 16 px at every side, so that the focus marks are not cut off. */
+    /* At least 10 px at every side, so that the focus marks are not cut off. */
     [data-slot='dialog-body'] {
-      padding: 14px 20px var(--ui-space-lg);
+      padding: 14px 20px 10px;
       scroll-padding-block: var(--ui-space-lg);
-      /* A thin line where more is hidden. What covers it elsewhere is thicker, for positions between two pixels. */
+      /*
+       * A thin line where more is hidden, and at both sides of it what covers it elsewhere. A body often starts between two
+       * pixels, and then a line at its very edge would show through.
+       */
       background:
         linear-gradient(var(--rp-ground) 0 0) 0 0 / 100% 3px local,
         linear-gradient(var(--rp-ground) 0 0) 0 100% / 100% 3px local,
-        linear-gradient(var(--ui-color-separator) 0 0) 0 0 / 100% 1px scroll,
-        linear-gradient(var(--ui-color-separator) 0 0) 0 100% / 100% 1px scroll;
+        linear-gradient(var(--ui-color-separator) 0 0) 0 1px / 100% 1px scroll,
+        linear-gradient(var(--ui-color-separator) 0 0) 0 calc(100% - 1px) / 100% 1px scroll;
       background-repeat: no-repeat;
       scrollbar-width: thin;
 
@@ -97,7 +100,7 @@
       flex-wrap: wrap;
       gap: var(--ui-space-md);
       justify-content: flex-end;
-      padding: 4px 20px 20px;
+      padding: 10px 20px 20px;
     }
 
     /* Phone: the sheet lies at the bottom edge, close to the thumb. */

@@ -45,7 +45,7 @@ export default function SidebarKit(): React.ReactElement {
                     disabled={state === 'disabled'}
                     data-look={lookOf(state)}
                   >
-                    Sundholm
+                    Lisse
                   </SidebarItem>
                 </SidebarSection>
               </Sidebar>

@@ -18,7 +18,8 @@
         --_text: var(--ui-color-text);
       }
 
-      &:is(:active, [data-look='active']) {
+      /* Also while its menu is open, see `button.css`. */
+      &:is(:active, [data-look='active'], [aria-haspopup][aria-expanded='true']) {
         --_ground: var(--ui-color-active);
         --_text: var(--ui-color-text);
       }
@@ -74,7 +75,7 @@
         --_ground: var(--ui-color-accent-hover);
       }
 
-      &:is(:active, [data-look='active'], [data-pressed]) {
+      &:is(:active, [data-look='active'], [data-pressed], [aria-haspopup][aria-expanded='true']) {
         --_ground: var(--ui-color-accent-active);
       }
 
@@ -92,7 +93,7 @@
           --_ground: var(--rp-danger-hover);
         }
 
-        &:is(:active, [data-look='active'], [data-pressed]) {
+        &:is(:active, [data-look='active'], [data-pressed], [aria-haspopup][aria-expanded='true']) {
           --_ground: var(--rp-danger-active);
         }
       }
@@ -143,9 +144,18 @@
         forced-color-adjust: none;
       }
 
+      /* The light bar of a main action that is on. */
+      [data-slot='icon-button'][data-variant='primary'][data-pressed]:not([data-disabled]) {
+        background: linear-gradient(ButtonFace 0 0) 0 calc(100% - 3px) / 100% 2px no-repeat border-box ButtonText;
+      }
+
       /* On is not the same as the main action, so it keeps the bar at its foot and no fill. */
       [data-slot='icon-button'][data-pressed]:not([data-variant='primary'], [data-disabled]) {
         border-block-end: 4px solid;
+      }
+
+      [data-slot='icon-button'][aria-haspopup][aria-expanded='true'] {
+        border: 2px solid;
       }
 
       [data-slot='icon-button']:is(:focus-visible, [data-look='focus']) {

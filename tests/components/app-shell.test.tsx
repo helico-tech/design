@@ -427,6 +427,15 @@ describe.each(designs)('AppShell in $id', (design) => {
       expect(slot(name).hasAttribute('data-narrow'), name).toBe(narrow);
   });
 
+  test('names that hide what does not fit keep the tails of their letters', async () => {
+    await page.viewport(900, 700);
+    const screen = await renderShell(design, { title: 'Ships of Oosterbaai', inspectorTitle: 'Crossing by ferry' });
+    await screen.getByRole('button', { name: 'Show details' }).click();
+    await expect.element(screen.getByRole('dialog', { name: 'Crossing by ferry' })).toBeVisible();
+    for (const name of slots('app-shell-title').concat(slots('app-shell-drawer-title')))
+      expect(name.scrollHeight, name.dataset['slot']).toBeLessThanOrEqual(name.clientHeight);
+  });
+
   test('a strip of icons still says what is late and what is cancelled', async () => {
     const rail = withShell(design, { collapsedSidebar: 'rail' });
     const screen = await renderShell(rail, {

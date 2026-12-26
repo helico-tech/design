@@ -88,12 +88,15 @@
       margin: 3px -10px 0;
       padding: 2px 10px 1px;
       scroll-padding-block: var(--ui-space-lg);
-      /* A thin line where more is hidden. What covers it elsewhere is thicker, for positions between two pixels. */
+      /*
+       * A thin line where more is hidden, and at both sides of it what covers it elsewhere. A body often starts between two
+       * pixels, and then a line at its very edge would show through.
+       */
       background:
         linear-gradient(var(--rp-ground) 0 0) 0 0 / 100% 3px local,
         linear-gradient(var(--rp-ground) 0 0) 0 100% / 100% 3px local,
-        linear-gradient(var(--ui-color-separator) 0 0) 0 0 / 100% 1px scroll,
-        linear-gradient(var(--ui-color-separator) 0 0) 0 100% / 100% 1px scroll;
+        linear-gradient(var(--ui-color-separator) 0 0) 0 1px / 100% 1px scroll,
+        linear-gradient(var(--ui-color-separator) 0 0) 0 calc(100% - 1px) / 100% 1px scroll;
       background-repeat: no-repeat;
       scrollbar-width: thin;
 

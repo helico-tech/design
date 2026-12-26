@@ -4,8 +4,13 @@
       gap: var(--ui-space-xs);
 
       /* Outlined buttons need 8 px between them, or their focus outlines touch the next one. */
-      &:is([data-display='label'], [data-display='primaryLabel']) {
+      &[data-display='label'] {
         gap: var(--ui-space-sm);
+      }
+
+      /* Icons without an edge beside one solid box. */
+      &[data-display='primaryLabel'] {
+        gap: 6px;
       }
     }
 
@@ -83,6 +88,16 @@
 
       [data-slot='toolbar'] [data-slot='button'] {
         padding-inline: var(--ui-space-sm);
+      }
+    }
+
+    @container rp-bar (inline-size < 500px) {
+      [data-slot='toolbar'][data-display='label'] {
+        gap: 5px;
+      }
+
+      [data-slot='toolbar'] [data-slot='button'] {
+        padding-inline: 7px;
       }
     }
 

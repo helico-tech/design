@@ -3,8 +3,8 @@
     /* ---- The sheet ---- */
 
     /*
-     * Desk, paper with a margin, and a thick frame. Ticks make eight zones across and six down. The steps are a hair larger
-     * than that, so that the first and the last tick fall outside, and no edge has a second line beside it.
+     * Desk, paper with a margin, and a thick frame. Ticks make eight zones across and six down. Each is a line of its own
+     * behind the whole sheet, because a browser puts that on whole pixels, and the steps of a pattern not.
      */
     :scope[data-slot='app-shell'] {
       isolation: isolate;
@@ -12,18 +12,23 @@
       background: var(--ui-color-canvas);
 
       &::before {
-        --_x: linear-gradient(90deg, var(--ui-color-separator) 1px, transparent 0);
-        --_y: linear-gradient(var(--ui-color-separator) 1px, transparent 0);
+        --_l: linear-gradient(var(--ui-color-separator) 0 0) no-repeat;
 
         position: absolute;
         z-index: -1;
         inset: 5px;
         border: var(--rp-line-thin) solid var(--ui-color-separator);
         background:
-          var(--_x) -1px 0 / calc(12.5% + 0.25px) 14px repeat-x,
-          var(--_x) -1px 100% / calc(12.5% + 0.25px) 14px repeat-x,
-          var(--_y) 0 -1px / 14px calc(16.667% + 0.333px) repeat-y,
-          var(--_y) 100% -1px / 14px calc(16.667% + 0.333px) repeat-y,
+          var(--_l) 12.5% 0 / 1px 100%,
+          var(--_l) 25% 0 / 1px 100%,
+          var(--_l) 37.5% 0 / 1px 100%,
+          var(--_l) 62.5% 0 / 1px 100%,
+          var(--_l) 75% 0 / 1px 100%,
+          var(--_l) 87.5% 0 / 1px 100%,
+          var(--_l) 0 16.667% / 100% 1px,
+          var(--_l) 0 33.333% / 100% 1px,
+          var(--_l) 0 66.667% / 100% 1px,
+          var(--_l) 0 83.333% / 100% 1px,
           var(--ui-color-surface);
         content: '';
       }
@@ -125,15 +130,15 @@
         max-inline-size: 200px;
       }
 
+      /* The drawing in the button, not its box, stands on the edge of the text. */
       &[data-part='sidebarToggle'] {
-        margin-inline-start: -8px;
+        margin-inline-start: calc((var(--ui-icon-md) - var(--ui-control-md)) / 2 - 1px);
       }
 
-      /* The drawing in the button, not its box, stands on the edge of the text. */
       &[data-part='inspectorToggle'] {
         flex: none;
         max-inline-size: none;
-        margin-inline-end: -8px;
+        margin-inline-end: calc((var(--ui-icon-md) - var(--ui-control-md)) / 2 - 1px);
       }
 
       /* A person without a menu is plain text, with the same room beside it as a button. */
@@ -183,12 +188,23 @@
       }
 
       [data-region='contentBar'] > [data-slot='app-shell-row'] {
-        gap: var(--ui-space-md);
+        gap: var(--ui-space-sm);
       }
 
-      [data-slot='app-shell-side'],
-      [data-slot='toolbar'][data-display] {
-        gap: 6px;
+      [data-slot='app-shell-side'] {
+        gap: 5px;
+      }
+
+      /* Half a word helps nobody. The search is its icon until people type, and the title keeps its words. */
+      [data-slot='app-shell-part'][data-part='search'] {
+        &:focus-within {
+          min-inline-size: 140px;
+        }
+
+        &:not(:focus-within):has(input:placeholder-shown) {
+          min-inline-size: var(--ui-control-md);
+          max-inline-size: var(--ui-control-md);
+        }
       }
     }
 
@@ -250,7 +266,7 @@
         }
 
         + [data-slot='app-shell-row'] > [data-side='start'] {
-          flex: 1 0 72px;
+          flex: 1 0 48px;
           border-inline-start: 1px solid var(--ui-color-border-control);
         }
       }
@@ -378,6 +394,35 @@
       background: var(--ui-color-surface);
     }
 
+    /*
+     * Rows of a parts list: a name with its value at the other end, or words with a caption under them. Each stands on a
+     * ruled line, and a heading right above the first name gets the thick line of a head.
+     */
+    :is([data-slot='app-shell-content'], [data-slot='app-shell-pane-scroll']) {
+      [data-slot='stack'][data-direction='row'][data-justify='between']:has(
+          > [data-slot='text']:first-child + [data-slot='text']:last-child
+        ) {
+        padding-block: 1px 6px;
+        border-block-end: var(--rp-line-thin) solid var(--ui-color-separator);
+      }
+
+      [data-slot='stack'][data-direction='column'][data-gap='none']:has(
+          > [data-slot='text']:first-child + [data-slot='text'][data-variant='caption']:last-child
+        ) {
+        padding-block-end: 11px;
+        border-block-end: var(--rp-line-thin) solid var(--ui-color-separator);
+      }
+
+      [data-slot='text'][data-variant='heading']:has(
+          + [data-slot='stack'][data-direction='row'][data-justify='between']
+            > [data-slot='text']:first-child
+            + [data-slot='text']:last-child
+        ) {
+        padding-block-end: 5px;
+        border-block-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+      }
+    }
+
     /* ---- Phone ---- */
 
     /*
@@ -406,24 +451,38 @@
         padding-block-start: env(safe-area-inset-top);
         border-block-end-width: 2px;
 
+        /* The long lines start at the edge of the text. */
+        --_from: 90deg;
+
+        &:dir(rtl) {
+          --_from: 270deg;
+        }
+
         &::after {
+          --_ink: var(--ui-color-border-control);
+
           position: absolute;
           z-index: 1;
           inset-inline: 0;
           inset-block-start: calc(100% + 2px);
           block-size: 9px;
           background:
-            repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 40px) 15px 0 / 100% 9px,
-            repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 8px) 7px 0 / 100% 5px
-              repeat-x,
+            repeating-linear-gradient(var(--_from), transparent 0 15px, var(--_ink) 0 16px, transparent 0 40px),
+            repeating-linear-gradient(var(--_from), transparent 0 7px, var(--_ink) 0 8px) 0 0 / 100% 5px no-repeat,
             var(--ui-color-surface);
           content: '';
         }
       }
 
-      /* The drawing in the button, not its box, stands on the edge of the text. */
-      [data-region='contentBar'] [data-part='sidebarToggle'] {
-        margin-inline: -12px 0;
+      /* 2 px less than on a wide screen, or the edge of the window cuts the focus outline. */
+      [data-region='contentBar'] {
+        [data-part='sidebarToggle'] {
+          margin-inline-start: -12px;
+        }
+
+        [data-part='inspectorToggle'] {
+          margin-inline-end: -12px;
+        }
       }
 
       [data-slot='app-shell-title'] {
@@ -452,6 +511,11 @@
         [data-part='search'] {
           max-inline-size: none;
         }
+
+        /* `ui` keeps the room of a large button for "More", and then it does not end where the page ends. */
+        [data-part='viewActions'] {
+          min-inline-size: var(--ui-control-md);
+        }
       }
 
       /* Three actions fit beside each other without their icons. The rest goes into the menu "More". */
@@ -462,6 +526,20 @@
 
         [data-slot='toolbar-separator'],
         [data-slot='button-icon'] {
+          display: none;
+        }
+      }
+
+      /* The smallest phones: the name of the app stays whole. First it gets smaller, then its sign goes. */
+      @media (width < 375px) {
+        [data-slot='app-shell-brand'] {
+          gap: 6px;
+          font-size: var(--ui-text-ui-lg);
+        }
+      }
+
+      @media (width < 350px) {
+        [data-slot='app-shell-brand-icon'] {
           display: none;
         }
       }
@@ -520,10 +598,18 @@
       font-family: var(--rp-font-lettering);
       font-size: var(--ui-text-ui-xl);
       font-weight: var(--rp-weight-lettering);
+      line-height: 26px;
+      letter-spacing: var(--rp-tracking);
     }
 
     /* A printed page is the drawing itself, with its title block. */
     @media print {
+      /* Without backgrounds, as most people print, Chrome makes this layer white, and it lies over the whole page. */
+      :scope[data-slot='app-shell']::before,
+      :scope[data-slot='app-shell']::after {
+        print-color-adjust: exact;
+      }
+
       :scope[data-slot='app-shell'] [data-region='contentFooter'] {
         display: flex;
       }

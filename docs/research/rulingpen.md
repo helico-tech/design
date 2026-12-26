@@ -10,7 +10,7 @@ before you rely on it.
 **What was proven.** The package was built in a worktree of commit `4457d7f`, with the contract changes A1 to A9
 ([ADR 2](../adr/0002-the-frame-of-an-app-in-six-designs.md)). `pnpm check` says `styles all 118 slots of 20 components, with
 every variant and state` and `contrast rulingpen: 10122 pairs`. The page Departures and every kit page were looked at in
-Chromium and WebKit. Firefox was not run: it did not start on the machine of the build.
+Chromium, and Departures and the buttons in Firefox. WebKit runs on GitHub.
 
 **It needs the changes A1 to A9** of [contract-changes.md](contract-changes.md). This spec is written for them.
 
@@ -82,7 +82,9 @@ Real corrected drawings use two inks: the drawing, and the corrector. So red has
 | Good, on time | Ink in 500, with icon | The same |
 
 **Standard: A, the red pencil.** This is the default that the coordinator chose and told the owner; the owner has not
-confirmed it. If the owner takes one ink, set the attribute on the page, or make `none` the default of the modifier. The one-ink version is purer, and it still says everything in words and icons. But its
+confirmed it. If the owner takes one ink, use the
+design as `{ ...rulingpen, attributes: { 'data-rp-pencil': 'none' } }`, or make `none` the default of the modifier. The
+attribute on `<html>` alone is not enough: every element with `data-design` gets its own tokens (MEASURED). The one-ink version is purer, and it still says everything in words and icons. But its
 Delete button looks exactly like Save, and in a list a late crossing is hard to find. Both were drawn, light and dark.
 
 Red against ink is also safe for people who are colour-blind: difference 14.7 for red-blind (protan) and 28.2 for normal
@@ -524,7 +526,8 @@ and not three.
   padding below and `scroll-padding-block-end: 100px`, so it hides nothing and focus never ends up behind it. In a column under
   500 px it takes the whole width, and its line lies on the line of the sidebar.
 - **`flush` content, low window or phone:** one strip under the content: brand, path, person. When the
-  whole path has no room, `ui` shows only the way back.
+  whole path has no room, `ui` shows only the way back. Where even that has no room its cell is 48 px with three dots, so that
+  the name of the app stays whole. On a phone under 375 px that name is 18 px, and under 350 px its icon goes.
 
 **The bar adapts to its own width, not to the window:**
 
@@ -533,16 +536,16 @@ and not three.
 | any | The search is 200 px wide and gives way first, down to 84 px |
 | under 1000 px | The second line stands under the title and not beside it, and the title is 20 px. A row that wraps keeps the width of both, and the search has to pay for it |
 | under 940 px | Buttons lose their icon, never their word |
-| under 700 px | Less space in the buttons, no separators. A row stays one line: what has no room goes into "More" (ADR 2) |
-| under 500 px | The title is 18 px, less space between the parts |
+| under 700 px | Less space in the buttons and in the search, no separators. A row stays one line: what has no room goes into "More" (ADR 2) |
+| under 500 px | The title is 18 px, less space between the parts. The search is only its icon, in a box as large as the button "More", until people type in it: then it is 140 px or more |
 
 What still does not fit goes into the menu "More" of the toolbar (C6 of [contract-changes.md](contract-changes.md), already
 built), the main action last. A5 offers `primaryLabel` for this width. This design does not need it: words are its look, and
 a word without its icon is shorter than a word with one. A `Toolbar` of an app may still use it: then the other actions are
-icons, 8 px apart and not 4, because the main one is a solid box.
+icons, 6 px apart and not 4, because the main one is a solid box.
 
-DRAWN at 1440, 1280, 1280 x 560, 1180, 1000, 860, 760 and 390 px. Between 700 and 767 px with the sidebar open a title of
-14 letters is still cut.
+DRAWN at 1440, 1280, 1280 x 560, 1180, 1000, 860, 760 and 390 px. MEASURED at 700 to 860 px with the sidebar open and at 320
+to 390 px: a title of 14 letters and the name of the app are whole at each width.
 
 ## 6. Recipes: the components that exist
 
@@ -575,7 +578,8 @@ as in `[data-rp-pencil='none'] &`.
 Sizes: `xs` 24 px, 12 px text, padding 6; `sm` 28 px, 13 px, padding 10; `md` 32 px, padding 12; `lg` 40 px, padding 16.
 `button-icon` 18 px, in `xs` and `sm` 14 px, 2 px closer to the edge. `button-label` never wraps. `button-spinner` has the
 colour of the words. On touch the small sizes keep their look and take a target of 44 px from `::before`; `::after` belongs to
-the focus marks.
+the focus marks. A button with an open menu keeps the look of `active`. CSS asks for `[aria-haspopup][aria-expanded='true']`,
+because `[data-popup-open]` also comes with an open tooltip.
 
 `ButtonLink` is a link that looks like a button: an `<a>` with the slot `button`, a variant, a tone and a size. It is never
 disabled or busy. So no rule may ask for the element `button`. In forced colours the main one sets its own colours, the
@@ -585,21 +589,21 @@ others keep the link colour, and that is right: it is a link.
 
 Square. `ghost` in secondary ink, ink on hover; `secondary` with edge; `primary` solid. `danger` red. **`pressed`:** ink
 edge (red for `danger`) and a 4 px bar at the foot; on `primary` the bar is a light line. Sizes as Button. Disabled: dashed edge, `ghost`
-without edge. Loading: only the circle. Focus never has run-on lines. Target 44 px on touch.
+without edge. Loading: only the circle. Focus never has run-on lines. Target 44 px on touch. With its menu open: as Button.
 
 ### 6.4 `text-field`
 
 1 px ink edge, no fill, padding 12. Alone 32 px, in a Field 40 px (small 36), so that the name in the edge has room.
 `search`: icon before, clear button 24 px. `cell`: no edge, the ruled row is its box, focus inside. `chip`: 28 px, lighter
 edge. States: focus 2.3; invalid 2 px red; readonly only the line it stands on; disabled dashed. Prefix and suffix in
-secondary ink, icons 14 px in `xs` and `sm`. Hover does nothing: the text cursor says enough (`@unstyled`). The colour of a placeholder comes from the
+secondary ink. All icons, also those of a search, are 14 px in `xs` and `sm`, and in `xs` the clear button is 20 px. Hover does nothing: the text cursor says enough (`@unstyled`). The colour of a placeholder comes from the
 token `text-placeholder` in `ui`; a design has no `::placeholder` rule (A2). When disabled the input sets that token to
 `currentcolor`.
 
 ### 6.5 `select`
 
-Trigger as TextField. **Hover makes the edge 2 px, open and pressed 3 px.** A tint would show the gap behind the name as
-a light patch. `cell` may use the tint, because it has no name. Readonly hides the arrow. Placeholder has its own ink.
+Trigger as TextField. **Hover, pressed and open make the edge 2 px**, the same line as the frame of the list. A tint would
+show the gap behind the name as a light patch. `cell` may use the tint, because it has no name. Readonly hides the arrow. Placeholder has its own ink.
 Popup: 2 px frame, overlay ground, as wide as its trigger. Group name: small capitals; groups are parted by a 1 px line.
 Item 32 px: **highlighted** = 12 px hatch strip and 1 px frame; **selected** = 600 and a check at the end; description
 13 px in secondary ink; disabled grey. Scroll arrows 24 px on overlay ground.
@@ -607,9 +611,10 @@ Item 32 px: **highlighted** = 12 px hatch strip and 1 px frame; **selected** = 6
 ### 6.6 `field`
 
 Name: lettering capitals, 13 px, in the flow, so a long name wraps upward and its last line stands in the gap. Required: a
-red star. Help and error 13 px, indented to the text in the box, 6 px below it. Error: triangle and words in red, the name
-turns red too. `horizontal`: name at the start in a third of the width, on the middle line of the box. In `cell` and `chip`
-the Field adds nothing. Disabled: the name is grey.
+star in the colour of the name, because red only means that something is wrong. Help and error 13 px, indented to the text in
+the box, 9 px below it, so that the focus frame stays free. Error: triangle and words in red, the name turns red too. `horizontal`: name at the start in a third of the width, on the middle line of the box. In `cell` and `chip`
+the Field adds nothing. Disabled: the name is grey, but not
+the help, because it often says why the field is off.
 
 ### 6.7 `form-section`
 
@@ -646,11 +651,16 @@ here: a closed sidebar is gone (`@unstyled rail`).
 - **Resizer:** hover shows a second line beside the first, pressed 4 px, focus 6 px.
 - **Skip link:** a 2 px framed box. **Drawers:** 2 px line at the free side, head 56 px, scrim. Opacity only.
 - `content="page"` has 24 px padding, 20 above; `flush` has none.
-- **Print:** the title block prints with the page.
+- **Ruled rows:** in the page, the inspector and a drawer, a `Stack` with exactly a name and a value at both ends stands on a
+  1 px line, and so do words with a caption under them. A heading right above the first name gets a 2 px line, as the head of a
+  table. This is CSS on the slots `stack` and `text` until `ui` has a component for facts and one for a list. Then these three
+  rules move there.
+- **Print:** the title block prints with the page. Without backgrounds, as most people print, Chrome paints white under every
+  gradient. So the sheet keeps its colours (`print-color-adjust: exact`), and there are no focus marks on paper (MEASURED).
 
 ### 6.11 The rest
 
-- **`toolbar`:** `label` and `primaryLabel` 8 px gap, `icon` 4 px. A group shares its edges. Separator 1 x 20 px in
+- **`toolbar`:** `label` 8 px gap, `primaryLabel` 6, `icon` 4 px. A group shares its edges. Separator 1 x 20 px in
   `separator`. A toggle that is on: tint and a 4 px bar at its foot, with words and as an icon. "More" looks like the others.
 - **`menu`:** the frame and rows of the select popup, 32 px, touch 44. Highlighted: hatch strip and 1 px frame. A check at
   the end when `checked`. Shortcut in mono, secondary ink. Groups in small capitals, a 1 px line between them. `danger`: red
@@ -720,7 +730,7 @@ Names are from `components.md`. All use the same few parts: frame, hatch strip, 
 | Code, CopyButton | Mono. Code in a sentence without box; a block has a 1 px frame |
 | BulletList | Short dashes; numbers in mono |
 | Table | See 7.1 |
-| DescriptionList | Ruled rows, name 13 px at the start, value beside it |
+| DescriptionList | The ruled rows of 6.10: name 13 px at the start, value at the end, 32 px high |
 | FormattedNumber, RelativeTime | Mono in tables; missing value is a dash |
 | Image | 1 px frame. Loading: the empty field cross |
 | InputGroup | Cells inside one edge, 1 px lines between |
@@ -1034,8 +1044,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
    /* ---- The sheet ---- */
 
    /*
-    * Desk, paper with a margin, and a thick frame. Ticks make eight zones across and six down. The steps are a hair larger
-    * than that, so that the first and the last tick fall outside, and no edge has a second line beside it.
+    * Desk, paper with a margin, and a thick frame. Ticks make eight zones across and six down. Each is a line of its own
+    * behind the whole sheet, because a browser puts that on whole pixels, and the steps of a pattern not.
     */
    :scope[data-slot='app-shell'] {
      isolation: isolate;
@@ -1043,18 +1053,23 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
      background: var(--ui-color-canvas);
 
      &::before {
-       --_x: linear-gradient(90deg, var(--ui-color-separator) 1px, transparent 0);
-       --_y: linear-gradient(var(--ui-color-separator) 1px, transparent 0);
+       --_l: linear-gradient(var(--ui-color-separator) 0 0) no-repeat;
 
        position: absolute;
        z-index: -1;
        inset: 5px;
        border: var(--rp-line-thin) solid var(--ui-color-separator);
        background:
-         var(--_x) -1px 0 / calc(12.5% + 0.25px) 14px repeat-x,
-         var(--_x) -1px 100% / calc(12.5% + 0.25px) 14px repeat-x,
-         var(--_y) 0 -1px / 14px calc(16.667% + 0.333px) repeat-y,
-         var(--_y) 100% -1px / 14px calc(16.667% + 0.333px) repeat-y,
+         var(--_l) 12.5% 0 / 1px 100%,
+         var(--_l) 25% 0 / 1px 100%,
+         var(--_l) 37.5% 0 / 1px 100%,
+         var(--_l) 62.5% 0 / 1px 100%,
+         var(--_l) 75% 0 / 1px 100%,
+         var(--_l) 87.5% 0 / 1px 100%,
+         var(--_l) 0 16.667% / 100% 1px,
+         var(--_l) 0 33.333% / 100% 1px,
+         var(--_l) 0 66.667% / 100% 1px,
+         var(--_l) 0 83.333% / 100% 1px,
          var(--ui-color-surface);
        content: '';
      }
@@ -1156,15 +1171,15 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
        max-inline-size: 200px;
      }
 
+     /* The drawing in the button, not its box, stands on the edge of the text. */
      &[data-part='sidebarToggle'] {
-       margin-inline-start: -8px;
+       margin-inline-start: calc((var(--ui-icon-md) - var(--ui-control-md)) / 2 - 1px);
      }
 
-     /* The drawing in the button, not its box, stands on the edge of the text. */
      &[data-part='inspectorToggle'] {
        flex: none;
        max-inline-size: none;
-       margin-inline-end: -8px;
+       margin-inline-end: calc((var(--ui-icon-md) - var(--ui-control-md)) / 2 - 1px);
      }
 
      /* A person without a menu is plain text, with the same room beside it as a button. */
@@ -1214,12 +1229,23 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
      }
 
      [data-region='contentBar'] > [data-slot='app-shell-row'] {
-       gap: var(--ui-space-md);
+       gap: var(--ui-space-sm);
      }
 
-     [data-slot='app-shell-side'],
-     [data-slot='toolbar'][data-display] {
-       gap: 6px;
+     [data-slot='app-shell-side'] {
+       gap: 5px;
+     }
+
+     /* Half a word helps nobody. The search is its icon until people type, and the title keeps its words. */
+     [data-slot='app-shell-part'][data-part='search'] {
+       &:focus-within {
+         min-inline-size: 140px;
+       }
+
+       &:not(:focus-within):has(input:placeholder-shown) {
+         min-inline-size: var(--ui-control-md);
+         max-inline-size: var(--ui-control-md);
+       }
      }
    }
 
@@ -1281,7 +1307,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
        }
 
        + [data-slot='app-shell-row'] > [data-side='start'] {
-         flex: 1 0 72px;
+         flex: 1 0 48px;
          border-inline-start: 1px solid var(--ui-color-border-control);
        }
      }
@@ -1409,6 +1435,35 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
      background: var(--ui-color-surface);
    }
 
+   /*
+    * Rows of a parts list: a name with its value at the other end, or words with a caption under them. Each stands on a
+    * ruled line, and a heading right above the first name gets the thick line of a head.
+    */
+   :is([data-slot='app-shell-content'], [data-slot='app-shell-pane-scroll']) {
+     [data-slot='stack'][data-direction='row'][data-justify='between']:has(
+         > [data-slot='text']:first-child + [data-slot='text']:last-child
+       ) {
+       padding-block: 1px 6px;
+       border-block-end: var(--rp-line-thin) solid var(--ui-color-separator);
+     }
+
+     [data-slot='stack'][data-direction='column'][data-gap='none']:has(
+         > [data-slot='text']:first-child + [data-slot='text'][data-variant='caption']:last-child
+       ) {
+       padding-block-end: 11px;
+       border-block-end: var(--rp-line-thin) solid var(--ui-color-separator);
+     }
+
+     [data-slot='text'][data-variant='heading']:has(
+         + [data-slot='stack'][data-direction='row'][data-justify='between']
+           > [data-slot='text']:first-child
+           + [data-slot='text']:last-child
+       ) {
+       padding-block-end: 5px;
+       border-block-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+     }
+   }
+
    /* ---- Phone ---- */
 
    /*
@@ -1437,24 +1492,38 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
        padding-block-start: env(safe-area-inset-top);
        border-block-end-width: 2px;
 
+       /* The long lines start at the edge of the text. */
+       --_from: 90deg;
+
+       &:dir(rtl) {
+         --_from: 270deg;
+       }
+
        &::after {
+         --_ink: var(--ui-color-border-control);
+
          position: absolute;
          z-index: 1;
          inset-inline: 0;
          inset-block-start: calc(100% + 2px);
          block-size: 9px;
          background:
-           repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 40px) 15px 0 / 100% 9px,
-           repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 8px) 7px 0 / 100% 5px
-             repeat-x,
+           repeating-linear-gradient(var(--_from), transparent 0 15px, var(--_ink) 0 16px, transparent 0 40px),
+           repeating-linear-gradient(var(--_from), transparent 0 7px, var(--_ink) 0 8px) 0 0 / 100% 5px no-repeat,
            var(--ui-color-surface);
          content: '';
        }
      }
 
-     /* The drawing in the button, not its box, stands on the edge of the text. */
-     [data-region='contentBar'] [data-part='sidebarToggle'] {
-       margin-inline: -12px 0;
+     /* 2 px less than on a wide screen, or the edge of the window cuts the focus outline. */
+     [data-region='contentBar'] {
+       [data-part='sidebarToggle'] {
+         margin-inline-start: -12px;
+       }
+
+       [data-part='inspectorToggle'] {
+         margin-inline-end: -12px;
+       }
      }
 
      [data-slot='app-shell-title'] {
@@ -1483,6 +1552,11 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
        [data-part='search'] {
          max-inline-size: none;
        }
+
+       /* `ui` keeps the room of a large button for "More", and then it does not end where the page ends. */
+       [data-part='viewActions'] {
+         min-inline-size: var(--ui-control-md);
+       }
      }
 
      /* Three actions fit beside each other without their icons. The rest goes into the menu "More". */
@@ -1493,6 +1567,20 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
        [data-slot='toolbar-separator'],
        [data-slot='button-icon'] {
+         display: none;
+       }
+     }
+
+     /* The smallest phones: the name of the app stays whole. First it gets smaller, then its sign goes. */
+     @media (width < 375px) {
+       [data-slot='app-shell-brand'] {
+         gap: 6px;
+         font-size: var(--ui-text-ui-lg);
+       }
+     }
+
+     @media (width < 350px) {
+       [data-slot='app-shell-brand-icon'] {
          display: none;
        }
      }
@@ -1551,10 +1639,18 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
      font-family: var(--rp-font-lettering);
      font-size: var(--ui-text-ui-xl);
      font-weight: var(--rp-weight-lettering);
+     line-height: 26px;
+     letter-spacing: var(--rp-tracking);
    }
 
    /* A printed page is the drawing itself, with its title block. */
    @media print {
+     /* Without backgrounds, as most people print, Chrome makes this layer white, and it lies over the whole page. */
+     :scope[data-slot='app-shell']::before,
+     :scope[data-slot='app-shell']::after {
+       print-color-adjust: exact;
+     }
+
      :scope[data-slot='app-shell'] [data-region='contentFooter'] {
        display: flex;
      }
@@ -1665,7 +1761,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     --_ground: var(--ui-color-hover);
   }
 
-  &:is(:active, [data-look='active']) {
+  /* Also while its menu is open. Not `[data-popup-open]`: a button with an open tooltip has that too. */
+  &:is(:active, [data-look='active'], [aria-haspopup][aria-expanded='true']) {
     --_ground: var(--ui-color-active);
   }
 
@@ -1707,7 +1804,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     --_ground: var(--ui-color-accent-hover);
   }
 
-  &:is(:active, [data-look='active']) {
+  &:is(:active, [data-look='active'], [aria-haspopup][aria-expanded='true']) {
     --_ground: var(--ui-color-accent-active);
   }
 
@@ -1719,7 +1816,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
       --_ground: var(--rp-danger-hover);
     }
 
-    &:is(:active, [data-look='active']) {
+    &:is(:active, [data-look='active'], [aria-haspopup][aria-expanded='true']) {
       --_ground: var(--rp-danger-active);
     }
   }
@@ -1804,6 +1901,10 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     background: ButtonText;
     color: ButtonFace;
     forced-color-adjust: none;
+  }
+
+  [data-slot='button'][aria-haspopup][aria-expanded='true'] {
+    border-width: 2px;
   }
 
   [data-slot='button']:is(:focus-visible, [data-look='focus']) {
@@ -1908,12 +2009,15 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   margin: 3px -10px 0;
   padding: 2px 10px 1px;
   scroll-padding-block: var(--ui-space-lg);
-  /* A thin line where more is hidden. What covers it elsewhere is thicker, for positions between two pixels. */
+  /*
+   * A thin line where more is hidden, and at both sides of it what covers it elsewhere. A body often starts between two
+   * pixels, and then a line at its very edge would show through.
+   */
   background:
     linear-gradient(var(--rp-ground) 0 0) 0 0 / 100% 3px local,
     linear-gradient(var(--rp-ground) 0 0) 0 100% / 100% 3px local,
-    linear-gradient(var(--ui-color-separator) 0 0) 0 0 / 100% 1px scroll,
-    linear-gradient(var(--ui-color-separator) 0 0) 0 100% / 100% 1px scroll;
+    linear-gradient(var(--ui-color-separator) 0 0) 0 1px / 100% 1px scroll,
+    linear-gradient(var(--ui-color-separator) 0 0) 0 calc(100% - 1px) / 100% 1px scroll;
   background-repeat: no-repeat;
   scrollbar-width: thin;
 
@@ -2027,8 +2131,11 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   }
 }
 
-/* The outline stays. The marks are a background, and the browser takes those away from some controls only. */
-@media (forced-colors: active) {
+/*
+ * The outline stays. The marks are a background, and the browser takes those away from some controls only. On paper
+ * Chrome makes them a white box over the control.
+ */
+@media print, (forced-colors: active) {
   :scope {
     --rp-focus-marks: none;
   }
@@ -2146,16 +2253,19 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   line-height: var(--ui-leading-ui-sm);
 }
 
-/* 16 px at every side, so that the focus marks are not cut off. */
+/* At least 10 px at every side, so that the focus marks are not cut off. */
 [data-slot='dialog-body'] {
-  padding: 14px 20px var(--ui-space-lg);
+  padding: 14px 20px 10px;
   scroll-padding-block: var(--ui-space-lg);
-  /* A thin line where more is hidden. What covers it elsewhere is thicker, for positions between two pixels. */
+  /*
+   * A thin line where more is hidden, and at both sides of it what covers it elsewhere. A body often starts between two
+   * pixels, and then a line at its very edge would show through.
+   */
   background:
     linear-gradient(var(--rp-ground) 0 0) 0 0 / 100% 3px local,
     linear-gradient(var(--rp-ground) 0 0) 0 100% / 100% 3px local,
-    linear-gradient(var(--ui-color-separator) 0 0) 0 0 / 100% 1px scroll,
-    linear-gradient(var(--ui-color-separator) 0 0) 0 100% / 100% 1px scroll;
+    linear-gradient(var(--ui-color-separator) 0 0) 0 1px / 100% 1px scroll,
+    linear-gradient(var(--ui-color-separator) 0 0) 0 calc(100% - 1px) / 100% 1px scroll;
   background-repeat: no-repeat;
   scrollbar-width: thin;
 
@@ -2171,7 +2281,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   flex-wrap: wrap;
   gap: var(--ui-space-md);
   justify-content: flex-end;
-  padding: 4px 20px 20px;
+  padding: 10px 20px 20px;
 }
 
 /* Phone: the sheet lies at the bottom edge, close to the thumb. */
@@ -2230,14 +2340,20 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   justify-self: start;
   max-inline-size: calc(100% - 16px);
   margin-block-end: -8px;
-  margin-inline-start: 7px;
+  margin-inline-start: 8px;
   padding-inline: 5px;
   background: var(--rp-ground);
+
+  /* While it divides a page, Chrome forgets a negative margin in a grid, and the name leaves its gap. */
+  @media print {
+    position: relative;
+    inset-block-start: 8px;
+    margin-block-end: 0;
+  }
 }
 
 [data-slot='field-required'] {
   margin-inline-start: 2px;
-  color: var(--ui-color-danger-text);
 }
 
 /* The frame that a design draws around the control. */
@@ -2245,8 +2361,9 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   position: relative;
 }
 
+/* Below the focus frame, which ends 4 px under the box. */
 [data-slot='field-description'] {
-  margin-block-start: 6px;
+  margin-block-start: 9px;
   padding-inline-start: 13px;
   color: var(--ui-color-text-secondary);
   font-size: var(--ui-text-ui-sm);
@@ -2257,7 +2374,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 [data-slot='field-error'] {
   display: flex;
   gap: 6px;
-  margin-block-start: 6px;
+  margin-block-start: 9px;
   padding-inline-start: 13px;
   color: var(--ui-color-danger-text);
   font-size: var(--ui-text-ui-sm);
@@ -2292,6 +2409,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   color: var(--ui-color-danger-text);
 }
 
+/* Not the help below it: that often says why the field is off, so people must be able to read it. */
 [data-slot='field'][data-disabled] > [data-slot='field-label'] {
   color: var(--ui-color-text-disabled);
 }
@@ -2388,7 +2506,9 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
        }
 
        > [data-slot='field-label'] {
-         margin: 7px 0 -3px 7px;
+         margin-block: 7px -3px;
+         inset-block-start: 0;
+         margin-inline: 8px 0;
          background: none;
        }
 
@@ -2410,16 +2530,21 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
      }
    }
 
-   /* Here a line without colour gets one, and a shadow gets none. */
+   /* Here a line without colour gets one, and would cut a gap in the frame. A shadow gets none. */
    @media (forced-colors: active) {
      :is([data-slot='app-shell-content'], [data-slot='dialog-body']):has(
          [data-slot='form-section-body'] > [data-slot='field'][data-orientation='vertical']:nth-child(4)
        )
        [data-slot='form-section-body']
        > [data-slot='field'] {
+       isolation: isolate;
+
+       /* The ground of a control has a colour here, so it lies under the focus frame of the cell. */
        :is([data-slot='text-field'], [data-slot='select-trigger']) {
-         border-width: 1px;
-         border-color: Canvas;
+         --_width: 0px;
+
+         z-index: -1;
+         border-width: 0;
        }
 
        &[data-invalid] {
@@ -2455,7 +2580,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     --_text: var(--ui-color-text);
   }
 
-  &:is(:active, [data-look='active']) {
+  /* Also while its menu is open, see `button.css`. */
+  &:is(:active, [data-look='active'], [aria-haspopup][aria-expanded='true']) {
     --_ground: var(--ui-color-active);
     --_text: var(--ui-color-text);
   }
@@ -2511,7 +2637,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     --_ground: var(--ui-color-accent-hover);
   }
 
-  &:is(:active, [data-look='active'], [data-pressed]) {
+  &:is(:active, [data-look='active'], [data-pressed], [aria-haspopup][aria-expanded='true']) {
     --_ground: var(--ui-color-accent-active);
   }
 
@@ -2529,7 +2655,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
       --_ground: var(--rp-danger-hover);
     }
 
-    &:is(:active, [data-look='active'], [data-pressed]) {
+    &:is(:active, [data-look='active'], [data-pressed], [aria-haspopup][aria-expanded='true']) {
       --_ground: var(--rp-danger-active);
     }
   }
@@ -2573,12 +2699,25 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 @media (forced-colors: active) {
-  [data-slot='icon-button'][data-variant='primary']:not([data-disabled]),
-  [data-slot='icon-button'][data-pressed] {
+  [data-slot='icon-button'][data-variant='primary']:not([data-disabled]) {
     border-color: ButtonText;
     background: ButtonText;
     color: ButtonFace;
     forced-color-adjust: none;
+  }
+
+  /* The light bar of a main action that is on. */
+  [data-slot='icon-button'][data-variant='primary'][data-pressed]:not([data-disabled]) {
+    background: linear-gradient(ButtonFace 0 0) 0 calc(100% - 3px) / 100% 2px no-repeat border-box ButtonText;
+  }
+
+  /* On is not the same as the main action, so it keeps the bar at its foot and no fill. */
+  [data-slot='icon-button'][data-pressed]:not([data-variant='primary'], [data-disabled]) {
+    border-block-end: 4px solid;
+  }
+
+  [data-slot='icon-button'][aria-haspopup][aria-expanded='true'] {
+    border: 2px solid;
   }
 
   [data-slot='icon-button']:is(:focus-visible, [data-look='focus']) {
@@ -2758,12 +2897,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   user-select: none;
 
   /* The edge gets thicker. A tint would show the gap behind the label as a light patch. */
-  &:is(:hover, [data-look='hover']) {
+  &:is(:hover, [data-look='hover'], :active, [data-look='active'], [data-popup-open]) {
     --_width: var(--rp-line-strong);
-  }
-
-  &:is(:active, [data-look='active'], [data-popup-open]) {
-    --_width: 3px;
   }
 
   &:is(:focus-visible, [data-look='focus']) {
@@ -3099,8 +3234,10 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   }
 }
 
+/* Never wider than the sidebar, or one long name pushes the numbers of all rows out of it. */
 [data-slot='sidebar-list'] {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 [data-slot='sidebar-item'] {
@@ -3243,26 +3380,20 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 @media (forced-colors: active) {
-  [data-slot='sidebar-item'][data-selected] {
-    --rp-pencil: currentcolor;
+  /* On the colour of a selection every line and word has the one colour that belongs on it. */
+  [data-slot='sidebar-item'][data-selected]:not([data-disabled]) {
+    --ui-color-border-control: HighlightText;
+    --ui-color-danger-text: HighlightText;
+    --ui-color-focus: HighlightText;
+    --ui-color-text-secondary: HighlightText;
+    --rp-pencil: HighlightText;
 
     background: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
-
-    /* The red and the blue of the page cannot be read on the colour of a selection. */
-    &:not([data-disabled]) :is(*, s) {
-      color: inherit;
-      text-decoration-color: currentcolor;
-    }
-
-    &:is(:focus-visible, [data-look='focus'])::after {
-      outline-color: HighlightText;
-    }
   }
 
   [data-slot='sidebar-item'][data-disabled] {
-    background: Canvas;
     color: GrayText;
   }
 }
@@ -3347,9 +3478,34 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   --_inset: 10px;
 }
 
+/* In a narrow bar the search gets as small as 100 px. This is the room for its first word. */
+@container rp-bar (inline-size < 700px) {
+  [data-slot='text-field'][data-kind='search'] {
+    --_inset: 7px;
+
+    gap: 6px;
+  }
+}
+
+/* There the search is only its icon (see `app-shell.css`). The input lies over it, so that a click finds it. */
+@container rp-bar (inline-size < 500px) {
+  [data-part='search'] [data-slot='text-field'] {
+    --_inset: calc((var(--ui-control-md) - var(--ui-icon-md)) / 2 - 1px);
+  }
+
+  [data-part='search']
+    [data-slot='text-field']:not(:focus-within)
+    > [data-slot='text-field-input']:placeholder-shown {
+    --ui-color-text-placeholder: transparent;
+
+    margin-inline-start: calc(-1 * var(--ui-icon-md) - 6px);
+    cursor: pointer;
+  }
+}
+
 :is([data-size='xs'], [data-size='sm'])
-  > :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix'])
-  > svg {
+  > :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix'], [data-slot='text-field-clear'])
+  > :is(svg, [data-slot='icon']) {
   inline-size: var(--ui-icon-sm);
   block-size: var(--ui-icon-sm);
 }
@@ -3360,6 +3516,11 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   gap: var(--ui-space-xs);
   block-size: var(--ui-control-xs);
   font-size: var(--ui-text-ui-xs);
+
+  > [data-slot='text-field-clear'] {
+    inline-size: 20px;
+    block-size: 20px;
+  }
 }
 
 [data-slot='text-field'][data-size='sm'] {
@@ -3531,8 +3692,13 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   gap: var(--ui-space-xs);
 
   /* Outlined buttons need 8 px between them, or their focus outlines touch the next one. */
-  &:is([data-display='label'], [data-display='primaryLabel']) {
+  &[data-display='label'] {
     gap: var(--ui-space-sm);
+  }
+
+  /* Icons without an edge beside one solid box. */
+  &[data-display='primaryLabel'] {
+    gap: 6px;
   }
 }
 
@@ -3610,6 +3776,16 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
   [data-slot='toolbar'] [data-slot='button'] {
     padding-inline: var(--ui-space-sm);
+  }
+}
+
+@container rp-bar (inline-size < 500px) {
+  [data-slot='toolbar'][data-display='label'] {
+    gap: 5px;
+  }
+
+  [data-slot='toolbar'] [data-slot='button'] {
+    padding-inline: 7px;
   }
 }
 

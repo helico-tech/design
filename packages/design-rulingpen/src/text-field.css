@@ -76,9 +76,34 @@
       --_inset: 10px;
     }
 
+    /* In a narrow bar the search gets as small as 100 px. This is the room for its first word. */
+    @container rp-bar (inline-size < 700px) {
+      [data-slot='text-field'][data-kind='search'] {
+        --_inset: 7px;
+
+        gap: 6px;
+      }
+    }
+
+    /* There the search is only its icon (see `app-shell.css`). The input lies over it, so that a click finds it. */
+    @container rp-bar (inline-size < 500px) {
+      [data-part='search'] [data-slot='text-field'] {
+        --_inset: calc((var(--ui-control-md) - var(--ui-icon-md)) / 2 - 1px);
+      }
+
+      [data-part='search']
+        [data-slot='text-field']:not(:focus-within)
+        > [data-slot='text-field-input']:placeholder-shown {
+        --ui-color-text-placeholder: transparent;
+
+        margin-inline-start: calc(-1 * var(--ui-icon-md) - 6px);
+        cursor: pointer;
+      }
+    }
+
     :is([data-size='xs'], [data-size='sm'])
-      > :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix'])
-      > svg {
+      > :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix'], [data-slot='text-field-clear'])
+      > :is(svg, [data-slot='icon']) {
       inline-size: var(--ui-icon-sm);
       block-size: var(--ui-icon-sm);
     }
@@ -89,6 +114,11 @@
       gap: var(--ui-space-xs);
       block-size: var(--ui-control-xs);
       font-size: var(--ui-text-ui-xs);
+
+      > [data-slot='text-field-clear'] {
+        inline-size: 20px;
+        block-size: 20px;
+      }
     }
 
     [data-slot='text-field'][data-size='sm'] {

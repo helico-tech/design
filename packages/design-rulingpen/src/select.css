@@ -21,12 +21,8 @@
       user-select: none;
 
       /* The edge gets thicker. A tint would show the gap behind the label as a light patch. */
-      &:is(:hover, [data-look='hover']) {
+      &:is(:hover, [data-look='hover'], :active, [data-look='active'], [data-popup-open]) {
         --_width: var(--rp-line-strong);
-      }
-
-      &:is(:active, [data-look='active'], [data-popup-open]) {
-        --_width: 3px;
       }
 
       &:is(:focus-visible, [data-look='focus']) {

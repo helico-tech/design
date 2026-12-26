@@ -89,7 +89,8 @@
 
         > [data-slot='field-label'] {
           margin-block: 7px -3px;
-          margin-inline: 7px 0;
+          inset-block-start: 0;
+          margin-inline: 8px 0;
           background: none;
         }
 
@@ -118,9 +119,14 @@
         )
         [data-slot='form-section-body']
         > [data-slot='field'] {
+        isolation: isolate;
+
+        /* The ground of a control has a colour here, so it lies under the focus frame of the cell. */
         :is([data-slot='text-field'], [data-slot='select-trigger']) {
+          --_width: 0px;
+
+          z-index: -1;
           border-width: 0;
-          padding-inline: calc(var(--_inset) + 1px);
         }
 
         &[data-invalid] {

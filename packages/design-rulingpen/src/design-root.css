@@ -56,8 +56,11 @@
       }
     }
 
-    /* The outline stays. The marks are a background, and the browser takes those away from some controls only. */
-    @media (forced-colors: active) {
+    /*
+     * The outline stays. The marks are a background, and the browser takes those away from some controls only. On paper
+     * Chrome makes them a white box over the control.
+     */
+    @media print, (forced-colors: active) {
       :scope {
         --rp-focus-marks: none;
       }
