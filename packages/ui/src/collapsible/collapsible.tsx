@@ -2,6 +2,7 @@
 
 import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible';
 import type * as React from 'react';
+import { hasContent } from '../core/has-content';
 import { Icon } from '../icons/icon';
 
 interface CollapsibleHeaderProps {
@@ -27,7 +28,7 @@ export function CollapsibleHeader({
         <Icon name="disclosure" />
       </span>
       <span data-slot="collapsible-title">{title}</span>
-      {meta ? <span data-slot="collapsible-meta">{meta}</span> : null}
+      {hasContent(meta) ? <span data-slot="collapsible-meta">{meta}</span> : null}
     </Trigger>
   );
   const Header = level ? (`h${level}` as const) : 'div';
@@ -35,7 +36,7 @@ export function CollapsibleHeader({
   return (
     <div data-slot="collapsible-header">
       <Header>{trigger}</Header>
-      {actions ? <div data-slot="collapsible-actions">{actions}</div> : null}
+      {hasContent(actions) ? <div data-slot="collapsible-actions">{actions}</div> : null}
     </div>
   );
 }

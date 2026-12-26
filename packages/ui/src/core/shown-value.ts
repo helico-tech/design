@@ -26,6 +26,6 @@ export function useValueText(
   const write = (one: number): string => numberFormatter(locale, format).format(one);
   if (shown === 'total') return { part, text: fill(strings.ofTotal, { value: write(value), total: write(max) }) };
   if (shown === 'value' || (shown === 'none' && format)) return { part, text: write(value) };
-  // Rounded down, or 639 of 640 would be full.
-  return { part, text: numberFormatter(locale, { style: 'percent' }).format(Math.floor(part * 100) / 100) };
+  // Rounded down, or 639 of 640 would be full. A computer makes 28.999999999999996 of 0.29 * 100, and that is 29.
+  return { part, text: numberFormatter(locale, { style: 'percent' }).format(Math.floor(part * 100 + 1e-9) / 100) };
 }

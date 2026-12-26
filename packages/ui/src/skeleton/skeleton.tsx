@@ -2,7 +2,7 @@ import type * as React from 'react';
 import type { skeletonSpec } from './skeleton.spec';
 
 export interface SkeletonProps extends Omit<React.ComponentProps<'span'>, 'children'> {
-  /** `text` for lines, `block` for a picture or a card, `circle` for an `Avatar`. */
+  /** `text` for lines, `block` for a picture or a card, `circle` for an `Avatar`, or for a mark as high as a line. */
   shape?: (typeof skeletonSpec.axes.shape)[number];
   /** How many lines of text it is high, in the size of the text around it. */
   lines?: number;
@@ -32,7 +32,9 @@ export function Skeleton({
       {children
         ? null
         : // oxlint-disable-next-line react/no-array-index-key -- Empty lines, which are all the same.
-          Array.from({ length: lines }, (_, line) => <span key={line} data-slot="skeleton-line" />)}
+          Array.from({ length: shape === 'circle' ? 1 : lines }, (_, line) => (
+            <span key={line} data-slot="skeleton-line" />
+          ))}
     </span>
   );
 }

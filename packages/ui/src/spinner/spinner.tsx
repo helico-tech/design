@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useChoiceSize } from '../core/control-size';
+import { hasContent } from '../core/has-content';
 import { useDesign } from '../design/provider';
 import { Icon } from '../icons/icon';
 import type { spinnerSpec } from './spinner.spec';
@@ -27,6 +28,7 @@ export function Spinner({ children, label, size, delay = 0, ...props }: SpinnerP
     const timer = setTimeout(() => setWaited(true), delay);
     return () => clearTimeout(timer);
   }, [waited, delay]);
+  const hasWords = hasContent(children);
   return (
     // A person hears it when words come into it, so they come with the picture.
     <span
@@ -38,8 +40,8 @@ export function Spinner({ children, label, size, delay = 0, ...props }: SpinnerP
       data-waiting={waited ? undefined : ''}
     >
       <Icon name="spinner" />
-      {children ? <span data-slot="spinner-label">{children}</span> : null}
-      {children || !waited ? null : <span data-visually-hidden="">{label ?? strings.loading}</span>}
+      {hasWords ? <span data-slot="spinner-label">{children}</span> : null}
+      {hasWords || !waited ? null : <span data-visually-hidden="">{label ?? strings.loading}</span>}
     </span>
   );
 }

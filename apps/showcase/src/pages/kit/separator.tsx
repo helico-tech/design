@@ -15,6 +15,11 @@ export default function SeparatorKit(): React.ReactElement {
           </Stack>
         </Specimen>
       </Panel>
+      <Panel title="With long words">
+        <Specimen width={200} lang="de">
+          <Separator label="oder mit der Fahrgastinformation" />
+        </Specimen>
+      </Panel>
       <Panel title="Between things beside each other">
         <Stack direction="row">
           <Text>Berth 2</Text>

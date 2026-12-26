@@ -11,7 +11,8 @@ export function useScrollTabStop(element: HTMLElement | null): boolean {
   React.useLayoutEffect(() => {
     if (!element) return;
     const update = (): void => {
-      const scrolls = element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth;
+      // WebKit rounds the size of the content up and that of the box down, so one pixel says nothing.
+      const scrolls = element.scrollHeight > element.clientHeight + 1 || element.scrollWidth > element.clientWidth + 1;
       setNeeded(scrolls && !element.querySelector(focusable));
     };
     // Before a dialog looks for the first thing to focus.

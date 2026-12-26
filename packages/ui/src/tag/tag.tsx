@@ -1,6 +1,6 @@
 'use client';
 
-import type * as React from 'react';
+import * as React from 'react';
 import { type ChoiceSize, useChoiceSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
 import { fill } from '../core/locale';
@@ -8,24 +8,34 @@ import { useDesign } from '../design/provider';
 import type { CategoryName } from '../design/tokens';
 import { Icon } from '../icons/icon';
 
-const nextStop = '[data-slot="tag-remove"]:not([disabled]), [data-slot="tag-button"]:not([disabled])';
-
 /**
  * After a tag is gone the focus would be nowhere. It goes to the same button of the tag that takes its place, else of the
- * one before it, else to the group.
+ * one before it, else to the group. Not when people press the cross but when React takes the tag away: that can be much
+ * later, after a server has answered, or never. Returns a ref for a part of the tag that is always there.
  */
-function keepFocus(tag: HTMLElement): void {
-  const group = tag.closest<HTMLElement>('[data-slot="tag-group"]');
-  if (!group?.contains(document.activeElement)) return;
-  const tags = [...group.querySelectorAll<HTMLElement>('[data-slot="tag"]')];
-  const place = tags.indexOf(tag);
-  requestAnimationFrame(() => {
-    // The app may have said no.
-    if (tag.isConnected) return;
-    const left = [...group.querySelectorAll<HTMLElement>('[data-slot="tag"]')];
-    const next = left[Math.min(place, left.length - 1)];
-    (next?.querySelector<HTMLElement>(nextStop) ?? group).focus();
-  });
+function useFocusAfterRemoval(): React.RefObject<HTMLSpanElement | null> {
+  const part = React.useRef<HTMLSpanElement>(null);
+  React.useLayoutEffect(() => {
+    const tag = part.current?.closest('[data-slot="tag"]');
+    const group = tag?.closest<HTMLElement>('[data-slot="tag-group"]');
+    if (!tag || !group) return;
+    return () => {
+      // The tag is still in the page here.
+      const focused = document.activeElement;
+      if (!focused || !tag.contains(focused)) return;
+      const wanted = focused.getAttribute('data-slot');
+      const place = [...group.querySelectorAll('[data-slot="tag"]')].indexOf(tag);
+      queueMicrotask(() => {
+        // In development React also does this once at the start.
+        if (tag.isConnected) return;
+        const left = [...group.querySelectorAll<HTMLElement>('[data-slot="tag"]')];
+        const stops = left[Math.min(place, left.length - 1)]?.querySelectorAll<HTMLElement>('button:not([disabled])');
+        const next = [...(stops ?? [])];
+        (next.find((stop) => stop.dataset['slot'] === wanted) ?? next[0] ?? group).focus();
+      });
+    };
+  }, []);
+  return part;
 }
 
 export interface TagProps extends Omit<React.ComponentProps<'span'>, 'children' | 'color' | 'onClick'> {
@@ -36,7 +46,7 @@ export interface TagProps extends Omit<React.ComponentProps<'span'>, 'children' 
   icon?: React.ReactNode;
   /** Adds a cross. Delete and Backspace do the same while the focus is on the tag. */
   onRemove?: () => void;
-  /** Makes the words a button. */
+  /** Makes the words a button. Then `aria-*` is about that button. */
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   /** Whether it is on, for a tag that people press to filter. Without `onClick` nobody hears it. */
   selected?: boolean;
@@ -61,22 +71,25 @@ export function Tag({
   const { strings } = useDesign();
   const choiceSize = useChoiceSize(size);
   const disabled = useDisabled(ownDisabled);
-  const remove = (tag: HTMLElement): void => {
-    keepFocus(tag);
-    onRemove?.();
-  };
+  const label = useFocusAfterRemoval();
+  // On the element around the button nobody would hear it.
+  const [around, said]: Record<string, unknown>[] = [{}, {}];
+  for (const [name, value] of Object.entries(props))
+    (onClick && name.startsWith('aria-') ? said : around)![name] = value;
   const words = (
     <>
       {color ? <span data-slot="tag-mark" /> : null}
       {icon ? <span data-slot="tag-icon">{icon}</span> : null}
-      <span data-slot="tag-label">{children}</span>
+      <span ref={label} data-slot="tag-label">
+        {children}
+      </span>
     </>
   );
   return (
     // Only for the buttons in it.
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
     <span
-      {...props}
+      {...around}
       data-slot="tag"
       data-size={choiceSize}
       data-color={color}
@@ -87,12 +100,14 @@ export function Tag({
         if (event.defaultPrevented || !onRemove || disabled) return;
         if (event.key !== 'Delete' && event.key !== 'Backspace') return;
         event.preventDefault();
-        remove(event.currentTarget);
+        // Who holds the key would lose them all.
+        if (!event.repeat) onRemove();
       }}
     >
       {onClick ? (
         <button
           type="button"
+          {...said}
           data-slot="tag-button"
           disabled={disabled}
           aria-pressed={selected}
@@ -110,8 +125,9 @@ export function Tag({
           disabled={disabled}
           aria-label={fill(strings.remove, { name: children })}
           onClick={(event) => {
-            const tag = event.currentTarget.parentElement;
-            if (tag) remove(tag);
+            // Safari gives it to what is around a button that people click, and then nobody knows which tag it was.
+            event.currentTarget.focus();
+            onRemove();
           }}
         >
           <Icon name="close" />

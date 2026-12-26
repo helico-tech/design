@@ -1,6 +1,7 @@
 'use client';
 
 import type * as React from 'react';
+import { hasContent } from '../core/has-content';
 import type { StatusProps } from '../core/status';
 import { useDesign } from '../design/provider';
 import type { descriptionListSpec } from './description-list.spec';
@@ -30,8 +31,7 @@ export function DescriptionList({ items, layout = 'rows', ...props }: Descriptio
   return (
     <dl {...props} data-slot="description-list" data-layout={layout}>
       {items.map(({ label, value, action, tone = 'neutral', struck, key }) => {
-        // 0 is a value.
-        const isEmpty = value === undefined || value === null || value === '' || value === false;
+        const isEmpty = !hasContent(value);
         return (
           <div
             key={key ?? label}
@@ -55,7 +55,7 @@ export function DescriptionList({ items, layout = 'rows', ...props }: Descriptio
                 value
               )}
             </dd>
-            {action ? <dd data-slot="description-list-action">{action}</dd> : null}
+            {hasContent(action) ? <dd data-slot="description-list-action">{action}</dd> : null}
           </div>
         );
       })}

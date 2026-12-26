@@ -5,7 +5,10 @@ import * as React from 'react';
 import { useScrollTabStop } from '../core/use-scroll-tab-stop';
 import type { scrollAreaSpec } from './scroll-area.spec';
 
-export interface ScrollAreaProps extends Omit<React.ComponentProps<typeof BaseScrollArea.Root>, 'render'> {
+export interface ScrollAreaProps extends Omit<
+  React.ComponentProps<typeof BaseScrollArea.Root>,
+  'aria-label' | 'render'
+> {
   /** Which way it goes. It never gets a bar for the other way. */
   scrolls?: (typeof scrollAreaSpec.attributes.scrolls)[number];
   /** What is in it. Give one when it holds only text: the keyboard then stops here, and people hear where they are. */
@@ -30,7 +33,13 @@ export function ScrollArea({ scrolls = 'vertical', label, children, ...props }: 
         aria-label={label}
         data-slot="scroll-area-viewport"
       >
-        <BaseScrollArea.Content data-slot="scroll-area-content">{children}</BaseScrollArea.Content>
+        <BaseScrollArea.Content
+          // Base UI makes room for the longest word. Without a bar for it nobody would find its end, so it breaks.
+          style={scrolls === 'vertical' ? { minWidth: 0 } : undefined}
+          data-slot="scroll-area-content"
+        >
+          {children}
+        </BaseScrollArea.Content>
       </BaseScrollArea.Viewport>
       {scrolls === 'horizontal' ? null : (
         <BaseScrollArea.Scrollbar orientation="vertical" data-slot="scroll-area-bar">

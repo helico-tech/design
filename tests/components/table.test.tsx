@@ -1,7 +1,22 @@
-import { Button, FormattedNumber, Meter, StatusIcon, Table, type TableColumn } from '@helico-tech/ui';
+import {
+  Button,
+  Card,
+  Checkbox,
+  EmptyState,
+  FormattedNumber,
+  Link,
+  Meter,
+  StatusIcon,
+  Switch,
+  Table,
+  type TableColumn,
+  type TableSort,
+} from '@helico-tech/ui';
+import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { designs } from '../support/designs';
-import { renderAgainIn, renderIn, slot, slots } from '../support/render';
+import { commands, page, userEvent } from 'vitest/browser';
+import { designs, packagedDesigns } from '../support/designs';
+import { pressTab, renderAgainIn, renderIn, settle, settleSize, slot, slots } from '../support/render';
 
 interface Ship {
   name: string;
@@ -153,6 +168,360 @@ describe.each(designs)('Table in $id', (design) => {
     await screen.rerender(table({ rows: [] }));
     await expect.element(screen.getByText('Nothing here yet')).toBeVisible();
   });
+
+  test('a press on what does something itself is not a press on the row, whatever is around the table', async () => {
+    const [onRowPress, onCheck, onSwitch] = [vi.fn(), vi.fn(), vi.fn()];
+    const own: readonly TableColumn<Ship>[] = [
+      columns[0]!,
+      { id: 'port', header: 'Port', cell: ({ port }) => port },
+      {
+        id: 'own',
+        header: 'Own',
+        cell: () => (
+          <>
+            <Checkbox aria-label="Choose" onCheckedChange={onCheck} />
+            <Switch aria-label="Follow" onCheckedChange={onSwitch} />
+            <Switch aria-label="Locked" disabled />
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- As an app may have it. */}
+            <span tabIndex={0} role="slider" aria-label="Crew" aria-valuenow={3} aria-valuemin={0} aria-valuemax={9}>
+              Crew
+            </span>
+            <Link href="#map">Map</Link>
+          </>
+        ),
+      },
+    ];
+    const screen = await renderIn(
+      design,
+      // As the element of a dialog, which can have the focus itself.
+      <div tabIndex={-1}>
+        {table({ rows: fleet.slice(0, 1), columns: own, onRowPress, stickyHeader: false, narrow: 'table' })}
+      </div>,
+    );
+    await screen.getByRole('checkbox', { name: 'Choose' }).click();
+    await screen.getByRole('switch', { name: 'Follow' }).click();
+    await screen.getByRole('switch', { name: 'Locked' }).click({ force: true });
+    await screen.getByRole('slider', { name: 'Crew' }).click();
+    await screen.getByRole('link', { name: 'Map' }).click();
+    expect(onCheck).toHaveBeenCalledOnce();
+    expect(onSwitch).toHaveBeenCalledOnce();
+    expect(onRowPress).not.toHaveBeenCalled();
+    await screen.getByRole('cell', { name: 'Kråkvik' }).click();
+    expect(onRowPress).toHaveBeenCalledOnce();
+    history.replaceState(null, '', location.pathname + location.search);
+  });
+
+  test('text that people select in a row does not open it, and text elsewhere is no reason not to', async () => {
+    const onRowPress = vi.fn();
+    const screen = await renderIn(
+      design,
+      <>
+        <p>Read this first</p>
+        {table({ onRowPress })}
+      </>,
+    );
+    const press = (): boolean =>
+      screen
+        .getByRole('cell', { name: 'Kråkvik' })
+        .element()
+        .dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    document.getSelection()!.selectAllChildren(screen.getByRole('cell', { name: 'Kråkvik' }).element());
+    press();
+    expect(onRowPress).not.toHaveBeenCalled();
+    document.getSelection()!.selectAllChildren(screen.getByText('Read this first').element());
+    press();
+    expect(onRowPress).toHaveBeenCalledOnce();
+    document.getSelection()!.removeAllRanges();
+  });
+
+  test('the keyboard sorts, opens rows and reaches what is in them, in the order that people see', async () => {
+    const onRowPress = vi.fn();
+    const screen = await renderIn(design, table({ onRowPress, rows: fleet.slice(0, 1) }));
+    const focused = async (): Promise<string | null> => {
+      await pressTab();
+      return document.activeElement!.textContent;
+    };
+    expect(await focused()).toBe('Ship');
+    await userEvent.keyboard('{Enter}');
+    await expect.element(screen.getByRole('columnheader', { name: 'Ship' })).toHaveAttribute('aria-sort', 'ascending');
+    // The focus stays, so that people can turn it around.
+    await userEvent.keyboard(' ');
+    await expect.element(screen.getByRole('columnheader', { name: 'Ship' })).toHaveAttribute('aria-sort', 'descending');
+    expect(await focused()).toBe('Seats');
+    expect(await focused()).toBe('Zilvermeeuw');
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(onRowPress).toHaveBeenCalledTimes(2);
+    expect(await focused()).toBe('Call Zilvermeeuw');
+    await userEvent.keyboard('{Enter}');
+    expect(onRowPress).toHaveBeenCalledTimes(2);
+  });
+
+  test('a row is only a link when it has an address, and `onRowPress` can stop the link', async () => {
+    const onRowPress = vi.fn((_: Ship, event: React.MouseEvent) => event.preventDefault());
+    const before = location.hash;
+    const screen = await renderIn(
+      design,
+      table({
+        rowHref: ({ name }) => (name === 'Tij' ? undefined : `#${name}`),
+        onRowPress,
+        selected: 'Meridiaan',
+        stickyHeader: false,
+      }),
+    );
+    await screen.getByRole('cell', { name: 'Kråkvik' }).click();
+    expect(onRowPress).toHaveBeenCalledOnce();
+    expect(location.hash).toBe(before);
+    await expect
+      .element(screen.getByRole('link', { name: 'Meridiaan', exact: true }))
+      .toHaveAttribute('aria-current', 'true');
+    // The one without an address can still be pressed.
+    await expect.element(screen.getByRole('button', { name: 'Tij', exact: true })).toBeVisible();
+    await screen.unmount();
+    // Without a press the row itself says that it is the open one.
+    const plain = await renderIn(design, table({ selected: 'Tij', rowHref: () => undefined }));
+    expect(slots('table-link')).toHaveLength(0);
+    await expect.element(plain.getByRole('row', { name: /^Tij/ })).toHaveAttribute('aria-current', 'true');
+    expect(slots('table-row').map((row) => 'pressable' in row.dataset)).toEqual([false, false, false]);
+  });
+
+  test('a column that has no room stays away on a phone too', async () => {
+    const screen = await renderIn(design, table({}, 280));
+    expect(screen.getByText('Kråkvik').elements()[0]!.getBoundingClientRect().height).toBe(0);
+    // It is not a line without a value either.
+    expect(slots('table-cell').filter((cell) => cell.dataset['hideBelow'] && cell.offsetHeight > 0)).toEqual([]);
+  });
+
+  test.each([240, 280, 320])('long words stay whole or break inside at %d px', async (width) => {
+    const word = 'Fahrgastinformationsanlagensteuerung';
+    const german: readonly TableColumn<Ship>[] = [
+      { id: 'name', header: `${word}sname`, cell: () => `${word} Veldhaven`, sortBy: ({ name }) => name },
+      { id: 'port', header: 'Bemerkungen', cell: () => word },
+      { id: 'seats', header: word, cell: () => <FormattedNumber value={1_234_567} />, align: 'end', footer: () => 9 },
+      { id: 'status', header: 'Status', cell: () => <StatusIcon status="late">{word}</StatusIcon>, aside: true },
+    ];
+    await renderIn(design, table({ columns: german, onRowPress: vi.fn() }, width));
+    const edge = slot('table').getBoundingClientRect();
+    expect(slot('table').scrollWidth).toBeLessThanOrEqual(width + 1);
+    for (const part of [
+      ...slots('table-cell'),
+      ...slots('table-link'),
+      ...slots('table-sort'),
+      ...slots('status-icon'),
+    ]) {
+      const { left, right } = part.getBoundingClientRect();
+      expect([Math.floor(left) >= Math.floor(edge.left), Math.ceil(right) <= Math.ceil(edge.right)]).toEqual([
+        true,
+        true,
+      ]);
+    }
+    // The status leaves room for the name.
+    const name = slots('table-cell').find((cell) => cell.matches('[data-row-header]'));
+    // And it needs no name of its column, as the values below it do.
+    const status = slots('table-cell').find((cell) => cell.matches('[data-aside]'));
+    expect(getComputedStyle(status!, '::before').content).toBe('none');
+    expect(name!.getBoundingClientRect().width).toBeGreaterThan(width * 0.35);
+  });
+
+  test('a value of several parts stays together at the end of its line on a phone', async () => {
+    const parts: readonly TableColumn<Ship>[] = [
+      columns[0]!,
+      { id: 'port', header: 'Port', cell: ({ port }) => [<b key="port">{port}</b>, <i key="berth">Berth 4</i>] },
+    ];
+    await renderIn(design, table({ columns: parts, rows: fleet.slice(0, 1) }, 320));
+    const [port, berth] = ['b', 'i'].map((name) => document.querySelector(`td ${name}`)!.getBoundingClientRect());
+    const cell = document.querySelector('td')!.getBoundingClientRect();
+    expect(berth!.left - port!.right).toBeLessThan(30);
+    expect(port!.left - cell.left).toBeGreaterThan(80);
+    expect(cell.right - berth!.right).toBeLessThan(30);
+  });
+
+  test('columns that have no room scroll in the table, and not the page', async () => {
+    const many: readonly TableColumn<Ship>[] = Array.from({ length: 9 }, (_, index) => ({
+      id: `${index}`,
+      header: `Fahrplanabweichung ${index}`,
+      cell: ({ name }) => name,
+    }));
+    const inCard = (width: number, props: Partial<React.ComponentProps<typeof Table<Ship>>>): React.ReactElement => (
+      // As in a page with a bar that stays: the head may not move down over the first rows.
+      <div style={{ width, '--ui-sticky-offset': '50px' } as React.CSSProperties}>
+        <Card title="Fleet" padding="none">
+          <Table label="Fleet" columns={many} rows={fleet} getRowId={idOf} {...props} />
+        </Card>
+      </div>
+    );
+    const screen = await renderAgainIn(design, inCard(500, {}));
+    const check = async (): Promise<void> => {
+      await settleSize();
+      const box = slot('table');
+      expect(box.scrollWidth).toBeGreaterThan(box.clientWidth + 1);
+      expect(slot('card').scrollWidth).toBeLessThanOrEqual(slot('card').clientWidth + 1);
+      const head = slots('table-head-cell')[0]!.getBoundingClientRect();
+      expect(head.bottom).toBeLessThanOrEqual(slots('table-row')[0]!.getBoundingClientRect().top + 1);
+      // Nothing in it takes the focus, so the keyboard stops at the table to scroll it.
+      await expect.element(screen.getByRole('region', { name: 'Fleet' })).toHaveAttribute('tabindex', '0');
+      box.focus();
+      await userEvent.keyboard('{End}{ArrowRight}');
+      await expect.poll(() => box.scrollLeft).toBeGreaterThan(0);
+    };
+    await check();
+    await screen.rerender(inCard(320, { narrow: 'table' }));
+    await check();
+    // With room again it is a table as any other.
+    await screen.rerender(inCard(320, {}));
+    await settleSize();
+    expect('wide' in slot('table').dataset).toBe(false);
+    expect(slot('table').hasAttribute('tabindex')).toBe(false);
+  });
+
+  test('from right to left, the name stands right and numbers left', async () => {
+    const screen = await renderAgainIn(design, table({ onSortChange: vi.fn() }), { direction: 'rtl' });
+    const box = (element: Element): DOMRect => element.getBoundingClientRect();
+    const [name, seats] = slots('table-cell');
+    expect(box(name!).left).toBeGreaterThan(box(seats!).left);
+    const number = box(seats!.querySelector('[data-slot="formatted-number"]')!);
+    expect(number.left - box(seats!).left).toBeLessThan(box(seats!).right - number.right + 1);
+    // The glyph of an order stands on the inner side, so the word stands above the numbers.
+    const sort = slots('table-sort')[1]!;
+    expect(box(sort.querySelector('[data-slot="table-sort-icon"]')!).left).toBeGreaterThan(box(sort).left + 5);
+    const status = { id: 'status', header: 'Status', cell: () => 'Late', aside: true };
+    await screen.rerender(table({ columns: [columns[0]!, columns[1]!, status], rows: fleet.slice(0, 1) }, 320));
+    const [first, value, aside] = slots('table-cell');
+    expect(box(aside!).right).toBeLessThanOrEqual(box(first!).left + 1);
+    expect(box(aside!).top).toBeLessThan(box(first!).bottom);
+    const amount = box(value!.querySelector('[data-slot="formatted-number"]')!);
+    expect(amount.left - box(value!).left).toBeLessThan(40);
+  });
+
+  test('gives on what an app adds, and the ref', async () => {
+    const ref = React.createRef<HTMLDivElement>();
+    const refFunction = vi.fn();
+    const screen = await renderAgainIn(
+      design,
+      <>
+        <p id="hint">Times are local.</p>
+        {table({ ref, id: 'fleet', className: 'mine', 'aria-describedby': 'hint', style: { opacity: 0.9 } })}
+      </>,
+    );
+    expect(ref.current).toBe(slot('table'));
+    expect(slot('table').matches('#fleet.mine[aria-describedby="hint"]')).toBe(true);
+    expect(slot('table').style.opacity).toBe('0.9');
+    await screen.rerender(table({ ref: refFunction }));
+    expect(refFunction).toHaveBeenCalledWith(slot('table'));
+  });
+
+  test('its other props arrive', async () => {
+    const own: readonly TableColumn<Ship>[] = [
+      { id: 'port', header: 'Port', cell: ({ port }) => port, width: 'fit' },
+      { id: 'name', header: 'Ship', cell: ({ name }) => name, rowHeader: true, width: 'fill' },
+      { id: 'seats', header: 'Seats', cell: ({ seats }) => seats, sortBy: ({ seats }) => seats, align: 'end' },
+    ];
+    const screen = await renderAgainIn(
+      design,
+      table({
+        columns: own,
+        defaultSort: { column: 'seats', direction: 'descending' },
+        stickyHeader: false,
+        rowHeight: 'xl',
+      }),
+    );
+    expect(names()).toEqual(['Meridiaan', 'Zilvermeeuw', 'Tij']);
+    await expect.element(screen.getByRole('rowheader', { name: 'Tij' })).toBeVisible();
+    const [head] = slots('table-head-cell');
+    expect(getComputedStyle(head!).position).toBe('static');
+    const row = (): number => slots('table-row')[0]!.getBoundingClientRect().height;
+    const tall = row();
+    const [port, name] = slots('table-cell').map((cell) => cell.getBoundingClientRect().width);
+    expect(name!).toBeGreaterThan(port! * 2);
+    await screen.rerender(table({ columns: own, rowHeight: 'xs' }));
+    if (packagedDesigns.includes(design)) expect(row()).toBeLessThan(tall);
+    await screen.rerender(
+      table({ rows: [], empty: <EmptyState title="No ships here" actions={<Button>Show all</Button>} /> }, 320),
+    );
+    await expect.element(screen.getByRole('button', { name: 'Show all' })).toBeVisible();
+    const [empty, box] = [slot('table-empty'), slot('table')].map((part) => part.getBoundingClientRect());
+    expect(empty!.width).toBeCloseTo(box!.width, 0);
+  });
+
+  test('sorts by date and by the rules of a language, and follows its parent', async () => {
+    const own: readonly TableColumn<Ship>[] = [
+      { id: 'name', header: 'Ship', cell: ({ name }) => name, sortBy: ({ name }) => name },
+      {
+        id: 'due',
+        header: 'Service',
+        cell: () => '',
+        // One date that is none.
+        sortBy: ({ seats }) => new Date(seats === null ? Number.NaN : Date.UTC(2026, 0, 1) - seats),
+      },
+    ];
+    const ships = ['Zee', 'Ängel', 'Tij 10', 'Tij 9'].map((name, seats) => ({ name, seats: seats || null, port: '' }));
+    const list = (sort: TableSort | null): React.ReactElement => table({ columns: own, rows: ships, sort });
+    const screen = await renderAgainIn(design, list({ column: 'name', direction: 'ascending' }), { locale: 'sv-SE' });
+    // In Swedish that letter comes last.
+    expect(names()).toEqual(['Tij 9', 'Tij 10', 'Zee', 'Ängel']);
+    await screen.rerender(list({ column: 'due', direction: 'ascending' }));
+    expect(names()).toEqual(['Tij 9', 'Tij 10', 'Ängel', 'Zee']);
+    await screen.rerender(list(null));
+    expect(names()).toEqual(['Zee', 'Ängel', 'Tij 10', 'Tij 9']);
+    // The columns of rows that wait have the place of the real ones, also on a phone.
+    await screen.rerender(table({ rows: [], loading: true, columns: columns.slice(0, 2) }, 320));
+    const [title, value] = slots('table-cell').map((cell) => cell.getBoundingClientRect());
+    expect(value!.top).toBeGreaterThanOrEqual(title!.bottom - 1);
+    expect(getComputedStyle(slots('table-cell')[1]!, '::before').content).toContain('Seats');
+  });
+});
+
+test('choosing a row draws two rows again, also with a new function and a new order each time', async () => {
+  const drawn: string[] = [];
+  const many = Array.from({ length: 30 }, (_, index) => ({ name: `Ship ${index}`, seats: index, port: 'Tij' }));
+  const own: readonly TableColumn<Ship>[] = [
+    {
+      id: 'name',
+      header: 'Ship',
+      cell: ({ name }) => {
+        drawn.push(name);
+        return name;
+      },
+      sortBy: ({ name }) => name,
+    },
+  ];
+  const calls: string[] = [];
+  function Page(): React.ReactElement {
+    const [open, setOpen] = React.useState<string | null>(null);
+    return table({
+      rows: many,
+      columns: own,
+      sort: { column: 'name', direction: 'ascending' },
+      selected: open,
+      onRowPress: ({ name }) => {
+        calls.push(`${open} ${name}`);
+        setOpen(name);
+      },
+    });
+  }
+  const screen = await renderIn(designs[0]!, <Page />);
+  await screen.getByRole('button', { name: 'Ship 3', exact: true }).click();
+  drawn.length = 0;
+  await screen.getByRole('button', { name: 'Ship 5', exact: true }).click();
+  expect(new Set(drawn)).toEqual(new Set(['Ship 3', 'Ship 5']));
+  // And the function is the newest one.
+  expect(calls).toEqual(['null Ship 3', 'Ship 3 Ship 5']);
+});
+
+test.runIf(navigator.userAgent.includes('Chrome'))('shows the order by a shape, not by a colour', async () => {
+  await commands.emulateMedia({ forcedColors: 'active' });
+  const pictures: string[] = [];
+  const screen = await renderIn(packagedDesigns[0]!, table());
+  /* oxlint-disable no-await-in-loop -- There is one page to take pictures of. */
+  for (let round = 0; round < 3; round += 1) {
+    await commands.movePointerAway();
+    (document.activeElement as HTMLElement | null)?.blur();
+    await settle();
+    pictures.push(await page.screenshot({ element: slots('table-sort-icon')[0]!, save: false }));
+    await screen.getByRole('button', { name: 'Ship' }).click();
+  }
+  /* oxlint-enable no-await-in-loop */
+  expect(new Set(pictures).size).toBe(3);
 });
 
 test('500 rows with a meter and a status are there in time', async () => {

@@ -18,13 +18,17 @@ export default function BadgeKit(): React.ReactElement {
           )}
         </Matrix>
       ))}
-      <Panel title="Icon and numbers" note="A number over the largest one gets a plus.">
+      <Panel title="Icon and numbers" note="A number over the largest one gets a plus. People hear what +35 means.">
         <Badge icon={<Ship />}>Ferry</Badge>
         <Badge tone="danger" icon={null}>
-          No glyph
+          Full
         </Badge>
         <Badge appearance="count" max={99} label="128 new messages">
           {128}
+        </Badge>
+        <Badge appearance="count">{1284}</Badge>
+        <Badge tone="warning" label="35 minutes late">
+          +35
         </Badge>
       </Panel>
       <Panel title="Long words" note="Cut off at the end. The whole of it must stand somewhere else too.">

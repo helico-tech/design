@@ -15,7 +15,7 @@ export default function MeterKit(): React.ReactElement {
         )}
       </Matrix>
       <Panel title="In a row" note="Without a label the value stands after the line.">
-        {[0, 1, 37, 80, 99.6, 100].map((value) => (
+        {[0, 1, 29, 80, 99.6, 100].map((value) => (
           <Specimen key={value} width={200}>
             <Meter aria-label="Load" value={value} />
           </Specimen>
@@ -44,9 +44,19 @@ export default function MeterKit(): React.ReactElement {
           />
         </Specimen>
       </Panel>
-      <Panel title="Long words">
+      <Panel title="Long words" note="No word is cut: the value goes below the label.">
         <Specimen width={160}>
           <Meter label="Fahrzeugdeckauslastungsgrenze" value={1512} max={2640} showValue="total" />
+        </Specimen>
+        <Specimen width={240}>
+          <Meter
+            label="Fahrzeugdeckauslastungsgrenze"
+            value={2502}
+            max={2640}
+            showValue="total"
+            limits={{ warning: 2400 }}
+            message="Fahrzeugdeck fast ausgelastet"
+          />
         </Specimen>
       </Panel>
     </>

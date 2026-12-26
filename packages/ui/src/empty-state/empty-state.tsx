@@ -2,6 +2,7 @@
 
 import type * as React from 'react';
 import { Button } from '../button/button';
+import { hasContent } from '../core/has-content';
 import { useDesign } from '../design/provider';
 import type { IconName } from '../icons/icon-names';
 import { Icon } from '../icons/icon';
@@ -19,7 +20,7 @@ const icons: Record<Kind, IconName> = {
 export interface EmptyStateProps extends Omit<React.ComponentProps<'div'>, 'title'> {
   /** Why there is nothing: not yet, not found, something failed, or not for this person. */
   kind?: Kind;
-  /** In place of the glyph of its `kind`. */
+  /** In place of the glyph of its `kind`. `null` for none, where there is little room. */
   icon?: React.ReactNode;
   title: React.ReactNode;
   /** What people can do about it. */
@@ -57,12 +58,14 @@ export function EmptyState({
       data-kind={kind}
       data-size={size}
     >
-      <span data-slot="empty-state-icon" aria-hidden="true">
-        {icon ?? <Icon name={icons[kind]} />}
-      </span>
+      {icon === null ? null : (
+        <span data-slot="empty-state-icon" aria-hidden="true">
+          {icon ?? <Icon name={icons[kind]} />}
+        </span>
+      )}
       <Title data-slot="empty-state-title">{title}</Title>
-      {children ? <div data-slot="empty-state-description">{children}</div> : null}
-      {actions || onRetry ? (
+      {hasContent(children) ? <div data-slot="empty-state-description">{children}</div> : null}
+      {hasContent(actions) || onRetry ? (
         <div data-slot="empty-state-actions">
           {onRetry ? <Button onClick={() => onRetry()}>{strings.retry}</Button> : null}
           {actions}

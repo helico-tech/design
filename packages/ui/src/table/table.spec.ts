@@ -27,6 +27,8 @@ export const tableSpec = {
     narrow: ['blocks', 'table'],
     fill: [],
     sticky: [],
+    // The columns have no room, so it scrolls sideways.
+    wide: [],
     // Of a cell.
     'hide-below': ['sm', 'md', 'lg'],
     width: ['fit', 'fill'],
@@ -43,6 +45,7 @@ export const tableSpec = {
     'narrow',
     'fill',
     'sticky',
+    'wide',
     'hide-below',
     'width',
     'row-header',

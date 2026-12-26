@@ -42,4 +42,29 @@ describe.each(designs)('Skeleton in $id', (design) => {
     expect(slot('skeleton').getBoundingClientRect().height).toBe(72);
     expect(slots('skeleton-line').at(-1)!.getBoundingClientRect().width).toBeLessThan(200);
   });
+
+  test('a circle without content is a circle, as high as a line', async () => {
+    await renderIn(
+      design,
+      <div style={{ font: '16px/24px sans-serif', width: 200 }}>
+        <Skeleton shape="circle" lines={3} width="md" />
+      </div>,
+    );
+    const { width, height } = slot('skeleton').getBoundingClientRect();
+    expect([width, height]).toEqual([24, 24]);
+  });
+
+  test.each([
+    ['lg', 150],
+    ['md', 100],
+    ['sm', 50],
+  ] as const)('the width %s is a part of its place', async (width, pixels) => {
+    await renderIn(
+      design,
+      <div style={{ width: 200 }}>
+        <Skeleton width={width} />
+      </div>,
+    );
+    expect(slot('skeleton').getBoundingClientRect().width).toBe(pixels);
+  });
 });

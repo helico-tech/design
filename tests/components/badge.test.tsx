@@ -51,4 +51,38 @@ describe.each(designs)('Badge in $id', (design) => {
     expect(slot('badge').dataset['size']).toBe('sm');
     expect(slot('badge').getBoundingClientRect().width).toBeLessThanOrEqual(80);
   });
+
+  test('0 is a number too, and a number below the largest stays as it is', async () => {
+    await renderIn(
+      design,
+      <>
+        <Badge appearance="count">{0}</Badge>
+        <Badge appearance="count" max={99}>
+          {99}
+        </Badge>
+      </>,
+    );
+    expect(slots('badge').map((badge) => badge.textContent)).toEqual(['0', '99']);
+  });
+
+  test('a dot and a count bring no glyph, also with a tone, and an icon of the app always shows', async () => {
+    await renderIn(
+      design,
+      <>
+        <Badge appearance="dot" tone="danger">
+          Closed
+        </Badge>
+        <Badge appearance="count" tone="danger">
+          {3}
+        </Badge>
+        <Badge tone="danger" icon={<svg data-testid="own" />}>
+          Closed
+        </Badge>
+      </>,
+    );
+    expect(slots('badge-dot')).toHaveLength(1);
+    expect(slots('badge-icon')).toHaveLength(1);
+    expect(slot('badge-icon').querySelector('[data-testid="own"]')).not.toBeNull();
+    expect(slot('badge-icon').getAttribute('aria-hidden')).toBe('true');
+  });
 });

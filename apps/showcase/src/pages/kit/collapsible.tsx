@@ -26,6 +26,12 @@ export default function CollapsibleKit(): React.ReactElement {
           >
             <Text>Drei Überfahrten sind betroffen.</Text>
           </Collapsible>
+          <Collapsible title="Verspätungen" meta={0}>
+            <Text>Alle Fähren sind pünktlich.</Text>
+          </Collapsible>
+          <Collapsible title="Liegeplatz" meta="Verkehrsleitzentrale Veldhaven">
+            <Text>Liegeplatz 4, bis 18:15 Uhr.</Text>
+          </Collapsible>
         </Specimen>
       </Panel>
     </>

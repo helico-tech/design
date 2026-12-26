@@ -1558,7 +1558,7 @@
     --ui-category-text: var(--ui-color-gray-text);
   }
 
-  /* ---- Status and messages (group A) -------------------------------------------------------------------------- */
+  /* ---- Status and messages ------------------------------------------------------------------------------------ */
 
   [data-slot='badge'],
   [data-slot='tag'],
@@ -1583,6 +1583,13 @@
     vertical-align: baseline;
   }
 
+  /* These say more than a badge does, so nothing of it is cut off. */
+  [data-slot='status-icon-label'],
+  [data-slot='spinner-label'] {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
   /* Whole words when there is room, and nothing over the edge when there is not. */
   [data-slot='badge-label'],
   [data-slot='tag-label'] {
@@ -1598,23 +1605,38 @@
     [data-slot='tag-remove'],
     [data-slot='status-icon-mark'],
     [data-slot='banner-icon'],
-    [data-slot='banner-actions'],
     [data-slot='banner-dismiss']
   ) {
     flex: none;
   }
 
+  /* Large enough for a shaking hand, also beside words that are a button. It makes the tag no higher than its words do. */
   [data-slot='tag-remove'] {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+    margin-block: calc((1lh - var(--ui-target-size)) / 2);
   }
 
+  /* A finger may miss the words by a bit. The cross comes later, so it lies on top. */
+  [data-slot='tag-button']::after {
+    position: absolute;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2);
+    content: '';
+  }
+
+  /*
+   * The rows are so far apart that the cross of one does not cover that of the next, whatever the height of a tag. A design
+   * whose tags are higher than their words can take less.
+   */
   [data-slot='tag-group'] {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--ui-space-xs);
+    gap: max(var(--ui-space-xs), var(--ui-target-size) - 1lh) var(--ui-space-xs);
     min-inline-size: 0;
   }
 
@@ -1646,20 +1668,36 @@
     min-inline-size: 0;
   }
 
-  :is([data-slot='meter'], [data-slot='progress'])[data-labelled] {
+  /*
+   * With a label it is not a grid: when the longest word of the label has no room beside the value, the value goes to a line
+   * of its own. A grid would cut the word in two. That is what `min-content` does.
+   */
+  :is([data-slot='meter'], [data-slot='progress'])[data-labelled]:not([data-shape='ring']) {
+    display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
 
-    & > :is([data-slot='meter-track'], [data-slot='progress-track']) {
-      grid-row: 2;
-      grid-column: 1 / -1;
+    & > :is([data-slot='meter-label'], [data-slot='progress-label']) {
+      flex: 1 1 min-content;
+    }
+
+    & > :is([data-slot='meter-value'], [data-slot='progress-value']) {
+      min-inline-size: 0;
+      margin-inline-start: auto;
+      white-space: normal;
+    }
+
+    & > :is([data-slot='meter-track'], [data-slot='progress-track'], [data-slot='meter-message']) {
+      flex: 0 0 100%;
+      order: 1;
     }
   }
 
   [data-slot='meter-label'],
-  [data-slot='progress-label'] {
-    grid-column: 1;
+  [data-slot='progress-label'],
+  [data-slot='meter-message'] {
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   [data-slot='meter-value'],
@@ -1710,8 +1748,12 @@
     vertical-align: middle;
 
     & > [data-slot='progress-ring'] {
-      grid-row: 1 / span 2;
       grid-column: 1;
+    }
+
+    /* Beside the label and the value below it. Without both of them a second row would only be a gap. */
+    &:has(> [data-slot='progress-label'] ~ [data-slot='progress-value']) > [data-slot='progress-ring'] {
+      grid-row: 1 / span 2;
     }
 
     & > :is([data-slot='progress-label'], [data-slot='progress-value']) {
@@ -1721,8 +1763,11 @@
     }
   }
 
+  /* A browser gives a drawing without a size 300 pixels. A design gives it another one. */
   [data-slot='progress-ring'] {
     display: block;
+    inline-size: var(--ui-icon-md);
+    block-size: var(--ui-icon-md);
     rotate: -90deg;
   }
 
@@ -1769,6 +1814,15 @@
     inline-size: 60%;
   }
 
+  /* Round, and not a wide oval, also when it does not stand for something. */
+  [data-slot='skeleton'][data-shape='circle'] {
+    inline-size: fit-content;
+
+    & > [data-slot='skeleton-line'] {
+      inline-size: 1lh;
+    }
+  }
+
   [data-slot='avatar'],
   [data-slot='avatar-more'] {
     position: relative;
@@ -1789,15 +1843,23 @@
 
   [data-slot='avatar-group'] {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
   }
 
-  [data-slot='banner'] {
+  [data-slot='banner'],
+  [data-slot='banner-body'] {
     position: relative;
     display: flex;
-    flex-wrap: wrap;
     align-items: flex-start;
     min-inline-size: 0;
+  }
+
+  /* A design gives the space between the parts to the banner, and here it is the same one. */
+  [data-slot='banner-body'] {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    gap: inherit;
   }
 
   /* The buttons go below the words when a line would have less than about 25 letters. */
@@ -1810,6 +1872,7 @@
   [data-slot='banner-actions'] {
     display: flex;
     flex-wrap: wrap;
+    max-inline-size: 100%;
     gap: var(--ui-space-sm);
   }
 
@@ -1846,11 +1909,12 @@
   [data-slot='empty-state-actions'] {
     display: flex;
     flex-wrap: wrap;
+    max-inline-size: 100%;
     justify-content: center;
     gap: var(--ui-space-sm);
   }
 
-  /* ---- Tables and facts (group B) ----------------------------------------------------------------------------- */
+  /* ---- Tables and facts --------------------------------------------------------------------------------------- */
 
   /* Also around the words for screen readers in it, which would else make the page wider. */
   [data-slot='table'] {
@@ -1884,6 +1948,11 @@
       overscroll-behavior: contain;
       block-size: 100%;
       min-block-size: 0;
+    }
+
+    &[data-wide] {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
     }
   }
 
@@ -1932,7 +2001,8 @@
     inset-block-start: var(--ui-sticky-offset);
   }
 
-  [data-slot='table'][data-sticky][data-fill] [data-slot='table-head-cell'] {
+  /* It stays in the part that scrolls, and that is the table itself. */
+  [data-slot='table'][data-sticky]:is([data-fill], [data-wide]) [data-slot='table-head-cell'] {
     inset-block-start: 0;
   }
 
@@ -1946,6 +2016,9 @@
     display: inline-flex;
     align-items: center;
     max-inline-size: 100%;
+    /* The name of a column can be one short word. */
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
     white-space: nowrap;
   }
 
@@ -1994,7 +2067,8 @@
 
       & > :is(tbody, tfoot) > tr {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        /* A long status takes no more than the name leaves. */
+        grid-template-columns: minmax(40%, 1fr) auto;
         align-items: center;
       }
 
@@ -2002,6 +2076,7 @@
       & > thead [data-slot='table-head-cell'] {
         position: static;
         inline-size: auto;
+        max-inline-size: 100%;
 
         &:not(:has(> [data-slot='table-sort'])) {
           position: absolute;
@@ -2012,23 +2087,41 @@
         }
       }
 
-      & [data-slot='table-cell'] {
-        display: flex;
+      & :is([data-slot='table-cell'], [data-slot='table-empty']) {
         grid-column: 1 / -1;
+        min-inline-size: 0;
+      }
+
+      /* Not the columns that `data-hide-below` leaves out. */
+      & [data-slot='table-cell']:not([data-hide-below]) {
+        display: flex;
         gap: var(--ui-space-md);
         align-items: center;
-        justify-content: space-between;
         inline-size: auto;
         block-size: auto;
         text-align: start;
         white-space: normal;
+        overflow-wrap: anywhere;
       }
 
-      & [data-slot='table-cell'][data-label]::before {
-        flex: none;
-        max-inline-size: 50%;
-        content: attr(data-label);
-        content: attr(data-label) / '';
+      /* The name of the row, or controls in a column without a name. A finger must not hit the next row. */
+      & [data-slot='table-cell']:not([data-label]) {
+        min-block-size: var(--ui-target-size);
+      }
+
+      /* The value stands at the end, also when it is a word with a badge. */
+      & [data-slot='table-cell'][data-label] {
+        text-align: end;
+
+        &::before {
+          flex: 0 1 auto;
+          max-inline-size: 60%;
+          margin-inline-end: auto;
+          text-align: start;
+          overflow-wrap: break-word;
+          content: attr(data-label);
+          content: attr(data-label) / '';
+        }
       }
 
       & [data-slot='table-cell'][data-row-header] {
@@ -2040,11 +2133,14 @@
         display: inline-flex;
         align-items: center;
         min-block-size: var(--ui-target-size);
+        white-space: normal;
+        overflow-wrap: anywhere;
       }
 
       & [data-slot='table-cell'][data-aside] {
         grid-row: 1;
         grid-column: 2;
+        text-align: start;
 
         &::before {
           content: none;
@@ -2054,10 +2150,6 @@
       & > tfoot [data-slot='table-cell']:empty {
         display: none;
       }
-    }
-
-    [data-slot='table'][data-narrow='table'] {
-      overflow-x: auto;
     }
   }
 
@@ -2071,6 +2163,8 @@
     display: grid;
     /* A part of the row and not of what is left, or a button would move the value away from the ones above it. */
     grid-template-columns: 40% minmax(0, 1fr) auto;
+    /* Beside a higher one the value stays with its label. */
+    align-content: start;
     align-items: baseline;
     min-inline-size: 0;
   }
@@ -2093,6 +2187,18 @@
     & > [data-slot='description-list-label'] {
       grid-column: 1 / -1;
     }
+  }
+
+  /* The language of the words says which way they go, or English in a page from right to left would read "of 640 512". */
+  :is(
+    [data-slot='formatted-number'],
+    [data-slot='relative-time'],
+    [data-slot='badge-label'],
+    [data-slot='tag-label'],
+    [data-slot='status-icon-label'],
+    [data-slot='spinner-label']
+  ) {
+    unicode-bidi: plaintext;
   }
 
   [data-slot='formatted-number'],
@@ -2138,7 +2244,11 @@
     content: '';
   }
 
-  [data-slot='card'][data-pressable] :is(a, button, input, select, textarea, label):not([data-slot='card-link']) {
+  /* `:where()`, so that a control which has a place of its own in the card keeps it. */
+  :where(
+    [data-slot='card'][data-pressable]
+      :is(a, button, input, select, textarea, label, summary, [tabindex]):not([data-slot='card-link'])
+  ) {
     position: relative;
     z-index: 1;
   }
@@ -2151,6 +2261,12 @@
       display: flex;
       align-items: center;
     }
+  }
+
+  [data-slot='separator-label'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 
   [data-slot='heading'] {
@@ -2209,6 +2325,14 @@
     display: flex;
     flex: none;
     align-items: center;
+  }
+
+  /* A long one leaves room for the title. */
+  [data-slot='collapsible-meta'] {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 50%;
+    overflow-wrap: anywhere;
   }
 
   /* The browser hides what is in a closed panel by itself, and must be able to find words in it. */

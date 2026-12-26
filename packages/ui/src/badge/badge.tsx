@@ -17,6 +17,7 @@ export interface BadgeProps extends React.ComponentProps<'span'> {
    * number of things.
    */
   appearance?: Axes['appearance'][number];
+  /** In `dot` and `count` it is only a colour, so there the words or the `label` must say it too. */
   tone?: Axes['tone'][number];
   /** A tone brings its own glyph. Give another one, or `null` for none when the words say it all. */
   icon?: React.ReactNode;

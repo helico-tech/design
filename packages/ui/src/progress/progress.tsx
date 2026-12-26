@@ -3,6 +3,7 @@
 import { Progress as BaseProgress } from '@base-ui/react/progress';
 import type * as React from 'react';
 import { useChoiceSize } from '../core/control-size';
+import { hasContent } from '../core/has-content';
 import { usePart } from '../core/part';
 import { type ShownValue, useValueText } from '../core/shown-value';
 import { useDesign } from '../design/provider';
@@ -15,7 +16,7 @@ export interface ProgressProps extends Omit<
   React.ComponentProps<typeof BaseProgress.Root>,
   'children' | 'getAriaValueText' | 'locale' | 'render' | 'value'
 > {
-  /** `null` while nobody knows how long it takes. */
+  /** `null` while nobody knows how long it takes. Something that is no number, such as 0 of 0, is the same. */
   value: number | null;
   min?: number;
   max?: number;
@@ -33,7 +34,7 @@ export interface ProgressProps extends Omit<
 
 /** How far a task is. For an amount that goes up and down use `Meter`, for a short wait `Spinner`. */
 export function Progress({
-  value,
+  value: ownValue,
   min = 0,
   max = 100,
   label,
@@ -45,6 +46,7 @@ export function Progress({
 }: ProgressProps): React.ReactElement {
   const { strings } = useDesign();
   const inherited = useChoiceSize();
+  const value = Number.isFinite(ownValue) ? ownValue : null;
   const { part, text } = useValueText(value ?? min, min, max, showValue, format);
   const line = usePart(value === null ? null : part);
   // Lengths of a line that is 1 long. As an attribute no content policy blocks it.
@@ -59,9 +61,9 @@ export function Progress({
       data-slot="progress"
       data-shape={shape}
       data-size={size ?? inherited}
-      data-labelled={label ? '' : undefined}
+      data-labelled={hasContent(label) ? '' : undefined}
     >
-      {label ? <BaseProgress.Label data-slot="progress-label">{label}</BaseProgress.Label> : null}
+      {hasContent(label) ? <BaseProgress.Label data-slot="progress-label">{label}</BaseProgress.Label> : null}
       {shape === 'ring' ? (
         <svg data-slot="progress-ring" viewBox="0 0 32 32" fill="none" aria-hidden="true">
           <circle data-slot="progress-ring-rest" cx="16" cy="16" r="13" pathLength="1" />
@@ -88,7 +90,7 @@ export function Progress({
       )}
       {value === null || showValue === 'none' ? null : (
         <span data-slot="progress-value">
-          {showValue === 'total' ? <FormattedNumber value={value} total={max} format={format} /> : text}
+          {showValue === 'total' ? <FormattedNumber value={value} total={max} format={format} /> : <bdi>{text}</bdi>}
         </span>
       )}
     </BaseProgress.Root>

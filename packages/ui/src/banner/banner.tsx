@@ -1,6 +1,7 @@
 'use client';
 
 import type * as React from 'react';
+import { hasContent } from '../core/has-content';
 import { toneSigns } from '../core/status';
 import { useDesign } from '../design/provider';
 import { IconButton } from '../icon-button/icon-button';
@@ -57,14 +58,17 @@ export function Banner({
           {glyph}
         </span>
       ) : null}
-      <div data-slot="banner-content">
-        <div data-slot="banner-title">
-          {sign ? <span data-visually-hidden="">{strings[sign.word]}: </span> : null}
-          {title}
+      {/* The buttons can go below the words, and the cross stays where it is. */}
+      <div data-slot="banner-body">
+        <div data-slot="banner-content">
+          <div data-slot="banner-title">
+            {sign ? <span data-visually-hidden="">{strings[sign.word]}: </span> : null}
+            {title}
+          </div>
+          {hasContent(children) ? <div data-slot="banner-description">{children}</div> : null}
         </div>
-        {children ? <div data-slot="banner-description">{children}</div> : null}
+        {hasContent(actions) ? <div data-slot="banner-actions">{actions}</div> : null}
       </div>
-      {actions ? <div data-slot="banner-actions">{actions}</div> : null}
       {onDismiss ? (
         <div data-slot="banner-dismiss">
           <IconButton size="sm" label={strings.dismiss} icon={<Icon name="close" />} onClick={() => onDismiss()} />

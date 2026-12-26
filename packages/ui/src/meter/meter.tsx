@@ -3,6 +3,7 @@
 import { Meter as BaseMeter } from '@base-ui/react/meter';
 import type * as React from 'react';
 import { type ChoiceSize, useChoiceSize } from '../core/control-size';
+import { hasContent } from '../core/has-content';
 import { usePart } from '../core/part';
 import { type ShownValue, useValueText } from '../core/shown-value';
 import { toneSigns } from '../core/status';
@@ -83,9 +84,9 @@ export function Meter({
       data-slot="meter"
       data-tone={tone}
       data-size={choiceSize}
-      data-labelled={label ? '' : undefined}
+      data-labelled={hasContent(label) ? '' : undefined}
     >
-      {label ? <BaseMeter.Label data-slot="meter-label">{label}</BaseMeter.Label> : null}
+      {hasContent(label) ? <BaseMeter.Label data-slot="meter-label">{label}</BaseMeter.Label> : null}
       <BaseMeter.Track data-slot="meter-track" {...line}>
         {/* Not the width that Base UI gives it: a design may round it to whole blocks. */}
         <BaseMeter.Indicator
@@ -97,7 +98,8 @@ export function Meter({
         <span data-slot="meter-value">
           {sign ? <Icon name={sign.icon} /> : null}
           {showValue === 'total' ? <FormattedNumber value={value} total={max} format={format} /> : null}
-          {showValue === 'value' || showValue === 'percent' ? text : null}
+          {/* `bdi`: or a page from right to left would show "km/h 12". */}
+          {showValue === 'value' || showValue === 'percent' ? <bdi>{text}</bdi> : null}
         </span>
       )}
       {message ? <span data-slot="meter-message">{message}</span> : null}

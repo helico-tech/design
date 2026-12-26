@@ -3,6 +3,7 @@ export const bannerSpec = {
   slots: [
     'banner',
     'banner-icon',
+    'banner-body',
     'banner-content',
     'banner-title',
     'banner-description',
@@ -14,5 +15,5 @@ export const bannerSpec = {
     placement: ['section', 'page'],
   },
   states: [],
-  structural: ['banner-content', 'banner-actions', 'banner-dismiss'],
+  structural: ['banner-body', 'banner-content', 'banner-actions', 'banner-dismiss'],
 } as const;

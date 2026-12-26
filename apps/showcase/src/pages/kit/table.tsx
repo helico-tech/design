@@ -1,4 +1,14 @@
-import { Button, EmptyState, FormattedNumber, Meter, StatusIcon, Table, type TableColumn } from '@helico-tech/ui';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  EmptyState,
+  FormattedNumber,
+  Meter,
+  StatusIcon,
+  Table,
+  type TableColumn,
+} from '@helico-tech/ui';
 import * as React from 'react';
 import { type Crossing, crossings, ships } from '../../data/ferries';
 import { ForceLook, looks, Panel, Specimen } from '../../kit/matrix';
@@ -35,6 +45,38 @@ const columns: readonly TableColumn<Crossing>[] = [
     footer: (rows) => <FormattedNumber value={rows.reduce((sum, { cars }) => sum + cars, 0)} />,
   },
   { id: 'status', header: 'Status', cell: status, aside: true, width: 'fit' },
+];
+/** Long words, a value of two parts, a control, and a column whose name only screen readers hear. */
+const german: readonly TableColumn<Crossing>[] = [
+  { id: 'to', header: 'Zielhafen', cell: ({ to }) => `Schnellfährverbindung ${to}`, sortBy: ({ to }) => to },
+  {
+    id: 'time',
+    header: 'Planmäßige Abfahrtszeit',
+    cell: ({ time, delay }) => (
+      <>
+        {time} {delay ? <Badge tone="warning">{`+${delay}`}</Badge> : null}
+      </>
+    ),
+  },
+  {
+    id: 'cars',
+    header: 'Fahrzeugstellplatzbelegung',
+    cell: ({ cars }) => <FormattedNumber value={cars} total={120} />,
+    align: 'end',
+  },
+  {
+    id: 'follow',
+    header: 'Benachrichtigen',
+    headerHidden: true,
+    cell: ({ to, time }) => <Checkbox aria-label={`Benachrichtigen: ${time} ${to}`} />,
+  },
+  {
+    id: 'status',
+    header: 'Status',
+    cell: ({ status: kind }) =>
+      kind === 'cancelled' ? <StatusIcon status="failed">Witterungsbedingt gestrichen</StatusIcon> : null,
+    aside: true,
+  },
 ];
 const few = columns.filter(({ id }) => ['cars', 'time', 'to'].includes(id));
 
@@ -93,6 +135,30 @@ export default function TableKit(): React.ReactElement {
             />
           </Specimen>
         ))}
+      </Panel>
+      <Panel title="Long words, a value of two parts and a control">
+        <Specimen width={320} lang="de">
+          <Table
+            label="Überfahrten"
+            columns={german}
+            rows={crossings}
+            getRowId={idOf}
+            rowHref={({ id }) => `#${id}`}
+            stickyHeader={false}
+          />
+        </Specimen>
+      </Panel>
+      <Panel title="Columns that have no room" note="The table scrolls sideways, and not the page.">
+        <Specimen width={320}>
+          <Table
+            label="Crossings, all columns"
+            columns={columns}
+            rows={crossings}
+            getRowId={idOf}
+            narrow="table"
+            rowHeight="sm"
+          />
+        </Specimen>
       </Panel>
       <Panel title="It scrolls by itself" note="The names of the columns stay.">
         <Specimen width={320} height={160}>

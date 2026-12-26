@@ -11,6 +11,17 @@ export default function SkeletonKit(): React.ReactElement {
           </Specimen>
         )}
       </Matrix>
+      <Panel title="A row of a list" note="A circle by itself is as high as a line.">
+        <Skeleton shape="circle" />
+        <Specimen width={160}>
+          <Skeleton width="md" />
+        </Specimen>
+      </Panel>
+      <Panel title="A picture" note="A block is as high as its lines.">
+        <Specimen width={200}>
+          <Skeleton shape="block" lines={6} />
+        </Specimen>
+      </Panel>
       <Panel title="The size of what comes" note="Left what will come, right its place.">
         <Avatar name="Ines Achterberg" size="lg" />
         <Skeleton shape="circle">

@@ -66,7 +66,7 @@ export interface TableProps<Row> extends Omit<React.ComponentProps<'div'>, 'aria
   rowStatus?: (row: Row) => StatusProps | undefined;
   /** Leave it out for the row of the density. `lg` and `xl` have room for two lines. */
   rowHeight?: Attributes['row-height'][number];
-  /** The names of the columns stay while the page scrolls. */
+  /** The names of the columns stay while the page scrolls. Not when the columns have no room and scroll sideways. */
   stickyHeader?: boolean;
   /** The table takes the height of its parent and scrolls by itself. Without it the page scrolls. */
   fill?: boolean;
@@ -76,26 +76,29 @@ export interface TableProps<Row> extends Omit<React.ComponentProps<'div'>, 'aria
   empty?: React.ReactNode;
   /**
    * On a phone each row becomes a block with the name of the column before each value. `table` keeps the columns, to
-   * compare numbers, and scrolls sideways.
+   * compare numbers, and scrolls sideways, as a table that is too wide does everywhere.
    */
   narrow?: Attributes['narrow'][number];
 }
 
-/** What it does itself. A click on one of these is not a click on the row. */
-const controls = 'a, button, input, select, textarea, label, summary, [role="button"], [contenteditable="true"]';
+/** What does something itself, also when it is no control of the browser. A click on it is not a click on the row. */
+const controls = 'a, button, input, select, textarea, label, summary, [tabindex], [contenteditable]';
 
 /** The link in a row cannot lie over the whole row, because not every browser can place it there. */
 const pressRow = (event: React.MouseEvent<HTMLElement>): void => {
   const { target, currentTarget } = event;
   // Popups are elsewhere in the page, and React still sends their clicks here.
   if (!(target instanceof Element) || !currentTarget.contains(target)) return;
-  if (event.defaultPrevented || target.closest(controls)) return;
+  const row = target.closest('[data-slot="table-row"]');
+  const control = target.closest(controls);
+  // Around the table there can also be one, such as a dialog that takes the focus.
+  if (event.defaultPrevented || !row || (control && row.contains(control))) return;
   // People also select text, to copy it.
-  if (document.getSelection()?.isCollapsed === false) return;
+  const selection = document.getSelection();
+  if (selection?.isCollapsed === false && selection.containsNode(row, true)) return;
   const { ctrlKey, metaKey, shiftKey, altKey } = event;
-  target
-    .closest('[data-slot="table-row"]')
-    ?.querySelector('[data-slot="table-link"]')
+  row
+    .querySelector('[data-slot="table-link"]')
     ?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey, altKey }));
 };
 
@@ -143,6 +146,29 @@ function cellAttributes<Row>(column: TableColumn<Row>, sort: TableSort | null): 
     'data-hide-below': column.hideBelow,
     'data-sorted': sort?.column === column.id ? sort.direction : undefined,
   };
+}
+
+/** What a cell needs for its place when rows are blocks. */
+const blockAttributes = <Row,>(column: TableColumn<Row>): Record<string, string | undefined> => ({
+  'data-label': column.headerHidden ? undefined : column.header,
+  'data-aside': column.aside ? '' : undefined,
+});
+
+/** `true` when the columns together are wider than the place of the table. */
+function useIsWide(element: HTMLElement | null): boolean {
+  const [isWide, setIsWide] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const grid = element?.querySelector<HTMLElement>('[data-slot="table-grid"]');
+    if (!element || !grid) return;
+    // A pixel of room, because a browser rounds.
+    const update = (): void => setIsWide(grid.offsetWidth > element.clientWidth + 1);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [element]);
+  return isWide;
 }
 
 interface RowProps<Row> {
@@ -221,8 +247,7 @@ function TableRow<Row>({
             key={column.id}
             role="cell"
             data-slot="table-cell"
-            data-label={column.headerHidden ? undefined : column.header}
-            data-aside={column.aside ? '' : undefined}
+            {...blockAttributes(column)}
             {...cellAttributes(column, sort)}
           >
             {column.cell(row)}
@@ -240,7 +265,7 @@ const MemoRow = React.memo(TableRow) as typeof TableRow;
  * The same facts about many things, in rows that people compare, sort and open. Up to about 500 rows. For one thing use
  * `DescriptionList`, for things that are not compared `ItemGroup`.
  *
- * Give `columns` and `getRowId` that stay the same between renders: rows that did not change are then skipped.
+ * Give `columns` that stay the same between renders: rows that did not change are then skipped.
  */
 export function Table<Row>({
   label,
@@ -266,9 +291,21 @@ export function Table<Row>({
 }: TableProps<Row>): React.ReactElement {
   const { strings } = useDesign();
   const locale = useLocale();
-  const [sort, setSort] = useControlled<TableSort | null>(sortProp, defaultSort);
+  const [given, setSort] = useControlled<TableSort | null>(sortProp, defaultSort);
+  // An app that keeps it in the address makes a new object each time, and a new function for a press.
+  const [sortColumn, sortDirection] = [given?.column, given?.direction];
+  const sort = React.useMemo<TableSort | null>(
+    () => (sortColumn !== undefined && sortDirection ? { column: sortColumn, direction: sortDirection } : null),
+    [sortColumn, sortDirection],
+  );
+  const pressRef = React.useRef(onRowPress);
+  React.useLayoutEffect(() => {
+    pressRef.current = onRowPress;
+  });
+  const press = React.useCallback((row: Row, event: React.MouseEvent) => pressRef.current?.(row, event), []);
   const [element, setElement] = React.useState<HTMLDivElement | null>(null);
   const isStop = useScrollTabStop(element);
+  const isWide = useIsWide(element);
   const setRoot = React.useCallback(
     (root: HTMLDivElement | null) => {
       setElement(root);
@@ -293,6 +330,7 @@ export function Table<Row>({
       data-row-height={rowHeight}
       data-fill={fill ? '' : undefined}
       data-sticky={stickyHeader ? '' : undefined}
+      data-wide={isWide ? '' : undefined}
       data-loading={loading ? '' : undefined}
     >
       {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- An `output` belongs to a form. */}
@@ -362,7 +400,7 @@ export function Table<Row>({
                 headerId={headerId}
                 sort={sort}
                 href={rowHref?.(row)}
-                onPress={onRowPress}
+                onPress={onRowPress && press}
                 selected={id === selected}
                 tone={status?.tone}
                 struck={status?.struck}
@@ -373,7 +411,14 @@ export function Table<Row>({
             ? loadingRows.map((row) => (
                 <tr key={row} role="row" data-slot="table-row" data-tone="neutral" aria-hidden="true">
                   {columns.map((column) => (
-                    <td key={column.id} role="cell" data-slot="table-cell" {...cell(column)}>
+                    <td
+                      key={column.id}
+                      role="cell"
+                      data-slot="table-cell"
+                      data-row-header={column.id === headerId ? '' : undefined}
+                      {...(column.id === headerId ? undefined : blockAttributes(column))}
+                      {...cell(column)}
+                    >
                       <Skeleton width={column.id === headerId ? 'lg' : 'md'} />
                     </td>
                   ))}

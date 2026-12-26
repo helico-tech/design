@@ -1,7 +1,7 @@
 import { Meter } from '@helico-tech/ui';
 import { describe, expect, test } from 'vitest';
 import { designs } from '../support/designs';
-import { renderAgainIn, renderIn, slot } from '../support/render';
+import { renderAgainIn, renderIn, slot, slots } from '../support/render';
 
 describe.each(designs)('Meter in $id', (design) => {
   test('people see and hear the same amount, in the language of the page', async () => {
@@ -57,5 +57,83 @@ describe.each(designs)('Meter in $id', (design) => {
     );
     expect(slot('meter').getAttribute('aria-valuetext')).toBe('99%, Almost full');
     expect(slot('meter-message').textContent).toBe('Almost full');
+  });
+
+  test('every percentage is the one that it is', async () => {
+    const all = Array.from({ length: 101 }, (_, value) => value);
+    await renderIn(
+      design,
+      <>
+        {all.map((value) => (
+          <Meter key={value} aria-label="Load" value={value} />
+        ))}
+      </>,
+    );
+    // A computer makes 28.999999999999996 of 0.29 * 100.
+    expect(slots('meter-value').map((value) => value.textContent)).toEqual(all.map((value) => `${value}%`));
+  });
+
+  test('counts from its own start, writes its unit, and can say it all without showing it', async () => {
+    const screen = await renderAgainIn(
+      design,
+      <Meter
+        label="Fuel"
+        min={10}
+        value={15}
+        max={30}
+        showValue="value"
+        format={{ style: 'unit', unit: 'liter', minimumFractionDigits: 1 }}
+      />,
+      { locale: 'en-US' },
+    );
+    expect(slot('meter-value').textContent).toBe('15.0 L');
+    expect(slot('meter').ariaValueText).toBe('15.0 L');
+    expect([slot('meter').ariaValueMin, slot('meter').ariaValueMax]).toEqual(['10', '30']);
+    expect(slot('meter-track').style.getPropertyValue('--ui-part')).toBe('0.25');
+    await screen.rerender(<Meter label="Fuel" value={15} max={30} showValue="none" />);
+    expect(slots('meter-value')).toHaveLength(0);
+    expect(slot('meter').ariaValueText).toBe('50%');
+    // The sign of the tone stays, or it would be only a colour.
+    await screen.rerender(<Meter label="Fuel" value={15} max={30} showValue="none" tone="success" />);
+    expect(slot('meter-value').querySelector('[data-icon="success"]')).not.toBeNull();
+    expect(slot('meter').ariaValueText).toBe('50%, Success');
+  });
+
+  test('the tone of the app wins from the limits', async () => {
+    await renderIn(design, <Meter aria-label="Load" value={90} limits={{ warning: 70, danger: 84 }} tone="neutral" />);
+    expect(slot('meter').dataset['tone']).toBe('neutral');
+    expect(slot('meter').ariaValueText).toBe('90%');
+  });
+
+  test('the value goes below a label whose words have no room beside it', async () => {
+    const meter = (width: number): React.ReactElement => (
+      <div style={{ width, font: '16px/20px "Inter Variable"' }}>
+        <Meter label="Fahrzeugdeckauslastungsgrenze" value={1512} max={2640} showValue="total" message="Voll" />
+      </div>
+    );
+    const screen = await renderAgainIn(design, meter(700));
+    const box = (name: string): DOMRect => slot(name).getBoundingClientRect();
+    expect(Math.abs(box('meter-label').bottom - box('meter-value').bottom)).toBeLessThan(6);
+    const { height } = box('meter-label');
+    await screen.rerender(meter(270));
+    // One line still: no word is cut in two.
+    expect(box('meter-label').height).toBe(height);
+    expect(box('meter-value').top).toBeGreaterThanOrEqual(box('meter-label').bottom - 1);
+    expect(box('meter-track').top).toBeGreaterThanOrEqual(box('meter-value').bottom - 1);
+    expect(box('meter-message').top).toBeGreaterThanOrEqual(box('meter-track').bottom - 1);
+    expect(box('meter-track').width).toBeCloseTo(270, 0);
+  });
+
+  test('without a label the value stands after the line', async () => {
+    await renderIn(
+      design,
+      <div style={{ width: 200 }}>
+        <Meter aria-label="Load" value={80} />
+      </div>,
+    );
+    const [track, value] = [slot('meter-track'), slot('meter-value')].map((part) => part.getBoundingClientRect());
+    expect(value!.left).toBeGreaterThanOrEqual(track!.right);
+    expect(value!.right).toBeCloseTo(slot('meter').getBoundingClientRect().right, 0);
+    expect(track!.width).toBeGreaterThan(100);
   });
 });

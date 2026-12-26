@@ -4,6 +4,7 @@ import { Matrix, Panel } from '../../kit/matrix';
 
 // A file, because the content policy of the showcase has no pictures in an address.
 const picture = `${import.meta.env.BASE_URL}portrait.svg`;
+const teams = ['Deck', 'Engine room', 'Harbour', 'Kitchen', 'Night watch', 'Office', 'Safety', 'Tickets'];
 const people = crew.map((name) => ({ name, color: 'auto' as const }));
 
 export default function AvatarKit(): React.ReactElement {
@@ -20,8 +21,8 @@ export default function AvatarKit(): React.ReactElement {
         )}
       </Matrix>
       <Panel title="Colours" note="With `auto` a name always gets the same one.">
-        {categoryNames.map((color) => (
-          <Avatar key={color} name={color} color={color} />
+        {categoryNames.map((color, place) => (
+          <Avatar key={color} name={teams[place] ?? color} color={color} shape="square" />
         ))}
         {crew.map((name) => (
           <Avatar key={name} name={name} color="auto" />

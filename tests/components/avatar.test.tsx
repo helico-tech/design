@@ -41,4 +41,50 @@ describe.each(designs)('Avatar in $id', (design) => {
     expect(slots('avatar')).toHaveLength(4);
     expect(slots('avatar-more')).toHaveLength(0);
   });
+
+  test.each([
+    ['Anna Müller (Hamburg)', 'AH'],
+    ['“Tij” Transport', 'TT'],
+    ['3 ships', '3S'],
+    ['???', '?'],
+  ])('%s becomes %s, without a bracket or a quote', async (name, initials) => {
+    await renderIn(design, <Avatar name={name} />);
+    expect(slot('avatar').textContent).toBe(initials);
+  });
+
+  test('capitals follow the language of the page', async () => {
+    await renderIn(design, <Avatar name="ilker işler" />, { locale: 'tr-TR' });
+    expect(slot('avatar').textContent).toBe('İİ');
+  });
+
+  test('a picture takes the place of the initials, and people hear the name once', async () => {
+    const picture = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>')}`;
+    const screen = await renderAgainIn(design, <Avatar name="Tomasz Wilk" src={picture} size="xl" shape="square" />);
+    await expect.poll(() => slots('avatar-image')).toHaveLength(1);
+    expect(slot('avatar').textContent).toBe('');
+    expect(slot('avatar').dataset).toMatchObject({ size: 'xl', shape: 'square' });
+    expect(screen.getByRole('img').elements()).toHaveLength(1);
+    await screen.rerender(<Avatar name="Tomasz Wilk" />);
+    await expect.poll(() => slot('avatar').textContent).toBe('TW');
+  });
+
+  test('two people can have the same name, and look alike', async () => {
+    const people = ['Jan de Vries', 'Jan de Vries', 'Ines'].map((name) => ({ name, color: 'auto' as const }));
+    await renderIn(design, <AvatarGroup label="Crew" people={people} size="lg" shape="square" />);
+    // React would warn, and that fails the test.
+    expect(slots('avatar')).toHaveLength(3);
+    const colors = slots('avatar').map((one) => one.dataset['color']);
+    expect(colors[0]).toBe(colors[1]);
+    for (const one of slots('avatar')) expect(one.dataset).toMatchObject({ size: 'lg', shape: 'square' });
+  });
+
+  test('says how many more in the language of the page', async () => {
+    const people = Array.from({ length: 1504 }, (_, place) => ({ name: `Passenger ${place}` }));
+    await renderIn(design, <AvatarGroup label="On board" people={people} max={1} />, {
+      locale: 'nl-NL',
+      strings: { moreItems: 'nog {count}' },
+    });
+    expect(slots('avatar')).toHaveLength(0);
+    expect(slot('avatar-more').textContent).toBe('+1.504nog 1.504');
+  });
 });

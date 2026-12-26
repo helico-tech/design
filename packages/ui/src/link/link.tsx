@@ -34,8 +34,9 @@ export function Link({
         {children}
         <span data-slot="link-icon">
           <Icon name="external" />
-        </span>{' '}
-        <span data-visually-hidden="">{strings.newWindow}</span>
+        </span>
+        {/* The space is in the hidden words, or people see one before the full stop after the link. */}
+        <span data-visually-hidden=""> {strings.newWindow}</span>
       </>
     ) : (
       children

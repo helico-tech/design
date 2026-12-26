@@ -22,18 +22,19 @@ export interface AvatarProps extends Omit<React.ComponentProps<typeof BaseAvatar
   decorative?: boolean;
 }
 
-/** As people count them: a letter with its accent is one. */
+/** As people count them: a letter with its accent is one. Without a bracket or a quote before it, unless that is all. */
 const firstLetter = (word: string): string => {
-  const [first] = new Intl.Segmenter().segment(word);
+  const [first] = new Intl.Segmenter().segment(word.replace(/^[^\p{L}\p{N}]+(?=[\p{L}\p{N}])/u, ''));
   return first?.segment ?? '';
 };
 
 /** One letter of the first and one of the last word. Letters that join, as in Arabic, would make another word. */
-function initialsOf(name: string): string {
+function initialsOf(name: string, locale: Intl.LocalesArgument): string {
   const words = name.trim().split(/\s+/);
   const letters = [words[0], words.length > 1 ? words.at(-1) : ''].map((word) => firstLetter(word ?? ''));
   const [first = ''] = letters;
-  return (/\p{Script=Arabic}/u.test(first) ? first : letters.join('')).toLocaleUpperCase();
+  // In Turkish an i becomes İ, so the language of the page decides and not the one of the computer.
+  return (/\p{Script=Arabic}/u.test(first) ? first : letters.join('')).toLocaleUpperCase(locale);
 }
 
 function colorOf(name: string): CategoryName {
@@ -52,6 +53,7 @@ export function Avatar({
   decorative = false,
   ...props
 }: AvatarProps): React.ReactElement {
+  const locale = useLocale();
   return (
     <BaseAvatar.Root
       {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name })}
@@ -62,7 +64,7 @@ export function Avatar({
       data-color={color === 'auto' ? colorOf(name) : color}
     >
       {src ? <BaseAvatar.Image data-slot="avatar-image" src={src} alt="" /> : null}
-      <BaseAvatar.Fallback data-slot="avatar-initials">{initialsOf(name)}</BaseAvatar.Fallback>
+      <BaseAvatar.Fallback data-slot="avatar-initials">{initialsOf(name, locale)}</BaseAvatar.Fallback>
     </BaseAvatar.Root>
   );
 }
@@ -94,15 +96,17 @@ export function AvatarGroup({
   return (
     // Safari forgets that a list without bullets is a list.
     <ul role="list" {...props} aria-label={label} data-slot="avatar-group" data-size={size}>
-      {shown.map((person) => (
-        <li key={person.name}>
+      {shown.map((person, place) => (
+        // Two people can have the same name.
+        // oxlint-disable-next-line react/no-array-index-key
+        <li key={`${person.name} ${place}`}>
           <Avatar {...person} size={size} shape={shape} />
         </li>
       ))}
       {shown.length < people.length ? (
         <li>
           <span data-slot="avatar-more" data-size={size} data-shape={shape}>
-            <span aria-hidden="true">+{count}</span>
+            <bdi aria-hidden="true">+{count}</bdi>
             <span data-visually-hidden="">{fill(strings.moreItems, { count })}</span>
           </span>
         </li>

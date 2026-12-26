@@ -29,6 +29,9 @@ export default function ProgressKit(): React.ReactElement {
         <Specimen width={240}>
           <Progress aria-label="Sending to the ships" value={25} />
         </Specimen>
+        <Specimen width={160}>
+          <Progress label="Fahrplanübertragungsfortschritt" value={1512} max={2640} showValue="total" />
+        </Specimen>
       </Panel>
     </>
   );

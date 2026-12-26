@@ -21,4 +21,16 @@ describe.each(designs)('Spinner in $id', (design) => {
     const after = slot('spinner').getBoundingClientRect();
     expect([after.width, after.height]).toEqual([width, height]);
   });
+
+  test('is heard only once it shows, in the words of the app', async () => {
+    const screen = await renderAgainIn(design, <Spinner delay={200} label="Looking for ships" size="lg" />);
+    expect(slot('spinner').textContent).toBe('');
+    expect(slot('spinner').dataset['size']).toBe('lg');
+    await expect.element(screen.getByRole('status')).toHaveTextContent('Looking for ships');
+    // The wait is over when the app says so.
+    await screen.rerender(<Spinner key="other" delay={60_000} />);
+    expect(slot('spinner').dataset['waiting']).toBe('');
+    await screen.rerender(<Spinner key="other" delay={0} />);
+    await expect.poll(() => slot('spinner').dataset['waiting']).toBeUndefined();
+  });
 });

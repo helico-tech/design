@@ -1,5 +1,5 @@
 import { Spinner } from '@helico-tech/ui';
-import { Matrix, Panel } from '../../kit/matrix';
+import { Matrix, Panel, Specimen } from '../../kit/matrix';
 
 export default function SpinnerKit(): React.ReactElement {
   return (
@@ -9,6 +9,11 @@ export default function SpinnerKit(): React.ReactElement {
       </Matrix>
       <Panel title="After a while" note="It keeps its place, and shows after two seconds.">
         <Spinner delay={2000}>Still busy</Spinner>
+      </Panel>
+      <Panel title="Long words">
+        <Specimen width={160}>
+          <Spinner>Fahrplanabweichungen werden gesucht</Spinner>
+        </Specimen>
       </Panel>
     </>
   );

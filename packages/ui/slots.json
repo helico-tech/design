@@ -180,6 +180,7 @@
     {
       "name": "banner",
       "structural": [
+        "banner-body",
         "banner-content",
         "banner-actions",
         "banner-dismiss"
@@ -187,6 +188,7 @@
       "slots": [
         "banner",
         "banner-icon",
+        "banner-body",
         "banner-content",
         "banner-title",
         "banner-description",
@@ -1433,6 +1435,7 @@
         ],
         "fill": [],
         "sticky": [],
+        "wide": [],
         "hide-below": [
           "sm",
           "md",
@@ -1458,6 +1461,7 @@
         "narrow",
         "fill",
         "sticky",
+        "wide",
         "hide-below",
         "width",
         "row-header",
