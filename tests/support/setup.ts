@@ -1,5 +1,5 @@
 // The same letters on every computer, or a title fits on a Mac and not on Linux.
-import '@fontsource-variable/inter/index.css';
+import '../../apps/showcase/src/fonts.css';
 import '@helico-tech/ui/structure.css';
 import { afterEach, expect, vi } from 'vitest';
 import { commands, page } from 'vitest/browser';
@@ -12,7 +12,14 @@ declare module 'vitest/internal/browser' {
   }
 }
 
-await document.fonts.load('1rem "Inter Variable"');
+const faces = new Set(
+  [...document.fonts].map(({ family, style, weight }) => {
+    // A variable font says from which to which weight it goes.
+    const [first = '400'] = weight.split(' ');
+    return `${style} ${first} 1rem "${family.replaceAll(/["']/g, '')}"`;
+  }),
+);
+await Promise.all([...faces].map((face) => document.fonts.load(face)));
 
 // A warning of React or Base UI is a bug in a component, so it fails the test that caused it.
 const messages: string[] = [];

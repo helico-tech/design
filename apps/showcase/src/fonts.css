@@ -1,0 +1,10 @@
+/* The fonts of all designs. The tests load them too, or a design is tested with another font on each computer. */
+@import '@fontsource-variable/figtree/index.css';
+@import '@fontsource-variable/geist-mono/index.css';
+@import '@fontsource-variable/ibm-plex-sans/index.css';
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+@import '@fontsource-variable/national-park/index.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';

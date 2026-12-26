@@ -145,18 +145,26 @@ describe.each(packagedDesigns)('Room in the look of $id', (design) => {
     }
     const input = slot('number-field-input') as HTMLInputElement;
     // `scrollWidth` is in whole pixels, and WebKit rounds it up: 47 for a number that fits in 46.6.
-    const { font, fontFeatureSettings, fontVariantNumeric, letterSpacing, paddingLeft, paddingRight } =
-      getComputedStyle(input);
+    const looks = getComputedStyle(input);
     const number = document.createElement('span');
     number.textContent = input.value;
     Object.assign(number.style, { position: 'absolute', whiteSpace: 'pre' });
-    Object.assign(number.style, { font, fontFeatureSettings, fontVariantNumeric, letterSpacing });
+    // One by one: `font` is empty when the digits are all as wide as each other.
+    for (const name of looks)
+      if (/^(font|letter|text-rendering|-webkit-font)/.test(name))
+        number.style.setProperty(name, looks.getPropertyValue(name));
     document.body.append(number);
+    expect(getComputedStyle(number).fontFamily).toBe(looks.fontFamily);
+    expect(getComputedStyle(number).fontSize).toBe(looks.fontSize);
     const wide = number.getBoundingClientRect().width;
     number.remove();
-    const room = input.getBoundingClientRect().width - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight);
+    const room =
+      input.getBoundingClientRect().width -
+      Number.parseFloat(looks.paddingLeft) -
+      Number.parseFloat(looks.paddingRight);
     expect(wide).toBeGreaterThan(20);
-    expect(wide, 'the whole number').toBeLessThanOrEqual(room);
+    // The input is as wide as its number, to a small part of a pixel.
+    expect(wide, 'the whole number').toBeLessThanOrEqual(room + 0.02);
     const unit = slot('number-field-unit').getBoundingClientRect();
     const stepper = document.querySelector('[data-slot="number-field-increase"]')?.getBoundingClientRect();
     expect(unit.width).toBeGreaterThan(20);

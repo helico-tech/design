@@ -121,7 +121,7 @@ and write it down in an ADR.
 5. Pairs of private colours that lie on each other go in `tokens/contrast.json`, so that their contrast is checked too.
 
 Showcase, tests and checks find the folder by themselves. Only a font that no other design uses needs a hand: the package of
-Fontsource in `apps/showcase` (`package.json` and `src/main.tsx`), a row in `THIRD_PARTY_NOTICES.md` and a line in `README.md`.
+Fontsource in `apps/showcase` (`package.json` and `src/fonts.css`), a row in `THIRD_PARTY_NOTICES.md` and a line in `README.md`.
 
 ## Add a page
 
@@ -136,7 +136,7 @@ Fontsource in `apps/showcase` (`package.json` and `src/main.tsx`), a row in `THI
 
 - `pnpm test components/button` runs one file. `pnpm test --project tools` runs only the Node tests.
 - A console warning fails a test. `takeConsoleMessages()` is for a test that causes one on purpose.
-- Run the whole `pnpm run ci` before a push: GitHub tests the pages in WebKit only. A run there costs the owner minutes, so
+- Run the whole `pnpm run ci` before a push: GitHub runs only what a Mac cannot, the tests in WebKit. A run there costs the owner minutes, so
   push a finished round, not every commit.
 - WebKit runs on GitHub, not on a Mac: recorded pages leave graphics memory behind until the window system stops and the
   owner is logged out (`tests/support/browsers.ts`). For a fault that only WebKit has: `WEBKIT=1 pnpm test components/<name>`,
