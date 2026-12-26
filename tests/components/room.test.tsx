@@ -144,7 +144,19 @@ describe.each(packagedDesigns)('Room in the look of $id', (design) => {
       }
     }
     const input = slot('number-field-input') as HTMLInputElement;
-    expect(input.scrollWidth, 'the whole number').toBeLessThanOrEqual(input.clientWidth);
+    // `scrollWidth` is in whole pixels, and WebKit rounds it up: 47 for a number that fits in 46.6.
+    const { font, fontFeatureSettings, fontVariantNumeric, letterSpacing, paddingLeft, paddingRight } =
+      getComputedStyle(input);
+    const number = document.createElement('span');
+    number.textContent = input.value;
+    Object.assign(number.style, { position: 'absolute', whiteSpace: 'pre' });
+    Object.assign(number.style, { font, fontFeatureSettings, fontVariantNumeric, letterSpacing });
+    document.body.append(number);
+    const wide = number.getBoundingClientRect().width;
+    number.remove();
+    const room = input.getBoundingClientRect().width - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight);
+    expect(wide).toBeGreaterThan(20);
+    expect(wide, 'the whole number').toBeLessThanOrEqual(room);
     const unit = slot('number-field-unit').getBoundingClientRect();
     const stepper = document.querySelector('[data-slot="number-field-increase"]')?.getBoundingClientRect();
     expect(unit.width).toBeGreaterThan(20);
