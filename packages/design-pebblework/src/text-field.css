@@ -1,0 +1,233 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='text-field'] {
+      --_h: var(--pb-control-box-md, var(--ui-control-md));
+      --_r: min(var(--ui-radius-md), calc(var(--_h) * 0.3));
+      --_edge: var(--ui-color-border-control);
+      --_line: 1px;
+      --_inset: calc(var(--_h) * 0.28);
+      --_face: var(--ui-color-raised);
+
+      position: relative;
+      isolation: isolate;
+      block-size: var(--_h);
+      border: 1px solid var(--_edge);
+      border-radius: var(--_r);
+      background: color-mix(in srgb, var(--ui-color-text) var(--_veil, 0%), var(--_face)) border-box;
+      box-shadow: inset 0 0 0 calc(var(--_line) - 1px) var(--_edge);
+      color: var(--ui-color-text);
+      font-size: var(--pb-field-text);
+      line-height: var(--ui-leading-ui-lg);
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* Small to the eye, large enough for a finger. Below the text, so that a press still goes to it. */
+      &:not([data-appearance='cell'])::after {
+        position: absolute;
+        z-index: -1;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+        content: '';
+      }
+
+      &:is(:focus-within, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='text-field'][data-size='xs'] {
+      --_h: var(--pb-control-box-xs, var(--ui-control-xs));
+    }
+
+    [data-slot='text-field'][data-size='sm'] {
+      --_h: var(--pb-control-box-sm, var(--ui-control-sm));
+    }
+
+    [data-slot='text-field'][data-size='lg'] {
+      --_h: var(--pb-control-box-lg, var(--ui-control-lg));
+    }
+
+    @media (pointer: fine) {
+      [data-slot='text-field'][data-size='xs'] {
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      [data-slot='text-field'][data-size='sm'] {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+    }
+
+    [data-slot='text-field'][data-appearance='cell'] {
+      --_face: transparent;
+      --_edge: transparent;
+      --_h: 100%;
+      --_r: var(--pb-radius-inner);
+      --_inset: var(--pb-cell-pad);
+      --_box: var(--ui-row-xs);
+
+      min-block-size: var(--ui-row-xs);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &:is(:focus-within, [data-look='focus']) {
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='text-field'][data-appearance='chip'] {
+      --_h: var(--ui-control-sm);
+      --_r: calc(var(--_h) * 0.5);
+      --_inset: 12px;
+
+      inline-size: auto;
+      max-inline-size: 100%;
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='text-field'][data-readonly] {
+      --_face: transparent;
+      --_edge: var(--ui-color-border);
+    }
+
+    [data-slot='text-field'][data-disabled] {
+      --_face: var(--ui-color-selected);
+      --_edge: transparent;
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      > * {
+        color: inherit;
+      }
+    }
+
+    /* Wrong: a thicker edge as well as another colour, and the words below it. Only Base UI knows whether a value in a form
+     * is wrong, and it tells the input. */
+    [data-slot='text-field']:is([data-invalid], :has(> [data-invalid])) {
+      --_edge: var(--ui-color-danger);
+      --_line: 2px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='text-field']:is([data-invalid], :has(> [data-invalid])) {
+        border-width: 3px;
+      }
+
+      [data-slot='text-field'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+
+    [data-slot='text-field'] {
+      cursor: text;
+    }
+
+    [data-slot='text-field-input'] {
+      block-size: 100%;
+      padding-inline: var(--_inset);
+      outline: none;
+
+      /* `ui` paints the placeholder with this token. Firefox does not paint a `::placeholder` rule of a design. */
+      :is([data-disabled] > &, &[data-disabled]) {
+        --ui-color-text-placeholder: currentcolor;
+      }
+    }
+
+    :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix']) {
+      color: var(--ui-color-text-secondary);
+      white-space: nowrap;
+    }
+
+    [data-slot='text-field-prefix'] {
+      padding-inline-start: var(--_inset);
+
+      + [data-slot='text-field-input'] {
+        padding-inline-start: 8px;
+      }
+
+      :is([data-size='xs'], [data-size='sm'], [data-appearance='cell'], [data-appearance='chip'])
+        > &
+        > :is(svg, [data-slot='icon']) {
+        --pb-line: 2.4;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* The button to empty it has air of its own. */
+    [data-slot='text-field-input']:has(+ [data-slot='text-field-clear']) {
+      padding-inline-end: 0;
+    }
+
+    [data-slot='text-field-suffix'] {
+      padding-inline-end: var(--_inset);
+    }
+
+    [data-slot='text-field-clear'] {
+      position: relative;
+      inline-size: 24px;
+      block-size: 24px;
+      margin-inline-end: calc((var(--_box, var(--_h)) - 24px) / 2);
+      border-radius: 12px;
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+
+      > [data-slot='icon'] {
+        --pb-line: 2.4;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &::after {
+        position: absolute;
+        inset: calc((24px - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &:hover {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+    }
+
+    /* Searching is the one field that is a pill: you leave it again at once. In a cell the grid is the frame. */
+    [data-slot='text-field'][data-kind='search']:not([data-appearance='cell']) {
+      --_r: calc(var(--_h) * 0.5);
+      --_inset: calc(var(--_h) * 0.33);
+
+      &:not([data-readonly], [data-disabled]) {
+        --_face: var(--ui-color-surface);
+      }
+
+      /* As high as the buttons beside it, also inside a `Field`. */
+      &[data-appearance='form'] {
+        --_h: var(--ui-control-md);
+
+        &[data-size='xs'] {
+          --_h: var(--ui-control-xs);
+        }
+
+        &[data-size='sm'] {
+          --_h: var(--ui-control-sm);
+        }
+
+        &[data-size='lg'] {
+          --_h: var(--ui-control-lg);
+        }
+      }
+    }
+
+    [data-slot='text-field'][data-appearance='chip'] > [data-slot='text-field-input'] {
+      field-sizing: content;
+      min-inline-size: 6ch;
+      max-inline-size: 28ch;
+    }
+  }
+}

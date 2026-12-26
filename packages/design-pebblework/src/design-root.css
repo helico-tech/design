@@ -1,0 +1,95 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    :scope:is(:root, [data-slot='design-root'], [data-slot='portal-scope'], [data-slot='app-shell']) {
+      /* Springs. A token can only be a cubic Bezier, so these live here. Damping 0.8 goes 1.5% too far, 0.6 goes 9.5%. */
+      --pb-ease-spring: linear(
+        0,
+        0.016 2.5%,
+        0.069 5.5%,
+        0.174 9.5%,
+        0.538 21.3%,
+        0.687 27%,
+        0.799 32.5%,
+        0.885 38.3%,
+        0.949 44.8%,
+        0.991 52.5%,
+        1.013 63.2%,
+        1.006 94.3%,
+        1
+      );
+      --pb-ease-pop: linear(
+        0,
+        0.013 1.8%,
+        0.063 4%,
+        0.159 6.8%,
+        0.349 11%,
+        0.639 17.3%,
+        0.796 21.3%,
+        0.912 25%,
+        0.997 28.7%,
+        1.055 32.8%,
+        1.088 37.3%,
+        1.093 43%,
+        1.007 66.8%,
+        0.991 80.5%,
+        1
+      );
+
+      /* Hover and press: a layer of the text colour of the control itself. A finger does not hover: after a tap `:hover`
+       * stays on until the next tap. */
+      --pb-veil-hover: 8%;
+      --pb-veil-active: 12%;
+
+      /* Icons have lines of about 1.7 px at every size, near the stems of the words beside them. */
+      --pb-line: 2;
+
+      &[data-density='compact'] {
+        --pb-line: 2.2;
+      }
+
+      @media (pointer: coarse) {
+        --pb-veil-hover: 0%;
+        --pb-line: 1.75;
+      }
+
+      color: var(--ui-color-text);
+      font-family: var(--ui-font-ui);
+      font-size: var(--ui-text-ui-md);
+      font-style: normal;
+      font-weight: var(--ui-weight-regular);
+      font-variant: normal;
+      font-synthesis: weight style small-caps;
+      line-height: var(--ui-leading-ui-md);
+      letter-spacing: normal;
+      text-align: start;
+      text-transform: none;
+      accent-color: var(--ui-color-accent);
+      caret-color: auto;
+      cursor: auto;
+      scrollbar-color: var(--ui-color-border-control) transparent;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :scope:root,
+    :scope[data-slot='design-root'][data-painted] {
+      background: var(--ui-color-canvas);
+    }
+
+    /* A selection is a tint here, also with a local accent. */
+    :scope:not([data-accent='default'], :root) {
+      --ui-color-selection-focused: var(--ui-color-accent-tint);
+      --ui-color-on-selection-focused: var(--ui-color-accent-text);
+    }
+
+    /* Our own icons and the ones from Lucide that apps bring. The weight goes with the size of the icon: 24 units are 16, 18
+     * or 20 px. */
+    svg[stroke-width='2'] {
+      stroke-width: var(--pb-line);
+    }
+
+    ::selection {
+      background: var(--ui-color-text-selection);
+    }
+  }
+}

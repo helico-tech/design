@@ -1,0 +1,156 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='dialog-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='dialog-viewport'] {
+      container: pb-dialog / inline-size;
+    }
+
+    [data-slot='dialog'] {
+      --_pad: 24px;
+
+      inline-size: min(560px, 100% - 32px);
+      max-block-size: calc(100% - 64px);
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      outline: none;
+      transition:
+        opacity var(--ui-duration-fast) var(--ui-ease-standard),
+        transform var(--ui-duration-slow) var(--pb-ease-spring);
+
+      [data-density='compact'] & {
+        --_pad: 16px;
+      }
+
+      &[data-size='sm'] {
+        inline-size: min(400px, 100% - 32px);
+      }
+
+      &[data-size='lg'] {
+        inline-size: min(800px, 100% - 32px);
+      }
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+      }
+
+      &[data-ending-style] {
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      /* Another dialog stands in front of this one. It stays in view, under the scrim. */
+      &[data-nested-dialog-open]::after {
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        background: var(--ui-color-scrim);
+        content: '';
+      }
+
+      /* The close button, the last element. Its middle is in line with the title, and its cross with the end of the fields. */
+      > [data-slot='icon-button']:last-child {
+        --_size: var(--ui-control-sm);
+        /* As large as the cross of a drawer. */
+        --ui-icon-sm: var(--ui-icon-md);
+
+        position: absolute;
+        inset-block-start: calc(var(--_pad) + var(--ui-leading-ui-xl) / 2 - var(--_size) / 2);
+        inset-inline-end: calc(var(--_pad) + var(--ui-icon-md) / 2 - var(--_size) / 2);
+
+        svg {
+          --pb-line: 2;
+        }
+      }
+    }
+
+    [data-slot='dialog-header'] {
+      display: grid;
+      flex: none;
+      gap: 4px;
+      padding: var(--_pad) var(--_pad) 0;
+      padding-inline-end: calc(var(--_pad) + var(--ui-control-md));
+    }
+
+    [data-slot='dialog-title'] {
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xl);
+    }
+
+    [data-slot='dialog-description'] {
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    /*
+     * The gap of 2 px between two stones shows where more text is hidden. Two covers move with the text, and hide the gaps
+     * at the start and at the end of it. The padding has room for a ring of the focus, which this box would cut.
+     */
+    [data-slot='dialog-body'] {
+      --_cover: linear-gradient(var(--ui-color-overlay) 0 0);
+      --_seam: linear-gradient(var(--ui-color-canvas) 0 0);
+
+      margin-block-start: 8px;
+      padding: 8px var(--_pad);
+      background:
+        var(--_cover) 0 0 / 100% var(--pb-gap) local,
+        var(--_cover) 0 100% / 100% var(--pb-gap) local,
+        var(--_seam) 0 0 / 100% var(--pb-gap) scroll,
+        var(--_seam) 0 100% / 100% var(--pb-gap) scroll;
+      background-repeat: no-repeat;
+      scrollbar-width: thin;
+
+      &:last-child,
+      &:nth-last-child(2):not(:has(+ [data-slot='dialog-footer'])) {
+        padding-block-end: var(--_pad);
+      }
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-md);
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='dialog-footer'] {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      padding: 16px var(--_pad) var(--_pad);
+    }
+
+    /* A phone: from below, close to the thumb, and the buttons share the width. */
+    @container pb-dialog (inline-size < 600px) {
+      [data-slot='dialog'][data-size] {
+        align-self: end;
+        inline-size: 100%;
+        max-block-size: calc(100% - 32px);
+        padding-block-end: env(safe-area-inset-bottom);
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+
+        &:is([data-starting-style], [data-ending-style]) {
+          opacity: 1;
+          transform: translateY(100%);
+        }
+      }
+
+      [data-slot='dialog-footer'] > * {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}

@@ -1,0 +1,93 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='breadcrumbs'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* The words, not the pointer targets, stand above the title. */
+    [data-slot='breadcrumbs-list'] {
+      margin-inline-start: -8px;
+      gap: 2px;
+    }
+
+    [data-slot='breadcrumbs-item'] {
+      gap: 2px;
+
+      > [data-slot='breadcrumbs-text'] {
+        padding-inline: 8px;
+      }
+
+      &[data-selected] {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='breadcrumbs-link'] {
+      min-block-size: 28px;
+      padding: 5px 8px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        border-radius: 6px;
+        background: var(--ui-color-active);
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 0;
+      }
+
+      @media (pointer: coarse) {
+        min-block-size: var(--ui-target-size);
+        padding-block: 13px;
+        border-radius: 22px;
+      }
+    }
+
+    /* The arrow back, when there is room for one step only: `ui` then shows just the level above. */
+    [data-slot='breadcrumbs-back'] {
+      margin-block-start: -2px;
+      margin-inline-end: 4px;
+      color: var(--ui-color-text-tertiary);
+
+      > [data-slot='icon'] {
+        --pb-line: 2.25;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    [data-slot='breadcrumbs-separator'] {
+      color: var(--ui-color-text-tertiary);
+
+      > [data-slot='icon'] {
+        --pb-line: 2.25;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* The shell leaves out the page itself, so the last item is its parent. An arrow after it would point at nothing. */
+    [data-slot='breadcrumbs-item']:last-child > [data-slot='breadcrumbs-separator'] {
+      display: none;
+    }
+
+    /* The bar of a phone is narrower than the page by that much. */
+    :scope[data-narrow] [data-slot='breadcrumbs-list'] {
+      margin-inline-start: 0;
+    }
+  }
+}

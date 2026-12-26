@@ -1,0 +1,242 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='sidebar'] {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 8px 12px 12px;
+
+      [data-density='compact'] & {
+        gap: 12px;
+        padding-inline: 8px;
+      }
+    }
+
+    [data-slot='sidebar-section'] {
+      min-inline-size: 0;
+    }
+
+    [data-slot='sidebar-section-label'] {
+      min-block-size: 28px;
+      padding-inline: 16px 8px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='sidebar-section-toggle'] {
+      inline-size: max(28px, var(--ui-target-size));
+      block-size: max(28px, var(--ui-target-size));
+      border-radius: 14px;
+      cursor: pointer;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      > [data-slot='icon'] {
+        inline-size: 18px;
+        block-size: 18px;
+        transition: rotate var(--ui-duration-base) var(--pb-ease-spring);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        border-radius: 6px;
+        background: var(--ui-color-active);
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='sidebar-list'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--pb-gap);
+    }
+
+    [data-slot='sidebar-item'] {
+      --_h: var(--pb-nav-row);
+
+      gap: 12px;
+      min-block-size: var(--_h);
+      padding-inline: 15px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-md);
+      background: var(--_face, transparent);
+      color: var(--ui-color-text);
+      cursor: pointer;
+      user-select: none;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      [data-density='compact'] & {
+        gap: 8px;
+        padding-inline: 11px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+      }
+
+      /* Tint, shape, weight and a heavier icon: four signs, because the tint alone has only 1.2:1. */
+      &[data-selected] {
+        --_face: color-mix(in srgb, currentcolor var(--_veil, 0%), var(--pb-lime));
+
+        border-radius: calc(var(--_h) * 0.5);
+        color: var(--pb-on-lime);
+        font-weight: var(--ui-weight-strong);
+
+        &:is(:hover, [data-look='hover']) {
+          --_veil: var(--pb-veil-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_veil: var(--pb-veil-active);
+        }
+      }
+
+      &:is(:active, [data-look='active']) {
+        border-radius: calc(var(--_h) * 0.2);
+        transition-duration: var(--ui-duration-fast);
+
+        &:not([data-selected]) {
+          --_face: var(--ui-color-active);
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+
+      &[data-disabled] {
+        --_face: transparent;
+
+        border-radius: var(--ui-radius-md);
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='sidebar-item-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      /* A status colours the icon too: a cancelled one has no badge, and a strip of icons shows none. */
+      [data-tone='warning'] > & {
+        color: var(--ui-color-warning-text);
+      }
+
+      [data-tone='danger'] > & {
+        color: var(--ui-color-danger-text);
+      }
+
+      :is([data-selected], [data-disabled]) > & {
+        color: inherit;
+      }
+
+      /* An app icon is a drawing with lines: a filled one is not ours to make, so it gets heavier. */
+      [data-selected] > & {
+        --pb-line: 2.5;
+      }
+    }
+
+    [data-slot='sidebar-item-label'] {
+      text-align: start;
+    }
+
+    [data-slot='sidebar-item-badge'] {
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--ui-color-active);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xs);
+
+      [data-selected] > & {
+        background: var(--pb-on-lime);
+        color: var(--pb-lime);
+      }
+
+      /* A status is a solid stone, so that it is found among the counts, and stays one in the item that is open. */
+      [data-tone='warning'] > & {
+        background: var(--ui-color-warning-text);
+        color: var(--ui-color-warning-tint);
+      }
+
+      [data-tone='danger'] > & {
+        background: var(--ui-color-danger-text);
+        color: var(--ui-color-danger-tint);
+      }
+
+      [data-disabled] > & {
+        background: var(--ui-color-hover);
+        color: inherit;
+      }
+    }
+
+    /* Cancelled: struck through and still easy to read. */
+    [data-slot='sidebar-item'][data-struck] s {
+      color: var(--ui-color-text-secondary);
+      text-decoration-thickness: 1px;
+
+      :is([data-selected], [data-disabled]) & {
+        color: inherit;
+      }
+    }
+
+    /* Closed: a pill of 56 by 32 around each icon. */
+    [data-slot='sidebar'][data-rail] {
+      padding-inline: 8px;
+
+      [data-slot='sidebar-section-label'] {
+        min-block-size: 0;
+        block-size: 0;
+        overflow: hidden;
+      }
+
+      [data-slot='sidebar-item'] {
+        padding-inline: 0;
+      }
+
+      [data-slot='sidebar-section'] + [data-slot='sidebar-section'] {
+        padding-block-start: 12px;
+        box-shadow: 0 -2px 0 -1px var(--ui-color-border);
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      [data-slot='sidebar-item'][data-selected] {
+        box-shadow: inset 0 0 0 2px currentcolor;
+      }
+    }
+
+    @media (forced-colors: active) {
+      /* The browser would draw every clear border, and a list is no row of boxes. */
+      [data-slot='sidebar-item'] {
+        border-color: Canvas;
+      }
+
+      [data-slot='sidebar-item'][data-selected]:not([data-disabled]) {
+        background: Highlight;
+        color: HighlightText;
+        outline-color: CanvasText;
+        forced-color-adjust: none;
+
+        > [data-slot='sidebar-item-badge'] {
+          background: HighlightText;
+          color: Highlight;
+        }
+      }
+
+      [data-slot='sidebar-item'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

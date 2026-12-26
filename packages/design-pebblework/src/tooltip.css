@@ -1,0 +1,55 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='tooltip-positioner'] {
+      outline: none;
+      /* It never answers to the pointer, so it cannot cover the control below it. */
+      pointer-events: none;
+    }
+
+    /* Dark on light and light on dark, so that it is never taken for a menu. */
+    [data-slot='tooltip'] {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      max-inline-size: min(280px, var(--available-width));
+      padding: 5px 11px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: var(--ui-color-text);
+      color: var(--ui-color-canvas);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+      transform-origin: var(--transform-origin);
+      transition:
+        opacity var(--ui-duration-fast) var(--ui-ease-standard),
+        scale var(--ui-duration-base) var(--pb-ease-spring);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        scale: 0.9;
+      }
+
+      &[data-instant] {
+        transition: none;
+      }
+    }
+
+    [data-slot='tooltip-shortcut'] {
+      display: flex;
+      flex: none;
+      gap: 2px;
+      margin-inline-end: -4px;
+    }
+
+    /* A key is a small stone. It is as high as the line, so a tooltip with keys is not taller than one without. */
+    [data-slot='tooltip-key'] {
+      min-inline-size: 16px;
+      padding-inline: 4px;
+      border-radius: 5px;
+      background: color-mix(in srgb, currentcolor 18%, transparent);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+  }
+}

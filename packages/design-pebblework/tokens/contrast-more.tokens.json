@@ -1,0 +1,34 @@
+{
+  "ui": {
+    "color": {
+      "text": {
+        "$type": "color",
+        "$value": "{pb.more-text}"
+      },
+      "text-secondary": {
+        "$type": "color",
+        "$value": "{pb.more-text-secondary}"
+      },
+      "text-tertiary": {
+        "$type": "color",
+        "$value": "{pb.more-text-tertiary}"
+      },
+      "text-placeholder": {
+        "$type": "color",
+        "$value": "{pb.more-text-placeholder}"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "{pb.more-separator}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{pb.more-border}"
+      },
+      "border-control": {
+        "$type": "color",
+        "$value": "{pb.more-border-control}"
+      }
+    }
+  }
+}

@@ -1,0 +1,185 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='button'] {
+      /* 5-3-2: half the height at rest, 0.3 of it when on, 0.2 while pressed. A radius of 9999 px cannot animate. */
+      --_h: var(--ui-control-md);
+      --_r: 0.5;
+      --_face: var(--pb-tonal);
+      --_text: var(--pb-on-tonal);
+      --_veil: 0%;
+      --_over: var(--_text);
+
+      gap: 8px;
+      block-size: var(--_h);
+      padding-inline: calc(var(--_h) * 0.45);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+      border: 1px solid transparent;
+      border-radius: calc(var(--_h) * var(--_r));
+      background: color-mix(in srgb, var(--_over) var(--_veil), var(--_face)) border-box;
+      color: var(--_text);
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      /* Release: slow and round. Press: fast, see :active. */
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* Small to the eye, large enough for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--pb-veil-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: var(--pb-veil-active);
+        --_r: 0.2;
+        transition-duration: var(--ui-duration-fast), 0s;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &[data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+      }
+    }
+
+    /* A dialog lies on a darker sand, where the second tone would almost disappear. */
+    :is([data-slot='dialog'], [data-slot='confirm-dialog'])
+      [data-slot='button'][data-variant='secondary']:not([data-tone='danger']) {
+      --_face: color-mix(in srgb, var(--pb-on-tonal) 7%, var(--pb-tonal));
+    }
+
+    [data-slot='button'][data-variant='primary'] {
+      --_face: var(--ui-color-accent);
+      --_text: var(--ui-color-on-accent);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-accent-hover);
+        --_veil: 0%;
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-accent-active);
+        --_veil: 0%;
+      }
+
+      &[data-tone='danger'] {
+        --_face: var(--ui-color-danger);
+        --_text: var(--ui-color-on-danger);
+        /* Darker in light and lighter in dark, as the green one. */
+        --_over: var(--ui-color-text);
+
+        &:is(:hover, [data-look='hover']) {
+          --_veil: var(--pb-veil-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_veil: var(--pb-veil-active);
+        }
+      }
+    }
+
+    [data-slot='button'][data-variant='ghost'] {
+      --_face: transparent;
+
+      --_text: var(--ui-color-accent-text);
+
+      &[data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='button'][data-size='xs'] {
+      --_h: var(--ui-control-xs);
+
+      gap: 4px;
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='button'][data-size='sm'] {
+      --_h: var(--ui-control-sm);
+
+      gap: 6px;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='button'][data-size='lg'] {
+      --_h: var(--ui-control-lg);
+    }
+
+    [data-slot='button-icon'] {
+      &:first-child {
+        margin-inline-start: -4px;
+      }
+
+      &:not(:first-child) {
+        margin-inline-end: -4px;
+      }
+
+      :is([data-size='xs'], [data-size='sm']) > & {
+        --pb-line: 2.4;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    [data-slot='button-label'] {
+      text-align: center;
+    }
+
+    [data-slot='button'][data-size][data-disabled]:not([data-loading]) {
+      --_face: var(--ui-color-selected);
+      --_text: var(--ui-color-text-disabled);
+      --_veil: 0%;
+      --_r: 0.5;
+      cursor: default;
+
+      &[data-variant='ghost'] {
+        --_face: transparent;
+      }
+    }
+
+    /* Busy: it stays in the pressed shape until the work is done. */
+    [data-slot='button'][data-loading] {
+      --_r: 0.2;
+      --_veil: 0%;
+      cursor: progress;
+
+      > :is([data-slot='button-label'], [data-slot='button-icon']) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='button-spinner'] {
+      color: inherit;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='button'][data-variant='primary']:not([data-disabled]) {
+        background: ButtonText;
+        color: ButtonFace;
+        outline-color: Highlight;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='button'][data-disabled]:not([data-loading]) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+}

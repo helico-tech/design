@@ -1,0 +1,114 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='toolbar'] {
+      gap: var(--pb-gap);
+    }
+
+    [data-slot='toolbar-group'] {
+      gap: var(--pb-gap);
+    }
+
+    /* No line: a wider gap. It starts a new block. */
+    [data-slot='toolbar-separator'] {
+      inline-size: 10px;
+      block-size: 1px;
+    }
+
+    /*
+     * Neighbours are one block of stones: round outside, 4 px where they meet. The one you press gets smaller corners. The
+     * main action never joins, and what has no room (`data-overflow`) is in the page but not on the screen. The views of a
+     * page and the bar for the thumb are blocks as well when they show icons.
+     */
+    [data-slot='toolbar']:is([data-display='label'], [data-part='views'] *, [data-region='contentFooter'] *)
+      :is([data-slot='button'], [data-slot='icon-button']):not([data-variant='primary']):not(
+        :active,
+        [data-look='active'],
+        [data-pressed]
+      ) {
+      &:has(+ :is([data-slot='button'], [data-slot='icon-button']):not([data-variant='primary'], [data-overflow])) {
+        border-start-end-radius: var(--pb-radius-inner);
+        border-end-end-radius: var(--pb-radius-inner);
+      }
+
+      :is([data-slot='button'], [data-slot='icon-button']):not([data-variant='primary'], [data-overflow]) + & {
+        border-start-start-radius: var(--pb-radius-inner);
+        border-end-start-radius: var(--pb-radius-inner);
+      }
+
+      /* Between the last stone and "More" stand only hidden ones. */
+      &:has(+ [data-overflow]):has(~ [data-overflow-menu]:not([data-overflow])):not(
+          :has(~ [data-variant='primary']:not([data-overflow]))
+        ) {
+        border-start-end-radius: var(--pb-radius-inner);
+        border-end-end-radius: var(--pb-radius-inner);
+      }
+
+      :is([data-slot='button'], [data-slot='icon-button']):not([data-variant='primary'], [data-overflow])
+        ~ [data-overflow]
+        + &[data-overflow-menu] {
+        border-start-start-radius: var(--pb-radius-inner);
+        border-end-start-radius: var(--pb-radius-inner);
+      }
+    }
+
+    /* On, with its name: it lets go of the block and has its own shape and tone. */
+    [data-slot='toolbar'] [data-slot='button'][data-pressed]:not([data-disabled]) {
+      --_face: var(--pb-tonal-on);
+      --_text: var(--pb-on-tonal-on);
+
+      &:not(:active, [data-look='active']) {
+        --_r: 0.3;
+      }
+    }
+
+    /* Circles without a ground of their own do not touch each other. */
+    [data-slot='toolbar']:is([data-display='icon'], [data-display='primaryLabel']) {
+      &:not([data-part='views'] *, [data-region='contentFooter'] *),
+      &:not([data-part='views'] *, [data-region='contentFooter'] *) > [data-slot='toolbar-group'] {
+        gap: 4px;
+      }
+    }
+
+    /* On a bar for the thumb and among views, every one is a stone. */
+    :is([data-part='views'], [data-region='contentFooter'])
+      :is([data-slot='button'], [data-slot='icon-button']):not(
+        [data-variant='primary'],
+        [data-pressed],
+        [data-disabled]
+      ) {
+      --_face: var(--pb-tonal);
+
+      &:not([data-tone='danger']) {
+        --_text: var(--pb-on-tonal);
+      }
+    }
+
+    /* The main action never joins: not with the stone before it, and not with "More". A separator has that room already. */
+    [data-slot='toolbar'] {
+      > :not([data-overflow]) ~ [data-variant='primary'],
+      > [data-variant='primary']:not([data-overflow]) ~ [data-overflow-menu] {
+        margin-inline-start: 8px;
+      }
+
+      > [data-slot='toolbar-separator']:not([data-overflow]) + [data-variant='primary'] {
+        margin-inline-start: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='toolbar-separator'] {
+        inline-size: 1px;
+        block-size: 24px;
+        margin-inline: 5px;
+        background: CanvasText;
+      }
+
+      [data-slot='toolbar'] [data-slot='button'][data-pressed]:not([data-disabled]) {
+        background: Highlight;
+        color: HighlightText;
+        outline-color: CanvasText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

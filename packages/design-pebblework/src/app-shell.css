@@ -1,0 +1,525 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    :scope[data-slot='app-shell'] {
+      background: var(--ui-color-canvas);
+
+      &[data-narrow] {
+        --ui-pane-padding: 16px;
+        --ui-text-ui-2xl: 28px;
+        --ui-leading-ui-2xl: 36px;
+        --pb-stone-pad: 16px;
+      }
+    }
+
+    [data-slot='app-shell-skip-link'] {
+      padding: 12px 20px;
+      border-radius: 24px;
+      background: var(--ui-color-accent);
+      color: var(--ui-color-on-accent);
+      font-weight: var(--ui-weight-strong);
+
+      &:is(:focus, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    /* ---- Bars ---- */
+
+    [data-slot='app-shell-bar'] {
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='app-shell-row'],
+    [data-slot='app-shell-side'] {
+      gap: 12px;
+
+      [data-density='compact'] & {
+        gap: 8px;
+      }
+    }
+
+    [data-region='sidebarBar'] {
+      --ui-icon-sm: var(--ui-icon-md);
+
+      padding-block: 24px 12px;
+      padding-inline: 20px 12px;
+
+      [data-density='compact'] & {
+        padding-block: 12px 4px;
+        padding-inline: 12px 8px;
+      }
+
+      /* The strip is one icon wide: the mark above, the button below it. */
+      [data-state='rail'] > & {
+        padding: 16px 0 8px;
+
+        [data-slot='app-shell-row'] {
+          flex-direction: column;
+        }
+
+        [data-slot='app-shell-side'] {
+          margin: 0;
+        }
+      }
+    }
+
+    [data-region='contentBar'] {
+      container: pb-content-bar / inline-size;
+      gap: 4px;
+      padding: 20px var(--ui-pane-padding) 0;
+
+      [data-density='compact'] & {
+        padding-block-start: 12px;
+      }
+
+      [data-narrow] & {
+        min-block-size: 56px;
+        justify-content: center;
+        padding: 4px 8px;
+      }
+    }
+
+    /* Little room beside the title: a smaller name and smaller buttons, before the name is cut. */
+    @container pb-content-bar (inline-size < 680px) {
+      [data-region='contentBar'] > [data-slot='app-shell-row'] {
+        gap: 12px;
+      }
+
+      :scope:not([data-density='compact'])
+        [data-region='contentBar']
+        > [data-slot='app-shell-row']:not(:has([data-part='breadcrumbs'])) {
+        --ui-text-ui-2xl: 26px;
+        --ui-leading-ui-2xl: 32px;
+        --ui-text-ui-lg: var(--ui-text-ui-md);
+        --ui-leading-ui-lg: var(--ui-leading-ui-md);
+        --ui-control-lg: var(--ui-control-md);
+        --pb-control-hero: var(--ui-control-md);
+      }
+
+      [data-region='contentBar'] [data-part='search'] {
+        min-inline-size: 100px;
+      }
+    }
+
+    [data-region='pageHeader'] {
+      padding: 8px var(--ui-pane-padding) 0;
+    }
+
+    /* The path is small text, and so is what stands beside it. */
+    [data-region='contentBar'] > [data-slot='app-shell-row']:has([data-part='breadcrumbs']) {
+      --ui-control-lg: var(--ui-control-sm);
+    }
+
+    /* Views and filters: below the title, and smaller than the main action next to it. */
+    :is([data-region='contentBar'], [data-region='pageHeader'])
+      > [data-slot='app-shell-row']:has([data-part='views'], [data-part='viewActions']) {
+      --ui-control-lg: var(--ui-control-md);
+
+      margin-block-start: 8px;
+
+      /* Smaller to the eye than the bar for the thumb. A finger still finds 44 px. */
+      [data-narrow] & {
+        --ui-control-md: var(--ui-control-sm);
+      }
+    }
+
+    /* The icon, not the circle around it, ends where the page ends. */
+    :scope:not([data-narrow]) [data-region='contentBar'] [data-part='inspectorToggle']:last-child {
+      position: relative;
+      inset-inline-end: calc((var(--ui-icon-md) - var(--ui-control-lg)) / 2);
+    }
+
+    /* A page without a sidebar has no menu on a phone. What stood in it gets a row of its own, and the search takes the room. */
+    :scope[data-narrow]
+      [data-region='contentBar']
+      > [data-slot='app-shell-row']:has([data-part='search'], [data-part='account']) {
+      padding: 0 8px 4px;
+
+      > [data-side='end']:has([data-part='search']) {
+        flex: 1;
+      }
+
+      [data-part='search'] {
+        max-inline-size: none;
+      }
+    }
+
+    [data-region='sidebarFooter'] {
+      gap: 8px;
+      padding: 8px 12px 12px;
+
+      /* In a drawer the list usually goes on below the search. The seam of 2 px shows where it is cut. */
+      [data-slot='app-shell-drawer'] & {
+        z-index: 1;
+        box-shadow: 0 calc(-1 * var(--pb-gap)) 0 var(--ui-color-canvas);
+      }
+
+      :is([data-slot='app-shell-side'], [data-slot='app-shell-part'], [data-slot='app-shell-part'] > *) {
+        flex: 1;
+        min-inline-size: 0;
+      }
+
+      [data-slot='text-field'] {
+        inline-size: 100%;
+        max-inline-size: none;
+      }
+
+      /* The person is a stone of its own at the foot of the column. */
+      [data-part='account'] > [data-slot='button'] {
+        --_h: max(var(--pb-nav-row), 48px);
+        --_r: 0.3;
+        --_face: color-mix(in srgb, var(--ui-color-text) 6%, transparent);
+        --_text: var(--ui-color-text);
+
+        justify-content: flex-start;
+        padding-inline: 15px;
+
+        &:is(:active, [data-look='active']) {
+          --_r: 0.2;
+        }
+      }
+
+      /* A name without a button stands below the names of the pages. */
+      [data-part='account'] > :not([data-slot='button'], [data-slot='icon-button']) {
+        padding: 8px 16px;
+      }
+
+      [data-density='compact'] & {
+        padding: 4px 8px 8px;
+
+        [data-part='account'] > [data-slot='button'] {
+          --_h: max(36px, var(--ui-control-md));
+
+          padding-inline: 11px;
+        }
+
+        [data-part='account'] > :not([data-slot='button'], [data-slot='icon-button']) {
+          padding-inline: 12px;
+        }
+      }
+    }
+
+    /* The strip has room for one letter: the person is a circle with an initial. Screen readers still hear the whole name. */
+    [data-state='rail'] > [data-region='sidebarFooter'] {
+      padding-inline: 0;
+
+      [data-slot='app-shell-side'] {
+        justify-content: center;
+      }
+
+      [data-part='account'] {
+        flex: none;
+
+        > :not([data-slot='icon-button']):not(:has([data-slot='button-icon'], svg, img)) {
+          --_size: var(--ui-control-md);
+          --_h: var(--_size);
+          --_r: 0.5;
+          --_face: var(--ui-color-brand);
+          --_text: var(--ui-color-on-brand);
+
+          display: block;
+          flex: none;
+          overflow: hidden;
+          inline-size: var(--_size);
+          block-size: var(--_size);
+          padding: 0;
+          border: 0;
+          border-radius: calc(var(--_size) * var(--_r));
+          background-color: color-mix(in srgb, var(--_text) var(--_veil, 0%), var(--_face));
+          color: var(--_text);
+          font-size: 0;
+          font-weight: var(--ui-weight-strong);
+          line-height: var(--_size);
+          text-align: center;
+
+          &::first-letter,
+          > [data-slot='button-label']::first-letter {
+            font-size: var(--ui-text-ui-lg);
+          }
+
+          > [data-slot='button-label'] {
+            display: block;
+          }
+
+          &:is(:active, [data-look='active']) {
+            --_r: 0.2;
+          }
+        }
+      }
+    }
+
+    /* The main action is the largest pill on the page. */
+    :is([data-region='contentBar'], [data-region='contentFooter']) [data-slot='button'][data-variant='primary'] {
+      --_h: var(--pb-control-hero);
+
+      padding-inline: calc(var(--_h) * 0.38) calc(var(--_h) * 0.5);
+      font-size: var(--ui-text-ui-lg);
+    }
+
+    /*
+     * Phone: the bar for the thumb. Menu at the start, actions at the end, the main one with its name. It lies over the end of
+     * the page, so that the page is seen in its round corners.
+     */
+    [data-region='contentFooter'] {
+      container: pb-content-footer / inline-size;
+      /* All of one height. With the circles of a wider page, a second action has no room at 390 px. */
+      --pb-control-hero: var(--ui-control-lg);
+      --ui-icon-md: 20px;
+      --pb-line: 2;
+
+      position: relative;
+      z-index: 1;
+      margin-block-start: calc(-1 * var(--ui-radius-xl));
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      border-start-start-radius: var(--ui-radius-xl);
+      border-start-end-radius: var(--ui-radius-xl);
+      background: var(--ui-color-sidebar);
+      /* The seam of 2 px that every group of stones has. */
+      box-shadow: 0 calc(-1 * var(--pb-gap)) 0 var(--ui-color-canvas);
+
+      > [data-slot='app-shell-row'] {
+        gap: 8px;
+      }
+
+      [data-slot='toolbar-separator'] {
+        inline-size: 6px;
+      }
+    }
+
+    /* The smallest phones: the main action keeps its name when its ends are a little shorter. */
+    @container pb-content-footer (inline-size < 340px) {
+      [data-region='contentFooter'] [data-slot='button'][data-variant='primary'] {
+        padding-inline: 14px;
+      }
+    }
+
+    /* `ui` lets the search give way before the title is cut, down to this smallest width. */
+    [data-region='contentBar'] [data-part='search'] {
+      min-inline-size: 120px;
+      max-inline-size: 200px;
+    }
+
+    [data-slot='app-shell-brand'] {
+      gap: 12px;
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+
+      [data-state='rail'] & {
+        gap: 0;
+      }
+    }
+
+    /* The strip shows only the mark. A screen reader still hears the name. */
+    [data-state='rail'] [data-slot='app-shell-brand-name'] {
+      position: absolute;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+    }
+
+    /* The one stone that is not regular: the mark of the app. */
+    [data-slot='app-shell-brand-icon'] {
+      inline-size: 40px;
+      block-size: 40px;
+      padding: 8px;
+      border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%;
+      background: var(--ui-color-brand);
+      color: var(--ui-color-on-brand);
+
+      [data-density='compact'] & {
+        inline-size: 28px;
+        block-size: 28px;
+        padding: 5px;
+      }
+    }
+
+    [data-slot='app-shell-title'] {
+      font-size: var(--ui-text-ui-2xl);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-2xl);
+      letter-spacing: -0.011em;
+    }
+
+    [data-slot='app-shell-subtitle'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-lg);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    /* ---- Panes ---- */
+
+    [data-slot='app-shell-pane'] {
+      background: var(--ui-color-sidebar);
+      transition:
+        margin var(--ui-duration-slow) var(--pb-ease-spring),
+        inline-size var(--ui-duration-slow) var(--pb-ease-spring),
+        visibility var(--ui-duration-slow);
+
+      &[data-pane='inspector'] {
+        margin-block: 20px;
+
+        [data-density='compact'] & {
+          margin-block: 12px 16px;
+        }
+
+        border-start-start-radius: var(--ui-radius-xl);
+        border-end-start-radius: var(--ui-radius-xl);
+      }
+
+      [data-dragging] & {
+        transition: none;
+      }
+    }
+
+    [data-slot='app-shell-pane-scroll'] {
+      scrollbar-width: thin;
+
+      [data-pane='inspector'] > & {
+        padding: var(--pb-stone-pad);
+      }
+    }
+
+    [data-slot='app-shell-resizer'] {
+      /* No line at rest: the tints meet. A handle appears under the pointer. */
+      &::after {
+        position: absolute;
+        inset-block: calc(50% - 24px);
+        inset-inline-start: -2px;
+        inline-size: 4px;
+        border-radius: 2px;
+        content: '';
+        transition: inset-block var(--ui-duration-base) var(--pb-ease-spring);
+      }
+
+      &:is(:hover, [data-look='hover'])::after {
+        background: var(--ui-color-border-control);
+      }
+
+      &:is(:active, [data-look='active'])::after {
+        inset-block: calc(50% - 40px);
+        background: var(--ui-color-accent);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: none;
+
+        &::after {
+          inset-block: 8px;
+          background: var(--ui-color-focus);
+        }
+      }
+    }
+
+    /* ---- Content ---- */
+
+    [data-slot='app-shell-main'] {
+      scroll-padding-block-start: var(--ui-sticky-offset);
+    }
+
+    [data-slot='app-shell-content'] {
+      /* The first stone starts level with the inspector. */
+      &[data-content='page'] {
+        padding-block-start: 20px;
+
+        [data-density='compact'] & {
+          padding-block-start: 12px;
+        }
+      }
+
+      &[data-content='flush'] {
+        padding: 12px var(--ui-pane-padding) var(--ui-pane-padding);
+      }
+
+      [data-slot='app-shell-center']:has(> [data-region='contentFooter']) & {
+        padding-block-end: calc(var(--ui-pane-padding) + var(--ui-radius-xl));
+      }
+    }
+
+    /* ---- Drawers ---- */
+
+    [data-slot='app-shell-drawer-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='app-shell-drawer'] {
+      background: var(--ui-color-sidebar);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: translate var(--ui-duration-slow) var(--pb-ease-spring);
+
+      &[data-side='end']:not([data-narrow]) {
+        border-start-start-radius: var(--ui-radius-xl);
+        border-end-start-radius: var(--ui-radius-xl);
+
+        > [data-slot='app-shell-pane-scroll'] {
+          padding: 8px 28px 28px;
+        }
+
+        &:is([data-starting-style], [data-ending-style]) {
+          translate: 100%;
+
+          &:dir(rtl) {
+            translate: -100%;
+          }
+        }
+      }
+
+      /* On a phone every drawer comes from below, close to the thumb. The menu is a drawer only there. */
+      &:is([data-side='start'], [data-narrow]) {
+        inset-inline: 0;
+        inset-block: auto 0;
+        inline-size: 100%;
+        max-block-size: calc(100dvh - 72px);
+        padding-block-end: env(safe-area-inset-bottom);
+        border-start-start-radius: var(--ui-radius-xl);
+        border-start-end-radius: var(--ui-radius-xl);
+
+        &:is([data-starting-style], [data-ending-style]) {
+          translate: 0 100%;
+        }
+      }
+
+      &[data-side='end'][data-narrow] > [data-slot='app-shell-pane-scroll'] {
+        padding: 8px 28px 28px;
+      }
+    }
+
+    [data-slot='app-shell-drawer-bar'] {
+      min-block-size: 64px;
+      padding-inline: 28px 12px;
+    }
+
+    [data-slot='app-shell-drawer-title'] {
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xl);
+    }
+
+    @media (prefers-contrast: more) {
+      [data-slot='app-shell-pane'] {
+        box-shadow: 0 0 0 1px var(--ui-color-border);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='app-shell-pane'],
+      [data-slot='app-shell-drawer'],
+      [data-region='contentFooter'] {
+        border: 1px solid CanvasText;
+      }
+
+      [data-slot='app-shell-resizer']:is(:hover, :active, :focus-visible)::after {
+        background: Highlight;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}
