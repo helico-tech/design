@@ -1,0 +1,7 @@
+{
+  "cup": {
+    "sidebar-tint": { "$type": "color", "$value": "{ui.color.sidebar}" },
+    "menu-tint": { "$type": "color", "$value": "{ui.color.overlay}" },
+    "panel-tint": { "$type": "color", "$value": "{ui.color.overlay}" }
+  }
+}

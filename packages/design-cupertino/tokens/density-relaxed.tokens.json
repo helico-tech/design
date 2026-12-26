@@ -1,0 +1,10 @@
+{
+  "ui": {
+    "row": { "$type": "dimension", "$value": { "value": 28, "unit": "px" } },
+    "pane-padding": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } }
+  },
+  "cup": {
+    "sidebar-row": { "$type": "dimension", "$value": { "value": 32, "unit": "px" } },
+    "form-row": { "$type": "dimension", "$value": { "value": 42, "unit": "px" } }
+  }
+}

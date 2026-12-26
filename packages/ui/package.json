@@ -1,0 +1,76 @@
+{
+  "name": "@helico-tech/ui",
+  "version": "0.1.0",
+  "description": "One React component library whose look is supplied by design packages.",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/helico-tech/design.git",
+    "directory": "packages/ui"
+  },
+  "files": [
+    "dist",
+    "slots.json"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "@helico-tech/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tokens": {
+      "@helico-tech/source": "./src/design/tokens.ts",
+      "types": "./dist/design/tokens.d.ts",
+      "default": "./dist/design/tokens.js"
+    },
+    "./structure.css": {
+      "@helico-tech/source": "./src/structure.css",
+      "default": "./dist/structure.css"
+    },
+    "./tailwind.css": {
+      "@helico-tech/source": "./src/tailwind.css",
+      "default": "./dist/tailwind.css"
+    },
+    "./slots.json": "./slots.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "tsdown && node ../../tools/design-build/src/css.ts . structure.css tailwind.css && publint --strict"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0"
+  },
+  "devDependencies": {
+    "@rolldown/plugin-babel": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
+    "publint": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tsdown": "catalog:",
+    "vite": "catalog:"
+  },
+  "peerDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
+    "@types/react-dom": {
+      "optional": true
+    }
+  }
+}

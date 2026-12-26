@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "singleQuote": true,
+  "ignorePatterns": ["docs/**", "tools/native-reference/**", "**/*.gen.css", "**/slots.json", "pnpm-lock.yaml", "**/dist/**"]
+}

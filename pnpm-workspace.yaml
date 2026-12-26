@@ -1,0 +1,44 @@
+packages:
+  - packages/*
+  - apps/*
+  - tools/design-build
+  - tests
+
+catalog:
+  '@axe-core/playwright': 4.14.1
+  '@base-ui/react': 1.10.0
+  '@fontsource-variable/geist-mono': 6.0.0
+  '@fontsource-variable/inter': 6.0.0
+  '@playwright/test': 1.66.1
+  '@rolldown/plugin-babel': 0.3.2
+  '@terrazzo/parser': 2.11.0
+  '@terrazzo/token-tools': 2.11.0
+  '@types/node': 24.19.5
+  '@types/react': 19.3.4
+  '@types/react-dom': 19.3.0
+  '@vitejs/plugin-react': 6.4.0
+  '@vitest/browser-playwright': 5.1.2
+  axe-core: 4.14.1
+  babel-plugin-react-compiler: 1.0.0
+  lightningcss: 1.33.0
+  lucide-react: 1.96.0
+  playwright: 1.66.1
+  publint: 0.3.25
+  react: 19.3.1
+  react-dom: 19.3.1
+  tsdown: 0.23.12
+  vite: 8.4.6
+  vitest: 5.1.2
+  vitest-browser-react: 2.3.0
+
+# pnpm 12 fails the install on build scripts that nobody has reviewed.
+allowBuilds:
+  esbuild: true
+
+versioning:
+  changelog:
+    storage: repository
+
+minimumReleaseAgeExclude:
+  - '@fontsource-variable/geist-mono@6.0.0'
+  - '@fontsource-variable/inter@6.0.0'

@@ -1,0 +1,202 @@
+'use client';
+
+import { CSPProvider } from '@base-ui/react/csp-provider';
+import { DirectionProvider } from '@base-ui/react/direction-provider';
+import { Tooltip } from '@base-ui/react/tooltip';
+import * as React from 'react';
+import { createPortal } from 'react-dom';
+import type { DesignDefinition, Density } from './definition';
+import { englishStrings, type UiStrings } from './strings';
+import type { CategoryName } from './tokens';
+
+export type Accent = CategoryName | 'default';
+export type Direction = 'ltr' | 'rtl';
+export type Scheme = 'dark' | 'light' | 'system';
+export type Transparency = 'full' | 'reduced';
+export type WindowState = 'active' | 'inactive';
+
+/** The settings that a scope passes on. Each scope repeats all of them on its element. */
+export interface DesignSettings {
+  design: DesignDefinition;
+  scheme: Scheme;
+  density: Density;
+  accent: Accent;
+  direction: Direction;
+  transparency: Transparency;
+  windowState: WindowState;
+  strings: UiStrings;
+}
+
+interface DesignContextValue extends DesignSettings {
+  /** The element with the attributes. Tokens are read here. */
+  scope: HTMLElement | null;
+  /** Where popups of this scope are mounted. */
+  portal: HTMLElement | null;
+}
+
+const DesignContext = React.createContext<DesignContextValue | null>(null);
+
+/** Settings, scope element and portal of the nearest scope. For components in `ui`; pages must not read the design. */
+export function useDesign(): DesignContextValue {
+  const context = React.useContext(DesignContext);
+  if (!context) throw new Error('Components from @helico-tech/ui need a <DesignProvider design={...}> around them.');
+  return context;
+}
+
+function scopeAttributes(settings: DesignSettings): Record<`data-${string}`, string | undefined> {
+  return {
+    ...settings.design.attributes,
+    'data-design': settings.design.id,
+    'data-scheme': settings.scheme === 'system' ? undefined : settings.scheme,
+    'data-density': settings.density,
+    'data-accent': settings.accent,
+    'data-transparency': settings.transparency,
+    'data-window': settings.windowState,
+  };
+}
+
+function useMirrorOnDocument(enabled: boolean, settings: DesignSettings): void {
+  const attributes = JSON.stringify({ ...scopeAttributes(settings), dir: settings.direction });
+  React.useLayoutEffect(() => {
+    if (!enabled) return;
+    const element = document.documentElement;
+    const entries = Object.entries(JSON.parse(attributes) as Record<string, string>);
+    const before = entries.map(([name]) => [name, element.getAttribute(name)] as const);
+    for (const [name, value] of entries) element.setAttribute(name, value);
+    return () => {
+      for (const [name, value] of before) {
+        if (value === null) element.removeAttribute(name);
+        else element.setAttribute(name, value);
+      }
+    };
+  }, [enabled, attributes]);
+}
+
+export interface DesignScopeProps extends React.ComponentProps<'div'> {
+  settings: DesignSettings;
+  slot: string;
+  /** Has its own portal, so popups and fixed layers stay inside this element. */
+  contained?: boolean;
+  onScopeElement?: (element: HTMLElement | null) => void;
+}
+
+/**
+ * One element with the design attributes. A nested scope mounts its popups in the outermost portal, inside a copy of
+ * its attributes: they keep the look of the scope and are not clipped by a scrolling parent.
+ */
+export function DesignScope({
+  settings,
+  slot,
+  contained = false,
+  onScopeElement,
+  children,
+  ...props
+}: DesignScopeProps): React.ReactElement {
+  const parent = React.useContext(DesignContext);
+  const [scope, setScope] = React.useState<HTMLElement | null>(null);
+  const [portal, setPortal] = React.useState<HTMLElement | null>(null);
+  const ownsPortal = parent === null || contained;
+  const attributes = scopeAttributes(settings);
+  const { delay } = settings.design.options.tooltip;
+
+  const refScope = (element: HTMLDivElement | null): void => {
+    setScope(element);
+    onScopeElement?.(element);
+  };
+
+  let portalElement: React.ReactNode = null;
+  if (ownsPortal) {
+    portalElement = <div data-slot="portal-root" ref={setPortal} />;
+  } else if (parent.portal) {
+    portalElement = createPortal(
+      <div {...attributes} dir={settings.direction} data-slot="portal-scope" ref={setPortal} />,
+      parent.portal,
+    );
+  }
+
+  return (
+    <CSPProvider disableStyleElements>
+      <DirectionProvider direction={settings.direction}>
+        <Tooltip.Provider delay={delay}>
+          <DesignContext value={{ ...settings, scope, portal }}>
+            <div
+              dir={settings.direction}
+              {...props}
+              {...attributes}
+              data-contained={contained ? '' : undefined}
+              data-slot={slot}
+              ref={refScope}
+            >
+              {children}
+              {portalElement}
+            </div>
+          </DesignContext>
+        </Tooltip.Provider>
+      </DirectionProvider>
+    </CSPProvider>
+  );
+}
+
+export interface DesignProviderProps extends Omit<React.ComponentProps<'div'>, 'dir' | 'ref'> {
+  /** Required on the outermost provider. A nested one inherits it. */
+  design?: DesignDefinition;
+  /** `system` follows the browser. Only sets `color-scheme`. */
+  scheme?: Scheme;
+  density?: Density;
+  /** A category colour instead of the design's own accent, for example the colour of the open list. */
+  accent?: Accent;
+  direction?: Direction;
+  /** `reduced` makes blurred sidebars and menus opaque. Safari has no media query for this. */
+  transparency?: Transparency;
+  strings?: Partial<UiStrings>;
+  /** Also puts the attributes on `<html>`, for the page background and native scrollbars. Use it once per app. */
+  root?: boolean;
+  /** Keeps dialogs, menus and other layers inside this element. For previews and side by side views. */
+  contained?: boolean;
+}
+
+/**
+ * Puts everything inside it in one design. Nest it to change only the scheme, accent, density or direction of a part
+ * of the page, or even its design: popups opened from that part follow.
+ */
+export function DesignProvider({
+  design,
+  scheme,
+  density,
+  accent,
+  direction,
+  transparency,
+  strings,
+  root = false,
+  contained = false,
+  ...props
+}: DesignProviderProps): React.ReactElement {
+  const parent = React.useContext(DesignContext);
+  const activeDesign = design ?? parent?.design;
+  if (!activeDesign) throw new Error('The outermost <DesignProvider> needs a design.');
+
+  const settings: DesignSettings = {
+    design: activeDesign,
+    scheme: scheme ?? parent?.scheme ?? 'system',
+    // Another design brings its own default density and accent.
+    density: density ?? (design ? undefined : parent?.density) ?? activeDesign.options.density,
+    accent: accent ?? (design ? undefined : parent?.accent) ?? 'default',
+    direction: direction ?? parent?.direction ?? 'ltr',
+    transparency: transparency ?? parent?.transparency ?? 'full',
+    windowState: parent?.windowState ?? 'active',
+    strings: { ...englishStrings, ...parent?.strings, ...strings },
+  };
+  useMirrorOnDocument(root, settings);
+
+  // A scope that changes the ground must paint it: a dark panel in a light page, or another design.
+  const painted = parent === null || contained || design !== undefined || scheme !== undefined;
+  return (
+    <DesignScope
+      {...props}
+      settings={settings}
+      slot="design-root"
+      contained={contained}
+      data-painted={painted ? '' : undefined}
+    />
+  );
+}

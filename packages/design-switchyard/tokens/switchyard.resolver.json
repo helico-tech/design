@@ -1,0 +1,100 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "Switchyard",
+  "version": "2025.10",
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/scheme"
+    },
+    {
+      "$ref": "#/modifiers/density"
+    },
+    {
+      "$ref": "#/modifiers/pointer"
+    },
+    {
+      "$ref": "#/modifiers/contrast"
+    },
+    {
+      "$ref": "#/modifiers/motion"
+    }
+  ],
+  "sets": {
+    "base": {
+      "sources": [
+        {
+          "$ref": "base.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "scheme": {
+      "default": "light",
+      "contexts": {
+        "light": [
+          {
+            "$ref": "light.tokens.json"
+          }
+        ],
+        "dark": [
+          {
+            "$ref": "dark.tokens.json"
+          }
+        ]
+      }
+    },
+    "density": {
+      "default": "regular",
+      "contexts": {
+        "regular": [],
+        "compact": [
+          {
+            "$ref": "density-compact.tokens.json"
+          }
+        ],
+        "relaxed": [
+          {
+            "$ref": "density-relaxed.tokens.json"
+          }
+        ]
+      }
+    },
+    "pointer": {
+      "default": "fine",
+      "contexts": {
+        "fine": [],
+        "coarse": [
+          {
+            "$ref": "pointer-coarse.tokens.json"
+          }
+        ]
+      }
+    },
+    "contrast": {
+      "default": "normal",
+      "contexts": {
+        "normal": [],
+        "more": [
+          {
+            "$ref": "contrast-more.tokens.json"
+          }
+        ]
+      }
+    },
+    "motion": {
+      "default": "full",
+      "contexts": {
+        "full": [],
+        "reduced": [
+          {
+            "$ref": "motion-reduced.tokens.json"
+          }
+        ]
+      }
+    }
+  }
+}

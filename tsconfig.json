@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "typeRoots": ["./node_modules/@types", "./apps/showcase/node_modules"]
+  },
+  "include": ["packages/*/src", "packages/*/*.ts", "apps/*/src", "apps/*/*.ts", "tests", "tools/design-build/src"],
+  "exclude": ["**/dist", "**/node_modules"]
+}

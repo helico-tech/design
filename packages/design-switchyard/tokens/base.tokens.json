@@ -1,0 +1,103 @@
+{
+  "ui": {
+    "font": {
+      "ui": {
+        "$type": "fontFamily",
+        "$value": ["Inter Variable", "Inter", "ui-sans-serif", "system-ui", "sans-serif"]
+      },
+      "reading": {
+        "$type": "fontFamily",
+        "$value": ["Inter Variable", "Inter", "ui-sans-serif", "system-ui", "sans-serif"]
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": ["Geist Mono Variable", "Geist Mono", "ui-monospace", "Menlo", "monospace"]
+      }
+    },
+    "weight": {
+      "regular": { "$type": "fontWeight", "$value": 400 },
+      "medium": { "$type": "fontWeight", "$value": 500 },
+      "strong": { "$type": "fontWeight", "$value": 600 }
+    },
+    "text": {
+      "ui-xs": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } },
+      "ui-sm": { "$type": "dimension", "$value": { "value": 13, "unit": "px" } },
+      "ui-md": { "$type": "dimension", "$value": { "value": 14, "unit": "px" } },
+      "ui-lg": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } },
+      "ui-xl": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
+      "ui-2xl": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+      "reading-sm": { "$type": "dimension", "$value": { "value": 14, "unit": "px" } },
+      "reading-md": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } },
+      "reading-lg": { "$type": "dimension", "$value": { "value": 18, "unit": "px" } },
+      "reading-xl": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+      "reading-2xl": { "$type": "dimension", "$value": { "value": 30, "unit": "px" } },
+      "reading-3xl": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } }
+    },
+    "leading": {
+      "ui-xs": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } },
+      "ui-sm": { "$type": "dimension", "$value": { "value": 18, "unit": "px" } },
+      "ui-md": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
+      "ui-lg": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+      "ui-xl": { "$type": "dimension", "$value": { "value": 28, "unit": "px" } },
+      "ui-2xl": { "$type": "dimension", "$value": { "value": 32, "unit": "px" } },
+      "reading-sm": { "$type": "dimension", "$value": { "value": 22, "unit": "px" } },
+      "reading-md": { "$type": "dimension", "$value": { "value": 26, "unit": "px" } },
+      "reading-lg": { "$type": "dimension", "$value": { "value": 28, "unit": "px" } },
+      "reading-xl": { "$type": "dimension", "$value": { "value": 32, "unit": "px" } },
+      "reading-2xl": { "$type": "dimension", "$value": { "value": 38, "unit": "px" } },
+      "reading-3xl": { "$type": "dimension", "$value": { "value": 50, "unit": "px" } }
+    },
+    "space": {
+      "2xs": { "$type": "dimension", "$value": { "value": 2, "unit": "px" } },
+      "xs": { "$type": "dimension", "$value": { "value": 4, "unit": "px" } },
+      "sm": { "$type": "dimension", "$value": { "value": 8, "unit": "px" } },
+      "md": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } },
+      "lg": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } },
+      "xl": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+      "2xl": { "$type": "dimension", "$value": { "value": 32, "unit": "px" } },
+      "3xl": { "$type": "dimension", "$value": { "value": 64, "unit": "px" } }
+    },
+    "radius": {
+      "sm": { "$type": "dimension", "$value": { "value": 4, "unit": "px" } },
+      "md": { "$type": "dimension", "$value": { "value": 6, "unit": "px" } },
+      "lg": { "$type": "dimension", "$value": { "value": 8, "unit": "px" } },
+      "xl": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } },
+      "full": { "$type": "dimension", "$value": { "value": 999, "unit": "px" } }
+    },
+    "control": {
+      "xs": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+      "sm": { "$type": "dimension", "$value": { "value": 28, "unit": "px" } },
+      "md": { "$type": "dimension", "$value": { "value": 36, "unit": "px" } },
+      "lg": { "$type": "dimension", "$value": { "value": 40, "unit": "px" } }
+    },
+    "target-size": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+    "icon": {
+      "sm": { "$type": "dimension", "$value": { "value": 14, "unit": "px" } },
+      "md": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } }
+    },
+    "row-xs": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+    "row-sm": { "$type": "dimension", "$value": { "value": 28, "unit": "px" } },
+    "row-md": { "$type": "dimension", "$value": { "value": 32, "unit": "px" } },
+    "row-lg": { "$type": "dimension", "$value": { "value": 40, "unit": "px" } },
+    "row-xl": { "$type": "dimension", "$value": { "value": 48, "unit": "px" } },
+    "row": { "$type": "dimension", "$value": { "value": 40, "unit": "px" } },
+    "pane-padding": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+    "toolbar-height": { "$type": "dimension", "$value": { "value": 56, "unit": "px" } },
+    "sidebar-width": { "$type": "dimension", "$value": { "value": 256, "unit": "px" } },
+    "sidebar-rail-width": { "$type": "dimension", "$value": { "value": 56, "unit": "px" } },
+    "inspector-width": { "$type": "dimension", "$value": { "value": 320, "unit": "px" } },
+    "sticky-offset": { "$type": "dimension", "$value": { "value": 0, "unit": "px" } },
+    "duration": {
+      "fast": { "$type": "duration", "$value": { "value": 120, "unit": "ms" } },
+      "base": { "$type": "duration", "$value": { "value": 180, "unit": "ms" } },
+      "slow": { "$type": "duration", "$value": { "value": 280, "unit": "ms" } }
+    },
+    "ease": {
+      "standard": { "$type": "cubicBezier", "$value": [0.2, 0.8, 0.2, 1] },
+      "emphasized": { "$type": "cubicBezier", "$value": [0.32, 0.72, 0, 1] }
+    }
+  },
+  "sy": {
+    "sidebar-row": { "$type": "dimension", "$value": { "value": 34, "unit": "px" } }
+  }
+}

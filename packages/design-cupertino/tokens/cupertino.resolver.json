@@ -1,0 +1,142 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "Cupertino",
+  "version": "2025.10",
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/scheme"
+    },
+    {
+      "$ref": "#/modifiers/fidelity"
+    },
+    {
+      "$ref": "#/modifiers/density"
+    },
+    {
+      "$ref": "#/modifiers/pointer"
+    },
+    {
+      "$ref": "#/modifiers/contrast"
+    },
+    {
+      "$ref": "#/modifiers/transparency"
+    },
+    {
+      "$ref": "#/modifiers/window"
+    },
+    {
+      "$ref": "#/modifiers/motion"
+    }
+  ],
+  "sets": {
+    "base": {
+      "sources": [
+        {
+          "$ref": "base.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "scheme": {
+      "default": "light",
+      "contexts": {
+        "light": [
+          {
+            "$ref": "light.tokens.json"
+          }
+        ],
+        "dark": [
+          {
+            "$ref": "dark.tokens.json"
+          }
+        ]
+      }
+    },
+    "fidelity": {
+      "default": "accessible",
+      "contexts": {
+        "accessible": [],
+        "faithful": [
+          {
+            "$ref": "fidelity-faithful.tokens.json"
+          }
+        ]
+      }
+    },
+    "density": {
+      "default": "regular",
+      "contexts": {
+        "regular": [],
+        "compact": [
+          {
+            "$ref": "density-compact.tokens.json"
+          }
+        ],
+        "relaxed": [
+          {
+            "$ref": "density-relaxed.tokens.json"
+          }
+        ]
+      }
+    },
+    "pointer": {
+      "default": "fine",
+      "contexts": {
+        "fine": [],
+        "coarse": [
+          {
+            "$ref": "pointer-coarse.tokens.json"
+          }
+        ]
+      }
+    },
+    "contrast": {
+      "default": "normal",
+      "contexts": {
+        "normal": [],
+        "more": [
+          {
+            "$ref": "contrast-more.tokens.json"
+          }
+        ]
+      }
+    },
+    "transparency": {
+      "default": "full",
+      "contexts": {
+        "full": [],
+        "reduced": [
+          {
+            "$ref": "transparency-reduced.tokens.json"
+          }
+        ]
+      }
+    },
+    "window": {
+      "default": "active",
+      "contexts": {
+        "active": [],
+        "inactive": [
+          {
+            "$ref": "window-inactive.tokens.json"
+          }
+        ]
+      }
+    },
+    "motion": {
+      "default": "full",
+      "contexts": {
+        "full": [],
+        "reduced": [
+          {
+            "$ref": "motion-reduced.tokens.json"
+          }
+        ]
+      }
+    }
+  }
+}

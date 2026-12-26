@@ -1,0 +1,21 @@
+{
+  "ui": {
+    "color": {
+      "chrome": { "$type": "color", "$value": "{cup.chrome-inactive}" },
+      "sidebar": { "$type": "color", "$value": "{cup.chrome-inactive}" },
+      "selection-focused": { "$type": "color", "$value": "{ui.color.selection-unfocused}" },
+      "on-selection-focused": { "$type": "color", "$value": "{ui.color.on-selection-unfocused}" }
+    }
+  },
+  "cup": {
+    "accent-from": { "$type": "color", "$value": "{cup.face}" },
+    "accent-to": { "$type": "color", "$value": "{cup.face}" },
+    "accent-press-from": { "$type": "color", "$value": "{cup.face-press}" },
+    "accent-press-to": { "$type": "color", "$value": "{cup.face-press}" },
+    "accent-face-text": { "$type": "color", "$value": "{cup.face-text}" },
+    "title": { "$type": "color", "$value": "{cup.title-inactive}" },
+    "toolbar-icon": { "$type": "color", "$value": "{cup.title-inactive}" },
+    "sidebar-icon": { "$type": "color", "$value": "{ui.color.text-secondary}" },
+    "edge-accent": { "$type": "shadow", "$value": "{ui.shadow.control}" }
+  }
+}

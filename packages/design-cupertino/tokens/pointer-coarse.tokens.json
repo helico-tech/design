@@ -1,0 +1,16 @@
+{
+  "ui": {
+    "control": {
+      "xs": { "$type": "dimension", "$value": { "value": 28, "unit": "px" } },
+      "sm": { "$type": "dimension", "$value": { "value": 32, "unit": "px" } },
+      "md": { "$type": "dimension", "$value": { "value": 36, "unit": "px" } },
+      "lg": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } }
+    },
+    "target-size": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } },
+    "row": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } }
+  },
+  "cup": {
+    "sidebar-row": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } },
+    "form-row": { "$type": "dimension", "$value": { "value": 48, "unit": "px" } }
+  }
+}

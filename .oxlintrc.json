@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc"],
+  "options": { "typeAware": true },
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "ignorePatterns": ["**/dist/**", "tools/native-reference/**", "docs/**"],
+  "rules": {
+    // React Compiler memoises context values, and the JSX runtime needs no import.
+    "react/react-in-jsx-scope": "off",
+    "react/jsx-no-constructed-context-values": "off",
+    // Effects return a cleanup only when they did something.
+    "typescript/consistent-return": "off",
+    // Too strict for typed attribute objects and Object.fromEntries. `any` itself stays forbidden.
+    "typescript/no-unsafe-type-assertion": "off",
+    // Fires on dependencies that are there on purpose: tokens must be read again when the scheme changes.
+    "react/exhaustive-effect-dependencies": "off",
+    // Safari drops the list role from a list without bullets, so it is written out.
+    "jsx-a11y/no-redundant-roles": ["error", { "ul": ["list"], "ol": ["list"] }],
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "error"
+  }
+}

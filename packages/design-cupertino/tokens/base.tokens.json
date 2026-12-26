@@ -1,0 +1,102 @@
+{
+  "ui": {
+    "font": {
+      "ui": {
+        "$type": "fontFamily",
+        "$value": ["-apple-system", "BlinkMacSystemFont", "system-ui", "Segoe UI", "Roboto", "sans-serif"]
+      },
+      "reading": {
+        "$type": "fontFamily",
+        "$value": ["-apple-system", "BlinkMacSystemFont", "system-ui", "Segoe UI", "Roboto", "sans-serif"]
+      },
+      "mono": { "$type": "fontFamily", "$value": ["ui-monospace", "SF Mono", "Menlo", "Consolas", "monospace"] }
+    },
+    "weight": {
+      "regular": { "$type": "fontWeight", "$value": 400 },
+      "medium": { "$type": "fontWeight", "$value": 500 },
+      "strong": { "$type": "fontWeight", "$value": 600 }
+    },
+    "text": {
+      "ui-xs": { "$type": "dimension", "$value": { "value": 10, "unit": "px" } },
+      "ui-sm": { "$type": "dimension", "$value": { "value": 11, "unit": "px" } },
+      "ui-md": { "$type": "dimension", "$value": { "value": 13, "unit": "px" } },
+      "ui-lg": { "$type": "dimension", "$value": { "value": 15, "unit": "px" } },
+      "ui-xl": { "$type": "dimension", "$value": { "value": 17, "unit": "px" } },
+      "ui-2xl": { "$type": "dimension", "$value": { "value": 22, "unit": "px" } },
+      "reading-sm": { "$type": "dimension", "$value": { "value": 14, "unit": "px" } },
+      "reading-md": { "$type": "dimension", "$value": { "value": 17, "unit": "px" } },
+      "reading-lg": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
+      "reading-xl": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+      "reading-2xl": { "$type": "dimension", "$value": { "value": 30, "unit": "px" } },
+      "reading-3xl": { "$type": "dimension", "$value": { "value": 40, "unit": "px" } }
+    },
+    "leading": {
+      "ui-xs": { "$type": "dimension", "$value": { "value": 13, "unit": "px" } },
+      "ui-sm": { "$type": "dimension", "$value": { "value": 14, "unit": "px" } },
+      "ui-md": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } },
+      "ui-lg": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
+      "ui-xl": { "$type": "dimension", "$value": { "value": 22, "unit": "px" } },
+      "ui-2xl": { "$type": "dimension", "$value": { "value": 26, "unit": "px" } },
+      "reading-sm": { "$type": "dimension", "$value": { "value": 21, "unit": "px" } },
+      "reading-md": { "$type": "dimension", "$value": { "value": 27, "unit": "px" } },
+      "reading-lg": { "$type": "dimension", "$value": { "value": 28, "unit": "px" } },
+      "reading-xl": { "$type": "dimension", "$value": { "value": 31, "unit": "px" } },
+      "reading-2xl": { "$type": "dimension", "$value": { "value": 37, "unit": "px" } },
+      "reading-3xl": { "$type": "dimension", "$value": { "value": 46, "unit": "px" } }
+    },
+    "space": {
+      "2xs": { "$type": "dimension", "$value": { "value": 2, "unit": "px" } },
+      "xs": { "$type": "dimension", "$value": { "value": 4, "unit": "px" } },
+      "sm": { "$type": "dimension", "$value": { "value": 8, "unit": "px" } },
+      "md": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } },
+      "lg": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } },
+      "xl": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
+      "2xl": { "$type": "dimension", "$value": { "value": 32, "unit": "px" } },
+      "3xl": { "$type": "dimension", "$value": { "value": 48, "unit": "px" } }
+    },
+    "radius": {
+      "sm": { "$type": "dimension", "$value": { "value": 4, "unit": "px" } },
+      "md": { "$type": "dimension", "$value": { "value": 5, "unit": "px" } },
+      "lg": { "$type": "dimension", "$value": { "value": 6, "unit": "px" } },
+      "xl": { "$type": "dimension", "$value": { "value": 10, "unit": "px" } },
+      "full": { "$type": "dimension", "$value": { "value": 999, "unit": "px" } }
+    },
+    "control": {
+      "xs": { "$type": "dimension", "$value": { "value": 13, "unit": "px" } },
+      "sm": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } },
+      "md": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
+      "lg": { "$type": "dimension", "$value": { "value": 28, "unit": "px" } }
+    },
+    "target-size": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+    "icon": {
+      "sm": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } },
+      "md": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } }
+    },
+    "row-xs": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
+    "row-sm": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+    "row-md": { "$type": "dimension", "$value": { "value": 28, "unit": "px" } },
+    "row-lg": { "$type": "dimension", "$value": { "value": 32, "unit": "px" } },
+    "row-xl": { "$type": "dimension", "$value": { "value": 40, "unit": "px" } },
+    "row": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
+    "pane-padding": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
+    "toolbar-height": { "$type": "dimension", "$value": { "value": 52, "unit": "px" } },
+    "sidebar-width": { "$type": "dimension", "$value": { "value": 220, "unit": "px" } },
+    "sidebar-rail-width": { "$type": "dimension", "$value": { "value": 52, "unit": "px" } },
+    "inspector-width": { "$type": "dimension", "$value": { "value": 260, "unit": "px" } },
+    "sticky-offset": { "$type": "dimension", "$value": { "value": 0, "unit": "px" } },
+    "duration": {
+      "fast": { "$type": "duration", "$value": { "value": 100, "unit": "ms" } },
+      "base": { "$type": "duration", "$value": { "value": 200, "unit": "ms" } },
+      "slow": { "$type": "duration", "$value": { "value": 300, "unit": "ms" } }
+    },
+    "ease": {
+      "standard": { "$type": "cubicBezier", "$value": [0.25, 0.1, 0.25, 1] },
+      "emphasized": { "$type": "cubicBezier", "$value": [0.32, 0.72, 0, 1] }
+    }
+  },
+  "cup": {
+    "sidebar-row": { "$type": "dimension", "$value": { "value": 28, "unit": "px" } },
+    "form-row": { "$type": "dimension", "$value": { "value": 36, "unit": "px" } },
+    "ring": { "$type": "dimension", "$value": { "value": 3.5, "unit": "px" } }
+  }
+}
