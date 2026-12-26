@@ -13,4 +13,5 @@ export const sidebarSpec = {
   ],
   axes: {},
   states: ['hover', 'active', 'focus', 'disabled', 'selected'],
+  attributes: { rail: [] },
 } as const;

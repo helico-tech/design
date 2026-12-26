@@ -3,7 +3,7 @@
   "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn", "oxc"],
   "options": { "typeAware": true },
   "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
-  "ignorePatterns": ["**/dist/**", "tools/native-reference/**", "docs/**"],
+  "ignorePatterns": ["**/dist/**", "tools/native-reference/**", "tools/gallery/**", "docs/**"],
   "rules": {
     // React Compiler memoises context values, and the JSX runtime needs no import.
     "react/react-in-jsx-scope": "off",
@@ -16,9 +16,18 @@
     "react/exhaustive-effect-dependencies": "off",
     // Safari drops the list role from a list without bullets, so it is written out.
     "jsx-a11y/no-redundant-roles": ["error", { "ul": ["list"], "ol": ["list"] }],
+    // A stylesheet has nothing to assign.
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css", "@helico-tech/*/structure.css"] }],
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error",
     "typescript/no-explicit-any": "error",
     "typescript/consistent-type-imports": "error"
-  }
+  },
+  "overrides": [
+    {
+      // A small helper is easiest to read next to the test that uses it.
+      "files": ["tests/**"],
+      "rules": { "unicorn/consistent-function-scoping": "off" }
+    }
+  ]
 }

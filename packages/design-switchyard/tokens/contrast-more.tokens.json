@@ -4,8 +4,9 @@
       "text": { "$type": "color", "$value": "{sy.text-strong}" },
       "text-secondary": { "$type": "color", "$value": "{sy.strong-secondary}" },
       "text-placeholder": { "$type": "color", "$value": "{sy.strong-secondary}" },
-      "separator": { "$type": "color", "$value": "{ui.color.border-control}" },
-      "border": { "$type": "color", "$value": "{ui.color.border-control}" }
+      "separator": { "$type": "color", "$value": "{ui.color.text-tertiary}" },
+      "border": { "$type": "color", "$value": "{ui.color.text-tertiary}" },
+      "border-control": { "$type": "color", "$value": "{sy.strong-secondary}" }
     }
   }
 }

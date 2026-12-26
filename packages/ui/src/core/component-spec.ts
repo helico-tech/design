@@ -1,5 +1,6 @@
 export const componentStates = [
   'active',
+  'checked',
   'disabled',
   'focus',
   'highlighted',
@@ -28,6 +29,16 @@ export interface ComponentSpec {
   /** `data-*` attributes with a closed list of values. The first value is the default. */
   readonly axes: Readonly<Record<string, readonly string[]>>;
   readonly states: readonly ComponentState[];
-  /** Layout only: styled by `structure.css` in `ui`, so designs have nothing to add. */
-  readonly structural?: true;
+  /**
+   * Every other `data-*` attribute that the component writes: `[]` for one without a value, the values otherwise, `['*']`
+   * for any value. A design needs a rule for each value but the first, which is the default, or an `@unstyled` with the name.
+   */
+  readonly attributes?: Readonly<Record<string, readonly string[]>>;
+  /** Attributes from the list above that a design may use and may ignore, because the layout in `ui` does the work. */
+  readonly optional?: readonly string[];
+  /**
+   * Layout only: styled by `structure.css` in `ui`, so designs have nothing to add. `true` for the whole component, or
+   * the names of the slots.
+   */
+  readonly structural?: true | readonly string[];
 }

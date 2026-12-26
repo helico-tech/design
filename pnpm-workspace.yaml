@@ -2,6 +2,7 @@ packages:
   - packages/*
   - apps/*
   - tools/design-build
+  - tools/fidelity
   - tests
 
 catalog:

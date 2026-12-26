@@ -1,0 +1,779 @@
+/*
+ * Layout that is the same in every design: what scrolls, what fills, what floats above what. No colour, border, radius,
+ * font or shadow, and sizes only from tokens. Everything is in the layer `base`, so any rule of a design wins.
+ */
+@layer theme, base, components, utilities;
+
+@layer base {
+  /* Reset, for the elements of this library only. `:where()` keeps it below every other rule. */
+  :where([data-slot]),
+  :where([data-slot])::before,
+  :where([data-slot])::after {
+    box-sizing: border-box;
+  }
+
+  :where([data-slot]) {
+    margin: 0;
+    padding: 0;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, code, kbd)[data-slot] {
+    font: inherit;
+  }
+
+  :where(button, input, textarea)[data-slot] {
+    appearance: none;
+    min-inline-size: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+  }
+
+  :where(a)[data-slot] {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :where(ul, ol)[data-slot] {
+    list-style: none;
+  }
+
+  :where([data-slot])[hidden] {
+    display: none;
+  }
+
+  /* For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. */
+  [data-visually-hidden] {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    white-space: nowrap;
+  }
+
+  /* Base UI would add these two rules in a <style> element, which a strict content security policy blocks. */
+  .base-ui-disable-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .base-ui-hide-native-reveal::-ms-reveal {
+    display: none;
+  }
+
+  /* ---- Scope ------------------------------------------------------------------------------------------------- */
+
+  /* All tokens follow this one property. A page that sets `color-scheme` by itself needs no attribute. */
+  :root[data-design] {
+    color-scheme: light dark;
+  }
+
+  [data-scheme='light'] {
+    color-scheme: light;
+  }
+
+  [data-scheme='dark'] {
+    color-scheme: dark;
+  }
+
+  :is([data-scheme='light'], [data-scheme='dark']) [data-scheme='system'] {
+    color-scheme: light dark;
+  }
+
+  [data-slot='design-root'] {
+    position: relative;
+  }
+
+  /* Layout containment makes `position: fixed` layers stay inside. */
+  [data-slot='design-root'][data-contained] {
+    contain: layout paint;
+    block-size: 100%;
+  }
+
+  /* Popups stand above everything in their scope. The size gives them the full width to shrink to. */
+  [data-slot='portal-root'] {
+    position: absolute;
+    z-index: 1000;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 0;
+  }
+
+  /* ---- Icon -------------------------------------------------------------------------------------------------- */
+
+  [data-slot='icon'],
+  [data-slot$='-icon'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--ui-icon-md);
+    block-size: var(--ui-icon-md);
+  }
+
+  /* An icon fills the place that the component around it made. App icons often come with a size of their own. */
+  :is([data-slot='icon'], [data-slot$='-icon']) > :is(svg, img, [data-slot='icon']) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* Glyphs that point or stand to one side turn around with the reading direction. */
+  [data-slot='icon']:is(
+      [data-icon='back'],
+      [data-icon='breadcrumbSeparator'],
+      [data-icon='disclosure'],
+      [data-icon='forward'],
+      [data-icon='inspector'],
+      [data-icon='sidebar']
+    ):dir(rtl) {
+    scale: -1 1;
+  }
+
+  [data-panel-open] > [data-icon='disclosure'] {
+    rotate: 90deg;
+  }
+
+  [data-panel-open] > [data-icon='disclosure']:dir(rtl) {
+    rotate: -90deg;
+  }
+
+  /* Also with reduced motion: it is small, and it is the only sign that something is going on. */
+  [data-icon='spinner'] {
+    animation: ui-spin 0.9s linear infinite;
+  }
+
+  /* ---- Stack ------------------------------------------------------------------------------------------------- */
+
+  [data-slot='stack'] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--ui-space-md);
+    min-inline-size: 0;
+
+    &[data-direction='row'] {
+      flex-direction: row;
+    }
+
+    &[data-wrap] {
+      flex-wrap: wrap;
+    }
+
+    &[data-gap='none'] {
+      gap: 0;
+    }
+
+    &[data-gap='xs'] {
+      gap: var(--ui-space-xs);
+    }
+
+    &[data-gap='sm'] {
+      gap: var(--ui-space-sm);
+    }
+
+    &[data-gap='lg'] {
+      gap: var(--ui-space-lg);
+    }
+
+    &[data-gap='xl'] {
+      gap: var(--ui-space-xl);
+    }
+
+    &[data-gap='2xl'] {
+      gap: var(--ui-space-2xl);
+    }
+
+    &[data-align='start'] {
+      align-items: flex-start;
+    }
+
+    &[data-align='center'] {
+      align-items: center;
+    }
+
+    &[data-align='end'] {
+      align-items: flex-end;
+    }
+
+    &[data-align='baseline'] {
+      align-items: baseline;
+    }
+
+    &[data-justify='center'] {
+      justify-content: center;
+    }
+
+    &[data-justify='end'] {
+      justify-content: flex-end;
+    }
+
+    &[data-justify='between'] {
+      justify-content: space-between;
+    }
+  }
+
+  /* ---- Text --------------------------------------------------------------------------------------------------- */
+
+  [data-slot='text'][data-truncate] {
+    display: block;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---- Controls ---------------------------------------------------------------------------------------------- */
+
+  [data-slot='button'],
+  [data-slot='icon-button'],
+  [data-slot='toolbar'],
+  [data-slot='toolbar-group'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-slot='toolbar'] {
+    max-inline-size: 100%;
+  }
+
+  /* No room for it here: the action is in the menu "More". */
+  [data-overflow] {
+    display: none;
+  }
+
+  /* The spinner covers the label, so the button keeps its width. */
+  [data-slot='button'] {
+    position: relative;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='button-label'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /*
+   * Gives the icon the baseline of the words, or a button with an icon would stand higher in a row than one without. A space
+   * has a baseline and is not part of the name that screen readers say.
+   */
+  [data-slot='button-icon']::before {
+    inline-size: 0;
+    white-space: pre;
+    content: ' ';
+  }
+
+  [data-slot='button-spinner'] {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-slot='text-field'],
+  [data-slot='select-trigger'] {
+    display: inline-flex;
+    align-items: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  [data-slot='text-field-input'],
+  [data-slot='select-value'] {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  [data-slot='select-value'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='text-field-input'] {
+    text-overflow: ellipsis;
+  }
+
+  /* The clear button of the component replaces the one of the browser. */
+  [data-slot='text-field-input']::-webkit-search-cancel-button,
+  [data-slot='text-field-input']::-webkit-search-decoration {
+    display: none;
+  }
+
+  [data-slot='text-field-prefix'],
+  [data-slot='text-field-suffix'],
+  [data-slot='text-field-clear'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix']) > svg {
+    inline-size: var(--ui-icon-md);
+    block-size: var(--ui-icon-md);
+  }
+
+  [data-slot='field'],
+  [data-slot='field-control'],
+  [data-slot='form-section'] {
+    min-inline-size: 0;
+  }
+
+  /* Words of the app that wrap. A name without spaces must not make its place wider than it is. */
+  [data-slot='text'],
+  [data-slot='field-label'],
+  [data-slot='field-description'],
+  [data-slot='field-error-text'],
+  [data-slot='form-section-title'],
+  [data-slot='form-section-description'],
+  [data-slot='dialog-title'],
+  [data-slot='dialog-description'],
+  [data-slot='confirm-dialog-title'],
+  [data-slot='confirm-dialog-description'],
+  [data-slot='confirm-dialog-error'],
+  [data-slot='select-item-description'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- Layers ------------------------------------------------------------------------------------------------ */
+
+  [data-slot='select-popup'] {
+    position: relative;
+    max-inline-size: var(--available-width);
+  }
+
+  [data-slot='select-list'] {
+    position: relative;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-block-size: var(--available-height);
+  }
+
+  [data-slot='select-scroll-arrow'] {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &[data-direction='up'] {
+      inset-block-start: 0;
+    }
+
+    &[data-direction='down'] {
+      inset-block-end: 0;
+    }
+  }
+
+  [data-slot='menu'] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-inline-size: var(--available-width);
+    max-block-size: var(--available-height);
+  }
+
+  [data-slot='menu-item'] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-slot='menu-item-indicator'],
+  [data-slot='menu-item-shortcut'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-slot='menu-item-label'] {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='tooltip'] {
+    max-inline-size: var(--available-width);
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='dialog-backdrop'],
+  [data-slot='confirm-dialog-backdrop'],
+  [data-slot='app-shell-drawer-backdrop'],
+  [data-slot='dialog-viewport'],
+  [data-slot='confirm-dialog-viewport'] {
+    position: fixed;
+    inset: 0;
+  }
+
+  [data-slot='dialog-viewport'],
+  [data-slot='confirm-dialog-viewport'] {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    overflow: hidden;
+
+    &[data-presentation='sheet'] {
+      align-items: start;
+    }
+  }
+
+  /* Title and buttons stay in view. Only the middle scrolls. */
+  [data-slot='dialog'],
+  [data-slot='confirm-dialog'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    max-block-size: 100%;
+  }
+
+  [data-slot='dialog-body'],
+  [data-slot='confirm-dialog-body'] {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* ---- Navigation -------------------------------------------------------------------------------------------- */
+
+  [data-slot='breadcrumbs'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='breadcrumbs-list'],
+  [data-slot='breadcrumbs-item'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='breadcrumbs-link'],
+  [data-slot='breadcrumbs-text'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /*
+   * The current page is the one that people need most, so the others give way first: to one letter and the dots, which is
+   * less than the narrowest whole name.
+   */
+  [data-slot='breadcrumbs-item']:not([data-selected]) {
+    flex-shrink: 1000;
+    min-inline-size: 2.5em;
+  }
+
+  [data-slot='breadcrumbs-separator'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-slot='sidebar-section-label'],
+  [data-slot='sidebar-item'] {
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  [data-slot='sidebar-section-toggle'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: auto;
+  }
+
+  [data-slot='sidebar-item-label'] {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='sidebar-item-badge'] {
+    flex: none;
+  }
+
+  [data-slot='sidebar'][data-rail] [data-slot='sidebar-item'] {
+    justify-content: center;
+  }
+
+  /* ---- App shell --------------------------------------------------------------------------------------------- */
+
+  [data-slot='app-shell'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+    block-size: 100dvh;
+    min-inline-size: 0;
+  }
+
+  [data-contained] > [data-slot='app-shell'] {
+    block-size: 100%;
+  }
+
+  [data-slot='app-shell-body'],
+  [data-slot='app-shell-split'] {
+    display: flex;
+    flex: 1;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  /* A closed pane stands outside this box, where it is cut off. */
+  [data-slot='app-shell-body'],
+  [data-slot='app-shell-split'] {
+    overflow: clip;
+  }
+
+  [data-slot='app-shell-column'],
+  [data-slot='app-shell-center'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  [data-slot='app-shell-main'] {
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    min-block-size: 0;
+
+    /* Only gets the focus from the skip link, which should not draw a ring around the whole page. */
+    &[tabindex='-1'] {
+      outline: none;
+    }
+
+    &[data-content='flush'] {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+  }
+
+  [data-slot='app-shell-content'] {
+    padding: var(--ui-pane-padding);
+
+    &[data-content='flush'] {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-block-size: 0;
+      padding: 0;
+    }
+  }
+
+  /* `margin` and `visibility` can be animated by a design. */
+  [data-slot='app-shell-pane'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    min-block-size: 0;
+
+    &[data-pane='sidebar'] {
+      inline-size: var(--ui-sidebar-width);
+    }
+
+    &[data-pane='sidebar'][data-state='rail'] {
+      inline-size: var(--ui-sidebar-rail-width);
+    }
+
+    &[data-pane='inspector'] {
+      inline-size: var(--ui-inspector-width);
+    }
+
+    &[data-state='closed'] {
+      visibility: hidden;
+    }
+
+    &[data-pane='sidebar'][data-state='closed'] {
+      margin-inline-start: calc(-1 * var(--ui-sidebar-width));
+    }
+
+    &[data-pane='inspector'][data-state='closed'] {
+      margin-inline-end: calc(-1 * var(--ui-inspector-width));
+    }
+  }
+
+  [data-slot='app-shell-pane-scroll'] {
+    flex: 1;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    min-block-size: 0;
+  }
+
+  /* No room of its own: the pointer target lies over both sides of the edge. */
+  [data-slot='app-shell-resizer'] {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    inline-size: 0;
+    cursor: col-resize;
+    touch-action: none;
+
+    &::before {
+      position: absolute;
+      inset-block: 0;
+      inset-inline: -4px;
+      content: '';
+    }
+  }
+
+  [data-slot='app-shell'][data-dragging] {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  [data-slot='app-shell-bar'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  [data-slot='app-shell-row'],
+  [data-slot='app-shell-side'],
+  [data-slot='app-shell-part'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='app-shell-side'] {
+    flex: 0 1 auto;
+
+    &[data-side='start'] {
+      flex: 1 1 auto;
+    }
+
+    &[data-side='end'] {
+      justify-content: flex-end;
+      margin-inline-start: auto;
+    }
+  }
+
+  /* Equal sides keep the middle in the middle. */
+  [data-slot='app-shell-row']:has(> [data-side='center']) > :is([data-side='start'], [data-side='end']) {
+    flex: 1 1 0;
+  }
+
+  /* Names give way to buttons. */
+  [data-slot='app-shell-part'] {
+    flex: none;
+    max-inline-size: 100%;
+
+    &:is([data-part='title'], [data-part='brand'], [data-part='breadcrumbs'], [data-part='search']) {
+      flex: 0 1 auto;
+    }
+
+    &[data-part='title'] {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  [data-slot='app-shell-brand'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+
+  [data-slot='app-shell-title'],
+  [data-slot='app-shell-subtitle'],
+  [data-slot='app-shell-drawer-title'] {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* First stop for the keyboard. Out of view until it has the focus. */
+  [data-slot='app-shell-skip-link'] {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: var(--ui-space-sm);
+    inset-inline-start: var(--ui-space-sm);
+
+    &:not(:focus, [data-look='focus']) {
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+  }
+
+  [data-slot='app-shell-drawer'] {
+    position: fixed;
+    inset-block: 0;
+    display: flex;
+    flex-direction: column;
+    inline-size: min(320px, 100% - var(--ui-space-3xl));
+
+    &[data-side='start'] {
+      inset-inline-start: 0;
+    }
+
+    &[data-side='end'] {
+      inset-inline-end: 0;
+    }
+  }
+
+  [data-slot='app-shell-drawer-bar'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    min-inline-size: 0;
+  }
+
+  /* ---- Print ------------------------------------------------------------------------------------------------- */
+
+  @media print {
+    :root[data-design],
+    [data-scheme] {
+      color-scheme: light;
+    }
+
+    [data-slot='app-shell'],
+    [data-slot='app-shell-body'],
+    [data-slot='app-shell-column'],
+    [data-slot='app-shell-split'],
+    [data-slot='app-shell-center'],
+    [data-slot='app-shell-main'] {
+      display: block;
+      overflow: visible;
+      block-size: auto;
+    }
+
+    [data-slot='app-shell-pane'],
+    [data-slot='app-shell-bar']:not([data-region='pageHeader']),
+    [data-slot='app-shell-resizer'],
+    [data-slot='app-shell-skip-link'],
+    [data-slot='portal-root'] {
+      display: none;
+    }
+  }
+}
+
+@keyframes ui-spin {
+  to {
+    rotate: 360deg;
+  }
+}

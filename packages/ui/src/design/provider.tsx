@@ -5,6 +5,7 @@ import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { Tooltip } from '@base-ui/react/tooltip';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
+import { DesignBoundary } from '../core/boundaries';
 import type { DesignDefinition, Density } from './definition';
 import { englishStrings, type UiStrings } from './strings';
 import type { CategoryName } from './tokens';
@@ -47,7 +48,7 @@ function scopeAttributes(settings: DesignSettings): Record<`data-${string}`, str
   return {
     ...settings.design.attributes,
     'data-design': settings.design.id,
-    'data-scheme': settings.scheme === 'system' ? undefined : settings.scheme,
+    'data-scheme': settings.scheme,
     'data-density': settings.density,
     'data-accent': settings.accent,
     'data-transparency': settings.transparency,
@@ -80,9 +81,15 @@ export interface DesignScopeProps extends React.ComponentProps<'div'> {
   onScopeElement?: (element: HTMLElement | null) => void;
 }
 
+/** How Base UI marks the element around a mounted popup. */
+const baseUiPortal = 'data-base-ui-portal';
+
 /**
  * One element with the design attributes. A nested scope mounts its popups in the outermost portal, inside a copy of
  * its attributes: they keep the look of the scope and are not clipped by a scrolling parent.
+ *
+ * A scope inside a dialog mounts them next to that dialog, marked as a portal of its own. Everything else is hidden from
+ * screen readers while the dialog is open.
  */
 export function DesignScope({
   settings,
@@ -96,6 +103,7 @@ export function DesignScope({
   const [scope, setScope] = React.useState<HTMLElement | null>(null);
   const [portal, setPortal] = React.useState<HTMLElement | null>(null);
   const ownsPortal = parent === null || contained;
+  const otherDesign = parent !== null && parent.design.id !== settings.design.id;
   const attributes = scopeAttributes(settings);
   const { delay } = settings.design.options.tooltip;
 
@@ -107,10 +115,16 @@ export function DesignScope({
   let portalElement: React.ReactNode = null;
   if (ownsPortal) {
     portalElement = <div data-slot="portal-root" ref={setPortal} />;
-  } else if (parent.portal) {
+  } else if (scope && parent.portal) {
     portalElement = createPortal(
-      <div {...attributes} dir={settings.direction} data-slot="portal-scope" ref={setPortal} />,
-      parent.portal,
+      <div
+        {...attributes}
+        {...{ [baseUiPortal]: '' }}
+        dir={settings.direction}
+        data-slot="portal-scope"
+        ref={setPortal}
+      />,
+      scope?.closest(`[${baseUiPortal}]`) ?? parent.portal,
     );
   }
 
@@ -127,7 +141,7 @@ export function DesignScope({
               data-slot={slot}
               ref={refScope}
             >
-              {children}
+              {otherDesign ? <DesignBoundary>{children}</DesignBoundary> : children}
               {portalElement}
             </div>
           </DesignContext>
@@ -140,7 +154,10 @@ export function DesignScope({
 export interface DesignProviderProps extends Omit<React.ComponentProps<'div'>, 'dir' | 'ref'> {
   /** Required on the outermost provider. A nested one inherits it. */
   design?: DesignDefinition;
-  /** `system` follows the browser. Only sets `color-scheme`. */
+  /**
+   * Only sets `color-scheme`. `system` follows the page: the browser setting with `root`, and otherwise the
+   * `color-scheme` that the app itself gives to the elements around it.
+   */
   scheme?: Scheme;
   density?: Density;
   /** A category colour instead of the design's own accent, for example the colour of the open list. */

@@ -1,0 +1,130 @@
+# Working in this repo
+
+One component library (`packages/ui`) whose components work unchanged in every design (`packages/design-*`). The owner's
+decisions in `docs/research/000-owner-decisions.md` are binding. The contract is explained in
+`docs/adr/0001-one-library-many-designs.md`.
+
+## Rules
+
+1. `ui` decides what a component does. A design decides how it looks. No colour, font, border or shadow in `ui`, no
+   `if (design === ...)` anywhere.
+2. A component is done when it is complete in **every** design, has a kit page and has tests. `pnpm check` and
+   `pnpm test` say so, not you.
+3. A design may differ by, in this order: a token, CSS on slots, an icon, an option in `DesignOptions`. Never by a prop
+   or by behaviour.
+4. Raw colours only in `tokens/*.tokens.json`.
+5. A page has no CSS, no `className`, no `style` and no name of a design. If it needs one, a component is missing something.
+6. No fonts, symbols or images of Apple, no names or logos of the companies that inspired a design, in `packages` or
+   `apps`. No Liquid Glass.
+7. Packages are newer than you remember. Read the types and docs in `node_modules` before you use an API. Base UI has
+   its docs in `packages/ui/node_modules/@base-ui/react/docs`.
+8. Never edit `*.gen.css` or `slots.json`. Run `pnpm gen`.
+9. Never weaken or skip a check or test to make it pass.
+
+Finish with `pnpm run ci`.
+
+## Where things are
+
+| Path                                  | What                                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `packages/ui/src/<name>/`             | One component: `<name>.tsx`, `<name>.spec.ts` (its styling contract), `index.ts`                  |
+| `packages/ui/src/design/`             | `DesignProvider`, the public tokens, `DesignOptions`, the layout of the app frame                 |
+| `packages/ui/src/structure.css`       | Layout that is the same in every design: what scrolls, fills and floats                           |
+| `packages/design-<id>/tokens/`        | Colours, sizes and times as DTCG JSON                                                             |
+| `packages/design-<id>/src/<name>.css` | How one component looks in this design                                                            |
+| `apps/showcase/src/pages/`            | App pages. `pages/kit/<name>.tsx` shows one component.                                            |
+| `tools/design-build/src/`             | `gen`, `check`, the CSS bundler and the component generator                                       |
+| `tools/registry/src/`                 | Makes the items for `shadcn add` from the source. A new component or design needs no change here. |
+| `tests/`                              | `components` (Vitest in real browsers), `tools` (Node), `e2e` (Playwright on the built showcase)  |
+
+## Add a component
+
+1. `pnpm gen:component progress-bar`. It creates every file, and `pnpm check` now fails in each design. That is on purpose.
+2. Write the component on Base UI if it has the behaviour. Look at `button`, `field` and `select` first, and copy how
+   they do it:
+   - Every element that a design may style has a `data-slot`. Variants are `data-*` attributes with a value, states are
+     empty ones (`data-loading=""`).
+   - Pass `...props` and `ref` on. Say in the props what a person must know and TypeScript cannot say.
+   - Popups go in the portal of `useDesign()`. Words come from `strings`. Sizes come from `useControlSize`.
+   - A part that scrolls uses `useScrollTabStop`, or the keyboard cannot scroll a long text in it.
+   - The content of a popup goes in `LayerBoundary`, or it inherits settings of the bar or field it opens from.
+   - A container that handles events ignores those from outside its own element: React events pass through portals.
+   - A control that keeps its value in React uses `useFormReset`.
+3. List slots, axes and states in `<name>.spec.ts`. The first value of an axis is the default. Every other `data-*` goes in
+   `attributes`, and also in `optional` when a design may ignore it. Run `pnpm gen`.
+4. Layout that must be the same everywhere goes in `structure.css`. Everything else goes in each design.
+5. Give it a look in every design (next section) until `pnpm check` passes.
+6. Show every slot, variant and state in `pages/kit/<name>.tsx`. Something that opens is a `Scene`, a frame of its own.
+   A test fails for whatever is missing.
+7. Test what it does, in `tests/components/<name>.test.tsx`: pointer, keyboard, focus, controlled and uncontrolled,
+   forms, right to left. Tests run in every design and in the bare design `plain`.
+8. Look at it: `pnpm dev`, then `/compare?page=kit/progress-bar`, light and dark.
+
+### CSS of a component in a design
+
+```css
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='button'] {
+      background: var(--ui-color-surface);
+      transition: background var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--sy-control-hover);
+      }
+    }
+  }
+}
+```
+
+- `@scope` keeps designs apart when one is inside the other. Leave it out and `pnpm check` fails.
+- `[data-look]` forces hover, active and focus in the kit. Always write it next to the real state.
+- Public tokens are `--ui-*` and mean the same in every design. Private ones have the prefix of the design (`--cup-*`,
+  `--sy-*`) and are made in its token files. `--_name` is for one component only.
+- Every transition uses `var(--ui-duration-*)`, which is 0 for people who asked for less movement.
+- No `!important`, `url()`, `@font-face` or browser prefixes that the browsers in the tests do not need.
+- If a slot or state needs nothing in this design, say why: `/* @unstyled hover: a Mac shows only another pointer */`.
+  A variant cannot be left out.
+- Check forced colours (`@media (forced-colors: active)`) for anything that shows a state by its background alone.
+
+## Add a design
+
+It is a new folder, `packages/design-<id>`. If you have to change `ui`, the contract has a gap: keep the change general,
+and write it down in an ADR.
+
+1. Copy `package.json` and `tsdown.config.ts` of an existing design, change the names, run `pnpm install`.
+2. `tokens/<id>.resolver.json` with the token files. `pnpm gen` lists each public token that is missing. Every token has a
+   light and a dark value. Private tokens have one short prefix.
+3. `src/index.ts` exports `export const <id> = defineDesign({...})`. TypeScript asks for every option, and `defineDesign`
+   checks that each part of the app frame has one place or is in `omit`.
+4. One CSS file per component and `src/styles.css` that imports them. `pnpm check <id>` lists what is missing.
+5. Pairs of private colours that lie on each other go in `tokens/contrast.json`, so that their contrast is checked too.
+
+Showcase, tests and checks find the folder by themselves.
+
+## Add a page
+
+1. Write `apps/showcase/src/pages/<name>.tsx` with components of `ui` only, and invented data in `src/data`. Layout is
+   `AppShell`, `Stack` and `FormSection`.
+2. Add it to `pages/registry.ts`. The tests then open it in every design, light and dark, on a phone and mirrored.
+3. State that a link must keep, such as the open row, goes in the address with `useQueryState`.
+4. Add a test of one real task to `tests/e2e`.
+
+## Tests
+
+- `pnpm test components/button` runs one file. `pnpm test --project tools` runs only the Node tests.
+- A console warning fails a test. `takeConsoleMessages()` is for a test that causes one on purpose.
+- WebKit skips buttons with Tab, as Safari does. Use `pressTab()` from `tests/support/render.tsx`.
+- `pnpm e2e` tests `dist`. Run `pnpm build` first, or you test yesterday's code.
+- A new rule in `check` needs a test that breaks it: `tests/tools/check-designs.test.ts` or `check-source.test.ts`.
+- `tests/fixtures/third-design.ts` makes a design from the contract alone. If a change breaks it, the change also breaks
+  the next real design.
+- Pictures for the owner go in `.shots/` (`pnpm shots`), which git ignores.
+
+## Other
+
+- `pnpm fidelity` compares Cupertino with captures of real Mac controls, and fails when a score drops. Run it after a
+  change of its CSS or tokens. The captures are only on the Mac of the owner. See `tools/fidelity/README.md`.
+- `tools/native-reference` measures real Mac controls. Never run its `run.sh` without the argument `legacy`: the default
+  captures the look that the owner does not want.
+- Commit and push only when the owner asks. Nothing is published yet.

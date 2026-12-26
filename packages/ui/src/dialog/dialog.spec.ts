@@ -12,4 +12,7 @@ export const dialogSpec = {
   ],
   axes: { size: ['md', 'sm', 'lg'] },
   states: [],
+  // Comes from the option of the design, so each design only knows its own.
+  attributes: { presentation: ['center', 'sheet'] },
+  optional: ['presentation'],
 } as const;

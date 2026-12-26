@@ -1,0 +1,102 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The window behind a sheet gets darker. It is not blurred. */
+    [data-slot='dialog-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-slow) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='dialog-viewport'] {
+      padding: var(--ui-space-lg);
+
+      &[data-presentation='sheet'] {
+        /* A card of its own that starts right below the toolbar. */
+        padding-block-start: calc(var(--ui-toolbar-height) + 4px);
+      }
+    }
+
+    [data-slot='dialog'] {
+      max-inline-size: 480px;
+      border-radius: var(--ui-radius-xl);
+      outline: none;
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      transition:
+        translate var(--ui-duration-slow) var(--ui-ease-emphasized),
+        opacity var(--ui-duration-fast) linear;
+
+      &[data-size='sm'] {
+        max-inline-size: 360px;
+      }
+
+      &[data-size='lg'] {
+        max-inline-size: 680px;
+      }
+
+      &:is([data-starting-style], [data-ending-style]) {
+        translate: 0 -24px;
+        opacity: 0;
+      }
+
+      &[data-nested-dialog-open]::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--ui-color-scrim);
+        content: '';
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='dialog-header'] {
+      padding: 20px 20px 0;
+    }
+
+    [data-slot='dialog-title'] {
+      font-weight: var(--ui-weight-strong);
+      text-wrap: balance;
+    }
+
+    [data-slot='dialog-description'] {
+      margin-block-start: 4px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap: pretty;
+    }
+
+    [data-slot='dialog-body'] {
+      padding: 16px 20px;
+    }
+
+    [data-slot='dialog-footer'] {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      gap: var(--ui-space-md);
+      align-items: center;
+      justify-content: flex-end;
+      padding: 16px 20px 20px;
+
+      /* The line belongs to the scrolling part above it. */
+      [data-slot='dialog-body'] + & {
+        border-block-start: 1px solid var(--ui-color-separator);
+        padding-block: 16px;
+      }
+
+      > [data-slot='button'] {
+        min-inline-size: 70px;
+      }
+    }
+  }
+}

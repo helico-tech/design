@@ -1,0 +1,267 @@
+/*
+ * @unstyled hover: the pointer changes at a pane edge, and that is all a Mac shows
+ * @unstyled active: the pane itself moves while it is dragged
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    :scope[data-slot='app-shell'] {
+      background: var(--ui-color-surface);
+    }
+
+    /* ---- Panes --------------------------------------------------------------------------------------------- */
+
+    /* The sidebar touches three edges of the window and has one line at the content side. */
+    [data-slot='app-shell-pane'] {
+      transition:
+        margin var(--ui-duration-base) var(--ui-ease-standard),
+        visibility var(--ui-duration-base);
+
+      &[data-pane='sidebar'] {
+        border-inline-end: 1px solid var(--cup-sidebar-line);
+        background: var(--ui-color-sidebar);
+      }
+
+      &[data-pane='inspector'] {
+        border-inline-start: 1px solid var(--cup-sidebar-line);
+        background: var(--ui-color-canvas);
+      }
+    }
+
+    :scope[data-dragging] [data-slot='app-shell-pane'] {
+      transition: none;
+    }
+
+    [data-pane='inspector'] > [data-slot='app-shell-pane-scroll'],
+    [data-slot='app-shell-drawer'][data-side='end'] > [data-slot='app-shell-pane-scroll'] {
+      padding: var(--ui-space-md);
+    }
+
+    /* The edge itself is the handle. It only shows a colour for the keyboard. */
+    [data-slot='app-shell-resizer']:is(:focus-visible, [data-look='focus']) {
+      outline: none;
+      box-shadow: 0 0 0 1.5px var(--ui-color-focus);
+    }
+
+    /* ---- Bars ---------------------------------------------------------------------------------------------- */
+
+    [data-slot='app-shell-bar'] {
+      user-select: none;
+      -webkit-user-select: none;
+
+      &[data-region='contentBar'],
+      &[data-region='topBar'] {
+        /* A shadow, because a border would add to the height. */
+        box-shadow: inset 0 -0.5px 0 var(--cup-toolbar-line);
+        background: var(--ui-color-chrome);
+      }
+
+      &[data-region='contentFooter'] {
+        box-shadow: inset 0 0.5px 0 var(--cup-toolbar-line);
+        background: var(--ui-color-chrome);
+      }
+
+      &[data-region='sidebarFooter'] {
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      &[data-region='pageHeader'] {
+        padding-block-start: var(--ui-pane-padding);
+      }
+
+      @media (forced-colors: active) {
+        &:is([data-region='contentBar'], [data-region='topBar']) {
+          border-block-end: 1px solid CanvasText;
+        }
+
+        &[data-region='contentFooter'] {
+          border-block-start: 1px solid CanvasText;
+        }
+      }
+    }
+
+    [data-slot='app-shell-row'] {
+      gap: var(--ui-space-sm);
+
+      :is([data-region='contentBar'], [data-region='topBar'], [data-region='sidebarBar']) > & {
+        block-size: var(--ui-toolbar-height);
+        padding-inline: 9px 10px;
+      }
+
+      /* A second row belongs to the first one, without another gap. */
+      :is([data-region='contentBar'], [data-region='topBar']) > & + & {
+        block-size: auto;
+        padding-block-end: 9px;
+      }
+
+      [data-region='sidebarFooter'] > & {
+        min-block-size: 40px;
+        padding: 6px 10px;
+      }
+
+      [data-region='contentFooter'] > & {
+        min-block-size: max(24px, var(--ui-target-size));
+        padding-inline: 12px;
+      }
+
+      [data-region='pageHeader'] > & {
+        padding-inline: var(--ui-pane-padding);
+      }
+    }
+
+    [data-slot='app-shell-side'] {
+      gap: var(--ui-space-sm);
+
+      &[data-side='start'] {
+        gap: 0;
+      }
+    }
+
+    /* A second row is as wide as the bar, and so is the search field in it. */
+    [data-slot='app-shell-row'] + [data-slot='app-shell-row'] [data-part='search'] {
+      flex: 1;
+    }
+
+    [data-slot='app-shell-part'] {
+      > search {
+        inline-size: 100%;
+      }
+
+      &[data-part='search'] {
+        inline-size: 200px;
+      }
+
+      &[data-part='title'] {
+        margin-inline: 6px var(--ui-space-sm);
+      }
+
+      /* No buttons before it: the title starts where the content starts. */
+      &[data-part='title']:first-child {
+        margin-inline-start: 11px;
+      }
+
+      &[data-part='account'] {
+        max-inline-size: 100%;
+      }
+    }
+
+    /* Toolbar buttons are wider than high. */
+    :is([data-region='contentBar'], [data-region='topBar'], [data-region='sidebarBar'])
+      [data-slot='icon-button'][data-variant='ghost'] {
+      inline-size: var(--cup-toolbar-item-width);
+    }
+
+    /* Bold and a little larger alone; with a second line under it both get smaller. */
+    [data-slot='app-shell-title'] {
+      color: var(--cup-title);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+
+      &:not(:last-child) {
+        font-size: var(--ui-text-ui-md);
+        font-weight: 700;
+        line-height: var(--ui-leading-ui-md);
+      }
+    }
+
+    [data-slot='app-shell-subtitle'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      :scope[data-window='inactive'] & {
+        color: var(--cup-title);
+      }
+    }
+
+    [data-slot='app-shell-brand'] {
+      gap: var(--ui-space-sm);
+      color: var(--cup-title);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='app-shell-brand-icon'] {
+      color: var(--ui-color-brand-text);
+    }
+
+    /* ---- Content ------------------------------------------------------------------------------------------- */
+
+    [data-slot='app-shell-main'] {
+      background: var(--ui-color-surface);
+      cursor: auto;
+    }
+
+    [data-slot='app-shell-content'][data-content='page'] {
+      min-block-size: 100%;
+    }
+
+    /* Settings stand on the grey of the window, lists and documents on white. */
+    [data-slot='app-shell-main']:has([data-slot='form-section']) {
+      background: var(--ui-color-canvas);
+    }
+
+    [data-slot='app-shell-content'][data-content='flush'] {
+      background: inherit;
+    }
+
+    [data-slot='app-shell-skip-link'] {
+      padding: 6px 12px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-link);
+      cursor: pointer;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+    }
+
+    /* ---- Drawers on a narrow screen ------------------------------------------------------------------------ */
+
+    [data-slot='app-shell-drawer-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='app-shell-drawer'] {
+      --_away: -100%;
+
+      outline: none;
+      background: var(--ui-color-sidebar);
+      box-shadow: var(--ui-shadow-dialog);
+      transition: translate var(--ui-duration-slow) var(--ui-ease-emphasized);
+
+      &:is([data-side='end']:dir(ltr), [data-side='start']:dir(rtl)) {
+        --_away: 100%;
+      }
+
+      &:is([data-starting-style], [data-ending-style]) {
+        translate: var(--_away) 0;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='app-shell-drawer-bar'] {
+      block-size: var(--ui-toolbar-height);
+      padding-inline: 16px 10px;
+    }
+
+    [data-slot='app-shell-drawer-title'] {
+      color: var(--cup-title);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+    }
+  }
+}

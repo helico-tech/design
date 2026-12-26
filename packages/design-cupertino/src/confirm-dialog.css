@@ -1,0 +1,159 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='confirm-dialog-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='confirm-dialog-viewport'] {
+      padding: var(--ui-space-lg);
+    }
+
+    /* The alert: a narrow panel with everything in the middle. */
+    [data-slot='confirm-dialog'] {
+      align-items: center;
+      max-inline-size: 260px;
+      padding: 20px 16px 16px;
+      border-radius: var(--ui-radius-xl);
+      outline: none;
+      background: var(--cup-panel-tint);
+      backdrop-filter: var(--cup-backdrop);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      text-align: center;
+      transition:
+        scale var(--ui-duration-base) var(--ui-ease-emphasized),
+        opacity var(--ui-duration-fast) linear;
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+
+      &[data-starting-style] {
+        scale: 1.06;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='confirm-dialog-icon'] {
+      /* An alert shows the icon of an app: a filled tile with a white drawing. */
+      inline-size: 56px;
+      block-size: 56px;
+      margin-block: 4px 20px;
+      padding: 12px;
+      border-radius: 23%;
+      background: var(--ui-color-accent);
+      color: var(--ui-color-on-accent);
+
+      [data-slot='confirm-dialog'][data-tone='danger'] > & {
+        background: var(--ui-color-danger);
+        color: var(--ui-color-on-danger);
+      }
+    }
+
+    [data-slot='confirm-dialog-title'] {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
+    [data-slot='confirm-dialog-description'] {
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap: pretty;
+    }
+
+    [data-slot='confirm-dialog-body'] {
+      /* Room for the focus ring, which a scrolling box would cut off. */
+      inline-size: calc(100% + 8px);
+      margin-block-start: 6px;
+      padding: 4px;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='field'] {
+        text-align: start;
+      }
+
+      > * + * {
+        margin-block-start: 12px;
+      }
+    }
+
+    [data-slot='confirm-dialog-error'] {
+      display: flex;
+      gap: 4px;
+      align-items: flex-start;
+      margin-block-start: 10px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-align: start;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        margin-block-start: 1px;
+      }
+    }
+
+    /*
+     * Two equal buttons side by side. Words that need more than half put them below each other, with cancel last: `wrap-reverse`
+     * turns the lines around and not the order for the keyboard.
+     */
+    [data-slot='confirm-dialog-footer'] {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap-reverse;
+      gap: 8px;
+      inline-size: 100%;
+      padding-block-start: 16px;
+
+      > [data-slot='button'] {
+        flex: 1 1 calc(50% - 4px);
+        min-inline-size: max-content;
+        block-size: var(--ui-control-lg);
+        border-radius: var(--ui-radius-lg);
+      }
+
+      /* Alert buttons are flat. The default one keeps its colour. */
+      > [data-slot='button'][data-variant='secondary']:not([data-disabled]) {
+        --_face: var(--cup-alert-button);
+        --_press: var(--cup-alert-button-press);
+
+        box-shadow: none;
+      }
+
+      > [data-slot='button'][data-tone='danger'][data-variant]:not([data-disabled]) {
+        --_face: var(--cup-danger-alert);
+        --_press: var(--cup-danger-alert-press);
+
+        box-shadow: none;
+      }
+
+      > [data-slot='button'][data-variant='primary'],
+      > [data-slot='button'][data-disabled] {
+        box-shadow: none;
+      }
+
+      > [data-slot='button'][data-disabled] {
+        --_face: var(--ui-color-hover);
+      }
+
+      @media (prefers-contrast: more) {
+        > [data-slot='button'][data-slot] {
+          box-shadow: var(--cup-edge-strong);
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+import type { Frame } from '@playwright/test';
+
+/**
+ * Looks at the kit as people do: with eyes, not with the source. For every variant and state of a component it takes one
+ * element that has it, removes it, and says whether anything on the screen would change.
+ */
+
+export interface Toggle {
+  /** `size lg`, `state hover`, `focus of select-trigger`. */
+  label: string;
+  /** Elements that have it. The first one with a difference is enough. */
+  selector: string;
+  attribute: string;
+  /** What the element gets instead. `null` removes the attribute. */
+  instead: string | null;
+}
+
+/** Runs in the page. Returns the labels of the toggles that change something that people can see. */
+export function visibleToggles(frame: Frame, toggles: readonly Toggle[]): Promise<string[]> {
+  return frame.evaluate((entries) => {
+    const looksOf = (element: Element): string => {
+      const parts: string[] = [];
+      for (const one of [element, ...element.querySelectorAll('*')]) {
+        const box = one.getBoundingClientRect();
+        parts.push(`${box.x} ${box.y} ${box.width} ${box.height}`);
+        for (const pseudo of [undefined, '::before', '::after', '::placeholder']) {
+          const style = getComputedStyle(one, pseudo);
+          if ((pseudo === '::before' || pseudo === '::after') && style.content === 'none') continue;
+          for (const name of style) {
+            // Variables are only seen through what uses them, and a pointer that changes is no look of the element.
+            if (name.startsWith('--') || name === 'cursor') continue;
+            parts.push(style.getPropertyValue(name));
+          }
+        }
+      }
+      return parts.join('|');
+    };
+    const seen: string[] = [];
+    for (const { label, selector, attribute, instead } of entries) {
+      for (const element of [...document.querySelectorAll(selector)].slice(0, 12)) {
+        const value = element.getAttribute(attribute);
+        if (value === null) continue;
+        // Something around it can change as well, for example the frame of an input.
+        const root = element.closest('[data-cell], [data-slot="portal-root"], .kit-specimen, .scene') ?? element;
+        // A pointer is on an element and on what is around it at once, so a forced look goes from both at once.
+        const sameLook = attribute === 'data-look' ? root.querySelectorAll(`[data-look="${value}"]`) : [];
+        const changed = new Set([element, ...sameLook]);
+        const before = looksOf(root);
+        for (const one of changed) {
+          if (instead === null) one.removeAttribute(attribute);
+          else one.setAttribute(attribute, instead);
+        }
+        const after = looksOf(root);
+        for (const one of changed) one.setAttribute(attribute, value);
+        if (before !== after) {
+          seen.push(label);
+          break;
+        }
+      }
+    }
+    return seen;
+  }, toggles);
+}
+
+/** Focuses everything that the keyboard can reach, by slot. Returns the slots whose focus nobody can see. */
+export function invisibleFocus(
+  frame: Frame,
+  slots: readonly string[],
+): Promise<{ checked: string[]; hidden: string[] }> {
+  return frame.evaluate((own) => {
+    const ringOf = (element: Element): string => {
+      const parts: string[] = [];
+      for (let one: Element | null = element; one && !one.matches('.kit-panel-body, body'); one = one.parentElement) {
+        for (const pseudo of [undefined, '::before', '::after']) {
+          const style = getComputedStyle(one, pseudo);
+          const outline = style.outlineStyle === 'none' ? '' : `${style.outlineWidth} ${style.outlineColor}`;
+          parts.push(outline, style.boxShadow, style.borderColor, style.backgroundColor, style.clipPath);
+        }
+      }
+      return parts.join('|');
+    };
+    const checked = new Set<string>();
+    const hidden = new Set<string>();
+    const start = document.activeElement;
+    for (const slot of own) {
+      const candidates = [...document.querySelectorAll<HTMLElement>(`[data-slot="${slot}"]`)].filter(
+        (element) =>
+          element.tabIndex >= 0 &&
+          // In a list the row with the focus is `data-highlighted`, a state with a look of its own.
+          !element.matches('[role="option"], [role^="menuitem"]') &&
+          !element.closest('[data-look], [data-disabled], [disabled], [inert], [aria-hidden="true"]') &&
+          element.getBoundingClientRect().width > 0,
+      );
+      for (const element of candidates.slice(0, 3)) {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        const before = ringOf(element);
+        // As from the keyboard, or `:focus-visible` would not count.
+        element.focus({ preventScroll: true, focusVisible: true });
+        if (document.activeElement !== element) continue;
+        checked.add(slot);
+        if (ringOf(element) === before) hidden.add(slot);
+      }
+    }
+    if (start instanceof HTMLElement) start.focus({ preventScroll: true });
+    return { checked: [...checked], hidden: [...hidden] };
+  }, slots);
+}

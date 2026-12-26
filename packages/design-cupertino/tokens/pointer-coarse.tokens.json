@@ -11,6 +11,8 @@
   },
   "cup": {
     "sidebar-row": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } },
-    "form-row": { "$type": "dimension", "$value": { "value": 48, "unit": "px" } }
+    "form-row": { "$type": "dimension", "$value": { "value": 48, "unit": "px" } },
+    "menu-row": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } },
+    "toolbar-item-width": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } }
   }
 }

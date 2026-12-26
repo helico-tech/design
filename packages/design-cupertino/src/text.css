@@ -1,0 +1,80 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* Order comes from weight and colour. A Mac window has few sizes. */
+    [data-slot='text'] {
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      cursor: auto;
+      user-select: text;
+      -webkit-user-select: text;
+
+      &[data-variant='body'] {
+        text-wrap: pretty;
+      }
+
+      &[data-variant='caption'] {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-variant='label'] {
+        cursor: default;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      &[data-variant='heading'] {
+        font-weight: var(--ui-weight-strong);
+        text-wrap: balance;
+      }
+
+      &[data-variant='title'] {
+        font-size: var(--ui-text-ui-2xl);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-2xl);
+        text-wrap: balance;
+      }
+
+      &[data-variant='code'] {
+        font-family: var(--ui-font-mono);
+        font-size: 0.923em;
+      }
+
+      &[data-variant='reading'] {
+        font-family: var(--ui-font-reading);
+        font-size: var(--ui-text-reading-md);
+        line-height: var(--ui-leading-reading-md);
+        text-wrap: pretty;
+      }
+
+      &[data-tone='secondary'] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-tone='accent'] {
+        color: var(--ui-color-accent-text);
+      }
+
+      &[data-tone='success'] {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-truncate] {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+}

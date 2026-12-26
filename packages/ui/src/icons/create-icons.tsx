@@ -35,6 +35,11 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['path', 'M4 12h16'],
     ['path', 'M4 19h16'],
   ],
+  more: [
+    ['circle', { cx: 12, cy: 12, r: 1 }],
+    ['circle', { cx: 19, cy: 12, r: 1 }],
+    ['circle', { cx: 5, cy: 12, r: 1 }],
+  ],
   scrollDown: [['path', 'm6 9 6 6 6-6']],
   scrollUp: [['path', 'm18 15-6-6-6 6']],
   search: [
@@ -61,7 +66,7 @@ function draw(shapes: readonly Shape[], strokeWidth: number): React.ReactNode {
     >
       {shapes.map((shape) => {
         if (shape[0] === 'path') return <path key={shape[1]} d={shape[1]} />;
-        if (shape[0] === 'circle') return <circle key="circle" {...shape[1]} />;
+        if (shape[0] === 'circle') return <circle key={shape[1].cx} {...shape[1]} />;
         return <rect key="rect" {...shape[1]} />;
       })}
     </svg>

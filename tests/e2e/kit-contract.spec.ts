@@ -1,0 +1,135 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { stateSelectors } from '@helico-tech/design-build/check-designs';
+import { designPackages } from '@helico-tech/design-build/paths';
+import type { DesignDefinition } from '@helico-tech/ui';
+import { invisibleFocus, type Toggle, visibleToggles } from './kit-looks';
+import { components, designs, expect, open, test } from './showcase';
+
+/** Parts of the app frame that a design never shows, such as the name of the app on a Mac. */
+async function hiddenParts(design: string): Promise<string[]> {
+  const module = (await import(`../../packages/design-${design}/dist/index.js`)) as Record<string, DesignDefinition>;
+  const { regular, narrow } = module[design]!.options.appShell;
+  return regular.omit?.filter((part) => narrow.omit?.includes(part)) ?? [];
+}
+
+/** What a design leaves out on purpose, with a reason next to it. */
+function unstyled(design: string, component: string): string[] {
+  const dir = designPackages().find(({ id }) => id === design)?.dir ?? '';
+  const css = readFileSync(path.join(dir, 'src', `${component}.css`), 'utf8');
+  return [...css.matchAll(/@unstyled\s+([\w-]+)/g)].map(([, part = '']) => part);
+}
+
+/** The kit is what people look at to judge a design, so nothing of the contract may be missing from it. */
+for (const design of designs) {
+  for (const { name, slots, axes, states, attributes, optional, structural } of components) {
+    test(`${design}: the kit page of ${name} shows every slot, variant and state`, async ({ page }) => {
+      await open(page, `/kit/${name}`, { design });
+      const wanted = new Map<string, string>();
+      const own = `:is(${slots.map((slot) => `[data-slot="${slot}"]`).join(', ')})`;
+      const forced = new Set(['active', 'focus', 'hover']);
+      const hidden = (await hiddenParts(design)).map((part) => `app-shell-${part}`);
+      for (const slot of slots) {
+        if (!hidden.some((part) => slot.startsWith(part))) wanted.set(`slot ${slot}`, `[data-slot="${slot}"]`);
+      }
+      for (const [axis, values] of Object.entries(axes)) {
+        for (const value of values) wanted.set(`${axis} ${value}`, `${own}[data-${axis}="${value}"]`);
+      }
+      for (const state of states) {
+        const selectors = forced.has(state) ? [`[data-look="${state}"]`] : stateSelectors[state];
+        wanted.set(`state ${state}`, selectors.map((selector) => `${own}${selector}, ${own} ${selector}`).join(', '));
+      }
+      // Some scenes press a button first, and Safari does little in a frame that is out of view.
+      await expect(async () => {
+        for (const frame of page.frames()) {
+          // oxlint-disable-next-line no-await-in-loop
+          if (frame.parentFrame()) await (await frame.frameElement()).scrollIntoViewIfNeeded();
+          // oxlint-disable-next-line no-await-in-loop -- One frame after the other is quick enough.
+          const found = await frame.evaluate(
+            (entries) => entries.filter(([, selector]) => document.querySelector(selector)).map(([label]) => label),
+            [...wanted],
+          );
+          for (const label of found) wanted.delete(label);
+        }
+        expect([...wanted.keys()], 'missing from the kit page').toEqual([]);
+      }).toPass({ timeout: 5000 });
+    });
+
+    if (structural === true) continue;
+    test(`${design}: people can see every variant, state and focus of ${name}`, async ({ page, browserName }) => {
+      const left = new Set(unstyled(design, name));
+      const own = `:is(${slots.map((slot) => `[data-slot="${slot}"]`).join(', ')})`;
+      const toggles: Toggle[] = [];
+      for (const [axis, values] of Object.entries(axes)) {
+        const [first = '', ...others] = values;
+        for (const value of others) {
+          const attribute = `data-${axis}`;
+          toggles.push({
+            label: `${axis} ${value}`,
+            selector: `${own}[${attribute}="${value}"]`,
+            attribute,
+            instead: first,
+          });
+        }
+      }
+      for (const [attribute, values] of Object.entries(attributes ?? {})) {
+        if (optional?.includes(attribute) || values.length > 0) continue;
+        const selector = `[data-${attribute}]`;
+        toggles.push({
+          label: attribute,
+          selector: `${own}${selector}, ${own} ${selector}`,
+          attribute: `data-${attribute}`,
+          instead: null,
+        });
+      }
+      for (const state of states) {
+        const forced = state === 'active' || state === 'focus' || state === 'hover';
+        const selectors = forced
+          ? [`[data-look="${state}"]`]
+          : stateSelectors[state].filter((selector) => selector.startsWith('['));
+        for (const selector of selectors) {
+          toggles.push({
+            label: `state ${state}`,
+            selector: `${own}${selector}, ${own} ${selector}`,
+            attribute: /data-[\w-]+/.exec(selector)?.[0] ?? '',
+            instead: null,
+          });
+        }
+      }
+      const missing = new Set(
+        toggles.map(({ label }) => label).filter((label) => !left.has(label.replace('state ', ''))),
+      );
+
+      await open(page, `/kit/${name}`, { design });
+      // Transitions would still show the old look.
+      const frames = page.frames();
+      const checked = new Set<string>();
+      await expect(async () => {
+        for (const frame of frames) {
+          // oxlint-disable-next-line no-await-in-loop
+          if (frame.parentFrame()) await (await frame.frameElement()).scrollIntoViewIfNeeded();
+          // oxlint-disable-next-line no-await-in-loop -- One frame after the other is quick enough.
+          const seen = await visibleToggles(
+            frame,
+            toggles.filter(({ label }) => missing.has(label)),
+          );
+          for (const label of seen) missing.delete(label);
+        }
+        expect([...missing], 'looks the same as without it').toEqual([]);
+      }).toPass({ timeout: 8000 });
+
+      const hidden: string[] = [];
+      for (const frame of frames) {
+        // oxlint-disable-next-line no-await-in-loop
+        const focus = await invisibleFocus(frame, slots);
+        for (const slot of focus.checked) checked.add(slot);
+        hidden.push(...focus.hidden);
+      }
+      expect(hidden, 'nobody can see where the focus is').toEqual([]);
+      // Without anything to focus this says nothing, so a component with the state must have something.
+      if (states.includes('focus') && browserName === 'chromium') {
+        expect(checked.size, 'nothing in the kit page can have the focus').toBeGreaterThan(0);
+      }
+    });
+  }
+}

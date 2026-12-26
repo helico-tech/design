@@ -26,7 +26,7 @@ export interface FieldProps extends Omit<React.ComponentProps<typeof BaseField.R
 
 /**
  * Connects a control with its label, help and error. Without `error`, messages from `validate` and from the browser's
- * own checks appear in the same place.
+ * own checks appear in the same place. They stop a submit only inside `Form`: a plain `<form>` does not know them.
  */
 export function Field({
   label,
@@ -37,6 +37,7 @@ export function Field({
   orientation,
   appearance = 'form',
   invalid,
+  disabled = false,
   ...props
 }: FieldProps): React.ReactElement {
   const containerOrientation = React.useContext(FieldOrientationContext);
@@ -46,8 +47,8 @@ export function Field({
     return () => setButtonControls((count) => count - 1);
   }, []);
   const context = React.useMemo(
-    () => ({ appearance, required, registerButtonControl }),
-    [appearance, required, registerButtonControl],
+    () => ({ appearance, required, disabled, registerButtonControl }),
+    [appearance, required, disabled, registerButtonControl],
   );
   const labelAsText = buttonControls > 0;
 
@@ -55,6 +56,7 @@ export function Field({
     <FieldContext value={context}>
       <BaseField.Root
         {...props}
+        disabled={disabled}
         invalid={invalid ?? (error ? true : undefined)}
         data-slot="field"
         data-orientation={orientation ?? containerOrientation}
@@ -88,9 +90,9 @@ export function Field({
               <span data-slot="field-error-text">{message}</span>
             </div>
           )}
-        >
-          {error || undefined}
-        </BaseField.Error>
+          // Children that are there but undefined would hide the messages of `validate` and the browser.
+          {...(error ? { children: error } : undefined)}
+        />
       </BaseField.Root>
     </FieldContext>
   );

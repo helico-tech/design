@@ -1,19 +1,82 @@
 {
   "ui": {
     "color": {
-      "text": { "$type": "color", "$value": "{cup.strong-text}" },
-      "text-secondary": { "$type": "color", "$value": "{cup.strong-secondary}" },
-      "text-placeholder": { "$type": "color", "$value": "{cup.strong-secondary}" },
-      "separator": { "$type": "color", "$value": "{cup.strong-line}" },
-      "border": { "$type": "color", "$value": "{cup.strong-line}" },
-      "border-control": { "$type": "color", "$value": "{cup.strong-secondary}" },
-      "focus": { "$type": "color", "$value": "{cup.strong-focus}" }
+      "text": {
+        "$type": "color",
+        "$value": "{cup.strong-text}"
+      },
+      "text-secondary": {
+        "$type": "color",
+        "$value": "{cup.strong-secondary}"
+      },
+      "text-placeholder": {
+        "$type": "color",
+        "$value": "{cup.strong-secondary}"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "{cup.strong-line}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{cup.strong-line}"
+      },
+      "border-control": {
+        "$type": "color",
+        "$value": "{cup.strong-secondary}"
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{cup.strong-focus}"
+      }
+    },
+    "shadow": {
+      "control": {
+        "$type": "shadow",
+        "$value": "{cup.edge-strong}"
+      }
     }
   },
   "cup": {
-    "card-row": { "$type": "color", "$value": "{cup.strong-line}" },
-    "toolbar-field-line": { "$type": "color", "$value": "{cup.strong-secondary}" },
-    "title": { "$type": "color", "$value": "{cup.strong-text}" },
-    "toolbar-icon": { "$type": "color", "$value": "{cup.strong-secondary}" }
+    "card-row": {
+      "$type": "color",
+      "$value": "{cup.strong-line}"
+    },
+    "toolbar-field-line": {
+      "$type": "color",
+      "$value": "{cup.strong-secondary}"
+    },
+    "title": {
+      "$type": "color",
+      "$value": "{cup.strong-text}"
+    },
+    "toolbar-icon": {
+      "$type": "color",
+      "$value": "{cup.strong-icon}"
+    },
+    "edge-accent": {
+      "$type": "shadow",
+      "$value": "{cup.edge-strong}"
+    },
+    "edge-field": {
+      "$type": "shadow",
+      "$value": "{cup.edge-strong}"
+    },
+    "edge-off": {
+      "$type": "shadow",
+      "$value": "{cup.edge-strong}"
+    },
+    "edge-field-off": {
+      "$type": "shadow",
+      "$value": "{cup.edge-strong}"
+    },
+    "menu-tint": {
+      "$type": "color",
+      "$value": "{ui.color.overlay}"
+    },
+    "panel-tint": {
+      "$type": "color",
+      "$value": "{ui.color.overlay}"
+    }
   }
 }

@@ -1,8 +1,10 @@
 'use client';
 
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import type * as React from 'react';
+import * as React from 'react';
 import { Button, type ButtonProps } from '../button/button';
+import { LayerBoundary } from '../core/boundaries';
+import { useScrollTabStop } from '../core/use-scroll-tab-stop';
 import { useDesign } from '../design/provider';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
@@ -65,24 +67,39 @@ export function Dialog({
             data-presentation={presentation}
             initialFocus={initialFocus}
           >
-            <div data-slot="dialog-header">
-              <BaseDialog.Title data-slot="dialog-title">{title}</BaseDialog.Title>
-              {description ? (
-                <BaseDialog.Description data-slot="dialog-description">{description}</BaseDialog.Description>
+            <LayerBoundary>
+              <div data-slot="dialog-header">
+                <BaseDialog.Title data-slot="dialog-title">{title}</BaseDialog.Title>
+                {description ? (
+                  <BaseDialog.Description data-slot="dialog-description" render={<div />}>
+                    {description}
+                  </BaseDialog.Description>
+                ) : null}
+              </div>
+              {children ? <DialogBody>{children}</DialogBody> : null}
+              {footer ? <div data-slot="dialog-footer">{footer}</div> : null}
+              {closeButton ? (
+                // Last in the DOM, so that the first field gets the focus and not this button.
+                <BaseDialog.Close
+                  render={<IconButton label={strings.close} icon={<Icon name="close" />} size="sm" tooltip={false} />}
+                />
               ) : null}
-            </div>
-            {children ? <div data-slot="dialog-body">{children}</div> : null}
-            {footer ? <div data-slot="dialog-footer">{footer}</div> : null}
-            {closeButton ? (
-              // Last in the DOM, so that the first field gets the focus and not this button.
-              <BaseDialog.Close
-                render={<IconButton label={strings.close} icon={<Icon name="close" />} size="sm" tooltip={false} />}
-              />
-            ) : null}
+            </LayerBoundary>
           </BaseDialog.Popup>
         </BaseDialog.Viewport>
       </BaseDialog.Portal>
     </BaseDialog.Root>
+  );
+}
+
+function DialogBody({ children }: { children: React.ReactNode }): React.ReactElement {
+  const [element, setElement] = React.useState<HTMLElement | null>(null);
+  const tabStop = useScrollTabStop(element);
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Only when the keyboard could not scroll it otherwise.
+    <div ref={setElement} data-slot="dialog-body" tabIndex={tabStop ? 0 : undefined}>
+      {children}
+    </div>
   );
 }
 

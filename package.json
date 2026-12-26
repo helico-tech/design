@@ -14,6 +14,8 @@
     "check": "node tools/design-build/src/check.ts",
     "test": "pnpm --filter @helico-tech/tests test",
     "e2e": "pnpm --filter @helico-tech/tests e2e",
+    "fidelity": "node tools/fidelity/src/fidelity.ts",
+    "registry": "node tools/registry/src/build.ts",
     "shots": "pnpm --filter @helico-tech/tests shots",
     "ci": "pnpm gen --check && pnpm lint && pnpm typecheck && pnpm check && pnpm build && pnpm test && pnpm e2e"
   },

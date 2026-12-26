@@ -1,0 +1,100 @@
+/*
+ * What every scope element of this design sets, and the few values that several components share.
+ *
+ * All rules of this design are inside `@scope`: they stop at the next element with `data-design`, so another design
+ * inside or around this one is not touched. A nested scope of the same design starts its own.
+ * Every inherited property that a component of this design relies on is set again here, on the scope itself.
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  :root[data-design='cupertino'] {
+    background: var(--ui-color-canvas);
+  }
+
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    :scope:is(:root, [data-slot='design-root'], [data-slot='portal-scope'], [data-slot='app-shell']) {
+      /* Plain blur behind menus and other panels that float over content. Nothing else is see-through. */
+      --cup-backdrop: blur(30px) saturate(2.1);
+      --cup-focus-outline: var(--cup-ring) solid var(--ui-color-focus);
+
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      font-synthesis: none;
+      font-variant-numeric: normal;
+      -webkit-font-smoothing: auto;
+      letter-spacing: normal;
+      text-align: start;
+      text-transform: none;
+      white-space: normal;
+      /* The arrow stays an arrow. Only real links have a hand, and only text that can be selected has a text cursor. */
+      cursor: default;
+      accent-color: var(--ui-color-accent);
+      caret-color: var(--ui-color-selection-cell);
+      scrollbar-color: auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :scope[data-slot='design-root'][data-painted] {
+      background: var(--ui-color-canvas);
+    }
+
+    :scope:is(:root, [data-slot])[data-transparency='reduced'] {
+      --cup-backdrop: none;
+    }
+
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      :scope:is(:root, [data-slot]) {
+        --cup-backdrop: none;
+      }
+    }
+
+    /*
+     * An accent button in a window without the keyboard is a plain button. The token files say so too, but each of them
+     * knows only the default set: this also follows the faithful set and more contrast.
+     */
+    :scope[data-window='inactive'] {
+      --cup-accent-from: var(--cup-face);
+      --cup-accent-to: var(--cup-face);
+      --cup-accent-press-from: var(--cup-face-press);
+      --cup-accent-press-to: var(--cup-face-press);
+      --cup-accent-face-text: var(--cup-face-text);
+      --cup-accent-face-press-text: var(--cup-face-text);
+      --cup-edge-accent: var(--ui-shadow-control);
+    }
+
+    :scope[data-window='inactive'][data-cup-fidelity='faithful'] {
+      --cup-title: var(--cup-faithful-inactive);
+      --cup-toolbar-icon: var(--cup-faithful-inactive);
+    }
+
+    /* A local accent also colours the parts that have a gradient or a colour of their own here. */
+    :scope[data-accent]:not([data-accent='default'], [data-window='inactive']) {
+      --cup-accent-from: var(--ui-color-accent);
+      --cup-accent-to: var(--ui-color-accent-hover);
+      --cup-accent-press-from: var(--ui-color-accent-active);
+      --cup-accent-press-to: var(--ui-color-accent-active);
+      --cup-accent-face-text: var(--ui-color-on-accent);
+      --cup-accent-face-press-text: var(--ui-color-on-accent);
+      --cup-edge-accent: var(--ui-shadow-control);
+      --cup-menu-selected: var(--ui-color-accent);
+      --cup-sidebar-selected: var(--ui-color-accent);
+      --cup-on-sidebar-selected: var(--ui-color-on-accent);
+      --cup-sidebar-icon: var(--ui-color-accent-text);
+    }
+
+    ::selection {
+      background: var(--ui-color-text-selection);
+    }
+
+    /* An app brings icons from Lucide with its default stroke of 2. They get the stroke of our own set. */
+    svg[stroke-width='2'] {
+      stroke-width: 1.75;
+    }
+
+    /* Eight spokes that jump from place to place. */
+    [data-icon='spinner'] {
+      animation-timing-function: steps(8);
+    }
+  }
+}

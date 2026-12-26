@@ -1,0 +1,33 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='tooltip-positioner'] {
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Small, without an arrow, and there at once: it already waited long enough. */
+    [data-slot='tooltip'] {
+      inline-size: fit-content;
+      max-inline-size: min(260px, var(--available-width));
+      padding: 3px 6px;
+      border-radius: var(--ui-radius-sm);
+      background: var(--cup-menu-tint);
+      backdrop-filter: var(--cup-backdrop);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='tooltip-shortcut'] {
+      margin-inline-start: 6px;
+      color: var(--ui-color-text-secondary);
+    }
+  }
+}

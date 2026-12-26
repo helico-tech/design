@@ -1,0 +1,26 @@
+import * as React from 'react';
+
+/** Presses a button once, right after it appears, for a scene that shows what happens next. */
+export function PressOnce({ name, children }: { name: string; children: React.ReactNode }): React.ReactNode {
+  React.useEffect(() => {
+    const press = (): boolean => {
+      const button = [...document.querySelectorAll('button')].find(
+        (element) => element.textContent === name || element.getAttribute('aria-label') === name,
+      );
+      button?.click();
+      return button !== undefined;
+    };
+    const observer = new MutationObserver(() => {
+      if (press()) observer.disconnect();
+    });
+    // Nobody can press before the page has been measured and painted.
+    const timer = setTimeout(() => {
+      if (!press()) observer.observe(document.body, { childList: true, subtree: true });
+    }, 100);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [name]);
+  return children;
+}

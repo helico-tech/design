@@ -1,0 +1,62 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='form-section'] {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      inline-size: 100%;
+    }
+
+    [data-slot='form-section-header'] {
+      padding-inline: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    [data-slot='form-section-title'] {
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='form-section-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap: pretty;
+    }
+
+    /* Barely darker than the window. Never a white card with a shadow. */
+    [data-slot='form-section-body'] {
+      padding-inline: 10px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--cup-card);
+      box-shadow: var(--ui-shadow-raised);
+
+      > * {
+        align-content: center;
+        min-block-size: var(--cup-form-row);
+        padding-block: 7px;
+      }
+
+      > * + * {
+        border-block-start: 1px solid var(--cup-card-row);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='form-section-footer'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-md);
+      align-items: center;
+      justify-content: flex-end;
+    }
+  }
+}

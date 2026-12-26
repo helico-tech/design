@@ -6,4 +6,6 @@ export const textSpec = {
     tone: ['default', 'secondary', 'accent', 'success', 'warning', 'danger'],
   },
   states: [],
+  attributes: { truncate: [] },
+  optional: ['truncate'],
 } as const;

@@ -1,0 +1,158 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='icon-button'] {
+      --_face: transparent;
+      --_veil: transparent;
+      --_text: var(--ui-color-text-secondary);
+      --_edge: none;
+
+      position: relative;
+      inline-size: var(--ui-control-md);
+      block-size: var(--ui-control-md);
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: linear-gradient(var(--_veil) 0 0) var(--_face);
+      box-shadow: var(--_edge);
+      color: var(--_text);
+      cursor: pointer;
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+        --_text: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-active);
+        --_text: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &[data-pressed] {
+        --_face: var(--ui-color-accent-tint);
+        --_text: var(--ui-color-accent-text);
+      }
+
+      &[data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+
+        &[data-pressed] {
+          --_face: var(--ui-color-danger-tint);
+        }
+
+        &:is(:hover, [data-look='hover']) {
+          --_face: var(--sy-danger-hover-tint);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_face: var(--ui-color-danger-tint);
+        }
+      }
+    }
+
+    [data-slot='icon-button'][data-variant='secondary'] {
+      --_edge: var(--ui-shadow-control);
+
+      &:not([data-pressed]) {
+        --_face: var(--sy-control);
+      }
+    }
+
+    [data-slot='icon-button'][data-variant='primary'] {
+      --_face: var(--ui-color-accent);
+      --_text: var(--ui-color-on-accent);
+      --_edge: 0 0 0 1px var(--_face), var(--sy-shadow-filled);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-accent-hover);
+        --_veil: transparent;
+      }
+
+      &:is(:active, [data-look='active'], [data-pressed]) {
+        --_face: var(--ui-color-accent-active);
+        --_veil: transparent;
+      }
+
+      &[data-tone='danger'] {
+        --_face: var(--ui-color-danger);
+        --_text: var(--ui-color-on-danger);
+
+        &:is(:hover, [data-look='hover']) {
+          --_face: var(--sy-danger-hover);
+        }
+
+        &:is(:active, [data-look='active'], [data-pressed]) {
+          --_face: var(--sy-danger-active);
+        }
+      }
+    }
+
+    [data-slot='icon-button'][data-size='xs'] {
+      inline-size: var(--ui-control-xs);
+      block-size: var(--ui-control-xs);
+      border-radius: var(--ui-radius-md);
+    }
+
+    [data-slot='icon-button'][data-size='sm'] {
+      inline-size: var(--ui-control-sm);
+      block-size: var(--ui-control-sm);
+      border-radius: var(--ui-radius-md);
+    }
+
+    [data-slot='icon-button'][data-size='lg'] {
+      inline-size: var(--ui-control-lg);
+      block-size: var(--ui-control-lg);
+    }
+
+    [data-slot='icon-button-icon'] {
+      [data-size='xs'] > & {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    [data-slot='icon-button'][data-disabled]:not([data-loading]) {
+      background: none;
+      box-shadow: none;
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      &:not([data-variant='ghost']) {
+        background: var(--ui-color-sunken);
+        box-shadow: var(--ui-shadow-raised);
+      }
+    }
+
+    [data-slot='icon-button'][data-loading] {
+      cursor: progress;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='icon-button']:is([data-pressed], [data-variant='primary']):not([data-disabled]) {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='icon-button']:is(:focus-visible, [data-look='focus']) {
+        outline-color: CanvasText;
+      }
+
+      [data-slot='icon-button'][data-disabled]:not([data-loading]) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+}

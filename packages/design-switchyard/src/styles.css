@@ -1,0 +1,23 @@
+/*
+ * Everything of this design in one import. Each file scopes its rules to elements in a Switchyard root and stops at the
+ * root of another design, so designs can be nested in one page.
+ */
+@layer theme, base, components, utilities;
+
+@import './tokens.gen.css';
+@import './app-shell.css';
+@import './breadcrumbs.css';
+@import './button.css';
+@import './confirm-dialog.css';
+@import './design-root.css';
+@import './dialog.css';
+@import './field.css';
+@import './form-section.css';
+@import './icon-button.css';
+@import './menu.css';
+@import './select.css';
+@import './sidebar.css';
+@import './text-field.css';
+@import './text.css';
+@import './toolbar.css';
+@import './tooltip.css';

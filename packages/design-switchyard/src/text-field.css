@@ -1,0 +1,256 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='text-field'] {
+      --_edge: var(--ui-color-border-control);
+      --_inset: var(--ui-space-md);
+
+      position: relative;
+      isolation: isolate;
+      block-size: var(--ui-control-md);
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--sy-control);
+      box-shadow: 0 0 0 1px var(--_edge);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      cursor: text;
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. */
+      &:not([data-appearance='cell'])::after {
+        position: absolute;
+        z-index: -1;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2) 0;
+        content: '';
+      }
+
+      /* The ring takes the place of the edge, so nothing moves and nothing doubles. */
+      &:is(:focus-within, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+
+      /* Safari zooms in on a field with text below 16 px. */
+      @media (pointer: coarse) {
+        font-size: var(--ui-text-ui-lg);
+      }
+    }
+
+    [data-slot='text-field'][data-size='xs'] {
+      --_inset: var(--ui-space-sm);
+
+      block-size: var(--ui-control-xs);
+      border-radius: var(--ui-radius-md);
+    }
+
+    [data-slot='text-field'][data-size='sm'] {
+      --_inset: 10px;
+
+      block-size: var(--ui-control-sm);
+      border-radius: var(--ui-radius-md);
+    }
+
+    [data-slot='text-field'][data-size='lg'] {
+      block-size: var(--ui-control-lg);
+    }
+
+    @media (pointer: fine) {
+      [data-slot='text-field'][data-size='xs'] {
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      [data-slot='text-field'][data-size='sm'] {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='text-field-input'] {
+      block-size: 100%;
+      padding-inline: var(--_inset);
+      outline: none;
+
+      /* Chromium rounds 14 px text down by a pixel in an input, and nowhere else. This puts it level with its label. */
+      :is([data-size='md'], [data-size='lg']) > & {
+        padding-block-end: 1px;
+      }
+
+      &::placeholder {
+        color: var(--ui-color-text-placeholder);
+        opacity: 1;
+      }
+    }
+
+    /* An icon stands in the field. Text such as `https://` or `ms` gets a compartment of its own. */
+    :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix']) {
+      align-self: stretch;
+      color: var(--ui-color-text-secondary);
+      white-space: nowrap;
+    }
+
+    [data-slot='text-field-prefix'] {
+      &:has(> :is(svg, [data-slot='icon'])) {
+        padding-inline-start: calc(var(--_inset) - 2px);
+
+        + [data-slot='text-field-input'] {
+          padding-inline-start: var(--ui-space-sm);
+        }
+      }
+
+      &:not(:has(> :is(svg, [data-slot='icon']))) {
+        padding-inline: var(--_inset);
+        border-inline-end: 1px solid var(--ui-color-separator);
+        border-start-start-radius: inherit;
+        border-end-start-radius: inherit;
+        background: var(--ui-color-raised);
+      }
+    }
+
+    [data-slot='text-field-suffix'] {
+      &:has(> :is(svg, [data-slot='icon'])) {
+        padding-inline-end: calc(var(--_inset) - 2px);
+      }
+
+      &:not(:has(> :is(svg, [data-slot='icon']))) {
+        padding-inline: var(--_inset);
+        border-inline-start: 1px solid var(--ui-color-separator);
+        border-start-end-radius: inherit;
+        border-end-end-radius: inherit;
+        background: var(--ui-color-raised);
+      }
+    }
+
+    [data-slot='text-field-clear'] {
+      position: relative;
+      inline-size: 20px;
+      block-size: 20px;
+      margin-inline: -4px 6px;
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      /* The pointer target is larger than the picture. */
+      &::after {
+        position: absolute;
+        inset: calc((20px - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &:hover {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+    }
+
+    /* A search belongs to the frame around it until somebody uses it. Then it is a field like the others. */
+    [data-slot='text-field'][data-kind='search']:where(
+        :not([data-appearance='cell'], :focus-within, [data-look='focus'])
+      ) {
+      background: var(--ui-color-raised);
+
+      > [data-slot='text-field-input']::placeholder {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* In a grid or a property list the cell is the frame. */
+    [data-slot='text-field'][data-appearance='cell'] {
+      --_inset: var(--ui-space-sm);
+
+      block-size: 100%;
+      min-block-size: var(--ui-control-sm);
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+
+      &:is(:focus-within, [data-look='focus']) {
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='text-field'][data-appearance='chip'] {
+      --_inset: 10px;
+
+      inline-size: auto;
+      max-inline-size: 100%;
+      block-size: calc(var(--ui-control-md) - 4px);
+      border-radius: var(--ui-radius-full);
+
+      &[data-size='xs'] {
+        block-size: var(--ui-control-xs);
+      }
+
+      &[data-size='sm'] {
+        block-size: var(--ui-control-sm);
+      }
+
+      &[data-size='lg'] {
+        block-size: var(--ui-control-md);
+      }
+
+      > [data-slot='text-field-input'] {
+        field-sizing: content;
+        min-inline-size: 6ch;
+        max-inline-size: 28ch;
+      }
+    }
+
+    /* States of the frame. Only Base UI knows whether the value is wrong, and it tells the input. */
+    [data-slot='text-field'][data-readonly] {
+      background: var(--ui-color-raised);
+      box-shadow: var(--ui-shadow-raised);
+    }
+
+    [data-slot='text-field'][data-disabled] {
+      background: var(--ui-color-sunken);
+      box-shadow: var(--ui-shadow-raised);
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      > :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix'], [data-slot='text-field-input']) {
+        color: inherit;
+
+        &::placeholder {
+          color: inherit;
+        }
+      }
+    }
+
+    [data-slot='text-field']:is([data-invalid], :has(> [data-invalid])) {
+      --_edge: var(--sy-danger-line);
+
+      /* Twice as thick as at rest: the border joins the ring. */
+      border-color: var(--_edge);
+      box-shadow: 0 0 0 1px var(--_edge);
+
+      &[data-appearance='cell'] {
+        box-shadow: none;
+      }
+
+      &:is(:focus-within, [data-look='focus']) {
+        outline-color: var(--_edge);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='text-field']:is(:focus-within, [data-look='focus']) {
+        outline-color: Highlight;
+      }
+
+      [data-slot='text-field'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+      }
+
+      [data-slot='text-field']:is([data-invalid], :has(> [data-invalid])) {
+        border-width: 2px;
+      }
+    }
+  }
+}

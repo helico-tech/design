@@ -1,0 +1,128 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='dialog-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    /* Its width decides between a card in the middle and a sheet from below, also in a preview inside a wide page. */
+    [data-slot='dialog-viewport'] {
+      container: sy-dialog / inline-size;
+    }
+
+    /* The same tray as a card on the page: title and buttons on the tray, the task on the sheet. */
+    [data-slot='dialog'] {
+      inline-size: min(520px, 100% - 2 * var(--ui-space-xl));
+      max-block-size: calc(100% - 2 * var(--ui-space-xl));
+      padding: 3px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-raised);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      outline: none;
+      transition:
+        opacity var(--ui-duration-base) var(--ui-ease-standard),
+        transform var(--ui-duration-base) var(--ui-ease-standard);
+
+      &[data-size='sm'] {
+        inline-size: min(400px, 100% - 2 * var(--ui-space-xl));
+      }
+
+      &[data-size='lg'] {
+        inline-size: min(760px, 100% - 2 * var(--ui-space-xl));
+      }
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+
+      /* Another dialog stands in front of this one. */
+      &[data-nested-dialog-open]::after {
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        background: var(--ui-color-scrim);
+        content: '';
+      }
+
+      /* The close button. It is the last element, so that the first field gets the focus. */
+      > [data-slot='icon-button']:last-child {
+        position: absolute;
+        /* Level with the title. */
+        inset-block-start: calc(25px - var(--ui-control-sm) / 2);
+        inset-inline-end: var(--ui-space-sm);
+      }
+    }
+
+    [data-slot='dialog-header'] {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px var(--ui-space-lg) var(--ui-space-md);
+      /* Room for the close button. */
+      padding-inline-end: calc(var(--ui-control-sm) + var(--ui-space-lg));
+    }
+
+    [data-slot='dialog-title'] {
+      color: var(--sy-text-strong);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='dialog-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      text-wrap: pretty;
+    }
+
+    [data-slot='dialog-body'] {
+      /* With the border of 1 px, the text stands below the title. */
+      padding: 20px 15px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-raised);
+    }
+
+    [data-slot='dialog-footer'] {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      gap: var(--ui-space-sm);
+      justify-content: flex-end;
+      padding: 11px var(--ui-space-lg) 10px;
+    }
+
+    /* Phone: a sheet from below, close to the thumb. */
+    @container sy-dialog (inline-size < 600px) {
+      [data-slot='dialog'],
+      [data-slot='dialog']:is([data-size='sm'], [data-size='lg']) {
+        align-self: end;
+        inline-size: 100%;
+        max-block-size: calc(100% - var(--ui-space-xl));
+        padding-block-end: max(3px, env(safe-area-inset-bottom));
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+        transition: transform var(--ui-duration-slow) var(--ui-ease-emphasized);
+
+        &:is([data-starting-style], [data-ending-style]) {
+          opacity: 1;
+          transform: translateY(100%);
+        }
+      }
+
+      [data-slot='dialog-footer'] > * {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}

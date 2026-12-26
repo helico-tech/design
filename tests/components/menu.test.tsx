@@ -1,0 +1,112 @@
+import { Button, Menu, MenuCheckboxItem, MenuGroup, MenuItem, MenuSeparator } from '@helico-tech/ui';
+import * as React from 'react';
+import { describe, expect, test, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { designs } from '../support/designs';
+import { pressTab, renderIn, settle, slot, slots } from '../support/render';
+
+const highlighted = (): string | undefined =>
+  document.querySelector('[data-slot="menu-item"][data-highlighted] [data-slot="menu-item-label"]')?.textContent;
+const closed = async (): Promise<void> => {
+  await expect.poll(() => slots('menu').length).toBe(0);
+};
+
+describe.each(designs)('Menu in $id', (design) => {
+  test('works with the keyboard, and gives the focus back', async () => {
+    const onPrint = vi.fn();
+    const onMove = vi.fn();
+    const screen = await renderIn(
+      design,
+      <Menu trigger={<Button>Actions</Button>}>
+        <MenuItem onClick={onPrint} shortcut="⌘P">
+          Print
+        </MenuItem>
+        <MenuItem onClick={onMove} disabled>
+          Move
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem tone="danger">Cancel crossing</MenuItem>
+      </Menu>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+    await pressTab();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(highlighted).toBe('Print');
+    // A disabled action can be reached, so that people learn that it exists.
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(highlighted).toBe('Move');
+    await userEvent.keyboard('{Enter}');
+    await settle();
+    expect(onMove).not.toHaveBeenCalled();
+    await userEvent.keyboard('c');
+    await expect.poll(highlighted).toBe('Cancel crossing');
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    await expect.element(trigger).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(highlighted).toBe('Print');
+    await userEvent.keyboard('{Enter}');
+    await closed();
+    expect(onPrint).toHaveBeenCalledTimes(1);
+  });
+
+  test('works with the pointer, and shows what is on', async () => {
+    function Messages(): React.ReactElement {
+      const [watched, setWatched] = React.useState(false);
+      return (
+        <Menu trigger={<Button>Actions</Button>}>
+          <MenuGroup label="Messages">
+            <MenuCheckboxItem checked={watched} onCheckedChange={setWatched}>
+              Delays
+            </MenuCheckboxItem>
+          </MenuGroup>
+        </Menu>
+      );
+    }
+    const screen = await renderIn(design, <Messages />);
+    const trigger = screen.getByRole('button', { name: 'Actions' });
+    await trigger.click();
+    await expect.element(screen.getByRole('group', { name: 'Messages' })).toBeVisible();
+    const delays = screen.getByRole('menuitemcheckbox', { name: 'Delays' });
+    await expect.element(delays).toHaveAttribute('aria-checked', 'false');
+    await delays.click();
+    await closed();
+    await trigger.click();
+    await expect.element(delays).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('follows the parent when it is controlled', async () => {
+    const onOpenChange = vi.fn();
+    const screen = await renderIn(
+      design,
+      <Menu trigger={<Button>Actions</Button>} open={false} onOpenChange={onOpenChange}>
+        <MenuItem>Print</MenuItem>
+      </Menu>,
+    );
+    await screen.getByRole('button', { name: 'Actions' }).click();
+    await expect.poll(() => onOpenChange.mock.calls).toEqual([[true]]);
+    await settle();
+    expect(slots('menu')).toHaveLength(0);
+  });
+
+  test('scrolls a long list inside a small window', async () => {
+    await page.viewport(320, 300);
+    const screen = await renderIn(
+      design,
+      <Menu trigger={<Button>Move to</Button>}>
+        {Array.from({ length: 40 }, (_, index) => (
+          <MenuItem key={index}>{`Donaudampfschifffahrtsgesellschaftskapitänsmütze ${index}`}</MenuItem>
+        ))}
+      </Menu>,
+    );
+    await screen.getByRole('button', { name: 'Move to' }).click();
+    await expect.poll(() => slots('menu').length).toBe(1);
+    const box = slot('menu').getBoundingClientRect();
+    expect(box.top).toBeGreaterThanOrEqual(0);
+    expect(box.bottom).toBeLessThanOrEqual(300);
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(320);
+    expect(slot('menu').scrollHeight).toBeGreaterThan(slot('menu').clientHeight);
+    expect(slot('menu').scrollWidth).toBeLessThanOrEqual(slot('menu').clientWidth);
+  });
+});

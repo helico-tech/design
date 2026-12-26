@@ -1,0 +1,51 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* No container around the items: they stand on the toolbar itself. */
+    [data-slot='toolbar'] {
+      justify-content: flex-start;
+      user-select: none;
+      -webkit-user-select: none;
+
+      &[data-display='icon'] {
+        gap: 0;
+      }
+
+      &[data-display='label'] {
+        gap: var(--ui-space-sm);
+      }
+    }
+
+    [data-slot='toolbar-group'] {
+      gap: inherit;
+    }
+
+    [data-slot='toolbar'][data-display='label'] > [data-slot='toolbar-group'] {
+      gap: var(--ui-space-xs);
+    }
+
+    /* The bar of a window without the keyboard is grey all over, also where something is red or blue. */
+    :scope[data-window='inactive'] [data-slot='app-shell-bar'] [data-slot='icon-button'][data-variant='ghost'] {
+      --_text: var(--cup-toolbar-icon);
+    }
+
+    /* A toggle that shows its name. */
+    [data-slot='toolbar'] [data-slot='button'][data-pressed]:not([data-disabled]) {
+      background: var(--_press);
+    }
+
+    [data-slot='toolbar-separator'] {
+      flex: none;
+      align-self: center;
+      inline-size: 1px;
+      block-size: 20px;
+      margin-inline: var(--ui-space-xs);
+      background: var(--ui-color-separator);
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+      }
+    }
+  }
+}

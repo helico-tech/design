@@ -1,0 +1,183 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A white face with a hairline edge. The shadow ends within 2 px: one that is seen as a shadow is wrong. */
+    [data-slot='button'] {
+      --_face: var(--cup-face);
+      --_press: var(--cup-face-press);
+      --_text: var(--cup-face-text);
+      --_press-text: var(--_text);
+
+      gap: 2.5px;
+      block-size: var(--ui-control-md);
+      /* AppKit has 10 at each side and rounds the width of the words up. This is right on average. */
+      padding-inline: 10.25px;
+      border-radius: var(--ui-radius-md);
+      background: var(--_face);
+      box-shadow: var(--ui-shadow-control);
+      color: var(--_text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the button: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+        inset-inline: 0;
+        content: '';
+      }
+
+      &[data-size='xs'] {
+        gap: 2px;
+        block-size: var(--ui-control-xs);
+        padding-inline: 7.25px;
+        border-radius: calc(var(--ui-radius-sm) - 1px);
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        gap: 2px;
+        block-size: var(--ui-control-sm);
+        padding-inline: 8px;
+        border-radius: var(--ui-radius-sm);
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        block-size: var(--ui-control-lg);
+        border-radius: var(--ui-radius-lg);
+      }
+
+      /* The default button. In a window without the keyboard its tokens are those of a plain button. */
+      &[data-variant='primary'] {
+        --_face: linear-gradient(var(--cup-accent-from), var(--cup-accent-to));
+        --_press: linear-gradient(var(--cup-accent-press-from), var(--cup-accent-press-to));
+        --_text: var(--cup-accent-face-text);
+        --_press-text: var(--cup-accent-face-press-text);
+
+        box-shadow: var(--cup-edge-accent);
+      }
+
+      &[data-variant='ghost'] {
+        --_face: transparent;
+        --_press: var(--ui-color-active);
+        --_text: var(--ui-color-text);
+
+        box-shadow: none;
+      }
+
+      /* Never filled with red, not even as the main action: a Mac says it with red words on a plain button. */
+      &[data-tone='danger'] {
+        --_text: var(--cup-danger-face-text);
+        --_press-text: var(--_text);
+      }
+
+      /* Without a face there is no grey that makes it hard to read. */
+      &[data-tone='danger'][data-variant='ghost'] {
+        --_text: var(--ui-color-danger-text);
+      }
+
+      &[data-tone='danger']:is([data-variant='secondary'], [data-variant='primary']):not([data-disabled]) {
+        --_face: var(--cup-danger-face);
+        --_press: var(--cup-danger-face-press);
+
+        box-shadow: var(--ui-shadow-control);
+      }
+
+      /* A button with an edge does not react to the pointer. One without an edge has to show where it ends. */
+      &[data-variant='ghost']:not([data-disabled]):is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:not([data-disabled]):is(:active, [data-look='active']) {
+        background: var(--_press);
+        color: var(--_press-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+
+      /* The accent goes too: a disabled default button is a disabled plain button. */
+      &[data-disabled] {
+        --_face: var(--cup-face-off);
+
+        box-shadow: var(--cup-edge-off);
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-disabled][data-variant='ghost'] {
+        --_face: transparent;
+
+        box-shadow: none;
+      }
+
+      &[data-loading] > :not([data-slot='button-spinner']) {
+        opacity: 0;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid ButtonBorder;
+
+        &[data-variant='primary']:not([data-disabled]) {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+
+    /* A drawing has empty space around it, so it sticks out: the drawing itself lines up with the padding. */
+    [data-slot='button-icon'] {
+      --_out: -2px;
+
+      inline-size: var(--ui-icon-md);
+      block-size: var(--ui-icon-md);
+      margin-inline: 1.5px var(--_out);
+
+      &:first-child {
+        margin-inline: var(--_out) 0;
+      }
+    }
+
+    [data-size='xs'] > [data-slot='button-icon'] {
+      --_out: -1px;
+
+      inline-size: 11px;
+      block-size: 11px;
+    }
+
+    [data-size='sm'] > [data-slot='button-icon'] {
+      --_out: -1.5px;
+
+      inline-size: 13px;
+      block-size: 13px;
+    }
+
+    /* AppKit puts the letters, not the line, in the middle: one pixel up at the two large sizes. */
+    :is([data-size='md'], [data-size='lg']) > [data-slot='button-label'],
+    :is([data-size='md'], [data-size='lg']) > [data-slot='button-icon']::before {
+      margin-block-end: 2px;
+    }
+
+    [data-slot='button-spinner'] {
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: min(var(--ui-icon-md), 100%);
+        block-size: min(var(--ui-icon-md), 100% - 2px);
+      }
+    }
+  }
+}

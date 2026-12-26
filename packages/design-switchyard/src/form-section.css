@@ -1,0 +1,73 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    /*
+     * The tray card, the signature of this design. The tray carries the name and the actions, the sheet in it carries the
+     * content. 12 px outside, 4 px between, 8 px inside: the corners share one centre.
+     */
+    [data-slot='form-section'] {
+      display: flex;
+      flex-direction: column;
+      padding: 3px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-raised);
+      box-shadow: var(--ui-shadow-raised);
+    }
+
+    [data-slot='form-section-header'] {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px var(--ui-space-lg) var(--ui-space-md);
+    }
+
+    [data-slot='form-section-title'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='form-section-description'] {
+      max-inline-size: 72ch;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap: pretty;
+    }
+
+    [data-slot='form-section-body'] {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      /* With the border of 1 px, the text stands below the title. */
+      padding: 20px 15px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-raised);
+
+      /* A field as wide as the page is hard to read. The length also says how much text belongs in it. */
+      > [data-slot='field'][data-orientation='vertical'] {
+        max-inline-size: 480px;
+      }
+
+      > [data-slot='field'][data-orientation='horizontal'] {
+        max-inline-size: 720px;
+      }
+    }
+
+    [data-slot='form-section-footer'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-sm);
+      align-items: center;
+      /* Below the fields, which end long before the card does. */
+      justify-content: flex-start;
+      padding: 10px var(--ui-space-lg) 9px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+  }
+}

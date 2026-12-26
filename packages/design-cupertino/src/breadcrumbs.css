@@ -1,0 +1,60 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The path bar of a file window. */
+    [data-slot='breadcrumbs'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    [data-slot='breadcrumbs-list'] {
+      gap: 2px;
+    }
+
+    [data-slot='breadcrumbs-item'] {
+      gap: 2px;
+
+      > [data-slot='breadcrumbs-text'] {
+        padding-inline: 3px;
+      }
+
+      &[data-selected] {
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='breadcrumbs-link'] {
+      padding: 2px 3px;
+      border-radius: var(--ui-radius-sm);
+      cursor: pointer;
+
+      @media (pointer: coarse) {
+        padding-block: calc((var(--ui-target-size) - var(--ui-leading-ui-sm)) / 2);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-width: 2px;
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='breadcrumbs-separator'] > [data-slot='icon'] {
+      inline-size: 8px;
+      block-size: 8px;
+    }
+  }
+}

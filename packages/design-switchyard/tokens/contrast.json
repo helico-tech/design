@@ -1,0 +1,30 @@
+{
+  "pairs": [
+    { "text": "sy.on-inverse", "grounds": ["sy.inverse"], "minimum": 4.5 },
+    { "text": "sy.inverse-muted", "grounds": ["sy.inverse"], "minimum": 4.5 },
+    { "text": "sy.text-strong", "grounds": ["ui.color.sidebar", "ui.color.selected"], "minimum": 4.5 },
+    { "text": "ui.color.text", "grounds": ["sy.control", "ui.color.active"], "minimum": 4.5 },
+    { "text": "ui.color.text", "grounds": ["ui.color.overlay", "ui.color.selected"], "minimum": 4.5 },
+    { "text": "ui.color.text-secondary", "grounds": ["sy.control", "ui.color.active"], "minimum": 4.5 },
+    { "text": "ui.color.text-secondary", "grounds": ["ui.color.overlay", "ui.color.selected"], "minimum": 4.5 },
+    { "text": "ui.color.text-placeholder", "grounds": ["sy.control"], "minimum": 4.5 },
+    { "text": "ui.color.danger-text", "grounds": ["sy.control", "ui.color.hover"], "minimum": 4.5 },
+    { "text": "ui.color.danger-text", "grounds": ["sy.control", "ui.color.active"], "minimum": 4.5 },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.surface", "ui.color.danger-tint", "ui.color.active"],
+      "minimum": 4.5
+    },
+    { "text": "ui.color.accent-text", "grounds": ["ui.color.accent-tint", "ui.color.active"], "minimum": 4.5 },
+    { "text": "ui.color.accent-text", "grounds": ["ui.color.overlay", "ui.color.selected"], "minimum": 3 },
+    { "text": "ui.color.on-danger", "grounds": ["sy.danger-hover"], "minimum": 4.5 },
+    { "text": "ui.color.on-danger", "grounds": ["sy.danger-active"], "minimum": 4.5 },
+    { "text": "ui.color.border-control", "grounds": ["sy.control"], "minimum": 3 },
+    { "text": "ui.color.border-control", "grounds": ["ui.color.surface"], "minimum": 3 },
+    { "text": "ui.color.border-control", "grounds": ["ui.color.canvas"], "minimum": 3 },
+    { "text": "sy.danger-line", "grounds": ["sy.control"], "minimum": 3 },
+    { "text": "sy.danger-line", "grounds": ["ui.color.surface"], "minimum": 3 },
+    { "text": "ui.color.brand", "grounds": ["ui.color.sidebar"], "minimum": 3 },
+    { "text": "ui.color.text-tertiary", "grounds": ["ui.color.sidebar"], "minimum": 3 }
+  ]
+}

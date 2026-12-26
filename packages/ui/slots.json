@@ -1,0 +1,588 @@
+{
+  "generatedBy": "pnpm gen, from packages/ui/src/**/*.spec.ts",
+  "components": [
+    {
+      "name": "app-shell",
+      "structural": [
+        "app-shell-body",
+        "app-shell-column",
+        "app-shell-split",
+        "app-shell-center"
+      ],
+      "slots": [
+        "app-shell",
+        "app-shell-skip-link",
+        "app-shell-body",
+        "app-shell-column",
+        "app-shell-split",
+        "app-shell-center",
+        "app-shell-main",
+        "app-shell-content",
+        "app-shell-pane",
+        "app-shell-pane-scroll",
+        "app-shell-resizer",
+        "app-shell-bar",
+        "app-shell-row",
+        "app-shell-side",
+        "app-shell-part",
+        "app-shell-brand",
+        "app-shell-brand-icon",
+        "app-shell-title",
+        "app-shell-subtitle",
+        "app-shell-drawer-backdrop",
+        "app-shell-drawer",
+        "app-shell-drawer-bar",
+        "app-shell-drawer-title"
+      ],
+      "axes": {
+        "content": [
+          "page",
+          "flush"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus"
+      ],
+      "attributes": {
+        "region": [
+          "topBar",
+          "sidebarBar",
+          "sidebarFooter",
+          "contentBar",
+          "pageHeader",
+          "contentFooter"
+        ],
+        "side": [
+          "start",
+          "center",
+          "end"
+        ],
+        "part": [
+          "account",
+          "actions",
+          "brand",
+          "breadcrumbs",
+          "history",
+          "inspectorToggle",
+          "search",
+          "sidebarToggle",
+          "title"
+        ],
+        "pane": [
+          "sidebar",
+          "inspector"
+        ],
+        "state": [
+          "open",
+          "closed",
+          "rail"
+        ],
+        "narrow": [],
+        "dragging": []
+      },
+      "optional": [
+        "region",
+        "side",
+        "part",
+        "pane",
+        "state",
+        "narrow",
+        "dragging"
+      ]
+    },
+    {
+      "name": "breadcrumbs",
+      "structural": [
+        "breadcrumbs-text"
+      ],
+      "slots": [
+        "breadcrumbs",
+        "breadcrumbs-list",
+        "breadcrumbs-item",
+        "breadcrumbs-text",
+        "breadcrumbs-link",
+        "breadcrumbs-separator"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected"
+      ]
+    },
+    {
+      "name": "button",
+      "slots": [
+        "button",
+        "button-icon",
+        "button-label",
+        "button-spinner"
+      ],
+      "axes": {
+        "variant": [
+          "secondary",
+          "primary",
+          "ghost"
+        ],
+        "tone": [
+          "neutral",
+          "danger"
+        ],
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled",
+        "loading"
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "slots": [
+        "confirm-dialog-backdrop",
+        "confirm-dialog-viewport",
+        "confirm-dialog",
+        "confirm-dialog-icon",
+        "confirm-dialog-title",
+        "confirm-dialog-description",
+        "confirm-dialog-body",
+        "confirm-dialog-error",
+        "confirm-dialog-footer"
+      ],
+      "axes": {
+        "tone": [
+          "neutral",
+          "danger"
+        ]
+      },
+      "states": []
+    },
+    {
+      "name": "design-root",
+      "slots": [
+        "design-root",
+        "portal-scope"
+      ],
+      "axes": {},
+      "states": [],
+      "attributes": {
+        "painted": [],
+        "contained": [],
+        "design": [
+          "*"
+        ],
+        "scheme": [
+          "system",
+          "light",
+          "dark"
+        ],
+        "density": [
+          "regular",
+          "compact",
+          "relaxed"
+        ],
+        "accent": [
+          "*"
+        ],
+        "transparency": [
+          "full",
+          "reduced"
+        ],
+        "window": [
+          "active",
+          "inactive"
+        ]
+      },
+      "optional": [
+        "contained",
+        "design",
+        "scheme",
+        "density",
+        "accent",
+        "transparency",
+        "window"
+      ]
+    },
+    {
+      "name": "dialog",
+      "slots": [
+        "dialog-backdrop",
+        "dialog-viewport",
+        "dialog",
+        "dialog-header",
+        "dialog-title",
+        "dialog-description",
+        "dialog-body",
+        "dialog-footer"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [],
+      "attributes": {
+        "presentation": [
+          "center",
+          "sheet"
+        ]
+      },
+      "optional": [
+        "presentation"
+      ]
+    },
+    {
+      "name": "field",
+      "slots": [
+        "field",
+        "field-label",
+        "field-required",
+        "field-control",
+        "field-description",
+        "field-error",
+        "field-error-text"
+      ],
+      "axes": {
+        "orientation": [
+          "vertical",
+          "horizontal"
+        ]
+      },
+      "states": [
+        "disabled",
+        "invalid"
+      ],
+      "attributes": {
+        "appearance": [
+          "form",
+          "cell",
+          "chip"
+        ]
+      }
+    },
+    {
+      "name": "form",
+      "structural": true,
+      "slots": [
+        "form"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
+      "name": "form-section",
+      "slots": [
+        "form-section",
+        "form-section-header",
+        "form-section-title",
+        "form-section-description",
+        "form-section-body",
+        "form-section-footer"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
+      "name": "icon",
+      "structural": true,
+      "slots": [
+        "icon"
+      ],
+      "axes": {},
+      "states": [],
+      "attributes": {
+        "icon": [
+          "*"
+        ]
+      }
+    },
+    {
+      "name": "icon-button",
+      "slots": [
+        "icon-button",
+        "icon-button-icon"
+      ],
+      "axes": {
+        "variant": [
+          "ghost",
+          "secondary",
+          "primary"
+        ],
+        "tone": [
+          "neutral",
+          "danger"
+        ],
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled",
+        "loading",
+        "pressed"
+      ]
+    },
+    {
+      "name": "menu",
+      "slots": [
+        "menu-positioner",
+        "menu",
+        "menu-item",
+        "menu-item-indicator",
+        "menu-item-icon",
+        "menu-item-label",
+        "menu-item-shortcut",
+        "menu-separator",
+        "menu-group",
+        "menu-group-label"
+      ],
+      "axes": {
+        "tone": [
+          "neutral",
+          "danger"
+        ]
+      },
+      "states": [
+        "highlighted",
+        "disabled",
+        "checked"
+      ]
+    },
+    {
+      "name": "portal-root",
+      "structural": true,
+      "slots": [
+        "portal-root"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
+      "name": "select",
+      "slots": [
+        "select-trigger",
+        "select-value",
+        "select-icon",
+        "select-positioner",
+        "select-popup",
+        "select-list",
+        "select-group",
+        "select-group-label",
+        "select-item",
+        "select-item-indicator",
+        "select-item-text",
+        "select-item-description",
+        "select-scroll-arrow"
+      ],
+      "axes": {
+        "appearance": [
+          "form",
+          "cell",
+          "chip"
+        ],
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "open",
+        "disabled",
+        "invalid",
+        "readonly",
+        "highlighted",
+        "selected"
+      ]
+    },
+    {
+      "name": "sidebar",
+      "slots": [
+        "sidebar",
+        "sidebar-section",
+        "sidebar-section-label",
+        "sidebar-section-toggle",
+        "sidebar-list",
+        "sidebar-item",
+        "sidebar-item-icon",
+        "sidebar-item-label",
+        "sidebar-item-badge"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled",
+        "selected"
+      ],
+      "attributes": {
+        "rail": []
+      }
+    },
+    {
+      "name": "stack",
+      "structural": true,
+      "slots": [
+        "stack"
+      ],
+      "axes": {
+        "direction": [
+          "column",
+          "row"
+        ],
+        "gap": [
+          "md",
+          "none",
+          "xs",
+          "sm",
+          "lg",
+          "xl",
+          "2xl"
+        ],
+        "align": [
+          "stretch",
+          "start",
+          "center",
+          "end",
+          "baseline"
+        ],
+        "justify": [
+          "start",
+          "center",
+          "end",
+          "between"
+        ]
+      },
+      "states": [],
+      "attributes": {
+        "wrap": []
+      }
+    },
+    {
+      "name": "text",
+      "slots": [
+        "text"
+      ],
+      "axes": {
+        "variant": [
+          "body",
+          "caption",
+          "label",
+          "heading",
+          "title",
+          "code",
+          "reading"
+        ],
+        "tone": [
+          "default",
+          "secondary",
+          "accent",
+          "success",
+          "warning",
+          "danger"
+        ]
+      },
+      "states": [],
+      "attributes": {
+        "truncate": []
+      },
+      "optional": [
+        "truncate"
+      ]
+    },
+    {
+      "name": "text-field",
+      "slots": [
+        "text-field",
+        "text-field-prefix",
+        "text-field-input",
+        "text-field-suffix",
+        "text-field-clear"
+      ],
+      "axes": {
+        "appearance": [
+          "form",
+          "cell",
+          "chip"
+        ],
+        "kind": [
+          "text",
+          "search"
+        ],
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "focus",
+        "disabled",
+        "invalid",
+        "readonly"
+      ]
+    },
+    {
+      "name": "toolbar",
+      "slots": [
+        "toolbar",
+        "toolbar-group",
+        "toolbar-separator"
+      ],
+      "axes": {
+        "display": [
+          "icon",
+          "label"
+        ]
+      },
+      "states": [],
+      "attributes": {
+        "pressed": [],
+        "overflow": [],
+        "overflow-menu": [],
+        "action": [
+          "*"
+        ]
+      },
+      "optional": [
+        "overflow",
+        "overflow-menu",
+        "action"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "slots": [
+        "tooltip-positioner",
+        "tooltip",
+        "tooltip-shortcut"
+      ],
+      "axes": {},
+      "states": []
+    }
+  ]
+}

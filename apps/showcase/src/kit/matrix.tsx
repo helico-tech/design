@@ -1,0 +1,114 @@
+import * as React from 'react';
+
+/** The states that a pointer or the keyboard makes, forced with `data-look`. */
+export const looks = ['rest', 'hover', 'active', 'focus'] as const;
+export type Look = (typeof looks)[number];
+
+/** Value for `data-look`. A control at rest has no attribute, as in an app. */
+export const lookOf = (column: string): string | undefined =>
+  (looks as readonly string[]).includes(column) && column !== 'rest' ? column : undefined;
+
+export interface MatrixProps<Row extends string, Column extends string> {
+  title: string;
+  /** What to look at, when that is not obvious. */
+  note?: string;
+  rows: readonly Row[];
+  columns: readonly Column[];
+  children: (row: Row, column: Column) => React.ReactNode;
+}
+
+/** A table of one component: variants down, states across. */
+export function Matrix<Row extends string, Column extends string>({
+  title,
+  note,
+  rows,
+  columns,
+  children,
+}: MatrixProps<Row, Column>): React.ReactElement {
+  return (
+    <Panel title={title} note={note}>
+      <table className="kit-matrix">
+        <thead>
+          <tr>
+            <td aria-hidden="true" />
+            {columns.map((column) => (
+              <th key={column} scope="col">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row}>
+              <th scope="row">{row}</th>
+              {columns.map((column) => (
+                <td key={column} data-cell={`${row}/${column}`}>
+                  {children(row, column)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Panel>
+  );
+}
+
+export interface PanelProps {
+  title: string;
+  note?: string;
+  children: React.ReactNode;
+}
+
+export function Panel({ title, note, children }: PanelProps): React.ReactElement {
+  const id = React.useId();
+  return (
+    <section className="kit-panel" aria-labelledby={id}>
+      <h3 id={id}>{title}</h3>
+      {note ? <p>{note}</p> : null}
+      <div className="kit-panel-body">{children}</div>
+    </section>
+  );
+}
+
+export interface SpecimenProps {
+  /** Width in pixels. Without it the component takes the width that it wants. */
+  width?: 160 | 240 | 320 | 480 | 720;
+  children: React.ReactNode;
+}
+
+/** A component at a fixed width, to see how it wraps and cuts text. */
+export function Specimen({ width, children }: SpecimenProps): React.ReactElement {
+  return (
+    <div className="kit-specimen" data-width={width}>
+      {children}
+    </div>
+  );
+}
+
+export interface ForceLookProps {
+  look: string;
+  /** The `data-slot`s inside `children` that get the look, separated by a space as in `class`. */
+  slot: string;
+  children: React.ReactNode;
+}
+
+/** `data-look` for a part that has no prop for it. */
+export function ForceLook({ look, slot, children }: ForceLookProps): React.ReactElement {
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const selector = slot.split(' ').map((name) => `[data-slot='${name}']`);
+    const parts = ref.current?.querySelectorAll(selector.join(', ')) ?? [];
+    const value = lookOf(look);
+    for (const part of parts) if (value) part.setAttribute('data-look', value);
+    return () => {
+      for (const part of parts) part.removeAttribute('data-look');
+    };
+  }, [look, slot]);
+  return (
+    <div className="kit-contents" ref={ref}>
+      {children}
+    </div>
+  );
+}

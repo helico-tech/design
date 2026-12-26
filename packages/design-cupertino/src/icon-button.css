@@ -1,0 +1,150 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A bare icon, as in a toolbar. Only `secondary` and `primary` have the face of a push button. */
+    [data-slot='icon-button'] {
+      --_size: var(--ui-control-md);
+      --_icon: 14px;
+      --_face: transparent;
+      --_hover: var(--cup-toolbar-selected);
+      --_press: var(--ui-color-active);
+      --_text: var(--cup-toolbar-icon);
+      --_press-text: var(--_text);
+
+      position: relative;
+      min-inline-size: var(--_size);
+      block-size: var(--_size);
+      border-radius: var(--ui-radius-md);
+      background: var(--_face);
+      color: var(--_text);
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* Small controls keep a pointer target of 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &[data-size='xs'] {
+        --_size: var(--ui-control-xs);
+        --_icon: 10px;
+
+        border-radius: calc(var(--ui-radius-sm) - 1px);
+      }
+
+      &[data-size='sm'] {
+        --_size: var(--ui-control-sm);
+        --_icon: var(--ui-icon-sm);
+
+        border-radius: var(--ui-radius-sm);
+      }
+
+      &[data-size='lg'] {
+        --_size: var(--ui-control-lg);
+        --_icon: var(--cup-toolbar-icon-size);
+
+        border-radius: var(--ui-radius-lg);
+      }
+
+      &:is([data-variant='secondary'], [data-variant='primary']) {
+        --_face: var(--cup-face);
+        --_hover: var(--_face);
+        --_press: var(--cup-face-press);
+        --_text: var(--cup-face-text);
+
+        padding-inline: calc(var(--_size) * 0.4 + 0.5px);
+        box-shadow: var(--ui-shadow-control);
+      }
+
+      &[data-variant='primary'],
+      &[data-variant='secondary'][data-pressed]:not([data-disabled]) {
+        --_face: linear-gradient(var(--cup-accent-from), var(--cup-accent-to));
+        --_press: linear-gradient(var(--cup-accent-press-from), var(--cup-accent-press-to));
+        --_text: var(--cup-accent-face-text);
+        --_press-text: var(--cup-accent-face-press-text);
+
+        box-shadow: var(--cup-edge-accent);
+      }
+
+      &[data-tone='danger'] {
+        --_text: var(--cup-danger-face-text);
+      }
+
+      &[data-tone='danger'][data-variant='ghost'] {
+        --_text: var(--ui-color-danger-text);
+      }
+
+      &[data-tone='danger']:is([data-variant='secondary']:not([data-pressed]), [data-variant='primary']):not(
+          [data-disabled]
+        ) {
+        --_face: var(--cup-danger-face);
+        --_press: var(--cup-danger-face-press);
+        --_press-text: var(--_text);
+
+        box-shadow: var(--ui-shadow-control);
+      }
+
+      &[data-variant='ghost'][data-pressed] {
+        --_face: var(--cup-toolbar-selected);
+      }
+
+      /* A toggle that is on, for something that destroys: the ground has the colour too. */
+      &[data-tone='danger'][data-pressed]:not([data-disabled]) {
+        --_face: var(--ui-color-danger-tint);
+        --_hover: var(--ui-color-danger-tint);
+        --_text: var(--ui-color-danger-text);
+      }
+
+      &:not([data-disabled]):is(:hover, [data-look='hover']) {
+        background: var(--_hover);
+      }
+
+      &:not([data-disabled]):is(:active, [data-look='active']) {
+        background: var(--_press);
+        color: var(--_press-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+
+      &[data-disabled]:is([data-variant='secondary'], [data-variant='primary']) {
+        --_face: var(--cup-face-off);
+
+        box-shadow: var(--cup-edge-off);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid ButtonBorder;
+
+        &:is([data-pressed], [data-variant='primary']):not([data-disabled]) {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='icon-button-icon'] {
+      inline-size: var(--_icon);
+      block-size: var(--_icon);
+    }
+  }
+}

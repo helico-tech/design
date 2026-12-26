@@ -3,5 +3,7 @@ export const iconSpec = {
   slots: ['icon'],
   axes: {},
   states: [],
+  // One of `iconNames`.
+  attributes: { icon: ['*'] },
   structural: true,
 } as const;

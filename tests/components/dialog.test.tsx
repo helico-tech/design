@@ -1,0 +1,149 @@
+import { Button, Dialog, DialogClose, Field, Select, TextField } from '@helico-tech/ui';
+import * as React from 'react';
+import { describe, expect, test, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { designs } from '../support/designs';
+import { openPopups, pressTab, renderIn, settle, slot, slots } from '../support/render';
+
+const ports = [
+  { value: 'veldhaven', label: 'Veldhaven' },
+  { value: 'sundholm', label: 'Sundholm' },
+];
+const closed = async (): Promise<void> => {
+  await expect.poll(() => slots('dialog').length).toBe(0);
+};
+
+describe.each(designs)('Dialog in $id', (design) => {
+  const example = (
+    <Dialog
+      title="Add crossing"
+      description="It appears in the timetable at once."
+      trigger={<Button>Add</Button>}
+      footer={<DialogClose>Cancel</DialogClose>}
+    >
+      <Field label="Ship">
+        <TextField type="search" />
+      </Field>
+      <Field label="Port">
+        <Select items={ports} defaultValue="sundholm" />
+      </Field>
+    </Dialog>
+  );
+
+  test('has a name and a description, takes the focus and gives it back', async () => {
+    const screen = await renderIn(design, example);
+    await screen.getByRole('button', { name: 'Add' }).click();
+    const dialog = screen.getByRole('dialog', { name: 'Add crossing' });
+    await expect.element(dialog).toHaveAccessibleDescription('It appears in the timetable at once.');
+    await expect.element(screen.getByRole('searchbox', { name: 'Ship' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    await expect.element(screen.getByRole('button', { name: 'Add' })).toHaveFocus();
+  });
+
+  test('keeps the keyboard inside', async () => {
+    const screen = await renderIn(design, example);
+    await screen.getByRole('button', { name: 'Add' }).click();
+    await expect.element(screen.getByRole('searchbox', { name: 'Ship' })).toHaveFocus();
+    for (let press = 0; press < 8; press += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- One key after the other.
+      await pressTab();
+      expect(slot('dialog').contains(document.activeElement), `after ${press + 1} times Tab`).toBe(true);
+    }
+  });
+
+  test('Escape closes one layer at a time', async () => {
+    const screen = await renderIn(design, example);
+    await screen.getByRole('button', { name: 'Add' }).click();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Ship' }), 'Tij');
+    await userEvent.keyboard('{Escape}');
+    await expect.element(screen.getByRole('searchbox', { name: 'Ship' })).toHaveValue('');
+    await screen.getByRole('combobox', { name: 'Port' }).click();
+    await expect.element(screen.getByRole('listbox')).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(openPopups).toBe(0);
+    expect(slots('dialog')).toHaveLength(1);
+    await userEvent.keyboard('{Escape}');
+    await closed();
+  });
+
+  test('closes with its own button and with a press outside', async () => {
+    const screen = await renderIn(design, example);
+    await screen.getByRole('button', { name: 'Add' }).click();
+    await screen.getByRole('button', { name: 'Cancel' }).click();
+    await closed();
+    await screen.getByRole('button', { name: 'Add' }).click();
+    await expect.poll(() => slots('dialog').length).toBe(1);
+    await userEvent.click(slot('dialog-viewport'), { position: { x: 5, y: 700 } });
+    await closed();
+  });
+
+  test('stays open on a press outside when it is not dismissible', async () => {
+    const onOpenChange = vi.fn();
+    const screen = await renderIn(
+      design,
+      <Dialog title="Edit" defaultOpen dismissible={false} onOpenChange={onOpenChange}>
+        <TextField aria-label="Ship" />
+      </Dialog>,
+    );
+    await expect.element(screen.getByRole('dialog')).toBeVisible();
+    await userEvent.click(slot('dialog-viewport'), { position: { x: 5, y: 700 } });
+    await settle();
+    expect(slots('dialog')).toHaveLength(1);
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  test('only closes when the parent says so when it is controlled', async () => {
+    function Stubborn(): React.ReactElement {
+      const [tries, setTries] = React.useState(0);
+      return (
+        <Dialog title={`Tried ${tries}`} open={tries < 2} onOpenChange={() => setTries(tries + 1)}>
+          <TextField aria-label="Ship" />
+        </Dialog>
+      );
+    }
+    const screen = await renderIn(design, <Stubborn />);
+    await expect.element(screen.getByRole('textbox')).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(screen.getByRole('dialog', { name: 'Tried 1' })).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await closed();
+  });
+
+  test('scrolls long content inside the window, on a phone too', async () => {
+    await page.viewport(390, 500);
+    const lines = Array.from({ length: 80 }, (_, index) => `Line ${index}`);
+    const screen = await renderIn(
+      design,
+      <Dialog title="Long" defaultOpen footer={<DialogClose>Done</DialogClose>}>
+        {lines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </Dialog>,
+    );
+    await expect.element(screen.getByRole('button', { name: 'Done' })).toBeInViewport({ ratio: 1 });
+    const box = slot('dialog').getBoundingClientRect();
+    expect(box.top).toBeGreaterThanOrEqual(0);
+    expect(box.bottom).toBeLessThanOrEqual(500);
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(390);
+    expect(slot('dialog-body').scrollHeight).toBeGreaterThan(slot('dialog-body').clientHeight);
+  });
+
+  test('long text without a control in it can be scrolled with the keyboard', async () => {
+    const lines = Array.from({ length: 80 }, (_, index) => `Line ${index}`);
+    await renderIn(
+      design,
+      <Dialog title="Terms" defaultOpen footer={<DialogClose>Done</DialogClose>}>
+        {lines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </Dialog>,
+    );
+    await expect.element(slot('dialog-body')).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    await expect.poll(() => slot('dialog-body').scrollTop).toBeGreaterThan(0);
+  });
+});

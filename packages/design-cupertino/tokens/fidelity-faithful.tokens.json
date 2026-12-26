@@ -1,16 +1,85 @@
 {
   "cup": {
-    "accent-from": { "$type": "color", "$value": "{cup.faithful-from}" },
-    "accent-to": { "$type": "color", "$value": "{cup.faithful-to}" },
-    "accent-press-from": { "$type": "color", "$value": "{cup.faithful-press-from}" },
-    "accent-press-to": { "$type": "color", "$value": "{cup.faithful-press-to}" },
-    "menu-selected": { "$type": "color", "$value": "{cup.faithful-selected}" }
+    "danger-face": {
+      "$type": "color",
+      "$value": "{cup.face}"
+    },
+    "danger-face-press": {
+      "$type": "color",
+      "$value": "{cup.faithful-face-press}"
+    },
+    "danger-alert": {
+      "$type": "color",
+      "$value": "{cup.alert-button}"
+    },
+    "danger-alert-press": {
+      "$type": "color",
+      "$value": "{cup.alert-button-press}"
+    },
+    "face-press": {
+      "$type": "color",
+      "$value": "{cup.faithful-face-press}"
+    },
+    "face-text": {
+      "$type": "color",
+      "$value": "{cup.faithful-face-text}"
+    },
+    "accent-from": {
+      "$type": "color",
+      "$value": "{cup.faithful-from}"
+    },
+    "accent-to": {
+      "$type": "color",
+      "$value": "{cup.faithful-to}"
+    },
+    "accent-press-from": {
+      "$type": "color",
+      "$value": "{cup.faithful-press-from}"
+    },
+    "accent-press-to": {
+      "$type": "color",
+      "$value": "{cup.faithful-press-to}"
+    },
+    "menu-selected": {
+      "$type": "color",
+      "$value": "{cup.faithful-selected}"
+    },
+    "accent-face-text": {
+      "$type": "color",
+      "$value": "{cup.faithful-accent-text}"
+    },
+    "accent-face-press-text": {
+      "$type": "color",
+      "$value": "{cup.faithful-accent-press-text}"
+    },
+    "danger-face-text": {
+      "$type": "color",
+      "$value": "{cup.faithful-danger-text}"
+    }
   },
   "ui": {
     "color": {
-      "text-secondary": { "$type": "color", "$value": "{cup.faithful-secondary}" },
-      "text-placeholder": { "$type": "color", "$value": "{cup.faithful-placeholder}" },
-      "focus": { "$type": "color", "$value": "{cup.faithful-focus}" }
+      "text-secondary": {
+        "$type": "color",
+        "$value": "{cup.faithful-secondary}"
+      },
+      "text-placeholder": {
+        "$type": "color",
+        "$value": "{cup.faithful-placeholder}"
+      },
+      "focus": {
+        "$type": "color",
+        "$value": "{cup.faithful-focus}"
+      }
+    },
+    "text": {
+      "ui-xs": {
+        "$type": "dimension",
+        "$value": {
+          "value": 9,
+          "unit": "px"
+        }
+      }
     }
   }
 }

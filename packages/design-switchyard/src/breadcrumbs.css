@@ -1,0 +1,70 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='breadcrumbs'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='breadcrumbs-list'] {
+      gap: 2px;
+      /* The words, not the hover grounds, line up with what stands above and below. */
+      margin-inline: -6px;
+    }
+
+    [data-slot='breadcrumbs-item'] {
+      gap: 2px;
+
+      &[data-selected] {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-medium);
+      }
+
+      /* The same inset as a link, so the trail keeps one rhythm. */
+      > [data-slot='breadcrumbs-text'] {
+        padding: 2px 6px;
+      }
+    }
+
+    [data-slot='breadcrumbs-link'] {
+      min-inline-size: var(--ui-target-size);
+      padding: 2px 6px;
+      border-radius: var(--ui-radius-sm);
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 0;
+      }
+
+      /* Taller for a finger. It grows into the free room of the bar, not into the text. */
+      @media (pointer: coarse) {
+        padding-block: calc((var(--ui-target-size) - var(--ui-leading-ui-md)) / 2);
+      }
+    }
+
+    [data-slot='breadcrumbs-separator'] {
+      color: var(--ui-color-text-tertiary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='breadcrumbs-link'] {
+        text-decoration: underline;
+      }
+    }
+  }
+}

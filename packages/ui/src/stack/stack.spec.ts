@@ -8,5 +8,6 @@ export const stackSpec = {
     justify: ['start', 'center', 'end', 'between'],
   },
   states: [],
+  attributes: { wrap: [] },
   structural: true,
 } as const;

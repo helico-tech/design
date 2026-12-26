@@ -1,0 +1,120 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='field'] {
+      display: grid;
+
+      &[data-orientation='vertical'] {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 5px;
+      }
+
+      /* Names end where the controls start, in one line for all fields below each other. */
+      &[data-orientation='horizontal'] {
+        grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
+        column-gap: var(--ui-space-sm);
+        align-items: baseline;
+      }
+
+      /* A row of settings: name at the start, control at the end, and help below the name. */
+      [data-slot='form-section'] &[data-orientation='horizontal'] {
+        grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+        column-gap: var(--ui-space-md);
+      }
+
+      &:is([data-appearance='cell'], [data-appearance='chip']) {
+        display: block;
+        block-size: 100%;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='field-label'] {
+      color: inherit;
+      cursor: default;
+      user-select: none;
+      -webkit-user-select: none;
+
+      [data-slot='field'][data-orientation='horizontal'] > & {
+        text-align: end;
+      }
+
+      [data-slot='form-section'] [data-slot='field'][data-orientation='horizontal'] > & {
+        text-align: start;
+      }
+    }
+
+    [data-slot='field-required'] {
+      margin-inline-start: 2px;
+      color: var(--ui-color-danger-text);
+
+      [data-disabled] > [data-slot='field-label'] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='field-control'] {
+      display: flex;
+
+      [data-slot='form-section'] [data-slot='field'][data-orientation='horizontal'] > & {
+        justify-content: flex-end;
+      }
+
+      [data-slot='field']:not([data-appearance='form']) > & {
+        block-size: 100%;
+      }
+    }
+
+    [data-slot='field-description'],
+    [data-slot='field-error'] {
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap: pretty;
+
+      [data-slot='field'][data-orientation='horizontal'] > & {
+        grid-column: 2;
+        margin-block-start: 2px;
+      }
+
+      [data-slot='form-section'] [data-slot='field'][data-orientation='horizontal'] > & {
+        grid-column: 1 / -1;
+      }
+    }
+
+    [data-slot='field-description'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='field-error'] {
+      display: flex;
+      gap: 4px;
+      align-items: flex-start;
+      color: var(--ui-color-danger-text);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        margin-block-start: 1px;
+      }
+    }
+
+    [data-slot='field-error-text'] {
+      min-inline-size: 0;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* A wrong value also marks its name, because the control may be at the other end of the row. */
+    [data-slot='field'][data-invalid] > [data-slot='field-label'] {
+      color: var(--ui-color-danger-text);
+    }
+  }
+}

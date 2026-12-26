@@ -1,0 +1,38 @@
+{
+  "pairs": [
+    { "text": "cup.accent-face-text", "grounds": ["cup.accent-from"], "minimum": 4.5 },
+    { "text": "cup.accent-face-text", "grounds": ["cup.accent-to"], "minimum": 4.5 },
+    { "text": "cup.accent-face-press-text", "grounds": ["cup.accent-press-from"], "minimum": 4.5 },
+    { "text": "cup.accent-face-press-text", "grounds": ["cup.accent-press-to"], "minimum": 4.5 },
+    { "text": "cup.face-text", "grounds": ["cup.face"], "minimum": 4.5 },
+    { "text": "cup.face-text", "grounds": ["cup.face-press"], "minimum": 4.5 },
+    { "text": "ui.color.text-placeholder", "grounds": ["cup.field"], "minimum": 4.5 },
+    { "text": "ui.color.text-placeholder", "grounds": ["ui.color.surface", "cup.tile"], "minimum": 4.5 },
+    { "text": "cup.danger-face-text", "grounds": ["cup.danger-face"], "minimum": 4.5 },
+    { "text": "cup.danger-face-text", "grounds": ["cup.danger-face-press"], "minimum": 4.5 },
+    {
+      "text": "cup.danger-face-text",
+      "grounds": ["ui.color.surface", "ui.color.scrim", "cup.panel-tint", "cup.danger-alert"],
+      "minimum": 4.5
+    },
+    {
+      "text": "cup.danger-face-text",
+      "grounds": ["ui.color.surface", "ui.color.scrim", "cup.panel-tint", "cup.danger-alert-press"],
+      "minimum": 4.5
+    },
+    { "text": "ui.color.danger-text", "grounds": ["ui.color.surface", "ui.color.active"], "minimum": 4.5 },
+    { "text": "ui.color.danger-text", "grounds": ["ui.color.surface", "cup.menu-tint"], "minimum": 4.5 },
+    { "text": "ui.color.text-secondary", "grounds": ["ui.color.surface", "cup.menu-tint"], "minimum": 4.5 },
+    {
+      "text": "cup.face-text",
+      "grounds": ["ui.color.canvas", "ui.color.scrim", "cup.panel-tint", "cup.alert-button"],
+      "minimum": 4.5
+    },
+    { "text": "cup.title", "grounds": ["ui.color.chrome"], "minimum": 4.5 },
+    { "text": "cup.toolbar-icon", "grounds": ["ui.color.chrome"], "minimum": 3 },
+    { "text": "cup.on-sidebar-selected", "grounds": ["ui.color.sidebar", "cup.sidebar-selected"], "minimum": 4.5 }
+  ],
+  "exempt": {
+    "fidelity=faithful": "The exact colours of macOS 15, which are weaker than WCAG asks. An app has to choose it."
+  }
+}

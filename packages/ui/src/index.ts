@@ -6,9 +6,11 @@ export { ControlSizeProvider, type ControlSize, type ControlSizeProviderProps } 
 export * from './design';
 export * from './dialog';
 export * from './field';
+export * from './form';
 export * from './form-section';
 export * from './icon-button';
 export * from './icons';
+export * from './menu';
 export * from './select';
 export * from './sidebar';
 export * from './stack';

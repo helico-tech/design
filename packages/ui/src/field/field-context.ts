@@ -11,6 +11,7 @@ export type FieldOrientation = 'horizontal' | 'vertical';
 export interface FieldContextValue {
   appearance: FieldAppearance;
   required: boolean;
+  disabled: boolean;
   /** Called by controls that are a button: a click on the label must focus them, not press them. */
   registerButtonControl: () => () => void;
 }

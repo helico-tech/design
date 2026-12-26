@@ -3,6 +3,7 @@
 import { Input as BaseInput } from '@base-ui/react/input';
 import * as React from 'react';
 import { type ControlSize, useControlSize } from '../core/control-size';
+import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
 import { type FieldAppearance, FieldContext } from '../field/field-context';
 import { Icon } from '../icons/icon';
@@ -68,7 +69,9 @@ export function TextField({
   const [input, setInput] = React.useState<HTMLElement | null>(null);
   const [typed, setTyped] = React.useState(String(defaultValue ?? ''));
   const filled = String(value ?? typed) !== '';
-  const showClear = clearable && filled && !disabled && !readOnly;
+  const blocked = Boolean(disabled || field?.disabled);
+  const showClear = clearable && filled && !blocked && !readOnly;
+  useFormReset(input, () => setTyped(String(defaultValue ?? '')));
 
   const clear = (): void => {
     if (input instanceof HTMLInputElement) emptyInput(input);
@@ -82,13 +85,15 @@ export function TextField({
       data-kind={type === 'search' ? 'search' : 'text'}
       data-appearance={appearance ?? field?.appearance ?? 'form'}
       data-size={controlSize}
-      data-disabled={disabled ? '' : undefined}
+      data-disabled={blocked ? '' : undefined}
       data-readonly={readOnly ? '' : undefined}
       data-invalid={invalid ? '' : undefined}
       data-look={look}
       onPointerDown={(event) => {
+        // React also brings presses in a dialog that was opened from `suffix`. They are not in this frame.
+        if (!(event.target instanceof Element && event.currentTarget.contains(event.target))) return;
         // The frame belongs to the field: a press next to the text must not take the focus away from it.
-        if (event.target instanceof Element && event.target.closest('input, button, a')) return;
+        if (event.target.closest('input, button, a')) return;
         event.preventDefault();
         input?.focus();
       }}

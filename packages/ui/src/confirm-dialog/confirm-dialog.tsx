@@ -3,7 +3,9 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 import * as React from 'react';
 import { Button, type ButtonTone } from '../button/button';
+import { LayerBoundary } from '../core/boundaries';
 import { useControlled } from '../core/use-controlled';
+import { useScrollTabStop } from '../core/use-scroll-tab-stop';
 import { useDesign } from '../design/provider';
 import { Field } from '../field/field';
 import { Icon } from '../icons/icon';
@@ -53,6 +55,21 @@ export function ConfirmDialog({
   const [typed, setTyped] = React.useState('');
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  // Every opening asks again. Also when the app opens it, and when the last time is still fading out.
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setTyped('');
+      setError(null);
+      setPending(false);
+    }
+  }
+  // The answer to an earlier question says nothing about this one.
+  const question = React.useRef(0);
+  React.useLayoutEffect(() => {
+    if (open) question.current += 1;
+  }, [open]);
   const cancelRef = React.useRef<HTMLButtonElement>(null);
   const confirmRef = React.useRef<HTMLButtonElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -61,15 +78,13 @@ export function ConfirmDialog({
   const changeOpen = (next: boolean): void => {
     // Closing while the action runs would hide whether it worked.
     if (pending && !next) return;
-    if (next) {
-      setTyped('');
-      setError(null);
-    }
     setOpen(next);
   };
 
   const confirm = async (): Promise<void> => {
     if (blocked || pending) return;
+    const asked = question.current;
+    let failure: string | null = null;
     setError(null);
     try {
       const result = onConfirm();
@@ -77,12 +92,13 @@ export function ConfirmDialog({
         setPending(true);
         await result;
       }
-      setOpen(false);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
-    } finally {
-      setPending(false);
+      failure = reason instanceof Error ? reason.message : String(reason);
     }
+    if (asked !== question.current) return;
+    setPending(false);
+    setError(failure);
+    if (failure === null) setOpen(false);
   };
 
   let initialFocus: React.RefObject<HTMLElement | null> = confirmRef;
@@ -96,56 +112,74 @@ export function ConfirmDialog({
         <AlertDialog.Backdrop data-slot="confirm-dialog-backdrop" />
         <AlertDialog.Viewport data-slot="confirm-dialog-viewport">
           <AlertDialog.Popup data-slot="confirm-dialog" data-tone={tone} initialFocus={initialFocus}>
-            {icon ? (
-              <div data-slot="confirm-dialog-icon" aria-hidden="true">
-                {icon}
+            <LayerBoundary>
+              {icon ? (
+                <div data-slot="confirm-dialog-icon" aria-hidden="true">
+                  {icon}
+                </div>
+              ) : null}
+              <AlertDialog.Title data-slot="confirm-dialog-title">{title}</AlertDialog.Title>
+              {description || requireTyping !== undefined ? (
+                <Body>
+                  {description ? (
+                    <AlertDialog.Description data-slot="confirm-dialog-description" render={<div />}>
+                      {description}
+                    </AlertDialog.Description>
+                  ) : null}
+                  {requireTyping === undefined ? null : (
+                    <Field label={strings.typeToConfirm.replace('{text}', requireTyping)}>
+                      <TextField
+                        ref={inputRef}
+                        value={typed}
+                        onValueChange={setTyped}
+                        disabled={pending}
+                        autoComplete="off"
+                        spellCheck={false}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') void confirm();
+                        }}
+                      />
+                    </Field>
+                  )}
+                </Body>
+              ) : null}
+              {error ? (
+                <div data-slot="confirm-dialog-error" role="alert">
+                  <Icon name="danger" />
+                  {error}
+                </div>
+              ) : null}
+              <div data-slot="confirm-dialog-footer">
+                <AlertDialog.Close render={<Button ref={cancelRef} disabled={pending} />}>
+                  {cancelText ?? strings.cancel}
+                </AlertDialog.Close>
+                <Button
+                  ref={confirmRef}
+                  variant="primary"
+                  tone={tone}
+                  loading={pending}
+                  disabled={blocked}
+                  onClick={() => void confirm()}
+                >
+                  {confirmText}
+                </Button>
               </div>
-            ) : null}
-            <AlertDialog.Title data-slot="confirm-dialog-title">{title}</AlertDialog.Title>
-            {description ? (
-              <AlertDialog.Description data-slot="confirm-dialog-description">{description}</AlertDialog.Description>
-            ) : null}
-            {requireTyping === undefined ? null : (
-              <div data-slot="confirm-dialog-body">
-                <Field label={strings.typeToConfirm.replace('{text}', requireTyping)} orientation="vertical">
-                  <TextField
-                    ref={inputRef}
-                    value={typed}
-                    onValueChange={setTyped}
-                    disabled={pending}
-                    autoComplete="off"
-                    spellCheck={false}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') void confirm();
-                    }}
-                  />
-                </Field>
-              </div>
-            )}
-            {error ? (
-              <div data-slot="confirm-dialog-error" role="alert">
-                <Icon name="danger" />
-                {error}
-              </div>
-            ) : null}
-            <div data-slot="confirm-dialog-footer">
-              <AlertDialog.Close render={<Button ref={cancelRef} disabled={pending} />}>
-                {cancelText ?? strings.cancel}
-              </AlertDialog.Close>
-              <Button
-                ref={confirmRef}
-                variant="primary"
-                tone={tone}
-                loading={pending}
-                disabled={blocked}
-                onClick={() => void confirm()}
-              >
-                {confirmText}
-              </Button>
-            </div>
+            </LayerBoundary>
           </AlertDialog.Popup>
         </AlertDialog.Viewport>
       </AlertDialog.Portal>
     </AlertDialog.Root>
+  );
+}
+
+/** A long consequence scrolls, so that the title and the buttons stay in view. */
+function Body({ children }: { children: React.ReactNode }): React.ReactElement {
+  const [element, setElement] = React.useState<HTMLElement | null>(null);
+  const tabStop = useScrollTabStop(element);
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Only when the keyboard could not scroll it otherwise.
+    <div ref={setElement} data-slot="confirm-dialog-body" tabIndex={tabStop ? 0 : undefined}>
+      {children}
+    </div>
   );
 }

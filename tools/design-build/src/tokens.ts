@@ -130,15 +130,15 @@ function tokenToCss(light: TokenNormalized, dark: TokenNormalized): string {
   }
   switch (light.$type) {
     case 'dimension':
-      return size(light.$value as Dimension);
+      return size(light.$value);
     case 'duration':
-      return `${(light.$value as Dimension).value}${(light.$value as Dimension).unit}`;
+      return `${light.$value.value}${light.$value.unit}`;
     case 'fontWeight':
       return String(light.$value);
     case 'fontFamily':
-      return fontToCss(light.$value as string[]);
+      return fontToCss(light.$value);
     case 'cubicBezier':
-      return `cubic-bezier(${(light.$value as number[]).join(', ')})`;
+      return `cubic-bezier(${light.$value.join(', ')})`;
     default:
       throw new Error(`type ${light.$type} is not supported`);
   }
@@ -239,18 +239,25 @@ function block(selector: string, lines: readonly string[], media?: string): stri
   return media ? `  @media ${media} {\n${rule}\n  }` : rule;
 }
 
+/** Part of black in the hover and press colour of a local accent. The contrast check uses the same numbers. */
+export const accentDarkening = { hover: 0.08, active: 0.16 } as const;
+
+const darker = (color: string, share: number): string =>
+  `color-mix(in oklab, ${color} ${Math.round((1 - share) * 100)}%, black)`;
+
 /** A local accent replaces the whole accent group with one category. Same names in every design. */
 function accentBlocks(selector: string): string[] {
   return categoryNames.map((name) => {
     const category = (part: string): string => `var(--ui-color-${name}-${part})`;
     return block(`${selector}[data-accent='${name}']`, [
       `--ui-color-accent: ${category('fill')}`,
-      `--ui-color-accent-hover: color-mix(in oklab, ${category('fill')} 92%, black)`,
-      `--ui-color-accent-active: color-mix(in oklab, ${category('fill')} 84%, black)`,
+      `--ui-color-accent-hover: ${darker(category('fill'), accentDarkening.hover)}`,
+      `--ui-color-accent-active: ${darker(category('fill'), accentDarkening.active)}`,
       `--ui-color-on-accent: ${category('on-fill')}`,
       `--ui-color-accent-text: ${category('text')}`,
       `--ui-color-accent-tint: ${category('muted')}`,
-      `--ui-color-focus: ${category('line')}`,
+      // Not `line`: that one only has 3:1 on `surface`, and a focus ring can be anywhere.
+      `--ui-color-focus: ${category('text')}`,
       `--ui-color-selection-focused: ${category('fill')}`,
       `--ui-color-on-selection-focused: ${category('on-fill')}`,
       `--ui-color-selection-cell: ${category('line')}`,

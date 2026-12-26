@@ -1,0 +1,85 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='field'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: stretch;
+
+      /* `cell` and `chip` hide the label and take only the room of the control. */
+      &:is([data-appearance='cell'], [data-appearance='chip']) {
+        block-size: 100%;
+      }
+    }
+
+    [data-slot='field-label'] {
+      justify-self: start;
+      max-inline-size: 100%;
+      margin-block-end: 6px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='field-required'] {
+      margin-inline-start: 3px;
+      color: var(--ui-color-danger-text);
+    }
+
+    [data-slot='field-description'] {
+      margin-block-start: 6px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap: pretty;
+    }
+
+    [data-slot='field-error'] {
+      display: flex;
+      gap: 6px;
+      margin-block-start: 6px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      /* On the first line, also when the message wraps. */
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='field-error-text'] {
+      min-inline-size: 0;
+    }
+
+    [data-slot='field'][data-orientation='horizontal']:not([data-appearance='cell'], [data-appearance='chip']) {
+      grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+      column-gap: var(--ui-space-xl);
+
+      > [data-slot='field-label'] {
+        /* Lines up with the text in the control. */
+        margin-block: calc((var(--ui-control-md) - var(--ui-leading-ui-md)) / 2) 0;
+      }
+
+      > :not([data-slot='field-label']) {
+        grid-column: 2;
+      }
+    }
+
+    [data-slot='field'][data-orientation='vertical'] > [data-slot='field-control'] {
+      grid-column: 1;
+    }
+
+    [data-slot='field'][data-disabled] {
+      > [data-slot='field-label'] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* The colour of the frame says it for the eye, the message says it for everybody. */
+    [data-slot='field'][data-invalid] > [data-slot='field-description'] {
+      color: var(--ui-color-text-secondary);
+    }
+  }
+}

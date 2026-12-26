@@ -1,0 +1,184 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='button'] {
+      --_face: var(--sy-control);
+      --_veil: transparent;
+      --_text: var(--ui-color-text);
+      --_edge: var(--ui-shadow-control);
+
+      gap: 6px;
+      block-size: var(--ui-control-md);
+      padding-inline: var(--ui-space-md);
+      /* The edge is a shadow. This border only shows with forced colours, where shadows disappear. */
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: linear-gradient(var(--_veil) 0 0) var(--_face);
+      box-shadow: var(--_edge);
+      color: var(--_text);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+      cursor: pointer;
+      user-select: none;
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2) 0;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &[data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='button'][data-variant='primary'] {
+      --_face: var(--ui-color-accent);
+      --_text: var(--ui-color-on-accent);
+      /* As large as a button with an edge, which has a line of 1 px around it. */
+      --_edge: 0 0 0 1px var(--_face), var(--sy-shadow-filled);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-accent-hover);
+        --_veil: transparent;
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-accent-active);
+        --_veil: transparent;
+      }
+
+      &[data-tone='danger'] {
+        --_face: var(--ui-color-danger);
+        --_text: var(--ui-color-on-danger);
+
+        &:is(:hover, [data-look='hover']) {
+          --_face: var(--sy-danger-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_face: var(--sy-danger-active);
+        }
+      }
+    }
+
+    [data-slot='button'][data-variant='ghost'] {
+      --_face: transparent;
+      --_edge: none;
+
+      &[data-tone='danger']:is(:hover, [data-look='hover']) {
+        --_face: var(--sy-danger-hover-tint);
+      }
+
+      &[data-tone='danger']:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-danger-tint);
+      }
+    }
+
+    /* Sizes. The type follows the height, so a small button sits quietly in a bar or a row. */
+    [data-slot='button'][data-size='xs'] {
+      gap: var(--ui-space-xs);
+      block-size: var(--ui-control-xs);
+      padding-inline: var(--ui-space-sm);
+      border-radius: var(--ui-radius-md);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='button'][data-size='sm'] {
+      block-size: var(--ui-control-sm);
+      padding-inline: 10px;
+      border-radius: var(--ui-radius-md);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='button'][data-size='lg'] {
+      gap: var(--ui-space-sm);
+      block-size: var(--ui-control-lg);
+      padding-inline: var(--ui-space-lg);
+    }
+
+    [data-slot='button-icon'] {
+      /* An icon has air of its own. Without this the side with the icon looks wider. */
+      &:first-child {
+        margin-inline-start: -2px;
+      }
+
+      &:not(:first-child) {
+        margin-inline-end: -2px;
+      }
+
+      [data-size='xs'] > & {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    [data-slot='button'][data-variant='secondary'][data-tone='neutral'] > [data-slot='button-icon'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* Off: flat and grey in every variant, also for a danger button. */
+    [data-slot='button'][data-disabled]:not([data-loading]) {
+      background: var(--ui-color-sunken);
+      box-shadow: var(--ui-shadow-raised);
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      &[data-variant='ghost'] {
+        background: none;
+        box-shadow: none;
+      }
+
+      > [data-slot='button-icon'] {
+        color: inherit;
+      }
+    }
+
+    /* Busy: the button keeps its colour, and the words stay there for screen readers. */
+    [data-slot='button'][data-loading] {
+      cursor: progress;
+
+      > :is([data-slot='button-label'], [data-slot='button-icon']) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='button-spinner'] {
+      color: inherit;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='button'][data-variant='primary']:not([data-disabled]) {
+        border-color: ButtonText;
+        background: ButtonText;
+        color: ButtonFace;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='button']:is(:focus-visible, [data-look='focus']) {
+        outline-color: Highlight;
+      }
+
+      [data-slot='button'][data-disabled]:not([data-loading]) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+}

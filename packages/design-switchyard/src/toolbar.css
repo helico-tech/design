@@ -1,0 +1,87 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='toolbar'] {
+      gap: var(--ui-space-xs);
+      justify-content: flex-start;
+
+      &[data-display='label'] {
+        gap: var(--ui-space-sm);
+      }
+
+      &[data-display='icon'] {
+        gap: 2px;
+      }
+    }
+
+    /* One frame for controls that belong together, with cells that share their lines. */
+    [data-slot='toolbar-group'] {
+      border-radius: var(--ui-radius-lg);
+      background: var(--sy-control);
+      box-shadow: var(--ui-shadow-control);
+
+      > :is([data-slot='button'], [data-slot='icon-button']) {
+        border-radius: 0;
+        box-shadow: none;
+
+        &:not(:first-child) {
+          box-shadow: inset 1px 0 0 var(--ui-color-separator);
+
+          &:dir(rtl) {
+            box-shadow: inset -1px 0 0 var(--ui-color-separator);
+          }
+        }
+
+        &:first-child {
+          border-start-start-radius: var(--ui-radius-lg);
+          border-end-start-radius: var(--ui-radius-lg);
+        }
+
+        &:last-child {
+          border-start-end-radius: var(--ui-radius-lg);
+          border-end-end-radius: var(--ui-radius-lg);
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          /* Above the neighbours, which would cover half of the ring. */
+          z-index: 1;
+        }
+      }
+    }
+
+    [data-slot='toolbar-separator'] {
+      flex: none;
+      align-self: center;
+      inline-size: 1px;
+      block-size: 20px;
+      margin-inline: 6px;
+      background: var(--ui-color-border);
+    }
+
+    /* A toggle with a word has no style of its own in Button, because only a toolbar has them. */
+    [data-slot='toolbar'] [data-slot='button'][data-pressed] {
+      --_face: var(--ui-color-accent-tint);
+      --_text: var(--ui-color-accent-text);
+
+      > [data-slot='button-icon'] {
+        color: inherit;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='toolbar-group'] {
+        outline: 1px solid CanvasText;
+      }
+
+      [data-slot='toolbar-separator'] {
+        background: CanvasText;
+      }
+
+      [data-slot='toolbar'] [data-slot='button'][data-pressed] {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

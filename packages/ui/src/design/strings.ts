@@ -12,6 +12,8 @@ export interface UiStrings {
   hideSidebar: string;
   history: string;
   loading: string;
+  /** The menu with the actions that have no room in a toolbar. */
+  more: string;
   resizeDetails: string;
   resizeSidebar: string;
   showDetails: string;
@@ -34,6 +36,7 @@ export const englishStrings: UiStrings = {
   hideSidebar: 'Hide sidebar',
   history: 'History',
   loading: 'Loading',
+  more: 'More actions',
   resizeDetails: 'Resize details',
   resizeSidebar: 'Resize sidebar',
   showDetails: 'Show details',

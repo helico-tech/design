@@ -27,4 +27,26 @@ export const appShellSpec = {
   ],
   axes: { content: ['page', 'flush'] },
   states: ['hover', 'active', 'focus'],
+  attributes: {
+    region: ['topBar', 'sidebarBar', 'sidebarFooter', 'contentBar', 'pageHeader', 'contentFooter'],
+    side: ['start', 'center', 'end'],
+    part: [
+      'account',
+      'actions',
+      'brand',
+      'breadcrumbs',
+      'history',
+      'inspectorToggle',
+      'search',
+      'sidebarToggle',
+      'title',
+    ],
+    pane: ['sidebar', 'inspector'],
+    state: ['open', 'closed', 'rail'],
+    narrow: [],
+    dragging: [],
+  },
+  // Each design has its own regions and places. `structure.css` does what must work in all of them.
+  optional: ['region', 'side', 'part', 'pane', 'state', 'narrow', 'dragging'],
+  structural: ['app-shell-body', 'app-shell-column', 'app-shell-split', 'app-shell-center'],
 } as const;

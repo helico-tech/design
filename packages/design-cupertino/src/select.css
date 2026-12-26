@@ -1,0 +1,393 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* Pop-up button: the face of a push button with a small accent cap at the end. */
+    [data-slot='select-trigger'] {
+      --_cap: linear-gradient(var(--cup-accent-from), var(--cup-accent-to));
+      --_cap-edge: var(--cup-edge-accent);
+      --_cap-text: var(--cup-accent-face-text);
+
+      position: relative;
+      gap: 6.5px;
+      inline-size: fit-content;
+      max-inline-size: 100%;
+      block-size: var(--ui-control-md);
+      padding-inline: 8px 2px;
+      border-radius: var(--ui-radius-md);
+      background: var(--cup-face);
+      box-shadow: var(--ui-shadow-control);
+      color: var(--cup-face-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      text-align: start;
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the button: 24 px, or 44 px for a finger. */
+      &:not([data-appearance='cell'])::after {
+        position: absolute;
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+        inset-inline: 0;
+        content: '';
+      }
+
+      &[data-size='xs'] {
+        gap: 4.5px;
+        block-size: var(--ui-control-xs);
+        padding-inline-start: 5px;
+        border-radius: calc(var(--ui-radius-sm) - 1px);
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        gap: 5px;
+        block-size: var(--ui-control-sm);
+        padding-inline-start: 6px;
+        border-radius: var(--ui-radius-sm);
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        block-size: var(--ui-control-lg);
+        border-radius: var(--ui-radius-lg);
+      }
+
+      /* Stands in line with text fields, so it is as wide as they are. */
+      [data-slot='field'][data-orientation='vertical'] &[data-appearance='form'] {
+        inline-size: 100%;
+      }
+
+      &[data-appearance='cell'] {
+        inline-size: 100%;
+        block-size: 100%;
+        min-block-size: var(--ui-control-md);
+        padding-inline: 6px 4px;
+        border-radius: 0;
+      }
+
+      &:is([data-appearance='cell'], [data-appearance='chip'], [data-readonly]) {
+        --_cap: none;
+        --_cap-edge: none;
+        --_cap-text: var(--ui-color-text-secondary);
+
+        background: none;
+        box-shadow: none;
+        color: var(--ui-color-text);
+      }
+
+      &[data-appearance='chip'] {
+        background: var(--cup-tile);
+      }
+
+      &[data-readonly][data-appearance='form'] {
+        box-shadow: inset 0 0 0 0.5px var(--ui-color-border);
+      }
+
+      /* No hover on a control with an edge. The other two have none, so they show their size. */
+      &:is([data-appearance='cell'], [data-appearance='chip']):not([data-disabled], [data-readonly]):is(
+          :hover,
+          [data-look='hover']
+        ) {
+        background: var(--ui-color-hover);
+      }
+
+      &:not([data-disabled], [data-readonly]):is(:active, [data-look='active'], [data-popup-open]) {
+        background: var(--cup-face-press);
+      }
+
+      &:is([data-appearance='cell'], [data-appearance='chip']):not([data-disabled], [data-readonly]):is(
+          :active,
+          [data-look='active'],
+          [data-popup-open]
+        ) {
+        background: var(--ui-color-active);
+      }
+
+      &[data-invalid] {
+        box-shadow:
+          var(--ui-shadow-control),
+          0 0 0 1px var(--ui-color-danger-text);
+      }
+
+      &[data-invalid][data-appearance='cell'] {
+        box-shadow: inset 0 0 0 1px var(--ui-color-danger-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+
+      &[data-appearance='cell']:is(:focus-visible, [data-look='focus']) {
+        outline-width: 2px;
+        outline-offset: -2px;
+      }
+
+      &[data-disabled] {
+        --_cap: none;
+        --_cap-edge: none;
+        --_cap-text: var(--ui-color-text-disabled);
+
+        background: var(--cup-face-off);
+        box-shadow: var(--cup-edge-off);
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-disabled]:not([data-appearance='form']) {
+        background: none;
+        box-shadow: none;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid ButtonBorder;
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+
+    /* The letters stand in the middle, as on a push button. */
+    :is([data-size='md'], [data-size='lg']) > [data-slot='select-value'] {
+      margin-block-end: 2px;
+    }
+
+    /* On the grey face of a pop-up button words have one colour, also "Choose…". */
+    :is([data-appearance='cell'], [data-appearance='chip']):not([data-disabled])
+      > [data-slot='select-value'][data-placeholder] {
+      color: var(--ui-color-text-placeholder);
+    }
+
+    [data-slot='select-icon'] {
+      inline-size: auto;
+      block-size: calc(100% - 4px);
+      max-block-size: 24px;
+      aspect-ratio: 1;
+      border-radius: calc(var(--ui-radius-md) - 1px);
+      background: var(--_cap);
+      box-shadow: var(--_cap-edge);
+      color: var(--_cap-text);
+
+      > [data-slot='icon'] {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+    }
+
+    [data-size='lg'] > [data-slot='select-icon'] {
+      border-radius: calc(var(--ui-radius-lg) - 1px);
+
+      > [data-slot='icon'] {
+        inline-size: 18px;
+        block-size: 18px;
+      }
+    }
+
+    :is([data-size='xs'], [data-size='sm']) > [data-slot='select-icon'] {
+      border-radius: calc(var(--ui-radius-sm) - 1px);
+
+      > [data-slot='icon'] {
+        inline-size: 100%;
+        block-size: 100%;
+      }
+    }
+
+    [data-size='xs'] > [data-slot='select-icon'] {
+      border-radius: calc(var(--ui-radius-sm) - 2px);
+    }
+
+    /* In a settings row only the arrows have a ground. */
+    [data-slot='form-section']
+      [data-slot='field'][data-orientation='horizontal']
+      [data-slot='select-trigger'][data-appearance='form'] {
+      --_cap: var(--cup-tile);
+      --_cap-edge: none;
+      --_cap-text: var(--ui-color-text);
+
+      gap: 4px;
+      background: none;
+      color: var(--ui-color-text);
+
+      &:not([data-invalid]) {
+        box-shadow: none;
+      }
+
+      &[data-readonly] {
+        --_cap: none;
+        --_cap-text: var(--ui-color-text-secondary);
+      }
+
+      &[data-disabled] {
+        --_cap-text: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      [data-slot='select-value'] {
+        text-align: end;
+      }
+    }
+
+    /* ---- Menu ---------------------------------------------------------------------------------------------- */
+
+    [data-slot='select-positioner'] {
+      z-index: 1;
+      outline: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    [data-slot='select-popup'] {
+      --_row: var(--cup-menu-row);
+
+      min-inline-size: calc(var(--anchor-width) + 16px);
+      border-radius: var(--ui-radius-lg);
+      outline: none;
+      background: var(--cup-menu-tint);
+      backdrop-filter: var(--cup-backdrop);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      /* Opens at once, closes with a short fade. */
+      &[data-ending-style] {
+        opacity: 0;
+        transition: opacity var(--ui-duration-fast) linear;
+      }
+
+      &:is([data-size='xs'], [data-size='sm']) {
+        --_row: calc(var(--cup-menu-row) - 3px);
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='select-list'] {
+      padding-block: 5px;
+      outline: none;
+      /* A row stops below the arrow and not behind it. */
+      scroll-padding-block: 20px;
+      mask:
+        linear-gradient(to bottom, transparent calc(var(--_fade-start, -8px) - 6px), black var(--_fade-start, -8px)),
+        linear-gradient(to top, transparent calc(var(--_fade-end, -8px) - 6px), black var(--_fade-end, -8px));
+      mask-repeat: no-repeat;
+      mask-composite: intersect;
+      /* On a zoomed page the edge is part of a pixel. A mask leaves it out, and a line of the rows would show there. */
+      clip-path: inset(1px);
+    }
+
+    /* Rows fade out below an arrow. An opaque strip would cut them in half, and cover the edge of the popup. */
+    [data-slot='select-popup']:has(> [data-slot='select-scroll-arrow'][data-direction='up']) {
+      --_fade-start: 20px;
+    }
+
+    [data-slot='select-popup']:has(> [data-slot='select-scroll-arrow'][data-direction='down']) {
+      --_fade-end: 20px;
+    }
+
+    /* A line between groups, and between a group and single options. */
+    [data-slot='select-group'] + *::before,
+    [data-slot='select-item'] + [data-slot='select-group']::before {
+      display: block;
+      block-size: 1px;
+      margin: 5px 14px;
+      background: var(--ui-color-separator);
+      content: '';
+    }
+
+    [data-slot='select-group-label'] {
+      padding-block: 4px;
+      padding-inline: 14px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='select-item'] {
+      display: grid;
+      grid-template-columns: 14px minmax(0, 1fr);
+      align-content: center;
+      align-items: center;
+      column-gap: 1px;
+      min-block-size: var(--_row);
+      margin-inline: 5px;
+      padding-inline: 4px 14px;
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+
+      &[data-highlighted] {
+        background: var(--cup-menu-selected);
+        color: var(--ui-color-on-accent);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      @media (forced-colors: active) {
+        &[data-highlighted] {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+
+          > * {
+            color: inherit;
+          }
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='select-item-indicator'] {
+      display: flex;
+      visibility: hidden;
+      align-items: center;
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+    }
+
+    [data-slot='select-item'][data-selected] > [data-slot='select-item-indicator'] {
+      visibility: visible;
+    }
+
+    [data-slot='select-item-text'] {
+      white-space: nowrap;
+    }
+
+    [data-slot='select-item-description'] {
+      grid-column: 2;
+      padding-block-end: 3px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      :is([data-highlighted], [data-disabled]) > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='select-scroll-arrow'] {
+      block-size: 18px;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+  }
+}

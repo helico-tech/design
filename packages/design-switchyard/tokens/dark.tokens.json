@@ -1,18 +1,21 @@
 {
   "ui": {
     "color": {
-      "canvas": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.155, 0.004, 60], "alpha": 1 } },
+      "canvas": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.145, 0.004, 60], "alpha": 1 } },
       "surface": {
         "$type": "color",
-        "$value": { "colorSpace": "oklch", "components": [0.195, 0.005, 60], "alpha": 1 }
+        "$value": { "colorSpace": "oklch", "components": [0.215, 0.005, 60], "alpha": 1 }
       },
-      "raised": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.175, 0.004, 60], "alpha": 1 } },
+      "raised": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.183, 0.004, 60], "alpha": 1 } },
       "sunken": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.13, 0.004, 60], "alpha": 1 } },
-      "overlay": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.24, 0.006, 60], "alpha": 1 } },
-      "chrome": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.195, 0.005, 60], "alpha": 1 } },
+      "overlay": {
+        "$type": "color",
+        "$value": { "colorSpace": "oklch", "components": [0.255, 0.006, 60], "alpha": 1 }
+      },
+      "chrome": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.215, 0.005, 60], "alpha": 1 } },
       "sidebar": {
         "$type": "color",
-        "$value": { "colorSpace": "oklch", "components": [0.175, 0.004, 60], "alpha": 1 }
+        "$value": { "colorSpace": "oklch", "components": [0.215, 0.005, 60], "alpha": 1 }
       },
       "scrim": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.6 } },
       "text": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.94, 0.004, 75], "alpha": 1 } },
@@ -39,12 +42,12 @@
       },
       "separator": {
         "$type": "color",
-        "$value": { "colorSpace": "oklch", "components": [0.275, 0.006, 60], "alpha": 1 }
+        "$value": { "colorSpace": "oklch", "components": [0.3, 0.006, 60], "alpha": 1 }
       },
-      "border": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.345, 0.008, 60], "alpha": 1 } },
+      "border": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.37, 0.008, 60], "alpha": 1 } },
       "border-control": {
         "$type": "color",
-        "$value": { "colorSpace": "oklch", "components": [0.53, 0.01, 60], "alpha": 1 }
+        "$value": { "colorSpace": "oklch", "components": [0.56, 0.01, 60], "alpha": 1 }
       },
       "hover": {
         "$type": "color",
@@ -70,7 +73,7 @@
       "on-accent": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [1, 0, 0], "alpha": 1 } },
       "accent-text": {
         "$type": "color",
-        "$value": { "colorSpace": "oklch", "components": [0.745, 0.125, 258], "alpha": 1 }
+        "$value": { "colorSpace": "oklch", "components": [0.76, 0.125, 258], "alpha": 1 }
       },
       "accent-tint": {
         "$type": "color",
@@ -326,7 +329,7 @@
         "$type": "shadow",
         "$value": [
           {
-            "color": { "colorSpace": "oklch", "components": [0.345, 0.008, 60], "alpha": 1 },
+            "color": "{ui.color.border}",
             "offsetX": { "value": 0, "unit": "px" },
             "offsetY": { "value": 0, "unit": "px" },
             "blur": { "value": 0, "unit": "px" },
@@ -345,7 +348,7 @@
         "$type": "shadow",
         "$value": [
           {
-            "color": { "colorSpace": "oklch", "components": [0.275, 0.006, 60], "alpha": 1 },
+            "color": "{ui.color.separator}",
             "offsetX": { "value": 0, "unit": "px" },
             "offsetY": { "value": 0, "unit": "px" },
             "blur": { "value": 0, "unit": "px" },
@@ -357,7 +360,7 @@
         "$type": "shadow",
         "$value": [
           {
-            "color": { "colorSpace": "oklch", "components": [0.345, 0.008, 60], "alpha": 1 },
+            "color": "{ui.color.border}",
             "offsetX": { "value": 0, "unit": "px" },
             "offsetY": { "value": 0, "unit": "px" },
             "blur": { "value": 0, "unit": "px" },
@@ -376,7 +379,7 @@
         "$type": "shadow",
         "$value": [
           {
-            "color": { "colorSpace": "oklch", "components": [0.345, 0.008, 60], "alpha": 1 },
+            "color": "{ui.color.border}",
             "offsetX": { "value": 0, "unit": "px" },
             "offsetY": { "value": 0, "unit": "px" },
             "blur": { "value": 0, "unit": "px" },
@@ -394,11 +397,12 @@
     }
   },
   "sy": {
+    "danger-hover-tint": { "$type": "color", "$value": "{ui.color.danger-tint}" },
     "text-strong": {
       "$type": "color",
       "$value": { "colorSpace": "oklch", "components": [0.985, 0.002, 75], "alpha": 1 }
     },
-    "control": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.225, 0.006, 60], "alpha": 1 } },
+    "control": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.243, 0.006, 60], "alpha": 1 } },
     "inverse": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.955, 0.004, 75], "alpha": 1 } },
     "on-inverse": {
       "$type": "color",
@@ -422,6 +426,30 @@
       "$type": "color",
       "$value": { "colorSpace": "oklch", "components": [0.88, 0.008, 70], "alpha": 1 }
     },
-    "brand-line": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.43, 0.088, 44], "alpha": 1 } }
+    "brand-line": {
+      "$type": "color",
+      "$value": { "colorSpace": "oklch", "components": [0.43, 0.088, 44], "alpha": 1 }
+    },
+    "shadow-filled": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "{sy.gloss}",
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 0, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" },
+          "inset": true
+        },
+        {
+          "color": { "colorSpace": "oklch", "components": [0, 0, 0], "alpha": 0.4 },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 2, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
+    "danger-line": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.65, 0.19, 12], "alpha": 1 } }
   }
 }

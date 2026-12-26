@@ -1,0 +1,192 @@
+import { rmSync } from 'node:fs';
+import path from 'node:path';
+import { checkDesign } from '@helico-tech/design-build/check-designs';
+import { checkContrast } from '@helico-tech/design-build/contrast';
+import { designPackages } from '@helico-tech/design-build/paths';
+import { loadSpecs } from '@helico-tech/design-build/specs';
+import { describe, expect, test } from 'vitest';
+import { copyDesign, type DesignCopy } from './repo-copy.ts';
+
+const specs = await loadSpecs();
+const rule = (id: string, body: string): string =>
+  `\n@layer components { @scope ([data-design='${id}']) to (:scope [data-design]) { ${body} } }\n`;
+const append =
+  (file: string, body: string) =>
+  (design: DesignCopy): void =>
+    design.edit(file, (css) => css + rule(design.id, body));
+
+describe.each(designPackages())('$id', ({ id }) => {
+  test('is complete', async () => {
+    expect(checkDesign(copyDesign(id), specs)).toEqual([]);
+    expect((await checkContrast(copyDesign(id))).problems).toEqual([]);
+  });
+
+  const mistakes: [name: string, message: string, make: (design: DesignCopy) => void][] = [
+    ['a missing file', 'src/tooltip.css is missing', ({ dir }) => rmSync(path.join(dir, 'src/tooltip.css'))],
+    [
+      'a slot without a look',
+      'no rule for the slot "tooltip-shortcut"',
+      ({ edit }) => edit('src/tooltip.css', (css) => css.replaceAll("'tooltip-shortcut'", "'tooltip-shortcuts'")),
+    ],
+    [
+      'a variant without a look',
+      'no rule for data-variant="ghost"',
+      ({ edit }) => edit('src/button.css', (css) => css.replaceAll("data-variant='ghost'", "data-variant='ghosts'")),
+    ],
+    [
+      'a state without a look',
+      'no rule for the state "loading"',
+      ({ edit }) => {
+        edit('src/button.css', (css) => css.replaceAll('[data-loading]', '[data-loads]'));
+      },
+    ],
+    [
+      'a state that a screenshot cannot force',
+      `must also work as [data-look='focus']`,
+      ({ editAll }) => editAll((css) => css.replaceAll(/\[data-look=['"]focus['"]\]/g, '[data-look-focus]')),
+    ],
+    [
+      'a raw colour',
+      'has the raw colour "#ff0000"',
+      append('src/button.css', '[data-slot="button"] { color: #ff0000 }'),
+    ],
+    [
+      'an unknown token',
+      'uses --ui-color-tekst',
+      append('src/button.css', '[data-slot="button"] { color: var(--ui-color-tekst) }'),
+    ],
+    [
+      'movement that does not stop',
+      'must use var(--ui-duration-*)',
+      append('src/button.css', '[data-slot="button"] { transition: opacity 200ms }'),
+    ],
+    ['!important', 'needs no !important', append('src/button.css', '[data-slot="button"] { opacity: 1 !important }')],
+    [
+      'a file from elsewhere',
+      'strict content policy',
+      append('src/button.css', '[data-slot="button"] { cursor: url(x.cur) }'),
+    ],
+    ['a foreign variable', 'needs the prefix', append('src/button.css', '[data-slot="button"] { --mine: 1px }')],
+    [
+      'a rule for the whole page',
+      'is not in @scope',
+      ({ edit }) =>
+        edit('src/button.css', (css) => `${css}\n@layer components { [data-slot='button'] { opacity: 1 } }`),
+    ],
+    [
+      'a rule outside the layer',
+      'is not in @layer components',
+      ({ edit }) => edit('src/button.css', (css) => `${css}\n[data-slot='button'] { opacity: 1 }`),
+    ],
+    [
+      'an animation name that others may use',
+      'is visible to the whole page',
+      ({ edit }) => edit('src/button.css', (css) => `${css}\n@keyframes spin { to { rotate: 1turn } }`),
+    ],
+    [
+      'an exception without a reason',
+      'needs a reason after a colon',
+      ({ edit }) => edit('src/button.css', (css) => `${css}\n/* @unstyled button-icon */`),
+    ],
+    [
+      'an animation with a time of its own',
+      'must use var(--ui-duration-*)',
+      append('src/button.css', '[data-slot="button"] { animation: ui-spin 3s linear infinite }'),
+    ],
+    [
+      'a look that only says what something is not',
+      'no rule for the state "hover"',
+      ({ editAll }) => editAll((css) => css.replaceAll(/(?<!:not\()(:hover\b)/g, ':not($1)')),
+    ],
+    [
+      'a rule that changes nothing',
+      'no rule for the slot "tooltip-shortcut"',
+      ({ edit }) =>
+        edit('src/tooltip.css', (css) =>
+          css.replace(/(\[data-slot='tooltip-shortcut'\] \{)[^{}]*\}/, '$1 --_nothing: 0; }'),
+        ),
+    ],
+    [
+      'a variable that nothing reads',
+      '--_nothing is set, and nothing uses it',
+      append('src/button.css', '[data-slot="button"] { --_nothing: 0 }'),
+    ],
+    [
+      'an attribute without a look',
+      'src/toolbar.css: no rule for [data-pressed]',
+      ({ editAll }) => editAll((css) => css.replaceAll('[data-pressed]', '[data-pushed]')),
+    ],
+    [
+      'a file that nothing imports',
+      'does not import tooltip.css',
+      ({ edit }) => edit('src/styles.css', (css) => css.replace("@import './tooltip.css';", '')),
+    ],
+    [
+      'a file that is not there',
+      'imports ghost.css, which is not there',
+      ({ edit }) => edit('src/styles.css', (css) => `${css}\n@import './ghost.css';`),
+    ],
+    [
+      'a file from another package',
+      'must import a file of this package',
+      ({ edit }) => edit('src/styles.css', (css) => `@import 'elsewhere/styles.css';\n${css}`),
+    ],
+    ['no styles.css', 'src/styles.css is missing', ({ dir }) => rmSync(path.join(dir, 'src/styles.css'))],
+    ['no index.ts', 'src/index.ts is missing', ({ dir }) => rmSync(path.join(dir, 'src/index.ts'))],
+    ['CSS that no browser reads', 'src/button.css: ', ({ edit }) => edit('src/button.css', (css) => `${css}\n} a {`)],
+    [
+      'an exception for something unknown',
+      '@unstyled names "button-hat", which is no slot, state or attribute here',
+      ({ edit }) => edit('src/button.css', (css) => `${css}\n/* @unstyled button-hat: nobody wears one */`),
+    ],
+    [
+      'an exception for a slot that has a look',
+      '"button" is @unstyled and has a rule',
+      ({ edit }) => edit('src/button.css', (css) => `${css}\n/* @unstyled button: it is plain */`),
+    ],
+    [
+      'an exception for a state that has a look',
+      '"loading" is @unstyled and has a rule',
+      ({ edit }) => edit('src/button.css', (css) => `${css}\n/* @unstyled loading: it is quick */`),
+    ],
+    [
+      'a font that it loads itself',
+      'the app loads fonts',
+      ({ edit }) => edit('src/button.css', (css) => `${css}\n@font-face { font-family: Own; src: local('Own') }`),
+    ],
+    [
+      'a public token that it makes up',
+      '--ui-color-tekst is not a public token',
+      append('src/button.css', '[data-slot="button"] { --ui-color-tekst: inherit }'),
+    ],
+    [
+      'an export with another name',
+      `must export the design as "${id}"`,
+      ({ edit }) => edit('src/index.ts', (code) => code.replace(`export const ${id}`, 'export const another')),
+    ],
+  ];
+
+  test.each(mistakes)('finds %s', (_, message, make) => {
+    const design = copyDesign(id);
+    make(design);
+    expect(checkDesign(design, specs).join('\n')).toContain(message);
+  });
+
+  test.each([
+    [
+      'text that is too weak',
+      { pairs: [{ text: 'ui.color.border', grounds: ['ui.color.surface'], minimum: 4.5 }] },
+      'ui.color.border on ui.color.surface is',
+    ],
+    [
+      'a ground that one can see through',
+      { pairs: [{ text: 'ui.color.text', grounds: ['ui.color.scrim'], minimum: 4.5 }] },
+      '"ui.color.scrim" is see-through and needs a surface before it',
+    ],
+    ['an exception for no modifier', { exempt: { 'mood=grim': 'a guess' } }, 'there is no "mood=grim" to exempt'],
+  ])('finds %s', async (_, wrong, message) => {
+    const design = copyDesign(id);
+    design.edit('tokens/contrast.json', () => JSON.stringify(wrong));
+    expect((await checkContrast(design)).problems.join('\n')).toContain(message);
+  });
+});

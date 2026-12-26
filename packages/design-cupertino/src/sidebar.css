@@ -1,0 +1,172 @@
+/* @unstyled rail: a closed sidebar is gone, a Mac has no strip of icons */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='sidebar'] {
+      padding-block-end: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    [data-slot='sidebar-section'] + [data-slot='sidebar-section'] {
+      margin-block-start: 12px;
+    }
+
+    [data-slot='sidebar-section-label'] {
+      block-size: 20px;
+      padding-inline: 16px 10px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+
+      :scope[data-window='inactive'] & {
+        color: var(--cup-title);
+      }
+    }
+
+    /* The arrow shows itself when the pointer is on the title. A folded section always has one, or it would be lost. */
+    [data-slot='sidebar-section-toggle'] {
+      position: relative;
+      /* The picture is smaller. The target grows over the empty ground above the title, and not over the first item. */
+      inline-size: 24px;
+      block-size: 24px;
+      margin-block: -4px 0;
+      margin-inline-end: -4px;
+      border-radius: var(--ui-radius-md);
+
+      > [data-slot='icon'] {
+        inline-size: 10px;
+        block-size: 10px;
+        transition: rotate var(--ui-duration-base) var(--ui-ease-standard);
+      }
+
+      &::after {
+        position: absolute;
+        inset-block: min(0px, 100% - var(--ui-target-size)) 0;
+        inset-inline: min(0px, 100% - var(--ui-target-size)) 0;
+        content: '';
+      }
+
+      @media (hover: hover) {
+        &[data-panel-open]:not(:focus-visible, [data-look='focus'], [data-look='active']) {
+          opacity: 0;
+        }
+
+        [data-slot='sidebar-section-label']:is(:hover, [data-look='hover']) > & {
+          opacity: 1;
+        }
+      }
+
+      &:is(:active, [data-look='active']) {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+    }
+
+    [data-slot='sidebar-list']:is([data-open], [data-closed]) {
+      block-size: var(--collapsible-panel-height);
+      overflow: clip;
+      transition: block-size var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        block-size: 0;
+      }
+    }
+
+    [data-slot='sidebar-item'] {
+      gap: 5px;
+      inline-size: calc(100% - 20px);
+      block-size: var(--cup-sidebar-row);
+      margin-inline: 10px;
+      padding-inline: 5px 8px;
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text);
+
+      /* Grey while the focus is somewhere else, which is most of the time. Not bold: that is a later macOS. */
+      &[data-selected] {
+        background: var(--ui-color-selected);
+      }
+
+      &:not([data-disabled], [data-selected]):is(:active, [data-look='active']) {
+        background: var(--ui-color-hover);
+      }
+
+      /* The accent when the sidebar has the focus. */
+      &[data-selected]:is([data-look='focus'], [data-slot='sidebar']:focus-within *) {
+        background: var(--cup-sidebar-selected);
+        color: var(--cup-on-sidebar-selected);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: none;
+      }
+
+      /* The selected row shows the focus with its colour. Any other row needs a ring, which stays inside the row. */
+      &:not([data-selected]):is(:focus-visible, [data-look='focus']) {
+        box-shadow: inset 0 0 0 2px var(--ui-color-focus);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      @media (forced-colors: active) {
+        &[data-selected] {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+
+          > * {
+            color: inherit;
+          }
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid Highlight;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='sidebar-item-icon'] {
+      inline-size: 20px;
+      block-size: 20px;
+      padding: 2px;
+      color: var(--cup-sidebar-icon);
+
+      [data-disabled] > &,
+      [data-selected]:is([data-look='focus'], [data-slot='sidebar']:focus-within *) > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='sidebar-item-label'] {
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    /* The first words start where the icons of other rows start. */
+    [data-slot='sidebar-item-label']:first-child {
+      padding-inline-start: 3px;
+    }
+
+    /* A plain number, without a pill. */
+    [data-slot='sidebar-item-badge'] {
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+
+      [data-disabled] > &,
+      [data-selected]:is([data-look='focus'], [data-slot='sidebar']:focus-within *) > & {
+        color: inherit;
+      }
+    }
+  }
+}

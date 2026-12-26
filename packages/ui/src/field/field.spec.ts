@@ -11,4 +11,5 @@ export const fieldSpec = {
   ],
   axes: { orientation: ['vertical', 'horizontal'] },
   states: ['disabled', 'invalid'],
+  attributes: { appearance: ['form', 'cell', 'chip'] },
 } as const;

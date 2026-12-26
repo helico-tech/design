@@ -1,0 +1,117 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { components, designs, expect, open, pageIds, test } from './showcase';
+
+const schemes = ['light', 'dark'] as const;
+
+async function expectAccessible(page: Page): Promise<void> {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  const summary = violations.flatMap(({ id, nodes }) =>
+    nodes
+      // Base UI gives its invisible focus guards a role in Safari only, because VoiceOver would step over them.
+      .filter(({ html }) => !html.includes('data-base-ui-focus-guard'))
+      .map(({ target, failureSummary }) => `${id}: ${target.flat().join(' ')}\n${failureSummary ?? ''}`),
+  );
+  expect(summary).toEqual([]);
+}
+
+for (const design of designs) {
+  test.describe(design, () => {
+    for (const scheme of schemes) {
+      for (const id of pageIds) {
+        test(`page ${id}, ${scheme}`, async ({ page }) => {
+          await open(page, `/${id}`, { design, scheme });
+          await expect(page.getByRole('main')).toBeVisible();
+          await expect(page.locator('html')).toHaveAttribute('data-design', design);
+          await expectAccessible(page);
+        });
+      }
+
+      for (const { name } of components) {
+        test(`kit ${name}, ${scheme}`, async ({ page }) => {
+          await open(page, `/kit/${name}`, { design, scheme });
+          await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+          await expectAccessible(page);
+        });
+      }
+    }
+
+    for (const id of pageIds) {
+      test(`page ${id} mirrors itself`, async ({ page }) => {
+        await open(page, `/${id}`, { design, dir: 'rtl' });
+        const sidebar = await page.locator('[data-slot="sidebar"]').first().boundingBox();
+        expect(sidebar?.x).toBeGreaterThan(640);
+        await expectAccessible(page);
+      });
+
+      for (const width of [320, 390, 860]) {
+        test(`page ${id} fits in ${width} px`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 700 });
+          await open(page, `/${id}`, { design });
+          const cut = await page.evaluate(() => {
+            const main = document.querySelector('main');
+            return {
+              page: document.documentElement.scrollWidth - innerWidth,
+              main: (main?.scrollWidth ?? 0) - (main?.clientWidth ?? 0),
+              // Every control in the bars must be on the screen.
+              controls: [...document.querySelectorAll('[data-slot="app-shell-bar"] :is(button, a, input)')]
+                .filter((control) => {
+                  const box = control.getBoundingClientRect();
+                  return box.width > 0 && (box.left < 0 || box.right > innerWidth + 0.5);
+                })
+                .map((control) => control.getAttribute('aria-label') ?? control.textContent),
+            };
+          });
+          expect(cut).toEqual({ page: 0, main: 0, controls: [] });
+          await expectAccessible(page);
+        });
+      }
+    }
+
+    test('home, all components and compare', async ({ page }) => {
+      await open(page, '/', { design, embed: false });
+      await expectAccessible(page);
+      await open(page, '/kit', { design, embed: false });
+      await expect(page.locator('article')).toHaveCount(components.length);
+      await open(page, '/compare', { design, embed: false });
+      await expect(page.locator('iframe')).toHaveCount(designs.length);
+    });
+  });
+}
+
+test('an open list in a frame does not scroll the pages around it', async ({ page }) => {
+  await open(page, '/compare', { page: 'kit/select', design: designs[0] ?? '', embed: false });
+  for (const frame of page.frames().filter((one) => one.url().includes('/kit/select/'))) {
+    // oxlint-disable-next-line no-await-in-loop -- There are only a few, and an error should name the first one.
+    await frame.locator('[data-slot="select-item"][data-selected]').waitFor();
+  }
+  const scrolled = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLIFrameElement>('.compare-frame iframe')].map(
+      (frame) => frame.contentWindow?.scrollY,
+    ),
+  );
+  expect(scrolled).toEqual(designs.map(() => 0));
+});
+
+test('the switcher changes the design and keeps the page', async ({ page }) => {
+  const [first = '', second = ''] = designs;
+  await open(page, '/kit/button', { design: first, embed: false });
+  await page.getByRole('combobox', { name: 'Design' }).click();
+  await page.getByRole('option').nth(1).click();
+  await expect(page.locator('html')).toHaveAttribute('data-design', second);
+  expect(new URL(page.url()).searchParams.get('design')).toBe(second);
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-design', second);
+  await page.getByRole('combobox', { name: 'Direction' }).click();
+  await page.getByRole('option', { name: 'Right to left' }).click();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+});
+
+test('the policy for styles is strict', async ({ page }) => {
+  await open(page, '/', { design: designs[0] ?? '', embed: false });
+  const policy = page.locator('meta[http-equiv="Content-Security-Policy"]');
+  await expect(policy).toHaveAttribute('content', /style-src 'self';/);
+  await expect(page.locator('style')).toHaveCount(0);
+});

@@ -381,6 +381,9 @@ importers:
       '@helico-tech/design-switchyard':
         specifier: workspace:*
         version: link:../packages/design-switchyard
+      '@helico-tech/fidelity':
+        specifier: workspace:*
+        version: link:../tools/fidelity
       '@helico-tech/ui':
         specifier: workspace:*
         version: link:../packages/ui
@@ -443,6 +446,46 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.5
+
+  tools/fidelity:
+    dependencies:
+      '@helico-tech/design-cupertino':
+        specifier: workspace:*
+        version: link:../../packages/design-cupertino
+      '@helico-tech/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@vitejs/plugin-react':
+        specifier: 'catalog:'
+        version: 6.4.0(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@8.1.8)(rolldown@1.6.0)(vite@8.4.6(@types/node@24.19.5)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.6(@types/node@24.19.5))
+      playwright:
+        specifier: 'catalog:'
+        version: 1.66.1
+      pngjs:
+        specifier: 7.0.0
+        version: 7.0.0
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.6(@types/node@24.19.5)
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      '@types/pngjs':
+        specifier: 6.0.5
+        version: 6.0.5
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
 
 packages:
 
@@ -1050,6 +1093,9 @@ packages:
 
   '@types/node@24.19.5':
     resolution: {integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==}
+
+  '@types/pngjs@6.0.5':
+    resolution: {integrity: sha512-0k5eKfrA83JOZPppLtS2C7OUtyNAl2wKNxfyYl9Q5g9lPkgBl/9hNyAu6HuEH2J4XmIv2znEpkDd0SaZVxW6iQ==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -2282,6 +2328,10 @@ snapshots:
   '@types/node@24.19.5':
     dependencies:
       undici-types: 7.24.6
+
+  '@types/pngjs@6.0.5':
+    dependencies:
+      '@types/node': 24.19.5
 
   '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:

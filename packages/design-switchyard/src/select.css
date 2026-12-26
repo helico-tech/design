@@ -1,0 +1,352 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='select-trigger'] {
+      --_edge: var(--ui-color-border-control);
+      --_inset: var(--ui-space-md);
+      --_veil: transparent;
+
+      position: relative;
+      gap: var(--ui-space-sm);
+      block-size: var(--ui-control-md);
+      padding-inline: var(--_inset) calc(var(--_inset) - 2px);
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: linear-gradient(var(--_veil) 0 0) var(--sy-control);
+      box-shadow: 0 0 0 1px var(--_edge);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      cursor: pointer;
+      user-select: none;
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. */
+      &:not([data-appearance='cell'])::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2) 0;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-popup-open], [data-look='active']) {
+        --_veil: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='select-value'] {
+      [data-placeholder] > & {
+        color: var(--ui-color-text-placeholder);
+      }
+    }
+
+    [data-slot='select-icon'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='select-trigger'][data-size='xs'] {
+      --_inset: var(--ui-space-sm);
+
+      gap: var(--ui-space-xs);
+      block-size: var(--ui-control-xs);
+      border-radius: var(--ui-radius-md);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='select-trigger'][data-size='sm'] {
+      --_inset: 10px;
+
+      block-size: var(--ui-control-sm);
+      border-radius: var(--ui-radius-md);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='select-trigger'][data-size='lg'] {
+      block-size: var(--ui-control-lg);
+    }
+
+    /* Level with the text fields, which need 16 px on a phone. */
+    @media (pointer: coarse) {
+      [data-slot='select-trigger']:not([data-appearance='chip']) {
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-md);
+      }
+    }
+
+    [data-slot='select-trigger'][data-appearance='cell'] {
+      --_inset: var(--ui-space-sm);
+
+      block-size: 100%;
+      min-block-size: var(--ui-control-sm);
+      border-radius: 0;
+      background: linear-gradient(var(--_veil) 0 0);
+      box-shadow: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline-offset: -2px;
+      }
+    }
+
+    /* A broken line is a place that is still free: no value chosen yet. */
+    [data-slot='select-trigger'][data-appearance='chip'] {
+      --_inset: 10px;
+
+      gap: var(--ui-space-xs);
+      inline-size: auto;
+      max-inline-size: 100%;
+      block-size: calc(var(--ui-control-md) - 4px);
+      border-radius: var(--ui-radius-full);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-size='xs'] {
+        block-size: var(--ui-control-xs);
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        block-size: var(--ui-control-sm);
+      }
+
+      &[data-size='lg'] {
+        block-size: var(--ui-control-md);
+      }
+
+      &[data-placeholder] {
+        border: 1px dashed var(--_edge);
+        background: linear-gradient(var(--_veil) 0 0);
+        box-shadow: none;
+
+        > [data-slot='select-value'] {
+          color: var(--ui-color-text-secondary);
+        }
+      }
+    }
+
+    [data-slot='select-trigger'][data-readonly] {
+      background: var(--ui-color-raised);
+      box-shadow: var(--ui-shadow-raised);
+      cursor: default;
+
+      > [data-slot='select-icon'] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='select-trigger'][data-disabled] {
+      background: var(--ui-color-sunken);
+      box-shadow: var(--ui-shadow-raised);
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      > :is([data-slot='select-value'], [data-slot='select-icon']) {
+        color: inherit;
+      }
+    }
+
+    [data-slot='select-trigger'][data-invalid] {
+      --_edge: var(--sy-danger-line);
+
+      /* Twice as thick as at rest: the border joins the ring. */
+      border-color: var(--_edge);
+      box-shadow: 0 0 0 1px var(--_edge);
+
+      &[data-appearance='cell'] {
+        box-shadow: none;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline-color: var(--_edge);
+      }
+    }
+
+    /* ---- The list ---- */
+
+    [data-slot='select-positioner'] {
+      outline: none;
+    }
+
+    [data-slot='select-popup'] {
+      min-inline-size: var(--anchor-width);
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      outline: none;
+      transform-origin: var(--transform-origin);
+      transition:
+        opacity var(--ui-duration-fast) var(--ui-ease-standard),
+        scale var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        scale: 0.98;
+      }
+
+      &:is([data-size='xs'], [data-size='sm']) {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      @media (pointer: coarse) {
+        &,
+        &[data-size] {
+          font-size: var(--ui-text-ui-lg);
+          line-height: var(--ui-leading-ui-md);
+        }
+      }
+    }
+
+    [data-slot='select-list'] {
+      max-block-size: min(360px, var(--available-height));
+      padding: 3px;
+      border-radius: inherit;
+      outline: none;
+      /* A row stops below the arrow and not behind it. */
+      scroll-padding-block: 26px;
+      scrollbar-width: thin;
+      mask:
+        linear-gradient(to bottom, transparent calc(var(--_fade-start, -8px) - 6px), black var(--_fade-start, -8px)),
+        linear-gradient(to top, transparent calc(var(--_fade-end, -8px) - 6px), black var(--_fade-end, -8px));
+      mask-repeat: no-repeat;
+      mask-composite: intersect;
+      /* On a zoomed page the edge is part of a pixel. A mask leaves it out, and a line of the rows would show there. */
+      clip-path: inset(1px);
+    }
+
+    /* Rows fade out below an arrow. An opaque strip would cut them in half, and cover the edge of the popup. */
+    [data-slot='select-popup']:has(> [data-slot='select-scroll-arrow'][data-direction='up']) {
+      --_fade-start: 26px;
+    }
+
+    [data-slot='select-popup']:has(> [data-slot='select-scroll-arrow'][data-direction='down']) {
+      --_fade-end: 26px;
+    }
+
+    [data-slot='select-group'] {
+      + :is([data-slot='select-group'], [data-slot='select-item']),
+      [data-slot='select-item'] + & {
+        margin-block-start: 3px;
+        border-block-start: 1px solid var(--ui-color-separator);
+        padding-block-start: 3px;
+      }
+    }
+
+    [data-slot='select-group-label'] {
+      padding: 6px var(--ui-space-sm) 4px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    /* 4 px is the radius of the list minus the space around the rows. */
+    [data-slot='select-item'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--ui-icon-md);
+      column-gap: var(--ui-space-md);
+      align-content: center;
+      align-items: center;
+      min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+      padding: 5px var(--ui-space-sm);
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+      cursor: default;
+      user-select: none;
+
+      [data-slot='select-popup']:is([data-size='xs'], [data-size='sm']) & {
+        min-block-size: max(var(--ui-row-sm), var(--ui-target-size));
+      }
+
+      &[data-highlighted] {
+        background: var(--ui-color-selected);
+      }
+
+      &[data-selected] {
+        font-weight: var(--ui-weight-medium);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* The mark stands at the end, where it does not push all names to the side. */
+    [data-slot='select-item-indicator'] {
+      grid-area: 1 / 2;
+      display: inline-flex;
+      color: var(--ui-color-accent-text);
+      visibility: hidden;
+
+      [data-selected] > & {
+        visibility: visible;
+      }
+    }
+
+    [data-slot='select-item-text'] {
+      grid-area: 1 / 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    [data-slot='select-item-description'] {
+      grid-area: 2 / 1;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='select-scroll-arrow'] {
+      block-size: 24px;
+      color: var(--ui-color-text-secondary);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='select-trigger']:is(:focus-visible, [data-look='focus']) {
+        outline-color: Highlight;
+      }
+
+      [data-slot='select-trigger'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+      }
+
+      [data-slot='select-trigger'][data-invalid] {
+        border-width: 2px;
+      }
+
+      [data-slot='select-item'][data-highlighted] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        > * {
+          color: inherit;
+        }
+      }
+
+      [data-slot='select-item'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

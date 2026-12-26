@@ -1,6 +1,8 @@
 'use client';
 
 import { Button as BaseButton } from '@base-ui/react/button';
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
 import type * as React from 'react';
 import { type ControlSize, useControlSize } from '../core/control-size';
 import { useDesign } from '../design/provider';
@@ -10,7 +12,7 @@ import type { buttonSpec } from './button.spec';
 export type ButtonVariant = (typeof buttonSpec.axes.variant)[number];
 export type ButtonTone = (typeof buttonSpec.axes.tone)[number];
 
-export interface ButtonProps extends React.ComponentProps<typeof BaseButton> {
+export interface ButtonProps extends Omit<React.ComponentProps<typeof BaseButton>, 'nativeButton' | 'render'> {
   /** `primary` for the one main action of a view, `secondary` for the rest, `ghost` inside bars and rows. */
   variant?: ButtonVariant;
   /** `danger` only when the action destroys something. */
@@ -26,8 +28,7 @@ export interface ButtonProps extends React.ComponentProps<typeof BaseButton> {
 }
 
 /**
- * Starts an action. Use a verb as the label. To go somewhere, render a link:
- * `<Button render={<a href="/plans" />} nativeButton={false}>`.
+ * Starts an action. Use a verb as the label. To go somewhere, use `ButtonLink`.
  *
  * A disabled button keeps its place in the tab order, so that a tooltip can explain why it is disabled.
  */
@@ -67,4 +68,44 @@ export function Button({
       ) : null}
     </BaseButton>
   );
+}
+
+export interface ButtonLinkProps
+  extends
+    Omit<useRender.ComponentProps<'a'>, 'children'>,
+    Pick<ButtonProps, 'icon' | 'iconEnd' | 'size' | 'tone' | 'variant'> {
+  children: React.ReactNode;
+  /** For routers: `render={<Link to="/plans" />}`. */
+  render?: useRender.ComponentProps<'a'>['render'];
+}
+
+/**
+ * A link that looks like a `Button`, for the main step to another page. It stays a link: people can open it in a new tab,
+ * and a screen reader says that it leads somewhere. It cannot be disabled or loading; leave it out instead.
+ */
+export function ButtonLink({
+  variant = 'secondary',
+  tone = 'neutral',
+  size,
+  icon,
+  iconEnd,
+  children,
+  render,
+  ...props
+}: ButtonLinkProps): React.ReactElement {
+  const controlSize = useControlSize(size);
+  const ownProps: Record<string, unknown> = {
+    'data-slot': 'button',
+    'data-variant': variant,
+    'data-tone': tone,
+    'data-size': controlSize,
+    children: (
+      <>
+        {icon ? <span data-slot="button-icon">{icon}</span> : null}
+        <span data-slot="button-label">{children}</span>
+        {iconEnd ? <span data-slot="button-icon">{iconEnd}</span> : null}
+      </>
+    ),
+  };
+  return useRender({ defaultTagName: 'a', render, props: mergeProps<'a'>(ownProps, props) });
 }

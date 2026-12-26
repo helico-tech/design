@@ -1,11 +1,15 @@
 'use client';
 
 import { Select as BaseSelect } from '@base-ui/react/select';
+import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar';
 import * as React from 'react';
 import { type ControlSize, useControlSize } from '../core/control-size';
+import { useControlled } from '../core/use-controlled';
+import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
 import { type FieldAppearance, FieldContext } from '../field/field-context';
 import { Icon } from '../icons/icon';
+import { ToolbarContext } from '../toolbar/toolbar-context';
 
 export interface SelectOption<Value extends string = string> {
   value: Value;
@@ -63,8 +67,8 @@ function Item({ option }: { option: SelectOption }): React.ReactElement {
  */
 export function Select<Value extends string = string>({
   items,
-  value,
-  defaultValue,
+  value: valueProp,
+  defaultValue = null,
   onValueChange,
   placeholder,
   size,
@@ -76,25 +80,49 @@ export function Select<Value extends string = string>({
   invalid,
   defaultOpen,
   onOpenChange,
+  ref,
   ...props
 }: SelectProps<Value>): React.ReactElement {
   const { design, portal } = useDesign();
   const field = React.useContext(FieldContext);
+  const toolbar = React.useContext(ToolbarContext);
   const controlSize = useControlSize(size);
+  const [element, setElement] = React.useState<HTMLElement | null>(null);
+  const [value, setValue] = useControlled<Value | null>(valueProp, defaultValue, (next) => {
+    if (next !== null) onValueChange?.(next);
+  });
+  useFormReset(element, () => setValue(defaultValue));
   const registerButtonControl = field?.registerButtonControl;
   React.useLayoutEffect(() => registerButtonControl?.(), [registerButtonControl]);
 
   const options = items.flatMap((item) => ('options' in item ? item.options : [item]));
   const { overlapTrigger } = design.options.select;
 
+  const trigger = (
+    <BaseSelect.Trigger
+      {...props}
+      ref={(node) => {
+        setElement(node);
+        if (typeof ref === 'function') return ref(node);
+        if (ref) ref.current = node;
+      }}
+      data-slot="select-trigger"
+      data-size={controlSize}
+      data-appearance={appearance ?? field?.appearance ?? 'form'}
+      {...(invalid ? { 'data-invalid': '', 'aria-invalid': true } : {})}
+    >
+      <BaseSelect.Value data-slot="select-value" placeholder={placeholder} />
+      <BaseSelect.Icon data-slot="select-icon">
+        <Icon name="selectArrow" />
+      </BaseSelect.Icon>
+    </BaseSelect.Trigger>
+  );
+
   return (
     <BaseSelect.Root<Value>
       items={options as { value: Value; label: string }[]}
       value={value}
-      defaultValue={defaultValue}
-      onValueChange={(next) => {
-        if (next !== null) onValueChange?.(next);
-      }}
+      onValueChange={setValue}
       name={name}
       disabled={disabled}
       readOnly={readOnly}
@@ -102,18 +130,7 @@ export function Select<Value extends string = string>({
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange && ((open) => onOpenChange(open))}
     >
-      <BaseSelect.Trigger
-        {...props}
-        data-slot="select-trigger"
-        data-size={controlSize}
-        data-appearance={appearance ?? field?.appearance ?? 'form'}
-        {...(invalid ? { 'data-invalid': '', 'aria-invalid': true } : {})}
-      >
-        <BaseSelect.Value data-slot="select-value" placeholder={placeholder} />
-        <BaseSelect.Icon data-slot="select-icon">
-          <Icon name="selectArrow" />
-        </BaseSelect.Icon>
-      </BaseSelect.Trigger>
+      {toolbar ? <BaseToolbar.Button disabled={disabled} render={trigger} /> : trigger}
       <BaseSelect.Portal container={portal}>
         <BaseSelect.Positioner
           data-slot="select-positioner"

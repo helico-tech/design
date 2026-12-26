@@ -4,6 +4,15 @@
     "types": ["node", "vite/client"],
     "typeRoots": ["./node_modules/@types", "./apps/showcase/node_modules"]
   },
-  "include": ["packages/*/src", "packages/*/*.ts", "apps/*/src", "apps/*/*.ts", "tests", "tools/design-build/src"],
+  "include": [
+    "packages/*/src",
+    "packages/*/*.ts",
+    "apps/*/src",
+    "apps/*/*.ts",
+    "tests",
+    "tools/design-build/src",
+    "tools/registry/src",
+    "tools/fidelity"
+  ],
   "exclude": ["**/dist", "**/node_modules"]
 }

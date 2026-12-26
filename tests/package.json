@@ -13,6 +13,7 @@
     "@helico-tech/design-build": "workspace:*",
     "@helico-tech/design-cupertino": "workspace:*",
     "@helico-tech/design-switchyard": "workspace:*",
+    "@helico-tech/fidelity": "workspace:*",
     "@helico-tech/ui": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"

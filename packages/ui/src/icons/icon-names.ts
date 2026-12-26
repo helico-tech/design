@@ -13,6 +13,7 @@ export const iconNames = [
   'forward',
   'inspector',
   'menu',
+  'more',
   'scrollDown',
   'scrollUp',
   'search',

@@ -3,9 +3,11 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import * as React from 'react';
 import { type Breadcrumb, Breadcrumbs } from '../breadcrumbs/breadcrumbs';
+import { LayerBoundary } from '../core/boundaries';
 import { ControlSizeProvider } from '../core/control-size';
 import { useControlled } from '../core/use-controlled';
 import { useElementWidth } from '../core/use-element-width';
+import { useScrollTabStop } from '../core/use-scroll-tab-stop';
 import { useWindowActive } from '../core/use-window-active';
 import { DesignScope, useDesign, type WindowState } from '../design/provider';
 import type { ShellLayout, ShellPart, ShellRegion, ShellRegionName, ShellRow } from '../design/shell-layout';
@@ -13,7 +15,8 @@ import { useResolvedTokens } from '../design/use-resolved-tokens';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
 import { SidebarContext } from '../sidebar/sidebar-context';
-import { Toolbar, ToolbarDisplayContext } from '../toolbar/toolbar';
+import { Toolbar, ToolbarButton } from '../toolbar/toolbar';
+import { ToolbarDisplayContext, ToolbarRoomContext } from '../toolbar/toolbar-context';
 import type { appShellSpec } from './app-shell.spec';
 import { PaneResizer } from './pane-resizer';
 
@@ -36,7 +39,7 @@ export interface AppShellProps {
   breadcrumbs?: readonly Breadcrumb[];
   /** A `Sidebar`. */
   sidebar?: React.ReactNode;
-  /** `ToolbarButton`s, the main action last. */
+  /** `ToolbarButton`s, the main action last. What does not fit beside the title goes into a menu. */
   actions?: React.ReactNode;
   /** A `TextField type="search"`. */
   search?: React.ReactNode;
@@ -46,12 +49,16 @@ export interface AppShellProps {
   history?: AppShellHistory;
   /** Details about the selection, beside the content. */
   inspector?: React.ReactNode;
-  /** Names the inspector for screen readers and in its drawer. */
+  /**
+   * Names the inspector for screen readers and in its drawer. Name the selected thing in it: on a small screen the drawer
+   * opens again for another one.
+   */
   inspectorTitle?: string;
   /** Wide layouts only. On a narrow screen the sidebar is a drawer that starts closed. */
   sidebarOpen?: boolean;
   defaultSidebarOpen?: boolean;
   onSidebarOpenChange?: (open: boolean) => void;
+  /** On a small screen a drawer that is open from the start, or from a wider window, waits until people ask for it. */
   inspectorOpen?: boolean;
   defaultInspectorOpen?: boolean;
   onInspectorOpenChange?: (open: boolean) => void;
@@ -85,25 +92,45 @@ function Region({
       <ControlSizeProvider size={region.controlSize}>
         <ToolbarDisplayContext value={region.toolbarDisplay}>
           {rows.map((row) => (
-            <div key={Object.values(row).flat().join(' ')} data-slot="app-shell-row">
-              {(['start', 'center', 'end'] as const).map((side) => {
-                const present = row[side]?.filter((part) => Boolean(parts[part])) ?? [];
-                if (present.length === 0) return null;
-                return (
-                  <div key={side} data-slot="app-shell-side" data-side={side}>
-                    {present.map((part) => (
-                      <div key={part} data-slot="app-shell-part" data-part={part}>
-                        {parts[part]}
-                      </div>
-                    ))}
-                  </div>
-                );
-              })}
-            </div>
+            <Row key={Object.values(row).flat().join(' ')} row={row} parts={parts} />
           ))}
         </ToolbarDisplayContext>
       </ControlSizeProvider>
     </Element>
+  );
+}
+
+function Row({ row, parts }: { row: ShellRow; parts: Parts }): React.ReactElement {
+  const [element, setElement] = React.useState<HTMLElement | null>(null);
+  // The name of the page comes first, so the actions make room for it.
+  const room = React.useMemo(
+    () => ({
+      element,
+      crowded: () => {
+        const title = element?.querySelector('[data-slot="app-shell-title"]');
+        return title ? title.scrollWidth > title.clientWidth : false;
+      },
+    }),
+    [element],
+  );
+  return (
+    <ToolbarRoomContext value={room}>
+      <div ref={setElement} data-slot="app-shell-row">
+        {(['start', 'center', 'end'] as const).map((side) => {
+          const present = row[side]?.filter((part) => Boolean(parts[part])) ?? [];
+          if (present.length === 0) return null;
+          return (
+            <div key={side} data-slot="app-shell-side" data-side={side}>
+              {present.map((part) => (
+                <div key={part} data-slot="app-shell-part" data-part={part}>
+                  {parts[part]}
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </ToolbarRoomContext>
   );
 }
 
@@ -121,6 +148,17 @@ function withoutSidebar(layout: ShellLayout): ShellLayout {
     end: [...(first.end ?? []), ...moved('sidebarFooter')],
   };
   return { ...layout, sidebarBar: undefined, sidebarFooter: undefined, [target]: { ...region, rows: [row, ...rest] } };
+}
+
+function PaneScroll({ children }: { children: React.ReactNode }): React.ReactElement {
+  const [element, setElement] = React.useState<HTMLElement | null>(null);
+  const tabStop = useScrollTabStop(element);
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Only when the keyboard could not scroll it otherwise.
+    <div ref={setElement} data-slot="app-shell-pane-scroll" tabIndex={tabStop ? 0 : undefined}>
+      {children}
+    </div>
+  );
 }
 
 function Drawer({
@@ -150,7 +188,7 @@ function Drawer({
               render={<IconButton label={strings.close} icon={<Icon name="close" />} tooltip={false} />}
             />
           </div>
-          {children}
+          <LayerBoundary>{children}</LayerBoundary>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>
@@ -198,7 +236,8 @@ function Frame({
   const options = design.options.appShell;
   const defaults = useResolvedTokens(['sidebar-width', 'inspector-width']);
   const mainId = React.useId();
-  const mainRef = React.useRef<HTMLElement>(null);
+  const [main, setMain] = React.useState<HTMLElement | null>(null);
+  const mainTabStop = useScrollTabStop(main);
   const sidebarToggleRef = React.useRef<HTMLElement>(null);
   const toggledByButton = React.useRef(false);
 
@@ -212,13 +251,24 @@ function Frame({
     onInspectorOpenChange,
   );
 
-  // A pane that was open beside the content must not turn into a layer that covers it.
-  const closeInspector = React.useEffectEvent(() => {
-    if (inspectorOpen) setInspectorOpen(false);
+  // Beside the content an open pane is part of the page, but as a drawer it covers the page. So it waits until people ask
+  // for it, or choose something else to see details of. The parent still hears "open": it may keep the selection in there.
+  const place = inspectorAsDrawer ? 'drawer' : 'beside';
+  const subject = `${inspectorOpen} ${inspectorTitle ?? ''}`;
+  const [seen, setSeen] = React.useState<{ place: 'beside' | 'drawer' | null; subject: string }>({
+    place: null,
+    subject,
   });
-  React.useLayoutEffect(() => {
-    if (inspectorAsDrawer) closeInspector();
-  }, [inspectorAsDrawer]);
+  const [inspectorWaits, setInspectorWaits] = React.useState(false);
+  if (width !== null && (seen.place !== place || seen.subject !== subject)) {
+    setSeen({ place, subject });
+    setInspectorWaits(place === 'drawer' && seen.place !== 'drawer');
+  }
+  const inspectorShown = inspectorOpen && !inspectorWaits;
+  const showInspector = (open: boolean): void => {
+    setInspectorWaits(false);
+    setInspectorOpen(open);
+  };
 
   // Closing the sidebar can move its button to another bar, which would drop the focus.
   React.useLayoutEffect(() => {
@@ -248,27 +298,27 @@ function Frame({
     ),
     breadcrumbs: breadcrumbs && breadcrumbs.length > 0 ? <Breadcrumbs items={breadcrumbs} /> : null,
     history: history ? (
-      <Toolbar label={strings.history}>
-        <IconButton
-          label={strings.back}
-          icon={<Icon name="back" />}
-          disabled={!history.onBack}
-          onClick={history.onBack}
-        />
-        <IconButton
-          label={strings.forward}
-          icon={<Icon name="forward" />}
-          disabled={!history.onForward}
-          onClick={history.onForward}
-        />
-      </Toolbar>
+      <ToolbarRoomContext value={null}>
+        <Toolbar label={strings.history} display="icon">
+          <ToolbarButton icon={<Icon name="back" />} disabled={!history.onBack} onClick={() => history.onBack?.()}>
+            {strings.back}
+          </ToolbarButton>
+          <ToolbarButton
+            icon={<Icon name="forward" />}
+            disabled={!history.onForward}
+            onClick={() => history.onForward?.()}
+          >
+            {strings.forward}
+          </ToolbarButton>
+        </Toolbar>
+      </ToolbarRoomContext>
     ) : null,
     inspectorToggle: inspector ? (
       <IconButton
-        label={inspectorOpen ? strings.hideDetails : strings.showDetails}
+        label={inspectorShown ? strings.hideDetails : strings.showDetails}
         icon={<Icon name="inspector" />}
-        aria-expanded={inspectorOpen}
-        onClick={() => setInspectorOpen(!inspectorOpen)}
+        aria-expanded={inspectorShown}
+        onClick={() => showInspector(!inspectorShown)}
       />
     ) : null,
     search: search ? <search>{search}</search> : null,
@@ -309,7 +359,7 @@ function Frame({
         data-slot="app-shell-skip-link"
         onClick={(event) => {
           event.preventDefault();
-          mainRef.current?.focus();
+          main?.focus();
         }}
       >
         {strings.skipToContent}
@@ -320,9 +370,9 @@ function Frame({
           <>
             <div data-slot="app-shell-pane" data-pane="sidebar" data-state={paneState} inert={paneState === 'closed'}>
               {region('sidebarBar')}
-              <div data-slot="app-shell-pane-scroll">
+              <PaneScroll>
                 <SidebarContext value={{ rail }}>{sidebar}</SidebarContext>
-              </div>
+              </PaneScroll>
               {region('sidebarFooter')}
             </div>
             {sidebarOpen ? (
@@ -341,7 +391,15 @@ function Frame({
           {region('contentBar')}
           <div data-slot="app-shell-split">
             <div data-slot="app-shell-center">
-              <main id={mainId} ref={mainRef} tabIndex={-1} data-slot="app-shell-main" data-content={content}>
+              <main
+                id={mainId}
+                ref={setMain}
+                // The skip link needs to focus it, and the keyboard to scroll it.
+                // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+                tabIndex={mainTabStop ? 0 : -1}
+                data-slot="app-shell-main"
+                data-content={content}
+              >
                 {region('pageHeader')}
                 <div data-slot="app-shell-content" data-content={content}>
                   {children}
@@ -368,9 +426,9 @@ function Frame({
                   data-state={inspectorOpen ? 'open' : 'closed'}
                   inert={!inspectorOpen}
                 >
-                  <div data-slot="app-shell-pane-scroll">
+                  <PaneScroll>
                     <ControlSizeProvider size="sm">{inspector}</ControlSizeProvider>
-                  </div>
+                  </PaneScroll>
                 </aside>
               </>
             ) : null}
@@ -379,22 +437,17 @@ function Frame({
       </div>
       {sidebar && narrow ? (
         <Drawer title={product.name} side="start" open={sidebarDrawerOpen} onOpenChange={setSidebarDrawerOpen}>
-          <div data-slot="app-shell-pane-scroll">
+          <PaneScroll>
             <SidebarContext value={{ rail: false, onChoose: () => setSidebarDrawerOpen(false) }}>
               {sidebar}
             </SidebarContext>
-          </div>
+          </PaneScroll>
           {region('sidebarFooter')}
         </Drawer>
       ) : null}
       {inspector && inspectorAsDrawer ? (
-        <Drawer
-          title={inspectorTitle ?? strings.details}
-          side="end"
-          open={inspectorOpen}
-          onOpenChange={setInspectorOpen}
-        >
-          <div data-slot="app-shell-pane-scroll">{inspector}</div>
+        <Drawer title={inspectorTitle ?? strings.details} side="end" open={inspectorShown} onOpenChange={showInspector}>
+          <PaneScroll>{inspector}</PaneScroll>
         </Drawer>
       ) : null}
     </>

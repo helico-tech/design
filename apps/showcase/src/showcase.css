@@ -1,0 +1,366 @@
+/*
+ * The showcase around the pages: switches, kit tables, frames. Pages themselves have no CSS. Colours, type and space
+ * come from the tokens of the design that is open.
+ */
+@layer theme, base, components, utilities;
+
+@layer utilities {
+  body {
+    margin: 0;
+  }
+
+  .showcase {
+    display: flex;
+    flex-direction: column;
+    block-size: 100dvh;
+  }
+
+  .stage {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .stage > [data-contained] {
+    overflow: auto;
+  }
+
+  .embed {
+    min-block-size: 100dvh;
+  }
+
+  .bar {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-sm) var(--ui-space-lg);
+    padding: var(--ui-space-sm) var(--ui-space-lg);
+    border-block-end: 1px solid var(--ui-color-separator);
+    background: var(--ui-color-chrome);
+
+    & > [data-slot='stack'] > [data-slot='select-trigger'] {
+      inline-size: 150px;
+    }
+  }
+
+  :is(.bar, .kit) > nav a {
+    color: var(--ui-color-text-secondary);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--ui-color-text);
+    }
+
+    &[aria-current='page'] {
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
+    }
+  }
+
+  .bar > nav {
+    display: flex;
+    gap: var(--ui-space-lg);
+  }
+
+  .home {
+    max-inline-size: 640px;
+    margin-inline: auto;
+    padding: var(--ui-space-2xl) var(--ui-space-lg);
+
+    & h1 {
+      margin: 0;
+      font-size: var(--ui-text-ui-2xl);
+      line-height: var(--ui-leading-ui-2xl);
+    }
+
+    & ul {
+      display: grid;
+      gap: var(--ui-space-lg);
+      margin: var(--ui-space-2xl) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & a {
+      color: var(--ui-color-link);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    & p {
+      margin: var(--ui-space-2xs) 0 0;
+      color: var(--ui-color-text-secondary);
+    }
+  }
+
+  /* ---- Kit ---- */
+
+  .kit {
+    display: flex;
+    align-items: flex-start;
+
+    & > nav {
+      position: sticky;
+      inset-block-start: 0;
+      display: grid;
+      flex: none;
+      gap: var(--ui-space-xs);
+      padding: var(--ui-space-xl) var(--ui-space-lg);
+    }
+
+    & > main {
+      display: grid;
+      flex: 1;
+      gap: var(--ui-space-2xl);
+      min-inline-size: 0;
+      padding: var(--ui-space-xl);
+    }
+
+    /* Children only: components in the kit have headings of their own. */
+    & > main > h1 {
+      margin: 0;
+      font-size: var(--ui-text-ui-2xl);
+      line-height: var(--ui-leading-ui-2xl);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    & > main > article > h2 {
+      margin: 0 0 var(--ui-space-md);
+      font-size: var(--ui-text-ui-xl);
+      line-height: var(--ui-leading-ui-xl);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    & > main > article {
+      min-inline-size: 0;
+    }
+  }
+
+  @media (width < 700px) {
+    .kit > nav {
+      display: none;
+    }
+  }
+
+  .kit-panel {
+    margin-block-end: var(--ui-space-2xl);
+
+    & > h3 {
+      margin: 0;
+      font-size: var(--ui-text-ui-lg);
+      line-height: var(--ui-leading-ui-lg);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    & > p {
+      margin: var(--ui-space-2xs) 0 0;
+      color: var(--ui-color-text-secondary);
+    }
+  }
+
+  .kit-panel-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ui-space-lg);
+    margin-block-start: var(--ui-space-md);
+    overflow-x: auto;
+    /* Room for focus rings and shadows, which this scrolling box would cut. */
+    padding: var(--ui-space-sm);
+  }
+
+  .kit-matrix {
+    border-collapse: collapse;
+
+    & th {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+      text-align: start;
+      white-space: nowrap;
+    }
+
+    & th,
+    & td {
+      padding: var(--ui-space-sm) var(--ui-space-lg) var(--ui-space-sm) 0;
+      vertical-align: middle;
+    }
+
+    & td:dir(rtl),
+    & th:dir(rtl) {
+      padding: var(--ui-space-sm) 0 var(--ui-space-sm) var(--ui-space-lg);
+    }
+  }
+
+  .kit-contents {
+    display: contents;
+  }
+
+  .kit-specimen {
+    padding: var(--ui-space-sm);
+
+    &[data-width='160'] {
+      inline-size: 176px;
+    }
+
+    &[data-width='240'] {
+      inline-size: 256px;
+    }
+
+    &[data-width='320'] {
+      inline-size: 336px;
+    }
+
+    &[data-width='480'] {
+      inline-size: 496px;
+    }
+
+    &[data-width='720'] {
+      inline-size: 736px;
+    }
+  }
+
+  .kit-matrix .kit-specimen {
+    padding: 0;
+
+    &[data-width='160'] {
+      inline-size: 160px;
+    }
+
+    &[data-width='240'] {
+      inline-size: 240px;
+    }
+
+    &[data-width='320'] {
+      inline-size: 320px;
+    }
+  }
+
+  [data-painted] > .kit-specimen {
+    padding: var(--ui-space-lg);
+    box-sizing: content-box;
+  }
+
+  .kit-icons {
+    display: grid;
+    grid-template-columns: repeat(4, 180px);
+    gap: var(--ui-space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      display: flex;
+      align-items: center;
+      gap: var(--ui-space-sm);
+    }
+
+    &[data-large] [data-slot='icon'] {
+      inline-size: 48px;
+      block-size: 48px;
+    }
+  }
+
+  .kit-scene {
+    inline-size: 100%;
+    margin: 0;
+
+    & iframe {
+      display: block;
+      inline-size: 100%;
+      margin-block-start: var(--ui-space-xs);
+      border: 1px solid var(--ui-color-border);
+    }
+
+    & a {
+      color: var(--ui-color-link);
+    }
+
+    & iframe[data-height='240'] {
+      block-size: 240px;
+    }
+
+    & iframe[data-height='320'] {
+      block-size: 320px;
+    }
+
+    & iframe[data-height='480'] {
+      block-size: 480px;
+    }
+
+    & iframe[data-height='640'] {
+      block-size: 640px;
+    }
+
+    & iframe[data-width='390'] {
+      inline-size: 390px;
+    }
+
+    & iframe[data-width='860'] {
+      inline-size: 860px;
+    }
+  }
+
+  .scene:not([data-component='app-shell'], [data-component='toolbar']) {
+    padding: var(--ui-space-2xl);
+  }
+
+  /* ---- Compare ---- */
+
+  .compare {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+
+  .compare-choice {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ui-space-lg);
+    padding: var(--ui-space-md) var(--ui-space-lg);
+
+    & h1 {
+      margin: 0;
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    & [data-slot='select-trigger'] {
+      inline-size: 200px;
+    }
+  }
+
+  .compare-frames {
+    display: flex;
+    flex: 1;
+    gap: var(--ui-space-lg);
+    min-block-size: 0;
+    padding: 0 var(--ui-space-lg) var(--ui-space-lg);
+
+    & figure {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-inline-size: 0;
+      margin: 0;
+    }
+
+    & figcaption {
+      padding-block-end: var(--ui-space-xs);
+      color: var(--ui-color-text-secondary);
+    }
+  }
+
+  .compare-frame {
+    flex: 1;
+    overflow: hidden;
+    min-block-size: 0;
+    outline: 1px solid var(--ui-color-border);
+
+    & iframe {
+      display: block;
+      border: 0;
+      transform-origin: 0 0;
+    }
+  }
+}

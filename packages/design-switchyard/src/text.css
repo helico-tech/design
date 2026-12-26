@@ -1,0 +1,95 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='text'] {
+      color: var(--ui-color-text);
+      overflow-wrap: break-word;
+
+      &[data-variant='body'] {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      &[data-variant='caption'] {
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-variant='label'] {
+        font-size: var(--ui-text-ui-md);
+        font-weight: var(--ui-weight-medium);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      &[data-variant='heading'] {
+        color: var(--sy-text-strong);
+        font-size: var(--ui-text-ui-lg);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-lg);
+        text-wrap: balance;
+      }
+
+      &[data-variant='title'] {
+        color: var(--sy-text-strong);
+        font-size: var(--ui-text-ui-2xl);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-2xl);
+        text-wrap: balance;
+      }
+
+      /* Mono letters are wide, so inside a sentence they are a little smaller. The ground sets them apart. */
+      &[data-variant='code'] {
+        /* Also as an item of a stack, which would stretch it. */
+        inline-size: fit-content;
+        padding: 1px 5px;
+        border-radius: var(--ui-radius-sm);
+        background: var(--ui-color-sunken);
+        box-shadow: var(--ui-shadow-raised);
+        font-family: var(--ui-font-mono);
+        font-size: 0.9em;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+
+      &[data-variant='reading'] {
+        font-family: var(--ui-font-reading);
+        font-size: var(--ui-text-reading-md);
+        line-height: var(--ui-leading-reading-md);
+        max-inline-size: 68ch;
+        text-wrap: pretty;
+      }
+
+      &[data-tone='default'] {
+        font-style: normal;
+      }
+
+      &[data-tone='secondary'] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-tone='accent'] {
+        color: var(--ui-color-accent-text);
+      }
+
+      &[data-tone='success'] {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-truncate] {
+        display: block;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+}

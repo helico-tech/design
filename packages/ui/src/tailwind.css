@@ -1,0 +1,87 @@
+/*
+ * Optional, for apps that use Tailwind 4 for their own markup. Maps the names that shadcn/ui and most apps use to the
+ * tokens of the design, so that `bg-background` or `text-muted-foreground` follow scheme, accent and nesting.
+ * `inline` writes the variable into each utility; without it a nested dark area would keep the light colours.
+ * It never resets a Tailwind namespace and never adds a base style. Import it after "tailwindcss".
+ */
+@theme inline {
+  --color-background: var(--ui-color-canvas);
+  --color-foreground: var(--ui-color-text);
+  --color-card: var(--ui-color-surface);
+  --color-card-foreground: var(--ui-color-text);
+  --color-popover: var(--ui-color-overlay);
+  --color-popover-foreground: var(--ui-color-text);
+  --color-primary: var(--ui-color-accent);
+  --color-primary-foreground: var(--ui-color-on-accent);
+  --color-secondary: var(--ui-color-active);
+  --color-secondary-foreground: var(--ui-color-text);
+  --color-muted: var(--ui-color-sunken);
+  --color-muted-foreground: var(--ui-color-text-secondary);
+  /* In shadcn/ui `accent` is the ground of a hovered row. The accent colour of the design is `primary`. */
+  --color-accent: var(--ui-color-hover);
+  --color-accent-foreground: var(--ui-color-text);
+  --color-destructive: var(--ui-color-danger);
+  --color-destructive-foreground: var(--ui-color-on-danger);
+  --color-success: var(--ui-color-success);
+  --color-success-foreground: var(--ui-color-on-success);
+  --color-warning: var(--ui-color-warning);
+  --color-warning-foreground: var(--ui-color-on-warning);
+  --color-info: var(--ui-color-info);
+  --color-info-foreground: var(--ui-color-on-info);
+  --color-brand: var(--ui-color-brand);
+  --color-brand-foreground: var(--ui-color-on-brand);
+  --color-border: var(--ui-color-border);
+  --color-input: var(--ui-color-border-control);
+  --color-ring: var(--ui-color-focus);
+  --color-link: var(--ui-color-link);
+  --color-sidebar: var(--ui-color-sidebar);
+  --color-sidebar-foreground: var(--ui-color-text);
+  --color-sidebar-border: var(--ui-color-separator);
+  --color-sidebar-ring: var(--ui-color-focus);
+
+  /* Charts take the categories from the front and use six at most. */
+  --color-chart-1: var(--ui-color-blue-line);
+  --color-chart-2: var(--ui-color-orange-line);
+  --color-chart-3: var(--ui-color-teal-line);
+  --color-chart-4: var(--ui-color-yellow-line);
+  --color-chart-5: var(--ui-color-purple-line);
+  --color-chart-6: var(--ui-color-pink-line);
+
+  /* Own names for text sizes, so that `text-sm` of the app keeps its meaning. */
+  --text-ui-xs: var(--ui-text-ui-xs);
+  --text-ui-xs--line-height: var(--ui-leading-ui-xs);
+  --text-ui-sm: var(--ui-text-ui-sm);
+  --text-ui-sm--line-height: var(--ui-leading-ui-sm);
+  --text-ui-md: var(--ui-text-ui-md);
+  --text-ui-md--line-height: var(--ui-leading-ui-md);
+  --text-ui-lg: var(--ui-text-ui-lg);
+  --text-ui-lg--line-height: var(--ui-leading-ui-lg);
+  --text-ui-xl: var(--ui-text-ui-xl);
+  --text-ui-xl--line-height: var(--ui-leading-ui-xl);
+  --text-ui-2xl: var(--ui-text-ui-2xl);
+  --text-ui-2xl--line-height: var(--ui-leading-ui-2xl);
+  --text-reading-sm: var(--ui-text-reading-sm);
+  --text-reading-sm--line-height: var(--ui-leading-reading-sm);
+  --text-reading-md: var(--ui-text-reading-md);
+  --text-reading-md--line-height: var(--ui-leading-reading-md);
+  --text-reading-lg: var(--ui-text-reading-lg);
+  --text-reading-lg--line-height: var(--ui-leading-reading-lg);
+  --text-reading-xl: var(--ui-text-reading-xl);
+  --text-reading-xl--line-height: var(--ui-leading-reading-xl);
+  --text-reading-2xl: var(--ui-text-reading-2xl);
+  --text-reading-2xl--line-height: var(--ui-leading-reading-2xl);
+  --text-reading-3xl: var(--ui-text-reading-3xl);
+  --text-reading-3xl--line-height: var(--ui-leading-reading-3xl);
+
+  --font-sans: var(--ui-font-ui);
+  --font-reading: var(--ui-font-reading);
+  --font-mono: var(--ui-font-mono);
+
+  --radius-control: var(--ui-radius-md);
+  --radius-card: var(--ui-radius-lg);
+  --radius-panel: var(--ui-radius-xl);
+
+  --shadow-raised: var(--ui-shadow-raised);
+  --shadow-overlay: var(--ui-shadow-overlay);
+  --shadow-dialog: var(--ui-shadow-dialog);
+}

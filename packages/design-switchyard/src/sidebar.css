@@ -1,0 +1,217 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='sidebar'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-lg);
+      padding: var(--ui-space-md) var(--ui-space-sm);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='sidebar-section'] {
+      min-inline-size: 0;
+    }
+
+    [data-slot='sidebar-section-label'] {
+      min-block-size: 28px;
+      padding-inline: 10px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='sidebar-section-toggle'] {
+      inline-size: max(24px, var(--ui-target-size));
+      block-size: max(24px, var(--ui-target-size));
+      margin-inline-end: -6px;
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        transition: rotate var(--ui-duration-fast) var(--ui-ease-standard);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='sidebar-list'] {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    [data-slot='sidebar-item'] {
+      --_ground: transparent;
+      --_veil: transparent;
+
+      position: relative;
+      gap: 10px;
+      min-block-size: var(--sy-sidebar-row);
+      padding-inline: 10px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-md);
+      background: linear-gradient(var(--_veil) 0 0) var(--_ground);
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-medium);
+      cursor: pointer;
+      user-select: none;
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      /* The open page is the live route: one orange lamp on its edge. */
+      &[data-selected] {
+        --_ground: var(--ui-color-selected);
+        color: var(--sy-text-strong);
+
+        &::before {
+          position: absolute;
+          inset-block: 8px;
+          inset-inline-start: -1px;
+          inline-size: 3px;
+          border-start-end-radius: 3px;
+          border-end-end-radius: 3px;
+          background: var(--ui-color-brand);
+          content: '';
+        }
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    /* Icons are quiet, so that the eye reads names. */
+    [data-slot='sidebar-item-icon'] {
+      color: var(--ui-color-text-tertiary);
+
+      [data-slot='sidebar-item']:is(:hover, :active, [data-selected], [data-look='hover'], [data-look='active']) > & {
+        color: inherit;
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='sidebar-item-label'] {
+      text-align: start;
+    }
+
+    [data-slot='sidebar-item-badge'] {
+      min-inline-size: 20px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-xs);
+      text-align: end;
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    /* A list without icons hangs on a rail, below the icons of the lists around it. */
+    [data-slot='sidebar-list']:not(:has([data-slot='sidebar-item-icon'])) {
+      margin-inline-start: 18px;
+      border-inline-start: 1px solid var(--ui-color-separator);
+      padding-inline-start: 7px;
+    }
+
+    /* Only icons: the name of a section becomes a line. */
+    [data-slot='sidebar'][data-rail] {
+      gap: var(--ui-space-sm);
+
+      [data-slot='sidebar-section-label'] {
+        min-block-size: 0;
+        block-size: 1px;
+        margin-block-end: var(--ui-space-sm);
+        overflow: hidden;
+        background: var(--ui-color-separator);
+        color: transparent;
+      }
+
+      [data-slot='sidebar-section']:first-child > [data-slot='sidebar-section-label'] {
+        margin: 0;
+        background: none;
+      }
+
+      [data-slot='sidebar-item'] {
+        padding-inline: 0;
+      }
+
+      /* An item without an icon keeps its name, cut to the width of the strip. */
+      [data-slot='sidebar-list']:not(:has([data-slot='sidebar-item-icon'])) {
+        margin-inline-start: 0;
+        border: 0;
+        padding-inline-start: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='sidebar-item'] {
+        border-color: Canvas;
+      }
+
+      [data-slot='sidebar-item']:is(:hover, [data-look='hover']) {
+        border-color: Highlight;
+      }
+
+      [data-slot='sidebar-item'][data-selected] {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        > [data-slot='sidebar-item-badge'] {
+          color: inherit;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: HighlightText;
+          outline-offset: -4px;
+        }
+
+        &::before {
+          background: Highlight;
+        }
+      }
+
+      [data-slot='sidebar-item'][data-disabled] {
+        border-color: Canvas;
+        background: Canvas;
+        color: GrayText;
+      }
+    }
+  }
+}

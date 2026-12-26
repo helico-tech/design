@@ -1,0 +1,324 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    [data-slot='app-shell'] {
+      background: var(--ui-color-canvas);
+
+      /* A phone has no room for the wide margin of a console. */
+      &[data-narrow] {
+        --ui-pane-padding: var(--ui-space-lg);
+      }
+    }
+
+    [data-slot='app-shell-skip-link'] {
+      padding: var(--ui-space-sm) var(--ui-space-md);
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-link);
+      font-weight: var(--ui-weight-medium);
+
+      &:focus {
+        outline: 2px solid var(--ui-color-focus);
+      }
+    }
+
+    /* ---- Bars ---- */
+
+    [data-slot='app-shell-bar'][data-region='topBar'] {
+      min-block-size: var(--ui-toolbar-height);
+      justify-content: center;
+      /* The mark stands above the icons of the sidebar. */
+      padding-inline: 17px var(--ui-space-lg);
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-chrome);
+
+      /* The search has a smallest width, so the bar must not make its place smaller than that. */
+      > [data-slot='app-shell-row'] > [data-side='end'] {
+        min-inline-size: min-content;
+      }
+
+      [data-narrow] > & {
+        padding-inline: var(--ui-space-sm) var(--ui-space-md);
+
+        &:not(:has([data-part='sidebarToggle'])) {
+          padding-inline-start: var(--ui-space-lg);
+        }
+
+        /* Only the name of the app gives way. */
+        [data-side='end'] {
+          flex-shrink: 0;
+        }
+      }
+    }
+
+    [data-slot='app-shell-bar'][data-region='sidebarBar'],
+    [data-slot='app-shell-bar'][data-region='contentBar'] {
+      min-block-size: var(--ui-toolbar-height);
+      justify-content: center;
+      padding-inline: var(--ui-space-lg);
+      border-block-end: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='app-shell-bar'][data-region='sidebarFooter'] {
+      padding: var(--ui-space-sm) 13px;
+      border-block-start: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='app-shell-bar'][data-region='contentFooter'] {
+      padding: var(--ui-space-sm) var(--ui-space-lg);
+      border-block-start: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-chrome);
+    }
+
+    /* The header belongs to the page and scrolls with it. */
+    [data-slot='app-shell-bar'][data-region='pageHeader'] {
+      gap: var(--ui-space-md);
+      padding: var(--ui-pane-padding) var(--ui-pane-padding) 0;
+
+      [data-content='flush'] > & {
+        padding-block: var(--ui-space-lg);
+        border-block-end: 1px solid var(--ui-color-separator);
+        background: var(--ui-color-surface);
+      }
+    }
+
+    [data-slot='app-shell-row'],
+    [data-slot='app-shell-side'] {
+      gap: var(--ui-space-sm);
+    }
+
+    [data-region='pageHeader'] > [data-slot='app-shell-row'] {
+      gap: var(--ui-space-xl);
+
+      [data-narrow] & {
+        gap: var(--ui-space-md);
+      }
+    }
+
+    /* The trail starts above the content, not directly behind the name. */
+    [data-slot='app-shell']:has(
+        > [data-slot='app-shell-body'] > [data-slot='app-shell-pane'][data-pane='sidebar'][data-state='open']
+      )
+      > [data-region='topBar']
+      [data-part='brand'] {
+      inline-size: calc(var(--ui-sidebar-width) + var(--ui-pane-padding) - 17px - var(--ui-space-sm));
+
+      + [data-part='breadcrumbs']::before {
+        display: none;
+      }
+    }
+
+    /* Next to a closed sidebar a line keeps the name of the app and the trail apart. */
+    [data-part='brand'] + [data-part='breadcrumbs']::before {
+      flex: none;
+      inline-size: 1px;
+      block-size: 20px;
+      margin-inline: var(--ui-space-sm) var(--ui-space-lg);
+      background: var(--ui-color-border);
+      content: '';
+    }
+
+    [data-slot='app-shell-part'] {
+      &[data-part='title'] {
+        gap: 2px;
+      }
+
+      &[data-part='search'] {
+        flex: 0 1 auto;
+        inline-size: 280px;
+        min-inline-size: 132px;
+
+        > * {
+          flex: 1;
+          min-inline-size: 0;
+        }
+      }
+    }
+
+    /* A block and not a flex row, so that a long name ends in an ellipsis on a small phone. */
+    [data-slot='app-shell-brand'] {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--sy-text-strong);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    /* The mark is the one place where the brand colour is always on. */
+    [data-slot='app-shell-brand-icon'] {
+      display: inline-block;
+      inline-size: 20px;
+      block-size: 20px;
+      margin-inline-end: 10px;
+      vertical-align: -5px;
+      color: var(--ui-color-brand);
+    }
+
+    [data-slot='app-shell-title'] {
+      color: var(--sy-text-strong);
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xl);
+    }
+
+    [data-slot='app-shell-subtitle'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    /* ---- Panes ---- */
+
+    [data-slot='app-shell-body'],
+    [data-slot='app-shell-split'],
+    [data-slot='app-shell-column'],
+    [data-slot='app-shell-center'] {
+      background: inherit;
+    }
+
+    [data-slot='app-shell-pane'] {
+      background: var(--ui-color-sidebar);
+      transition:
+        margin var(--ui-duration-base) var(--ui-ease-standard),
+        inline-size var(--ui-duration-base) var(--ui-ease-standard),
+        visibility var(--ui-duration-base);
+
+      &[data-pane='sidebar'] {
+        border-inline-end: 1px solid var(--ui-color-separator);
+      }
+
+      &[data-pane='inspector'] {
+        border-inline-start: 1px solid var(--ui-color-separator);
+        background: var(--ui-color-surface);
+      }
+
+      &[data-state='rail'] > [data-region='sidebarFooter'] [data-slot='app-shell-side'] {
+        justify-content: center;
+      }
+
+      /* While dragging, the edge follows the pointer and nothing else. */
+      [data-dragging] & {
+        transition: none;
+      }
+    }
+
+    [data-slot='app-shell-pane-scroll'] {
+      scrollbar-width: thin;
+
+      [data-pane='inspector'] > & {
+        padding: var(--ui-space-lg);
+      }
+    }
+
+    [data-slot='app-shell-resizer'] {
+      &::after {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: -1px;
+        inline-size: 1px;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover'])::after {
+        background: var(--ui-color-border-control);
+      }
+
+      &:is(:active, [data-dragging], [data-look='active'])::after {
+        inset-inline-start: -2px;
+        inline-size: 3px;
+        background: var(--ui-color-accent);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: none;
+
+        &::after {
+          inset-inline-start: -2px;
+          inline-size: 3px;
+          background: var(--ui-color-focus);
+        }
+      }
+    }
+
+    /* ---- Content ---- */
+
+    [data-slot='app-shell-main'] {
+      scroll-padding-block-start: var(--ui-sticky-offset);
+    }
+
+    [data-slot='app-shell-content'] {
+      &[data-content='page'] {
+        padding-block-start: 20px;
+      }
+
+      &[data-content='flush'] {
+        background: var(--ui-color-surface);
+      }
+    }
+
+    /* ---- Drawers ---- */
+
+    [data-slot='app-shell-drawer-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='app-shell-drawer'] {
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: translate var(--ui-duration-slow) var(--ui-ease-emphasized);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        translate: -100%;
+
+        &:dir(rtl) {
+          translate: 100%;
+        }
+      }
+
+      &[data-side='end']:is([data-starting-style], [data-ending-style]) {
+        translate: 100%;
+
+        &:dir(rtl) {
+          translate: -100%;
+        }
+      }
+
+      &[data-side='end'] > [data-slot='app-shell-pane-scroll'] {
+        padding: var(--ui-space-lg);
+      }
+    }
+
+    [data-slot='app-shell-drawer-bar'] {
+      min-block-size: var(--ui-toolbar-height);
+      padding-inline: 18px var(--ui-space-md);
+      border-block-end: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='app-shell-drawer-title'] {
+      color: var(--sy-text-strong);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='app-shell-drawer'] {
+        border: 1px solid CanvasText;
+      }
+
+      [data-slot='app-shell-resizer']:is(:active, [data-dragging], :focus-visible, [data-look='focus'])::after {
+        background: Highlight;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}
