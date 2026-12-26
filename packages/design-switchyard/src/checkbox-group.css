@@ -1,0 +1,115 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    /* @unstyled invalid: each box shows it */
+    [data-slot='checkbox-group'] {
+      gap: 10px;
+
+      &[data-orientation='horizontal'] {
+        column-gap: 20px;
+      }
+
+      &[data-appearance='card'] {
+        gap: 8px;
+      }
+
+      /* As wide as its words: a click beside them is no choice. */
+      &[data-appearance='list'] > * {
+        align-self: flex-start;
+      }
+
+      @media (pointer: coarse) {
+        &[data-appearance='list'] {
+          row-gap: 0;
+
+          > [data-slot='checkbox'],
+          > [data-slot='checkbox-group-all'] > [data-slot='checkbox'] {
+            align-content: center;
+            min-block-size: var(--ui-target-size);
+
+            /* The row is higher than a finger needs, so it says itself where the next option starts. */
+            &:has(> [data-slot='checkbox-description']) {
+              padding-block: 6px;
+            }
+          }
+        }
+      }
+    }
+
+    [data-slot='checkbox-group-all'] {
+      display: flex;
+
+      /* The others stand below the words of the one that switches them all. */
+      [data-orientation='vertical'][data-appearance='list'] > & ~ [data-slot='checkbox'] {
+        margin-inline-start: 24px;
+
+        &[data-size='sm'] {
+          margin-inline-start: 22px;
+        }
+
+        @media (pointer: coarse) {
+          margin-inline-start: 30px;
+
+          &[data-size='sm'] {
+            margin-inline-start: 28px;
+          }
+        }
+      }
+
+      /* Above a row of cards, and in one line with their boxes. */
+      [data-appearance='card'] > & {
+        flex: 1 0 100%;
+        padding-block-end: 4px;
+        padding-inline-start: 15px;
+      }
+    }
+
+    [data-slot='checkbox-group'][data-appearance='card'] > [data-slot='checkbox'] {
+      --_line: var(--ui-color-border);
+
+      align-content: start;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: 0 0 0 1px var(--_line);
+
+      &:is(:hover, [data-look='hover']) {
+        --_line: var(--ui-color-border-control);
+      }
+
+      &:has(> [data-checked]) {
+        --_line: var(--sy-inverse);
+
+        border-color: var(--_line);
+      }
+
+      &:has(> [data-readonly]) {
+        background: var(--ui-color-raised);
+
+        &:has(> [data-checked]) {
+          --_line: var(--ui-color-border-control);
+        }
+      }
+
+      &[data-disabled] {
+        --_line: var(--ui-color-separator);
+
+        background: var(--ui-color-raised);
+
+        &:has(> [data-checked]) {
+          --_line: var(--sy-inverse-muted);
+        }
+      }
+
+      @media (forced-colors: active) {
+        border-color: ButtonBorder;
+
+        &:has(> [data-checked]) {
+          border-width: 2px;
+          border-color: CanvasText;
+          padding: 11px 13px;
+        }
+      }
+    }
+  }
+}

@@ -67,6 +67,38 @@
     "toolbar-field-line": {
       "$type": "color",
       "$value": "{cup.toolbar-field-line-inactive}"
+    },
+    "check-on-from": {
+      "$type": "color",
+      "$value": "{cup.check-from}"
+    },
+    "check-on-to": {
+      "$type": "color",
+      "$value": "{cup.check-to}"
+    },
+    "check-on-press-from": {
+      "$type": "color",
+      "$value": "{cup.check-press}"
+    },
+    "check-on-press-to": {
+      "$type": "color",
+      "$value": "{cup.check-press}"
+    },
+    "switch-on-from": {
+      "$type": "color",
+      "$value": "{cup.switch-on-inactive}"
+    },
+    "switch-on-to": {
+      "$type": "color",
+      "$value": "{cup.switch-on-inactive}"
+    },
+    "slider-fill": {
+      "$type": "color",
+      "$value": "{cup.slider-inactive}"
+    },
+    "edge-check-on": {
+      "$type": "shadow",
+      "$value": "{cup.edge-check}"
     }
   }
 }

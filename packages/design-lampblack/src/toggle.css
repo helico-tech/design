@@ -1,0 +1,177 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* A flat pill, as a button. What is on has a stronger ground and full ink, and no colour. */
+    [data-slot='toggle'] {
+      --_size: var(--ui-control-md);
+      --_face: transparent;
+      --_text: var(--ui-color-text-secondary);
+      --_edge: transparent;
+
+      position: relative;
+      gap: 6px;
+      max-inline-size: 100%;
+      block-size: var(--_size);
+      /* With the border, 10 px. The border shows with more contrast and with forced colours. */
+      padding-inline: 9px;
+      border: 1px solid var(--_edge);
+      border-radius: var(--lb-radius-control);
+      background: var(--_face);
+      color: var(--_text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease-standard),
+        color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* The pointer target may be larger than the picture: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &[data-variant='secondary'] {
+        --_face: var(--lb-fill);
+        --_edge: var(--lb-control-edge);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--lb-fill-hover);
+        --_text: var(--ui-color-text);
+
+        transition-duration: 0s;
+      }
+
+      &:is(:active, [data-look='active'], [data-pressed]) {
+        --_face: var(--lb-fill-active);
+        --_text: var(--ui-color-text);
+
+        transition-duration: 0s;
+      }
+
+      /* Only seen with more contrast: a grey ground alone does not say enough. */
+      &[data-pressed] {
+        --_edge: var(--lb-on-edge);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &[data-size='xs'] {
+        --_size: var(--ui-control-xs);
+
+        gap: var(--ui-space-xs);
+        padding-inline: 6px;
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        --_size: var(--ui-control-sm);
+
+        gap: 5px;
+        padding-inline: 8px;
+      }
+
+      /* Level with a field on the same line, as a button. An icon alone stays in the middle. */
+      &[data-size='md'] {
+        &:not([data-icon-only]) {
+          padding-block-start: 1px;
+        }
+
+        &[data-icon-only] {
+          font-size: var(--ui-text-ui-md);
+          line-height: var(--ui-leading-ui-md);
+        }
+      }
+
+      &[data-size='lg'] {
+        --_size: var(--ui-control-lg);
+
+        padding-inline: 13px;
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      /* As wide as high, so the pill becomes a circle. */
+      &[data-icon-only] {
+        inline-size: var(--_size);
+        padding-inline: 0;
+      }
+
+      &[data-disabled] {
+        --_face: transparent;
+        --_text: var(--ui-color-text-disabled);
+
+        cursor: default;
+
+        &[data-variant='secondary'] {
+          --_face: var(--lb-fill);
+        }
+
+        &[data-pressed] {
+          --_face: var(--lb-fill-active);
+        }
+      }
+    }
+
+    [data-slot='toggle-icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+
+      /* A drawing has air of its own. Without this the side with the icon looks wider. */
+      :not([data-icon-only]) > & {
+        margin-inline-start: -2px;
+      }
+
+      [data-size='xs'] > & {
+        --lb-stroke: 2.5;
+
+        inline-size: 12px;
+        block-size: 12px;
+      }
+
+      [data-size='lg'] > & {
+        --lb-stroke: 2;
+
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+    }
+
+    /* @unstyled toggle-label: the toggle gives it its letters */
+
+    @media (forced-colors: active) {
+      [data-slot='toggle'][data-variant='secondary'] {
+        border-color: ButtonBorder;
+      }
+
+      [data-slot='toggle'][data-pressed]:not([data-disabled]) {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='toggle']:is(:focus-visible, [data-look='focus']) {
+        outline-color: CanvasText;
+      }
+
+      [data-slot='toggle'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+
+        /* A thick edge, because there is no ground. */
+        &[data-pressed] {
+          border-width: 2px;
+        }
+      }
+    }
+  }
+}

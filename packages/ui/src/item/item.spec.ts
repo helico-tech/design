@@ -1,0 +1,21 @@
+export const itemSpec = {
+  name: 'item',
+  slots: [
+    'item-group',
+    'item-group-title',
+    'item-group-list',
+    'item',
+    'item-row',
+    'item-media',
+    'item-content',
+    'item-title',
+    'item-link',
+    'item-description',
+    'item-meta',
+    'item-actions',
+    'item-children',
+  ],
+  axes: { size: ['md', 'sm', 'lg'], variant: ['plain', 'outline', 'muted'] },
+  states: ['hover', 'active', 'focus', 'disabled', 'selected'],
+  structural: ['item-group-list', 'item-content'],
+} as const;

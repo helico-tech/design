@@ -6,6 +6,7 @@ import {
   DesignProvider,
   Dialog,
   Field,
+  Fieldset,
   FormSection,
   Select,
   Sidebar,
@@ -70,6 +71,11 @@ const containers: Record<string, (layer: React.ReactElement) => React.ReactEleme
       {layer}
     </Field>
   ),
+  'a joined fieldset that is disabled': (layer) => (
+    <Fieldset legend="Outside" layout="joined" disabled>
+      {layer}
+    </Fieldset>
+  ),
   'a closed sidebar': (layer) => (
     <AppShell
       {...shell}
@@ -97,7 +103,7 @@ function seen(root: HTMLElement): Record<string, string | boolean | undefined> {
   return {
     size: one('button').dataset['size'],
     orientation: one('field').dataset['orientation'],
-    appearance: one('text-field').dataset['appearance'],
+    appearance: one('field-frame').dataset['appearance'],
     required: input.required,
     disabled: input.disabled,
     display: one('toolbar').dataset['display'],

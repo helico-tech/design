@@ -1,5 +1,5 @@
 import { deltaE, toLab } from './color.ts';
-import { cornerRadius, type Face, measureFace, type Rect } from './face.ts';
+import { cornerRadius, type Face, measureFace, part, type Rect } from './face.ts';
 
 /** RGBA, 2 device pixels per CSS pixel. All distances in this file are device pixels. */
 export interface Image {
@@ -144,10 +144,12 @@ export interface CompareOptions {
   masks?: readonly Rect[];
   /** Loose text: the box is the box of its letters, and also its place counts. */
   text?: boolean;
+  /** Where the face is, when there is more in the picture. `box` and `radius` look only there, in both pictures. */
+  face?: Rect;
 }
 
 /** Compares two pictures of the same size, without moving one of them. */
-export function compare(native: Image, ours: Image, { masks = [], text = false }: CompareOptions = {}): Score {
+export function compare(native: Image, ours: Image, { masks = [], text = false, face }: CompareOptions = {}): Score {
   const { width, height } = native;
   if (width !== ours.width || height !== ours.height) {
     throw new Error(`The pictures are ${width}x${height} and ${ours.width}x${ours.height}.`);
@@ -174,7 +176,9 @@ export function compare(native: Image, ours: Image, { masks = [], text = false }
     height,
   );
 
-  const faces = [measureFace(labs[0], width, height, text), measureFace(labs[1], width, height, text)] as const;
+  const measure = (lab: Float32Array): Face =>
+    face ? measureFace(...part(lab, width, height, face)) : measureFace(lab, width, height, text);
+  const faces = [measure(labs[0]), measure(labs[1])] as const;
   const radii = [0, 0];
   if (!text) for (const side of [0, 1] as const) radii[side] = cornerRadius(faces[side]);
   let box = Math.abs(faces[0].w - faces[1].w) + Math.abs(faces[0].h - faces[1].h);

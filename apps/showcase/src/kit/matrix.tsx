@@ -77,37 +77,44 @@ export interface SpecimenProps {
   width?: 160 | 200 | 240 | 320 | 480 | 720;
   /** Of the text in it. A design that breaks words asks the browser for the rules of the language. */
   lang?: string;
+  /** Height in pixels, for a component that fills its parent. */
+  height?: 160;
   children: React.ReactNode;
 }
 
 /** A component at a fixed width, to see how it wraps and cuts text. */
-export function Specimen({ width, lang, children }: SpecimenProps): React.ReactElement {
+export function Specimen({ width, height, lang, children }: SpecimenProps): React.ReactElement {
   return (
-    <div className="kit-specimen" data-width={width} lang={lang}>
+    <div className="kit-specimen" data-width={width} data-height={height} lang={lang}>
       {children}
     </div>
   );
 }
 
 export interface ForceLookProps {
+  /** One of `looks`, or `dragging`, which Base UI only says during a real drag. */
   look: string;
   /** The `data-slot`s inside `children` that get the look, separated by a space as in `class`. */
   slot: string;
+  /** Which one of them gets it, counted from 0. A pointer is never on all options at once. */
+  only?: number;
   children: React.ReactNode;
 }
 
 /** `data-look` for a part that has no prop for it. */
-export function ForceLook({ look, slot, children }: ForceLookProps): React.ReactElement {
+export function ForceLook({ look, slot, only, children }: ForceLookProps): React.ReactElement {
   const ref = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
     const selector = slot.split(' ').map((name) => `[data-slot='${name}']`);
-    const parts = ref.current?.querySelectorAll(selector.join(', ')) ?? [];
-    const value = lookOf(look);
-    for (const part of parts) if (value) part.setAttribute('data-look', value);
+    const all = [...(ref.current?.querySelectorAll(selector.join(', ')) ?? [])];
+    const parts = only === undefined ? all : all.slice(only, only + 1);
+    const value = look === 'dragging' ? '' : lookOf(look);
+    const attribute = look === 'dragging' ? 'data-dragging' : 'data-look';
+    for (const part of parts) if (value !== undefined) part.setAttribute(attribute, value);
     return () => {
-      for (const part of parts) part.removeAttribute('data-look');
+      for (const part of parts) part.removeAttribute(attribute);
     };
-  }, [look, slot]);
+  }, [look, slot, only]);
   return (
     <div className="kit-contents" ref={ref}>
       {children}

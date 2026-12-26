@@ -62,6 +62,17 @@ describe('the fidelity score', () => {
     expect(compare(draw(), draw({ bar: 34 }), { masks }).score).toBe(100);
   });
 
+  test('measures only the face that it is told, and not the words beside it', () => {
+    // A small box with a bar beside it, as a checkbox with its label.
+    const box = { x: 30, width: 40, bar: 60 };
+    const face = { x: 20, y: 10, w: 60, h: 60 };
+    const { native, errors } = compare(draw(box), draw({ ...box, width: 44 }), { face });
+    expect(native).toContain('20.0x20.0');
+    expect(errors.box).toBeCloseTo(4, 1);
+    expect(compare(draw(box), draw({ ...box, bar: 70 }), { face }).errors.box).toBe(0);
+    expect(() => compare(draw(), draw(), { face: { ...face, w: 200 } })).toThrow('outside the picture');
+  });
+
   test('refuses pictures of different sizes', () => {
     const small = { data: new Uint8Array(4 * 4 * 4), width: 4, height: 4 };
     expect(() => compare(draw(), small)).toThrow('160x80 and 4x4');

@@ -80,7 +80,7 @@ describe.each(designs)('TextField in $id', (design) => {
     const ref = React.createRef<HTMLInputElement>();
     await renderIn(design, <TextField ref={ref} aria-label="Ship" className="mine" />);
     expect(ref.current).toBe(slot('text-field-input'));
-    expect(slot('text-field').className).toBe('mine');
+    expect(slot('field-frame').className).toBe('mine');
   });
 
   test('has nothing to clear while its field is disabled', async () => {
@@ -91,6 +91,6 @@ describe.each(designs)('TextField in $id', (design) => {
       </Field>,
     );
     expect(slots('text-field-clear')).toHaveLength(0);
-    expect(slot('text-field').dataset['disabled']).toBe('');
+    expect(slot('field-frame').dataset['disabled']).toBe('');
   });
 });

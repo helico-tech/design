@@ -133,6 +133,20 @@
       }
     }
 
+    /* The words stand below the words around it, and the button sticks out by 4 px. */
+    [data-slot='select-trigger'][data-appearance='plain'] {
+      --_inset: 3px;
+
+      gap: var(--ui-space-xs);
+      inline-size: fit-content;
+      max-inline-size: calc(100% + 8px);
+      margin-inline: -4px;
+      padding-inline-end: 1px;
+      border-radius: var(--ui-radius-md);
+      background: linear-gradient(var(--_veil) 0 0);
+      box-shadow: none;
+    }
+
     [data-slot='select-trigger'][data-readonly] {
       background: var(--ui-color-raised);
       box-shadow: var(--ui-shadow-raised);
@@ -154,6 +168,11 @@
       }
     }
 
+    [data-slot='select-trigger'][data-appearance='plain']:is([data-readonly], [data-disabled]) {
+      background: none;
+      box-shadow: none;
+    }
+
     [data-slot='select-trigger'][data-invalid] {
       --_edge: var(--sy-danger-line);
 
@@ -167,6 +186,18 @@
 
       &:is(:focus-visible, [data-look='focus']) {
         outline-color: var(--_edge);
+      }
+
+      /* A line below the words. With the focus it is the ring of every wrong field. */
+      &[data-appearance='plain'] {
+        border-color: transparent;
+        box-shadow: none;
+
+        &:not(:focus-visible, [data-look='focus']) {
+          background:
+            linear-gradient(var(--_edge) 0 0) center bottom / calc(100% - 6px) 1px no-repeat,
+            linear-gradient(var(--_veil) 0 0);
+        }
       }
     }
 
@@ -330,8 +361,14 @@
         color: GrayText;
       }
 
-      [data-slot='select-trigger'][data-invalid] {
-        border-width: 2px;
+      /* There is no red here, so a wrong value has a thicker edge. An outline moves no words. */
+      [data-slot='select-trigger'][data-invalid]:not(:focus-visible, [data-look='focus']) {
+        outline: 1px solid ButtonBorder;
+        outline-offset: 0;
+      }
+
+      [data-slot='select-trigger'][data-invalid]:is(:focus-visible, [data-look='focus']) {
+        outline-width: 3px;
       }
 
       [data-slot='select-item'][data-highlighted] {

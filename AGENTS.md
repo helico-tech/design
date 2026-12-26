@@ -49,11 +49,14 @@ Finish with `pnpm run ci`.
    - Something in a list that can be late or cancelled takes `StatusProps` from `core/status.ts`.
    - A part of a bar that gives up something when there is no room uses `useRoom`.
    - A part that scrolls uses `useScrollTabStop`, or the keyboard cannot scroll a long text in it.
-   - A component with a title renders its header first, and the title has a slot of its own. A design may put it elsewhere
-     with CSS.
+   - A component with a title renders its header or title first in the DOM, in a slot of its own. A design may put it
+     elsewhere with CSS (`title-first.test.tsx`).
+   - A text-like field draws `FieldFrame`. It has the edge, the ground, the focus ring and the sizes.
    - The content of a popup goes in `LayerBoundary`, or it inherits settings of the bar or field it opens from.
    - A container that handles events ignores those from outside its own element: React events pass through portals.
-   - A control that keeps its value in React uses `useFormReset`.
+   - A control that keeps its value in React uses `useFormValue` with `useFormReset`.
+   - React does not repair `style` attributes that a content policy blocked in HTML of a server. Add the component to
+     `server.test.tsx`.
 3. List slots, axes and states in `<name>.spec.ts`. The first value of an axis is the default. Every other `data-*` goes in
    `attributes`, and also in `optional` when a design may ignore it. Run `pnpm gen`.
 4. Layout that must be the same everywhere goes in `structure.css`. Everything else goes in each design.
@@ -88,14 +91,15 @@ Finish with `pnpm run ci`.
 - Every transition uses `var(--ui-duration-*)`, which is 0 for people who asked for less movement.
 - No `!important`, `url()`, `@font-face` or browser prefixes that the browsers in the tests do not need.
 - If a slot or state needs nothing in this design, say why: `/* @unstyled hover: a Mac shows only another pointer */`.
-  A variant cannot be left out.
+  A variant cannot be left out. `@unstyled slider-mark hover: reason` is about a state of one slot.
+- Never `:has()` without a slot in front of it, as in `:is(:has(...))`: the browser then asks every element of the page.
 - Never `::placeholder`, because Firefox does not paint it in `@scope`. For another colour, set
   `--ui-color-text-placeholder` on the input.
 - `text-wrap-style`, never `text-wrap`: that also ends the `nowrap` of a text that is cut off.
 - A finger and more contrast win from density. A size for touch is at least the one of `relaxed`, or `pnpm gen` fails.
 - Check forced colours (`@media (forced-colors: active)`) for anything that shows a state by its background alone.
 - The value of a meter, progress bar, slider, switch or bar in a chart is an element of its own. In forced colours it gets
-  a border, or `forced-color-adjust: none` with `CanvasText`, or it is gone. Test it with pixels in Chromium: WebKit
+  a border, or `forced-color-adjust: none` with `CanvasText` or `Highlight`, or it is gone. Test it with pixels in Chromium: WebKit
   reports forced colours but does not paint them.
 - On a selected row a design gives the public text, status and border tokens new values, and components read only public
   tokens there. Then an icon, badge or chart in the row is right too. If the normal colours stay, prove them in

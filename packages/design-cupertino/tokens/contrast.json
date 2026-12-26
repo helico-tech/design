@@ -35,6 +35,12 @@
       "minimum": 4.5
     },
     { "text": "cup.title", "grounds": ["ui.color.chrome"], "minimum": 4.5 },
+    { "text": "cup.accent-face-text", "grounds": ["cup.check-on-from"], "minimum": 3 },
+    { "text": "cup.accent-face-text", "grounds": ["cup.check-on-to"], "minimum": 3 },
+    { "text": "cup.accent-face-press-text", "grounds": ["cup.check-on-press-from"], "minimum": 3 },
+    { "text": "cup.accent-face-press-text", "grounds": ["cup.check-on-press-to"], "minimum": 3 },
+    { "text": "cup.face-text", "grounds": ["cup.segment-track"], "minimum": 4.5 },
+    { "text": "cup.face-text", "grounds": ["cup.segment"], "minimum": 4.5 },
     { "text": "cup.toolbar-icon", "grounds": ["ui.color.chrome"], "minimum": 3 },
     { "text": "cup.on-sidebar-selected", "grounds": ["ui.color.sidebar", "cup.sidebar-selected"], "minimum": 4.5 }
   ],

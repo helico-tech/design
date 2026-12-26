@@ -31,19 +31,31 @@
 
     /* Barely darker than the window. Never a white card with a shadow. */
     [data-slot='form-section-body'] {
-      padding-inline: 10px;
       border-radius: var(--ui-radius-lg);
       background: var(--cup-card);
       box-shadow: var(--ui-shadow-raised);
 
-      > * {
-        align-content: center;
-        min-block-size: var(--cup-form-row);
-        padding-block: 7px;
+      [data-layout='rows'] > & {
+        padding-inline: 10px;
+
+        > * {
+          align-content: center;
+          min-block-size: var(--cup-form-row);
+          padding-block: 7px;
+        }
+
+        > * + * {
+          border-block-start: 1px solid var(--cup-card-row);
+        }
       }
 
-      > * + * {
-        border-block-start: 1px solid var(--cup-card-row);
+      [data-layout='columns'] > & {
+        column-gap: 16px;
+        padding: 10px 10px 0;
+
+        > * {
+          margin-block-end: 12px;
+        }
       }
 
       @media (forced-colors: active) {

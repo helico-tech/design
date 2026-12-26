@@ -3,7 +3,7 @@ import path from 'node:path';
 import { stateSelectors } from '@helico-tech/design-build/check-designs';
 import { designPackages } from '@helico-tech/design-build/paths';
 import type { DesignDefinition } from '@helico-tech/ui';
-import { chosenLooksTheSame, invisibleFocus, type Toggle, visibleToggles } from './kit-looks';
+import { chosenLooksTheSame, invisibleFocus, partsThatChange, type Toggle, visibleToggles } from './kit-looks';
 import { components, designs, expect, open, test } from './showcase';
 
 /** Parts of the app frame that a design never shows, such as the name of the app on a Mac. */
@@ -17,7 +17,8 @@ async function hiddenParts(design: string): Promise<string[]> {
 function unstyled(design: string, component: string): string[] {
   const dir = designPackages().find(({ id }) => id === design)?.dir ?? '';
   const css = readFileSync(path.join(dir, 'src', `${component}.css`), 'utf8');
-  return [...css.matchAll(/@unstyled\s+([\w-]+)/g)].map(([, part = '']) => part);
+  // `slider-value invalid` is about one part in one state, and stays one name.
+  return [...css.matchAll(/@unstyled\s+([\w-]+(?: [\w-]+)?):/g)].map(([, part = '']) => part);
 }
 
 /** The kit is what people look at to judge a design, so nothing of the contract may be missing from it. */
@@ -69,6 +70,30 @@ for (const design of designs) {
     });
 
     if (structural === true) continue;
+    test(`${design}: each part of ${name} shows by itself that it is off, wrong or under the pointer`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(browserName !== 'chromium', 'one engine is enough to find a rule that is not there');
+      await open(page, `/kit/${name}`, { design });
+      const known = (['invalid', 'disabled', 'hover', 'active'] as const).filter((state) => states.includes(state));
+      const changed = new Set<string>();
+      const same = new Set<string>();
+      for (const frame of page.frames()) {
+        // oxlint-disable-next-line no-await-in-loop -- There is one page to take pictures of.
+        const parts = await partsThatChange(page, frame, slots, known);
+        for (const part of parts.changed) changed.add(part);
+        for (const part of parts.same) same.add(part);
+      }
+      // One frame may have what another does not.
+      for (const part of changed) if (/ (hover|active)$/.test(part)) same.delete(part);
+      const left = unstyled(design, name);
+      const unexplained = [...same].filter(
+        (part) => !left.some((one) => part === one || part.split(' ').includes(one)),
+      );
+      expect(unexplained, 'looks the same as without it').toEqual([]);
+    });
+
     test(`${design}: people can see every variant, state and focus of ${name}`, async ({ page, browserName }) => {
       const left = new Set(unstyled(design, name));
       const own = `:is(${slots.map((slot) => `[data-slot="${slot}"]`).join(', ')})`;

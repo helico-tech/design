@@ -1,0 +1,92 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled invalid: each box shows it */
+    [data-slot='checkbox-group'] {
+      gap: 8px;
+
+      /* From the middle of one box to the next is 24, as with the larger ones: a pointer needs that much. */
+      &:has([data-size='sm']) {
+        row-gap: 10px;
+      }
+
+      &[data-orientation='horizontal'][data-appearance='list'] {
+        column-gap: 16px;
+      }
+
+      /* As wide as its words: a click beside them is no choice. */
+      &[data-appearance='list'] > * {
+        align-self: flex-start;
+      }
+
+      @media (pointer: coarse) {
+        &[data-appearance='list'] {
+          row-gap: 0;
+
+          > [data-slot='checkbox'],
+          > [data-slot='checkbox-group-all'] > [data-slot='checkbox'] {
+            align-content: center;
+            min-block-size: var(--ui-target-size);
+          }
+        }
+      }
+    }
+
+    [data-slot='checkbox-group-all'] {
+      display: flex;
+
+      /* The others stand below the words of the one that switches them all. */
+      [data-orientation='vertical'][data-appearance='list'] > & ~ [data-slot='checkbox'] {
+        margin-inline-start: 20px;
+
+        &[data-size='sm'] {
+          margin-inline-start: 18px;
+        }
+
+        @media (pointer: coarse) {
+          margin-inline-start: 30px;
+
+          &[data-size='sm'] {
+            margin-inline-start: 26px;
+          }
+        }
+      }
+
+      /* Above or before a row of cards, which start below it. */
+      [data-orientation='horizontal'][data-appearance='card'] > & {
+        flex: 1 0 100%;
+      }
+
+      [data-appearance='card'] > & {
+        padding-inline-start: 10px;
+      }
+    }
+
+    [data-slot='checkbox-group'][data-appearance='card'] > [data-slot='checkbox'] {
+      align-content: start;
+      padding: 10px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--cup-card);
+      box-shadow: var(--ui-shadow-raised);
+
+      /* Not the accent of a text or a button: this one turns grey in a window without the keyboard. */
+      &:has(> [data-checked]) {
+        box-shadow: inset 0 0 0 2px var(--cup-switch-on-from);
+      }
+
+      &:has(> [data-checked]:is([data-readonly], [data-disabled])) {
+        box-shadow: inset 0 0 0 2px var(--ui-color-border);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid ButtonBorder;
+
+        &:has(> [data-checked]) {
+          outline: 2px solid CanvasText;
+          outline-offset: -2px;
+        }
+      }
+    }
+  }
+}

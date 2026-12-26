@@ -1,0 +1,123 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='fieldset'] {
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='fieldset-legend'] {
+      font-weight: var(--ui-weight-strong);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    [data-slot='fieldset-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    /* The help keeps its colour: it often says who can change what is off here. */
+    [data-disabled] > [data-slot='fieldset-legend'] {
+      color: inherit;
+    }
+
+    [data-slot='fieldset-body'] {
+      gap: 8px;
+      margin-block-start: 6px;
+
+      /* Fields have a name of their own, and need more air than a few boxes. */
+      &:has(> [data-slot='field']) {
+        gap: 10px;
+        margin-block-start: 8px;
+      }
+
+      [data-layout='joined'] > &[data-slot] {
+        /* The rows are as high as a large button, so that a box of them does not look like a paragraph. */
+        --ui-control-md: var(--ui-control-lg);
+
+        gap: 0;
+        margin-block-start: 6px;
+        background: var(--cup-field);
+        box-shadow: var(--cup-edge-field);
+
+        > * + * {
+          border-block-start: 1px solid var(--ui-color-separator);
+        }
+      }
+
+      [data-layout='joined'][data-disabled] > & {
+        background: var(--cup-field-off);
+        box-shadow: var(--cup-edge-field-off);
+      }
+
+      [data-layout='joined'][data-invalid] > & {
+        box-shadow: 0 0 0 1px var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='fieldset-error'] {
+      display: flex;
+      gap: 4px;
+      align-items: flex-start;
+      margin-block-start: 5px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        margin-block-start: 1px;
+      }
+    }
+
+    [data-slot='fieldset-error-text'] {
+      min-inline-size: 0;
+      text-wrap-style: pretty;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* The ring of a wrong value stays inside its cell too, or it covers the edge of the box. */
+    [data-slot='fieldset'][data-layout='joined']
+      :is([data-slot='field-frame'], [data-slot='select-trigger'])[data-appearance='cell'][data-size]:is(
+        [data-invalid],
+        :has([data-invalid])
+      ):is(:focus-within, [data-look='focus'])::after {
+      inset: 0;
+      border-width: 2px;
+      border-radius: 0;
+    }
+
+    /* As large as the text that people type, which is larger there so that a phone does not zoom. */
+    @media (pointer: coarse) {
+      [data-slot='fieldset'][data-layout='joined'] [data-slot='select-trigger'][data-appearance='cell'][data-size] {
+        font-size: 16px;
+        line-height: 20px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='fieldset'][data-layout='joined'] > [data-slot='fieldset-body'] {
+        border: 1px solid ButtonBorder;
+      }
+
+      [data-slot='fieldset'][data-layout='joined'][data-invalid] > [data-slot='fieldset-body'] {
+        border-width: 2px;
+      }
+
+      [data-slot='fieldset'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

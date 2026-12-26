@@ -1,0 +1,181 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    /* As a button of the same size and variant. */
+    [data-slot='toggle'] {
+      --_size: var(--ui-control-md);
+      --_face: transparent;
+      --_veil: transparent;
+      --_text: var(--ui-color-text);
+      --_edge: none;
+
+      position: relative;
+      gap: 6px;
+      max-inline-size: 100%;
+      block-size: var(--_size);
+      padding-inline: var(--ui-space-md);
+      /* The edge is a shadow. This border only shows with forced colours, where shadows disappear. */
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: linear-gradient(var(--_veil) 0 0) var(--_face);
+      box-shadow: var(--_edge);
+      color: var(--_text);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+      cursor: pointer;
+      user-select: none;
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    /* What is on is blue. Below the pointer it gets more of the same blue: the brown veil would make it grey. */
+    [data-slot='toggle'][data-pressed] {
+      --_face: var(--ui-color-accent-tint);
+      --_text: var(--ui-color-accent-text);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: color-mix(in oklab, var(--ui-color-accent-tint) 92%, var(--ui-color-accent));
+        --_veil: transparent;
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: color-mix(in oklab, var(--ui-color-accent-tint) 84%, var(--ui-color-accent));
+        --_veil: transparent;
+      }
+
+      /* After a tap `:hover` stays on. */
+      @media (hover: none) {
+        &:not(:active, [data-look]) {
+          --_face: var(--ui-color-accent-tint);
+        }
+      }
+    }
+
+    [data-slot='toggle'][data-variant='secondary'] {
+      --_edge: var(--ui-shadow-control);
+
+      &:not([data-pressed]) {
+        --_face: var(--sy-control);
+      }
+    }
+
+    [data-slot='toggle'][data-size='xs'] {
+      --_size: var(--ui-control-xs);
+
+      gap: var(--ui-space-xs);
+      padding-inline: var(--ui-space-sm);
+      border-radius: var(--ui-radius-md);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='toggle'][data-size='sm'] {
+      --_size: var(--ui-control-sm);
+
+      padding-inline: 10px;
+      border-radius: var(--ui-radius-md);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='toggle'][data-size='lg'] {
+      --_size: var(--ui-control-lg);
+
+      gap: var(--ui-space-sm);
+      padding-inline: var(--ui-space-lg);
+    }
+
+    [data-slot='toggle'][data-icon-only] {
+      inline-size: var(--_size);
+      padding-inline: 0;
+
+      &:not(:hover, :active, [data-look='hover'], [data-look='active'], [data-pressed]) {
+        --_text: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='toggle-icon'] {
+      [data-size='xs'] > & {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      /* An icon has air of its own. Without this the side with the icon looks wider. */
+      :not([data-icon-only]) > & {
+        margin-inline-start: -2px;
+      }
+
+      [data-variant='secondary']:not([data-pressed], [data-disabled]) > & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* @unstyled toggle-label: the toggle gives it its letters */
+
+    [data-slot='toggle'][data-disabled] {
+      background: none;
+      box-shadow: none;
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      &[data-pressed] {
+        background: var(--ui-color-selected);
+      }
+
+      &[data-variant='secondary'] {
+        background: var(--ui-color-sunken);
+        box-shadow: var(--ui-shadow-raised);
+
+        &[data-pressed] {
+          background: linear-gradient(var(--ui-color-selected) 0 0) var(--ui-color-sunken);
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='toggle'][data-variant='secondary'] {
+        border-color: ButtonBorder;
+      }
+
+      [data-slot='toggle'][data-pressed]:not([data-disabled]) {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='toggle']:is(:focus-visible, [data-look='focus']) {
+        outline-color: CanvasText;
+      }
+
+      [data-slot='toggle'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+
+        /* A thick edge, because there is no ground. */
+        &[data-pressed] {
+          border-width: 2px;
+        }
+      }
+    }
+  }
+}

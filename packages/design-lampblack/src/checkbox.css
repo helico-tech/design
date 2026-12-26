@@ -1,0 +1,236 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='checkbox'] {
+      --_box: 14px;
+      --_mark: 12px;
+
+      column-gap: 8px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_box: 12px;
+        --_mark: 10px;
+
+        column-gap: 6px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      @media (pointer: coarse) {
+        --_box: 20px;
+        --_mark: 16px;
+
+        column-gap: 10px;
+
+        &[data-size='sm'] {
+          --_box: 18px;
+          --_mark: 14px;
+
+          column-gap: 10px;
+        }
+      }
+
+      /* In a row of settings a box ends where the switches end. With words of its own it starts where the fields start. */
+      [data-slot='field'][data-orientation='horizontal'] > [data-slot='field-control'] > & {
+        display: grid;
+        inline-size: fit-content;
+
+        &:not(:has(> [data-slot='checkbox-label'])) {
+          margin-inline-start: auto;
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:not([data-disabled]):has(> [data-slot='checkbox-label']) {
+        cursor: pointer;
+      }
+    }
+
+    [data-slot='checkbox-box'] {
+      --_edge: var(--ui-color-border-control);
+      --_face: var(--ui-color-raised);
+      --_veil: transparent;
+
+      inline-size: var(--_box);
+      block-size: var(--_box);
+      border: 1px solid var(--_edge);
+      border-radius: var(--ui-radius-sm);
+      background: linear-gradient(var(--_veil) 0 0) border-box var(--_face);
+      color: var(--ui-color-on-accent);
+      cursor: pointer;
+
+      /* The pointer target: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2);
+        content: '';
+      }
+
+      [data-slot='checkbox']:is(:hover, [data-look='hover']) > & {
+        --_veil: var(--ui-color-hover);
+      }
+
+      [data-slot='checkbox']:is(:active, [data-look='active']) > & {
+        --_veil: var(--lb-fill-active);
+      }
+
+      &:is([data-checked], [data-indeterminate]) {
+        --_edge: transparent;
+        --_face: var(--ui-color-accent);
+
+        [data-slot='checkbox']:is(:hover, [data-look='hover']) > & {
+          --_face: var(--ui-color-accent-hover);
+          --_veil: transparent;
+        }
+
+        [data-slot='checkbox']:is(:active, [data-look='active']) > & {
+          --_face: var(--ui-color-accent-active);
+          --_veil: transparent;
+        }
+
+        /* With more contrast, everything that is on has a ring. */
+        @media (prefers-contrast: more) {
+          --_edge: var(--lb-on-edge);
+        }
+      }
+
+      &[data-readonly][data-readonly][data-readonly] {
+        --_edge: var(--ui-color-border);
+        --_face: transparent;
+        --_veil: transparent;
+
+        color: var(--ui-color-text);
+        cursor: default;
+      }
+
+      &[data-disabled][data-disabled][data-disabled] {
+        --_edge: var(--ui-color-separator);
+        --_face: var(--lb-fill);
+        --_veil: transparent;
+
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+
+      &[data-invalid]:not([data-disabled]) {
+        border-color: var(--ui-color-danger);
+
+        /* On the accent a line of the same weight is hard to see, so it stands around it. */
+        &:is([data-checked], [data-indeterminate]) {
+          border-color: transparent;
+          box-shadow: 0 0 0 1px var(--ui-color-danger);
+        }
+      }
+
+      &:focus-visible,
+      [data-look='focus'] > & {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    /* The mark stays in the page and only fades, so that it also goes away in peace. */
+    [data-slot='checkbox-mark'] {
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-unchecked]:not([data-indeterminate]) {
+        visibility: visible;
+      }
+
+      &:not([data-checked], [data-indeterminate]) {
+        opacity: 0;
+      }
+
+      > [data-slot='icon'] {
+        inline-size: var(--_mark);
+        block-size: var(--_mark);
+      }
+
+      svg {
+        stroke-width: 3;
+      }
+    }
+
+    [data-slot='checkbox-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='checkbox-label'] {
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The pointer target may be higher than the words. */
+      &::after {
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+      }
+    }
+
+    [data-slot='checkbox-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      a {
+        color: var(--ui-color-link);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='checkbox-box'] {
+        border-color: ButtonBorder;
+
+        &:is([data-checked], [data-indeterminate]) {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+          background: CanvasText;
+          color: Canvas;
+
+          /* Stronger than the marks of read-only and disabled, which have a colour of their own. */
+          &[data-slot][data-slot][data-slot][data-slot] {
+            color: Canvas;
+          }
+        }
+
+        &[data-invalid] {
+          border-width: 2px;
+        }
+
+        /* A full box hides its edge, so a second line stands around it. */
+        &[data-invalid]:not([data-disabled]):is([data-checked], [data-indeterminate]) {
+          border-color: CanvasText;
+          box-shadow:
+            0 0 0 1px Canvas,
+            0 0 0 2px CanvasText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+
+          &:is([data-checked], [data-indeterminate]) {
+            background: GrayText;
+          }
+        }
+
+        &:focus-visible,
+        [data-look='focus'] > & {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='checkbox'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

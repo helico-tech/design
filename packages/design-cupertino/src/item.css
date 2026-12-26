@@ -1,0 +1,246 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a list on a Mac does not react to the pointer, only to a press */
+
+    [data-slot='item-group'] {
+      min-inline-size: 0;
+
+      + [data-slot='item-group'] {
+        margin-block-start: var(--ui-space-lg);
+      }
+    }
+
+    [data-slot='item-group-title'] {
+      padding-inline: 8px;
+      margin-block-end: 6px;
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+
+      [data-slot='item-group']:is([data-variant='outline'], [data-variant='muted']) > & {
+        padding-inline: 10px;
+      }
+    }
+
+    /* The outer box also holds the levels below. */
+    [data-slot='item-group']:is([data-variant='outline'], [data-variant='muted']):not([data-slot='item-children'] > *)
+      > [data-slot='item-group-list'] {
+      position: relative;
+      overflow: clip;
+      border-radius: var(--ui-radius-lg);
+      background: var(--cup-tile);
+    }
+
+    /* The box of System Settings: barely darker than the window. Its edge lies on the ground of a chosen row. */
+    [data-slot='item-group'][data-variant='outline']:not([data-slot='item-children'] > *)
+      > [data-slot='item-group-list'] {
+      background: var(--cup-card);
+
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: var(--ui-shadow-raised);
+        pointer-events: none;
+        content: '';
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='item'] {
+      --_inset: 8px;
+      --_space: 5px;
+      --_row: max(var(--ui-row) + 4px, var(--ui-target-size));
+
+      min-inline-size: 0;
+
+      &:is([data-variant='outline'], [data-variant='muted']) {
+        --_inset: 10px;
+      }
+
+      &[data-size='sm'] {
+        --_space: 3px;
+        --_row: max(var(--ui-row), var(--ui-target-size));
+      }
+
+      &[data-size='lg'] {
+        --_space: 6px;
+        --_row: max(44px, var(--ui-target-size));
+      }
+    }
+
+    [data-slot='item-row'] {
+      gap: 8px;
+      min-block-size: var(--_row);
+      padding: var(--_space) var(--_inset);
+      border-radius: var(--ui-radius-md);
+
+      [data-size='lg'] > & {
+        gap: 10px;
+      }
+
+      &[data-selected] {
+        background: var(--ui-color-selected);
+      }
+
+      /* A press on a control in the row is not a press on the row. */
+      &:has([data-slot='item-link']):is(:has([data-slot='item-link']:active), [data-look='active']):not(
+          [data-disabled]
+        ) {
+        background: var(--cup-tile);
+      }
+
+      &[data-selected]:has([data-slot='item-link']):is(:has([data-slot='item-link']:active), [data-look='active']):not(
+          [data-disabled]
+        ) {
+        background: linear-gradient(var(--cup-tile), var(--cup-tile)), var(--ui-color-selected);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      :is([data-variant='outline'], [data-variant='muted']) > & {
+        border-radius: 0;
+      }
+
+      @media (forced-colors: active) {
+        &[data-selected] {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
+    }
+
+    /* The lines stand below the words, so that the pictures make a column of their own. */
+    [data-slot='item']:is([data-variant='outline'], [data-variant='muted'])
+      + [data-slot='item']
+      > [data-slot='item-row'],
+    [data-slot='item']:is([data-variant='outline'], [data-variant='muted'])
+      > [data-slot='item-children']
+      [data-slot='item-row'] {
+      &::before {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: var(--_inset);
+        block-size: 1px;
+        background: var(--cup-card-row);
+        content: '';
+      }
+    }
+
+    /* The ground of a chosen row has an edge of its own, above and below. */
+    [data-slot='item']:nth-child(n) > [data-slot='item-row'][data-selected]::before,
+    [data-slot='item']:has(> [data-slot='item-row'][data-selected])
+      + [data-slot='item']
+      > [data-slot='item-row']::before {
+      content: none;
+    }
+
+    /*
+     * Beside words that wrap, the picture, the facts and the buttons stay on the first line. A large row has a picture of
+     * two lines, so there they stand in the middle.
+     */
+    [data-slot='item']:not([data-size='lg']) > [data-slot='item-row']:not(:has([data-slot='item-title'] input)) {
+      padding-block: max(var(--_space), (var(--_row) - var(--ui-leading-ui-md)) / 2);
+
+      > :is([data-slot='item-media'], [data-slot='item-meta'], [data-slot='item-actions']) {
+        align-self: flex-start;
+        block-size: var(--ui-leading-ui-md);
+      }
+    }
+
+    /* A field brings its own height. */
+    [data-slot='item-row']:has([data-slot='item-title'] input) {
+      padding-block: 1px;
+    }
+
+    [data-slot='item-media'] {
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+
+      [data-size='lg'] > [data-slot='item-row'] > & > :is(svg, [data-slot='icon']) {
+        inline-size: 20px;
+        block-size: 20px;
+      }
+    }
+
+    [data-slot='item-title'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='item-link'] {
+      outline: none;
+
+      &::after {
+        border-radius: var(--ui-radius-md);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::after {
+        outline: var(--cup-focus-outline);
+        outline-offset: calc(-1 * var(--cup-ring));
+
+        @media (forced-colors: active) {
+          outline-color: CanvasText;
+        }
+      }
+    }
+
+    [data-slot='item-description'],
+    [data-slot='item-meta'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* On two grounds at once the second colour is too weak. */
+    [data-variant='muted']
+      > [data-selected]:not([data-disabled])
+      :is([data-slot='item-description'], [data-slot='item-meta']) {
+      color: color-mix(in oklab, var(--ui-color-text-secondary), var(--ui-color-text));
+    }
+
+    [data-slot='item-description'] {
+      margin-block-start: 1px;
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='item-meta'] {
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    /* The middles of two small buttons are 24 px apart, or a pointer takes the wrong one. */
+    [data-slot='item-actions'] {
+      gap: 8px;
+    }
+
+    [data-slot='item-row'][data-disabled] > * {
+      color: inherit;
+
+      > [data-slot='item-description'] {
+        color: inherit;
+      }
+    }
+
+    /* One level is as wide as a picture and the space after it. */
+    [data-slot='item-children'] {
+      padding-inline-start: 22px;
+    }
+  }
+}

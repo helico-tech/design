@@ -1,0 +1,211 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* No lines between the rows. Space and one ground for the row below the pointer are enough. */
+    [data-slot='item-group'] {
+      min-inline-size: 0;
+
+      + [data-slot='item-group'] {
+        margin-block-start: var(--ui-space-lg);
+      }
+    }
+
+    [data-slot='item-group-title'] {
+      display: flex;
+      align-items: center;
+      min-block-size: 28px;
+      padding-inline: 8px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='item-group-list'] {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    /* The rows keep 4 px from the edge, so the corners of both share one centre. The outer box also holds the levels below. */
+    [data-slot='item-group']:is([data-variant='outline'], [data-variant='muted']):not([data-slot='item-children'] > *)
+      > [data-slot='item-group-list'] {
+      padding: 3px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--lb-fill);
+    }
+
+    [data-slot='item-group'][data-variant='outline']:not([data-slot='item-children'] > *)
+      > [data-slot='item-group-list'] {
+      border-color: var(--ui-color-border);
+      background: none;
+    }
+
+    [data-slot='item'] {
+      --_space: 5px;
+      --_row: max(var(--ui-row) - 12px, var(--ui-target-size));
+
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-inline-size: 0;
+
+      &[data-size='sm'] {
+        --_space: 3px;
+        --_row: max(var(--ui-row) - 16px, var(--ui-target-size));
+      }
+
+      &[data-size='lg'] {
+        --_space: 6px;
+        --_row: var(--ui-row);
+      }
+    }
+
+    [data-slot='item-row'] {
+      --_ground: transparent;
+
+      gap: 8px;
+      min-block-size: var(--_row);
+      padding: calc(var(--_space) - 1px) 7px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-md);
+      background: var(--_ground);
+      transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      [data-size='lg'] > & {
+        gap: 10px;
+      }
+
+      /* Only a row that does something answers to the pointer. A press on a control in it is not a press on the row. */
+      &:has([data-slot='item-link']):is(:hover, [data-look='hover']):not([data-disabled], [data-selected]) {
+        --_ground: var(--ui-color-hover);
+
+        transition-duration: 0s;
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-selected);
+
+        /* Only seen with more contrast. */
+        border-color: var(--lb-on-edge);
+      }
+
+      &:has([data-slot='item-link']):is(:has([data-slot='item-link']:active), [data-look='active']):not(
+          [data-disabled]
+        ) {
+        --_ground: var(--ui-color-active);
+
+        transition-duration: 0s;
+      }
+    }
+
+    /*
+     * Beside words that wrap, the picture, the facts and the buttons stay on the first line. A large row has a picture of
+     * two lines, so there they stand in the middle.
+     */
+    [data-slot='item']:not([data-size='lg']) > [data-slot='item-row']:not(:has([data-slot='item-title'] input)) {
+      padding-block: max(var(--_space), (var(--_row) - var(--ui-leading-ui-md)) / 2 - 1px);
+
+      > :is([data-slot='item-media'], [data-slot='item-meta'], [data-slot='item-actions']) {
+        align-self: flex-start;
+        block-size: var(--ui-leading-ui-md);
+      }
+    }
+
+    /* A field brings its own height. */
+    [data-slot='item-row']:has([data-slot='item-title'] input) {
+      padding-block: 1px;
+    }
+
+    [data-slot='item-media'] {
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      [data-size='lg'] > [data-slot='item-row'] > & > :is(svg, [data-slot='icon']) {
+        --lb-stroke: 2;
+
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+    }
+
+    [data-slot='item-title'] {
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='item-link'] {
+      cursor: pointer;
+      outline: none;
+
+      /* Also over the border of the row, which a finger needs for its 44 px. */
+      &::after {
+        inset: -1px;
+        border-radius: var(--ui-radius-md);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::after {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='item-description'],
+    [data-slot='item-meta'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='item-description'] {
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='item-meta'] {
+      gap: var(--ui-space-sm);
+      white-space: nowrap;
+    }
+
+    [data-slot='item-actions'] {
+      gap: 2px;
+    }
+
+    [data-slot='item-row'][data-disabled] {
+      color: var(--ui-color-text-disabled);
+
+      > *,
+      > * > [data-slot='item-description'] {
+        color: inherit;
+      }
+
+      [data-slot='item-link'] {
+        cursor: default;
+      }
+    }
+
+    /* One level is as wide as a picture and the space after it. */
+    [data-slot='item-children'] {
+      padding-inline-start: 22px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='item-row'][data-selected] {
+        border: 2px solid Highlight;
+      }
+
+      [data-slot='item-row'][data-disabled] {
+        color: GrayText;
+      }
+
+      [data-slot='item-link']:is(:focus-visible, [data-look='focus'])::after {
+        outline-color: CanvasText;
+      }
+    }
+  }
+}

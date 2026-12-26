@@ -1,0 +1,192 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: as every control with an edge, it does not react to the pointer */
+
+    /* A grey trough. The chosen segment stands up as a push button, and is as high as the buttons beside it. */
+    [data-slot='segmented-control'] {
+      --_size: var(--ui-control-md);
+      --_radius: var(--ui-radius-md);
+      --_line: 11px;
+      --_icon: 14px;
+      --_inset: 6.25px;
+
+      block-size: calc(var(--_size) + 2px);
+      padding: 1px;
+      border-radius: calc(var(--_radius) + 1px);
+      background: var(--cup-segment-track);
+      box-shadow: var(--cup-edge-segment-track);
+      color: var(--cup-face-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      vertical-align: middle;
+      user-select: none;
+      -webkit-user-select: none;
+
+      &[data-size='sm'] {
+        --_size: var(--ui-control-sm);
+        --_radius: var(--ui-radius-sm);
+        --_line: 9px;
+        --_icon: var(--ui-icon-sm);
+        --_inset: 5.25px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_size: var(--ui-control-lg);
+        --_radius: var(--ui-radius-lg);
+        --_line: 20px;
+        --_icon: var(--ui-icon-md);
+        --_inset: 7.25px;
+      }
+
+      @media (pointer: coarse) {
+        &[data-size] {
+          --_inset: 10px;
+        }
+      }
+
+      /* Only the words are grey. On a Mac the chosen one keeps its face. */
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* Not to change: no trough, only a line around it. */
+      &[data-readonly] {
+        background: none;
+        box-shadow: inset 0 0 0 0.5px var(--ui-color-border);
+      }
+
+      &[data-invalid] {
+        outline: 1px solid var(--ui-color-danger-text);
+        outline-offset: 0;
+      }
+    }
+
+    /* @unstyled segmented-control disabled: the words and the tile say it, and the groove is only their ground */
+    [data-slot='segmented-control-thumb'] {
+      inset-block: 1px;
+      border-radius: var(--_radius);
+      background: var(--cup-segment);
+      box-shadow: var(--ui-shadow-control);
+
+      [data-slot='segmented-control']:has(
+          > [data-slot='segment'][data-checked]:not([data-disabled]):is(:active, [data-look='active'])
+        )
+        > & {
+        background: var(--cup-face-press);
+      }
+
+      [data-readonly] > & {
+        background: var(--cup-tile);
+        box-shadow: none;
+      }
+    }
+
+    [data-slot='segment'] {
+      gap: 4px;
+      padding-inline: var(--_inset);
+      border-radius: var(--_radius);
+      outline: none;
+
+      /* The pointer target may be higher than the picture: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+        inset-inline: 0;
+        content: '';
+      }
+
+      /* A line between two segments. The chosen one has an edge of its own. */
+      ~ [data-slot='segment']::before {
+        position: absolute;
+        inset-block: calc((100% - var(--_line)) / 2);
+        inset-inline-start: -0.5px;
+        inline-size: 1px;
+        background: var(--cup-segment-divider);
+        content: '';
+      }
+
+      &[data-checked]::before,
+      &[data-checked] + input + [data-slot='segment']::before {
+        content: none;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 2;
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+    }
+
+    [data-slot='segment-icon'] {
+      inline-size: var(--_icon);
+      block-size: var(--_icon);
+    }
+
+    /* As in a push button: the letters are in the middle, not the line. */
+    [data-slot='segmented-control']:not([data-size='sm']) [data-slot='segment-label'],
+    [data-slot='segmented-control']:not([data-size='sm']) [data-slot='segment-icon']::before {
+      margin-block-end: 2px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='segmented-control'] {
+        outline: 1px solid ButtonBorder;
+
+        &[data-invalid] {
+          outline-width: 2px;
+        }
+
+        &[data-disabled] {
+          outline-color: GrayText;
+        }
+      }
+
+      [data-slot='segmented-control-thumb'] {
+        forced-color-adjust: none;
+        background: Highlight;
+
+        /* The words on it have the colour that belongs to this ground, so no state may take the ground away. */
+        [data-readonly] > &,
+        [data-slot='segmented-control']:has(
+            > [data-slot='segment'][data-checked]:not([data-disabled]):is(:active, [data-look='active'])
+          )
+          > & {
+          background: Highlight;
+        }
+
+        [data-disabled] > &,
+        [data-slot='segmented-control']:has(> [data-slot='segment'][data-checked][data-disabled]) > & {
+          border: 1px solid GrayText;
+          background: Canvas;
+        }
+      }
+
+      [data-slot='segment'] {
+        &::before {
+          background: ButtonBorder;
+        }
+
+        &[data-checked]:not([data-disabled]) {
+          forced-color-adjust: none;
+          color: HighlightText;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+        }
+      }
+    }
+  }
+}

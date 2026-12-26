@@ -93,6 +93,7 @@
         background: var(--ui-color-selected);
       }
 
+      /* @unstyled sidebar-item hover: a row of a Mac does not react to the pointer before it is pressed */
       &:not([data-disabled], [data-selected]):is(:active, [data-look='active']) {
         background: var(--ui-color-hover);
       }

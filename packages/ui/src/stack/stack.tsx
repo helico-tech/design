@@ -7,6 +7,7 @@ export interface StackProps extends React.ComponentProps<'div'> {
   direction?: Axes['direction'][number];
   /** A step of the design's own spacing scale. */
   gap?: Axes['gap'][number];
+  /** For controls and words in one row, `baseline` puts all text on one line. `center` can be a pixel off. */
   align?: Axes['align'][number];
   justify?: Axes['justify'][number];
   wrap?: boolean;

@@ -55,6 +55,34 @@
     "danger-face-text": {
       "$type": "color",
       "$value": "{cup.faithful-danger-text}"
+    },
+    "check-on-from": {
+      "$type": "color",
+      "$value": "{cup.faithful-check-from}"
+    },
+    "check-on-to": {
+      "$type": "color",
+      "$value": "{cup.faithful-check-to}"
+    },
+    "check-on-press-from": {
+      "$type": "color",
+      "$value": "{cup.faithful-check-press-from}"
+    },
+    "check-on-press-to": {
+      "$type": "color",
+      "$value": "{cup.faithful-check-press-to}"
+    },
+    "switch-on-from": {
+      "$type": "color",
+      "$value": "{cup.faithful-switch-from}"
+    },
+    "switch-on-to": {
+      "$type": "color",
+      "$value": "{cup.faithful-switch-to}"
+    },
+    "slider-fill": {
+      "$type": "color",
+      "$value": "{cup.faithful-slider}"
     }
   },
   "ui": {

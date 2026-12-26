@@ -4,6 +4,7 @@ import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar';
 import * as React from 'react';
 import { Button, type ButtonTone } from '../button/button';
 import { type ControlSize, ControlSizeProvider, useControlSize } from '../core/control-size';
+import { useDisabled } from '../core/disabled-context';
 import { RoomContext, useRoom } from '../core/room';
 import { useDesign } from '../design/provider';
 import type { ToolbarDisplay } from '../design/shell-layout';
@@ -223,7 +224,9 @@ export function ToolbarButton({
   const toolbar = React.useContext(ToolbarContext);
   const group = React.useContext(ToolbarGroupContext);
   const id = React.useId();
-  const blocked = Boolean(disabled || loading);
+  // Not only the button: its row in the menu "More" must know it too.
+  const off = useDisabled(disabled);
+  const blocked = off || Boolean(loading);
   const hidden = toolbar?.hidden.includes(id) ?? false;
 
   const actions = toolbar?.actions;
@@ -245,7 +248,7 @@ export function ToolbarButton({
         pressed={pressed}
         shortcut={shortcut}
         loading={loading}
-        disabled={disabled}
+        disabled={off}
         data-action={id}
         data-overflow={hidden ? '' : undefined}
       />
@@ -255,7 +258,7 @@ export function ToolbarButton({
         tone={tone}
         icon={icon}
         loading={loading}
-        disabled={disabled}
+        disabled={off}
         aria-pressed={pressed}
         data-pressed={pressed ? '' : undefined}
         data-action={id}

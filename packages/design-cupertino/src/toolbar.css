@@ -10,6 +10,12 @@
 
       &[data-display='icon'] {
         gap: 0;
+
+        /* An action without an icon keeps its face, so it needs air as well. */
+        [data-slot='button'] + *,
+        * + [data-slot='button'] {
+          margin-inline-start: var(--ui-space-xs);
+        }
       }
 
       &[data-display='label'] {

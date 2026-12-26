@@ -1,0 +1,233 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='field-frame'] {
+      --_edge: var(--ui-color-border-control);
+      --_face: var(--ui-color-raised);
+      --_veil: transparent;
+      --_inset: 7px;
+
+      position: relative;
+      isolation: isolate;
+      block-size: var(--ui-control-md);
+      border: 1px solid var(--_edge);
+      border-radius: var(--ui-radius-md);
+      background: linear-gradient(var(--_veil) 0 0) border-box var(--_face);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      cursor: text;
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. */
+      &:not([data-appearance='cell'])::after {
+        position: absolute;
+        z-index: -1;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2) -1px;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      /* The ring takes the place of the edge, so nothing moves and nothing doubles. */
+      &:is(:focus-within, [data-look='focus']) {
+        --_veil: transparent;
+
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='field-frame'][data-size='xs'] {
+      --_inset: 5px;
+
+      block-size: var(--ui-control-xs);
+      border-radius: var(--ui-radius-sm);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='field-frame'][data-size='sm'] {
+      block-size: var(--ui-control-sm);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='field-frame'][data-size='lg'] {
+      --_inset: 9px;
+
+      block-size: var(--ui-control-lg);
+    }
+
+    /* A search says with its words what it is, so it needs no edge. With the focus it has the ring of every field. */
+    [data-slot='field-frame'][data-kind='search']:not([data-appearance='cell'], [data-appearance='plain']) {
+      --_edge: var(--lb-control-edge);
+      --_face: var(--lb-fill);
+    }
+
+    /* In a grid or a property list the cell is the frame. */
+    [data-slot='field-frame'][data-appearance='cell'] {
+      --_edge: transparent;
+      --_face: transparent;
+
+      block-size: 100%;
+      min-block-size: var(--ui-control-sm);
+      border-radius: 0;
+
+      &:is(:focus-within, [data-look='focus']) {
+        outline-color: var(--ui-color-selection-cell);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='field-frame'][data-appearance='chip'] {
+      --_edge: var(--ui-color-border);
+      --_face: transparent;
+      --_inset: 9px;
+
+      inline-size: auto;
+      max-inline-size: 100%;
+      block-size: var(--ui-control-sm);
+      border-radius: var(--lb-radius-control);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &:is(:hover, [data-look='hover']) {
+        --_edge: var(--ui-color-border-control);
+        --_veil: transparent;
+      }
+
+      &[data-size='xs'] {
+        --_inset: 7px;
+
+        block-size: var(--ui-control-xs);
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='lg'] {
+        block-size: var(--ui-control-md);
+      }
+
+      > [data-slot='text-field-input'] {
+        field-sizing: content;
+        min-inline-size: 6ch;
+        max-inline-size: 28ch;
+      }
+    }
+
+    /*
+     * Words that people edit in place. They stand below the words around them, and the frame sticks out by 4 px. The
+     * pointer changes nothing: a title that lights up looks like a button.
+     */
+    [data-slot='field-frame'][data-appearance='plain'] {
+      --_edge: transparent;
+      --_face: transparent;
+      --_inset: 3px;
+
+      inline-size: calc(100% + 8px);
+      max-inline-size: calc(100% + 8px);
+      margin-inline: -4px;
+      border-radius: var(--ui-radius-sm);
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: transparent;
+      }
+
+      /* The title of a page. */
+      &[data-size='lg'] {
+        font-size: var(--ui-text-ui-xl);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-xl);
+        letter-spacing: -0.005em;
+      }
+    }
+
+    /* Safari zooms in on a field with text below 16 px. */
+    @media (pointer: coarse) {
+      [data-slot='field-frame'],
+      [data-slot='field-frame'][data-size],
+      [data-slot='field-frame'][data-appearance][data-size]:not([data-appearance='plain'][data-size='lg']) {
+        font-size: 16px;
+        line-height: 20px;
+      }
+    }
+
+    /* States of the frame. Only Base UI knows whether the value is wrong, and it tells the input. */
+    [data-slot='field-frame'][data-readonly][data-kind][data-appearance] {
+      --_edge: var(--ui-color-separator);
+      --_face: transparent;
+      --_veil: transparent;
+    }
+
+    [data-slot='field-frame'][data-disabled][data-kind][data-appearance] {
+      --_edge: var(--ui-color-separator);
+      --_face: var(--ui-color-sunken);
+      --_veil: transparent;
+
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      > :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix'], [data-slot='text-field-input']) {
+        color: inherit;
+      }
+
+      > [data-slot='text-field-input'] {
+        --ui-color-text-placeholder: currentColor;
+      }
+    }
+
+    /* The grid draws the lines of a cell. Only a wrong value has a line of its own. */
+    [data-slot='field-frame'][data-appearance='cell'][data-kind]:is([data-readonly], [data-disabled]) {
+      --_edge: transparent;
+    }
+
+    [data-slot='field-frame'][data-kind][data-appearance]:is([data-invalid], :has(> [data-invalid])) {
+      --_edge: var(--ui-color-danger);
+    }
+
+    /* Without an edge the ground says nothing either. A wrong value has a line below. With the focus it has the ring of every field. */
+    [data-slot='field-frame'][data-appearance='plain'][data-kind]:is([data-readonly], [data-disabled]) {
+      --_edge: transparent;
+      --_face: transparent;
+    }
+
+    [data-slot='field-frame'][data-appearance='plain'][data-kind]:is([data-invalid], :has(> [data-invalid])) {
+      border-color: transparent;
+
+      &:not(:focus-within, [data-look='focus']) {
+        background: linear-gradient(var(--_edge) 0 0) center bottom / calc(100% - 6px) 1px no-repeat;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='field-frame']:is(:focus-within, [data-look='focus']) {
+        outline-color: Highlight;
+      }
+
+      [data-slot='field-frame'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+      }
+
+      /* There is no red here, so a wrong value has a thicker edge. An outline moves no words. */
+      [data-slot='field-frame']:is([data-invalid], :has(> [data-invalid])):not(:focus-within, [data-look='focus']) {
+        outline: 1px solid ButtonBorder;
+        outline-offset: 0;
+      }
+
+      [data-slot='field-frame']:is([data-invalid], :has(> [data-invalid])):is(:focus-within, [data-look='focus']) {
+        outline-width: 3px;
+      }
+    }
+
+    /* As high as its text. A pill around more than one line is no pill. */
+    [data-slot='field-frame'][data-kind='area'][data-appearance][data-size] {
+      block-size: auto;
+    }
+
+    [data-slot='field-frame'][data-kind='area'][data-appearance='chip'] {
+      border-radius: var(--ui-radius-md);
+    }
+  }
+}

@@ -6,8 +6,16 @@
       display: grid;
 
       &[data-orientation='vertical'] {
-        grid-template-columns: minmax(0, 1fr);
         row-gap: 5px;
+
+        &:not([data-control='checkbox'], [data-control='switch']) {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* The box or the switch stands beside its name, not below it. */
+      &[data-orientation='vertical']:is([data-control='checkbox'], [data-control='switch']) {
+        gap: 2px 6px;
       }
 
       /* Names end where the controls start, in one line for all fields below each other. */
@@ -15,17 +23,83 @@
         grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
         column-gap: var(--ui-space-sm);
         align-items: baseline;
+
+        /* A long name goes on beside the help. */
+        > [data-slot='field-label'] {
+          grid-row: 1 / span 3;
+        }
       }
 
       /* A row of settings: name at the start, control at the end, and help below the name. */
       [data-slot='form-section'] &[data-orientation='horizontal'] {
-        grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+        /* What the control needs at least. A long name wraps before it takes that. */
+        --_least: min(160px, 60%);
+
+        grid-template-columns: minmax(0, auto) minmax(var(--_least), 1fr);
         column-gap: var(--ui-space-md);
+
+        > [data-slot='field-label'] {
+          grid-row: auto;
+        }
+
+        &:is([data-control='checkbox'], [data-control='switch']) {
+          --_least: 52px;
+        }
+
+        &:has([data-slot='segmented-control'], [data-slot='toggle-group']) {
+          --_least: min(240px, 60%);
+        }
+
+        &:has([data-slot='number-field']) {
+          --_least: 130px;
+
+          /* The buttons for a finger are large. */
+          @media (pointer: coarse) {
+            --_least: min(210px, 70%);
+          }
+
+          /* Then the name has no room beside them. */
+          @media (pointer: coarse) and (width < 360px) {
+            grid-template-columns: minmax(0, 1fr);
+            row-gap: 2px;
+          }
+        }
+
+        /*
+         * A control is a little higher than its name, and may not push the help away from it. Not a list, a long text or
+         * the large controls for a finger: the help would lie under them.
+         */
+        @media not (pointer: coarse) {
+          &:not(
+            :has(
+              > [data-slot='field-control']
+                > :is([data-slot='checkbox-group'], [data-slot='radio-group'], [data-kind='area'])
+            )
+          ) {
+            > [data-slot='field-control'] {
+              grid-area: 1 / 2 / 3 / 3;
+            }
+
+            > :is([data-slot='field-description'], [data-slot='field-error']) {
+              grid-row: 2;
+            }
+
+            > [data-slot='field-description'] + [data-slot='field-error'] {
+              grid-row: 3;
+            }
+          }
+        }
       }
 
       &:is([data-appearance='cell'], [data-appearance='chip']) {
         display: block;
         block-size: 100%;
+      }
+
+      /* The words stand where a name would, with help and error close below them, also in a row. */
+      &[data-appearance='plain'] {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 2px;
       }
 
       &[data-disabled] {
@@ -64,7 +138,7 @@
         justify-content: flex-end;
       }
 
-      [data-slot='field']:not([data-appearance='form']) > & {
+      [data-slot='field']:is([data-appearance='cell'], [data-appearance='chip']) > & {
         block-size: 100%;
       }
     }
@@ -75,7 +149,7 @@
       line-height: var(--ui-leading-ui-sm);
       text-wrap-style: pretty;
 
-      [data-slot='field'][data-orientation='horizontal'] > & {
+      [data-slot='field'][data-orientation='horizontal']:not([data-appearance='plain']) > & {
         grid-column: 2;
         margin-block-start: 2px;
       }
@@ -83,14 +157,21 @@
       [data-slot='form-section'] [data-slot='field'][data-orientation='horizontal'] > & {
         grid-column: 1 / -1;
       }
+
+      /* The red edge of a control is lower than its name. */
+      &[data-slot='field-error'] {
+        [data-slot='form-section']
+          [data-slot='field'][data-orientation='horizontal']:not([data-appearance='plain'])
+          > & {
+          margin-block-start: 4px;
+        }
+      }
     }
 
+    /* @unstyled field-description invalid: the help is still true */
+    /* @unstyled field-description disabled: it often says who can change what is off here */
     [data-slot='field-description'] {
       color: var(--ui-color-text-secondary);
-
-      [data-disabled] > & {
-        color: inherit;
-      }
     }
 
     [data-slot='field-error'] {
@@ -108,13 +189,40 @@
 
     [data-slot='field-error-text'] {
       min-inline-size: 0;
+      text-wrap-style: pretty;
       user-select: text;
       -webkit-user-select: text;
+    }
+
+    /* In columns each part has a row of the section, so the space between them is a margin. */
+    [data-slot='form-section'][data-layout='columns'] [data-slot='field'][data-orientation] {
+      row-gap: 0;
+
+      &:not([data-control='checkbox'], [data-control='switch']) > [data-slot='field-label'] {
+        margin-block-end: 5px;
+      }
+
+      > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block-start: 5px;
+      }
+
+      &:is([data-control='checkbox'], [data-control='switch'])
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block-start: 2px;
+      }
     }
 
     /* A wrong value also marks its name, because the control may be at the other end of the row. */
     [data-slot='field'][data-invalid] > [data-slot='field-label'] {
       color: var(--ui-color-danger-text);
+    }
+
+    /* In a joined fieldset the message stands in the same box, below its cell. */
+    [data-slot='fieldset'][data-layout='joined'] [data-slot='field'][data-appearance='cell'] {
+      > :is([data-slot='field-description'], [data-slot='field-error']) {
+        margin-block: 4px 6px;
+        padding-inline: 6px;
+      }
     }
   }
 }

@@ -15,10 +15,14 @@ import type { ComponentSpec, ComponentState } from './specs.ts';
 export const stateSelectors: Record<ComponentState, readonly string[]> = {
   active: [':active'],
   checked: ['[data-checked]'],
+  complete: ['[data-complete]'],
   disabled: ['[data-disabled]', ':disabled'],
+  dragging: ['[data-dragging]'],
+  empty: ['[data-empty]'],
   focus: [':focus-visible', ':focus-within', ':focus', '[data-focused]'],
   highlighted: ['[data-highlighted]'],
   hover: [':hover'],
+  indeterminate: ['[data-indeterminate]'],
   invalid: ['[data-invalid]'],
   loading: ['[data-loading]'],
   open: ['[data-popup-open]', '[data-panel-open]', '[data-open]'],
@@ -26,11 +30,12 @@ export const stateSelectors: Record<ComponentState, readonly string[]> = {
   readonly: ['[data-readonly]'],
   selected: ['[data-selected]'],
   struck: ['[data-struck]'],
+  target: ['[data-target]'],
 };
 /** Browsers make these states, so the kit and the screenshots need a way to force them. */
 const forcedStates = new Set<ComponentState>(['active', 'focus', 'hover']);
 
-/** Set by Base UI on the elements that it places. */
+/** Set by Base UI, or by a component of ours that measures. */
 const baseUiVariables = new Set([
   '--accordion-panel-height',
   '--active-tab-left',
@@ -47,6 +52,8 @@ const baseUiVariables = new Set([
   '--positioner-height',
   '--positioner-width',
   '--transform-origin',
+  '--ui-thumb-size',
+  '--ui-thumb-start',
 ]);
 
 const slotIn = (slot: string): RegExp => new RegExp(`\\[data-slot=['"]?${slot}['"]?\\]`);
@@ -68,6 +75,37 @@ export function positivePart(selector: string): string {
     } else result += selector[index];
   }
   return result;
+}
+
+/** `selector` without the parts between the brackets of these functions. */
+function without(functions: RegExp, selector: string): string {
+  let result = selector;
+  for (let match = functions.exec(result); match; match = functions.exec(result)) {
+    let depth = 0;
+    let end = match.index;
+    for (; end < result.length; end += 1) {
+      if (result[end] === '(') depth += 1;
+      if (result[end] === ')' && --depth === 0) break;
+    }
+    result = result.slice(0, match.index) + result.slice(end + 1);
+  }
+  return result;
+}
+
+/**
+ * Whether a part of the selector is only `:has(...)`, without the name of what has it. The browser then asks it of every
+ * element around, again for each change: four of these made one page twenty times slower.
+ */
+export function hasOnItsOwn(selector: string): boolean {
+  const parts: string[] = [''];
+  let depth = 0;
+  for (const character of selector) {
+    if ('(['.includes(character)) depth += 1;
+    if (')]'.includes(character)) depth -= 1;
+    if (depth === 0 && /[\s>+~]/.test(character)) parts.push('');
+    else parts[parts.length - 1] += character;
+  }
+  return parts.some((part) => part.includes(':has(') && !/[[.#&]|^[a-z]|:scope/.test(without(/:(?:has|not)\(/, part)));
 }
 
 interface DesignFile {
@@ -94,12 +132,14 @@ function readFiles(dir: string, problems: string[]): DesignFile[] {
 
 /**
  * A slot or state that needs nothing in this design is named in a comment in the CSS file of its component, with the
- * reason: `@unstyled select-group: the space between groups belongs to the label`.
+ * reason: `@unstyled select-group: the space between groups belongs to the label`. With both, only that part does not show
+ * that state: `@unstyled slider-value invalid: the line is red`. The tests of the kit read these.
  */
 function readUnstyled(spec: ComponentSpec, { name, css }: DesignFile, problems: string[]): Set<string> {
   const result = new Set<string>();
   for (const { text, line } of css.comments) {
-    for (const [, part = '', reason = ''] of text.matchAll(/@unstyled\s+([\w-]+)(?::\s*(\S[^\n]*))?/g)) {
+    const exceptions = text.matchAll(/@unstyled\s+([\w-]+)(?: ([\w-]+)(?=:))?(?::\s*(\S[^\n]*))?/g);
+    for (const [, part = '', state = '', reason = ''] of exceptions) {
       const known =
         spec.slots.includes(part) ||
         (spec.states as readonly string[]).includes(part) ||
@@ -107,7 +147,9 @@ function readUnstyled(spec: ComponentSpec, { name, css }: DesignFile, problems: 
       if (!known)
         problems.push(`src/${name}:${line}: @unstyled names "${part}", which is no slot, state or attribute here`);
       else if (!reason) problems.push(`src/${name}:${line}: @unstyled ${part} needs a reason after a colon`);
-      result.add(part);
+      else if (state && !(spec.slots.includes(part) && (spec.states as readonly string[]).includes(state)))
+        problems.push(`src/${name}:${line}: @unstyled "${part} ${state}" is not a slot and a state of it`);
+      if (!state) result.add(part);
     }
   }
   return result;
@@ -194,6 +236,9 @@ function checkScope({ id }: DesignPackage, { name, css, rules }: DesignFile, pre
         `src/${name}:${line}: Firefox does not paint "::placeholder" in @scope. Set --ui-color-text-placeholder on the input`,
       );
     }
+    const slow = selectors.find(hasOnItsOwn);
+    if (slow)
+      problems.push(`src/${name}:${line}: "${slow}" asks :has() of every element. Name the slot in front of it`);
     const keyframes = atRules.find((rule) => rule.startsWith('@keyframes'));
     if (keyframes) {
       if (!keyframes.startsWith(`@keyframes ${prefix}-`)) {

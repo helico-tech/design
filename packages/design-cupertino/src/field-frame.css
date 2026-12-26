@@ -1,0 +1,323 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* Square corners and a darker line below. The well is 19 px high in a layout box of 21. */
+    [data-slot='field-frame'] {
+      --_ring-radius: 3px;
+
+      position: relative;
+      isolation: isolate;
+      block-size: calc(var(--ui-control-md) - 1px);
+      margin-block: 1px;
+      /* The letters stand half a pixel above the middle. */
+      padding-block-end: 1px;
+      padding-inline: 3px;
+      gap: 4px;
+      background: var(--cup-field);
+      box-shadow: var(--cup-edge-field);
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      cursor: text;
+
+      &[data-size='xs'] {
+        block-size: calc(var(--ui-control-xs) - 2px);
+        padding-block-end: 2px;
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        block-size: var(--ui-control-sm);
+        padding-block-end: 0;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      /* A native text field has no large size. A finger still needs one. */
+      &[data-size='lg'] {
+        @media (pointer: coarse) {
+          block-size: var(--ui-control-lg);
+        }
+      }
+
+      /* Rounded, but never a capsule. */
+      &[data-kind='search'] {
+        --_radius: var(--ui-radius-md);
+        --_ring-radius: calc(var(--_radius) + 3.5px);
+
+        block-size: var(--ui-control-md);
+        padding-block-end: 0;
+        padding-inline: 6px 7px;
+        gap: 6px;
+        border-radius: var(--_radius);
+      }
+
+      &[data-kind='search'][data-size='xs'] {
+        --_radius: calc(var(--ui-radius-sm) - 1px);
+
+        block-size: var(--ui-control-xs);
+      }
+
+      &[data-kind='search'][data-size='sm'] {
+        --_radius: var(--ui-radius-sm);
+
+        block-size: var(--ui-control-sm);
+      }
+
+      &[data-kind='search'][data-size='lg'] {
+        --_radius: var(--ui-radius-lg);
+
+        block-size: var(--ui-control-lg);
+      }
+
+      /* In a grid the cell is the frame. */
+      &[data-appearance='cell'] {
+        --_ring-radius: 0px;
+
+        block-size: 100%;
+        min-block-size: var(--ui-control-md);
+        margin-block: 0;
+        padding-inline: 6px;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+      }
+
+      &[data-appearance='chip'] {
+        --_ring-radius: calc(var(--ui-radius-md) + 3px);
+
+        inline-size: auto;
+        max-inline-size: 100%;
+        block-size: var(--ui-control-md);
+        margin-block: 0;
+        padding-inline: 8px;
+        border-radius: var(--ui-radius-md);
+        background: var(--cup-tile);
+        box-shadow: none;
+
+        &[data-size='xs'] {
+          block-size: var(--ui-control-xs);
+        }
+
+        &[data-size='sm'] {
+          block-size: var(--ui-control-sm);
+        }
+
+        &[data-size='lg'] {
+          block-size: var(--ui-control-lg);
+        }
+      }
+
+      /* Words that people edit in place. They stand below the words around them, and the frame sticks out by 4 px. */
+      &[data-appearance='plain'] {
+        --_ring-radius: calc(var(--ui-radius-sm) + 3px);
+
+        inline-size: calc(100% + 8px);
+        max-inline-size: calc(100% + 8px);
+        block-size: var(--ui-control-md);
+        margin-block: 0;
+        margin-inline: -4px;
+        padding-inline: 4px;
+        border-radius: var(--ui-radius-sm);
+        background: none;
+        box-shadow: none;
+
+        &[data-size='xs'] {
+          block-size: var(--ui-control-xs);
+        }
+
+        &[data-size='sm'] {
+          block-size: var(--ui-control-sm);
+        }
+
+        /* The title of a page. */
+        &[data-size='lg'] {
+          block-size: var(--ui-control-lg);
+          padding-block-end: 0;
+          font-size: var(--ui-text-ui-xl);
+          font-weight: var(--ui-weight-strong);
+          line-height: var(--ui-leading-ui-xl);
+        }
+
+        &:not([data-disabled], [data-readonly], :focus-within, [data-look='focus']):is(:hover, [data-look='hover']) {
+          background: var(--ui-color-hover);
+        }
+      }
+
+      /* The pointer target may be higher than the field: 24 px, or 44 px for a finger. */
+      &:not([data-appearance='cell'])::before {
+        position: absolute;
+        inset-block: min(0px, (100% - var(--ui-target-size)) / 2);
+        inset-inline: 0;
+        z-index: -1;
+        content: '';
+      }
+
+      /* An outline has square corners around a square field. The native ring does not. */
+      &::after {
+        position: absolute;
+        inset: calc(0.5px - var(--cup-ring));
+        border-radius: var(--_ring-radius);
+        content: '';
+        pointer-events: none;
+      }
+
+      &:is(:focus-within, [data-look='focus'])::after {
+        border: var(--cup-focus-outline);
+      }
+
+      &[data-appearance='cell']:is(:focus-within, [data-look='focus'])::after {
+        inset: 0;
+        border-width: 2px;
+      }
+
+      &:is([data-invalid], :has([data-invalid]))::after {
+        inset: -1px;
+        border: 1px solid var(--ui-color-danger-text);
+        border-radius: calc(var(--_ring-radius) - 2px);
+      }
+
+      /* A line below the words. With the focus it is the ring of every wrong field. */
+      &[data-appearance='plain']:is([data-invalid], :has([data-invalid])):not(
+          :focus-within,
+          [data-look='focus']
+        )::after {
+        inset: 0 4px;
+        border-width: 0 0 1px;
+        border-radius: 0;
+      }
+
+      &:is([data-invalid], :has([data-invalid])):is(:focus-within, [data-look='focus'])::after {
+        inset: calc(0.5px - var(--cup-ring));
+        border: var(--cup-ring) solid color-mix(in srgb, var(--ui-color-danger-text) 60%, transparent);
+        border-radius: var(--_ring-radius);
+      }
+
+      &[data-readonly]:not([data-appearance='cell'], [data-appearance='plain']) {
+        background: none;
+        box-shadow: inset 0 0 0 0.5px var(--ui-color-border);
+      }
+
+      &[data-disabled] {
+        background: var(--cup-field-off);
+        box-shadow: var(--cup-edge-field-off);
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+
+      &[data-disabled]:not([data-appearance='form']) {
+        background: none;
+        box-shadow: none;
+      }
+
+      /* A screen with one pixel per point has no half pixels: without this the field has no edge on white. */
+      @media (resolution < 1.5dppx) {
+        &[data-appearance='form']:not([data-readonly]) {
+          box-shadow:
+            var(--cup-edge-field),
+            inset 0 0 0 1px var(--ui-color-separator);
+        }
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid ButtonBorder;
+
+        /* The browser paints a ground behind the words, and in a low well that covers the edge. An outline lies above it. */
+        outline: 1px solid ButtonBorder;
+        outline-offset: -1px;
+
+        /* There is no red here, so a wrong value has a thicker edge. */
+        &:is([data-invalid], :has([data-invalid])) {
+          outline-width: 2px;
+        }
+
+        &:is(:focus-within, [data-look='focus'])::after {
+          border-color: Highlight;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          outline-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+
+    /* In a toolbar: a line around it and no ground. */
+    [data-slot='app-shell-bar'] [data-slot='field-frame'][data-kind='search'][data-appearance='form'] {
+      background: none;
+      box-shadow: inset 0 0 0 1px var(--cup-toolbar-field-line);
+
+      /* The drawings in it are toolbar icons. */
+      > :is([data-slot='text-field-prefix'], [data-slot='text-field-clear']) {
+        color: var(--cup-toolbar-icon);
+      }
+
+      :scope[data-window='inactive'] & > [data-slot='text-field-input'] {
+        --ui-color-text-placeholder: var(--cup-title);
+      }
+    }
+
+    /* At the top of a sidebar: a grey ground. */
+    :is([data-pane='sidebar'], [data-slot='app-shell-drawer'])
+      [data-slot='field-frame'][data-kind='search'][data-appearance='form'] {
+      background: var(--cup-tile);
+      box-shadow: inset 0 0 0 0.5px var(--ui-color-separator);
+    }
+
+    /* In a settings row the value stands at the end, without a frame until it is used. */
+    [data-slot='form-section']
+      [data-slot='field'][data-orientation='horizontal']
+      [data-slot='field-frame']:is([data-kind='text'], [data-kind='number'])[data-appearance='form'] {
+      /* As wide as what is in it, or two letters stand at the end of a box over the whole row. */
+      inline-size: fit-content;
+      min-inline-size: min(100%, 240px);
+      max-inline-size: 100%;
+
+      > input {
+        field-sizing: content;
+      }
+
+      /* Beside its stepper. */
+      &[data-kind='number'] {
+        flex: 0 1 auto;
+        min-inline-size: 0;
+
+        > input {
+          min-inline-size: 5ch;
+        }
+      }
+
+      /* The words end where the other controls end, and not the edge that is only there while people type. */
+      &[data-kind='text'] {
+        margin-inline-end: -3px;
+      }
+
+      &:not(:focus-within, [data-look='focus'], :hover) {
+        background: none;
+        box-shadow: none;
+      }
+
+      &:not(:focus-within, [data-look='focus']) [data-slot='text-field-input'] {
+        text-align: end;
+      }
+
+      &[data-disabled] {
+        background: none;
+        box-shadow: none;
+      }
+    }
+
+    /* As high as its text, which brings its own padding: the scrollbar stands at the edge. */
+    [data-slot='field-frame'][data-kind='area'][data-appearance][data-size] {
+      block-size: auto;
+      padding: 0;
+      gap: 0;
+    }
+
+    [data-slot='field-frame'][data-kind='area']:is([data-appearance='chip'], [data-appearance='plain']) {
+      min-block-size: var(--ui-control-sm);
+    }
+  }
+}

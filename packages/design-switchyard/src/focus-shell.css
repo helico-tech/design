@@ -1,0 +1,98 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    /* The drawing board of this design: a fine grid of dots, with one tray card on it. */
+    [data-slot='focus-shell'] {
+      container: sy-focus-shell / inline-size;
+      gap: var(--ui-space-xl);
+      padding: var(--ui-space-2xl) var(--ui-space-lg);
+      background: radial-gradient(circle, var(--sy-dot) 1px, transparent 1.5px) center top / 20px 20px
+        var(--ui-color-canvas);
+
+      @media (forced-colors: active) {
+        background-image: none;
+      }
+    }
+
+    /* The same tray as a card on a page: the name on the tray, the task on the sheet. */
+    [data-slot='focus-shell-panel'] {
+      inline-size: 400px;
+      padding: 3px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-raised);
+      box-shadow: var(--ui-shadow-raised);
+
+      /* A phone has no room for a card on a board: the page itself is the task. The canvas also covers the dots. */
+      @container sy-focus-shell (inline-size < 480px) {
+        gap: var(--ui-space-xl);
+        inline-size: 100%;
+        padding: 0;
+        border: 0;
+        background: var(--ui-color-canvas);
+        box-shadow: 0 0 0 100vmax var(--ui-color-canvas);
+      }
+    }
+
+    [data-slot='focus-shell-header'] {
+      display: flex;
+      flex-direction: column;
+      padding: var(--ui-space-xl) 28px 20px;
+
+      @container sy-focus-shell (inline-size < 480px) {
+        padding: 0;
+      }
+    }
+
+    [data-slot='focus-shell-brand'] {
+      margin-block-end: var(--ui-space-lg);
+      color: var(--ui-color-brand-text);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='focus-shell-title'] {
+      color: var(--sy-text-strong);
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xl);
+      letter-spacing: -0.01em;
+      text-wrap-style: balance;
+    }
+
+    [data-slot='focus-shell-description'] {
+      margin-block-start: var(--ui-space-xs);
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='focus-shell-body'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-lg);
+      padding: var(--ui-space-xl) 27px 27px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-raised);
+
+      @container sy-focus-shell (inline-size < 480px) {
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+      }
+    }
+
+    /* On the board, words need a ground without dots. */
+    [data-slot='focus-shell-legal'] {
+      padding: var(--ui-space-xs) var(--ui-space-sm);
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-canvas);
+      max-inline-size: 400px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-align: center;
+      text-wrap-style: balance;
+    }
+  }
+}

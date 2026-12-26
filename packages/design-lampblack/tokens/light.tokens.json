@@ -985,6 +985,34 @@
     }
   },
   "lb": {
+    "knob": {
+      "$type": "color",
+      "$description": "The part that moves in a switch and a slider. Not on-accent, which turns dark on a yellow accent.",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [1, 0, 0],
+        "alpha": 1
+      }
+    },
+    "edge-knob": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.22 },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 0, "unit": "px" },
+          "blur": { "value": 0, "unit": "px" },
+          "spread": { "value": 0.5, "unit": "px" }
+        },
+        {
+          "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.2 },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 2, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
     "overlay-high": {
       "$type": "color",
       "$description": "A list on top of a dialog. In the dark it is lighter than the dialog, or it would not come forward.",

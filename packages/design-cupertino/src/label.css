@@ -1,0 +1,36 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='label'] {
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      cursor: default;
+      user-select: none;
+      -webkit-user-select: none;
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='label-required'] {
+      margin-inline-start: 2px;
+      color: var(--ui-color-danger-text);
+    }
+
+    [data-slot='label-optional'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='label'][data-disabled] > * {
+      color: inherit;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='label'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

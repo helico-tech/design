@@ -22,6 +22,11 @@
       user-select: none;
       -webkit-user-select: none;
 
+      /* It is higher for a finger, so wider too. */
+      @media (pointer: coarse) {
+        padding-inline: 16px;
+      }
+
       /* The pointer target may be higher than the button: 24 px, or 44 px for a finger. */
       &::after {
         position: absolute;

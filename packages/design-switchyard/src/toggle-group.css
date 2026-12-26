@@ -1,0 +1,105 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    /* One ring around all of them, with a hairline between two. */
+    [data-slot='toggle-group'] {
+      --_radius: var(--ui-radius-lg);
+      --_gap: 2px;
+
+      gap: var(--_gap);
+      border-radius: var(--_radius);
+
+      &[data-size='xs'] {
+        --_gap: 1px;
+        --_radius: var(--ui-radius-md);
+      }
+
+      &[data-size='sm'] {
+        --_radius: var(--ui-radius-md);
+      }
+
+      &[data-size='lg'] {
+        --_gap: var(--ui-space-xs);
+      }
+
+      /* Apart from each other, so they may stand on two lines. */
+      &[data-variant='ghost'] {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+
+      &[data-variant='secondary'] {
+        --_gap: 1px;
+
+        background: var(--sy-control);
+        box-shadow: var(--ui-shadow-control);
+      }
+
+      &[data-variant='secondary'][data-disabled] {
+        background: var(--ui-color-sunken);
+        box-shadow: var(--ui-shadow-raised);
+      }
+    }
+
+    /* A short word that is alone on the last line is wide enough for a finger. */
+    @media (pointer: coarse) {
+      [data-slot='toggle-group'][data-variant='ghost'] > [data-slot='toggle']:not([data-icon-only]) {
+        min-inline-size: calc(var(--ui-target-size) - var(--_gap));
+      }
+    }
+
+    /* The pointer targets meet halfway between two, so that none takes a press on the other. */
+    [data-slot='toggle-group'] > [data-slot='toggle']::after {
+      inset-inline: calc(var(--_gap) / -2 - 1px);
+    }
+
+    [data-slot='toggle-group'][data-variant='secondary'][data-disabled] > [data-slot='toggle']::before {
+      background: var(--ui-color-separator);
+    }
+
+    [data-slot='toggle-group'][data-variant='secondary'] > [data-slot='toggle'] {
+      --_edge: none;
+
+      border-radius: 0;
+      box-shadow: none;
+
+      &:first-child {
+        border-start-start-radius: var(--_radius);
+        border-end-start-radius: var(--_radius);
+      }
+
+      &:last-child {
+        border-start-end-radius: var(--_radius);
+        border-end-end-radius: var(--_radius);
+      }
+
+      + [data-slot='toggle']::before {
+        position: absolute;
+        inset-block: -1px;
+        inset-inline-start: -2px;
+        inline-size: 1px;
+        background: var(--ui-color-border);
+        content: '';
+      }
+
+      /* The ring lies on the line between two, and is round as all others. */
+      &:is(:focus-visible, [data-look='focus']) {
+        border-radius: var(--ui-radius-sm);
+        outline-offset: 0;
+
+        &::before {
+          background: none;
+        }
+
+        &:first-child {
+          border-start-start-radius: var(--_radius);
+          border-end-start-radius: var(--_radius);
+        }
+
+        &:last-child {
+          border-start-end-radius: var(--_radius);
+          border-end-end-radius: var(--_radius);
+        }
+      }
+    }
+  }
+}

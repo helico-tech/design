@@ -221,6 +221,10 @@
     &[data-width='720'] {
       inline-size: 736px;
     }
+
+    &[data-height='160'] {
+      block-size: 176px;
+    }
   }
 
   .kit-matrix .kit-specimen {
@@ -275,6 +279,7 @@
     & iframe {
       display: block;
       inline-size: 100%;
+      max-inline-size: 100%;
       margin-block-start: var(--ui-space-xs);
       border: 1px solid var(--ui-color-border);
     }
@@ -299,6 +304,10 @@
       block-size: 640px;
     }
 
+    & iframe[data-height='1080'] {
+      block-size: 1080px;
+    }
+
     & iframe[data-height='720'] {
       block-size: 720px;
     }
@@ -312,7 +321,7 @@
     }
   }
 
-  .scene:not([data-component='toolbar'], :has([data-slot='app-shell'])) {
+  .scene:not([data-component='toolbar'], [data-component='focus-shell'], :has([data-slot='app-shell'])) {
     padding: var(--ui-space-2xl);
   }
 

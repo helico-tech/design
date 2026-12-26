@@ -5,6 +5,7 @@ import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import type * as React from 'react';
 import { type ControlSize, useControlSize } from '../core/control-size';
+import { useDisabled } from '../core/disabled-context';
 import { useDesign } from '../design/provider';
 import { Icon } from '../icons/icon';
 import type { buttonSpec } from './button.spec';
@@ -39,11 +40,12 @@ export function Button({
   icon,
   iconEnd,
   loading = false,
-  disabled = false,
+  disabled: ownDisabled,
   children,
   ...props
 }: ButtonProps): React.ReactElement {
   const controlSize = useControlSize(size);
+  const disabled = useDisabled(ownDisabled);
   const { strings } = useDesign();
   return (
     <BaseButton

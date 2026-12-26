@@ -1,0 +1,77 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* One small window in the middle, as an app that asks for a password when it starts. */
+    [data-slot='focus-shell'] {
+      container: cup-focus-shell / inline-size;
+      gap: var(--ui-space-xl);
+      padding: var(--ui-space-2xl) var(--ui-space-lg);
+      background: var(--ui-color-canvas);
+    }
+
+    [data-slot='focus-shell-panel'] {
+      gap: var(--ui-space-lg);
+      inline-size: 340px;
+      padding: var(--ui-space-xl);
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-overlay);
+      /* It lies on the page, not over it: the small print below stays out of its shadow. */
+      box-shadow: var(--ui-shadow-overlay);
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+
+      /* A phone has no room for a window: the page itself is the task. */
+      @container cup-focus-shell (inline-size < 480px) {
+        inline-size: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+      }
+    }
+
+    [data-slot='focus-shell-header'] {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    [data-slot='focus-shell-brand'] {
+      margin-block-end: var(--ui-space-md);
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='focus-shell-title'] {
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xl);
+      text-wrap-style: balance;
+    }
+
+    [data-slot='focus-shell-description'] {
+      margin-block-start: var(--ui-space-xs);
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: balance;
+    }
+
+    [data-slot='focus-shell-body'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-md);
+    }
+
+    [data-slot='focus-shell-legal'] {
+      max-inline-size: 340px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-align: center;
+      text-wrap-style: balance;
+    }
+  }
+}

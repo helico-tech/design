@@ -1,0 +1,210 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* @unstyled segmented-control-thumb: each segment is a pill of its own, so nothing slides below them */
+
+    /* The free pills of the views of a page, all of the same width. The chosen one has full ink. */
+    [data-slot='segmented-control'] {
+      --_size: var(--ui-control-md);
+      --_inset: 11px;
+      --_gap: var(--ui-space-xs);
+
+      display: inline-grid;
+      grid-auto-columns: 1fr;
+      /* In a row it does not give way: words that are gone help nobody. In a place that is narrower they end in dots. */
+      min-inline-size: fit-content;
+      grid-auto-flow: column;
+      gap: var(--_gap);
+      block-size: var(--_size);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+      vertical-align: middle;
+      user-select: none;
+      -webkit-user-select: none;
+
+      &[data-full-width] {
+        display: grid;
+      }
+
+      /* A table asks how small it can be, and the answer is not "without words". */
+      :is(td, th) &:not([data-full-width]) {
+        min-inline-size: max-content;
+      }
+
+      &[data-size='sm'] {
+        --_size: var(--ui-control-sm);
+        --_inset: 9px;
+        --_gap: 3px;
+      }
+
+      &[data-size='lg'] {
+        --_size: var(--ui-control-lg);
+        --_inset: 13px;
+        --_gap: 6px;
+
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      /* In the bar of a phone, with a search beside it, the words need the room more than the air around them. */
+      [data-narrow] [data-part='views'] & {
+        --_inset: 7px;
+      }
+
+      /* At the end of a row of settings, as a switch. */
+      [data-slot='field'][data-orientation='horizontal'] > [data-slot='field-control'] > &:not([data-full-width]) {
+        display: grid;
+        inline-size: fit-content;
+
+        @container not (inline-size < 480px) {
+          margin-inline-start: auto;
+        }
+      }
+
+      &[data-invalid] {
+        > [data-slot='segment'] {
+          --_edge: var(--ui-color-danger);
+        }
+      }
+    }
+
+    [data-slot='segment'] {
+      --_face: var(--lb-fill);
+      --_text: var(--ui-color-text-secondary);
+      --_edge: var(--lb-control-edge);
+
+      gap: 6px;
+      padding-inline: var(--_inset);
+      border: 1px solid var(--_edge);
+      border-radius: var(--lb-radius-control);
+      background: var(--_face);
+      color: var(--_text);
+      cursor: pointer;
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease-standard),
+        color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* The pointer target may be larger than the picture: 24 px, or 44 px for a finger. */
+      &::after {
+        position: absolute;
+        inset: min(-1px, (100% - var(--ui-target-size)) / 2) calc(var(--_gap) / -2 - 1px);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--lb-fill-hover);
+        --_text: var(--ui-color-text);
+
+        transition-duration: 0s;
+      }
+
+      &:is(:active, [data-look='active'], [data-checked]) {
+        --_face: var(--lb-fill-active);
+        --_text: var(--ui-color-text);
+
+        transition-duration: 0s;
+      }
+
+      /* Only seen with more contrast: a grey ground alone does not say enough. */
+      &[data-checked] {
+        --_edge: var(--lb-on-edge);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 2;
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      /* Not to change: only the chosen one has a ground. */
+      &[data-readonly] {
+        --_face: transparent;
+        --_edge: var(--ui-color-separator);
+        --_text: var(--ui-color-text-secondary);
+
+        cursor: default;
+
+        &[data-checked] {
+          --_face: var(--lb-fill);
+          --_edge: var(--ui-color-border);
+          --_text: var(--ui-color-text);
+        }
+      }
+
+      &[data-disabled] {
+        --_face: var(--lb-fill);
+        --_text: var(--ui-color-text-disabled);
+
+        cursor: default;
+
+        &[data-checked] {
+          --_face: var(--lb-fill-active);
+        }
+      }
+    }
+
+    /* Level with a field on the same line, as a button. An icon alone stays in the middle. */
+    [data-slot='segmented-control'][data-size='md'] > [data-slot='segment'] {
+      padding-block-start: 1px;
+
+      &:has(> [data-slot='segment-icon']:only-child) {
+        padding-block-start: 0;
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+    }
+
+    [data-slot='segment-icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+
+      &:not(:only-child) {
+        margin-inline-start: -2px;
+      }
+
+      [data-size='lg'] & {
+        --lb-stroke: 2;
+
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+    }
+
+    [data-slot='segment-label'] {
+      min-inline-size: 0;
+    }
+
+    @media (forced-colors: active) {
+      /* No colour is left to say it, so a line around all of them does. */
+      [data-slot='segmented-control'][data-invalid] {
+        border-radius: var(--lb-radius-control);
+        outline: 1px solid CanvasText;
+        outline-offset: 3px;
+      }
+
+      [data-slot='segment'] {
+        border-color: ButtonBorder;
+
+        &[data-checked]:not([data-disabled]) {
+          border-color: Highlight;
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+
+          &[data-checked] {
+            border-width: 2px;
+          }
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+        }
+      }
+    }
+  }
+}

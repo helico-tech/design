@@ -1,10 +1,14 @@
 export const componentStates = [
   'active',
   'checked',
+  'complete',
   'disabled',
+  'dragging',
+  'empty',
   'focus',
   'highlighted',
   'hover',
+  'indeterminate',
   'invalid',
   'loading',
   'open',
@@ -12,6 +16,7 @@ export const componentStates = [
   'readonly',
   'selected',
   'struck',
+  'target',
 ] as const;
 export type ComponentState = (typeof componentStates)[number];
 

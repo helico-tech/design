@@ -106,3 +106,19 @@ export function cornerRadius(face: Face): number {
   }
   return Math.sqrt(missing / 4 / (1 - Math.PI / 4));
 }
+
+/** One part of a picture. For a control with more than its face in it: a box with words, a knob on a line. */
+export function part(
+  lab: Float32Array,
+  width: number,
+  height: number,
+  { x, y, w, h }: Rect,
+): [Float32Array, number, number] {
+  if (x < 0 || y < 0 || x + w > width || y + h > height) throw new Error('The face lies outside the picture.');
+  const result = new Float32Array(w * h * 3);
+  for (let row = 0; row < h; row++) {
+    const start = ((y + row) * width + x) * 3;
+    result.set(lab.subarray(start, start + w * 3), row * w * 3);
+  }
+  return [result, w, h];
+}

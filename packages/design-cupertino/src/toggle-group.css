@@ -1,0 +1,127 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* One push button that is cut in parts. */
+    [data-slot='toggle-group'] {
+      --_radius: var(--ui-radius-md);
+      --_line: 11px;
+      --_gap: 2px;
+      --_inset: 5.75px;
+
+      gap: var(--_gap);
+      border-radius: var(--_radius);
+
+      &[data-size='xs'] {
+        --_radius: calc(var(--ui-radius-sm) - 1px);
+        --_line: 7px;
+        --_inset: 4.75px;
+      }
+
+      &[data-size='sm'] {
+        --_radius: var(--ui-radius-sm);
+        --_line: 9px;
+        --_inset: 4.75px;
+      }
+
+      &[data-size='lg'] {
+        --_radius: var(--ui-radius-lg);
+        --_line: 15px;
+        --_inset: 6.75px;
+      }
+
+      @media (pointer: coarse) {
+        &[data-size] {
+          --_inset: 10px;
+        }
+      }
+
+      /* Apart from each other, so they may stand on two lines. */
+      &[data-variant='ghost'] {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+
+      &[data-variant='secondary'] {
+        --_gap: 0px;
+
+        background: var(--cup-face);
+        box-shadow: var(--ui-shadow-control);
+      }
+
+      &[data-variant='secondary'][data-disabled] {
+        background: var(--cup-face-off);
+        box-shadow: var(--cup-edge-off);
+      }
+    }
+
+    /* A short word that is alone on the last line is wide enough for a finger. */
+    @media (pointer: coarse) {
+      [data-slot='toggle-group'][data-variant='ghost'] > [data-slot='toggle']:not([data-icon-only]) {
+        min-inline-size: calc(var(--ui-target-size) - var(--_gap));
+      }
+    }
+
+    /* The pointer targets meet halfway between two, so that none takes a press on the other. */
+    [data-slot='toggle-group'] > [data-slot='toggle']::after {
+      inset-inline: calc(var(--_gap) / -2);
+    }
+
+    [data-slot='toggle-group'][data-variant='secondary'] > [data-slot='toggle'] {
+      border-radius: 0;
+
+      &:not([data-pressed]) {
+        --_face: transparent;
+
+        box-shadow: none;
+      }
+
+      &:first-child {
+        border-start-start-radius: var(--_radius);
+        border-end-start-radius: var(--_radius);
+      }
+
+      &:last-child {
+        border-start-end-radius: var(--_radius);
+        border-end-end-radius: var(--_radius);
+      }
+
+      /* A ring has round corners, also in the middle. */
+      &:is(:focus-visible, [data-look='focus']) {
+        border-radius: var(--_radius);
+      }
+
+      /* Words stand closer to the line than in a button alone. */
+      &:not([data-icon-only]) {
+        padding-inline: var(--_inset);
+      }
+
+      /* An icon alone has the room of a button around it. */
+      &[data-icon-only] {
+        inline-size: calc(var(--_size) * 1.4);
+      }
+
+      + [data-slot='toggle']::before {
+        position: absolute;
+        inset-block: calc((100% - var(--_line)) / 2);
+        inset-inline-start: -0.5px;
+        inline-size: 1px;
+        background: var(--cup-toggle-divider);
+        content: '';
+      }
+
+      /* What is on has an edge of its own. */
+      &[data-pressed]::before,
+      &[data-pressed] + [data-slot='toggle']::before {
+        content: none;
+      }
+
+      /* Two that are on, side by side, would look like one. */
+      &[data-pressed]:not([data-disabled]) + [data-slot='toggle'][data-pressed]::before {
+        inset-block: 0;
+        background: var(--cup-accent-press-to);
+        content: '';
+      }
+    }
+  }
+}

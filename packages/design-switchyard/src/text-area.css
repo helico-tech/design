@@ -1,0 +1,79 @@
+@layer components {
+  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+    /* The first line stands where the line of a text field stands: (36 - 20) / 2, without the border. */
+    [data-slot='text-area-input'] {
+      --_height: var(--ui-control-md);
+      --_line: var(--ui-leading-ui-md);
+
+      --_air: calc((var(--_height) - var(--_line)) / 2 - 1px);
+
+      padding-block: var(--_air);
+      padding-inline: var(--_inset);
+      outline: none;
+      line-height: var(--_line);
+      scrollbar-width: thin;
+
+      /* Below the text and not in it, or a strip of the next line shows there when there is more than fits. */
+      &:not([data-fixed]) {
+        margin-block-end: var(--_air);
+        padding-block-end: 0;
+      }
+
+      [data-size='xs'] > & {
+        --_height: var(--ui-control-xs);
+        --_line: var(--ui-leading-ui-xs);
+      }
+
+      [data-size='sm'] > & {
+        --_height: var(--ui-control-sm);
+        --_line: var(--ui-leading-ui-sm);
+      }
+
+      [data-size='lg'] > & {
+        --_height: var(--ui-control-lg);
+      }
+
+      /* The text has 16 px there. Lines of it below each other need more room than one. */
+      @media (pointer: coarse) {
+        &,
+        [data-size] > & {
+          --_line: var(--ui-leading-ui-lg);
+        }
+      }
+
+      /* A chip and a cell are lower than a field in a form. */
+      [data-appearance='chip'][data-size='md'] > & {
+        --_height: calc(var(--ui-control-md) - 4px);
+      }
+
+      [data-appearance='cell'][data-size] > & {
+        --_height: var(--ui-control-sm);
+      }
+
+      [data-appearance='plain'][data-size='lg'] > & {
+        --_line: var(--ui-leading-ui-xl);
+      }
+
+      [data-disabled] > & {
+        --ui-color-text-placeholder: currentColor;
+      }
+    }
+
+    [data-slot='text-area-count'] {
+      padding: 0 var(--_inset) 7px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-xs);
+      user-select: none;
+
+      :is([data-size='xs'], [data-size='sm']) > & {
+        padding-block-end: 3px;
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+  }
+}
