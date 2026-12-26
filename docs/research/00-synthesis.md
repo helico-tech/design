@@ -1,7 +1,7 @@
 # Synthesis: what we build, what is still open, what can go wrong
 
 2026-12-26. Result of a completeness review of all files in this folder, `ui-survey/` and `tools/native-reference`.
-Order of authority: `000-owner-decisions.md`, then this file, then `native-probe.md` for measured Mac values, then the rest.
+Order of authority: `000-owner-decisions.md`, then `macos-15.md` for everything Cupertino, then this file, then the rest.
 
 Labels: **[R]** re-checked by this review (npm, GitHub, docs, pixels or a prototype). **[S]** taken from a source file, not repeated. **[A]** judgement.
 
@@ -103,6 +103,8 @@ The page surveys found these independently. Adding them later would change every
 
 ## 3. Cupertino
 
+**`macos-15.md` was written after this section and wins wherever they differ.** The values below are corrected to match it; take exact recipes, safe references and the review rubric from there.
+
 Owner decision 5 arrived during this review: **no Liquid Glass, the target is macOS 15 Sequoia.** `macos-hig.md` and most of `native-probe.md` describe macOS 27, so both now start with a table or note on what still counts.
 
 ### The reference set: `tools/native-reference/output/legacy-sdk15`
@@ -112,10 +114,10 @@ It is AppKit 27 drawing the old style, not a real Mac with macOS 15. I looked at
 | Part | Use it? |
 |---|---|
 | Buttons, checkbox, radio, switch, fields, pop-up, segmented, slider, stepper, progress, tabs, toolbar, sidebar, table | Yes, they look like macOS 15 [R] |
-| Window radius (16 in the set) | No. Use **10**: Macworld, 25 November 2026, gives 10 pt for versions before Tahoe. Press source, not Apple |
-| Alert (26 corners, capsule buttons, left-aligned) | No, this is the new style [R]. Before Tahoe the content was centred (Apple guideline quoted by mjtsai.com, 2020). Exact sizes unknown |
+| Window radius (16 in the set) | No. Use **10**, confirmed on genuine macOS 15.0 screenshots |
+| Alert (26 corners, capsule buttons, left-aligned) | No, this is the new style [R]. Radius 10, centred content, 28 px buttons with radius 6: `macos-15.md` 2.19 |
 | `glass` captures (29 light files) | No. Do not build |
-| Menu, popover, tooltip panel | Not checked against macOS 15 |
+| Menu, popover | Values in `macos-15.md` 2.15 and 2.16, no local pixel reference. Tooltip is mostly assumed |
 | `layers/*.json` | Boxes only. Control faces are bitmaps, so fills, radii and shadows must be read from the PNGs [R] |
 
 **The goal is reachable [R].** A first CSS version in WebKit against this set: push button mean error 0.74/255 (max 11), blue default button 2.12 (max 20). Chromium stays at 16 to 19 because it draws glyphs differently. Against the macOS 27 set the same method reached 0.08.
@@ -130,10 +132,10 @@ It is AppKit 27 drawing the old style, not a real Mac with macOS 15. I looked at
 | Default button | Gradient `#2891FF` to `#007AFF` / `#1768E6` to `#145ECE` |
 | Control heights | 13, 16, 20, 28 (mini to large; extra large is also 28). Text field 21, square corners. Search 22. Segmented 22, white raised segment |
 | Checkbox, switch, slider knob | 14; 38x22 with a round knob; 20 round |
-| Toolbar | 52 high, bare icons, line below, `#FDFDFD` / `#363636` |
-| Sidebar | `#E9E9E9` / `#282828`; rows 24, 28, 32; selection inset 10, `#D0D0D0` / `#414141`, semibold |
+| Toolbar | 52 high, bare icons, line below, `#F3F3F3` / `#363636` |
+| Sidebar | `#E9E9E9` / `#282828`; rows 24, 28, 32; selection inset 10, regular weight; accent when the sidebar has focus, else `#D0D0D0` / `#414141` |
 | Table | Rows 24, header 28, selection `#0064E1` / `#0059D2`, inset with rounded ends |
-| Window background | `#ECECEC` / `#323232`; settings page `#F6F6F6` / `#282828` |
+| Window background | `#ECECEC` / `#323232`; the settings page uses the same light value |
 
 ### Decisions
 
@@ -145,11 +147,11 @@ It is AppKit 27 drawing the old style, not a real Mac with macOS 15. I looked at
 | Other accents | White text on the selected row fails for pink, orange, yellow, green and graphite in light. Ship blue, purple and red first |
 | Corners | Plain `border-radius`. Never the `squircle` keyword |
 | Page shell | Fill the viewport in real apps, no fake traffic lights. Window frame only in demos |
-| Sidebar selection | Always grey, semibold, coloured icon. Accent rows only in lists and tables |
+| Sidebar selection | As in macOS 15: accent while the sidebar has keyboard focus, grey otherwise, regular weight, coloured icon |
 | Pointer targets | 20 px controls are below the 24 px of WCAG 2.2 (2.5.8) unless spacing makes up for it. Check spacing in tests; larger sizes for touch |
 | Scoring | WebKit, five axes, ratchet per case (`hillclimb.md`). One reference tool |
 
-Rubric changes (`macos-hig.md` 14): items 1 and 10 use radius 10; 2 and 4 use bare icons in a 52 px bar and 20 px spacing of the traffic lights; 20 becomes "white controls with a thin edge and soft shadow"; 21 to 23 become "no Liquid Glass anywhere; blur only in sidebar and menus"; 25 becomes "regular controls are 20 high, large 28"; 47 drops the word glass.
+The rubric to use is `macos-15.md` part 4. Older note on `macos-hig.md` 14: items 1 and 10 use radius 10; 2 and 4 use bare icons in a 52 px bar and 20 px spacing of the traffic lights; 20 becomes "white controls with a thin edge and soft shadow"; 21 to 23 become "no Liquid Glass anywhere; blur only in sidebar and menus"; 25 becomes "regular controls are 20 high, large 28"; 47 drops the word glass.
 
 ## 4. Second design
 
@@ -220,7 +222,7 @@ The generator writes one item per component and design: shared `.tsx` plus that 
 3. Storybook running each story once per design is untested.
 4. `core/lattice` (rows and columns virtual, frozen edges) has no prototype. Needed before wave 4.
 5. No performance number exists for WebKit pages or for the real canvas scene.
-6. **No real macOS 15 reference exists** for the alert, menu, popover, tooltip, hover and window shadow (open choice 6). The fidelity score must leave these out until then.
+6. **No local macOS 15 pixel reference exists** for the alert, menu, popover, tooltip and hover. `macos-15.md` has values for the first three, taken from genuine screenshots. The fidelity score leaves all of them out.
 7. The scoring loop reads box, fill and radius from layer data for macOS 27. For the macOS 15 set it needs its own pixel reader. `./run.sh` without arguments also deletes that set, so run `./run.sh legacy` after it.
 8. About 200 component names are in the inventory, and the surveys add many more. No merged list exists. Make it from wave 0 to 3 pages only.
 

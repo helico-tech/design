@@ -17,3 +17,8 @@ These come from the repo owner. They override any recommendation in the other re
    - No SVG displacement, no `glass` variant or token, not even as an option.
    - The classic macOS sidebar and menu blur (plain background blur plus tint) is part of the Sequoia look and is not Liquid Glass. It stays subtle, and has an opaque fallback.
    - Fidelity is scored against the macOS 15 style captures in `tools/native-reference`, not the macOS 27 ones. Those captures are AppKit 27 in compatibility mode, so values that differ from real macOS 15 (window radius is known to) must be corrected from macOS 15 sources.
+6. **Third design: one inspired by Linear (2026-12-26).** Consequences:
+   - The order is Cupertino, Switchyard (Cloudflare-inspired), then the Linear-inspired design. Every component must then be complete in all three.
+   - It gets its own original name. No Linear name, logo, icons, illustrations, copy or proprietary fonts in packages or the showcase.
+   - It is the real test of decision 4: it must be added as a design package only. Any change it forces in `packages/ui` is a contract defect to record in an ADR.
+   - It starts after the wave 0 contract is reviewed and fixed. Wave 0 agents must not build it, but must not block it either.

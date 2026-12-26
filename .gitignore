@@ -17,3 +17,6 @@ tools/native-reference/.build/
 
 # Describes the owner's other projects
 docs/research/consumers.md
+
+# Screenshots for the private gallery (tools/gallery)
+.shots/
