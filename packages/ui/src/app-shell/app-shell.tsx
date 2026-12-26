@@ -5,7 +5,7 @@ import * as React from 'react';
 import { type Breadcrumb, Breadcrumbs } from '../breadcrumbs/breadcrumbs';
 import { LayerBoundary } from '../core/boundaries';
 import { ControlSizeProvider } from '../core/control-size';
-import { createRoom, type Room, RoomContext } from '../core/room';
+import { createRoom, isCut, type Room, RoomContext } from '../core/room';
 import { useControlled } from '../core/use-controlled';
 import { useElementWidth } from '../core/use-element-width';
 import { useScrollTabStop } from '../core/use-scroll-tab-stop';
@@ -122,7 +122,7 @@ function Row({ row, parts }: { row: ShellRow; parts: Parts }): React.ReactElemen
   const rooms = React.useMemo((): Partial<Record<ShellPart, Room>> & { others: Room } => {
     const others = createRoom(element, () => {
       const title = element?.querySelector('[data-slot="app-shell-title"]');
-      return title ? title.scrollWidth > title.clientWidth : false;
+      return title ? isCut(title) : false;
     });
     const own = { ...others, crowded: () => false };
     return { others, viewActions: { ...own, order: 2 }, views: { ...own, order: 3, keepsPressed: true } };

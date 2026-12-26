@@ -216,10 +216,9 @@ describe.each(designs)('AppShell in $id', (design) => {
     await settleSize();
     expect(shownParts()).toContain('account');
     expect(misplaced()).toEqual([]);
-    const title = slot('app-shell-title');
-    if (width === 390) expect(showsAllWords(title)).toBe(true);
-    // Next to a main action in words the last letter may go on the smallest phone.
-    else expect(title.getBoundingClientRect().width).toBeGreaterThan(0.9 * title.scrollWidth);
+    expect(showsAllWords(slot('app-shell-title'))).toBe(true);
+    // As a sign without words, or in the menu. Never without a name.
+    await expect.element(page.getByRole('button', { name: /Add crossing|More actions/ }).first()).toBeVisible();
   });
 
   test('a path without room shows the whole name of the level above when there is room for that', async () => {
