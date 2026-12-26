@@ -10,6 +10,7 @@
     "shots": "playwright test --grep @shots"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "catalog:",
     "@helico-tech/design-build": "workspace:*",
     "@helico-tech/design-cupertino": "workspace:*",
     "@helico-tech/design-switchyard": "workspace:*",
