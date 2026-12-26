@@ -653,6 +653,32 @@ describe.each(designs)('AppShell in $id', (design) => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
   });
 
+  test('makes room again when the font of the title comes late', async () => {
+    await page.viewport(390, 700);
+    await renderShell(design, {
+      title: '17:40 Sundholm',
+      subtitle: undefined,
+      actions: ['Print', 'Copy', 'Berth'].map((name) => (
+        <ToolbarButton key={name} icon={icon}>
+          {name}
+        </ToolbarButton>
+      )),
+    });
+    await settleSize();
+    const title = slot('app-shell-title');
+    const hidden = (): number => document.querySelectorAll('[data-action][data-overflow]').length;
+    const before = hidden();
+    // Wider letters in a box that already has all the room it can get, as when the real font replaces another one.
+    title.style.letterSpacing = '0.4em';
+    document.fonts.dispatchEvent(new Event('loadingdone'));
+    await settleSize();
+    const after = hidden();
+    await page.viewport(391, 700);
+    await settleSize();
+    expect(after).toBe(hidden());
+    expect(after).toBeGreaterThanOrEqual(before);
+  });
+
   test('the search gets smaller before a name is cut', async () => {
     const one = withShell(design, {
       regular: {

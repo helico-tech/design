@@ -1,0 +1,106 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='field'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+
+      &:is([data-appearance='cell'], [data-appearance='chip']) {
+        block-size: 100%;
+      }
+
+      /* Room for a name in the line. A small control in an inspector needs it too. */
+      &:not([data-appearance='cell'], [data-appearance='chip'])
+        :is([data-slot='text-field'], [data-slot='select-trigger']) {
+        block-size: var(--rp-field);
+
+        &:is([data-size='xs'], [data-size='sm']) {
+          block-size: calc(var(--rp-field) - 4px);
+          --_inset: var(--ui-space-md);
+          --_start: var(--ui-space-md);
+        }
+      }
+    }
+
+    [data-slot='field-label'] {
+      color: var(--ui-color-text-secondary);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--rp-weight-lettering);
+      line-height: 16px;
+      letter-spacing: var(--rp-tracking-capitals);
+      text-transform: uppercase;
+    }
+
+    /* The name stands in a gap of the top edge. If it needs two lines, the last one stands in the gap. */
+    [data-slot='field'][data-orientation='vertical'] > [data-slot='field-label']:not([data-visually-hidden]) {
+      z-index: 1;
+      justify-self: start;
+      max-inline-size: calc(100% - 16px);
+      margin-block-end: -8px;
+      margin-inline-start: 7px;
+      padding-inline: 5px;
+      background: var(--rp-ground);
+    }
+
+    [data-slot='field-required'] {
+      margin-inline-start: 2px;
+      color: var(--ui-color-danger-text);
+    }
+
+    /* The frame that a design draws around the control. */
+    [data-slot='field-control'] {
+      position: relative;
+    }
+
+    [data-slot='field-description'] {
+      margin-block-start: 6px;
+      padding-inline-start: 13px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='field-error'] {
+      display: flex;
+      gap: 6px;
+      margin-block-start: 6px;
+      padding-inline-start: 13px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='field-error-text'] {
+      min-inline-size: 0;
+    }
+
+    /* Name beside the control, on the middle line of the box. */
+    [data-slot='field'][data-orientation='horizontal']:not([data-appearance='cell'], [data-appearance='chip']) {
+      grid-template-columns: minmax(112px, 1fr) minmax(0, 2fr);
+      column-gap: var(--ui-space-lg);
+
+      > [data-slot='field-label'] {
+        align-self: start;
+        margin-block-start: calc((var(--rp-field) - 16px) / 2);
+      }
+
+      > :not([data-slot='field-label']) {
+        grid-column: 2;
+      }
+    }
+
+    [data-slot='field'][data-invalid] > [data-slot='field-label'] {
+      color: var(--ui-color-danger-text);
+    }
+
+    [data-slot='field'][data-disabled] > [data-slot='field-label'] {
+      color: var(--ui-color-text-disabled);
+    }
+  }
+}

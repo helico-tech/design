@@ -10,8 +10,11 @@
   },
   "dependencies": {
     "@fontsource-variable/geist-mono": "catalog:",
+    "@fontsource-variable/ibm-plex-sans": "catalog:",
     "@fontsource-variable/inter": "catalog:",
     "@fontsource-variable/jetbrains-mono": "catalog:",
+    "@fontsource-variable/national-park": "catalog:",
+    "@fontsource/ibm-plex-mono": "catalog:",
     "@helico-tech/design-cupertino": "workspace:*",
     "@helico-tech/design-switchyard": "workspace:*",
     "@helico-tech/ui": "workspace:*",

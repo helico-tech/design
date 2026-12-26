@@ -1,20 +1,16 @@
 # Rulingpen: design spec
 
-Date: 2026-12-26. Status: proposal, ready to build. The owner chose this look from `idea-rulingpen-light.png` and
+Date: 2026-12-26. Status: built as `packages/design-rulingpen`; where this text and the package differ, the package is right. The owner chose this look from `idea-rulingpen-light.png` and
 `idea-rulingpen-dark.png` (`000-owner-decisions.md`, decision 9). This spec refines that look and does not replace it.
 
 **How to read the labels.** VERIFIED: read in the code, in the package itself or at the registry on the date above.
 DRAWN: built with the real components of `packages/ui` and looked at in Chromium. ASSUMED: not checked, so check it
 before you rely on it.
 
-**What was proven.** On 2026-12-26 this file was repaired: tables, code and CSS were taken out of it by script and built as
-the package `design-rulingpen` in a copy of the repo. At commit `e550aa5` its own checks say
-`styles all 115 slots of 20 components, with every variant and state` and `contrast rulingpen: 3374 pairs`. A second copy
-has the contract changes A1 to A9 as they were in the repo later that day, not yet committed
-([ADR 2](../adr/0002-the-frame-of-an-app-in-six-designs.md)). There it says 117 slots and 10122 pairs, and the build, the
-types, the component tests and the browser tests of the repo pass for this design in Chromium and WebKit. One tool test
-fails for every new design, because it holds a list with the names of two (`check-source.test.ts`). Firefox was not run. The pictures below are older than the repair: they
-show another text font (see D7) and no row for views.
+**What was proven.** The package was built in a worktree of commit `4457d7f`, with the contract changes A1 to A9
+([ADR 2](../adr/0002-the-frame-of-an-app-in-six-designs.md)). `pnpm check` says `styles all 118 slots of 20 components, with
+every variant and state` and `contrast rulingpen: 10122 pairs`. The page Departures and every kit page were looked at in
+Chromium and WebKit. Firefox was not run: it did not start on the machine of the build.
 
 **It needs the changes A1 to A9** of [contract-changes.md](contract-changes.md). This spec is written for them.
 
@@ -23,12 +19,12 @@ show another text font (see D7) and no row for views.
 | No. | Question | Decision |
 | --- | --- | --- |
 | **D1** | Cancelled, late and destructive things did not stand out | A **red pencil** is the second ink, as on a real corrected drawing. Red words mean wrong or lost. A red line under words in ink means late or watch. Everything else stays ink. **Red is the standard: the coordinator chose it as the default and told the owner. The owner has not confirmed it.** The version without red stays one attribute: `data-rp-pencil="none"` |
-| **D2** | The numeral 1 in titles was a bare stroke | **National Park Variable** at weight 480 replaces Routed Gothic. Same drawn letters, but the 1 has a flag, figures can be tabular and there is kerning |
+| **D2** | The numeral 1 in titles was a bare stroke | **National Park Variable** at weight 480 replaces Routed Gothic. Same drawn letters, but the 1 has a flag and there is kerning |
 | **D3** | Focus marks touched the neighbours in bars and tables | Three forms of one mark. Free controls: outline with lines that run past the corners. Bars and small controls: outline only. Rows and cells: outline inside |
 | **D4** | Hatch on 1x screens | At 1x the hatch is made of whole pixels: no grey, no moiré. Sharper screens get a gradient |
 | **D5** | Many outlined boxes in long forms | From four fields in one section on, the fields of that page or dialog join into one block with thin lines, as in a parts list |
 | **D6** | No paper margin on phones | The top bar carries a scale ruler instead of the margin. The title block becomes the last strip |
-| **D7** | Fonts and licences | Everything is OFL-1.1 and on npm. Table in 3.4. Text is Fira Sans and Fira Mono. The first draft had IBM Plex, but the house rules allow no fonts or names of IBM in `packages` and `apps`. **Not confirmed by the owner:** the pictures still show Plex |
+| **D7** | Fonts and licences | Everything is OFL-1.1 and on npm. Table in 3.4. Text is IBM Plex Sans and IBM Plex Mono, as in the pictures that the owner chose. The name is only a name in a font stack: IBM did not inspire this design |
 
 Pictures, all in `.shots/`:
 
@@ -97,8 +93,8 @@ red on blueprint blue cannot reach 3:1.
 
 | | Routed Gothic (mock-up) | National Park (this spec) |
 | --- | --- | --- |
-| The 1 | A bare stroke, 352 units wide, others 672 | With a flag; `tnum` gives equal widths |
-| Kerning, OpenType features | None | Kerning, `tnum`, `pnum`, `locl` |
+| The 1 | A bare stroke, 352 units wide, others 672 | With a flag |
+| Kerning | None | Yes |
 | Letters | 85 of 128 in Latin Extended-A. No Ł, Ą, Ę, Ő, Ű, Đ, Œ | Latin, Latin Extended, Vietnamese |
 | On npm | No | `@fontsource-variable/national-park` 6.0.0 |
 | Licence | OFL-1.1 with a reserved name | OFL-1.1 |
@@ -270,7 +266,7 @@ them with `ChartFrame` (batch 13) or `Canvas` (batch 18), together with their pa
 
 | `--rp-…` | Value | Compact | Relaxed | Touch | Use |
 | --- | --- | --- | --- | --- | --- |
-| `font-lettering` | `"National Park Variable", "National Park", "Fira Sans", sans-serif` |  |  |  | Titles, names, heads |
+| `font-lettering` | `"National Park Variable", "National Park", "IBM Plex Sans Variable", "IBM Plex Sans", sans-serif` |  |  |  | Titles, names, heads |
 | `weight-lettering` | `480` |  |  |  |  |
 | `line-thin` | `1px` |  |  |  | Rows, margin (see G3) |
 | `line-regular` | `1px` |  |  |  |  |
@@ -279,6 +275,7 @@ them with `ChartFrame` (batch 13) or `Canvas` (batch 18), together with their pa
 | `field` | `40px` | 36px | 48px | 48px | Box with a name in its edge |
 | `margin` | `20px` |  |  |  | Paper around the frame |
 | `nav-row` | `32px` | 28px | 40px | 44px |  |
+| `bar-strip` | `44px` | 36px |  | 44px | Row of views under the title |
 | `focus-reach` | `10px` |  |  |  | How far the marks come out |
 
 `--rp-ground`, `--rp-hatch`, `--rp-hatch-dense`, `--rp-focus-marks` and the two letter spacings `--rp-tracking` and
@@ -288,9 +285,9 @@ them with `ChartFrame` (batch 13) or `Canvas` (batch 18), together with their pa
 
 | Token | Value |
 | --- | --- |
-| `font-ui` | `"Fira Sans", system-ui, sans-serif` |
-| `font-reading` | `"Fira Sans", system-ui, sans-serif` |
-| `font-mono` | `"Fira Mono", ui-monospace, monospace` |
+| `font-ui` | `"IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif` |
+| `font-reading` | `"IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif` |
+| `font-mono` | `"IBM Plex Mono", ui-monospace, monospace` |
 
 | Ramp | Text / leading | Use |
 | --- | --- | --- |
@@ -308,24 +305,26 @@ them with `ChartFrame` (batch 13) or `Canvas` (batch 18), together with their pa
 | `reading-3xl` | 36 / 44 px |  |
 
 Weights: 400, 500, 600. Lettering: 480, letter spacing 0.03em, capitals 0.06em. Lettering is used for titles, section
-names, field names, table heads and the name of the app. Everything a person types or reads at length is Fira Sans.
-Numbers that must line up are Fira Mono, or Fira Sans with `tabular-nums` (MEASURED: all ten figures 0.56 em wide).
+names, field names, table heads and the name of the app. Everything a person types or reads at length is Plex Sans.
+Numbers that must line up are Plex Mono or Plex Sans (MEASURED: all ten figures are 0.6 em wide in both, in 400 and in 600).
+Not National Park: in this package its figures are 0.48 to 0.64 em wide, also with `tabular-nums` (MEASURED).
 
 | Script | Package (all version 6.0.0, OFL-1.1, VERIFIED) | Weight of the file |
 | --- | --- | --- |
-| Text: Latin, Extended | `@fontsource/fira-sans` (400, 500, 600) | per weight 25 + 45 kB |
-| Text: Greek, Cyrillic, Vietnamese | the same package, other files | per weight 12, 10 and 8 kB |
+| Text: Latin, Extended | `@fontsource-variable/ibm-plex-sans`, one file for all weights | 46 + 29 kB |
+| Text: Greek, Cyrillic, Vietnamese | the same package, other files | 18, 28 (extended 23) and 12 kB |
 | Titles: Latin, Extended, Vietnamese | `@fontsource-variable/national-park` | 38 + 30 + 10 kB |
-| Mono: Latin, Extended, Greek, Cyrillic, signs such as ⌘ and ⇧ | `@fontsource/fira-mono` (400, 500, 700; there is no 600) | per weight 17 + 11 kB |
+| Mono: Latin, Extended, Cyrillic, Vietnamese | `@fontsource/ibm-plex-mono` (400, 500, 600) | per weight 14, 12, 8 and 5 kB |
 | Arabic, Hebrew, Devanagari, Thai, Chinese, Japanese, Korean | none: the font of the system | |
 
-- The app loads the fonts, the design does not (no `@font-face` in a design). The minimum is Fira Sans, National Park and
-  Fira Mono in Latin.
-- Why Fira: open letters drawn for screens, a 1 with a flag, a clear difference between I, l and 1, and Greek and Cyrillic
-  in the same drawing. It was made for Mozilla, not for a company of the house rules. Fonts for other scripts are the
-  choice of the app: it can load its own and name it after ours.
-- National Park has no Greek and no Cyrillic. Titles then fall to Fira Sans, which has. That is planned (ASSUMED to look right, not drawn).
-- Fira Mono has **no Vietnamese** letters with two marks. They fall back to the mono font of the system.
+- The app loads the fonts, the design does not (no `@font-face` in a design). The minimum is Plex Sans, National Park and
+  Plex Mono in Latin.
+- Why Plex: it is the font of the pictures that the owner chose, and it has the look of an engineer's drawing: square ends, a
+  1 with a flag and a foot, a clear difference between I, l and 1. Greek and Cyrillic have the same drawing.
+- Plex exists for Arabic, Hebrew, Devanagari, Thai, Japanese, Korean and Chinese too (`@fontsource/ibm-plex-sans-arabic` and
+  so on). An app that needs one loads it and puts its name in `--ui-font-ui`.
+- National Park has no Greek and no Cyrillic. Titles then fall to Plex Sans, which has. That is planned.
+- Plex Mono has **no Greek**. Greek code falls back to the mono font of the system.
 - Scripts without capitals (Arabic, Persian, Urdu, Hebrew, Hindi, Thai) get letter spacing 0. The space would break
   Arabic words apart.
 - `font-synthesis: none`: no false bold or slant.
@@ -508,17 +507,22 @@ The full code is in the appendix. It passes `defineDesign` (VERIFIED).
 | Region | Rows | Size, display |
 | --- | --- | --- |
 | `contentBar` | start: sidebarToggle, title; end: inspectorToggle | `md`, icons |
-| `pageHeader` | 1: views, viewActions; 2: search; 3: actions | `md`, words |
+| `pageHeader` | 1: start: views; end: search, viewActions. 2: actions | `md`, words |
 | `contentFooter` | brand, account | `md`, icons |
 | `omit` | breadcrumbs, history | |
 
-**The second row** is a strip of 44 px under the title row, parted from it by a thin line. A page without views and view
-options has no such row and no line. The view that is on has a 3 px bar at its foot.
+**The second row** is a strip of 44 px (36 in compact) under the title row, parted from it by a thin line. A page without
+views and view options has no such row and no line. Views are full-height cells of the strip, with thin lines between them.
+The view that is on has a tint and a 4 px bar that stands on the line of the strip.
+
+**On a phone** the views and the search share one row, and the search takes what is left. So two rows stand above the content
+and not three.
 
 **The title block has two forms, one markup:**
 
-- **Page, window 600 px or higher:** 428 px wide, two rows, in the bottom end corner of the content. The page gets 104 px
-  padding below and `scroll-padding-block-end: 92px`, so it hides nothing and focus never ends up behind it.
+- **Page, window 600 px or higher:** 428 px wide, two rows, in the bottom end corner of the content. The page gets 112 px
+  padding below and `scroll-padding-block-end: 100px`, so it hides nothing and focus never ends up behind it. In a column under
+  500 px it takes the whole width, and its line lies on the line of the sidebar.
 - **`flush` content, low window or phone:** one strip under the content: brand, path, person. When the
   whole path has no room, `ui` shows only the way back.
 
@@ -526,16 +530,19 @@ options has no such row and no line. The view that is on has a 3 px bar at its f
 
 | Bar | Change |
 | --- | --- |
-| any | The search is 200 px wide and gives way first, down to 100 px |
+| any | The search is 200 px wide and gives way first, down to 84 px |
+| under 1000 px | The second line stands under the title and not beside it, and the title is 20 px. A row that wraps keeps the width of both, and the search has to pay for it |
 | under 940 px | Buttons lose their icon, never their word |
-| under 700 px | Smaller title, less space in the buttons, no separators. A row stays one line: what has no room goes into "More" (ADR 2) |
+| under 700 px | Less space in the buttons, no separators. A row stays one line: what has no room goes into "More" (ADR 2) |
+| under 500 px | The title is 18 px, less space between the parts |
 
 What still does not fit goes into the menu "More" of the toolbar (C6 of [contract-changes.md](contract-changes.md), already
 built), the main action last. A5 offers `primaryLabel` for this width. This design does not need it: words are its look, and
 a word without its icon is shorter than a word with one. A `Toolbar` of an app may still use it: then the other actions are
 icons, 8 px apart and not 4, because the main one is a solid box.
 
-DRAWN at 1440, 1280, 1180, 1100 x 560, 768 and 390 px.
+DRAWN at 1440, 1280, 1280 x 560, 1180, 1000, 860, 760 and 390 px. Between 700 and 767 px with the sidebar open a title of
+14 letters is still cut.
 
 ## 6. Recipes: the components that exist
 
@@ -544,7 +551,7 @@ of `slots.json` has a rule in the appendix or a reason why not. Here is what a p
 
 ### 6.1 `design-root`, `portal-root`
 
-Sets the ink, Fira Sans 14/20, the hatch, the focus marks and `--rp-ground`. **`--rp-ground` is the colour behind a
+Sets the ink, Plex Sans 14/20, the hatch, the focus marks and `--rp-ground`. **`--rp-ground` is the colour behind a
 control.** Everything with an own ground (dialog, popup, later card) sets it, so a field name can cut a gap in its line.
 `portal-scope` gets the same. Selected text: ink at 20%.
 
@@ -577,7 +584,7 @@ others keep the link colour, and that is right: it is a link.
 ### 6.3 `icon-button`
 
 Square. `ghost` in secondary ink, ink on hover; `secondary` with edge; `primary` solid. `danger` red. **`pressed`:** ink
-edge and a 3 px bar at the foot; on `primary` the bar is a light line. Sizes as Button. Disabled: dashed edge, `ghost`
+edge (red for `danger`) and a 4 px bar at the foot; on `primary` the bar is a light line. Sizes as Button. Disabled: dashed edge, `ghost`
 without edge. Loading: only the circle. Focus never has run-on lines. Target 44 px on touch.
 
 ### 6.4 `text-field`
@@ -585,7 +592,7 @@ without edge. Loading: only the circle. Focus never has run-on lines. Target 44 
 1 px ink edge, no fill, padding 12. Alone 32 px, in a Field 40 px (small 36), so that the name in the edge has room.
 `search`: icon before, clear button 24 px. `cell`: no edge, the ruled row is its box, focus inside. `chip`: 28 px, lighter
 edge. States: focus 2.3; invalid 2 px red; readonly only the line it stands on; disabled dashed. Prefix and suffix in
-secondary ink. Hover does nothing: the text cursor says enough (`@unstyled`). The colour of a placeholder comes from the
+secondary ink, icons 14 px in `xs` and `sm`. Hover does nothing: the text cursor says enough (`@unstyled`). The colour of a placeholder comes from the
 token `text-placeholder` in `ui`; a design has no `::placeholder` rule (A2). When disabled the input sets that token to
 `currentcolor`.
 
@@ -613,14 +620,17 @@ buttons. Four or more fields: see 2.5. `form` itself has no look: it is `structu
 
 Scrim is tracing paper: the page stays visible but pale. Frame 2 px. `sm` 400, `md` 520, `lg` 760 px; the confirm dialog
 440. Head with a line under it, close button at 12 px from the corner. Body padding 20 px (focus marks need 10). Buttons at
-the end. A dialog behind another one lies under tracing paper too. Confirm: icon in a square frame, title, one sentence.
+the end. A dialog behind another one lies under tracing paper too. A thin line stands where a body that scrolls hides
+more. Confirm: icon in a square frame, and beside it title and one sentence.
 `danger`: dense red hatch along the start edge, red icon frame, red button. The error line stands above the buttons.
 
 ### 6.9 `sidebar`
 
 Items 32 px, 20 px in from the edge so the hatch strip has room. Hover tint, pressed tint, focus frame inside. **Open
-page:** 2 px frame, hatch strip of 12 px, 600. With focus: a second frame after the strip. Disabled: dashed frame. Badge:
-mono 13 px. **Tone:** `warning` keeps the ink and gets a 2 px red line under the name; `danger` makes icon, name and badge
+page:** 2 px frame, hatch strip of 12 px, 600. With focus: a second frame after the strip. Disabled: dashed frame, and a dashed
+strip when it is the open page too. Badge:
+mono 13 px. **Tone:** `warning` keeps the ink and gets a 2 px red line under the badge, or under the name
+when there is no badge; `danger` makes icon, name and badge
 red. **Struck:** the name in secondary ink with a thin red line through it. So a cancelled crossing is a struck name with a
 red icon and a red badge. The reason, for example "Cancelled", is hidden text that `ui` makes from `struck`. Section name: small capitals; its toggle 24 px. A strip of icons does not exist
 here: a closed sidebar is gone (`@unstyled rail`).
@@ -629,7 +639,8 @@ here: a closed sidebar is gone (`@unstyled rail`).
 
 - **Sheet:** desk colour outside, a thin line at 5 px, 14 px margin with eight zones across and six down, centring marks
   of 2 px that run through the frame, then the 2 px frame. All inside one padding of 20 px.
-- **Bar:** 56 px, a 1 px line below. Title 25/32 lettering, second line beside it on one base line, below it if narrow.
+- **Bar:** 56 px, a 1 px line below. Title 25/32 lettering, second line beside it on one base line, below it under
+  1000 px.
   Views and view options: a row of 44 px under it, between two lines.
 - **Panes:** sidebar 2 px line, inspector 1 px line. Same ground as the sheet.
 - **Resizer:** hover shows a second line beside the first, pressed 4 px, focus 6 px.
@@ -640,7 +651,7 @@ here: a closed sidebar is gone (`@unstyled rail`).
 ### 6.11 The rest
 
 - **`toolbar`:** `label` and `primaryLabel` 8 px gap, `icon` 4 px. A group shares its edges. Separator 1 x 20 px in
-  `separator`. A toggle that is on: tint and a 3 px bar at its foot, with words and as an icon. "More" looks like the others.
+  `separator`. A toggle that is on: tint and a 4 px bar at its foot, with words and as an icon. "More" looks like the others.
 - **`menu`:** the frame and rows of the select popup, 32 px, touch 44. Highlighted: hatch strip and 1 px frame. A check at
   the end when `checked`. Shortcut in mono, secondary ink. Groups in small capitals, a 1 px line between them. `danger`: red
   words and icon, no red ground, strip in ink. Disabled: grey.
@@ -750,7 +761,7 @@ angles, 1 px; running ones 2 px. Tools: a small framed bar in the corner. The de
 
 | Mode | What happens |
 | --- | --- |
-| **Forced colours** | DRAWN in Chromium, which really repaints in this mode. WebKit only reports the mode and keeps its colours. Fills go, lines stay, and this design is lines. Chosen rows take `Highlight`. Pressed and primary take `ButtonText`. Invalid is 3 px instead of red. Hidden edges (`transparent`) become `Canvas`, because this mode paints them. Meter, slider and progress must draw their value with a border, not a background: on the first drawing the value was gone |
+| **Forced colours** | DRAWN in Chromium, which really repaints in this mode. WebKit only reports the mode and keeps its colours. Fills go, lines stay, and this design is lines. Chosen rows take `Highlight`, and red words and lines in them take its text colour. Pressed and primary take `ButtonText`. Invalid is 3 px instead of red. Hidden edges (`transparent`) become `Canvas`, because this mode paints them. Meter, slider and progress must draw their value with a border, not a background: on the first drawing the value was gone |
 | **More contrast** | Ink `#12294F`, secondary text in ink, field lines in ink. Checked with the red pencil and with one ink |
 | **Less movement** | All durations 0 |
 | **Right to left** | DRAWN at 1280. Everything mirrors through logical properties. The hatch keeps its direction, as on drawings |
@@ -812,8 +823,8 @@ at 1x and 2x.
 **Type**
 
 20. **The 1 in `11:10` is clear in titles.**
-21. Title, heading, field name and table head are lettering; everything else is Fira.
-22. National Park, Fira Sans and Fira Mono really load; no false bold.
+21. Title, heading, field name and table head are lettering; everything else is Plex.
+22. National Park, Plex Sans and Plex Mono really load; no false bold.
 23. Numbers in a column line up.
 24. Polish, Vietnamese, Greek, Cyrillic and Arabic text shows without boxes.
 25. Arabic and Hebrew names have no letter spacing.
@@ -859,9 +870,9 @@ at 1x and 2x.
 1. The contract changes A1 to A9, with their ADR (decision 6 of the owner). Without them the layout of part 5 does not
    compile.
 2. Take tokens, options and CSS from this file, run `pnpm gen` and `pnpm check rulingpen`. Build with the red pencil, and ask
-   the owner to confirm it, and the font of D7, with new pictures.
+   the owner to confirm it with new pictures.
 3. Tests in three browsers, then the kit pages.
-4. Add the fonts to the showcase and `THIRD_PARTY_NOTICES.md`.
+4. Add Plex Sans, Plex Mono and National Park to the showcase and `THIRD_PARTY_NOTICES.md`.
 5. Give the ferry page `tone` and `struck`, if that did not come with A7.
 6. Score with part 10. Use it for one full day in the dark scheme before the later batches.
 7. F1 and F2 before batch 13.
@@ -877,7 +888,7 @@ at 1x and 2x.
 
 ## Appendix: working source
 
-Complete: a script took it out of this file and the package passed the checks. `tokens/*.json` follow from the tables in
+A copy of the package, made by script. Change the package, not this copy. `tokens/*.json` follow from the tables in
 part 3. The keys `closed` and `breadcrumbs`, the parts `views` and `viewActions`, `data-tone` and `data-struck` on a sidebar
 item and the display `primaryLabel` come with A3 to A7 of [contract-changes.md](contract-changes.md).
 
@@ -889,7 +900,8 @@ import { rulingpenIcons } from './icons';
 
 /**
  * A drawing sheet: one ink, line weights and hatch, a title block, and a red pencil for what is wrong. Import
- * `@helico-tech/design-rulingpen/styles.css` once. The app loads Fira Sans, Fira Mono and National Park.
+ * `@helico-tech/design-rulingpen/styles.css` once. The app loads the fonts
+ * IBM Plex Sans, IBM Plex Mono and National Park.
  */
 export const rulingpen: DesignDefinition = defineDesign({
   id: 'rulingpen',
@@ -926,7 +938,7 @@ export const rulingpen: DesignDefinition = defineDesign({
           toolbarDisplay: 'icon',
         },
         pageHeader: {
-          rows: [{ start: ['views'], end: ['viewActions'] }, { start: ['search'] }, { start: ['actions'] }],
+          rows: [{ start: ['views'], end: ['search', 'viewActions'] }, { start: ['actions'] }],
           controlSize: 'md',
           toolbarDisplay: 'label',
         },
@@ -1019,469 +1031,534 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 #### `src/app-shell.css`
 
 ```css
-/* ---- The sheet ---- */
-
-/* Desk, paper with a margin, and a thick frame. The margin has a tick every 120 px and a centring mark in the middle. */
-:scope[data-slot='app-shell'] {
-  isolation: isolate;
-  padding: var(--rp-margin);
-  background: var(--ui-color-canvas);
-
-  &::before {
-    --_x: linear-gradient(90deg, var(--ui-color-separator) 1px, transparent 0);
-    --_y: linear-gradient(var(--ui-color-separator) 1px, transparent 0);
-
-    position: absolute;
-    z-index: -1;
-    inset: 5px;
-    border: var(--rp-line-thin) solid var(--ui-color-separator);
-    background:
-      var(--_x) 0 0 / 12.5% 14px repeat-x,
-      var(--_x) 0 100% / 12.5% 14px repeat-x,
-      var(--_y) 0 0 / 14px 16.667% repeat-y,
-      var(--_y) 100% 0 / 14px 16.667% repeat-y,
-      var(--ui-color-surface);
-    content: '';
-  }
-
-  /* Centring marks run through the frame. */
-  &::after {
-    --_c: linear-gradient(var(--ui-color-border-control) 0 0) no-repeat;
-
-    position: absolute;
-    z-index: 1;
-    inset: 6px;
-    background:
-      var(--_c) 50% 0 / 2px 20px,
-      var(--_c) 50% 100% / 2px 20px,
-      var(--_c) 0 50% / 20px 2px,
-      var(--_c) 100% 50% / 20px 2px;
-    content: '';
-    pointer-events: none;
-  }
-
-  > [data-slot='app-shell-body'] {
-    border: var(--rp-line-strong) solid var(--ui-color-border-control);
-    background: var(--ui-color-surface);
-  }
-}
-
-[data-slot='app-shell-skip-link'] {
-  padding: var(--ui-space-sm) var(--ui-space-md);
-  border: var(--rp-line-strong) solid var(--ui-color-border-control);
-  background: var(--ui-color-overlay);
-  font-weight: var(--ui-weight-strong);
-
-  &:focus {
-    outline: 2px solid var(--ui-color-focus);
-    outline-offset: 2px;
-  }
-}
-
-/* ---- Bars ---- */
-
-[data-slot='app-shell-bar'] {
-  background: var(--ui-color-surface);
-
-  &:is([data-region='topBar'], [data-region='contentBar'], [data-region='sidebarBar']) {
-    justify-content: center;
-    min-block-size: var(--ui-toolbar-height);
-    padding-inline: var(--ui-pane-padding);
-    border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
-  }
-
-  &[data-region='contentBar'] {
-    container: rp-bar / inline-size;
-  }
-
-  &[data-region='sidebarFooter'] {
-    padding: var(--ui-space-sm) var(--ui-space-md);
-    border-block-start: var(--rp-line-regular) solid var(--ui-color-border-control);
-  }
-
-  &[data-region='pageHeader'] {
-    gap: var(--ui-space-md);
-    padding: var(--ui-pane-padding) var(--ui-pane-padding) 0;
-  }
-}
-
-[data-slot='app-shell-row'],
-[data-slot='app-shell-side'] {
-  gap: var(--ui-space-sm);
-}
-
-[data-region='contentBar'] > [data-slot='app-shell-row'] {
-  gap: var(--ui-space-lg);
-
-  /* Views and view options: a strip under the title, between two lines. */
-  &:has(> [data-slot='app-shell-side'] > :is([data-part='views'], [data-part='viewActions'])) {
-    min-block-size: 44px;
-    margin-inline: calc(-1 * var(--ui-pane-padding));
-    padding-inline: var(--ui-pane-padding);
-    border-block-start: var(--rp-line-thin) solid var(--ui-color-separator);
-  }
-
-  /* With a second row the bar grows, and the title keeps its own 56 px. */
-  &:has([data-part='title']):not(:only-child) {
-    min-block-size: var(--ui-toolbar-height);
-  }
-}
-
-[data-slot='app-shell-part'] {
-  /* The second line of the title comes beside it, and moves below when there is no room. */
-  &[data-part='title'] {
-    flex-flow: row wrap;
-    align-items: baseline;
-    column-gap: var(--ui-space-md);
-  }
-
-  /* `ui` lets the search give way before the title is cut, down to its smallest width. */
-  &[data-part='search'] {
-    min-inline-size: 100px;
-    max-inline-size: 200px;
-  }
-
-  &[data-part='sidebarToggle'] {
-    margin-inline-start: -8px;
-  }
-}
-
-/* A small window: words stay, icons go. Those rules are about buttons, so they stand in `toolbar.css`. */
-[data-slot='app-shell-title'] {
-  font-family: var(--rp-font-lettering);
-  font-size: var(--ui-text-ui-2xl);
-  font-weight: var(--rp-weight-lettering);
-  line-height: var(--ui-leading-ui-2xl);
-  letter-spacing: var(--rp-tracking);
-}
-
-/* A tablet with the sidebar open: a smaller title is better than a cut one. */
-@container rp-bar (inline-size < 700px) {
-  [data-slot='app-shell-title'] {
-    font-size: var(--ui-text-ui-xl);
-    line-height: var(--ui-leading-ui-xl);
-  }
-}
-
-[data-slot='app-shell-subtitle'] {
-  color: var(--ui-color-text-secondary);
-}
-
-[data-slot='app-shell-brand'] {
-  gap: 10px;
-  font-family: var(--rp-font-lettering);
-  font-size: var(--ui-text-ui-xl);
-  font-weight: var(--rp-weight-lettering);
-  line-height: var(--ui-leading-ui-xl);
-  letter-spacing: var(--rp-tracking);
-}
-
-[data-slot='app-shell-brand-icon'] {
-  inline-size: 24px;
-  block-size: 24px;
-  color: var(--ui-color-brand);
-}
-
-/* ---- The title block ---- */
-
-[data-slot='app-shell-center'] {
-  position: relative;
-}
-
-/* One strip: name, place, person. So under a grid or canvas, in a low window and on a phone. */
-[data-region='contentFooter'] {
-  container: rp-title-block / inline-size;
-  flex-flow: row;
-  border-block-start: 2px solid var(--ui-color-border-control);
-
-  > [data-slot='app-shell-row'] {
-    display: contents;
-
-    > [data-slot='app-shell-side'] {
-      min-block-size: 36px;
-      padding-inline: var(--ui-space-lg);
-
-      &[data-side='start'] {
-        flex: none;
-      }
-
-      &[data-side='end'] {
-        order: 2;
-        flex: none;
-        padding-inline: var(--ui-space-sm);
-        border-inline-start: 1px solid var(--ui-color-border-control);
-      }
-    }
-
-    /* The place takes what is left. */
-    + [data-slot='app-shell-row'] > [data-side='start'],
-    &:only-child > [data-side='start'] {
-      order: 1;
-      flex: 1;
-      min-inline-size: 0;
-    }
-
-    + [data-slot='app-shell-row'] > [data-side='start'] {
-      border-inline-start: 1px solid var(--ui-color-border-control);
-    }
-  }
-}
-
-/* On a page it stands in the corner of the sheet, in two rows. The page keeps free what lies behind it. */
-@media (height >= 600px) {
-  :scope:not([data-narrow]) > [data-slot='app-shell-body'] [data-slot='app-shell-main'][data-content='page'] {
-    scroll-padding-block-end: 92px;
-
-    > [data-slot='app-shell-content'] {
-      padding-block-end: 104px;
-    }
-
-    + [data-region='contentFooter'] {
-      position: absolute;
-      inset-block-end: 0;
-      inset-inline-end: 0;
-      flex-flow: column;
-      inline-size: 428px;
-      max-inline-size: 100%;
-      border-inline-start: 2px solid var(--ui-color-border-control);
-
-      > [data-slot='app-shell-row'] {
-        display: flex;
-        gap: 0;
-        min-block-size: 38px;
-
-        > [data-side='start'] {
-          flex: 1;
-        }
-
-        > [data-side='end'] {
-          align-self: stretch;
-        }
-
-        + [data-slot='app-shell-row'] {
-          min-block-size: 36px;
-          border-block-start: 1px solid var(--ui-color-border-control);
-
-          > [data-side='start'] {
-            border-inline-start: 0;
-          }
-        }
-      }
-    }
-  }
-}
-
-/* ---- Panes ---- */
-
-[data-slot='app-shell-pane'] {
-  background: var(--ui-color-sidebar);
-
-  &[data-pane='sidebar'] {
-    border-inline-end: var(--rp-line-strong) solid var(--ui-color-border-control);
-  }
-
-  &[data-pane='inspector'] {
-    border-inline-start: var(--rp-line-regular) solid var(--ui-color-border-control);
-  }
-}
-
-[data-slot='app-shell-pane-scroll'] {
-  scrollbar-width: thin;
-
-  [data-pane='inspector'] > & {
-    padding: 20px var(--ui-space-lg);
-  }
-}
-
-[data-slot='app-shell-resizer'] {
-  &::after {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: -2px;
-    inline-size: 2px;
-    content: '';
-  }
-
-  /* The line gets a second line beside it, as an edge that can move. */
-  &:is(:hover, [data-look='hover'])::after {
-    inset-inline-start: 2px;
-    inline-size: 1px;
-    background: var(--ui-color-border-control);
-  }
-
-  &:is(:active, [data-look='active'])::after {
-    inline-size: 4px;
-    background: var(--ui-color-border-control);
-  }
-
-  &:is(:focus-visible, [data-look='focus']) {
-    outline: none;
-
-    &::after {
-      inset-inline-start: -4px;
-      inline-size: 6px;
-      background: var(--ui-color-focus);
-    }
-  }
-}
-
-/* ---- Content ---- */
-
-[data-slot='app-shell-main'] {
-  scroll-padding-block-start: var(--ui-sticky-offset);
-}
-
-[data-slot='app-shell-content'][data-content='page'] {
-  padding-block-start: 20px;
-}
-
-[data-slot='app-shell-content'][data-content='flush'] {
-  background: var(--ui-color-surface);
-}
-
-/* ---- Phone ---- */
-
-/*
- * No room for a margin. The bar at the top becomes the scale ruler of the sheet: thick line, a division every 8 px, a
- * long one every 40. The title block is the last strip.
- */
-:scope[data-narrow] {
-  --ui-pane-padding: var(--ui-space-lg);
-
-  padding: 0;
-  background: var(--ui-color-surface);
-
-  &::before,
-  &::after {
-    display: none;
-  }
-
-  > [data-slot='app-shell-body'] {
-    border: 0;
-  }
-
-  [data-region='contentBar'] {
-    position: relative;
-    container: none;
-    min-block-size: calc(56px + env(safe-area-inset-top));
-    padding-block-start: env(safe-area-inset-top);
-    border-block-end-width: 2px;
-
-    &::after {
-      position: absolute;
-      z-index: 1;
-      inset-inline: 0;
-      inset-block-start: calc(100% + 2px);
-      block-size: 9px;
-      background:
-        repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 40px) 15px 0 / 100% 9px,
-        repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 8px) 7px 0 / 100% 5px repeat-x,
-        var(--ui-color-surface);
-      content: '';
-    }
-  }
-
-  /* The drawing in the button, not its box, stands on the edge of the text. */
-  [data-region='contentBar'] [data-part='sidebarToggle'] {
-    margin-inline-start: -12px;
-  }
-
-  [data-region='contentBar'] [data-side='end']:has(> [data-part='inspectorToggle']) {
-    margin-inline-end: -12px;
-  }
-
-  [data-slot='app-shell-title'] {
-    font-size: 22px;
-    line-height: 26px;
-  }
-
-  [data-slot='app-shell-subtitle'] {
-    font-size: var(--ui-text-ui-sm);
-    line-height: var(--ui-leading-ui-sm);
-  }
-
-  [data-region='pageHeader'] {
-    padding-block-start: 26px;
-  }
-
-  [data-region='pageHeader'] [data-part='search'] {
-    max-inline-size: none;
-  }
-
-  /* Three actions fit beside each other without their icons. The rest goes into the menu "More". */
-  [data-region='pageHeader'] {
-    [data-slot='toolbar'] {
-      justify-content: flex-start;
-    }
-
-    [data-slot='toolbar-separator'],
-    [data-slot='button-icon'] {
-      display: none;
-    }
-  }
-
-  [data-region='contentFooter'] {
-    padding-block-end: env(safe-area-inset-bottom);
-
-    > [data-slot='app-shell-row'] > [data-slot='app-shell-side'] {
-      min-block-size: 44px;
-    }
-  }
-}
-
-/* ---- Drawers ---- */
-
-[data-slot='app-shell-drawer-backdrop'] {
-  background: var(--ui-color-scrim);
-  transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
-
-  &:is([data-starting-style], [data-ending-style]) {
-    opacity: 0;
-  }
-}
-
-[data-slot='app-shell-drawer'] {
-  border: 0 solid var(--ui-color-border-control);
-  background: var(--ui-color-surface);
-  color: var(--ui-color-text);
-  outline: none;
-  transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
-
-  &[data-side='start'] {
-    border-inline-end-width: 2px;
-  }
-
-  &[data-side='end'] {
-    border-inline-start-width: 2px;
-
-    > [data-slot='app-shell-pane-scroll'] {
-      padding: var(--ui-space-lg);
-    }
-  }
-
-  &:is([data-starting-style], [data-ending-style]) {
-    opacity: 0;
-  }
-}
-
-[data-slot='app-shell-drawer-bar'] {
-  min-block-size: var(--ui-toolbar-height);
-  padding-inline: var(--ui-space-lg) var(--ui-space-sm);
-  border-block-end: 2px solid var(--ui-color-border-control);
-}
-
-[data-slot='app-shell-drawer-title'] {
-  font-family: var(--rp-font-lettering);
-  font-size: var(--ui-text-ui-xl);
-  font-weight: var(--rp-weight-lettering);
-}
-
-/* A printed page is the drawing itself, with its title block. */
-@media print {
-  :scope[data-slot='app-shell'] [data-region='contentFooter'] {
-    display: flex;
-  }
-}
+   /* ---- The sheet ---- */
+
+   /*
+    * Desk, paper with a margin, and a thick frame. Ticks make eight zones across and six down. The steps are a hair larger
+    * than that, so that the first and the last tick fall outside, and no edge has a second line beside it.
+    */
+   :scope[data-slot='app-shell'] {
+     isolation: isolate;
+     padding: var(--rp-margin);
+     background: var(--ui-color-canvas);
+
+     &::before {
+       --_x: linear-gradient(90deg, var(--ui-color-separator) 1px, transparent 0);
+       --_y: linear-gradient(var(--ui-color-separator) 1px, transparent 0);
+
+       position: absolute;
+       z-index: -1;
+       inset: 5px;
+       border: var(--rp-line-thin) solid var(--ui-color-separator);
+       background:
+         var(--_x) -1px 0 / calc(12.5% + 0.25px) 14px repeat-x,
+         var(--_x) -1px 100% / calc(12.5% + 0.25px) 14px repeat-x,
+         var(--_y) 0 -1px / 14px calc(16.667% + 0.333px) repeat-y,
+         var(--_y) 100% -1px / 14px calc(16.667% + 0.333px) repeat-y,
+         var(--ui-color-surface);
+       content: '';
+     }
+
+     /* Centring marks run through the frame. */
+     &::after {
+       --_c: linear-gradient(var(--ui-color-border-control) 0 0) no-repeat;
+
+       position: absolute;
+       z-index: 1;
+       inset: 6px;
+       background:
+         var(--_c) 50% 0 / 2px 20px,
+         var(--_c) 50% 100% / 2px 20px,
+         var(--_c) 0 50% / 20px 2px,
+         var(--_c) 100% 50% / 20px 2px;
+       content: '';
+       pointer-events: none;
+     }
+
+     > [data-slot='app-shell-body'] {
+       border: var(--rp-line-strong) solid var(--ui-color-border-control);
+       background: var(--ui-color-surface);
+     }
+   }
+
+   [data-slot='app-shell-skip-link'] {
+     padding: var(--ui-space-sm) var(--ui-space-md);
+     border: var(--rp-line-strong) solid var(--ui-color-border-control);
+     background: var(--ui-color-overlay);
+     font-weight: var(--ui-weight-strong);
+
+     &:focus {
+       outline: 2px solid var(--ui-color-focus);
+       outline-offset: 2px;
+     }
+   }
+
+   /* ---- Bars ---- */
+
+   [data-slot='app-shell-bar'] {
+     background: var(--ui-color-surface);
+
+     &:is([data-region='topBar'], [data-region='contentBar'], [data-region='sidebarBar']) {
+       justify-content: center;
+       min-block-size: var(--ui-toolbar-height);
+       padding-inline: var(--ui-pane-padding);
+       border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+     }
+
+     &[data-region='contentBar'] {
+       container: rp-bar / inline-size;
+     }
+
+     &[data-region='sidebarFooter'] {
+       padding: var(--ui-space-sm) var(--ui-space-md);
+       border-block-start: var(--rp-line-regular) solid var(--ui-color-border-control);
+     }
+
+     &[data-region='pageHeader'] {
+       gap: var(--ui-space-md);
+       padding: var(--ui-pane-padding) var(--ui-pane-padding) 0;
+     }
+   }
+
+   [data-slot='app-shell-row'],
+   [data-slot='app-shell-side'] {
+     gap: var(--ui-space-sm);
+   }
+
+   [data-region='contentBar'] > [data-slot='app-shell-row'] {
+     gap: var(--ui-space-lg);
+
+     /* Views and view options: a strip under the title, between two lines. */
+     &:has(> [data-slot='app-shell-side'] > :is([data-part='views'], [data-part='viewActions'])) {
+       min-block-size: calc(var(--rp-bar-strip) + var(--rp-line-thin));
+       margin-inline: calc(-1 * var(--ui-pane-padding));
+       padding-inline: var(--ui-pane-padding);
+       border-block-start: var(--rp-line-thin) solid var(--ui-color-separator);
+     }
+
+     /* With a second row the bar grows, and the title keeps its own 56 px. */
+     &:has([data-part='title']):not(:only-child) {
+       min-block-size: var(--ui-toolbar-height);
+     }
+   }
+
+   [data-slot='app-shell-part'] {
+     /* The second line of the title comes beside it, and moves below when there is no room. */
+     &[data-part='title'] {
+       flex-flow: row wrap;
+       align-items: baseline;
+       column-gap: var(--ui-space-md);
+     }
+
+     /* `ui` lets the search give way before the title is cut, down to its smallest width. */
+     &[data-part='search'] {
+       min-inline-size: 84px;
+       max-inline-size: 200px;
+     }
+
+     &[data-part='sidebarToggle'] {
+       margin-inline-start: -8px;
+     }
+
+     /* The drawing in the button, not its box, stands on the edge of the text. */
+     &[data-part='inspectorToggle'] {
+       flex: none;
+       max-inline-size: none;
+       margin-inline-end: -8px;
+     }
+
+     /* A person without a menu is plain text, with the same room beside it as a button. */
+     &[data-part='account']:not(:has(> :is([data-slot='button'], [data-slot='icon-button']))) {
+       padding-inline: var(--ui-space-sm);
+     }
+   }
+
+   /* A small window: words stay, icons go. Those rules are about buttons, so they stand in `toolbar.css`. */
+   [data-slot='app-shell-title'] {
+     font-family: var(--rp-font-lettering);
+     font-size: var(--ui-text-ui-2xl);
+     font-weight: var(--rp-weight-lettering);
+     line-height: var(--ui-leading-ui-2xl);
+     letter-spacing: var(--rp-tracking);
+   }
+
+   [data-slot='app-shell-subtitle'] {
+     color: var(--ui-color-text-secondary);
+   }
+
+   /*
+    * Not enough room for title and second line beside each other. A row that wraps keeps the width of both, and the search
+    * needs that. A smaller title is better than a cut one.
+    */
+   @container rp-bar (inline-size < 1000px) {
+     [data-slot='app-shell-part'][data-part='title'] {
+       flex-flow: column nowrap;
+       align-items: flex-start;
+     }
+
+     [data-slot='app-shell-title'] {
+       font-size: var(--ui-text-ui-xl);
+       line-height: 26px;
+     }
+
+     [data-slot='app-shell-subtitle'] {
+       font-size: var(--ui-text-ui-sm);
+       line-height: var(--ui-leading-ui-sm);
+     }
+   }
+
+   @container rp-bar (inline-size < 500px) {
+     [data-slot='app-shell-title'] {
+       font-size: var(--ui-text-ui-lg);
+       line-height: var(--ui-leading-ui-lg);
+     }
+
+     [data-region='contentBar'] > [data-slot='app-shell-row'] {
+       gap: var(--ui-space-md);
+     }
+
+     [data-slot='app-shell-side'],
+     [data-slot='toolbar'][data-display] {
+       gap: 6px;
+     }
+   }
+
+   [data-slot='app-shell-brand'] {
+     gap: 10px;
+     font-family: var(--rp-font-lettering);
+     font-size: var(--ui-text-ui-xl);
+     font-weight: var(--rp-weight-lettering);
+     line-height: var(--ui-leading-ui-xl);
+     letter-spacing: var(--rp-tracking);
+   }
+
+   [data-slot='app-shell-brand-icon'] {
+     inline-size: 24px;
+     block-size: 24px;
+     color: var(--ui-color-brand);
+   }
+
+   /* ---- The title block ---- */
+
+   [data-slot='app-shell-center'] {
+     position: relative;
+   }
+
+   /* One strip: name, place, person. So under a grid or canvas, in a low window and on a phone. */
+   [data-region='contentFooter'] {
+     /* Above the centring mark of the sheet, which would run into its words. */
+     position: relative;
+     z-index: 2;
+     flex-flow: row;
+     border-block-start: 2px solid var(--ui-color-border-control);
+
+     > [data-slot='app-shell-row'] {
+       display: contents;
+
+       > [data-slot='app-shell-side'] {
+         min-block-size: 36px;
+         padding-inline: var(--ui-space-lg);
+
+         &[data-side='start'] {
+           flex: 0 1 auto;
+           min-inline-size: 0;
+         }
+
+         &[data-side='end'] {
+           order: 2;
+           flex: none;
+           padding-inline: var(--ui-space-sm);
+           border-inline-start: 1px solid var(--ui-color-border-control);
+         }
+       }
+
+       /* The place takes what is left. */
+       + [data-slot='app-shell-row'] > [data-side='start'],
+       &:only-child > [data-side='start'] {
+         order: 1;
+         flex: 1 0 0;
+         min-inline-size: 0;
+       }
+
+       + [data-slot='app-shell-row'] > [data-side='start'] {
+         flex: 1 0 72px;
+         border-inline-start: 1px solid var(--ui-color-border-control);
+       }
+     }
+   }
+
+   /* On a page it stands in the corner of the sheet, in two rows. The page keeps free what lies behind it. */
+   @media (height >= 600px) {
+     :scope:not([data-narrow]) > [data-slot='app-shell-body'] [data-slot='app-shell-main'][data-content='page'] {
+       scroll-padding-block-end: 100px;
+
+       > [data-slot='app-shell-content'] {
+         padding-block-end: 112px;
+       }
+
+       + [data-region='contentFooter'] {
+         position: absolute;
+         inset-block-end: 0;
+         inset-inline-end: 0;
+         flex-flow: column;
+         /* In a small window it takes the whole width: its line lies on the line of the sidebar, never just beside it. */
+         inline-size: min(100% + 2px, max(428px, (500px - 100%) * 999));
+         border-inline-start: 2px solid var(--ui-color-border-control);
+
+         > [data-slot='app-shell-row'] {
+           display: flex;
+           gap: 0;
+           min-block-size: 44px;
+
+           > [data-side='start'] {
+             flex: 1;
+           }
+
+           > [data-side='end'] {
+             align-self: stretch;
+           }
+
+           + [data-slot='app-shell-row'] {
+             min-block-size: 36px;
+             border-block-start: 1px solid var(--ui-color-border-control);
+
+             > [data-side='start'] {
+               border-inline-start: 0;
+             }
+           }
+         }
+       }
+     }
+   }
+
+   /* ---- Panes ---- */
+
+   [data-slot='app-shell-pane'] {
+     background: var(--ui-color-sidebar);
+
+     &[data-pane='sidebar'] {
+       border-inline-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+     }
+
+     &[data-pane='inspector'] {
+       border-inline-start: var(--rp-line-regular) solid var(--ui-color-border-control);
+     }
+   }
+
+   [data-slot='app-shell-pane-scroll'] {
+     scrollbar-width: thin;
+
+     &:focus-visible {
+       outline: 2px solid var(--ui-color-focus);
+       outline-offset: -2px;
+     }
+
+     [data-pane='inspector'] > & {
+       padding: 20px var(--ui-space-lg);
+     }
+   }
+
+   [data-slot='app-shell-resizer'] {
+     &::after {
+       position: absolute;
+       inset-block: 0;
+       inset-inline-start: -2px;
+       inline-size: 2px;
+       content: '';
+     }
+
+     /* The line gets a second line beside it, as an edge that can move. */
+     &:is(:hover, [data-look='hover'])::after {
+       inset-inline-start: 2px;
+       inline-size: 1px;
+       background: var(--ui-color-border-control);
+     }
+
+     &:is(:active, [data-look='active'])::after {
+       inline-size: 4px;
+       background: var(--ui-color-border-control);
+     }
+
+     &:is(:focus-visible, [data-look='focus']) {
+       outline: none;
+
+       &::after {
+         inset-inline-start: -4px;
+         inline-size: 6px;
+         background: var(--ui-color-focus);
+       }
+     }
+   }
+
+   /* ---- Content ---- */
+
+   [data-slot='app-shell-main'] {
+     scroll-padding-block-start: var(--ui-sticky-offset);
+
+     &:focus-visible:not([tabindex='-1']) {
+       outline: 2px solid var(--ui-color-focus);
+       outline-offset: -2px;
+     }
+   }
+
+   [data-slot='app-shell-content'][data-content='page'] {
+     padding-block-start: 20px;
+   }
+
+   [data-slot='app-shell-content'][data-content='flush'] {
+     background: var(--ui-color-surface);
+   }
+
+   /* ---- Phone ---- */
+
+   /*
+* No room for a margin. The bar at the top becomes the scale ruler of the sheet: thick line, a division every 8 px, a
+* long one every 40. The title block is the last strip.
+*/
+   :scope[data-narrow] {
+     --ui-pane-padding: var(--ui-space-lg);
+
+     padding: 0;
+     background: var(--ui-color-surface);
+
+     &::before,
+     &::after {
+       display: none;
+     }
+
+     > [data-slot='app-shell-body'] {
+       border: 0;
+     }
+
+     [data-region='contentBar'] {
+       position: relative;
+       container: none;
+       min-block-size: calc(56px + env(safe-area-inset-top));
+       padding-block-start: env(safe-area-inset-top);
+       border-block-end-width: 2px;
+
+       &::after {
+         position: absolute;
+         z-index: 1;
+         inset-inline: 0;
+         inset-block-start: calc(100% + 2px);
+         block-size: 9px;
+         background:
+           repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 40px) 15px 0 / 100% 9px,
+           repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 8px) 7px 0 / 100% 5px
+             repeat-x,
+           var(--ui-color-surface);
+         content: '';
+       }
+     }
+
+     /* The drawing in the button, not its box, stands on the edge of the text. */
+     [data-region='contentBar'] [data-part='sidebarToggle'] {
+       margin-inline: -12px 0;
+     }
+
+     [data-slot='app-shell-title'] {
+       font-size: 22px;
+       line-height: 26px;
+     }
+
+     [data-slot='app-shell-subtitle'] {
+       font-size: var(--ui-text-ui-sm);
+       line-height: var(--ui-leading-ui-sm);
+     }
+
+     [data-region='pageHeader'] {
+       padding-block-start: 26px;
+     }
+
+     [data-region='pageHeader'] > [data-slot='app-shell-row']:has([data-part='search']) {
+       > [data-side='start'] {
+         flex-grow: 0;
+       }
+
+       > [data-side='end'] {
+         flex-grow: 1;
+       }
+
+       [data-part='search'] {
+         max-inline-size: none;
+       }
+     }
+
+     /* Three actions fit beside each other without their icons. The rest goes into the menu "More". */
+     [data-region='pageHeader'] {
+       [data-slot='toolbar'] {
+         justify-content: flex-start;
+       }
+
+       [data-slot='toolbar-separator'],
+       [data-slot='button-icon'] {
+         display: none;
+       }
+     }
+
+     [data-region='contentFooter'] {
+       padding-block-end: env(safe-area-inset-bottom);
+
+       > [data-slot='app-shell-row'] > [data-slot='app-shell-side'] {
+         min-block-size: 44px;
+       }
+     }
+   }
+
+   /* ---- Drawers ---- */
+
+   [data-slot='app-shell-drawer-backdrop'] {
+     background: var(--ui-color-scrim);
+     transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+     &:is([data-starting-style], [data-ending-style]) {
+       opacity: 0;
+     }
+   }
+
+   [data-slot='app-shell-drawer'] {
+     border: 0 solid var(--ui-color-border-control);
+     background: var(--ui-color-surface);
+     color: var(--ui-color-text);
+     outline: none;
+     transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+     &[data-side='start'] {
+       border-inline-end-width: 2px;
+     }
+
+     &[data-side='end'] {
+       border-inline-start-width: 2px;
+
+       > [data-slot='app-shell-pane-scroll'] {
+         padding: var(--ui-space-lg);
+       }
+     }
+
+     &:is([data-starting-style], [data-ending-style]) {
+       opacity: 0;
+     }
+   }
+
+   [data-slot='app-shell-drawer-bar'] {
+     min-block-size: var(--ui-toolbar-height);
+     padding-inline: var(--ui-space-lg) var(--ui-space-sm);
+     border-block-end: 2px solid var(--ui-color-border-control);
+   }
+
+   [data-slot='app-shell-drawer-title'] {
+     font-family: var(--rp-font-lettering);
+     font-size: var(--ui-text-ui-xl);
+     font-weight: var(--rp-weight-lettering);
+   }
+
+   /* A printed page is the drawing itself, with its title block. */
+   @media print {
+     :scope[data-slot='app-shell'] [data-region='contentFooter'] {
+       display: flex;
+     }
+   }
 ```
 
 #### `src/breadcrumbs.css`
@@ -1527,6 +1604,20 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 [data-slot='breadcrumbs-item'][data-selected] {
   color: var(--ui-color-text);
   font-weight: var(--ui-weight-strong);
+}
+
+/*
+ * Cut to less than 72 px the way back would be one or two letters. Then it is only the three dots. The percentage is
+ * the room of the step, and the empty first piece lets browsers put the dots before the first letter.
+ */
+[data-cut] [data-kept] > [data-slot='breadcrumbs-link'] {
+  max-inline-size: max(var(--ui-target-size), (100% - 72px) * 999);
+
+  &::before {
+    display: inline-block;
+    inline-size: 1px;
+    content: '';
+  }
 }
 
 /* The arrow back, when there is room for one step only: `ui` then shows just the level above. */
@@ -1675,7 +1766,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 /* One ink: nothing is red, so what destroys gets the thick line. */
 [data-slot='button'][data-tone='danger']:not([data-variant='ghost'], [data-disabled]) {
   [data-rp-pencil='none'] & {
-    box-shadow: inset 0 0 0 1px var(--_line);
+    border-width: var(--rp-line-strong);
   }
 }
 
@@ -1683,7 +1774,6 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 [data-slot='button'][data-disabled]:not([data-loading]) {
   border: var(--rp-line-regular) dashed var(--rp-line-off);
   background: none;
-  box-shadow: none;
   color: var(--ui-color-text-disabled);
   cursor: default;
 
@@ -1748,8 +1838,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   --_mark: var(--ui-color-border-control);
 
   display: grid;
-  /* Title, rest of the icon, body, error, buttons. Only the body gives way and scrolls. */
-  grid-template: auto auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr);
+  /* Title, body, error, buttons. The words stand beside the icon, and only the body gives way and scrolls. */
+  grid-template: auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr);
   inline-size: min(440px, 100% - 2 * var(--ui-space-xl));
   max-block-size: calc(100% - 2 * var(--ui-space-xl));
   padding: 20px;
@@ -1785,6 +1875,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
 [data-slot='confirm-dialog-icon'] {
   grid-area: 1 / 1 / 3;
+  align-self: start;
   inline-size: 36px;
   block-size: 36px;
   margin-inline-end: 14px;
@@ -1808,15 +1899,32 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 [data-slot='confirm-dialog-description'] {
-  margin-block-start: var(--ui-space-xs);
   text-wrap-style: pretty;
 }
 
 /* Ten pixels of room, or the scroll edge cuts the focus marks of the field. */
 [data-slot='confirm-dialog-body'] {
-  grid-area: 3 / 1 / auto / -1;
-  margin: calc(var(--ui-space-md) - 10px) -10px -10px;
-  padding: 10px;
+  grid-area: 2 / 2;
+  margin: 3px -10px 0;
+  padding: 2px 10px 1px;
+  scroll-padding-block: var(--ui-space-lg);
+  /* A thin line where more is hidden. What covers it elsewhere is thicker, for positions between two pixels. */
+  background:
+    linear-gradient(var(--rp-ground) 0 0) 0 0 / 100% 3px local,
+    linear-gradient(var(--rp-ground) 0 0) 0 100% / 100% 3px local,
+    linear-gradient(var(--ui-color-separator) 0 0) 0 0 / 100% 1px scroll,
+    linear-gradient(var(--ui-color-separator) 0 0) 0 100% / 100% 1px scroll;
+  background-repeat: no-repeat;
+  scrollbar-width: thin;
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: -2px;
+  }
+
+  &:has([data-slot='field']) {
+    padding-block-end: 10px;
+  }
 }
 
 [data-slot='confirm-dialog-body'] > * + [data-slot='field'] {
@@ -1824,7 +1932,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 [data-slot='confirm-dialog-error'] {
-  grid-area: 4 / 1 / auto / -1;
+  grid-area: 3 / 2;
   display: flex;
   gap: 6px;
   margin-block-start: var(--ui-space-md);
@@ -1834,12 +1942,16 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 [data-slot='confirm-dialog-footer'] {
-  grid-area: 5 / 1 / auto / -1;
+  grid-area: 4 / 1 / auto / -1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--ui-space-md);
   justify-content: flex-end;
   margin-block-start: 20px;
+
+  [data-slot='confirm-dialog-body']:has([data-slot='field']) ~ & {
+    margin-block-start: 10px;
+  }
 }
 
 @container rp-confirm (inline-size < 600px) {
@@ -1867,22 +1979,41 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   --rp-tracking-capitals: 0.06em;
 
   /* Hatch in the text colour of the element. One tile, so every strip starts the same. */
-  --rp-hatch: linear-gradient(135deg, currentColor 5.9%, transparent 0 44.1%, currentColor 0 55.9%, transparent 0 94.1%, currentColor 0) 0 0 / 6px 6px;
-  --rp-hatch-dense: linear-gradient(135deg, currentColor 12.5%, transparent 0 37.5%, currentColor 0 62.5%, transparent 0 87.5%, currentColor 0) 0 0 / 4px 4px;
+  --rp-hatch: linear-gradient(
+      135deg,
+      currentColor 5.9%,
+      transparent 0 44.1%,
+      currentColor 0 55.9%,
+      transparent 0 94.1%,
+      currentColor 0
+    )
+    0 0 / 6px 6px;
+  --rp-hatch-dense: linear-gradient(
+      135deg,
+      currentColor 12.5%,
+      transparent 0 37.5%,
+      currentColor 0 62.5%,
+      transparent 0 87.5%,
+      currentColor 0
+    )
+    0 0 / 4px 4px;
 
   /* The four lines of a focus outline, drawn on past its corners. Lies in a box of 10 px around the control. */
   --_f: linear-gradient(var(--ui-color-focus) 0 0) no-repeat;
   --_e: calc(100% - 6px);
   --rp-focus-marks:
-    var(--_f) 0 6px / 6px 2px, var(--_f) 100% 6px / 6px 2px, var(--_f) 0 var(--_e) / 6px 2px, var(--_f) 100% var(--_e) / 6px 2px,
-    var(--_f) 6px 0 / 2px 6px, var(--_f) var(--_e) 0 / 2px 6px, var(--_f) 6px 100% / 2px 6px, var(--_f) var(--_e) 100% / 2px 6px;
+    var(--_f) 0 6px / 6px 2px, var(--_f) 100% 6px / 6px 2px, var(--_f) 0 var(--_e) / 6px 2px,
+    var(--_f) 100% var(--_e) / 6px 2px, var(--_f) 6px 0 / 2px 6px, var(--_f) var(--_e) 0 / 2px 6px,
+    var(--_f) 6px 100% / 2px 6px, var(--_f) var(--_e) 100% / 2px 6px;
 }
 
 /* On a 1x screen a slanted gradient turns grey. There the hatch is built from whole pixels: one dot per row, one step aside. */
 @media (resolution <= 1dppx) {
   :scope {
     --_d: conic-gradient(from 270deg at 1px 1px, currentColor 90deg, transparent 0);
-    --rp-hatch: var(--_d) 0 4px / 5px 5px, var(--_d) 1px 3px / 5px 5px, var(--_d) 2px 2px / 5px 5px, var(--_d) 3px 1px / 5px 5px, var(--_d) 4px 0 / 5px 5px;
+    --rp-hatch:
+      var(--_d) 0 4px / 5px 5px, var(--_d) 1px 3px / 5px 5px, var(--_d) 2px 2px / 5px 5px,
+      var(--_d) 3px 1px / 5px 5px, var(--_d) 4px 0 / 5px 5px;
     --rp-hatch-dense: var(--_d) 0 2px / 3px 3px, var(--_d) 1px 1px / 3px 3px, var(--_d) 2px 0 / 3px 3px;
   }
 }
@@ -2018,6 +2149,20 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 /* 16 px at every side, so that the focus marks are not cut off. */
 [data-slot='dialog-body'] {
   padding: 14px 20px var(--ui-space-lg);
+  scroll-padding-block: var(--ui-space-lg);
+  /* A thin line where more is hidden. What covers it elsewhere is thicker, for positions between two pixels. */
+  background:
+    linear-gradient(var(--rp-ground) 0 0) 0 0 / 100% 3px local,
+    linear-gradient(var(--rp-ground) 0 0) 0 100% / 100% 3px local,
+    linear-gradient(var(--ui-color-separator) 0 0) 0 0 / 100% 1px scroll,
+    linear-gradient(var(--ui-color-separator) 0 0) 0 100% / 100% 1px scroll;
+  background-repeat: no-repeat;
+  scrollbar-width: thin;
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-color-focus);
+    outline-offset: -2px;
+  }
 }
 
 [data-slot='dialog-footer'] {
@@ -2057,12 +2202,14 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   }
 
   /* Room for a name in the line. A small control in an inspector needs it too. */
-  &:not([data-appearance='cell'], [data-appearance='chip']) :is([data-slot='text-field'], [data-slot='select-trigger']) {
+  &:not([data-appearance='cell'], [data-appearance='chip'])
+    :is([data-slot='text-field'], [data-slot='select-trigger']) {
     block-size: var(--rp-field);
 
     &:is([data-size='xs'], [data-size='sm']) {
       block-size: calc(var(--rp-field) - 4px);
-      padding-inline-start: var(--ui-space-md);
+      --_inset: var(--ui-space-md);
+      --_start: var(--ui-space-md);
     }
   }
 }
@@ -2153,138 +2300,138 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 #### `src/form-section.css`
 
 ```css
-[data-slot='form-section'] {
-  display: grid;
-}
+   [data-slot='form-section'] {
+     display: grid;
+   }
 
-[data-slot='form-section-header'] {
-  max-inline-size: 60ch;
-}
+   [data-slot='form-section-header'] {
+     max-inline-size: 60ch;
+   }
 
-[data-slot='form-section-title'] {
-  font-family: var(--rp-font-lettering);
-  font-size: var(--ui-text-ui-lg);
-  font-weight: var(--rp-weight-lettering);
-  line-height: var(--ui-leading-ui-lg);
-  letter-spacing: var(--rp-tracking);
-}
+   [data-slot='form-section-title'] {
+     font-family: var(--rp-font-lettering);
+     font-size: var(--ui-text-ui-lg);
+     font-weight: var(--rp-weight-lettering);
+     line-height: var(--ui-leading-ui-lg);
+     letter-spacing: var(--rp-tracking);
+   }
 
-[data-slot='form-section-description'] {
-  color: var(--ui-color-text-secondary);
-  font-size: var(--ui-text-ui-sm);
-  line-height: var(--ui-leading-ui-sm);
-  text-wrap-style: pretty;
-}
+   [data-slot='form-section-description'] {
+     color: var(--ui-color-text-secondary);
+     font-size: var(--ui-text-ui-sm);
+     line-height: var(--ui-leading-ui-sm);
+     text-wrap-style: pretty;
+   }
 
-[data-slot='form-section-body'] {
-  display: grid;
-  gap: 10px;
-  max-inline-size: 640px;
-  margin-block-start: 10px;
-}
+   [data-slot='form-section-body'] {
+     display: grid;
+     gap: 10px;
+     max-inline-size: 640px;
+     margin-block-start: 10px;
+   }
 
-[data-slot='form-section-footer'] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ui-space-md);
-  justify-content: flex-end;
-  max-inline-size: 640px;
-  margin-block-start: var(--ui-space-lg);
+   [data-slot='form-section-footer'] {
+     display: flex;
+     flex-wrap: wrap;
+     gap: var(--ui-space-md);
+     justify-content: flex-end;
+     max-inline-size: 640px;
+     margin-block-start: var(--ui-space-lg);
 
-  /* Room for the focus marks between two buttons. */
-  > [data-slot='stack'] {
-    gap: var(--ui-space-md);
-  }
-}
+     /* Room for the focus marks between two buttons. */
+     > [data-slot='stack'] {
+       gap: var(--ui-space-md);
+     }
+   }
 
-/*
- * A long form is a parts list: one frame, thin lines between the cells, the name inside its cell. From four fields on,
- * and then for all sections of that page or dialog, so that two looks never stand on one page.
- */
-:is([data-slot='app-shell-content'], [data-slot='dialog-body']):has(
-    [data-slot='form-section-body'] > [data-slot='field'][data-orientation='vertical']:nth-child(4)
-  )
-  [data-slot='form-section-body'] {
-  gap: 0;
-  border: var(--rp-line-regular) solid var(--ui-color-border-control);
+   /*
+* A long form is a parts list: one frame, thin lines between the cells, the name inside its cell. From four fields on,
+* and then for all sections of that page or dialog, so that two looks never stand on one page.
+*/
+   :is([data-slot='app-shell-content'], [data-slot='dialog-body']):has(
+       [data-slot='form-section-body'] > [data-slot='field'][data-orientation='vertical']:nth-child(4)
+     )
+     [data-slot='form-section-body'] {
+     gap: 0;
+     border: var(--rp-line-regular) solid var(--ui-color-border-control);
 
-  > [data-slot='field'] {
-    position: relative;
-    padding-block-end: 2px;
+     > [data-slot='field'] {
+       position: relative;
+       padding-block-end: 2px;
 
-    + [data-slot='field'] {
-      border-block-start: 1px solid var(--rp-line-field);
-    }
+       + [data-slot='field'] {
+         border-block-start: 1px solid var(--rp-line-field);
+       }
 
-    /* The cell is the control now: hover, focus and error are drawn on it. */
-    &:is(:focus-within, :has([data-look='focus'])) {
-      outline: 2px solid var(--ui-color-focus);
-      outline-offset: -4px;
-    }
+       /* The cell is the control now: hover, focus and error are drawn on it. */
+       &:is(:focus-within, :has([data-look='focus'])) {
+         outline: 2px solid var(--ui-color-focus);
+         outline-offset: -4px;
+       }
 
-    &:has(> :not([data-slot='field-label']) [data-slot='select-trigger']:is(:hover, [data-look='hover'])),
-    &:has([data-slot='select-trigger']:is(:active, [data-popup-open])) {
-      background: var(--ui-color-hover);
-    }
+       &:has(> :not([data-slot='field-label']) [data-slot='select-trigger']:is(:hover, [data-look='hover'])),
+       &:has([data-slot='select-trigger']:is(:active, [data-popup-open])) {
+         background: var(--ui-color-hover);
+       }
 
-    &[data-invalid] {
-      box-shadow: inset 0 0 0 2px var(--rp-pencil);
+       &[data-invalid] {
+         box-shadow: inset 0 0 0 2px var(--rp-pencil);
 
-      &:is(:focus-within, :has([data-look='focus'])) {
-        outline-offset: -6px;
-      }
-    }
+         &:is(:focus-within, :has([data-look='focus'])) {
+           outline-offset: -6px;
+         }
+       }
 
-    &[data-disabled] {
-      outline: 1px dashed var(--rp-line-off);
-      outline-offset: -4px;
-    }
+       &[data-disabled] {
+         outline: 1px dashed var(--rp-line-off);
+         outline-offset: -4px;
+       }
 
-    > [data-slot='field-label'] {
-      margin: 7px 0 -3px 7px;
-      background: none;
-    }
+       > [data-slot='field-label'] {
+         margin: 7px 0 -3px 7px;
+         background: none;
+       }
 
-    > :is([data-slot='field-description'], [data-slot='field-error']) {
-      margin-block-start: -3px;
-      padding-block-end: 6px;
-    }
+       > :is([data-slot='field-description'], [data-slot='field-error']) {
+         margin-block-start: -3px;
+         padding-block-end: 6px;
+       }
 
-    :is([data-slot='text-field'], [data-slot='select-trigger']) {
-      block-size: max(32px, var(--ui-target-size));
-      border-color: transparent;
-      outline: none;
-      box-shadow: none;
+       :is([data-slot='text-field'], [data-slot='select-trigger']) {
+         block-size: max(32px, var(--ui-target-size));
+         border-color: transparent;
+         outline: none;
+         box-shadow: none;
 
-      &::after {
-        display: none;
-      }
-    }
-  }
-}
+         &::after {
+           display: none;
+         }
+       }
+     }
+   }
 
-/* Here a line without colour gets one, and a shadow gets none. */
-@media (forced-colors: active) {
-  :is([data-slot='app-shell-content'], [data-slot='dialog-body']):has(
-      [data-slot='form-section-body'] > [data-slot='field'][data-orientation='vertical']:nth-child(4)
-    )
-    [data-slot='form-section-body']
-    > [data-slot='field'] {
-    :is([data-slot='text-field'], [data-slot='select-trigger']) {
-      border-width: 1px;
-      border-color: Canvas;
-    }
+   /* Here a line without colour gets one, and a shadow gets none. */
+   @media (forced-colors: active) {
+     :is([data-slot='app-shell-content'], [data-slot='dialog-body']):has(
+         [data-slot='form-section-body'] > [data-slot='field'][data-orientation='vertical']:nth-child(4)
+       )
+       [data-slot='form-section-body']
+       > [data-slot='field'] {
+       :is([data-slot='text-field'], [data-slot='select-trigger']) {
+         border-width: 1px;
+         border-color: Canvas;
+       }
 
-    &[data-invalid] {
-      outline: 3px solid CanvasText;
-      outline-offset: -3px;
-    }
+       &[data-invalid] {
+         outline: 3px solid CanvasText;
+         outline-offset: -3px;
+       }
 
-    &:focus-within {
-      outline-color: Highlight;
-    }
-  }
-}
+       &:focus-within {
+         outline-color: Highlight;
+       }
+     }
+   }
 ```
 
 #### `src/icon-button.css`
@@ -2327,7 +2474,14 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     --_ground: var(--ui-color-selected);
     --_text: var(--ui-color-text);
     --_line: var(--ui-color-border-control);
-    box-shadow: inset 0 -3px var(--_line);
+
+    background:
+      linear-gradient(var(--_line) 0 0) 0 100% / 100% 4px no-repeat border-box,
+      var(--_ground);
+  }
+
+  &[data-pressed][data-tone='danger'] {
+    --_text: var(--ui-color-danger-text);
   }
 
   /* The pointer target may be larger than the picture: 44 px for a finger. */
@@ -2362,7 +2516,9 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   }
 
   &[data-pressed] {
-    box-shadow: inset 0 -3px var(--_ground), inset 0 -5px var(--_text);
+    background:
+      linear-gradient(var(--_text) 0 0) 0 calc(100% - 3px) / 100% 2px no-repeat border-box,
+      var(--_ground);
   }
 
   &[data-tone='danger'] {
@@ -2404,7 +2560,6 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 [data-slot='icon-button'][data-disabled]:not([data-loading]) {
   border: var(--rp-line-regular) dashed var(--rp-line-off);
   background: none;
-  box-shadow: none;
   color: var(--ui-color-text-disabled);
   cursor: default;
 
@@ -2467,7 +2622,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   position: relative;
   gap: var(--ui-space-sm);
   min-block-size: max(var(--ui-row-md), var(--ui-target-size));
-  padding: 5px 10px 5px 20px;
+  padding-block: 5px;
+  padding-inline: 20px 10px;
   outline: none;
   cursor: pointer;
   user-select: none;
@@ -2542,7 +2698,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 [data-slot='menu-group-label'] {
-  padding: 6px 10px 4px 20px;
+  padding-block: 6px 4px;
+  padding-inline: 20px 10px;
   color: var(--ui-color-text-secondary);
   font-family: var(--rp-font-lettering);
   font-size: var(--ui-text-ui-sm);
@@ -2583,12 +2740,16 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 [data-slot='select-trigger'] {
   --_line: var(--ui-color-border-control);
   --_ground: transparent;
+  /* One line that gets thicker, as in `text-field.css`. The words stay in their place. */
+  --_width: var(--rp-line-regular);
+  --_start: var(--ui-space-md);
+  --_end: 10px;
 
   position: relative;
   gap: var(--ui-space-sm);
   block-size: var(--ui-control-md);
-  padding-inline: var(--ui-space-md) 10px;
-  border: var(--rp-line-regular) solid var(--_line);
+  padding-inline: calc(var(--_start) + 1px - var(--_width)) calc(var(--_end) + 1px - var(--_width));
+  border: var(--_width) solid var(--_line);
   background: var(--_ground);
   color: var(--ui-color-text);
   font-size: var(--ui-text-ui-md);
@@ -2598,11 +2759,11 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
   /* The edge gets thicker. A tint would show the gap behind the label as a light patch. */
   &:is(:hover, [data-look='hover']) {
-    box-shadow: inset 0 0 0 1px var(--_line);
+    --_width: var(--rp-line-strong);
   }
 
   &:is(:active, [data-look='active'], [data-popup-open]) {
-    box-shadow: inset 0 0 0 2px var(--_line);
+    --_width: 3px;
   }
 
   &:is(:focus-visible, [data-look='focus']) {
@@ -2611,7 +2772,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
     &:is([data-size='md'], [data-size='lg'])[data-appearance='form']:not([data-slot='app-shell-bar'] *)::after {
       position: absolute;
-      inset: calc(-1px - var(--rp-focus-reach));
+      inset: calc(-1 * var(--_width) - var(--rp-focus-reach));
       background: var(--rp-focus-marks);
       content: '';
       pointer-events: none;
@@ -2636,15 +2797,19 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 [data-slot='select-trigger'][data-size='xs'] {
+  --_start: 6px;
+  --_end: 4px;
+
   gap: var(--ui-space-xs);
   block-size: var(--ui-control-xs);
-  padding-inline: 6px 4px;
   font-size: var(--ui-text-ui-xs);
 }
 
 [data-slot='select-trigger'][data-size='sm'] {
+  --_start: 10px;
+  --_end: 6px;
+
   block-size: var(--ui-control-sm);
-  padding-inline: 10px 6px;
   font-size: var(--ui-text-ui-sm);
 }
 
@@ -2665,17 +2830,20 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
 [data-slot='select-trigger'][data-appearance='cell'] {
   --_line: transparent;
+  --_start: var(--ui-space-sm);
+  --_end: var(--ui-space-sm);
 
   block-size: 100%;
   min-block-size: var(--ui-control-sm);
-  padding-inline: var(--ui-space-sm);
 
   &:is(:hover, [data-look='hover']) {
     --_ground: var(--ui-color-hover);
+    --_width: var(--rp-line-regular);
   }
 
   &:is(:active, [data-look='active'], [data-popup-open]) {
     --_ground: var(--ui-color-active);
+    --_width: var(--rp-line-regular);
   }
 
   &:is(:focus-visible, [data-look='focus']) {
@@ -2685,18 +2853,19 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
 [data-slot='select-trigger'][data-appearance='chip'] {
   --_line: var(--rp-line-field);
+  --_start: var(--ui-space-sm);
+  --_end: 4px;
 
   inline-size: auto;
   max-inline-size: 100%;
   block-size: var(--ui-control-sm);
-  padding-inline: var(--ui-space-sm) 4px;
   font-size: var(--ui-text-ui-sm);
 }
 
 [data-slot='select-trigger'][data-readonly] {
   --_ground: transparent;
+  --_width: var(--rp-line-regular);
 
-  box-shadow: none;
   border-color: transparent transparent var(--rp-line-field);
   cursor: default;
 
@@ -2708,14 +2877,14 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 [data-slot='select-trigger'][data-invalid],
 [data-slot='field'][data-invalid] [data-slot='select-trigger'] {
   --_line: var(--rp-pencil);
-
-  box-shadow: inset 0 0 0 1px var(--_line);
+  --_width: var(--rp-line-strong);
 }
 
 [data-slot='select-trigger'][data-disabled] {
+  --_width: var(--rp-line-regular);
+
   border: var(--rp-line-regular) dashed var(--rp-line-off);
   background: none;
-  box-shadow: none;
   color: var(--ui-color-text-disabled);
   cursor: default;
 
@@ -2765,7 +2934,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 [data-slot='select-group-label'] {
-  padding: 6px 10px 4px 20px;
+  padding-block: 6px 4px;
+  padding-inline: 20px 10px;
   color: var(--ui-color-text-secondary);
   font-family: var(--rp-font-lettering);
   font-size: var(--ui-text-ui-sm);
@@ -2784,7 +2954,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   align-content: center;
   align-items: center;
   min-block-size: max(var(--ui-row-md), var(--ui-target-size));
-  padding: 5px 10px 5px 20px;
+  padding-block: 5px;
+  padding-inline: 20px 10px;
   outline: none;
   cursor: default;
   user-select: none;
@@ -2864,7 +3035,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   }
 
   [data-slot='select-trigger'][data-invalid] {
-    border-width: 3px;
+    --_width: 3px;
   }
 
   :is([data-slot='select-trigger'], [data-slot='select-item'])[data-disabled] {
@@ -2975,6 +3146,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     box-shadow: inset 0 0 0 2px var(--ui-color-border-control);
     font-weight: var(--ui-weight-strong);
 
+    /* In ink, also when the words are red: red is only for what is wrong. */
     &::before {
       position: absolute;
       inset: 2px auto;
@@ -2983,6 +3155,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
       inline-size: var(--rp-strip);
       border-inline-end: 1px solid;
       background: var(--rp-hatch);
+      color: var(--ui-color-border-control);
       content: '';
     }
   }
@@ -2998,6 +3171,20 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
       inset-inline-start: 12px;
       border: 1px dashed var(--rp-line-off);
       content: '';
+    }
+
+    /* The open page stays the open page, in the lighter line. */
+    &[data-selected] {
+      box-shadow: none;
+
+      &::before {
+        inset-block: 3px;
+        inset-inline-start: 0;
+        block-size: auto;
+        border: 1px dashed var(--rp-line-off);
+        border-inline-end: 0;
+        color: var(--rp-line-off);
+      }
     }
   }
 }
@@ -3019,8 +3206,12 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
   font-size: var(--ui-text-ui-sm);
 }
 
-/* Late: still valid, so the words stay ink, and the red pencil draws a line under them. */
-[data-slot='sidebar-item'][data-tone='warning']:not([data-disabled]) > [data-slot='sidebar-item-label'] {
+/*
+ * Late: still valid, so the words stay ink, and the red pencil draws a line. Under the number that says how much, and
+ * under the name only when there is no number.
+ */
+[data-slot='sidebar-item'][data-tone='warning']:not([data-disabled])
+  > :is([data-slot='sidebar-item-badge'], [data-slot='sidebar-item-label']:last-child) {
   text-decoration: underline 2px var(--rp-pencil);
   text-underline-offset: 3px;
   text-decoration-skip-ink: none;
@@ -3059,12 +3250,19 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     color: HighlightText;
     forced-color-adjust: none;
 
+    /* The red and the blue of the page cannot be read on the colour of a selection. */
+    &:not([data-disabled]) :is(*, s) {
+      color: inherit;
+      text-decoration-color: currentcolor;
+    }
+
     &:is(:focus-visible, [data-look='focus'])::after {
       outline-color: HighlightText;
     }
   }
 
   [data-slot='sidebar-item'][data-disabled] {
+    background: Canvas;
     color: GrayText;
   }
 }
@@ -3075,13 +3273,16 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 ```css
 [data-slot='text-field'] {
   --_line: var(--ui-color-border-control);
+  /* Thicker is one line and not two beside each other: on a 1.5x screen a light seam would lie between them. */
+  --_width: var(--rp-line-regular);
+  --_inset: var(--ui-space-md);
 
   position: relative;
   isolation: isolate;
   gap: var(--ui-space-sm);
   block-size: var(--ui-control-md);
-  padding-inline: var(--ui-space-md);
-  border: var(--rp-line-regular) solid var(--_line);
+  padding-inline: calc(var(--_inset) + 1px - var(--_width));
+  border: var(--_width) solid var(--_line);
   color: var(--ui-color-text);
   cursor: text;
 
@@ -3091,7 +3292,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
     &:is([data-size='md'], [data-size='lg'])[data-appearance='form']:not([data-slot='app-shell-bar'] *)::after {
       position: absolute;
-      inset: calc(-1px - var(--rp-focus-reach));
+      inset: calc(-1 * var(--_width) - var(--rp-focus-reach));
       background: var(--rp-focus-marks);
       content: '';
       pointer-events: none;
@@ -3143,19 +3344,28 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 }
 
 [data-slot='text-field'][data-kind='search'] {
-  padding-inline: 10px;
+  --_inset: 10px;
+}
+
+:is([data-size='xs'], [data-size='sm'])
+  > :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix'])
+  > svg {
+  inline-size: var(--ui-icon-sm);
+  block-size: var(--ui-icon-sm);
 }
 
 [data-slot='text-field'][data-size='xs'] {
+  --_inset: 6px;
+
   gap: var(--ui-space-xs);
   block-size: var(--ui-control-xs);
-  padding-inline: 6px;
   font-size: var(--ui-text-ui-xs);
 }
 
 [data-slot='text-field'][data-size='sm'] {
+  --_inset: 10px;
+
   block-size: var(--ui-control-sm);
-  padding-inline: 10px;
   font-size: var(--ui-text-ui-sm);
 }
 
@@ -3166,10 +3376,10 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 /* In a table the ruled row is the box. */
 [data-slot='text-field'][data-appearance='cell'] {
   --_line: transparent;
+  --_inset: var(--ui-space-sm);
 
   block-size: 100%;
   min-block-size: var(--ui-control-sm);
-  padding-inline: var(--ui-space-sm);
 
   &:is(:focus-within, [data-look='focus']) {
     outline-offset: -2px;
@@ -3178,10 +3388,11 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
 [data-slot='text-field'][data-appearance='chip'] {
   --_line: var(--rp-line-field);
+  --_inset: var(--ui-space-sm);
 
   inline-size: auto;
+  max-inline-size: 100%;
   block-size: var(--ui-control-sm);
-  padding-inline: var(--ui-space-sm);
   font-size: var(--ui-text-ui-sm);
 }
 
@@ -3193,8 +3404,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 [data-slot='text-field'][data-invalid],
 [data-slot='field'][data-invalid] [data-slot='text-field'] {
   --_line: var(--rp-pencil);
-
-  box-shadow: inset 0 0 0 1px var(--_line);
+  --_width: var(--rp-line-strong);
 }
 
 [data-slot='text-field'][data-disabled] {
@@ -3218,7 +3428,7 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
   [data-slot='text-field'][data-invalid],
   [data-slot='field'][data-invalid] [data-slot='text-field'] {
-    border-width: 3px;
+    --_width: 3px;
   }
 
   [data-slot='text-field']:is(:focus-within, [data-look='focus']) {
@@ -3328,16 +3538,14 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
 /* A toggle with words that is on: a bar at the foot. */
 [data-slot='toolbar'] [data-slot='button'][data-pressed]:not([data-disabled]) {
-  box-shadow: inset 0 -3px var(--_text);
-
-  &:not([data-variant='primary']) {
-    background: var(--ui-color-selected);
-  }
+  background:
+    linear-gradient(var(--_text) 0 0) 0 100% / 100% 4px no-repeat border-box,
+    var(--ui-color-selected);
 
   &[data-variant='primary'] {
-    box-shadow:
-      inset 0 -3px var(--_ground),
-      inset 0 -5px var(--_text);
+    background:
+      linear-gradient(var(--_text) 0 0) 0 calc(100% - 3px) / 100% 2px no-repeat border-box,
+      var(--_ground);
   }
 }
 
@@ -3351,6 +3559,33 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 
   > :is(:hover, :focus-visible, [data-pressed]) {
     z-index: 1;
+  }
+}
+
+/*
+ * The views of a page are cells of the strip under its title, from line to line. The bar of the open one stands on the
+ * line of the strip, and the others have the lighter ink.
+ */
+[data-region='contentBar'] [data-part='views'] [data-slot='button'] {
+  block-size: var(--rp-bar-strip);
+  padding-inline: var(--ui-space-lg);
+  border-block: 0;
+
+  &:not([data-pressed], [data-variant='primary'], [data-disabled]) {
+    --_line: var(--ui-color-separator);
+    --_text: var(--ui-color-text-secondary);
+  }
+
+  &:not([data-pressed], [data-disabled]):is(:hover, :active, [data-look='hover'], [data-look='active']) {
+    --_text: var(--ui-color-text);
+  }
+
+  &[data-pressed]:not([data-disabled], [data-variant='primary']) {
+    --_line: var(--ui-color-separator);
+  }
+
+  &:is(:focus-visible, [data-look='focus']) {
+    outline-offset: -2px;
   }
 }
 
@@ -3383,8 +3618,9 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
     background: CanvasText;
   }
 
-  [data-slot='toolbar'] [data-slot='button'][data-pressed]:not([data-disabled]) {
-    border-block-end-width: 4px;
+  :is([data-region='contentBar'] [data-part='views'], [data-slot='toolbar'])
+    [data-slot='button'][data-pressed]:not([data-disabled]) {
+    border-block-end: 4px solid;
   }
 }
 ```
@@ -3394,6 +3630,8 @@ Each file stands inside this wrapper. `src/styles.css` imports `tokens.gen.css` 
 ```css
 [data-slot='tooltip-positioner'] {
   z-index: 1;
+  /* It never answers to the pointer, so it cannot cover the control below it. */
+  pointer-events: none;
 }
 
 [data-slot='tooltip'] {

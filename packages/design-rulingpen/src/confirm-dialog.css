@@ -1,0 +1,150 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='confirm-dialog-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='confirm-dialog-viewport'] {
+      container: rp-confirm / inline-size;
+    }
+
+    [data-slot='confirm-dialog'] {
+      --rp-ground: var(--ui-color-overlay);
+      --_mark: var(--ui-color-border-control);
+
+      display: grid;
+      /* Title, body, error, buttons. The words stand beside the icon, and only the body gives way and scrolls. */
+      grid-template: auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr);
+      inline-size: min(440px, 100% - 2 * var(--ui-space-xl));
+      max-block-size: calc(100% - 2 * var(--ui-space-xl));
+      padding: 20px;
+      overflow: hidden auto;
+      border: var(--rp-line-strong) solid var(--ui-color-border-control);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+
+      /* What will be lost is marked along the whole edge, in red pencil. */
+      &[data-tone='danger'] {
+        --_mark: var(--rp-pencil);
+
+        padding-inline-start: calc(20px + var(--rp-strip));
+
+        &::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          inline-size: var(--rp-strip);
+          border-inline-end: 1px solid;
+          background: var(--rp-hatch-dense);
+          color: var(--rp-pencil);
+          content: '';
+        }
+      }
+    }
+
+    [data-slot='confirm-dialog-icon'] {
+      grid-area: 1 / 1 / 3;
+      align-self: start;
+      inline-size: 36px;
+      block-size: 36px;
+      margin-inline-end: 14px;
+      border: 1px solid;
+      color: var(--_mark);
+
+      > svg {
+        inline-size: 20px;
+        block-size: 20px;
+      }
+    }
+
+    [data-slot='confirm-dialog-title'] {
+      grid-column: 2;
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--rp-weight-lettering);
+      line-height: var(--ui-leading-ui-lg);
+      letter-spacing: var(--rp-tracking);
+      overflow-wrap: anywhere;
+    }
+
+    [data-slot='confirm-dialog-description'] {
+      text-wrap-style: pretty;
+    }
+
+    /* Ten pixels of room, or the scroll edge cuts the focus marks of the field. */
+    [data-slot='confirm-dialog-body'] {
+      grid-area: 2 / 2;
+      margin: 3px -10px 0;
+      padding: 2px 10px 1px;
+      scroll-padding-block: var(--ui-space-lg);
+      /* A thin line where more is hidden. What covers it elsewhere is thicker, for positions between two pixels. */
+      background:
+        linear-gradient(var(--rp-ground) 0 0) 0 0 / 100% 3px local,
+        linear-gradient(var(--rp-ground) 0 0) 0 100% / 100% 3px local,
+        linear-gradient(var(--ui-color-separator) 0 0) 0 0 / 100% 1px scroll,
+        linear-gradient(var(--ui-color-separator) 0 0) 0 100% / 100% 1px scroll;
+      background-repeat: no-repeat;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      &:has([data-slot='field']) {
+        padding-block-end: 10px;
+      }
+    }
+
+    [data-slot='confirm-dialog-body'] > * + [data-slot='field'] {
+      margin-block-start: var(--ui-space-md);
+    }
+
+    [data-slot='confirm-dialog-error'] {
+      grid-area: 3 / 2;
+      display: flex;
+      gap: 6px;
+      margin-block-start: var(--ui-space-md);
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='confirm-dialog-footer'] {
+      grid-area: 4 / 1 / auto / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-md);
+      justify-content: flex-end;
+      margin-block-start: 20px;
+
+      [data-slot='confirm-dialog-body']:has([data-slot='field']) ~ & {
+        margin-block-start: 10px;
+      }
+    }
+
+    @container rp-confirm (inline-size < 600px) {
+      [data-slot='confirm-dialog'] {
+        align-self: end;
+        inline-size: 100%;
+        border-width: 2px 0 0;
+        padding-block-end: max(20px, env(safe-area-inset-bottom));
+      }
+
+      [data-slot='confirm-dialog-footer'] > * {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}

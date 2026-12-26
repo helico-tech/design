@@ -1,0 +1,174 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='button'] {
+      --_ground: transparent;
+      --_text: var(--ui-color-text);
+      --_line: var(--ui-color-border-control);
+
+      gap: var(--ui-space-sm);
+      block-size: var(--ui-control-md);
+      padding-inline: var(--ui-space-md);
+      border: var(--rp-line-regular) solid var(--_line);
+      background: var(--_ground);
+      color: var(--_text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      cursor: pointer;
+      user-select: none;
+
+      &:is(:hover, [data-look='hover']) {
+        --_ground: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_ground: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+
+        /* Not in a bar, a row or a small size: there the neighbour is too close. */
+        &:is([data-size='md'], [data-size='lg']):not([data-slot='toolbar'] > *, [data-slot='app-shell-bar'] *)::after {
+          position: absolute;
+          inset: calc(-1px - var(--rp-focus-reach));
+          background: var(--rp-focus-marks);
+          content: '';
+          pointer-events: none;
+        }
+      }
+
+      &[data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+        --_line: var(--rp-pencil);
+      }
+
+      /* The pointer target may be larger than the picture: 44 px for a finger. `::after` belongs to the focus marks. */
+      &::before {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2 - 1px) 0;
+        content: '';
+      }
+    }
+
+    [data-slot='button'][data-variant='primary'] {
+      --_ground: var(--ui-color-accent);
+      --_text: var(--ui-color-on-accent);
+      --_line: var(--_ground);
+
+      font-weight: var(--ui-weight-strong);
+
+      &:is(:hover, [data-look='hover']) {
+        --_ground: var(--ui-color-accent-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_ground: var(--ui-color-accent-active);
+      }
+
+      &[data-tone='danger'] {
+        --_ground: var(--ui-color-danger);
+        --_text: var(--ui-color-on-danger);
+
+        &:is(:hover, [data-look='hover']) {
+          --_ground: var(--rp-danger-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_ground: var(--rp-danger-active);
+        }
+      }
+    }
+
+    [data-slot='button'][data-variant='ghost'] {
+      --_line: transparent;
+
+      padding-inline: var(--ui-space-sm);
+    }
+
+    [data-slot='button'][data-size='xs'] {
+      gap: var(--ui-space-xs);
+      block-size: var(--ui-control-xs);
+      padding-inline: 6px;
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='button'][data-size='sm'] {
+      gap: 6px;
+      block-size: var(--ui-control-sm);
+      padding-inline: 10px;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='button'][data-size='lg'] {
+      block-size: var(--ui-control-lg);
+      padding-inline: var(--ui-space-lg);
+    }
+
+    [data-slot='button-icon'] {
+      &:first-child {
+        margin-inline-start: -2px;
+      }
+
+      :is([data-size='xs'], [data-size='sm']) > & {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* One ink: nothing is red, so what destroys gets the thick line. */
+    [data-slot='button'][data-tone='danger']:not([data-variant='ghost'], [data-disabled]) {
+      [data-rp-pencil='none'] & {
+        border-width: var(--rp-line-strong);
+      }
+    }
+
+    /* Not available: a broken line, as for an edge that is hidden. */
+    [data-slot='button'][data-disabled]:not([data-loading]) {
+      border: var(--rp-line-regular) dashed var(--rp-line-off);
+      background: none;
+      color: var(--ui-color-text-disabled);
+      cursor: default;
+
+      &[data-variant='ghost'] {
+        border-color: transparent;
+      }
+    }
+
+    [data-slot='button'][data-loading] {
+      cursor: progress;
+
+      > :is([data-slot='button-label'], [data-slot='button-icon']) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='button-label'] {
+      text-align: center;
+    }
+
+    [data-slot='button-spinner'] {
+      color: inherit;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='button'][data-variant='primary']:not([data-disabled]) {
+        border-color: ButtonText;
+        background: ButtonText;
+        color: ButtonFace;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='button']:is(:focus-visible, [data-look='focus']) {
+        outline-color: Highlight;
+      }
+
+      [data-slot='button'][data-disabled]:not([data-loading]) {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+}

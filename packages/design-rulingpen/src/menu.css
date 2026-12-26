@@ -1,0 +1,142 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='menu-positioner'] {
+      outline: none;
+    }
+
+    [data-slot='menu'] {
+      --rp-ground: var(--ui-color-overlay);
+
+      min-inline-size: 200px;
+      padding: var(--ui-space-xs);
+      border: var(--rp-line-strong) solid var(--ui-color-border-control);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      outline: none;
+      scrollbar-width: thin;
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    /* The same row as in the list of a select: the hatched strip marks it. */
+    [data-slot='menu-item'] {
+      position: relative;
+      gap: var(--ui-space-sm);
+      min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+      padding-block: 5px;
+      padding-inline: 20px 10px;
+      outline: none;
+      cursor: pointer;
+      user-select: none;
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-highlighted] {
+        outline: 1px solid var(--ui-color-border-control);
+        outline-offset: -1px;
+
+        &::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          inline-size: var(--rp-strip);
+          border-inline-end: 1px solid;
+          background: var(--rp-hatch);
+          color: var(--ui-color-text);
+          content: '';
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    /* The check stands at the end, where it does not push the names to the side. */
+    [data-slot='menu-item-indicator'] {
+      order: 1;
+      visibility: hidden;
+
+      [data-checked] > & {
+        visibility: visible;
+      }
+    }
+
+    [data-slot='menu-item-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      :is([data-disabled], [data-tone='danger']) > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='menu-item-label'] {
+      padding-inline-end: var(--ui-space-lg);
+    }
+
+    [data-slot='menu-item-shortcut'] {
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='menu-separator'] {
+      block-size: var(--rp-line-thin);
+      margin-block: var(--ui-space-xs);
+      background: var(--ui-color-separator);
+    }
+
+    [data-slot='menu-group'] + [data-slot='menu-group'] {
+      margin-block-start: var(--ui-space-xs);
+    }
+
+    [data-slot='menu-group-label'] {
+      padding-block: 6px 4px;
+      padding-inline: 20px 10px;
+      color: var(--ui-color-text-secondary);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--rp-weight-lettering);
+      line-height: 16px;
+      letter-spacing: var(--rp-tracking-capitals);
+      text-transform: uppercase;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='menu-separator'] {
+        background: CanvasText;
+      }
+
+      [data-slot='menu-item'][data-highlighted] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        &::before {
+          color: inherit;
+        }
+
+        > * {
+          color: inherit;
+        }
+      }
+
+      [data-slot='menu-item'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

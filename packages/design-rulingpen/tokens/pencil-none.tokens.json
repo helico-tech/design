@@ -1,0 +1,48 @@
+{
+  "ui": {
+    "color": {
+      "warning": {
+        "$type": "color",
+        "$value": "{rp.plain-warning}"
+      },
+      "on-warning": {
+        "$type": "color",
+        "$value": "{rp.plain-on-warning}"
+      },
+      "warning-tint": {
+        "$type": "color",
+        "$value": "{rp.plain-warning-tint}"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{rp.plain-danger}"
+      },
+      "on-danger": {
+        "$type": "color",
+        "$value": "{rp.plain-on-danger}"
+      },
+      "danger-text": {
+        "$type": "color",
+        "$value": "{rp.plain-danger-text}"
+      },
+      "danger-tint": {
+        "$type": "color",
+        "$value": "{rp.plain-danger-tint}"
+      }
+    }
+  },
+  "rp": {
+    "pencil": {
+      "$type": "color",
+      "$value": "{rp.plain-pencil}"
+    },
+    "danger-hover": {
+      "$type": "color",
+      "$value": "{rp.plain-danger-hover}"
+    },
+    "danger-active": {
+      "$type": "color",
+      "$value": "{rp.plain-danger-active}"
+    }
+  }
+}

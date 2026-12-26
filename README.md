@@ -8,6 +8,7 @@ One set of React components that can wear different designs. An app is written o
 | `@helico-tech/design-cupertino`  | Looks like an app on macOS 15.                                                                  |
 | `@helico-tech/design-switchyard` | A warm, dense web console, inspired by Cloudflare's design system, with an identity of its own. |
 | `@helico-tech/design-lampblack`  | Calm and dense, for work with the keyboard, with an identity of its own.                        |
+| `@helico-tech/design-rulingpen`  | A drawing sheet: one blue ink, line weights and hatch, and a red pencil for what is wrong.      |
 
 The packages are not published yet. For now they are used inside this repo only.
 
@@ -60,7 +61,9 @@ Good to know:
   of `styles.css`.
 - Switchyard uses the fonts Inter and Geist Mono, Lampblack uses Inter and JetBrains Mono. The app loads them, for example
   with `@fontsource-variable/inter` and `@fontsource-variable/geist-mono` or `-jetbrains-mono`. Take the variable fonts:
-  Lampblack has weights in between. Cupertino uses the font of the computer.
+  Lampblack has weights in between. Rulingpen uses IBM Plex Sans, IBM Plex Mono and National Park:
+  `@fontsource-variable/ibm-plex-sans`, `@fontsource/ibm-plex-mono` (400, 500, 600) and
+  `@fontsource-variable/national-park`. Cupertino uses the font of the computer.
 - An app without Tailwind sets `body { margin: 0 }` itself.
 - It works under a strict content security policy (`style-src 'self'`).
 - With Tailwind 4 you can also import `@helico-tech/ui/tailwind.css`. Then classes such as `bg-background` use the

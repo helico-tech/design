@@ -1,0 +1,532 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* ---- The sheet ---- */
+
+    /*
+     * Desk, paper with a margin, and a thick frame. Ticks make eight zones across and six down. The steps are a hair larger
+     * than that, so that the first and the last tick fall outside, and no edge has a second line beside it.
+     */
+    :scope[data-slot='app-shell'] {
+      isolation: isolate;
+      padding: var(--rp-margin);
+      background: var(--ui-color-canvas);
+
+      &::before {
+        --_x: linear-gradient(90deg, var(--ui-color-separator) 1px, transparent 0);
+        --_y: linear-gradient(var(--ui-color-separator) 1px, transparent 0);
+
+        position: absolute;
+        z-index: -1;
+        inset: 5px;
+        border: var(--rp-line-thin) solid var(--ui-color-separator);
+        background:
+          var(--_x) -1px 0 / calc(12.5% + 0.25px) 14px repeat-x,
+          var(--_x) -1px 100% / calc(12.5% + 0.25px) 14px repeat-x,
+          var(--_y) 0 -1px / 14px calc(16.667% + 0.333px) repeat-y,
+          var(--_y) 100% -1px / 14px calc(16.667% + 0.333px) repeat-y,
+          var(--ui-color-surface);
+        content: '';
+      }
+
+      /* Centring marks run through the frame. */
+      &::after {
+        --_c: linear-gradient(var(--ui-color-border-control) 0 0) no-repeat;
+
+        position: absolute;
+        z-index: 1;
+        inset: 6px;
+        background:
+          var(--_c) 50% 0 / 2px 20px,
+          var(--_c) 50% 100% / 2px 20px,
+          var(--_c) 0 50% / 20px 2px,
+          var(--_c) 100% 50% / 20px 2px;
+        content: '';
+        pointer-events: none;
+      }
+
+      > [data-slot='app-shell-body'] {
+        border: var(--rp-line-strong) solid var(--ui-color-border-control);
+        background: var(--ui-color-surface);
+      }
+    }
+
+    [data-slot='app-shell-skip-link'] {
+      padding: var(--ui-space-sm) var(--ui-space-md);
+      border: var(--rp-line-strong) solid var(--ui-color-border-control);
+      background: var(--ui-color-overlay);
+      font-weight: var(--ui-weight-strong);
+
+      &:focus {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    /* ---- Bars ---- */
+
+    [data-slot='app-shell-bar'] {
+      background: var(--ui-color-surface);
+
+      &:is([data-region='topBar'], [data-region='contentBar'], [data-region='sidebarBar']) {
+        justify-content: center;
+        min-block-size: var(--ui-toolbar-height);
+        padding-inline: var(--ui-pane-padding);
+        border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+      }
+
+      &[data-region='contentBar'] {
+        container: rp-bar / inline-size;
+      }
+
+      &[data-region='sidebarFooter'] {
+        padding: var(--ui-space-sm) var(--ui-space-md);
+        border-block-start: var(--rp-line-regular) solid var(--ui-color-border-control);
+      }
+
+      &[data-region='pageHeader'] {
+        gap: var(--ui-space-md);
+        padding: var(--ui-pane-padding) var(--ui-pane-padding) 0;
+      }
+    }
+
+    [data-slot='app-shell-row'],
+    [data-slot='app-shell-side'] {
+      gap: var(--ui-space-sm);
+    }
+
+    [data-region='contentBar'] > [data-slot='app-shell-row'] {
+      gap: var(--ui-space-lg);
+
+      /* Views and view options: a strip under the title, between two lines. */
+      &:has(> [data-slot='app-shell-side'] > :is([data-part='views'], [data-part='viewActions'])) {
+        min-block-size: calc(var(--rp-bar-strip) + var(--rp-line-thin));
+        margin-inline: calc(-1 * var(--ui-pane-padding));
+        padding-inline: var(--ui-pane-padding);
+        border-block-start: var(--rp-line-thin) solid var(--ui-color-separator);
+      }
+
+      /* With a second row the bar grows, and the title keeps its own 56 px. */
+      &:has([data-part='title']):not(:only-child) {
+        min-block-size: var(--ui-toolbar-height);
+      }
+    }
+
+    [data-slot='app-shell-part'] {
+      /* The second line of the title comes beside it, and moves below when there is no room. */
+      &[data-part='title'] {
+        flex-flow: row wrap;
+        align-items: baseline;
+        column-gap: var(--ui-space-md);
+      }
+
+      /* `ui` lets the search give way before the title is cut, down to its smallest width. */
+      &[data-part='search'] {
+        min-inline-size: 84px;
+        max-inline-size: 200px;
+      }
+
+      &[data-part='sidebarToggle'] {
+        margin-inline-start: -8px;
+      }
+
+      /* The drawing in the button, not its box, stands on the edge of the text. */
+      &[data-part='inspectorToggle'] {
+        flex: none;
+        max-inline-size: none;
+        margin-inline-end: -8px;
+      }
+
+      /* A person without a menu is plain text, with the same room beside it as a button. */
+      &[data-part='account']:not(:has(> :is([data-slot='button'], [data-slot='icon-button']))) {
+        padding-inline: var(--ui-space-sm);
+      }
+    }
+
+    /* A small window: words stay, icons go. Those rules are about buttons, so they stand in `toolbar.css`. */
+    [data-slot='app-shell-title'] {
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-2xl);
+      font-weight: var(--rp-weight-lettering);
+      line-height: var(--ui-leading-ui-2xl);
+      letter-spacing: var(--rp-tracking);
+    }
+
+    [data-slot='app-shell-subtitle'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    /*
+     * Not enough room for title and second line beside each other. A row that wraps keeps the width of both, and the search
+     * needs that. A smaller title is better than a cut one.
+     */
+    @container rp-bar (inline-size < 1000px) {
+      [data-slot='app-shell-part'][data-part='title'] {
+        flex-flow: column nowrap;
+        align-items: flex-start;
+      }
+
+      [data-slot='app-shell-title'] {
+        font-size: var(--ui-text-ui-xl);
+        line-height: 26px;
+      }
+
+      [data-slot='app-shell-subtitle'] {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    @container rp-bar (inline-size < 500px) {
+      [data-slot='app-shell-title'] {
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+      }
+
+      [data-region='contentBar'] > [data-slot='app-shell-row'] {
+        gap: var(--ui-space-md);
+      }
+
+      [data-slot='app-shell-side'],
+      [data-slot='toolbar'][data-display] {
+        gap: 6px;
+      }
+    }
+
+    [data-slot='app-shell-brand'] {
+      gap: 10px;
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--rp-weight-lettering);
+      line-height: var(--ui-leading-ui-xl);
+      letter-spacing: var(--rp-tracking);
+    }
+
+    [data-slot='app-shell-brand-icon'] {
+      inline-size: 24px;
+      block-size: 24px;
+      color: var(--ui-color-brand);
+    }
+
+    /* ---- The title block ---- */
+
+    [data-slot='app-shell-center'] {
+      position: relative;
+    }
+
+    /* One strip: name, place, person. So under a grid or canvas, in a low window and on a phone. */
+    [data-region='contentFooter'] {
+      /* Above the centring mark of the sheet, which would run into its words. */
+      position: relative;
+      z-index: 2;
+      flex-flow: row;
+      border-block-start: 2px solid var(--ui-color-border-control);
+
+      > [data-slot='app-shell-row'] {
+        display: contents;
+
+        > [data-slot='app-shell-side'] {
+          min-block-size: 36px;
+          padding-inline: var(--ui-space-lg);
+
+          &[data-side='start'] {
+            flex: 0 1 auto;
+            min-inline-size: 0;
+          }
+
+          &[data-side='end'] {
+            order: 2;
+            flex: none;
+            padding-inline: var(--ui-space-sm);
+            border-inline-start: 1px solid var(--ui-color-border-control);
+          }
+        }
+
+        /* The place takes what is left. */
+        + [data-slot='app-shell-row'] > [data-side='start'],
+        &:only-child > [data-side='start'] {
+          order: 1;
+          flex: 1 0 0;
+          min-inline-size: 0;
+        }
+
+        + [data-slot='app-shell-row'] > [data-side='start'] {
+          flex: 1 0 72px;
+          border-inline-start: 1px solid var(--ui-color-border-control);
+        }
+      }
+    }
+
+    /* On a page it stands in the corner of the sheet, in two rows. The page keeps free what lies behind it. */
+    @media (height >= 600px) {
+      :scope:not([data-narrow]) > [data-slot='app-shell-body'] [data-slot='app-shell-main'][data-content='page'] {
+        scroll-padding-block-end: 100px;
+
+        > [data-slot='app-shell-content'] {
+          padding-block-end: 112px;
+        }
+
+        + [data-region='contentFooter'] {
+          position: absolute;
+          inset-block-end: 0;
+          inset-inline-end: 0;
+          flex-flow: column;
+          /* In a small window it takes the whole width: its line lies on the line of the sidebar, never just beside it. */
+          inline-size: min(100% + 2px, max(428px, (500px - 100%) * 999));
+          border-inline-start: 2px solid var(--ui-color-border-control);
+
+          > [data-slot='app-shell-row'] {
+            display: flex;
+            gap: 0;
+            min-block-size: 44px;
+
+            > [data-side='start'] {
+              flex: 1;
+            }
+
+            > [data-side='end'] {
+              align-self: stretch;
+            }
+
+            + [data-slot='app-shell-row'] {
+              min-block-size: 36px;
+              border-block-start: 1px solid var(--ui-color-border-control);
+
+              > [data-side='start'] {
+                border-inline-start: 0;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    /* ---- Panes ---- */
+
+    [data-slot='app-shell-pane'] {
+      background: var(--ui-color-sidebar);
+
+      &[data-pane='sidebar'] {
+        border-inline-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+      }
+
+      &[data-pane='inspector'] {
+        border-inline-start: var(--rp-line-regular) solid var(--ui-color-border-control);
+      }
+    }
+
+    [data-slot='app-shell-pane-scroll'] {
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      [data-pane='inspector'] > & {
+        padding: 20px var(--ui-space-lg);
+      }
+    }
+
+    [data-slot='app-shell-resizer'] {
+      &::after {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: -2px;
+        inline-size: 2px;
+        content: '';
+      }
+
+      /* The line gets a second line beside it, as an edge that can move. */
+      &:is(:hover, [data-look='hover'])::after {
+        inset-inline-start: 2px;
+        inline-size: 1px;
+        background: var(--ui-color-border-control);
+      }
+
+      &:is(:active, [data-look='active'])::after {
+        inline-size: 4px;
+        background: var(--ui-color-border-control);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: none;
+
+        &::after {
+          inset-inline-start: -4px;
+          inline-size: 6px;
+          background: var(--ui-color-focus);
+        }
+      }
+    }
+
+    /* ---- Content ---- */
+
+    [data-slot='app-shell-main'] {
+      scroll-padding-block-start: var(--ui-sticky-offset);
+
+      &:focus-visible:not([tabindex='-1']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='app-shell-content'][data-content='page'] {
+      padding-block-start: 20px;
+    }
+
+    [data-slot='app-shell-content'][data-content='flush'] {
+      background: var(--ui-color-surface);
+    }
+
+    /* ---- Phone ---- */
+
+    /*
+ * No room for a margin. The bar at the top becomes the scale ruler of the sheet: thick line, a division every 8 px, a
+ * long one every 40. The title block is the last strip.
+ */
+    :scope[data-narrow] {
+      --ui-pane-padding: var(--ui-space-lg);
+
+      padding: 0;
+      background: var(--ui-color-surface);
+
+      &::before,
+      &::after {
+        display: none;
+      }
+
+      > [data-slot='app-shell-body'] {
+        border: 0;
+      }
+
+      [data-region='contentBar'] {
+        position: relative;
+        container: none;
+        min-block-size: calc(56px + env(safe-area-inset-top));
+        padding-block-start: env(safe-area-inset-top);
+        border-block-end-width: 2px;
+
+        &::after {
+          position: absolute;
+          z-index: 1;
+          inset-inline: 0;
+          inset-block-start: calc(100% + 2px);
+          block-size: 9px;
+          background:
+            repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 40px) 15px 0 / 100% 9px,
+            repeating-linear-gradient(90deg, var(--ui-color-border-control) 0 1px, transparent 0 8px) 7px 0 / 100% 5px
+              repeat-x,
+            var(--ui-color-surface);
+          content: '';
+        }
+      }
+
+      /* The drawing in the button, not its box, stands on the edge of the text. */
+      [data-region='contentBar'] [data-part='sidebarToggle'] {
+        margin-inline: -12px 0;
+      }
+
+      [data-slot='app-shell-title'] {
+        font-size: 22px;
+        line-height: 26px;
+      }
+
+      [data-slot='app-shell-subtitle'] {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      [data-region='pageHeader'] {
+        padding-block-start: 26px;
+      }
+
+      [data-region='pageHeader'] > [data-slot='app-shell-row']:has([data-part='search']) {
+        > [data-side='start'] {
+          flex-grow: 0;
+        }
+
+        > [data-side='end'] {
+          flex-grow: 1;
+        }
+
+        [data-part='search'] {
+          max-inline-size: none;
+        }
+      }
+
+      /* Three actions fit beside each other without their icons. The rest goes into the menu "More". */
+      [data-region='pageHeader'] {
+        [data-slot='toolbar'] {
+          justify-content: flex-start;
+        }
+
+        [data-slot='toolbar-separator'],
+        [data-slot='button-icon'] {
+          display: none;
+        }
+      }
+
+      [data-region='contentFooter'] {
+        padding-block-end: env(safe-area-inset-bottom);
+
+        > [data-slot='app-shell-row'] > [data-slot='app-shell-side'] {
+          min-block-size: 44px;
+        }
+      }
+    }
+
+    /* ---- Drawers ---- */
+
+    [data-slot='app-shell-drawer-backdrop'] {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='app-shell-drawer'] {
+      border: 0 solid var(--ui-color-border-control);
+      background: var(--ui-color-surface);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &[data-side='start'] {
+        border-inline-end-width: 2px;
+      }
+
+      &[data-side='end'] {
+        border-inline-start-width: 2px;
+
+        > [data-slot='app-shell-pane-scroll'] {
+          padding: var(--ui-space-lg);
+        }
+      }
+
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='app-shell-drawer-bar'] {
+      min-block-size: var(--ui-toolbar-height);
+      padding-inline: var(--ui-space-lg) var(--ui-space-sm);
+      border-block-end: 2px solid var(--ui-color-border-control);
+    }
+
+    [data-slot='app-shell-drawer-title'] {
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--rp-weight-lettering);
+    }
+
+    /* A printed page is the drawing itself, with its title block. */
+    @media print {
+      :scope[data-slot='app-shell'] [data-region='contentFooter'] {
+        display: flex;
+      }
+    }
+  }
+}

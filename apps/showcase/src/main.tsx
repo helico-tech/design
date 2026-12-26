@@ -1,6 +1,11 @@
 import '@fontsource-variable/geist-mono/index.css';
+import '@fontsource-variable/ibm-plex-sans/index.css';
 import '@fontsource-variable/inter/index.css';
 import '@fontsource-variable/jetbrains-mono/index.css';
+import '@fontsource-variable/national-park/index.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
 import '@helico-tech/ui/structure.css';
 import './showcase.css';
 import * as React from 'react';

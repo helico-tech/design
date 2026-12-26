@@ -9,8 +9,11 @@ catalog:
   '@axe-core/playwright': 4.14.1
   '@base-ui/react': 1.10.0
   '@fontsource-variable/geist-mono': 6.0.0
+  '@fontsource-variable/ibm-plex-sans': 6.0.0
   '@fontsource-variable/inter': 6.0.0
   '@fontsource-variable/jetbrains-mono': 6.0.0
+  '@fontsource-variable/national-park': 6.0.0
+  '@fontsource/ibm-plex-mono': 6.0.0
   '@playwright/test': 1.66.1
   '@rolldown/plugin-babel': 0.3.2
   '@terrazzo/parser': 2.11.0
@@ -43,5 +46,8 @@ versioning:
 
 minimumReleaseAgeExclude:
   - '@fontsource-variable/geist-mono@6.0.0'
+  - '@fontsource-variable/ibm-plex-sans@6.0.0'
   - '@fontsource-variable/inter@6.0.0'
   - '@fontsource-variable/jetbrains-mono@6.0.0'
+  - '@fontsource-variable/national-park@6.0.0'
+  - '@fontsource/ibm-plex-mono@6.0.0'
