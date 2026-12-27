@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>The evening train at the harbour</title>
+  <rect width="1600" height="900" fill="#edc9a6"/>
+  <path d="M0 0h1600v170H0z" fill="#d98f76" opacity=".5"/><path d="M0 470l260-80 300 60 330-90 300 70 410-60v200H0z" fill="#a06a6c" opacity=".55"/>
+  <path d="M1130 560V400l60-52 60 52v160zM1262 560V370l60-52 60 52v190zM1394 560V410l60-52 60 52v150z" fill="#7a4a54"/>
+  <path d="M0 560h1600v340H0z" fill="#5c5046"/><path d="M0 700h1600v14H0zM0 760h1600v14H0z" fill="#d6cbbb"/><g fill="#3f372f"><path d="M-20 690h36v100h-36z" opacity=".6"/><path d="M90 690h36v100h-36z" opacity=".6"/><path d="M200 690h36v100h-36z" opacity=".6"/><path d="M310 690h36v100h-36z" opacity=".6"/><path d="M420 690h36v100h-36z" opacity=".6"/><path d="M530 690h36v100h-36z" opacity=".6"/><path d="M640 690h36v100h-36z" opacity=".6"/><path d="M750 690h36v100h-36z" opacity=".6"/><path d="M860 690h36v100h-36z" opacity=".6"/><path d="M970 690h36v100h-36z" opacity=".6"/><path d="M1080 690h36v100h-36z" opacity=".6"/><path d="M1190 690h36v100h-36z" opacity=".6"/><path d="M1300 690h36v100h-36z" opacity=".6"/><path d="M1410 690h36v100h-36z" opacity=".6"/><path d="M1520 690h36v100h-36z" opacity=".6"/></g>
+  <path d="M0 400h820q190 0 260 200l20 90H0z" fill="#23415c"/><path d="M0 590h1064l16 44H0z" fill="#c8553d"/><path d="M850 440q100 10 150 120H850z" fill="#fbe3bd"/><g fill="#f7d58c"><path d="M40 440h110v90H40z"/><path d="M200 440h110v90H200z"/><path d="M360 440h110v90H360z"/><path d="M520 440h110v90H520z"/><path d="M680 440h110v90H680z"/></g>
+  <g fill="#1a2733"><circle cx="150" cy="700" r="38"/><circle cx="260" cy="700" r="38"/><circle cx="780" cy="700" r="38"/><circle cx="890" cy="700" r="38"/></g><path d="M1090 640l360-60v150z" fill="#fff6e4" opacity=".5"/>
+</svg>

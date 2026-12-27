@@ -3,6 +3,7 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import * as React from 'react';
+import { Button, type ButtonProps } from '../button/button';
 import { hasContent } from '../core/has-content';
 import { useDesign } from '../design/provider';
 import { Drawer } from '../drawer/drawer';
@@ -33,6 +34,14 @@ export interface SiteHeading {
   level?: 2 | 3;
 }
 
+export interface SiteAside {
+  /** What stands there, for example "Filters". */
+  title: string;
+  children: React.ReactNode;
+  /** Buttons under it in the drawer, such as a `DrawerClose` with "Show 48 results". */
+  footer?: React.ReactNode;
+}
+
 export interface SiteShellProps extends Omit<React.ComponentProps<'div'>, 'title'> {
   /** The name of the site, and the way to its first page. */
   brand: SiteBrand;
@@ -40,6 +49,11 @@ export interface SiteShellProps extends Omit<React.ComponentProps<'div'>, 'title
   nav?: readonly SiteLink[];
   /** At the end of the header, such as a search or one `Button`. */
   actions?: React.ReactNode;
+  /**
+   * Controls for the page, such as filters. They stand before it when there is room, and else in a drawer. Then a
+   * `SiteAsideTrigger` in the page is the way to them.
+   */
+  aside?: SiteAside;
   /** The headings of a long page. They stand beside the text when there is room, and else not at all. */
   contents?: readonly SiteHeading[];
   /** Links and facts at the bottom of every page. */
@@ -80,6 +94,26 @@ function SiteLinks({ links, onFollow }: SiteLinksProps): React.ReactNode {
       />
     </li>
   ));
+}
+
+const AsideContext = React.createContext<((open: boolean) => void) | null>(null);
+
+/** A button that opens the `aside` of the `SiteShell`. It only shows when that has no room of its own. */
+export function SiteAsideTrigger(props: ButtonProps): React.ReactElement {
+  const open = React.use(AsideContext);
+  if (!open) throw new Error('SiteAsideTrigger only works in a SiteShell.');
+  return (
+    <div data-slot="site-shell-aside-trigger">
+      <Button
+        aria-haspopup="dialog"
+        {...props}
+        onClick={(event) => {
+          props.onClick?.(event);
+          if (!event.defaultPrevented) open(true);
+        }}
+      />
+    </div>
+  );
 }
 
 const noLinks: readonly SiteLink[] = [];
@@ -147,6 +181,7 @@ export function SiteShell({
   brand,
   nav = noLinks,
   actions,
+  aside,
   contents = noHeadings,
   footer,
   note,
@@ -161,6 +196,7 @@ export function SiteShell({
   const [header, setHeader] = React.useState<HTMLElement | null>(null);
   useHeaderSize(header, sticky);
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [asideOpen, setAsideOpen] = React.useState(false);
   return (
     <div {...props} data-slot="site-shell" data-sticky={sticky ? '' : undefined}>
       <a data-slot="site-shell-skip-link" href={`#${mainId}`}>
@@ -213,6 +249,14 @@ export function SiteShell({
         </div>
       </header>
       <div data-slot="site-shell-body">
+        {aside ? (
+          <aside data-slot="site-shell-aside" aria-label={aside.title}>
+            <div data-slot="site-shell-aside-title" aria-hidden="true">
+              {aside.title}
+            </div>
+            {aside.children}
+          </aside>
+        ) : null}
         {contents.length > 0 ? (
           <nav data-slot="site-shell-contents" aria-label={strings.contents}>
             <div data-slot="site-shell-contents-title" aria-hidden="true">
@@ -237,9 +281,14 @@ export function SiteShell({
         ) : null}
         {/* The skip link brings the focus here. */}
         <main id={mainId} tabIndex={-1} data-slot="site-shell-main">
-          {children}
+          <AsideContext value={setAsideOpen}>{children}</AsideContext>
         </main>
       </div>
+      {aside ? (
+        <Drawer title={aside.title} side="start" open={asideOpen} onOpenChange={setAsideOpen} footer={aside.footer}>
+          {aside.children}
+        </Drawer>
+      ) : null}
       {hasContent(footer) || hasContent(note) ? (
         <footer data-slot="site-shell-footer">
           {hasContent(footer) ? <div data-slot="site-shell-footer-content">{footer}</div> : null}

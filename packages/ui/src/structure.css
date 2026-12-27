@@ -2062,7 +2062,7 @@
     }
   }
 
-  @container ui-table (inline-size < 45rem) {
+  @container ui-table (inline-size < 49rem) {
     [data-slot='table-grid'] [data-hide-below='md'] {
       display: none;
     }
@@ -2090,6 +2090,7 @@
         display: grid;
         /* A long status takes no more than the name leaves. */
         grid-template-columns: minmax(40%, 1fr) auto;
+        column-gap: var(--ui-space-sm);
         align-items: center;
       }
 
@@ -2266,6 +2267,18 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+
+    /* In a row of cards of one height the feet stand on one line, also without a body between. */
+    &:not(:has(+ [data-slot='card-body'])) {
+      flex: 1 1 auto;
+      align-content: start;
+    }
+  }
+
+  [data-slot='card-media'] {
+    order: -1;
+    overflow: clip;
+    min-inline-size: 0;
   }
 
   [data-slot='card-title'],
@@ -2391,7 +2404,8 @@
 
   /* The browser hides what is in a closed panel by itself, and must be able to find words in it. */
   [data-slot='collapsible-panel'] {
-    overflow: hidden;
+    /* Not at the sides, where the ring around a field in it stands. */
+    overflow: visible clip;
   }
 
   [data-panel-open] > [data-slot='collapsible-icon'] {
@@ -3099,6 +3113,10 @@
     list-style: none;
   }
 
+  [data-slot='site-shell-aside'] {
+    display: none;
+  }
+
   [data-slot='site-shell-contents'] {
     display: none;
 
@@ -3127,6 +3145,15 @@
   [data-slot='site-shell-footer-content'] {
     display: flex;
     flex-wrap: wrap;
+
+    /* A link here stands alone, and not in a sentence: a finger must hit it. */
+    @media (pointer: coarse) {
+      > [data-slot='link'] {
+        align-content: center;
+        min-inline-size: var(--ui-target-size);
+        min-block-size: var(--ui-target-size);
+      }
+    }
   }
 
   @container ui-site (inline-size < 44rem) {
@@ -3160,10 +3187,26 @@
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
+    [data-slot='site-shell-body']:has(> [data-slot='site-shell-aside']) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    [data-slot='site-shell-body']:has(> [data-slot='site-shell-aside'] + [data-slot='site-shell-contents']) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    [data-slot='site-shell-aside-trigger'] {
+      display: none;
+    }
+
+    [data-slot='site-shell-contents'] {
+      grid-column: -2;
+    }
+
+    [data-slot='site-shell-aside'],
     [data-slot='site-shell-contents'] {
       position: sticky;
       display: block;
-      grid-column: 2;
       grid-row: 1;
       inset-block-start: var(--ui-site-header-size, 0px);
       max-block-size: calc(100dvh - var(--ui-site-header-size, 0px));
@@ -3391,6 +3434,8 @@
     [data-slot='app-shell-resizer'],
     [data-slot='app-shell-skip-link'],
     [data-slot='site-shell-actions'],
+    [data-slot='site-shell-aside'],
+    [data-slot='site-shell-aside-trigger'],
     [data-slot='site-shell-contents'],
     [data-slot='site-shell-menu'],
     [data-slot='site-shell-nav'],

@@ -161,7 +161,11 @@ for (const design of designs) {
       expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
       // A page with one task has no sidebar.
       const isTask = await page.locator('main[data-slot="focus-shell"], [data-slot="focus-shell"] main').count();
-      if (pageIds.includes(id) && isTask === 0) await page.getByRole('button', { name: 'Show sidebar' }).tap();
+      // The menu of a website lies over the page, so there the page itself is what a finger has to use.
+      const isSite = await page.locator('[data-slot="site-shell"]').count();
+      if (pageIds.includes(id) && isTask + isSite === 0) {
+        await page.getByRole('button', { name: 'Show sidebar' }).tap();
+      }
       const small = await page.evaluate(({ controls, around, inRow, row }) => {
         const wanted = 44;
         const result: string[] = [];
@@ -172,6 +176,11 @@ for (const design of designs) {
           control.scrollIntoView({ block: 'center', inline: 'nearest' });
           const box = control.getBoundingClientRect();
           if (box.width === 0) continue;
+          // A link in a sentence is as high as its line: there the words around it need their place (WCAG 2.5.8).
+          const isInSentence = [...(control.parentElement?.childNodes ?? [])].some(
+            (one) => one.nodeType === Node.TEXT_NODE && one.textContent?.trim(),
+          );
+          if (control.matches('[data-slot="link"]') && isInSentence) continue;
           const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
           const outside = control.matches(inRow) ? row : around;
           const target =

@@ -1,7 +1,7 @@
-import { Sidebar, SidebarItem, SidebarSection } from '@helico-tech/ui';
+import { MenuItem, Sidebar, SidebarItem, SidebarSection } from '@helico-tech/ui';
 import type * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
 import { renderIn, slots } from '../support/render';
 
@@ -65,6 +65,28 @@ describe.each(designs)('Sidebar in $id', (design) => {
       expect(name!.getBoundingClientRect().height).toBeGreaterThan(30);
       expect(name!.getBoundingClientRect().bottom).toBeLessThanOrEqual(row.bottom);
     }
+  });
+
+  test('an item has a menu, and stays a button in a list', async () => {
+    const [onRename, onClick] = [vi.fn(), vi.fn()];
+    const screen = await renderIn(
+      design,
+      <Sidebar label="Lists">
+        <SidebarSection title="Lists">
+          <SidebarItem onClick={onClick} menu={<MenuItem onClick={onRename}>Rename Crew</MenuItem>}>
+            Crew
+          </SidebarItem>
+          <SidebarItem>Winter</SidebarItem>
+        </SidebarSection>
+      </Sidebar>,
+    );
+    expect(screen.getByRole('listitem').elements()).toHaveLength(2);
+    await screen.getByRole('button', { name: 'Crew' }).click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Rename Crew' }).click();
+    expect(onRename).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
+    await screen.getByRole('button', { name: 'Crew' }).click();
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   test('says in words what is late and what is cancelled', async () => {

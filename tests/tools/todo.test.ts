@@ -77,6 +77,30 @@ describe('the outline of a to-do list', () => {
   });
 });
 
+test('a list goes with its tasks, and one undo brings both back', () => {
+  const start: TodoState = {
+    lists: [
+      { id: 'one', name: 'One' },
+      { id: 'two', name: 'Two' },
+    ],
+    tasks: [...make('a -b'), ...make('x', 'two')],
+    past: [],
+    future: [],
+    typing: '',
+    caret: null,
+  };
+  const renamed = reduce(start, { type: 'renameList', id: 'two', name: 'Three' });
+  expect(renamed.lists.map(({ name }) => name)).toEqual(['One', 'Three']);
+  expect(renamed.tasks).toEqual(start.tasks);
+  const removed = reduce(renamed, { type: 'removeList', id: 'one' });
+  expect(removed.lists.map(({ id }) => id)).toEqual(['two']);
+  expect(show(removed.tasks)).toBe('x');
+  const back = reduce(removed, { type: 'undo' });
+  expect(back.lists).toEqual(renamed.lists);
+  expect(show(back.tasks)).toBe('a -b x');
+  expect(reduce(back, { type: 'undo' }).lists).toEqual(start.lists);
+});
+
 test('letters in one task are one step to undo, and an empty task that goes leaves no step', () => {
   const start: TodoState = { lists: [], tasks: make('a b'), past: [], future: [], typing: '', caret: null };
   let state = start;

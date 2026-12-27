@@ -20,6 +20,8 @@ export const proseSpec = {
     'ol',
     'li',
     'blockquote',
+    // Who said it.
+    'footer',
     'code',
     'pre',
     'kbd',
@@ -29,6 +31,7 @@ export const proseSpec = {
     'figure',
     'figcaption',
     'table',
+    'caption',
     'th',
     'td',
     'sup',

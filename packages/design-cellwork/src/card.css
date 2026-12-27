@@ -77,8 +77,13 @@
         margin-block-start: calc(var(--cw-half) / 2 - 1px);
       }
 
-      &:last-child {
+      &:not(:has(+ :is([data-slot='card-body'], [data-slot='card-footer']))) {
         padding-block-end: calc(var(--cw-half) - 1px);
+      }
+
+      /* An empty line before who wrote it. */
+      &:has(+ [data-slot='card-footer']) {
+        padding-block-end: var(--cw-line);
       }
     }
 
@@ -118,6 +123,19 @@
       block-size: var(--cw-line);
       margin-inline-end: var(--cw-cell);
       background: var(--cw-ground);
+    }
+
+    /* The picture has the top edge, so the title stands on a line of its own below it. */
+    [data-slot='card-media'] {
+      border-block-end: 1px solid var(--_line);
+    }
+
+    [data-slot='card']:has(> [data-slot='card-media']) {
+      margin-block-start: 0;
+
+      > [data-slot='card-header'] {
+        margin-block-start: calc(var(--cw-half) - 1px);
+      }
     }
 
     [data-slot='card-body'] {

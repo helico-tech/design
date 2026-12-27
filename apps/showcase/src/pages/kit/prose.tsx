@@ -12,7 +12,7 @@ See <a href="#log">the log</a> and the first note<sup><a href="#note">1</a></sup
 <p>A ship that waits at the quay in such a sea does not wait, it works.</p>
 <ul><li>11 cars stayed behind</li><li>All of them went with the next one<ul><li>Free of charge</li></ul></li></ul>
 <ol><li>Look at the wind</li><li>Ask the harbour</li><li>Choose</li></ol>
-<blockquote><p>You do not leave early. You leave in time.</p></blockquote>
+<blockquote><p>You do not leave early. You leave in time.</p><footer>Ines Achterberg, captain</footer></blockquote>
 <h3>What the computer said</h3>
 <p>Press <kbd>F5</kbd> to run <code>tide --port skarholm</code> again. It <mark>warns</mark> an hour before.</p>
 <pre><code>$ tide --port skarholm --from 05:00
@@ -20,7 +20,7 @@ See <a href="#log">the log</a> and the first note<sup><a href="#note">1</a></sup
 06:00  0.9 m  falling, wind 17 m/s from the west, gusts of 24 m/s, visibility good</code></pre>
 <figure><img src="${picture}" alt="A ferry at sea" width="1600" height="900"><figcaption>The Meridiaan off Skarholm</figcaption></figure>
 <h4>In numbers</h4>
-<table><thead><tr><th>Hour</th><th>Wind</th><th>Cars</th></tr></thead>
+<table><caption>The wind of that morning</caption><thead><tr><th>Hour</th><th>Wind</th><th>Cars</th></tr></thead>
 <tbody><tr><td>05:00</td><td>17 m/s</td><td>0</td></tr><tr><td>06:00</td><td>21 m/s</td><td>37</td></tr></tbody></table>
 <dl><dt>Draught</dt><dd>How deep a ship lies</dd></dl>
 <hr>

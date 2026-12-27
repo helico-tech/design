@@ -1,6 +1,7 @@
-import { Sidebar, SidebarItem, SidebarSection } from '@helico-tech/ui';
+import { MenuItem, Sidebar, SidebarItem, SidebarSection } from '@helico-tech/ui';
 import { Anchor, Gauge, LifeBuoy, Ship, Users } from 'lucide-react';
 import { ForceLook, lookOf, looks, Matrix, Panel, Specimen } from '../../kit/matrix';
+import { PressOther } from '../../kit/press';
 import { Scene } from '../../kit/scene';
 
 export default function SidebarKit(): React.ReactElement {
@@ -95,6 +96,9 @@ export default function SidebarKit(): React.ReactElement {
           </Sidebar>
         </Specimen>
       </Panel>
+      <Panel title="A menu of an item" note="Press an item with the other button, or hold it with a finger.">
+        <Scene id="sidebar/menu" height={240} width={390} />
+      </Panel>
       <Panel title="In an app frame" note="On its own ground, and closed as the design wants it.">
         <Scene id="app-shell/page" height={480} />
         <Scene id="app-shell/sidebar-closed" height={480} />
@@ -102,3 +106,20 @@ export default function SidebarKit(): React.ReactElement {
     </>
   );
 }
+
+export const scenes = {
+  menu: () => (
+    <PressOther slot="sidebar-item">
+      <Sidebar label="Lists">
+        <SidebarSection title="Lists">
+          <SidebarItem icon={<Ship />} menu={<MenuItem>Rename Ships</MenuItem>}>
+            Ships
+          </SidebarItem>
+          <SidebarItem icon={<Users />} badge={4} menu={<MenuItem>Rename Crew</MenuItem>}>
+            Crew
+          </SidebarItem>
+        </SidebarSection>
+      </Sidebar>
+    </PressOther>
+  ),
+};

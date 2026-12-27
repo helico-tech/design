@@ -141,6 +141,12 @@
         --_veil: var(--ui-color-active);
       }
 
+      /* The menu is about this row. */
+      &[data-popup-open] {
+        outline: 4px solid var(--pb-lime);
+        outline-offset: -4px;
+      }
+
       /* A stone of another colour in the mosaic. The name has the colour too, also when the row is chosen. */
       &[data-tone='warning'] {
         --_name: var(--ui-color-warning-text);
@@ -271,7 +277,7 @@
     }
 
     /* Less room around the words, before the table has to scroll. */
-    @container ui-table (inline-size < 45rem) {
+    @container ui-table (inline-size < 49rem) {
       :is([data-slot='table-head-cell'], [data-slot='table-cell']) {
         padding-inline: 6px;
 
@@ -338,6 +344,11 @@
         [data-slot='table-cell'] {
           &::after {
             content: none;
+          }
+
+          /* Still room for the check, or the words run into the status. */
+          &[data-row-header] {
+            padding-inline-end: 18px;
           }
 
           &[data-label]::before {

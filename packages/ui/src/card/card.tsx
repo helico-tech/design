@@ -13,6 +13,8 @@ export interface CardProps extends Omit<React.ComponentProps<'div'>, 'onClick' |
   actions?: React.ReactNode;
   children?: React.ReactNode;
   footer?: React.ReactNode;
+  /** Fills the top of the card up to its edges: an `Image` with `flush`. The title stays the first thing that people hear. */
+  media?: React.ReactNode;
   /** `plain` on a page, `raised` for a thing that people move or open, `sunken` for something beside the main thing. */
   variant?: Axes['variant'][number];
   /** `none` lets a `Table` or a picture go to the edges. The title and the footer keep their room. */
@@ -34,6 +36,7 @@ export function Card({
   actions,
   children,
   footer,
+  media,
   variant = 'plain',
   padding = 'md',
   level = 2,
@@ -86,6 +89,7 @@ export function Card({
       ) : null}
       {hasContent(children) ? <div data-slot="card-body">{children}</div> : null}
       {hasContent(footer) ? <div data-slot="card-footer">{footer}</div> : null}
+      {hasContent(media) ? <div data-slot="card-media">{media}</div> : null}
     </div>
   );
 }

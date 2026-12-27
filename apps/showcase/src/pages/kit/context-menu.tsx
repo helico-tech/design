@@ -1,6 +1,7 @@
 import { Card, ContextMenu, MenuItem, MenuSeparator, MenuSub, Stack, Text } from '@helico-tech/ui';
-import * as React from 'react';
+import type * as React from 'react';
 import { Panel, Specimen } from '../../kit/matrix';
+import { PressOther } from '../../kit/press';
 import { Scene } from '../../kit/scene';
 
 const items = (
@@ -34,22 +35,9 @@ export default function ContextMenuKit(): React.ReactElement {
   );
 }
 
-function Opened({ children }: { children: React.ReactNode }): React.ReactNode {
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      const part = document.querySelector('[data-slot="context-menu"]');
-      const { left = 0, top = 0 } = part?.getBoundingClientRect() ?? {};
-      const place = { bubbles: true, cancelable: true, clientX: left + 40, clientY: top + 20 };
-      part?.dispatchEvent(new MouseEvent('contextmenu', place));
-    }, 100);
-    return () => clearTimeout(timer);
-  }, []);
-  return children;
-}
-
 export const scenes = {
   open: () => (
-    <Opened>
+    <PressOther slot="context-menu">
       <Stack>
         <ContextMenu items={items}>
           <Card>
@@ -57,6 +45,6 @@ export const scenes = {
           </Card>
         </ContextMenu>
       </Stack>
-    </Opened>
+    </PressOther>
   ),
 };

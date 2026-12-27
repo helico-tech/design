@@ -29,6 +29,11 @@
       min-block-size: 36px;
       padding: 3px 6px;
 
+      /* The block cuts off what a finger may hit outside of it. */
+      @media (pointer: coarse) {
+        min-block-size: var(--ui-target-size);
+      }
+
       &:has(> [data-slot='code-block-title']) {
         padding-inline-start: 14px;
         border-block-end: 1px solid var(--ui-color-separator);

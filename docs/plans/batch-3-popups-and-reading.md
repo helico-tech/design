@@ -523,7 +523,8 @@ interface ProseProps extends React.ComponentProps<'div'> {
 - Slots: `prose`
 - Axes: `size` md, sm, lg; `measure` normal, none (the first is the default)
 - Elements: `h1`, `h2`, `h3`, `h4`, `p`, `a`, `strong`, `ul`, `ol`, `li`, `blockquote`, `code`, `pre`, `kbd`, `mark`, `hr`,
-  `img`, `figure`, `figcaption`, `table`, `th`, `td`, `sup`, `dl`, `dt`, `dd`
+  `img`, `figure`, `figcaption`, `table`, `th`, `td`, `sup`, `dl`, `dt`, `dd`, `caption`,
+  and the `footer` of a quote
 - The same everywhere: `measure="normal"` is 60 to 75 characters (`68ch`, and in Cel 68 cells). A wide table and long code scroll in
   their own box. No picture is wider than the text.
 - Designs: 16 px for `md`, 17 or 18 for `lg`, `sm` is the size of the controls. Line height 1.5 to 1.65. Space above a heading is
@@ -897,6 +898,19 @@ interface CommandPaletteProps {
 Text and data are invented, in `apps/showcase/src/data`. Three pages in `pages/registry.ts`, with links between them. Each works
 at 320 px, right to left, printed, and without JavaScript as far as the text goes.
 
+**Built, and where it differs from the text below.**
+
+- `Blog` has 36 stories (13 on the first page, then 12), topics as `TabLinks` and no `Tag` in a card. The footer copies the
+  address of the page: there is no feed.
+- `Article` has 1,900 words, because the owner asked for 1,500 to 2,500. There is no `?doc=reference` and no `?` for the
+  keys, and no `HoverCard` or `InfoTip` in the text. The kit page of `Prose` shows the wide table.
+- `Browse` finds 36 stories and 4,964 crossings. A crossing opens in a `Drawer` (`?open=`), a story is a page. Below 480 px
+  the order stands in the drawer with the filters.
+- `ui` got what these pages missed: `media` of a `Card`, `aside` of a `SiteShell` with `SiteAsideTrigger`, `rowMenu` of a
+  `Table`, `menu` of a `SidebarItem`, and `footer` of a quote and `caption` in `Prose`. All are complete in six designs.
+- A table hides its columns for `md` below 49rem in place of 45rem: a page of 1280 px with its details open cut off the status.
+- One `Toaster` stands beside each page in `app.tsx`. Another page takes the messages of the last one away.
+
 **Smoke test first.** `page ... mirrors itself` in `tests/e2e/smoke.spec.ts` expects a sidebar on every page that is no
 `FocusShell`. A page in `SiteShell` has none. Give it a check of its own (the brand stands at the right), and do not skip it.
 
@@ -939,10 +953,12 @@ at 320 px, right to left, printed, and without JavaScript as far as the text goe
 | Where | What |
 |---|---|
 | Departures | cancelling shows a `toast` with "Undo". A row gets a `ContextMenu` with the same actions as its menu |
-| Fleet | "More" becomes a `SplitButton` where one action is usual. Filters on a phone in a `Drawer` |
-| Settings | the port is a `Combobox`. An `InfoTip` where a label needs a sentence |
+| Fleet | the details of a ship are `Tabs`: now, crew, service. The filters stay in the bar, where they fit at 320 px. No `SplitButton`: nothing here has one usual action |
+| To-do | a list can be renamed and deleted, by its `ContextMenu` and in the bar. Deleting a list or a task shows a `toast` with "Undo" |
+| All apps | `CommandPalette` with `Mod+K`, also in the menu of the account. The ship of a crossing has a `HoverCard` |
+| Settings | the port is a `Combobox`. An `InfoTip` behind the description where a word needs a sentence |
 | `DescriptionList` | `copyable` values with `CopyButton`, if group B says that it costs no change of props |
-| `SearchField` | does not exist. `Browse` uses `TextField` with an icon. Write down if that is not enough |
+| `SearchField` | does not exist. `TextField type="search"` was enough for `Browse` |
 
 ## 8. Who owns which file
 

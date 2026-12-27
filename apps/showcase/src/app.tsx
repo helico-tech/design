@@ -1,12 +1,18 @@
-import { DesignProvider, Text } from '@helico-tech/ui';
+import { DesignProvider, Text, Toaster, toast } from '@helico-tech/ui';
 import * as React from 'react';
 import { type LoadedDesign, loadStyles } from './designs';
 import { pages } from './pages/registry';
-import { readSettings, ShowcaseContext, useAddress } from './settings';
+import { Arrival, readSettings, ShowcaseContext, useAddress } from './settings';
 import { Bar } from './views/bar';
 import { Compare } from './views/compare';
 import { Home } from './views/home';
 import { Kit } from './views/kit';
+
+/** The messages of the page. An "Undo" of a page that people have left would do nothing, so they go away with it. */
+function Messages({ page }: { page: string }): React.ReactElement {
+  React.useEffect(() => () => toast.close(), [page]);
+  return <Toaster />;
+}
 
 function View({ path }: { path: string }): React.ReactElement {
   const [, section] = path.split('/');
@@ -15,7 +21,12 @@ function View({ path }: { path: string }): React.ReactElement {
   if (section === 'compare') return <Compare />;
   const page = pages.find(({ id }) => id === section);
   if (!page) return <Text tone="danger">There is no page “{section}”.</Text>;
-  return <page.Component />;
+  return (
+    <>
+      <page.Component />
+      <Messages page={page.id} />
+    </>
+  );
 }
 
 /** The design that has its styles: until those of the next one are there, the page keeps the one that it wears. */
@@ -49,12 +60,14 @@ export function App({ designs }: { designs: readonly LoadedDesign[] }): React.Re
   const design = designs.find(({ id }) => id === styled.design)?.definition;
   const { scheme, density, dir, accent, transparency, embed } = settings;
   const page = pages.find(({ id }) => path === `/${id}`);
-  React.useEffect(() => {
+  // Before the effects of the page itself, which can have a better title.
+  React.useLayoutEffect(() => {
     document.title = page ? `${page.title} - Veldhaven Ferries` : 'Showcase';
   }, [page]);
   const view = (
     <React.Suspense>
       <View path={path} />
+      <Arrival address={path + search} />
     </React.Suspense>
   );
   return (

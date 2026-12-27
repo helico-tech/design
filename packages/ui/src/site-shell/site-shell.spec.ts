@@ -13,6 +13,9 @@ export const siteShellSpec = {
     'site-shell-menu',
     'site-shell-menu-list',
     'site-shell-body',
+    'site-shell-aside',
+    'site-shell-aside-title',
+    'site-shell-aside-trigger',
     'site-shell-contents',
     'site-shell-contents-title',
     'site-shell-contents-link',
@@ -30,5 +33,12 @@ export const siteShellSpec = {
     level: ['2', '3'],
   },
   optional: ['sticky'],
-  structural: ['site-shell', 'site-shell-bar', 'site-shell-menu', 'site-shell-body', 'site-shell-footer-content'],
+  structural: [
+    'site-shell',
+    'site-shell-bar',
+    'site-shell-menu',
+    'site-shell-body',
+    'site-shell-aside-trigger',
+    'site-shell-footer-content',
+  ],
 } as const;

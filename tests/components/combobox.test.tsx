@@ -433,7 +433,7 @@ describe.each(designs)('Combobox in $id', (design) => {
   test('does not choose from the answer to an old question', async () => {
     const [onValueChange, onSubmit] = [vi.fn(), vi.fn((event: React.FormEvent) => event.preventDefault())];
     const answers: ((items: typeof ports) => void)[] = [];
-    const signals: AbortSignal[] = [];
+    const signals: { words: string; signal: AbortSignal }[] = [];
     await renderIn(
       design,
       <form onSubmit={onSubmit}>
@@ -441,8 +441,8 @@ describe.each(designs)('Combobox in $id', (design) => {
           aria-label="Port"
           creatable
           onValueChange={onValueChange}
-          loadItems={(_, signal) => {
-            signals.push(signal);
+          loadItems={(words, signal) => {
+            signals.push({ words, signal });
             return new Promise((resolve) => {
               answers.push(resolve);
             });
@@ -458,11 +458,13 @@ describe.each(designs)('Combobox in $id', (design) => {
     // Veldhaven is still the first one in the list, and the server has not said whether there is a Sund.
     await userEvent.keyboard('sund{Enter}');
     expect(labels()).toHaveLength(3);
-    await expect.poll(() => answers.length).toBe(2);
-    expect(signals.map(({ aborted }) => aborted)).toEqual([true, false]);
+    // On a busy computer the letters come so slowly that it also asks for a part of the word.
+    await expect.poll(() => signals.at(-1)?.words).toBe('sund');
+    expect(signals.at(-1)?.signal.aborted).toBe(false);
+    expect(signals.slice(0, -1).every(({ signal }) => signal.aborted)).toBe(true);
     expect(onValueChange).not.toHaveBeenCalled();
     expect(onSubmit).not.toHaveBeenCalled();
-    answers[1]!([ports[1]!]);
+    answers.at(-1)!([ports[1]!]);
     await expect.poll(labels).toEqual(['Sundholm', 'Add “sund”']);
     await expect.poll(marked).toBe('Sundholm');
     await userEvent.keyboard('{Enter}');

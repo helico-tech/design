@@ -11,6 +11,8 @@ interface Base {
   id: string;
   label: string;
   description?: string;
+  /** What a word means, for who does not know it. Nobody needs it to choose. */
+  tip?: string;
   /** Other words that people search with. */
   words?: string;
   /** Who can change it, when that is somebody else. Empty when the section already says it. */
@@ -27,6 +29,7 @@ export type Setting = Base &
     | { kind: 'checks'; value: readonly string[]; options: readonly ChoiceOption[] }
     | { kind: 'number'; value: number; min: number; max: number; step?: number; unit?: string }
     | { kind: 'select'; value: string; options: readonly { value: string; label: string; description?: string }[] }
+    | { kind: 'search'; value: string; options: readonly { value: string; label: string }[] }
     | { kind: 'slider'; value: number; min: number; max: number; step?: number; unit?: string }
     | { kind: 'switch'; value: boolean }
     | { kind: 'area'; value: string; max: number }
@@ -68,6 +71,18 @@ const same = (...labels: readonly string[]): { value: string; label: string }[] 
 const mailShape = [/^\S+@\S+\.\S+$/, 'Enter a full email address, such as name@veldhaven.example.'] as const;
 const admin = 'Amara Nwosu decides this for the whole company.';
 const takenNames = new Set(['ferry', 'harbour', 'police']);
+/** Where our people live: all along the coast, and not only where our ships go. */
+const homePorts = [
+  ...new Set([
+    ...ports,
+    ...'Skarholm,Andersund,Birkenes,Dalvik aan Zee,Egmar,Fjellhavn,Grauwe Sluis,Hollum,IJzerhaven,Jarlsø,Klippestad'.split(
+      ',',
+    ),
+    ...'Langeoog Süd,Middelsund,Nieuwe Haven,Oude Haven,Pieterzand,Ravnkjær,Schelphoek,Tjøme,Uithaven,Westerende'.split(
+      ',',
+    ),
+  ]),
+].toSorted((a, b) => a.localeCompare(b, 'nl'));
 const hours = Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, '0')}:00`);
 
 const profile: Panel = {
@@ -109,7 +124,15 @@ const profile: Panel = {
           required: true,
           shape: [/^\+?[\d ()-]{8,}$/, 'Enter at least 8 digits, for example +31 88 555 01 47.'],
         },
-        { id: 'home-port', label: 'Home port', kind: 'select', value: 'Veldhaven', options: same(...ports) },
+        {
+          id: 'home-port',
+          label: 'Home port',
+          description: 'Where you want your shift to end.',
+          kind: 'search',
+          value: 'Veldhaven',
+          words: 'harbour town',
+          options: same(...homePorts),
+        },
         {
           id: 'language',
           label: 'Language',
@@ -432,6 +455,8 @@ const crossingsPanel: Panel = {
         {
           id: 'turn',
           label: 'Shortest time in a harbour',
+          description: 'From the first rope to the last.',
+          tip: 'The clock starts when the first rope is on the quay, and stops when the last one is off it.',
           kind: 'number',
           value: 25,
           min: 10,
@@ -465,10 +490,13 @@ const crossingsPanel: Panel = {
           max: 12,
           words: 'storm beaufort',
           locked: 'Set by the coast guard on 1 November.',
+          tip: 'Force 9 is 21 to 24 metres a second. A roof loses its first tiles, and a high ship cannot lie still at the quay.',
         },
         {
           id: 'waves',
           label: 'Warn the captain at waves of',
+          description: 'The significant height.',
+          tip: 'The mean of the highest third of all waves. One in a thousand is almost twice as high.',
           kind: 'number',
           value: 2.5,
           min: 0.5,

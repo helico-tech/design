@@ -153,6 +153,12 @@
         }
       }
 
+      /* Who said it. */
+      &:is(blockquote > footer) {
+        color: var(--ui-color-text-secondary);
+        font-size: 0.875em;
+      }
+
       &:is(code) {
         padding: 0.12em 0.35em;
         border-radius: var(--ui-radius-sm);
@@ -249,6 +255,13 @@
           outline: 2px solid var(--ui-color-focus);
           outline-offset: -2px;
         }
+      }
+
+      &:is(caption) {
+        padding-block-end: 0.7em;
+        color: var(--ui-color-text-secondary);
+        font-weight: var(--ui-weight-medium);
+        text-align: start;
       }
 
       &:is(th, td) {

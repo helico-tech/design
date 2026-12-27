@@ -120,6 +120,18 @@
       }
     }
 
+    [data-slot='site-shell-aside'] {
+      box-sizing: border-box;
+      inline-size: calc(33 * var(--cw-cell));
+      padding-block: calc(2 * var(--cw-line)) var(--cw-line);
+      padding-inline: calc(3 * var(--cw-cell)) var(--cw-cell);
+      scrollbar-width: thin;
+    }
+
+    [data-slot='site-shell-aside-title'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
     /* A tree, as in the sidebar of an app. */
     [data-slot='site-shell-contents'] {
       inline-size: calc(32 * var(--cw-cell));

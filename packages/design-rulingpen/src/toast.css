@@ -2,7 +2,8 @@
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
     /* A note on the sheet, as a banner: a thin frame, a strip at its start, and words that are always ink. */
     [data-slot='toast-viewport'] {
-      inset-block-end: 36px;
+      /* Above the title block, which people read to know where they are. */
+      inset-block-end: 118px;
       inset-inline-end: 36px;
       flex-direction: column-reverse;
       gap: var(--ui-space-sm);
@@ -15,7 +16,7 @@
 
       @media (width <= 40rem) {
         inset-inline: 12px;
-        inset-block-end: calc(12px + env(safe-area-inset-bottom));
+        inset-block-end: calc(50px + env(safe-area-inset-bottom));
         inline-size: auto;
       }
     }

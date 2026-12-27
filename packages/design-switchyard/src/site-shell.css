@@ -184,6 +184,21 @@
     }
 
     /* What is on this page. The hairline beside it is the page, and the lamp is where you are. */
+    [data-slot='site-shell-aside'] {
+      align-self: stretch;
+      inline-size: 264px;
+      padding: 40px 24px 24px;
+      border-inline-end: 1px solid var(--ui-color-separator);
+      scrollbar-width: thin;
+    }
+
+    [data-slot='site-shell-aside-title'] {
+      padding-block-end: 8px;
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
     [data-slot='site-shell-contents'] {
       inline-size: 248px;
       padding: 60px 24px 24px;
@@ -298,7 +313,7 @@
     }
 
     @container ui-site (inline-size >= 64rem) {
-      [data-slot='site-shell-body']:has(> [data-slot='site-shell-contents']) {
+      [data-slot='site-shell-body']:has(> :is([data-slot='site-shell-aside'], [data-slot='site-shell-contents'])) {
         padding-inline: max(0px, (100cqi - 1232px) / 2);
       }
     }

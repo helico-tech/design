@@ -146,6 +146,37 @@
       border-end-end-radius: var(--pb-radius-inner);
     }
 
+    /* The first stone. The one with the words lies below it, and is then no longer the first. */
+    [data-slot='card'] > [data-slot='card-media'] {
+      margin-block-end: var(--pb-gap);
+      padding: 0;
+      border-radius: var(--_round) var(--_round) var(--pb-radius-inner) var(--pb-radius-inner);
+    }
+
+    [data-slot='card']:has(> [data-slot='card-media']) {
+      > [data-slot='card-header'] {
+        row-gap: 6px;
+        border-start-start-radius: var(--pb-radius-inner);
+        border-start-end-radius: var(--pb-radius-inner);
+
+        /* It is read, and not used: its title is a headline. */
+        > [data-slot='card-title'] {
+          font-size: var(--ui-text-ui-xl);
+          line-height: var(--ui-leading-ui-xl);
+          text-wrap-style: balance;
+        }
+
+        > [data-slot='card-description'] {
+          text-wrap-style: pretty;
+        }
+      }
+
+      > :nth-last-child(2) {
+        border-end-start-radius: var(--_round);
+        border-end-end-radius: var(--_round);
+      }
+    }
+
     @media (prefers-contrast: more) {
       [data-slot='card'] {
         outline: 1px solid var(--ui-color-border);
