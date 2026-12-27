@@ -62,7 +62,10 @@ describe.each(designs)('Columns of a DataTable in $id', (design) => {
     const onSortChange = vi.fn();
     const screen = await renderIn(design, inBox({ onColumnStateChange, onSortChange }));
     // A column that sorts has a button for a name, and the other one only words.
-    await screen.getByRole('button', { name: 'City', exact: true }).dropTo(menuOf('Cars'));
+    // At the end of the head, and not on something in it: a design may put the menu of a number before its name.
+    await screen
+      .getByRole('button', { name: 'City', exact: true })
+      .dropTo(page.elementLocator(head('Cars')), { targetPosition: { x: widthOf('Cars') - 12, y: 8 } });
     expect(names()).toEqual(['Customer', 'Plan', 'Cars', 'City']);
     expect(onColumnStateChange).toHaveBeenLastCalledWith({ order: ['name', 'plan', 'cars', 'city'] });
     expect(said()).toBe('City: place 4 of 4');

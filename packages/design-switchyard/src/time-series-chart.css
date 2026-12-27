@@ -77,15 +77,12 @@
 
     /* A value alone between two gaps. */
     [data-slot='time-series-point'] {
-      inline-size: 6px;
-      block-size: 6px;
-      margin: -3px;
+      margin: -2.5px;
+      border: 2.5px solid var(--ui-category-line);
       border-radius: 50%;
-      background: var(--ui-category-line);
 
       @media (forced-colors: active) {
-        forced-color-adjust: none;
-        background: CanvasText;
+        border-color: CanvasText;
       }
     }
 
