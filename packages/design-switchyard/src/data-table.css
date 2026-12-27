@@ -66,7 +66,7 @@
       }
 
       /* The ring is a part of each cell, because a cell that stays in view lies on the ring of its row. */
-      tr:is(:focus-visible, [data-look='focus']) {
+      [data-slot='table-row']:is(:focus-visible, [data-look='focus']) {
         outline: none;
 
         > * {
@@ -89,10 +89,6 @@
             inset calc(-2px * var(--_way)) 0 0 0 var(--ui-color-focus);
         }
 
-        > :only-child {
-          box-shadow: inset 0 0 0 2px var(--ui-color-focus);
-        }
-
         @media (forced-colors: active) {
           > * {
             outline: 2px solid Highlight;
@@ -107,7 +103,12 @@
           outline-offset: -2px;
         }
 
-        /* The words can be changed: the edge of a field shows below the pointer. */
+        /* The words can be changed: they stand on a line of dots, and the edge of a field shows below the pointer. */
+        &[data-editable] {
+          text-decoration: underline dotted 1px var(--ui-color-border-control);
+          text-underline-offset: 4px;
+        }
+
         &[data-editable]:is(:hover, [data-look='hover']) {
           cursor: text;
           box-shadow: inset 0 0 0 1px var(--ui-color-border-control);
@@ -263,6 +264,11 @@
     }
 
     /* A strip with the name of what is below it. */
+    [data-slot='data-table-group']:is(:focus-visible, [data-look='focus']) {
+      outline: 2px solid var(--ui-color-focus);
+      outline-offset: -2px;
+    }
+
     [data-slot='data-table-group'] > td {
       block-size: 32px;
       padding-inline: 16px;
@@ -341,6 +347,8 @@
       [data-slot='data-table'] > [data-narrow='blocks'] > [data-slot='table-grid'] > tbody > [data-slot='table-row'] {
         > * {
           box-shadow: none;
+          /* It would also go below the name of the column. */
+          text-decoration: none;
         }
 
         &[data-current] {

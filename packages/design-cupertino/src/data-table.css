@@ -5,14 +5,14 @@
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     /* A see-through colour of a row lies on the ground of the list, or the columns that move would show through it. */
     [data-slot='data-table'] {
-      --_mark: linear-gradient(var(--ui-color-accent), var(--ui-color-accent)) 3px center / 3px calc(100% - 8px)
+      --_mark: linear-gradient(var(--ui-color-accent), var(--ui-color-accent)) var(--_at) center / 3px calc(100% - 8px)
         no-repeat border-box;
+      --_at: 3px;
 
       min-inline-size: 0;
 
       &:dir(rtl) {
-        --_mark: linear-gradient(var(--ui-color-accent), var(--ui-color-accent)) calc(100% - 3px) center / 3px
-          calc(100% - 8px) no-repeat border-box;
+        --_at: calc(100% - 3px);
       }
 
       /* Lines around each cell, as in a spreadsheet: then no stripes, and no round rows. */
@@ -135,7 +135,7 @@
       }
 
       /* The ring is a part of each cell, because a cell that stays in view lies on the ring of its row. */
-      tr:is(:focus-visible, [data-look='focus']) {
+      [data-slot='table-row']:is(:focus-visible, [data-look='focus']) {
         outline: none;
 
         --_ring: 0 2px 0 0 var(--ui-color-focus), inset 0 -2px 0 0 var(--ui-color-focus);
@@ -149,11 +149,7 @@
         > :first-child::before {
           box-shadow:
             inset var(--_ring),
-            inset calc(2px * var(--_side)) 0 0 0 var(--ui-color-focus);
-        }
-
-        > :first-child {
-          --_side: 1;
+            inset calc(2px * var(--_side, 1)) 0 0 0 var(--ui-color-focus);
         }
 
         > :last-child {
@@ -181,9 +177,13 @@
         outline-offset: -2px;
       }
 
-      /* People can change it: the edge of a field shows below the pointer. */
-      [data-slot='table-cell'][data-editable]:is(:hover, [data-look='hover']):not(:focus-visible) {
-        box-shadow: inset 0 0 0 1px var(--ui-color-border);
+      /* People can change it: as strong as a name, where other values are grey, and with the edge of a field below the pointer. */
+      [data-slot='table-cell'][data-editable] {
+        color: var(--_name, var(--ui-color-text));
+
+        &:is(:hover, [data-look='hover']):not(:focus-visible) {
+          box-shadow: inset 0 0 0 1px var(--ui-color-border);
+        }
       }
     }
 
@@ -315,6 +315,11 @@
     }
 
     /* A line of its own above its rows, as in the lists of Finder. */
+    [data-slot='data-table-group']:is(:focus-visible, [data-look='focus']) {
+      outline: 2px solid var(--ui-color-focus);
+      outline-offset: -2px;
+    }
+
     [data-slot='data-table-group'] > td {
       block-size: 30px;
       padding: 4px var(--_pad) 0 calc(var(--_inset) + var(--_pad));
@@ -389,15 +394,8 @@
 
           &[data-current] {
             background:
-              linear-gradient(var(--ui-color-accent), var(--ui-color-accent)) 1px center / 3px calc(100% - 12px)
-                no-repeat border-box,
+              var(--_mark),
               linear-gradient(var(--_ground), var(--_ground)) padding-box;
-
-            &:dir(rtl) {
-              background-position:
-                calc(100% - 1px) center,
-                0 0;
-            }
           }
 
           &:is(:focus-visible, [data-look='focus']) {

@@ -249,7 +249,8 @@ export function invisibleFocus(
     for (const slot of own) {
       // The handle of a slider has an input of Base UI in it, without a slot, and that gets the focus.
       // The frame of a field is no control itself: the input in it gets the focus, and the frame shows it.
-      const inside = ':is(input[type="range"], input[data-slot], textarea[data-slot])';
+      // The part of a list that people drag or press can be a button of another component.
+      const inside = ':is(button, input[type="range"], input[data-slot], textarea[data-slot])';
       const selector = `[data-slot="${slot}"], [data-slot="${slot}"] > ${inside}`;
       const candidates = [...document.querySelectorAll<HTMLElement>(selector)].filter(
         (element) =>

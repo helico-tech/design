@@ -98,6 +98,9 @@ for (const design of designs) {
     });
 
     test(`${design}: people can see every variant, state and focus of ${name}`, async ({ page, browserName }) => {
+      // Every cell of dozens of tables: to look at all of it once takes longer than the whole test of another component.
+      const isLarge = name === 'data-table';
+      if (isLarge) test.slow();
       const left = new Set(unstyled(design, name));
       const own = `:is(${slots.map((slot) => `[data-slot="${slot}"]`).join(', ')})`;
       const toggles: Toggle[] = [];
@@ -161,7 +164,7 @@ for (const design of designs) {
           for (const label of seen) missing.delete(label);
         }
         expect([...missing], 'looks the same as without it').toEqual([]);
-      }).toPass({ timeout: 8000 });
+      }).toPass({ timeout: isLarge ? 60_000 : 8000 });
 
       const hidden: string[] = [];
       for (const frame of frames) {
