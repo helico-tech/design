@@ -1835,6 +1835,11 @@
       flex: 1;
       min-block-size: 0;
     }
+
+    /* A chart can be as low as a few lines of text, and then nobody could read the table that takes its place. */
+    [data-slot='chart'] > &:has(> [data-slot='chart-table']) {
+      min-block-size: 240px;
+    }
   }
 
   [data-slot='chart-size'] {

@@ -237,7 +237,8 @@ export function Log({
       values: field === 'service' ? values.toSorted((one, other) => (other.count ?? 0) - (one.count ?? 0)) : values,
     };
   });
-  const isAsking = words.trim() !== '' || filters.length > 0 || range !== null;
+  // The row of filters has a button of its own that takes away the filters.
+  const isAsking = words.trim() !== '' || range !== null;
   const count = answer.lines.length;
 
   return (
@@ -253,7 +254,6 @@ export function Log({
           collapsible: true,
           children: (
             <FacetList
-              aria-label="Choose filters"
               facets={facets}
               value={choicesOf(filters)}
               onValueChange={(choices) => onFilters(filtersOf(choices))}

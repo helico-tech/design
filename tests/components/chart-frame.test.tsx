@@ -348,6 +348,15 @@ describe('ChartFrame', () => {
     },
   );
 
+  test('a low chart makes room for its table', async () => {
+    const screen = await renderIn(one, <Chart height={64} />);
+    expect(slot('chart-body').offsetHeight).toBe(64);
+    await screen.getByRole('button', { name: 'View as table' }).click();
+    expect(slot('chart-body').offsetHeight).toBe(240);
+    await screen.getByRole('button', { name: 'View as chart' }).click();
+    expect(slot('chart-body').offsetHeight).toBe(64);
+  });
+
   test('the app may own which series are hidden, and the view', async () => {
     const [hide, look] = [vi.fn(), vi.fn()];
     const screen = await renderAgainIn(

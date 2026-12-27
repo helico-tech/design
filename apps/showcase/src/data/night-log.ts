@@ -126,7 +126,7 @@ const [ticketApi, bookings, payments, database, seatMaps, tides, queue] = [
 /** 40 kB in one line, as happens when somebody writes down a whole message. */
 const hugeLine = (): string =>
   `Message is too large, not sent: {"kind":"passenger-list","people":[${Array.from(
-    { length: 620 },
+    { length: 800 },
     (_, index) => `{"seat":"${seat(index)}","ticket":"VH-${100_000 + index * 37}","boarded":false}`,
   ).join(',')}]}`;
 

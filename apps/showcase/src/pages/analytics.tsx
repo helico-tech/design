@@ -249,9 +249,21 @@ function nameOfPart(from: number, to: number): string {
   return first === last ? first : `${first} to ${last}`;
 }
 
+/** In words, because it stands right after another number. */
+const weekWords = [
+  '',
+  'a week',
+  'two weeks',
+  'three weeks',
+  'four weeks',
+  'five weeks',
+  'six weeks',
+  'seven weeks',
+  'eight weeks',
+];
 const nameOfBefore = (question: SalesQuestion): string => {
   const weeks = weeksBack(question);
-  return weeks === 1 ? 'a week earlier' : `${weeks} weeks earlier`;
+  return `${weeks === 13 ? 'a quarter' : (weekWords[weeks] ?? `about ${Math.round(weeks / 4.35)} months`)} earlier`;
 };
 const startOfLine = (words: string): string => words[0]!.toUpperCase() + words.slice(1);
 
