@@ -22,6 +22,16 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./board": {
+      "@helico-tech/source": "./src/board.ts",
+      "types": "./dist/board.d.ts",
+      "default": "./dist/board.js"
+    },
+    "./chart": {
+      "@helico-tech/source": "./src/chart.ts",
+      "types": "./dist/chart.d.ts",
+      "default": "./dist/chart.js"
+    },
     "./tokens": {
       "@helico-tech/source": "./src/design/tokens.ts",
       "types": "./dist/design/tokens.d.ts",
@@ -45,10 +55,14 @@
     "build": "tsdown && node ../../tools/design-build/src/css.ts . structure.css tailwind.css && publint --strict"
   },
   "dependencies": {
-    "@base-ui/react": "^1.10.0"
+    "@base-ui/react": "^1.10.0",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1"
   },
   "devDependencies": {
     "@rolldown/plugin-babel": "catalog:",
+    "@types/d3-scale": "catalog:",
+    "@types/d3-shape": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",

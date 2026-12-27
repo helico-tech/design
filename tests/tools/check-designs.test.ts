@@ -244,6 +244,20 @@ describe.each(designPackages())('$id', ({ id }) => {
     expect((await checkContrast(design)).problems.join('\n')).toContain(message);
   });
 
+  test.each([
+    ['orange-line', 'teal-line', 'ui.color.orange-line and ui.color.teal-line are 0.0 apart'],
+    ['diverging-1', 'diverging-7', 'ui.color.diverging-1 and 7 are 0.0 apart'],
+    ['sequential-2', 'sequential-3', 'ui.color.sequential-2 and 3 differ 0.000 in lightness'],
+  ])('finds that people cannot tell %s from %s', async (name, other, message) => {
+    const design = copyDesign(id);
+    design.edit('tokens/light.tokens.json', (text) => {
+      const tokens = JSON.parse(text) as { ui: { color: Record<string, unknown> } };
+      tokens.ui.color[name] = tokens.ui.color[other];
+      return JSON.stringify(tokens);
+    });
+    expect((await checkContrast(design)).problems.join('\n')).toContain(message);
+  });
+
   test('finds text that is only too weak with two settings together', async () => {
     const design = copyDesign(id);
     const grey = { $type: 'color', $value: { colorSpace: 'srgb', components: [0.5, 0.5, 0.5] } };

@@ -4,8 +4,9 @@ import path from 'node:path';
 import { designPackages, kitDir, root, uiDir } from './paths.ts';
 
 /**
- * `pnpm gen:component <name>`: every file of a new component, in ui, in all designs, in the kit and in the tests. The
- * styles are empty on purpose, so `pnpm check` fails in each design until somebody has given it a look.
+ * `pnpm gen:component <name> [entry]`: every file of a new component, in ui, in all designs, in the kit and in the tests.
+ * The styles are empty on purpose, so `pnpm check` fails in each design until somebody has given it a look. An entry such as
+ * `chart` is a part of the package that an app imports by itself, because it needs more code or another package.
  */
 
 export interface PlannedFile {
@@ -27,14 +28,16 @@ function insertSorted(file: string, line: string, pattern: RegExp): string {
   return lines.join('\n');
 }
 
-/** What the generator writes. Throws when the name is wrong or in use. */
-export function planComponent(name: string): PlannedFile[] {
+/** What the generator writes. Throws when the name is wrong or in use, or when there is no such entry. */
+export function planComponent(name: string, entry = 'index'): PlannedFile[] {
   if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name)) {
     throw new Error(`"${name}" must be in kebab-case, for example "progress-bar".`);
   }
   const folder = path.join(uiDir, 'src', name);
   const Component = pascal(name);
-  const uiIndex = path.join(uiDir, 'src/index.ts');
+  const uiIndex = path.join(uiDir, 'src', `${entry}.ts`);
+  if (!existsSync(uiIndex)) throw new Error(`There is no entry packages/ui/src/${entry}.ts.`);
+  const uiPackage = entry === 'index' ? '@helico-tech/ui' : `@helico-tech/ui/${entry}`;
 
   const created: PlannedFile[] = [
     {
@@ -62,7 +65,7 @@ export function ${Component}(props: ${Component}Props): React.ReactElement {
     { file: path.join(folder, 'index.ts'), content: `export * from './${name}';\n` },
     {
       file: path.join(kitDir, `${name}.tsx`),
-      content: `import { ${Component} } from '@helico-tech/ui';
+      content: `import { ${Component} } from '${uiPackage}';
 import { Panel } from '../../kit/matrix';
 
 export default function ${Component}Kit(): React.ReactElement {
@@ -76,7 +79,7 @@ export default function ${Component}Kit(): React.ReactElement {
     },
     {
       file: path.join(root, 'tests/components', `${name}.test.tsx`),
-      content: `import { ${Component} } from '@helico-tech/ui';
+      content: `import { ${Component} } from '${uiPackage}';
 import { describe, expect, test } from 'vitest';
 import { designs } from '../support/designs';
 import { renderIn } from '../support/render';
@@ -120,14 +123,14 @@ describe.each(designs)('${Component} in $id', (design) => {
 }
 
 if (import.meta.main) {
-  const [name, ...rest] = process.argv.slice(2);
+  const [name, entry, ...rest] = process.argv.slice(2);
   if (!name || rest.length > 0) {
-    console.error('Usage: pnpm gen:component <name>, for example "progress-bar"');
+    console.error('Usage: pnpm gen:component <name> [entry], for example "progress-bar" or "bar-chart chart"');
     process.exit(1);
   }
   let files: PlannedFile[];
   try {
-    files = planComponent(name);
+    files = planComponent(name, entry);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

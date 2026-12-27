@@ -41,6 +41,7 @@ Finish with `pnpm run ci`.
 ## Add a component
 
 1. `pnpm gen:component progress-bar`. It creates every file, and `pnpm check` now fails in each design. That is on purpose.
+   `pnpm gen:component radar-chart chart` puts it in an entry of its own (`src/chart.ts`), for what needs another package.
 2. Write the component on Base UI if it has the behaviour. Look at `button`, `field` and `select` first, and copy how
    they do it:
    - Every element that a design may style has a `data-slot`. Variants are `data-*` attributes with a value, states are

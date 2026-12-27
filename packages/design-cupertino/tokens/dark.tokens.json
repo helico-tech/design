@@ -487,6 +487,50 @@
           "hex": "#0a84ff"
         }
       },
+      "sequential-1": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0, 0.1804, 0.3922] } },
+      "sequential-2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.0039, 0.2706, 0.5569] } },
+      "sequential-3": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.0118, 0.3765, 0.7529] } },
+      "sequential-4": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.2235, 0.5255, 0.9059] } },
+      "sequential-5": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.4627, 0.6902, 0.9961] } },
+      "sequential-6": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.7686, 0.8667, 1] } },
+      "on-sequential-1": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
+      "on-sequential-2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
+      "on-sequential-3": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
+      "on-sequential-4": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0, 0, 0] } },
+      "on-sequential-5": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1176, 0.1176, 0.1176] }
+      },
+      "on-sequential-6": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1176, 0.1176, 0.1176] }
+      },
+      "diverging-1": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.6627, 0.8039, 1] } },
+      "diverging-2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.298, 0.5647, 0.9098] } },
+      "diverging-3": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.2196, 0.349, 0.5216] } },
+      "diverging-4": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.1922, 0.2, 0.2078] } },
+      "diverging-5": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.4902, 0.2863, 0.1765] } },
+      "diverging-6": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.8392, 0.4314, 0.1922] } },
+      "diverging-7": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 0.7216, 0.5804] } },
+      "on-diverging-1": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1176, 0.1176, 0.1176] }
+      },
+      "on-diverging-2": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1176, 0.1176, 0.1176] }
+      },
+      "on-diverging-3": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
+      "on-diverging-4": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
+      "on-diverging-5": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
+      "on-diverging-6": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1176, 0.1176, 0.1176] }
+      },
+      "on-diverging-7": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1176, 0.1176, 0.1176] }
+      },
       "blue-fill": {
         "$type": "color",
         "$value": {

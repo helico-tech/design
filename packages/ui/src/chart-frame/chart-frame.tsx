@@ -1,0 +1,355 @@
+'use client';
+
+import * as React from 'react';
+import { nearestTo } from '../core/chart/reduce';
+import { seriesColorOf } from '../core/chart/series';
+import { useElementSize } from '../core/chart/use-size';
+import { hasContent } from '../core/has-content';
+import { useLocale } from '../core/locale';
+import { partOf } from '../core/part';
+import { ScrollPart } from '../core/scroll-part';
+import { useControlled } from '../core/use-controlled';
+import { useDesign } from '../design/provider';
+import { EmptyState } from '../empty-state/empty-state';
+import { IconButton } from '../icon-button/icon-button';
+import { Icon } from '../icons/icon';
+import { Skeleton } from '../skeleton/skeleton';
+import { AxisLabels, GridLines } from './axes';
+import type { chartFrameSpec } from './chart-frame.spec';
+import { Crosshair } from './crosshair';
+import { type ChartPlace, createCursor, noCursor, useSyncedCursor } from './cursor';
+import { ChartLegend, type ChartMark, type ChartSeries, type DrawnSeries } from './legend';
+import type { ChartPlot } from './plot';
+import { ChartLive, type ChartReadout, ChartTable } from './readout';
+import { type ChartAxis, makeScale } from './scales';
+import { ChartTooltip } from './tooltip';
+import { usePlotEvents } from './use-plot-events';
+
+type Attributes = typeof chartFrameSpec.attributes;
+
+export type ChartStatus = Attributes['status'][number];
+
+export interface ChartThreshold {
+  value: number;
+  /** Stands at the line: "Limit 500 ms". */
+  label: string;
+  tone?: (typeof chartFrameSpec.attributes.tone)[number];
+}
+
+/** What every chart of this library takes. */
+export interface ChartOptions extends Omit<React.ComponentProps<'div'>, 'children' | 'onSelect'> {
+  /** The name of the chart, for people who hear the page. A title that everybody sees is of the `Card` or panel around it. */
+  label: string;
+  /** What to see in it, above the chart. */
+  description?: React.ReactNode;
+  /** Of the plot with its axes, in pixels: known before there is data, so nothing moves when it comes. `fill` takes what the parent has. */
+  height?: number | 'fill';
+  /** Off for a chart with one series, whose name is already in the title. */
+  legend?: Attributes['legend'][number];
+  /** The ids of the series that people have switched off in the legend. */
+  hiddenSeries?: readonly string[];
+  defaultHiddenSeries?: readonly string[];
+  onHiddenSeriesChange?: (hidden: string[]) => void;
+  /** `loading` keeps an old picture, and shows a grey one when there is none. `ready` without any data is `empty`. */
+  status?: ChartStatus;
+  /** In place of the chart. Say why there is nothing: `<EmptyState kind="no-results" ... />`. */
+  empty?: React.ReactNode;
+  /** With `status="error"`. */
+  onRetry?: () => void;
+  /** The same data as a table. A button beside the legend switches, always. */
+  view?: 'chart' | 'table';
+  defaultView?: 'chart' | 'table';
+  onViewChange?: (view: 'chart' | 'table') => void;
+  /** Beside the button for the table, such as a `Select` for the unit. */
+  actions?: React.ReactNode;
+}
+
+export interface ChartFrameProps extends ChartOptions {
+  series: readonly ChartSeries[];
+  /** How the series are drawn, for their sign in the legend. */
+  mark?: ChartMark | null | ((id: string) => ChartMark);
+  /** From left to right. Leave both axes out for a chart without them, such as a pie. */
+  x?: ChartAxis | ((series: readonly DrawnSeries[]) => ChartAxis);
+  /** From the bottom to the top, and names from the top. A function gets the series that show, so the axis can fit them. */
+  y?: ChartAxis | ((series: readonly DrawnSeries[]) => ChartAxis);
+  /** The axis along which the crosshair goes. */
+  along?: 'x' | 'y';
+  /** The places on that axis, going up. Leave it out for names: then a place is the index of its name. */
+  places?: ArrayLike<number>;
+  readout: ChartReadout;
+  /** Where the dot of the crosshair stands. `false` for marks that need none, such as bars. */
+  dots?: boolean | ((series: string, index: number) => number | null | undefined);
+  /** The line at the pointer. `false` when the marks show it themselves. */
+  crosshair?: boolean;
+  /** In place of the names of the series, such as the colours of a scale. */
+  legendContent?: React.ReactNode;
+  /** What the tooltip has: all series at the place, or only the one that the pointer is at. */
+  tooltip?: 'all' | 'one';
+  /** For marks that are not above each other, such as slices or points. Pixels from the left and the top of the plot. */
+  findPlace?: (point: { x: number; y: number }, plot: ChartPlot) => ChartPlace | null;
+  /** When a place is a series itself, as a slice is. Then the others step back at the crosshair. */
+  seriesOf?: (index: number) => string;
+  /** The other way round, for the tooltip and the keys. */
+  pointOf?: (place: ChartPlace, plot: ChartPlot) => { x: number; y: number | null };
+  thresholds?: readonly ChartThreshold[];
+  /** The part that people have chosen, in the unit of the axis. */
+  range?: readonly [from: number, to: number] | null;
+  /** Lets people choose a part: with a drag, or with Shift and the arrows and then Enter. `null` when they press Escape. */
+  onRangeChange?: (range: [from: number, to: number] | null) => void;
+  /** A press on a place, or Enter. */
+  onSelect?: (place: ChartPlace) => void;
+  /** Draws the data. It is called again when the size, the data or the shown series change, and not for the crosshair. */
+  children: (plot: ChartPlot) => React.ReactNode;
+}
+
+const noSeries: readonly string[] = [];
+
+/** A chart without axes still has a plot, from 0 to 1. */
+const plainAxis: ChartAxis = { type: 'number', min: 0, max: 1 };
+
+/** Labels grow and never shrink: with a smaller one there would be more ticks, then a larger one, and so on for ever. */
+function useLabelRoom(least: number, gap: number): [room: number, onMeasure: (size: number) => void] {
+  const [room, setRoom] = React.useState(least);
+  const onMeasure = React.useCallback(
+    (size: number) => setRoom((before) => Math.max(before, Math.ceil((size + gap) / 8) * 8)),
+    [gap],
+  );
+  return [room, onMeasure];
+}
+
+/**
+ * What all charts share: size, scales, axes, grid, legend, crosshair, tooltip, choosing a part, and the same data as a table
+ * and in words. Use one of the charts, such as `TimeSeriesChart`; this is for a kind that the library does not have. A chart
+ * brings marks as its children, and they only draw.
+ */
+export function ChartFrame({
+  label,
+  description,
+  height = 240,
+  legend = 'top',
+  hiddenSeries,
+  defaultHiddenSeries = noSeries,
+  onHiddenSeriesChange,
+  status: ownStatus = 'ready',
+  empty,
+  onRetry,
+  view: ownView,
+  defaultView = 'chart',
+  onViewChange,
+  actions,
+  series,
+  mark = 'line',
+  x,
+  y,
+  along = 'x',
+  places,
+  readout,
+  dots = true,
+  crosshair = true,
+  legendContent,
+  tooltip = 'all',
+  findPlace,
+  seriesOf,
+  pointOf,
+  thresholds,
+  range,
+  onRangeChange,
+  onSelect,
+  children,
+  ...props
+}: ChartFrameProps): React.ReactElement {
+  const { strings, direction, timeZone } = useDesign();
+  const locale = useLocale();
+  const hintId = React.useId();
+  const [plotElement, setPlotElement] = React.useState<HTMLDivElement | null>(null);
+  const size = useElementSize(plotElement);
+  const [cursor] = React.useState(createCursor);
+  const [hidden, setHidden] = useControlled(hiddenSeries, defaultHiddenSeries, (next) =>
+    onHiddenSeriesChange?.([...next]),
+  );
+  const [view, setView] = useControlled(ownView, defaultView, onViewChange);
+  const [xRoom, measureX] = useLabelRoom(56, 8);
+  const [yRoom, measureY] = useLabelRoom(16, 4);
+
+  const drawn: DrawnSeries[] = series.map((one, index) => ({
+    ...one,
+    color: seriesColorOf(index, one.color),
+    mark: typeof mark === 'function' ? mark(one.id) : mark,
+  }));
+  const shown = drawn.filter(({ id }) => !hidden.includes(id));
+  const xAxis = typeof x === 'function' ? x(shown) : x;
+  const yAxis = typeof y === 'function' ? y(shown) : y;
+  const isMirrored = direction === 'rtl';
+
+  let plot: ChartPlot | null = null;
+  if (size) {
+    const shared = { locale, timeZone };
+    const xScale = makeScale(xAxis ?? plainAxis, { ...shared, size: size.width, reversed: isMirrored, room: xRoom });
+    // Names go down as a list does, and numbers go up.
+    const goesUp = yAxis?.type !== 'band';
+    const yScale = makeScale(yAxis ?? plainAxis, { ...shared, size: size.height, reversed: goesUp, room: yRoom });
+    plot = { ...size, x: xScale, y: yScale, series: shown, mirrored: isMirrored, cursor };
+  }
+
+  const status = ownStatus === 'ready' && readout.count === 0 ? 'empty' : ownStatus;
+  const hasPicture = readout.count > 0 && (status === 'ready' || status === 'loading');
+  const alongAxis = along === 'x' ? xAxis : yAxis;
+  useSyncedCursor(cursor, alongAxis !== undefined && alongAxis.type !== 'band');
+  const valueAt = (index: number): number => places?.[index] ?? index;
+  // New values came, and old ones went: the crosshair stays at its time, and that has another index now.
+  React.useLayoutEffect(() => {
+    const { place, at } = cursor.get();
+    if (!places || !place || at === null || valueAt(place.index) === at) return;
+    const index = nearestTo(places, at);
+    cursor.set(index === null ? noCursor : { place: { ...place, index }, at: valueAt(index) });
+  });
+  const dotOf = typeof dots === 'function' ? dots : dots ? readout.valueOf : undefined;
+  const placeOf = (place: ChartPlace): { x: number; y: number | null } => {
+    if (!plot) return { x: 0, y: null };
+    if (pointOf) return pointOf(place, plot);
+    const first = plot[along].at(valueAt(place.index));
+    const value = place.series === null ? null : dotOf?.(place.series, place.index);
+    const second = value === null || value === undefined ? null : plot[along === 'x' ? 'y' : 'x'].at(value);
+    // Over a bar that lies the tooltip stands at the pointer's height, and that is the bar.
+    return along === 'x' ? { x: first, y: second } : { x: second ?? plot.width / 2, y: first };
+  };
+  const events = usePlotEvents({
+    plot,
+    along,
+    mirrored: isMirrored,
+    count: readout.count,
+    valueAt,
+    places,
+    findPlace,
+    seriesOf,
+    chosen: range ?? null,
+    onRangeChange,
+    onSelect,
+  });
+
+  const strut = typeof height === 'number' ? height : undefined;
+  const isTable = view === 'table';
+  const list =
+    legend === 'none' ? null : hasContent(legendContent) ? (
+      legendContent
+    ) : (
+      <ChartLegend
+        label={label}
+        series={drawn}
+        hidden={hidden}
+        onHiddenChange={drawn.length > 1 && !seriesOf ? setHidden : undefined}
+        cursor={cursor}
+      />
+    );
+
+  let picture: React.ReactNode;
+  if (status === 'error') picture = <EmptyState kind="error" title={strings.chartFailed} onRetry={onRetry} />;
+  else if (status === 'empty') picture = empty ?? <EmptyState title={strings.chartEmpty} />;
+  else if (!hasPicture) picture = <Skeleton shape="block" />;
+
+  return (
+    <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A fieldset is for a form.
+      role="group"
+      {...props}
+      aria-label={label}
+      aria-busy={ownStatus === 'loading' || undefined}
+      data-slot="chart"
+      data-status={status}
+      data-loading={status === 'loading' ? '' : undefined}
+      data-legend={legend}
+      data-fill={height === 'fill' ? '' : undefined}
+    >
+      {hasContent(description) ? <div data-slot="chart-description">{description}</div> : null}
+      <div data-slot="chart-header">
+        {legend === 'top' ? list : null}
+        <div data-slot="chart-tools">
+          {actions}
+          <IconButton
+            size="sm"
+            label={isTable ? strings.showChart : strings.showTable}
+            icon={<Icon name={isTable ? 'chart' : 'table'} />}
+            onClick={() => setView(isTable ? 'chart' : 'table')}
+          />
+        </div>
+      </div>
+      <div data-slot="chart-body">
+        {/* The height as an attribute: a strict content policy blocks a style in the HTML of a server. */}
+        <svg data-slot="chart-size" width="1" height={strut ?? 1} aria-hidden="true" />
+        {picture ? <ScrollPart slot="chart-state">{picture}</ScrollPart> : null}
+        {!picture && isTable ? <ChartTable label={label} readout={readout} series={shown} /> : null}
+        {picture || isTable ? null : (
+          <div data-slot="chart-view">
+            {plot && yAxis ? (
+              <AxisLabels axis="y" ticks={plot.y.ticks} size={plot.height} onMeasure={measureY} />
+            ) : null}
+            <div
+              {...events}
+              ref={setPlotElement}
+              role="application"
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The arrow keys go through the values.
+              tabIndex={0}
+              aria-label={label}
+              aria-describedby={hintId}
+              data-slot="chart-plot"
+              data-mirrored={isMirrored ? '' : undefined}
+            >
+              {plot ? (
+                <>
+                  <GridLines
+                    plot={plot}
+                    x={xAxis && xAxis.type !== 'band' ? plot.x : null}
+                    y={yAxis && yAxis.type !== 'band' ? plot.y : null}
+                  />
+                  <Crosshair plot={plot} along={along} valueAt={valueAt} range={range} line={crosshair} dotOf={dotOf} />
+                  <div data-slot="chart-marks">{children(plot)}</div>
+                  {thresholds?.map(({ value, label: words, tone = 'neutral' }) => {
+                    const scale = along === 'x' ? plot.y : plot.x;
+                    const share = 1 - partOf(value, scale.min, scale.max);
+                    const at = along === 'x' || isMirrored ? share : 1 - share;
+                    return (
+                      <div
+                        key={`${value} ${words}`}
+                        data-slot="chart-threshold"
+                        data-axis={along === 'x' ? 'y' : 'x'}
+                        data-tone={tone}
+                        // Its words have no room above it.
+                        data-edge={at < 0.15 ? 'start' : undefined}
+                        style={{ '--ui-at': at } as React.CSSProperties}
+                      >
+                        <span data-slot="chart-threshold-label">{words}</span>
+                      </div>
+                    );
+                  })}
+                </>
+              ) : null}
+            </div>
+            {plot && xAxis ? <AxisLabels axis="x" ticks={plot.x.ticks} size={plot.width} onMeasure={measureX} /> : null}
+          </div>
+        )}
+      </div>
+      {legend === 'bottom' ? list : null}
+      <span id={hintId} hidden>
+        {strings.chartHint}
+      </span>
+      {hasPicture ? (
+        <ChartLive
+          readout={readout}
+          series={shown}
+          cursor={cursor}
+          nameAt={(value) => readout.nameOf(places ? (nearestTo(places, value) ?? 0) : value)}
+        />
+      ) : null}
+      {hasPicture && plot && plotElement && !isTable ? (
+        <ChartTooltip
+          readout={readout}
+          series={shown}
+          cursor={cursor}
+          plot={plotElement}
+          pointOf={placeOf}
+          only={tooltip === 'one'}
+        />
+      ) : null}
+    </div>
+  );
+}

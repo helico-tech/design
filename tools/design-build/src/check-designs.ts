@@ -71,13 +71,23 @@ const baseUiVariables = new Set([
   '--toast-swipe-movement-y',
   '--transform-origin',
   // Of `structure.css`, for whatever has `data-color`.
+  '--ui-category-dash',
   '--ui-category-fill',
   '--ui-category-line',
   '--ui-category-muted',
   '--ui-category-on-fill',
   '--ui-category-text',
+  '--ui-category-texture',
+  // Of `structure.css`, for whatever has `data-scale` and `data-step`.
+  '--ui-step-fill',
+  '--ui-step-on-fill',
+  '--ui-step-part',
   // How much of its range a meter shows, from 0 to 1.
   '--ui-part',
+  // Where a `RangeIndicator` has its normal range and its target, from 0 to 1.
+  '--ui-range-end',
+  '--ui-range-start',
+  '--ui-range-target',
   // The height of the rows of one table.
   '--ui-table-row',
   '--ui-thumb-size',

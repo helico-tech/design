@@ -32,3 +32,14 @@ test.each(['ProgressBar', 'progress_bar', '../button', ''])('refuses the name "%
 test('does not write over a component', () => {
   expect(() => planComponent('button')).toThrow('exists already');
 });
+
+test('puts a component in the entry that was asked for', () => {
+  const files = new Map(
+    planComponent('radar-chart', 'chart').map(({ file, content }) => [path.relative(root, file), content]),
+  );
+  expect(files.get('packages/ui/src/chart.ts')).toContain("export * from './radar-chart';");
+  expect(files.has('packages/ui/src/index.ts')).toBe(false);
+  expect(files.get('apps/showcase/src/pages/kit/radar-chart.tsx')).toContain("from '@helico-tech/ui/chart'");
+  expect(files.get('tests/components/radar-chart.test.tsx')).toContain("from '@helico-tech/ui/chart'");
+  expect(() => planComponent('radar-chart', 'charts')).toThrow('no entry');
+});

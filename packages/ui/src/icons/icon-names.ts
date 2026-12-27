@@ -5,6 +5,7 @@
 export const iconNames = [
   'back',
   'breadcrumbSeparator',
+  'chart',
   'check',
   'checkMixed',
   'clear',
@@ -16,6 +17,7 @@ export const iconNames = [
   'empty',
   'external',
   'forward',
+  'grip',
   'increase',
   'info',
   'inspector',
@@ -43,6 +45,9 @@ export const iconNames = [
   'statusReview',
   'statusTodo',
   'success',
+  'table',
+  'trendDown',
+  'trendUp',
   'warning',
 ] as const;
 

@@ -9,6 +9,10 @@ type Shape =
 const lucide: Record<IconName, readonly Shape[]> = {
   back: [['path', 'm15 18-6-6 6-6']],
   breadcrumbSeparator: [['path', 'm9 18 6-6-6-6']],
+  chart: [
+    ['path', 'M3 3v16a2 2 0 0 0 2 2h16'],
+    ['path', 'm19 9-5 5-4-4-3 3'],
+  ],
   check: [['path', 'M20 6 9 17l-5-5']],
   checkMixed: [['path', 'M5 12h14']],
   clear: [
@@ -43,6 +47,14 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['path', 'M7 17 17 7'],
   ],
   forward: [['path', 'm9 18 6-6-6-6']],
+  grip: [
+    ['circle', { cx: 9, cy: 5, r: 1 }],
+    ['circle', { cx: 9, cy: 12, r: 1 }],
+    ['circle', { cx: 9, cy: 19, r: 1 }],
+    ['circle', { cx: 15, cy: 5, r: 1 }],
+    ['circle', { cx: 15, cy: 12, r: 1 }],
+    ['circle', { cx: 15, cy: 19, r: 1 }],
+  ],
   increase: [
     ['path', 'M5 12h14'],
     ['path', 'M12 5v14'],
@@ -149,6 +161,20 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['circle', { cx: 12, cy: 12, r: 10 }],
     ['path', 'm16 9-5.5 5.5L8 12'],
   ],
+  table: [
+    ['path', 'M12 3v18'],
+    ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 2 }],
+    ['path', 'M3 9h18'],
+    ['path', 'M3 15h18'],
+  ],
+  trendDown: [
+    ['path', 'M16 17h6v-6'],
+    ['path', 'm22 17-8.5-8.5-5 5L2 7'],
+  ],
+  trendUp: [
+    ['path', 'M16 7h6v6'],
+    ['path', 'm22 7-8.5 8.5-5-5L2 17'],
+  ],
   warning: [
     ['path', 'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'],
     ['path', 'M12 9v4'],
@@ -168,7 +194,7 @@ function draw(shapes: readonly Shape[], strokeWidth: number): React.ReactNode {
     >
       {shapes.map((shape) => {
         if (shape[0] === 'path') return <path key={shape[1]} d={shape[1]} />;
-        if (shape[0] === 'circle') return <circle key={shape[1].cx} {...shape[1]} />;
+        if (shape[0] === 'circle') return <circle key={`${shape[1].cx} ${shape[1].cy}`} {...shape[1]} />;
         return <rect key="rect" {...shape[1]} />;
       })}
     </svg>

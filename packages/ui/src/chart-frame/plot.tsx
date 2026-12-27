@@ -1,0 +1,94 @@
+'use client';
+
+import * as React from 'react';
+import type { ElementSize } from '../core/chart/use-size';
+import { usePicked } from '../core/store';
+import { type ChartCursor, markedSeries } from './cursor';
+import type { DrawnSeries } from './legend';
+import type { ChartScale } from './scales';
+
+/** What marks need to draw. Places are pixels from the left and the top. */
+export interface ChartPlot extends ElementSize {
+  x: ChartScale;
+  y: ChartScale;
+  /** Without the hidden ones, each with its colour. */
+  series: readonly DrawnSeries[];
+  /** The page is read from right to left, and so is the chart: `x` has its first value at the right. */
+  mirrored: boolean;
+  cursor: ChartCursor;
+}
+
+export interface SeriesMarksProps {
+  plot: ChartPlot;
+  series: DrawnSeries;
+  children: React.ReactNode;
+}
+
+/**
+ * Everything that is drawn for one series. Its colour, its shape and whether it steps back are attributes here, so that the
+ * marks in it need not be drawn again when the pointer goes over the legend.
+ */
+export function SeriesMarks({ plot, series, children }: SeriesMarksProps): React.ReactElement {
+  const marked = usePicked(plot.cursor, markedSeries);
+  const isDimmed = marked !== null && marked !== series.id;
+  return (
+    <div
+      data-slot="chart-series"
+      data-color={series.color}
+      data-mark={series.mark ?? undefined}
+      data-dimmed={isDimmed ? '' : undefined}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * For lines. It is as large as the plot, and stretches with it: on paper the plot is narrower than on the screen, and nobody
+ * measures it again.
+ */
+export function PlotLines({
+  plot: { width, height },
+  children,
+  ...props
+}: Omit<React.ComponentProps<'svg'>, 'height' | 'preserveAspectRatio' | 'viewBox' | 'width'> & {
+  plot: ElementSize;
+}): React.ReactElement {
+  return (
+    <svg {...props} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+      {children}
+    </svg>
+  );
+}
+
+const percent = (pixels: number, of: number): string => `${(pixels / of) * 100}%`;
+
+export interface PlotBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * For everything with a ground: a bar, a cell. It is a box of HTML, because CSS can give that a hatch, blocks or one round
+ * end, and an SVG shape gets those only from a `url()`, which a design may not have.
+ */
+export const boxStyle = ({ width, height }: ElementSize, box: PlotBox): React.CSSProperties => ({
+  left: percent(box.left, width),
+  top: percent(box.top, height),
+  width: percent(box.width, width),
+  height: percent(box.height, height),
+});
+
+/**
+ * For a ground of any shape, such as an area: a box as large as the plot, cut out along its points. In parts of the plot and
+ * not in pixels, so that it stretches with the lines.
+ */
+export function cutStyle(
+  { width, height }: ElementSize,
+  points: readonly (readonly [number, number])[],
+): React.CSSProperties {
+  const places = points.map(([x, y]) => `${((x / width) * 100).toFixed(2)}% ${((y / height) * 100).toFixed(2)}%`);
+  return { clipPath: `polygon(${places.join(',')})` };
+}

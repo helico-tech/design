@@ -1558,6 +1558,935 @@
     --ui-category-text: var(--ui-color-gray-text);
   }
 
+  /* ---- Charts and dashboards ---------------------------------------------------------------------------------- */
+
+  /* Data that means good or bad. The text colour, because that one shows on every ground. */
+  [data-color='success'] {
+    --ui-category-line: var(--ui-color-success-text);
+    --ui-category-muted: var(--ui-color-success-tint);
+    --ui-category-text: var(--ui-color-success-text);
+  }
+
+  [data-color='warning'] {
+    --ui-category-line: var(--ui-color-warning-text);
+    --ui-category-muted: var(--ui-color-warning-tint);
+    --ui-category-text: var(--ui-color-warning-text);
+  }
+
+  [data-color='danger'] {
+    --ui-category-line: var(--ui-color-danger-text);
+    --ui-category-muted: var(--ui-color-danger-tint);
+    --ui-category-text: var(--ui-color-danger-text);
+  }
+
+  [data-color='info'] {
+    --ui-category-line: var(--ui-color-info-text);
+    --ui-category-muted: var(--ui-color-info-tint);
+    --ui-category-text: var(--ui-color-info-text);
+  }
+
+  /*
+   * A pattern and a dash for each colour, for people who cannot tell two of them apart. A design uses them always, or on
+   * paper, in forced colours and with more contrast. The pattern takes the colour of the text of its element.
+   */
+  [data-color='blue'] {
+    --ui-category-dash: none;
+    --ui-category-texture: repeating-linear-gradient(45deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  [data-color='orange'] {
+    --ui-category-dash: 6 3;
+    --ui-category-texture: repeating-linear-gradient(-45deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  [data-color='teal'] {
+    --ui-category-dash: 2 3;
+    --ui-category-texture: repeating-linear-gradient(0deg, currentcolor 0 1px, transparent 1px 4px);
+  }
+
+  [data-color='yellow'] {
+    --ui-category-dash: 9 3 2 3;
+    --ui-category-texture: repeating-linear-gradient(90deg, currentcolor 0 1px, transparent 1px 4px);
+  }
+
+  [data-color='purple'] {
+    --ui-category-dash: 12 4;
+    --ui-category-texture:
+      repeating-linear-gradient(45deg, currentcolor 0 1px, transparent 1px 6px),
+      repeating-linear-gradient(-45deg, currentcolor 0 1px, transparent 1px 6px);
+  }
+
+  [data-color='pink'] {
+    --ui-category-dash: 4 2 1 2 1 2;
+    --ui-category-texture:
+      repeating-linear-gradient(0deg, currentcolor 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(90deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  [data-color='green'] {
+    --ui-category-dash: 1 4;
+    --ui-category-texture: repeating-linear-gradient(60deg, currentcolor 0 2px, transparent 2px 8px);
+  }
+
+  [data-color='gray'] {
+    --ui-category-dash: 3 6;
+    --ui-category-texture: repeating-linear-gradient(-60deg, currentcolor 0 1px, transparent 1px 9px);
+  }
+
+  [data-color='success'] {
+    --ui-category-dash: none;
+    --ui-category-texture: repeating-linear-gradient(45deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  [data-color='warning'] {
+    --ui-category-dash: 6 3;
+    --ui-category-texture: repeating-linear-gradient(-45deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  [data-color='danger'] {
+    --ui-category-dash: 2 3;
+    --ui-category-texture:
+      repeating-linear-gradient(45deg, currentcolor 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(-45deg, currentcolor 0 1px, transparent 1px 4px);
+  }
+
+  [data-color='info'] {
+    --ui-category-dash: 9 3 2 3;
+    --ui-category-texture: repeating-linear-gradient(0deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  /* One place turns a step of a scale into a colour. `--ui-step-part` is for forced colours: how much of a cell is filled. */
+  [data-scale='sequential'][data-step='1'] {
+    --ui-step-fill: var(--ui-color-sequential-1);
+    --ui-step-on-fill: var(--ui-color-on-sequential-1);
+    --ui-step-part: 0.167;
+  }
+
+  [data-scale='sequential'][data-step='2'] {
+    --ui-step-fill: var(--ui-color-sequential-2);
+    --ui-step-on-fill: var(--ui-color-on-sequential-2);
+    --ui-step-part: 0.333;
+  }
+
+  [data-scale='sequential'][data-step='3'] {
+    --ui-step-fill: var(--ui-color-sequential-3);
+    --ui-step-on-fill: var(--ui-color-on-sequential-3);
+    --ui-step-part: 0.5;
+  }
+
+  [data-scale='sequential'][data-step='4'] {
+    --ui-step-fill: var(--ui-color-sequential-4);
+    --ui-step-on-fill: var(--ui-color-on-sequential-4);
+    --ui-step-part: 0.667;
+  }
+
+  [data-scale='sequential'][data-step='5'] {
+    --ui-step-fill: var(--ui-color-sequential-5);
+    --ui-step-on-fill: var(--ui-color-on-sequential-5);
+    --ui-step-part: 0.833;
+  }
+
+  [data-scale='sequential'][data-step='6'] {
+    --ui-step-fill: var(--ui-color-sequential-6);
+    --ui-step-on-fill: var(--ui-color-on-sequential-6);
+    --ui-step-part: 1;
+  }
+
+  [data-scale='diverging'][data-step='1'] {
+    --ui-step-fill: var(--ui-color-diverging-1);
+    --ui-step-on-fill: var(--ui-color-on-diverging-1);
+    --ui-step-part: 1;
+  }
+
+  [data-scale='diverging'][data-step='2'] {
+    --ui-step-fill: var(--ui-color-diverging-2);
+    --ui-step-on-fill: var(--ui-color-on-diverging-2);
+    --ui-step-part: 0.667;
+  }
+
+  [data-scale='diverging'][data-step='3'] {
+    --ui-step-fill: var(--ui-color-diverging-3);
+    --ui-step-on-fill: var(--ui-color-on-diverging-3);
+    --ui-step-part: 0.333;
+  }
+
+  [data-scale='diverging'][data-step='4'] {
+    --ui-step-fill: var(--ui-color-diverging-4);
+    --ui-step-on-fill: var(--ui-color-on-diverging-4);
+    --ui-step-part: 0;
+  }
+
+  [data-scale='diverging'][data-step='5'] {
+    --ui-step-fill: var(--ui-color-diverging-5);
+    --ui-step-on-fill: var(--ui-color-on-diverging-5);
+    --ui-step-part: 0.333;
+  }
+
+  [data-scale='diverging'][data-step='6'] {
+    --ui-step-fill: var(--ui-color-diverging-6);
+    --ui-step-on-fill: var(--ui-color-on-diverging-6);
+    --ui-step-part: 0.667;
+  }
+
+  [data-scale='diverging'][data-step='7'] {
+    --ui-step-fill: var(--ui-color-diverging-7);
+    --ui-step-on-fill: var(--ui-color-on-diverging-7);
+    --ui-step-part: 1;
+  }
+
+  /* Charts: ChartFrame and all that is drawn in it. The height is known before the data, so nothing moves when it comes. */
+  /* It holds the hidden words for a screen reader, or they make a page wider when something around the chart scrolls. */
+  [data-slot='chart'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-sm);
+    min-inline-size: 0;
+
+    &[data-fill] {
+      flex: 1;
+      block-size: 100%;
+      min-block-size: 0;
+    }
+  }
+
+  [data-slot='chart-header'] {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ui-space-sm);
+  }
+
+  [data-slot='chart-tools'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ui-space-xs);
+    margin-inline-start: auto;
+  }
+
+  [data-slot='chart-legend'] {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1;
+    min-inline-size: 0;
+    gap: var(--ui-space-2xs) var(--ui-space-sm);
+
+    > li {
+      display: flex;
+      max-inline-size: 100%;
+    }
+  }
+
+  [data-slot='chart-legend-item'] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-xs);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    /* Large enough for a finger that shakes. */
+    button& {
+      min-block-size: 24px;
+    }
+  }
+
+  [data-slot='chart-legend-label'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  [data-slot='chart-key'],
+  [data-slot='chart-key-shape'],
+  [data-slot='chart-dot-shape'],
+  [data-slot='time-series-end-shape'],
+  [data-slot='scatter-point-shape'] {
+    display: block;
+    flex: none;
+  }
+
+  [data-slot='chart-body'] {
+    position: relative;
+    min-inline-size: 0;
+
+    [data-fill] > & {
+      flex: 1;
+      min-block-size: 0;
+    }
+  }
+
+  [data-slot='chart-size'] {
+    display: block;
+    visibility: hidden;
+  }
+
+  [data-slot='chart-view'],
+  [data-slot='chart-table'],
+  [data-slot='chart-state'] {
+    position: absolute;
+    inset: 0;
+  }
+
+  [data-slot='chart-state'] {
+    display: grid;
+    align-items: center;
+    overflow: auto;
+
+    > [data-slot='skeleton'] {
+      block-size: 100%;
+    }
+  }
+
+  [data-slot='chart-table'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-sm);
+
+    > [data-slot='table'] {
+      flex: 1;
+      min-block-size: 0;
+    }
+  }
+
+  /* The value axis stands at the start. A design puts it at the other side with other areas and columns. */
+  [data-slot='chart-view'] {
+    display: grid;
+    grid-template: 'y plot' minmax(0, 1fr) '. x' auto / auto minmax(0, 1fr);
+  }
+
+  [data-slot='chart-plot'] {
+    position: relative;
+    grid-area: plot;
+    min-inline-size: 0;
+    min-block-size: 0;
+    user-select: none;
+    /* A finger that goes up or down still scrolls the page. */
+    touch-action: pan-y;
+  }
+
+  /* `--ui-at` is from the left or the top, from 0 to 1, in both directions of reading. */
+  [data-slot='chart-axis'] {
+    white-space: nowrap;
+
+    &[data-axis='x'] {
+      position: relative;
+      grid-area: x;
+      min-block-size: 1lh;
+    }
+
+    /* All in one column, which is as wide as the widest. */
+    &[data-axis='y'] {
+      display: grid;
+      grid-template: 100% / minmax(0, auto);
+      grid-area: y;
+      max-inline-size: 40cqi;
+    }
+  }
+
+  [data-slot='chart-axis-label'] {
+    [data-axis='x'] > & {
+      position: absolute;
+      inset-block-end: 0;
+      left: calc(var(--ui-at) * 100%);
+      translate: -50% 0;
+    }
+
+    [data-axis='x'] > &[data-edge='start'] {
+      left: 0;
+      translate: 0 0;
+    }
+
+    [data-axis='x'] > &[data-edge='end'] {
+      left: 100%;
+      translate: -100% 0;
+    }
+
+    [data-axis='y'] > & {
+      position: relative;
+      grid-area: 1 / 1;
+      align-self: start;
+      justify-self: end;
+      top: calc(var(--ui-at) * 100%);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-inline-size: 100%;
+      translate: 0 -50%;
+    }
+  }
+
+  [data-slot='chart-grid'],
+  [data-slot='chart-marks'],
+  [data-slot='chart-series'],
+  [data-slot='chart-series'] > svg:not([data-slot]) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  /* A line at the edge is drawn whole, and what is outside the scales is cut off by the plot. */
+  [data-slot='chart-series'] > svg:not([data-slot]) {
+    overflow: visible;
+    fill: none;
+  }
+
+  [data-slot='chart-threshold'],
+  [data-slot='chart-crosshair'],
+  [data-slot='chart-range'],
+  [data-slot='time-series-marker'] {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  [data-slot='chart-crosshair'],
+  [data-slot='chart-range'] {
+    &[data-axis='x'] {
+      inset-block: 0;
+    }
+
+    &[data-axis='y'] {
+      left: 0;
+      right: 0;
+    }
+  }
+
+  [data-slot='chart-threshold'] {
+    &[data-axis='y'] {
+      left: 0;
+      right: 0;
+      top: calc(var(--ui-at) * 100%);
+    }
+
+    &[data-axis='x'] {
+      inset-block: 0;
+      left: calc(var(--ui-at) * 100%);
+    }
+  }
+
+  [data-slot='chart-threshold-label'],
+  [data-slot='time-series-marker-label'] {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  [data-slot='chart-threshold-label'] {
+    inset-inline-end: 0;
+    inset-block-end: 100%;
+
+    [data-edge='start'] > & {
+      inset-block: 100% auto;
+    }
+  }
+
+  [data-slot='time-series-marker-label'] {
+    right: 0;
+
+    [data-edge='start'] > & {
+      right: auto;
+      left: 0;
+    }
+  }
+
+  [data-slot='time-series-marker'] {
+    inset-block: 0;
+    left: calc(var(--ui-at) * 100%);
+  }
+
+  [data-slot='chart-dot'] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+
+    > svg {
+      translate: -50% -50%;
+    }
+  }
+
+  /* The place comes from a script, which keeps it in the window. */
+  [data-slot='chart-tooltip'] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    max-inline-size: min(100vw - 16px, 40ch);
+    pointer-events: none;
+  }
+
+  [data-slot='chart-tooltip-row'] {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-xs);
+  }
+
+  [data-slot='chart-tooltip-label'] {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='chart-tooltip-value'],
+  [data-slot='chart-legend-value'] {
+    white-space: nowrap;
+  }
+
+  /* TimeSeriesChart. */
+  [data-slot='time-series-area'] {
+    position: absolute;
+    inset: 0;
+  }
+
+  [data-slot='time-series-bar'],
+  [data-slot='time-series-point'],
+  [data-slot='time-series-end'] {
+    position: absolute;
+  }
+
+  [data-slot='time-series-end'] > svg {
+    translate: -50% -50%;
+  }
+
+  /* Bars, histogram, points. */
+  [data-slot='bar-chart-bar'],
+  [data-slot='histogram-bar'],
+  [data-slot='scatter-point'],
+  [data-slot='heatmap-cell'],
+  [data-slot='heatmap-cursor'],
+  [data-slot='funnel-chart-bar'],
+  [data-slot='funnel-chart-compare'] {
+    position: absolute;
+  }
+
+  /* One among thousands is still there to see. */
+  [data-slot='histogram-bar'],
+  [data-slot='time-series-bar'] {
+    min-block-size: 1px;
+  }
+
+  /* At the free end of its bar, outside. */
+  [data-slot='bar-chart-value'] {
+    position: absolute;
+    white-space: nowrap;
+
+    [data-orientation='vertical'] > & {
+      inset-block-end: 100%;
+      left: 50%;
+      translate: -50% 0;
+    }
+
+    [data-orientation='vertical'][data-negative] > & {
+      inset-block: 100% auto;
+    }
+
+    [data-orientation='horizontal'] > & {
+      inset-block-start: 50%;
+      inset-inline-start: 100%;
+      translate: 0 -50%;
+    }
+
+    [data-orientation='horizontal'][data-negative] > & {
+      inset-inline: auto 100%;
+    }
+  }
+
+  [data-slot='scatter-point'] > svg {
+    translate: -50% -50%;
+  }
+
+  /* PieChart. Round in every plot, also on paper. */
+  [data-slot='pie-chart'] {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: 1;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    margin: auto;
+  }
+
+  [data-slot='pie-chart-disc'],
+  [data-slot='pie-chart-slice'] {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The hole is a mask of the design, in its own size. Here only the words in it. */
+  [data-slot='pie-chart-center'] {
+    position: absolute;
+    inset: 25%;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+  }
+
+  /* Heatmap. */
+  [data-slot='heatmap-cell'] {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  /* A number that is cut off is another number. */
+  [data-slot='heatmap-value'] {
+    display: none;
+    white-space: nowrap;
+
+    @container (inline-size >= 4.5ch) and (block-size >= 1lh) {
+      display: block;
+    }
+  }
+
+  [data-slot='heatmap-scale'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* FunnelChart. The number stands beside its bar: on a colour of the data it has too little contrast. */
+  [data-slot='funnel-chart-value'] {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 100%;
+    white-space: nowrap;
+    translate: 0 -50%;
+  }
+
+  [data-slot='funnel-chart-loss'] {
+    position: absolute;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Sparkline. A design gives it a size, and in a cell or a tile it takes the width that there is. */
+  [data-slot='sparkline'] {
+    display: inline-block;
+    max-inline-size: 100%;
+    vertical-align: middle;
+
+    > svg {
+      display: block;
+      overflow: visible;
+      inline-size: 100%;
+      block-size: 100%;
+      fill: none;
+    }
+  }
+
+  /* Stat. */
+  [data-slot='stat'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /* The gap also keeps the button that is the whole tile away from the "i". */
+  [data-slot='stat-label'] {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-sm);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The whole tile is the button, and what people can press in it stands above. */
+  [data-slot='stat-press'] {
+    min-inline-size: 0;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+  }
+
+  [data-slot='stat'] [data-slot='info-tip'] {
+    position: relative;
+  }
+
+  [data-slot='stat-value'] {
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='stat-change'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--ui-space-xs);
+  }
+
+  [data-slot='stat-trend'] {
+    margin-block-start: auto;
+
+    > [data-slot='sparkline'] {
+      display: block;
+      inline-size: 100%;
+    }
+  }
+
+  [data-slot='stat-group'] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    min-inline-size: 0;
+  }
+
+  /* BarList. */
+  [data-slot='bar-list'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-sm);
+    min-inline-size: 0;
+  }
+
+  /* The numbers of all rows have one width, so that the buttons stand below each other. */
+  [data-slot='bar-list-rows'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  /* The bar lies under the words, and above the ground of the row. */
+  [data-slot='bar-list-item'] {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+  }
+
+  [data-slot='bar-list-bar'] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    inline-size: calc(var(--ui-part) * 100%);
+  }
+
+  [data-slot='bar-list-label'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='bar-list-link'] {
+    overflow-wrap: inherit;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+  }
+
+  [data-slot='bar-list-actions'],
+  [data-slot='bar-list-value'] {
+    position: relative;
+    display: flex;
+    margin-inline-start: var(--ui-space-sm);
+  }
+
+  /* Small buttons side by side, and the next row right below them: each has at least 24 px, also where a design draws 16. */
+  [data-slot='bar-list-actions'],
+  [data-slot='panel-actions'] {
+    gap: var(--ui-space-sm);
+
+    > button {
+      min-inline-size: 24px;
+      min-block-size: 24px;
+    }
+  }
+
+  [data-slot='bar-list-value'] {
+    grid-column: 3;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  /* StatusGrid. */
+  [data-slot='status-grid'],
+  [data-slot='status-grid-group'] {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  [data-slot='status-grid'] {
+    gap: var(--ui-space-sm);
+  }
+
+  [data-slot='status-grid-cells'] {
+    display: flex;
+    flex-wrap: wrap;
+
+    > li {
+      display: flex;
+    }
+  }
+
+  [data-slot='status-grid-cell'] {
+    display: grid;
+    flex: none;
+    place-items: center;
+  }
+
+  [data-slot='status-grid-sign'] {
+    display: grid;
+  }
+
+  [data-slot='status-grid-foot'] {
+    display: grid;
+    align-items: start;
+
+    > * {
+      grid-area: 1 / 1;
+      min-inline-size: 0;
+    }
+
+    > [aria-hidden='true'][data-slot='status-grid-summary'] {
+      visibility: hidden;
+    }
+  }
+
+  [data-slot='status-grid-summary'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ui-space-md);
+  }
+
+  /* RangeIndicator. */
+  [data-slot='range-indicator'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--ui-space-sm);
+    min-inline-size: 0;
+  }
+
+  [data-slot='range-indicator-label'] {
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='range-indicator-track'] {
+    position: relative;
+    flex: 1;
+    min-inline-size: 4rem;
+  }
+
+  [data-slot='range-indicator-band'],
+  [data-slot='range-indicator-target'],
+  [data-slot='range-indicator-mark'] {
+    position: absolute;
+    inset-block: 0;
+  }
+
+  [data-slot='range-indicator-band'] {
+    inset-inline: calc(var(--ui-range-start) * 100%) calc((1 - var(--ui-range-end)) * 100%);
+  }
+
+  [data-slot='range-indicator-target'] {
+    inset-inline-start: calc(var(--ui-range-target) * 100%);
+  }
+
+  [data-slot='range-indicator-mark'] {
+    inset-inline-start: calc(var(--ui-part) * 100%);
+  }
+
+  [data-slot='range-indicator-value'],
+  [data-slot='range-indicator-flag'] {
+    white-space: nowrap;
+  }
+
+  /* PanelGrid. A design may give the rows another height. */
+  [data-slot='panel-grid'] {
+    display: grid;
+    grid-auto-rows: calc(var(--ui-space-3xl) * 1.5);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    min-inline-size: 0;
+  }
+
+  [data-slot='panel'] {
+    position: relative;
+    display: flex;
+    grid-row: var(--ui-panel-row, auto) / span var(--ui-panel-height, 4);
+    grid-column: var(--ui-panel-column, auto) / span var(--ui-panel-width, 6);
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  /* One column, in the order of reading. A panel keeps the height that people gave it. */
+  [data-slot='panel-grid'][data-narrow] {
+    grid-template-columns: minmax(0, 1fr);
+
+    > [data-slot='panel'] {
+      grid-row: auto / span var(--ui-panel-height, 4);
+      grid-column: 1;
+    }
+  }
+
+  [data-slot='panel-header'] {
+    display: grid;
+    flex: none;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  [data-slot='panel-title'],
+  [data-slot='panel-description'] {
+    grid-column: 2;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='panel-actions'] {
+    display: flex;
+    grid-row: 1;
+    grid-column: 3;
+    align-items: center;
+  }
+
+  /* The pointer moves the panel, and not the page. */
+  [data-slot='panel-handle'],
+  [data-slot='panel-resize'] {
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    touch-action: none;
+  }
+
+  [data-slot='panel-handle'] {
+    display: grid;
+    grid-row: 1;
+    grid-column: 1;
+    place-items: center;
+    cursor: grab;
+  }
+
+  [data-slot='panel-resize'] {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    cursor: nwse-resize;
+  }
+
+  [data-slot='panel-body'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  [data-slot='panel-section'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-md);
+    min-inline-size: 0;
+  }
+
   /* ---- Status and messages ------------------------------------------------------------------------------------ */
 
   [data-slot='badge'],
@@ -3409,6 +4338,11 @@
 
     [data-slot='site-shell-header'] {
       position: static;
+    }
+
+    /* Browsers leave out grounds to save ink, and here the ground is the data. */
+    [data-slot='chart'] {
+      print-color-adjust: exact;
     }
 
     /* Paper does not scroll. */

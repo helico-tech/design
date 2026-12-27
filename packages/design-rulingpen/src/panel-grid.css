@@ -1,0 +1,8 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='panel-grid'] {
+    }
+  }
+}
