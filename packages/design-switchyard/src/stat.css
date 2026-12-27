@@ -27,6 +27,11 @@
         --ui-color-text-secondary: var(--sy-strong-secondary);
       }
 
+      /* The green and the red of a change are not strong enough on the two greys of chosen and pressed. */
+      &[data-pressable][data-selected]:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-hover);
+      }
+
       /* The number that the chart below is about: a lamp on its edge, as at an open tab. */
       &[data-selected] {
         --ui-color-text-secondary: var(--sy-strong-secondary);
