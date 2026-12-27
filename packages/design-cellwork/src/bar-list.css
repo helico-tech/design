@@ -5,6 +5,8 @@
     /* A line of words on a bar: whole cells of a soft ground behind the letters, and a dark edge where it ends. */
     [data-slot='bar-list'] {
       gap: var(--cw-half);
+      /* Whole cells, or the longest bar is wider than its list. */
+      max-inline-size: round(down, 100%, var(--cw-cell));
     }
 
     [data-slot='bar-list-rows'] {
@@ -37,7 +39,7 @@
         }
       }
 
-      &:has([data-slot='bar-list-link']:focus-visible),
+      &:has([data-slot='bar-list-link']:is(:focus-visible, [data-look='focus'])),
       &[data-look='focus'] {
         outline: 2px solid var(--ui-color-accent);
         box-shadow: 0 0 0 3px var(--ui-color-focus);

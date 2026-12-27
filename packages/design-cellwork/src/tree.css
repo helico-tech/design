@@ -73,7 +73,7 @@
       &[data-dragging] {
         outline: 1px dotted var(--ui-color-text);
         outline-offset: -1px;
-        color: var(--ui-color-text-disabled);
+        color: var(--ui-color-text-secondary);
       }
 
       /* Where it lands. */

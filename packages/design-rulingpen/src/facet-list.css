@@ -15,12 +15,10 @@
         margin-inline-start: -8px;
       }
 
-      &[data-loading] :is([data-slot='facet-list-count'], [data-slot='facet-list-bar']) {
-        opacity: 0.6;
-      }
-
+      /* The old numbers can still be read. */
       &[data-loading] [data-slot='facet-list-bar'] {
         border-block-end-style: dashed;
+        opacity: 0.6;
       }
     }
 

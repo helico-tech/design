@@ -46,20 +46,9 @@
 
       /* What stays in view lies on the rest, so it has the ground of its row. */
       [data-slot='table-row'] > [data-frozen] {
-        background: linear-gradient(var(--_row-tint, transparent) 0 0) var(--rp-ground);
-      }
+        --_ground: linear-gradient(var(--_row-tint, transparent) 0 0) var(--rp-ground);
 
-      [data-slot='table-row']:is([data-tone='warning'], [data-tone='danger']):not([data-selected]) > :first-child {
-        background:
-          var(--_bar) var(--_x) 50% / 2px 16px no-repeat,
-          linear-gradient(var(--_row-tint, transparent) 0 0) var(--rp-ground);
-      }
-
-      [data-slot='table-row'][data-tone='danger']:not([data-selected]) > :first-child {
-        background:
-          var(--_bar) var(--_x) 50% / 2px 16px no-repeat,
-          var(--_bar) var(--_x2) 50% / 2px 16px no-repeat,
-          linear-gradient(var(--_row-tint, transparent) 0 0) var(--rp-ground);
+        background: var(--_ground);
       }
 
       /* The frames lie above the columns that stay, so they are not an outline of the row. */
@@ -78,14 +67,16 @@
       }
 
       tr:is(:focus-visible, [data-look='focus']) {
-        --_frame: 2px;
-
         position: relative;
         outline: none;
 
+        &::after {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+
         /* A second frame inside the first. */
         &[data-current]::after {
-          outline: 2px solid var(--ui-color-focus);
           outline-offset: -6px;
         }
       }
@@ -94,6 +85,12 @@
         &:is(:focus-visible, [data-look='focus']) {
           outline: 2px solid var(--ui-color-focus);
           outline-offset: -3px;
+        }
+
+        /* A line to write on. */
+        &[data-editable] {
+          text-decoration: underline dotted 1px var(--ui-color-border);
+          text-underline-offset: 4px;
         }
 
         &[data-editable]:hover {
@@ -320,7 +317,7 @@
 
     /* The field has the letters and the place of the words that were there. */
     [data-slot='data-table-editor'] {
-      > :is([data-slot='field-frame'], [data-slot='select-trigger']) {
+      > :is([data-slot='field-frame'], [data-slot='select-trigger'])[data-size] {
         --_inset: 8px;
         --_start: 8px;
 

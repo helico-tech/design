@@ -30,7 +30,7 @@
       }
 
       &[data-empty] [data-slot='list-empty'] {
-        border-color: transparent;
+        padding: var(--cw-half) var(--cw-cell);
       }
     }
 

@@ -34,7 +34,7 @@
       }
 
       &[data-empty] [data-slot='list-empty'] {
-        border: 0;
+        padding: 12px 10px;
       }
     }
 

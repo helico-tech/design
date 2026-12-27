@@ -84,9 +84,14 @@
       font-family: var(--ui-font-mono);
     }
 
+    /* The corrector writes the line above the word when it is too much, and below it when it is too little. */
     [data-slot='range-indicator-flag'] {
       text-decoration: underline 2px var(--rp-pencil);
       text-underline-offset: 3px;
+
+      [data-flag='high'] > & {
+        text-decoration-line: overline;
+      }
 
       [data-flag='critical'] > & {
         color: var(--ui-color-danger-text);

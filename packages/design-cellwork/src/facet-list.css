@@ -5,6 +5,8 @@
     /* A line for the words, and half a line for the bar below them: blocks, as many as the value takes. */
     [data-slot='facet-list'] {
       gap: var(--cw-line);
+      /* Whole cells, or the longest bar is wider than its list. */
+      max-inline-size: round(down, 100%, var(--cw-cell));
     }
 
     [data-slot='facet-list-group'] {
@@ -13,10 +15,7 @@
         margin-block-start: var(--cw-half);
       }
 
-      &[data-loading] [data-slot='facet-list-count'] {
-        color: var(--ui-color-text-disabled);
-      }
-
+      /* The old numbers can still be read. */
       &[data-loading] [data-slot='facet-list-bar']::before {
         opacity: 0.5;
       }
@@ -111,7 +110,7 @@
     }
 
     [data-slot='facet-list-exclude'] {
-      margin-block: calc((var(--cw-line) - var(--ui-target-size)) / 2);
+      margin-block: calc((var(--cw-line) - round(up, var(--ui-target-size), var(--cw-half))) / 2);
 
       @media (hover: hover) {
         [data-slot='facet-list-value']:not(:hover, :focus-within, [data-struck], [data-look='hover']) > & > * {

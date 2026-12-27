@@ -78,6 +78,8 @@
       }
     }
 
+    /* @unstyled stat-press hover: the whole tile is the button, and shows it */
+    /* @unstyled stat-press active: the same */
     [data-slot='stat-press'] {
       cursor: pointer;
       outline: none;

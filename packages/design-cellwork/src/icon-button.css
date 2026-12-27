@@ -222,5 +222,22 @@
       > [data-slot='icon-button'][data-size='xs'] {
       --_width: max(4 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell)));
     }
+
+    /* The parts whose small buttons have the least size: that grows by half lines. */
+    :is(
+        [data-slot='bar-list-actions'],
+        [data-slot='column-picker-handle'],
+        [data-slot='display-options'],
+        [data-slot='facet-list-exclude'],
+        [data-slot='filter-bar'],
+        [data-slot='panel-actions'],
+        [data-slot='saved-views'],
+        [data-slot='side-panel-actions'],
+        [data-slot='sortable-list-handle'],
+        [data-slot='tree-handle']
+      )
+      [data-slot='icon-button'] {
+      min-block-size: round(up, var(--ui-target-size), var(--cw-half));
+    }
   }
 }

@@ -10,7 +10,7 @@
       gap: var(--cw-half);
 
       /* The old one, while the new one is made. */
-      &[data-loading] :is([data-slot='chart-marks'], [data-slot='chart-axis']) {
+      &[data-loading] [data-slot='chart-marks'] {
         opacity: 0.4;
       }
 
@@ -88,8 +88,14 @@
       inline-size: calc(2 * var(--cw-cell));
       block-size: 10px;
 
-      &:is([data-mark='area'], [data-mark='bar']) {
+      &[data-mark='bar'] {
         background: var(--cw-shade), var(--ui-category-line);
+      }
+
+      /* Its line, and the lightest shade below it. */
+      &[data-mark='area'] {
+        border-block-start: 2px solid var(--ui-category-line);
+        background: var(--ui-category-muted);
       }
 
       &[data-mark='line'] {

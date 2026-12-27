@@ -92,7 +92,7 @@
 
     [data-slot='panel-actions'] {
       gap: var(--cw-cell);
-      margin-block: calc((var(--cw-line) - 24px) / 2);
+      margin-block: calc((var(--cw-line) - round(up, var(--ui-target-size), var(--cw-half))) / 2);
       background: var(--ui-color-surface);
     }
 

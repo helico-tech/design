@@ -39,7 +39,7 @@
       &[data-disabled] {
         border-style: dashed;
         border-color: var(--rp-line-off);
-        color: var(--ui-color-text-disabled);
+        color: var(--ui-color-text-secondary);
       }
 
       /* The line of a section: this is where it lands. */

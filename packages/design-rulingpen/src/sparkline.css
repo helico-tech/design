@@ -12,6 +12,11 @@
       &[data-type='bar'] {
         block-size: 24px;
       }
+
+      /* It starts at zero, and that has a line. */
+      &[data-type='area'] {
+        border-block-end: 1px solid var(--ui-color-border);
+      }
     }
 
     [data-slot='sparkline-line'] {
@@ -28,11 +33,8 @@
 
     [data-slot='sparkline-area'] {
       fill: var(--_ink);
+      stroke: none;
       opacity: 0.14;
-
-      [data-type='area'] & {
-        stroke: none;
-      }
     }
 
     [data-slot='sparkline-bar'] {

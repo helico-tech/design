@@ -68,6 +68,8 @@
         z-index: 1;
         outline: 2px solid var(--ui-color-focus);
         outline-offset: 2px;
+        /* The edge of the tile stays inside the ring. */
+        box-shadow: 0 0 0 1px var(--ui-color-border-control);
       }
 
       &[data-loading] {
@@ -83,6 +85,8 @@
       line-height: var(--ui-leading-ui-sm);
     }
 
+    /* @unstyled stat-press hover: the whole tile is the button, and shows it */
+    /* @unstyled stat-press active: the same */
     [data-slot='stat-press'] {
       cursor: pointer;
       outline: none;

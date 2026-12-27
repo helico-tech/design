@@ -29,14 +29,10 @@
         border-color: var(--ui-color-text);
       }
 
-      &[data-dragging] {
+      /* One that cannot move can still be read. */
+      &:is([data-dragging], [data-disabled]) {
         border-style: dotted;
-        color: var(--ui-color-text-disabled);
-      }
-
-      &[data-disabled] {
-        border-style: dotted;
-        color: var(--ui-color-text-disabled);
+        color: var(--ui-color-text-secondary);
       }
 
       &[data-target] {
@@ -94,7 +90,9 @@
 
       /* One that has a fixed place has no dots, and its words stand below the others. */
       [data-orientation='vertical'] > * > &:first-child {
-        padding-inline-start: calc(max(3 * var(--cw-cell), var(--ui-target-size)) + 2 * var(--cw-cell) - 1px);
+        padding-inline-start: calc(
+          max(3 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell))) + 2 * var(--cw-cell) - 1px
+        );
       }
     }
 

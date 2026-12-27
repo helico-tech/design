@@ -14,7 +14,7 @@
       line-height: var(--ui-leading-ui-sm);
 
       /* The old drawing, while the new one is made. */
-      &[data-loading] :is([data-slot='chart-marks'], [data-slot='chart-axis']) {
+      &[data-loading] [data-slot='chart-marks'] {
         opacity: 0.4;
       }
 
@@ -101,6 +101,11 @@
         border: 1px solid var(--ui-category-line);
         background: var(--ui-category-texture);
         color: var(--ui-category-line);
+      }
+
+      /* The line on top is what is measured. A bar has sides too. */
+      &[data-mark='area'] {
+        border-width: 2px 0 0;
       }
 
       &[data-mark='line'] {

@@ -77,12 +77,19 @@
       font-weight: var(--ui-weight-strong);
     }
 
+    /* Above the right part is a line above the word, and below it a line below. */
     [data-slot='range-indicator-flag'] {
       color: var(--ui-color-warning-text);
+      text-decoration: underline;
+
+      [data-flag='high'] > & {
+        text-decoration-line: overline;
+      }
 
       [data-flag='critical'] > & {
         padding-inline: var(--cw-cell);
         background: var(--ui-color-danger);
+        text-decoration: none;
         color: var(--ui-color-on-danger);
         font-weight: var(--ui-weight-strong);
       }
