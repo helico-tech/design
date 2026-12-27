@@ -1,0 +1,64 @@
+/* @unstyled status-icon-label: the mark has the colour, and the words are as dark as the words around them */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='status-icon'] {
+      --_mark: var(--ui-color-gray-line);
+
+      gap: 7px;
+
+      &[data-tone='info'] {
+        --_mark: var(--ui-color-info);
+      }
+
+      &[data-tone='success'] {
+        --_mark: var(--ui-color-success);
+      }
+
+      &[data-tone='warning'] {
+        --_mark: var(--lb-glyph-yellow);
+      }
+
+      &[data-tone='danger'] {
+        --_mark: var(--ui-color-danger-text);
+      }
+
+      /* A ring that fills up, and then it is in the colour of the design. */
+      &[data-status='review'][data-tone='info'] {
+        --_mark: var(--ui-color-teal-line);
+      }
+
+      &[data-status='done'][data-tone='neutral'] {
+        --_mark: var(--ui-color-accent);
+
+        [data-slot='table-row'][data-selected] & {
+          --_mark: var(--ui-color-accent-text);
+        }
+      }
+
+      &[data-size='sm'] {
+        gap: 6px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='status-icon'] > [data-slot='status-icon-mark'] {
+      inline-size: 14px;
+      color: var(--_mark);
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      [data-size='sm'] > & {
+        inline-size: 12px;
+
+        > [data-slot='icon'] {
+          inline-size: 12px;
+          block-size: 12px;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The numbered balloon of a part. The ring is drawn in the coloured pencil, with the letters in the same one. */
+    [data-slot='avatar'],
+    [data-slot='avatar-more'] {
+      --_size: 28px;
+      --_text: 12px;
+
+      inline-size: var(--_size);
+      block-size: var(--_size);
+      border: 1px solid var(--ui-category-fill, var(--ui-color-border-control));
+      border-radius: var(--ui-radius-full);
+      background: var(--rp-ground);
+      color: var(--ui-category-text, var(--ui-color-text));
+      font-family: var(--rp-font-lettering);
+      font-size: var(--_text);
+      font-weight: var(--rp-weight-lettering);
+      line-height: 1;
+
+      &[data-color] {
+        border-width: 2px;
+      }
+
+      &[data-size='xs'] {
+        --_size: 20px;
+        --_text: 9px;
+      }
+
+      &[data-size='sm'] {
+        --_size: 24px;
+        --_text: 10px;
+      }
+
+      &[data-size='lg'] {
+        --_size: 40px;
+        --_text: 17px;
+      }
+
+      &[data-size='xl'] {
+        --_size: 64px;
+        --_text: 26px;
+      }
+
+      &[data-shape='square'] {
+        border-radius: 0;
+      }
+    }
+
+    [data-slot='avatar-initials'] {
+      letter-spacing: 0.02em;
+    }
+
+    [data-slot='avatar-image'] {
+      background: var(--ui-color-sunken);
+    }
+
+    /* They share a part of their edge, as balloons on one leader line. */
+    [data-slot='avatar-group'] {
+      --_lap: 2px;
+
+      padding-inline-start: var(--_lap);
+
+      > li {
+        display: flex;
+        margin-inline-start: calc(-1 * var(--_lap));
+      }
+    }
+
+    [data-slot='avatar-more'] {
+      border-color: var(--rp-line-field);
+      color: var(--ui-color-text-secondary);
+      inline-size: auto;
+      min-inline-size: var(--_size);
+      padding-inline: 4px;
+      font-family: var(--ui-font-mono);
+      font-size: calc(var(--_text) - 1px);
+      font-weight: var(--ui-weight-medium);
+    }
+  }
+}

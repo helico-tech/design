@@ -1,0 +1,173 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A drawn box with its title cut into the top edge, so it starts half a line below its own top. */
+    [data-slot='card'] {
+      --_line: var(--ui-color-border);
+      --_air: var(--cw-half);
+
+      border: 1px solid var(--_line);
+      background: var(--ui-color-surface);
+      color: var(--ui-color-text);
+
+      &:has(> [data-slot='card-header']) {
+        margin-block-start: var(--cw-half);
+      }
+
+      &[data-padding='sm'] {
+        --_air: 0px;
+      }
+
+      /* A window in front of the others has a line in the colour of the text. */
+      &[data-variant='raised'] {
+        --_line: var(--ui-color-text);
+      }
+
+      /* The second ground without a line, and the title on it. */
+      &[data-variant='sunken'] {
+        --cw-ground: var(--ui-color-sunken);
+
+        border-color: transparent;
+        background: var(--ui-color-sunken);
+
+        &:has(> [data-slot='card-header']) {
+          margin-block-start: 0;
+        }
+      }
+
+      /* The title covers a part of the edge, so the edge answers to the pointer and not the ground. */
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        --_line: var(--ui-color-text);
+
+        box-shadow: inset 0 0 0 1px var(--ui-color-separator);
+      }
+
+      &[data-pressable]:is(:has([data-slot='card-link']:active), [data-look='active']) {
+        --_line: var(--ui-color-text);
+
+        background: var(--ui-color-hover);
+      }
+
+      &[data-selected] {
+        --_line: var(--ui-color-selection-focused);
+
+        box-shadow: inset 0 0 0 1px var(--_line);
+      }
+
+      &:has([data-slot='card-link']:is(:focus-visible, [data-look='focus'])) {
+        /* A shadow lies below the title, which is cut into the edge. An outline would run through its letters. */
+        box-shadow:
+          0 0 0 2px var(--ui-color-accent),
+          0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='card-header'] {
+      align-items: start;
+      margin-block-start: calc(-1 * var(--cw-half) - 1px);
+      /* The line of the box is a part of its first cell. */
+      padding-inline: calc(var(--cw-cell) - 1px);
+
+      [data-variant='sunken'] > & {
+        margin-block-start: calc(var(--cw-half) - 1px);
+      }
+
+      [data-padding='sm'][data-variant='sunken'] > & {
+        margin-block-start: calc(var(--cw-half) / 2 - 1px);
+      }
+
+      &:last-child {
+        padding-block-end: calc(var(--cw-half) - 1px);
+      }
+    }
+
+    [data-slot='card-title'] {
+      justify-self: start;
+      max-inline-size: 100%;
+      padding-inline: var(--cw-cell);
+      background: var(--cw-ground);
+      font-weight: var(--ui-weight-strong);
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+
+      /* On: the title is a plate. */
+      [data-selected] > * > & {
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+      }
+    }
+
+    [data-slot='card-link'] {
+      cursor: pointer;
+      outline: none;
+    }
+
+    [data-slot='card-description'] {
+      grid-column: 1 / -1;
+      padding-inline: var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    /* In the edge too, as high as a line. A button reaches over the edge on both sides. */
+    [data-slot='card-actions'] {
+      display: flex;
+      gap: var(--cw-cell);
+      align-items: center;
+      block-size: var(--cw-line);
+      margin-inline-end: var(--cw-cell);
+      background: var(--cw-ground);
+    }
+
+    [data-slot='card-body'] {
+      padding: var(--_air) calc(2 * var(--cw-cell) - 1px) calc(var(--cw-half) - 1px);
+
+      [data-padding='none'] > & {
+        padding: 0 0 calc(var(--cw-half) - 1px);
+      }
+
+      &:first-child {
+        padding-block-start: calc(var(--cw-half) - 1px);
+      }
+
+      /* The line of the box is a part of the first cell of a row too, and no row lies over that line. */
+      [data-padding='none'] > & > [data-slot='table'] {
+        margin-inline: -1px;
+        clip-path: inset(0 1px);
+      }
+    }
+
+    [data-slot='card-footer'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--cw-half) var(--cw-cell);
+      align-items: center;
+      padding: 0 calc(2 * var(--cw-cell) - 1px) calc(var(--cw-half) - 1px);
+    }
+
+    /* A finger needs higher buttons, and the edge above them more room. */
+    @media (pointer: coarse) {
+      [data-slot='card']:has(> * > [data-slot='card-actions']) {
+        margin-block-start: var(--ui-control-sm);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='card'][data-selected] {
+        border-color: Highlight;
+
+        > * > [data-slot='card-title'] {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+      }
+
+      [data-slot='card']:has([data-slot='card-link']:is(:focus-visible, [data-look='focus'])) {
+        outline: 3px solid CanvasText;
+        outline-offset: 2px;
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+/* The ground stays grey: the mark and the words say what it is about. */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='banner'] {
+      --_mark: var(--ui-color-info);
+
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-raised);
+      color: var(--ui-color-text);
+
+      &[data-tone='success'] {
+        --_mark: var(--ui-color-success);
+      }
+
+      &[data-tone='warning'] {
+        --_mark: var(--lb-glyph-yellow);
+      }
+
+      &[data-tone='danger'] {
+        --_mark: var(--ui-color-danger-text);
+      }
+
+      &[data-tone='neutral'] {
+        --_mark: var(--ui-color-gray-line);
+
+        background: var(--lb-fill);
+      }
+
+      &[data-placement='page'] {
+        padding-block: 9px;
+        border-width: 0 0 1px;
+        border-radius: 0;
+        background: var(--lb-fill);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='banner-icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-leading-ui-md);
+      color: var(--_mark);
+    }
+
+    /* @unstyled banner-body: the words and the buttons have the looks */
+    [data-slot='banner-title'] {
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='banner-content'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='banner-description'] {
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='banner-actions'] {
+      margin-block: -3px;
+    }
+
+    [data-slot='banner-dismiss'] {
+      margin: calc((18px - var(--ui-target-size)) / 2);
+    }
+  }
+}

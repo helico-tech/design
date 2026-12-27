@@ -1,0 +1,81 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A stone in the tint of its news. Its icon has the shape of a stone that says the same. */
+    [data-slot='banner'] {
+      --_ground: var(--ui-color-info-tint);
+      --_strong: var(--ui-color-info-text);
+
+      gap: 8px;
+      padding: 14px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--_ground);
+
+      &[data-tone='success'] {
+        --_ground: var(--ui-color-success-tint);
+        --_strong: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_ground: var(--ui-color-warning-tint);
+        --_strong: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_ground: var(--ui-color-danger-tint);
+        --_strong: var(--ui-color-danger-text);
+      }
+
+      &[data-tone='neutral'] {
+        --_ground: var(--ui-color-sunken);
+        --_strong: var(--ui-color-gray-fill);
+      }
+
+      &[data-placement='page'] {
+        padding-block: 8px;
+        padding-inline: var(--ui-pane-padding);
+        border-radius: 0;
+      }
+
+      /* Its buttons are stones of the same ground, a layer darker. */
+      [data-slot='button'][data-variant='secondary'] {
+        --pb-tonal: color-mix(in srgb, var(--_strong) 14%, var(--_ground));
+        --pb-on-tonal: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='banner-icon'] {
+      inline-size: 28px;
+      block-size: 28px;
+      /* The first line of the words is in the middle of it. */
+      margin-block: calc((var(--ui-control-sm) - 28px) / 2);
+      color: var(--_strong);
+    }
+
+    [data-slot='banner-content'] {
+      padding-block: calc((var(--ui-control-sm) - var(--ui-leading-ui-md)) / 2);
+    }
+
+    [data-slot='banner-title'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='banner-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='banner-dismiss'] {
+      margin-inline-end: -6px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='banner'] {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+    }
+  }
+}

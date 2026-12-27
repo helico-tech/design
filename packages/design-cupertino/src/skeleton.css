@@ -1,0 +1,35 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='skeleton'] {
+      &:is([data-shape='block'], [data-shape='circle']) {
+        border-radius: var(--ui-radius-lg);
+        background: var(--cup-tile);
+      }
+
+      &[data-shape='circle'] {
+        border-radius: 50%;
+      }
+
+      @media (forced-colors: active) {
+        &:is([data-shape='block'], [data-shape='circle']) {
+          border: 1px dashed GrayText;
+        }
+      }
+    }
+
+    /* As high as the small letters and their stems. */
+    [data-slot='skeleton'][data-shape='text'] > [data-slot='skeleton-line'] {
+      border-block: calc((1lh - 0.75em) / 2) solid transparent;
+      border-radius: 3px / calc((1lh - 0.75em) / 2 + 3px);
+      background: var(--cup-tile) padding-box;
+
+      @media (forced-colors: active) {
+        border-block-width: calc((1lh - 1px) / 2);
+        forced-color-adjust: none;
+        background-color: GrayText;
+      }
+    }
+  }
+}

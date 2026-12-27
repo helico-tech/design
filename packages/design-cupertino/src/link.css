@@ -1,0 +1,40 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='link'] {
+      border-radius: 3px;
+      color: var(--ui-color-link);
+      cursor: pointer;
+      outline: none;
+      text-decoration: underline 1px color-mix(in srgb, currentColor 45%, transparent);
+      text-underline-offset: 0.18em;
+
+      /* In a list of links the colour is enough, as in the lists of a Mac. */
+      &[data-appearance='quiet'] {
+        text-decoration-color: transparent;
+      }
+
+      &[data-appearance]:is(:hover, [data-look='hover'], :focus-visible, [data-look='focus']) {
+        text-decoration-color: currentColor;
+      }
+
+      &:is(:active, [data-look='active']) {
+        color: color-mix(in oklab, var(--ui-color-link), var(--ui-color-text) 45%);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: 1px;
+      }
+
+      @media (forced-colors: active) {
+        text-decoration-color: currentColor;
+      }
+    }
+
+    [data-slot='link-icon'] {
+      margin-inline-start: 0.15em;
+    }
+  }
+}

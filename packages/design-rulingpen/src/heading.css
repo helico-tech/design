@@ -1,0 +1,56 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Lettering. The size and the line below it say how much it is above. */
+    [data-slot='heading'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      color: var(--ui-color-text);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+      line-height: var(--ui-leading-ui-lg);
+
+      &[data-size='sm'] {
+        font-size: var(--ui-text-ui-sm);
+        letter-spacing: var(--rp-tracking-capitals);
+        line-height: var(--ui-leading-ui-sm);
+        text-transform: uppercase;
+      }
+
+      &[data-size='lg'] {
+        padding-block-end: 6px;
+        border-block-end: 1px solid var(--ui-color-border-control);
+        font-size: var(--ui-text-ui-xl);
+        line-height: var(--ui-leading-ui-xl);
+      }
+
+      &[data-size='xl'] {
+        padding-block-end: 8px;
+        border-block-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+        font-size: var(--ui-text-ui-2xl);
+        line-height: var(--ui-leading-ui-2xl);
+      }
+
+      &[data-size='display'] {
+        font-size: var(--ui-text-reading-3xl);
+        letter-spacing: 0.02em;
+        line-height: var(--ui-leading-reading-3xl);
+      }
+    }
+
+    [data-slot='heading-anchor'] {
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+
+      &:is(:hover, [data-look='hover']) {
+        text-decoration-line: underline;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+  }
+}

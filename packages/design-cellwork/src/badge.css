@@ -1,0 +1,172 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Words on a piece of the second ground, one cell wider than they are on each side. */
+    [data-slot='badge'] {
+      --_text: var(--ui-color-text);
+      --_tint: var(--ui-color-sunken);
+      --_solid: var(--ui-color-selection-focused);
+      --_on: var(--ui-color-on-selection-focused);
+
+      padding-inline: var(--cw-cell);
+      /* As high as the line, so it must not make the line higher. */
+      vertical-align: top;
+      background: var(--_ground, var(--_tint));
+      color: var(--_text);
+
+      /* The ground is lower than the line, so two of them below each other do not touch. */
+      &[data-size='sm'] {
+        background: linear-gradient(var(--_ground, var(--_tint)) 0 0) center / 100% calc(var(--cw-line) - 4px) no-repeat;
+      }
+
+      &[data-tone='info'] {
+        --_text: var(--ui-color-info-text);
+        --_tint: var(--ui-color-info-tint);
+        --_solid: var(--ui-color-info);
+        --_on: var(--ui-color-on-info);
+      }
+
+      &[data-tone='success'] {
+        --_text: var(--ui-color-success-text);
+        --_tint: var(--ui-color-success-tint);
+        --_solid: var(--ui-color-success);
+        --_on: var(--ui-color-on-success);
+      }
+
+      &[data-tone='warning'] {
+        --_text: var(--ui-color-warning-text);
+        --_tint: var(--ui-color-warning-tint);
+        --_solid: var(--ui-color-warning);
+        --_on: var(--ui-color-on-warning);
+      }
+
+      &[data-tone='danger'] {
+        --_text: var(--ui-color-danger-text);
+        --_tint: var(--ui-color-danger-tint);
+        --_solid: var(--ui-color-danger);
+        --_on: var(--ui-color-on-danger);
+      }
+
+      /* A plate brings its own colours. A tint has none for it, so there it is the ground of the plate. */
+      [data-selected] &:not([data-appearance='solid']) {
+        --_ground: var(--cw-rev-ground);
+      }
+
+      &[data-appearance='solid'] {
+        --_ground: var(--_solid);
+
+        color: var(--_on);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* Brackets, as around a button, and nothing in them. */
+      &[data-appearance='outline'] {
+        --_height: calc(var(--cw-line) - 2px);
+        --_arm: min(var(--cw-tick), 100%) 1px no-repeat;
+        --_pen: linear-gradient(currentColor 0 0);
+
+        background:
+          var(--_pen) left top calc(50% - var(--_height) / 2 + 0.5px) / var(--_arm),
+          var(--_pen) right top calc(50% - var(--_height) / 2 + 0.5px) / var(--_arm),
+          var(--_pen) left top calc(50% + var(--_height) / 2 - 0.5px) / var(--_arm),
+          var(--_pen) right top calc(50% + var(--_height) / 2 - 0.5px) / var(--_arm),
+          var(--_pen) left / 1px var(--_height) no-repeat,
+          var(--_pen) right / 1px var(--_height) no-repeat;
+
+        &[data-size='sm'] {
+          --_height: calc(var(--cw-line) - 4px);
+        }
+      }
+
+      /* A mark of one cell, a space and a word. */
+      &[data-appearance='dot'] {
+        --_ground: linear-gradient(transparent 0 0);
+
+        padding-inline: 0;
+      }
+
+      &[data-appearance='count'] {
+        justify-content: center;
+        font-weight: var(--ui-weight-strong);
+        min-inline-size: calc(3 * var(--cw-cell));
+      }
+    }
+
+    [data-slot='badge-icon'] {
+      margin-inline: -3px calc(2 * var(--cw-cell) - var(--ui-icon-md) + 3px);
+    }
+
+    [data-slot='badge-label'] {
+      [data-tone='neutral'][data-appearance='dot'] > & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* Each tone has a shape of its own. A clip and not a border, so the colours of the system need a line below. */
+    [data-slot='badge-dot'] {
+      --_shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%, 50% 0, 50% 22%, 22% 50%, 50% 78%, 78% 50%, 50% 22%);
+
+      inline-size: 10px;
+      block-size: 10px;
+      margin-inline: -1px calc(2 * var(--cw-cell) - 9px);
+      background: currentColor;
+      clip-path: var(--_shape);
+
+      [data-tone='info'] > & {
+        --_shape: polygon(0 0, 100% 50%, 0 100%);
+
+        &:dir(rtl) {
+          --_shape: polygon(100% 0, 0 50%, 100% 100%);
+        }
+      }
+
+      [data-tone='success'] > & {
+        --_shape: circle(50%);
+      }
+
+      [data-tone='warning'] > & {
+        --_shape: polygon(50% 0, 100% 100%, 0 100%);
+      }
+
+      [data-tone='danger'] > & {
+        --_shape: polygon(
+          18% 0,
+          50% 32%,
+          82% 0,
+          100% 18%,
+          68% 50%,
+          100% 82%,
+          82% 100%,
+          50% 68%,
+          18% 100%,
+          0 82%,
+          32% 50%,
+          0 18%
+        );
+      }
+
+      [data-tone='neutral'] > & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='badge-dot'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='badge']:not([data-appearance='dot']) {
+        outline: 1px solid;
+        outline-offset: -1px;
+      }
+
+      [data-slot='badge'][data-appearance='solid'] {
+        background: CanvasText;
+        color: Canvas;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

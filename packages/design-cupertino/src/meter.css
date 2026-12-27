@@ -1,0 +1,118 @@
+/* A level bar: higher than the bar of a task, with small corners and an edge, as the one that shows the room on a disk. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='meter'] {
+      --_fill: var(--cup-slider-fill);
+      --_sign: var(--ui-color-text-secondary);
+      /* Not that of a card around it. */
+      --_edge: initial;
+
+      /* The values stand below each other, so the lines in a table end at one place and can be compared. */
+      grid-template-columns: minmax(4em, 1fr) minmax(2.8em, auto);
+      gap: 4px 8px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &:has(> [data-slot='meter-value'] > [data-slot='formatted-number']) {
+        grid-template-columns: minmax(4em, 1fr) minmax(5.5em, auto);
+      }
+
+      /* In a wide column a short bar is read faster than one across the page. */
+      [data-slot='table-cell'] > & {
+        max-inline-size: 23em;
+      }
+
+      &[data-tone='success'] {
+        --_fill: var(--ui-color-green-line);
+        --_sign: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_fill: var(--ui-color-orange-line);
+        --_sign: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_fill: var(--ui-color-danger);
+        --_sign: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='meter-label'] {
+      color: var(--ui-color-text);
+
+      [data-size='sm'] > & {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='meter-value'] {
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+
+      > [data-slot='icon'] {
+        inline-size: 13px;
+        block-size: 13px;
+        color: var(--_sign);
+      }
+
+      [data-labelled] > & {
+        color: var(--ui-color-text-secondary);
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='meter-track'] {
+      block-size: 12px;
+      border-radius: 3px;
+      background: var(--cup-slider-rest);
+
+      /* The edge lies over the ends of both parts. */
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 0.5px var(--_edge, color-mix(in srgb, var(--ui-color-text) 25%, transparent));
+        content: '';
+      }
+
+      [data-size='sm'] > & {
+        block-size: 8px;
+        border-radius: 2px;
+      }
+
+      @media (prefers-contrast: more) {
+        --_edge: var(--ui-color-border);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        border: 1px solid CanvasText;
+        background: Canvas;
+      }
+    }
+
+    [data-slot='meter-indicator'] {
+      /* Never less than a line when there is something, and nearly full is not full. */
+      min-inline-size: min(4px, var(--ui-part, 0) * 9999px);
+      max-inline-size: calc(100% - min(4px, (1 - var(--ui-part, 0)) * 9999px));
+      background: var(--_fill);
+      transition: inline-size var(--ui-duration-base) var(--ui-ease-standard);
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+      }
+    }
+
+    [data-slot='meter-message'] {
+      color: var(--_sign);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+  }
+}

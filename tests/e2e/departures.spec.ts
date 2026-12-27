@@ -20,6 +20,30 @@ for (const design of designs) {
       await expect(page.getByText(/^20 minutes late, berth/)).toBeVisible();
     });
 
+    test('compare the crossings of the day, and open one', async ({ page }) => {
+      await open(page, '/departures', { design });
+      const table = page.getByRole('table', { name: 'Crossings today' });
+      await expect(table.getByRole('rowheader')).toHaveCount(8);
+      await expect(table.getByRole('row', { name: /17:40/ })).toContainText(/512 of 640.*35 min late/);
+
+      await table.getByText('Boarding').click();
+      await expect(page.getByRole('heading', { level: 1, name: '16:15 Oosterbaai' })).toBeVisible();
+      const details = page.getByRole('complementary', { name: 'Crossing details' });
+      await expect(details.getByRole('meter', { name: 'Passengers' })).toHaveAttribute(
+        'aria-valuetext',
+        '288 of 320, Almost full',
+      );
+      await expect(details.getByText('Tij has no car deck.')).toBeVisible();
+
+      // One that has left can be read and not changed.
+      await table.getByRole('button', { name: '07:20' }).press('Enter');
+      await expect(page.getByText('Departed crossings cannot be changed.')).toBeVisible();
+      await expect(page.getByRole('main').getByRole('combobox', { name: 'Berth' })).toBeDisabled();
+
+      await page.getByRole('searchbox', { name: 'Search crossings' }).fill('krakvik');
+      await expect(table.getByRole('rowheader')).toHaveText(/^19:05\s+Cancelled$/);
+    });
+
     test('add a crossing, find it, and cancel it', async ({ page }) => {
       await open(page, '/departures', { design });
       await page.getByRole('button', { name: 'Add crossing' }).click();
@@ -41,6 +65,32 @@ for (const design of designs) {
       await question.getByRole('button', { name: 'Cancel crossing' }).click();
       await expect(question).toBeHidden();
       await expect(page.getByText('Cancelled crossings cannot be changed.')).toBeVisible();
+    });
+
+    test('two extra crossings at the same time to the same place are two crossings', async ({ page }) => {
+      await open(page, '/departures', { design });
+      const dialog = page.getByRole('dialog', { name: 'Add crossing' });
+      /* oxlint-disable no-await-in-loop -- The second one comes after the first. */
+      for (const count of [9, 10]) {
+        await page.getByRole('button', { name: 'Add crossing' }).click();
+        await dialog.getByRole('textbox', { name: 'Departure' }).fill('21:45');
+        await dialog.getByRole('textbox', { name: 'Departure' }).press('Enter');
+        await expect(dialog).toBeHidden();
+        await expect(page.getByRole('table', { name: 'Crossings today' }).getByRole('rowheader')).toHaveCount(count);
+      }
+      /* oxlint-enable no-await-in-loop */
+      const table = page.getByRole('table', { name: 'Crossings today' });
+      await table.getByRole('button', { name: 'Destination' }).click();
+      await expect(table.getByRole('rowheader', { name: '21:45' })).toHaveCount(2);
+      await expect(table.getByRole('rowheader')).toHaveCount(10);
+      await expect(table.locator('[aria-current="true"]')).toHaveCount(1);
+    });
+
+    test('the focus goes on when the message is gone', async ({ page }) => {
+      await open(page, '/departures', { design });
+      await page.getByRole('button', { name: 'Dismiss' }).press('Enter');
+      await expect(page.getByRole('button', { name: 'Dismiss' })).toHaveCount(0);
+      await expect(page.locator(':focus')).toHaveText('Time');
     });
 
     test('the address keeps the open crossing and the closed sidebar', async ({ page }) => {

@@ -1,0 +1,22 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='formatted-number'] {
+      font-variant-numeric: tabular-nums;
+
+      &[data-empty] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* The letters are all as wide as each other, so only the colour can say which number is the value. */
+    [data-slot='formatted-number-rest'] {
+      color: var(--ui-color-text-secondary);
+
+      :is([data-slot='meter']:not([data-tone='neutral']), [data-selected]) & {
+        color: inherit;
+      }
+    }
+  }
+}

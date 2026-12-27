@@ -1,0 +1,102 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A thin line with a square block on it. Where there is more, the edge is dashed: a part that is not shown. */
+    [data-slot='scroll-area'] {
+      &::before,
+      &::after {
+        position: absolute;
+        z-index: 1;
+        inset-inline: 0;
+        pointer-events: none;
+        content: '';
+      }
+
+      &[data-overflow-y-start]::before {
+        inset-block-start: 0;
+        border-block-start: 1px dashed var(--ui-color-border);
+      }
+
+      &[data-overflow-y-end]::after {
+        inset-block-end: 0;
+        border-block-end: 1px dashed var(--ui-color-border);
+      }
+    }
+
+    [data-slot='scroll-area-viewport'] {
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    /* The bar is always there, so the words end before it. */
+    [data-slot='scroll-area-content'] {
+      :not([data-scrolls='horizontal']) > * > & {
+        padding-inline-end: 16px;
+      }
+
+      :not([data-scrolls='vertical']) > * > & {
+        padding-block-end: 16px;
+      }
+    }
+
+    [data-slot='scroll-area-bar'] {
+      inline-size: 12px;
+      background: linear-gradient(var(--ui-color-separator) 0 0) center / 1px 100% no-repeat;
+
+      /* The line that carries the block gets thicker. */
+      &:is(:hover, [data-look='hover']) {
+        background-size: 2px 100%;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background-size: 4px 100%;
+      }
+
+      &[data-orientation='horizontal'] {
+        inline-size: auto;
+        block-size: 12px;
+        background: linear-gradient(var(--ui-color-separator) 0 0) center / 100% 1px no-repeat;
+
+        &:is(:hover, [data-look='hover']) {
+          background-size: 100% 2px;
+        }
+
+        &:is(:active, [data-look='active']) {
+          background-size: 100% 4px;
+        }
+      }
+    }
+
+    [data-slot='scroll-area-thumb'] {
+      inline-size: 6px;
+      background: var(--ui-color-border);
+
+      [data-orientation='horizontal'] > & {
+        inline-size: auto;
+        block-size: 6px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-border-control);
+      }
+
+      &:is(:active, [data-look='active']) {
+        inline-size: 8px;
+        background: var(--ui-color-border-control);
+
+        [data-orientation='horizontal'] > & {
+          inline-size: auto;
+          block-size: 8px;
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='scroll-area-thumb'][data-slot] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

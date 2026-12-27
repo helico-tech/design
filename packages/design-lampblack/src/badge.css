@@ -1,0 +1,138 @@
+/* A chip: a grey pill with a coloured mark. The words stay as dark as other words, so that a page with many is calm. */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='badge'] {
+      --_mark: var(--ui-color-gray-line);
+      --_fill: var(--ui-color-gray-fill);
+      --_on: var(--ui-color-gray-on-fill);
+
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--ui-radius-full);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-tone='info'] {
+        --_mark: var(--ui-color-info);
+        --_fill: var(--ui-color-info);
+        --_on: var(--ui-color-on-info);
+      }
+
+      &[data-tone='success'] {
+        --_mark: var(--ui-color-success);
+        --_fill: var(--ui-color-success);
+        --_on: var(--ui-color-on-success);
+      }
+
+      &[data-tone='warning'] {
+        --_mark: var(--lb-glyph-yellow);
+        --_fill: var(--ui-color-warning);
+        --_on: var(--ui-color-on-warning);
+      }
+
+      &[data-tone='danger'] {
+        --_mark: var(--ui-color-danger-text);
+        --_fill: var(--ui-color-danger);
+        --_on: var(--ui-color-on-danger);
+      }
+
+      &[data-size='sm'] {
+        gap: 4px;
+        padding: 1px 6px;
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-appearance='tint'] {
+        background: var(--lb-fill);
+      }
+
+      &[data-appearance='outline'] {
+        box-shadow: inset 0 0 0 1px var(--ui-color-border);
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-appearance='solid'] {
+        --_mark: var(--_on);
+
+        background: var(--_fill);
+        color: var(--_on);
+      }
+
+      &:is([data-appearance='dot'], [data-appearance='count']) {
+        padding-inline: 0;
+      }
+
+      &[data-appearance='dot'] {
+        gap: 6px;
+        font-weight: var(--ui-weight-regular);
+      }
+
+      &[data-appearance='count'] {
+        color: var(--ui-color-text-secondary);
+
+        &[data-tone='info'] {
+          color: var(--ui-color-info-text);
+        }
+
+        &[data-tone='success'] {
+          color: var(--ui-color-success-text);
+        }
+
+        &[data-tone='warning'] {
+          color: var(--ui-color-warning-text);
+        }
+
+        &[data-tone='danger'] {
+          color: var(--ui-color-danger-text);
+        }
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+
+        &[data-appearance='solid'] {
+          forced-color-adjust: none;
+          --_on: Canvas;
+
+          background: CanvasText;
+        }
+
+        &:is([data-appearance='dot'], [data-appearance='count']) {
+          outline: none;
+        }
+      }
+    }
+
+    [data-slot='badge-dot'] {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--_mark);
+
+      [data-size='sm'] > & {
+        inline-size: 6px;
+        block-size: 6px;
+      }
+
+      @media (forced-colors: active) {
+        border: 4px solid CanvasText;
+      }
+    }
+
+    [data-slot='badge'][data-size] > [data-slot='badge-icon'] {
+      inline-size: 12px;
+      block-size: 12px;
+      color: var(--_mark);
+    }
+
+    [data-slot='badge-label'] {
+      min-inline-size: 1ch;
+      text-align: center;
+    }
+  }
+}

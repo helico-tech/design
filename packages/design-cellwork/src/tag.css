@@ -1,0 +1,179 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A square in its colour, a name and a small cross, on the second ground. As high as a line, so it stands in a text. */
+    [data-slot='tag'] {
+      --_ground: var(--ui-color-sunken);
+
+      /* As high as the line, so it must not make the line higher. */
+      vertical-align: top;
+      background: var(--_ground);
+
+      &[data-size='sm'] {
+        background: linear-gradient(var(--_ground) 0 0) center / 100% calc(var(--cw-line) - 4px) no-repeat;
+      }
+
+      /* On: reverse video. */
+      &[data-selected] {
+        --_ground: var(--ui-color-selection-focused);
+        --ui-color-active: var(--cw-rev-ground);
+        --ui-color-focus: var(--ui-color-text);
+        --ui-color-hover: var(--cw-rev-ground);
+        --ui-color-text-secondary: var(--cw-rev-secondary);
+
+        color: var(--ui-color-on-selection-focused);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-disabled] {
+        --_ground: transparent;
+        outline: 1px dotted var(--ui-color-text-disabled);
+        outline-offset: -1px;
+        /* Words that nobody can press must still be easy to read. */
+        color: var(--ui-color-text-secondary);
+        font-weight: var(--ui-weight-regular);
+
+        /* Still the one that is on. */
+        &[data-selected] {
+          outline-style: solid;
+        }
+      }
+
+      > [data-slot='tag-mark']:first-child,
+      > [data-slot='tag-icon']:first-child,
+      > [data-slot='tag-label']:first-child {
+        margin-inline-start: var(--cw-cell);
+      }
+
+      > [data-slot='tag-label']:last-child {
+        margin-inline-end: var(--cw-cell);
+      }
+    }
+
+    [data-slot='tag-button'] {
+      padding-inline: var(--cw-cell);
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']):not(:disabled) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']):not(:disabled) {
+        background: var(--ui-color-active);
+        text-decoration: underline;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+
+      &:disabled {
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='tag-mark'] {
+      inline-size: var(--cw-cell);
+      block-size: 10px;
+      margin-inline-end: var(--cw-cell);
+      /* A line and no ground: the colours of the system keep it. */
+      border-inline-start: var(--cw-cell) solid var(--ui-category-fill, var(--ui-color-border-control));
+
+      [data-selected]:not([data-disabled]) & {
+        outline: 1px solid var(--ui-color-on-selection-focused);
+      }
+
+      [data-disabled] & {
+        opacity: 0.5;
+      }
+    }
+
+    [data-slot='tag-icon'] {
+      margin-inline-end: var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* The cross takes the cell after the name and one of air. What a finger can hit is larger. */
+    [data-slot='tag-remove'] {
+      margin-inline: calc((3 * var(--cw-cell) - var(--ui-target-size)) / 2);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      [data-slot='tag-button'] + & {
+        margin-inline-start: calc((3 * var(--cw-cell) - var(--ui-target-size)) / 2 - var(--cw-cell));
+      }
+
+      > [data-slot='icon'] {
+        inline-size: calc(2 * var(--cw-cell));
+        block-size: 16px;
+        padding: 2px;
+      }
+
+      &:is(:hover, [data-look='hover']):not(:disabled) > [data-slot='icon'] {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-danger-text);
+
+        [data-selected] & {
+          color: var(--cw-rev-danger);
+        }
+      }
+
+      &:is(:active, [data-look='active']):not(:disabled) > [data-slot='icon'] {
+        background: var(--ui-color-danger);
+        color: var(--ui-color-on-danger);
+      }
+
+      /* Around the cross, and not around the larger place that a finger can hit. */
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: calc((16px - var(--ui-target-size)) / 2);
+
+        > [data-slot='icon'] {
+          box-shadow: 0 0 0 3px var(--ui-color-focus);
+        }
+      }
+
+      &:disabled {
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='tag-label'] {
+      line-height: var(--cw-line);
+    }
+
+    /* Tags beside each other are words in a line: one cell between them. */
+    [data-slot='tag-group'] {
+      column-gap: var(--cw-cell);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='tag']:not([data-disabled]) {
+        outline: 1px solid;
+        outline-offset: -1px;
+
+        &[data-selected] {
+          --_ground: Highlight;
+          --ui-color-focus: CanvasText;
+          --ui-color-hover: Highlight;
+          --ui-color-active: Highlight;
+          --ui-color-on-selection-focused: HighlightText;
+          --ui-color-text-secondary: HighlightText;
+          --cw-rev-danger: HighlightText;
+
+          forced-color-adjust: none;
+        }
+      }
+
+      [data-slot='tag'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

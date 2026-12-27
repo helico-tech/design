@@ -279,6 +279,106 @@
       "text": "ui.color.danger-text",
       "grounds": ["lb.overlay-high", "ui.color.danger-tint"],
       "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.accent-text",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.success-text",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.warning-text",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.info-text",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.gray-line",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.info",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.success",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.teal-text",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 3
+    },
+    {
+      "text": "lb.glyph-yellow",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.info",
+      "grounds": ["ui.color.surface", "lb.fill"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.success",
+      "grounds": ["ui.color.surface", "lb.fill"],
+      "minimum": 3
+    },
+    {
+      "text": "lb.glyph-yellow",
+      "grounds": ["ui.color.surface", "lb.fill"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.gray-line",
+      "grounds": ["ui.color.surface", "lb.fill"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.info",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.success",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 3
+    },
+    {
+      "text": "lb.glyph-yellow",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.teal-line",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.gray-line",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 3
     }
   ]
 }

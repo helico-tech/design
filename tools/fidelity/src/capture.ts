@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { type Browser, type Page, webkit } from 'playwright';
 import { PNG } from 'pngjs';
 import { createServer, defaultClientConditions, type ViteDevServer } from 'vite';
+import { baseUiParts } from '../../design-build/src/base-ui.ts';
 import { toLab } from './color.ts';
 import { measureFace, part, type Rect } from './face.ts';
 import { type Reference, readReference, root, type Scheme, schemes } from './references.ts';
@@ -102,6 +103,8 @@ export class Camera {
       cacheDir: path.join(root, 'tools/fidelity/node_modules/.vite'),
       logLevel: 'warn',
       plugins: [react()],
+      // The page has no way to reload, so it would wait for ever.
+      optimizeDeps: { include: [...baseUiParts] },
       resolve: { conditions: ['@helico-tech/source', ...defaultClientConditions], dedupe: ['react', 'react-dom'] },
       server: { host: '127.0.0.1', port: 0, hmr: false, watch: null, fs: { allow: [root] } },
     });

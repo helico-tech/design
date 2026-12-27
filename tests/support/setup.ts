@@ -4,6 +4,7 @@ import '@helico-tech/ui/structure.css';
 import { afterEach, expect, vi } from 'vitest';
 import { commands, page } from 'vitest/browser';
 import type { EmulatedMedia } from './commands';
+import { undressed, wearAll } from './designs';
 
 declare module 'vitest/internal/browser' {
   interface BrowserCommands {
@@ -39,5 +40,8 @@ afterEach(async () => {
   await page.viewport(1200, 800);
   // Left on a button, it would open the tooltip of the next test.
   await commands.movePointerAway();
+  const bare = undressed();
+  wearAll();
+  expect(bare, 'designs in the page without their styles: see wearOnly').toEqual([]);
   expect(takeConsoleMessages()).toEqual([]);
 });

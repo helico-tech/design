@@ -10,6 +10,7 @@
     --lb-fill: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.06));
     --lb-fill-active: light-dark(rgb(0 0 0 / 0.13), rgb(255 255 255 / 0.14));
     --lb-fill-hover: light-dark(rgb(0 0 0 / 0.09), rgb(255 255 255 / 0.1));
+    --lb-glyph-yellow: light-dark(oklch(0.595 0.122 80), oklch(0.69 0.139 84));
     --lb-knob: oklch(1 0 0);
     --lb-nav-row: 28px;
     --lb-on-edge: light-dark(rgb(0 0 0 / 0), rgb(255 255 255 / 0));
@@ -189,6 +190,7 @@
     --lb-nav-row: 26px;
     --ui-pane-padding: 12px;
     --ui-row: 36px;
+    --ui-row-sm: 24px;
   }
 
   [data-design='lampblack']:where([data-density='relaxed']) {

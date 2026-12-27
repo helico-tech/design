@@ -1,0 +1,38 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A line of half a line high or one cell wide, so that what follows stays on the grid. */
+    [data-slot='separator'] {
+      display: flex;
+      align-items: center;
+      gap: var(--cw-cell);
+      min-block-size: var(--cw-half);
+
+      &::before,
+      &[data-labelled]::after {
+        flex: 1;
+        min-inline-size: calc(2 * var(--cw-cell));
+        border-block-start: 1px solid var(--ui-color-border);
+        content: '';
+      }
+
+      &[data-orientation='vertical'] {
+        inline-size: var(--cw-cell);
+        justify-content: center;
+
+        &::before {
+          flex: none;
+          align-self: stretch;
+          min-inline-size: 0;
+          border-block-start: 0;
+          border-inline-start: 1px solid var(--ui-color-border);
+        }
+      }
+    }
+
+    [data-slot='separator-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+  }
+}

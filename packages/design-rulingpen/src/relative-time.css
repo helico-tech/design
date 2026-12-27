@@ -1,0 +1,11 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='relative-time'] {
+      font-variant-numeric: tabular-nums;
+
+      &[data-empty] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+  }
+}

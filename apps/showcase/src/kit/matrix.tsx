@@ -105,14 +105,28 @@ export interface ForceLookProps {
 export function ForceLook({ look, slot, only, children }: ForceLookProps): React.ReactElement {
   const ref = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return;
     const selector = slot.split(' ').map((name) => `[data-slot='${name}']`);
-    const all = [...(ref.current?.querySelectorAll(selector.join(', ')) ?? [])];
-    const parts = only === undefined ? all : all.slice(only, only + 1);
     const value = look === 'dragging' ? '' : lookOf(look);
     const attribute = look === 'dragging' ? 'data-dragging' : 'data-look';
-    for (const part of parts) if (value !== undefined) part.setAttribute(attribute, value);
-    return () => {
+    let parts: Element[] = [];
+    const clear = (): void => {
       for (const part of parts) part.removeAttribute(attribute);
+    };
+    const force = (): void => {
+      clear();
+      const all = [...root.querySelectorAll(selector.join(', '))];
+      parts = only === undefined ? all : all.slice(only, only + 1);
+      for (const part of parts) if (value !== undefined) part.setAttribute(attribute, value);
+    };
+    force();
+    // A scroll bar comes only when the browser has measured that there is something to scroll.
+    const observer = new MutationObserver(force);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      clear();
     };
   }, [look, slot, only]);
   return (

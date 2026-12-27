@@ -1,0 +1,208 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A small sheet with a hairline and a dot for its colour, so that a row of tags stays calm. */
+    [data-slot='tag'] {
+      --_h: var(--ui-control-xs);
+      --_ground: var(--ui-color-surface);
+      --_edge: inset 0 0 0 1px var(--ui-color-border);
+      --_text: var(--ui-color-text);
+      --_veil: transparent;
+
+      gap: 6px;
+      min-block-size: var(--_h);
+      padding-inline: 8px;
+      border-radius: var(--ui-radius-md);
+      background: linear-gradient(var(--_veil) 0 0) var(--_ground);
+      box-shadow: var(--_edge);
+      color: var(--_text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-size='sm'] {
+        --_h: calc(var(--ui-control-xs) - 4px);
+
+        gap: 5px;
+        padding-inline: 6px;
+        border-radius: var(--ui-radius-sm);
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      /* What people can press lies a little higher, as a button. */
+      &:has(> [data-slot='tag-button']) {
+        --_ground: var(--sy-control);
+        --_edge: var(--ui-shadow-control);
+
+        font-weight: var(--ui-weight-medium);
+      }
+
+      &[data-slot][data-selected] {
+        --_ground: var(--ui-color-accent-tint);
+        --_edge: inset 0 0 0 1px var(--ui-color-accent);
+        --_text: var(--ui-color-accent-text);
+      }
+
+      &:has(> [data-slot='tag-button']:is(:hover, [data-look='hover'])) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &:has(> [data-slot='tag-button']:is(:active, [data-look='active'])) {
+        --_veil: var(--ui-color-active);
+      }
+
+      &[data-slot][data-disabled] {
+        --_ground: transparent;
+        --_edge: inset 0 0 0 1px var(--ui-color-border);
+        --_text: var(--ui-color-text-disabled);
+        --_veil: transparent;
+      }
+
+      /* Words that nobody can press anyway stay easy to read. */
+      &[data-slot][data-disabled]:not(:has(> [data-slot='tag-button'])) {
+        --_text: var(--ui-color-text-secondary);
+      }
+
+      &:has(> [data-slot='tag-remove']) {
+        padding-inline-end: 0;
+      }
+    }
+
+    /* The words are the button, and the whole tag gets the ring. */
+    [data-slot='tag-button'] {
+      gap: inherit;
+      cursor: pointer;
+      outline: none;
+
+      /* What a finger can press is larger than the ring. */
+      &::after {
+        inset-inline: -8px;
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::before {
+        position: absolute;
+        inset-block: calc((1lh - var(--_h)) / 2);
+        inset-inline: -8px;
+        border-radius: var(--ui-radius-md);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+        content: '';
+      }
+
+      &[data-slot]:has(+ [data-slot='tag-remove'])::before,
+      &[data-slot]:has(+ [data-slot='tag-remove'])::after {
+        inset-inline-end: 0;
+      }
+
+      &:disabled {
+        cursor: default;
+      }
+    }
+
+    [data-slot='tag-mark'] {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: var(--ui-radius-full);
+      background: var(--ui-category-line);
+
+      [data-disabled] > &,
+      [data-disabled] > [data-slot='tag-button'] > & {
+        background: currentcolor;
+      }
+    }
+
+    [data-slot='tag-icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+      color: var(--ui-color-text-secondary);
+
+      :is([data-selected], [data-disabled]) > &,
+      :is([data-selected], [data-disabled]) > [data-slot='tag-button'] > & {
+        color: inherit;
+      }
+    }
+
+    /* @unstyled tag-label: the tag gives it its letters */
+
+    [data-slot='tag-remove'] {
+      --_face: transparent;
+
+      isolation: isolate;
+      margin-inline-start: calc((20px - var(--ui-target-size)) / 2 - 2px);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      [data-selected] > & {
+        color: inherit;
+      }
+
+      &::before {
+        position: absolute;
+        z-index: -1;
+        inline-size: 18px;
+        block-size: 18px;
+        border-radius: var(--ui-radius-sm);
+        background: var(--_face);
+        content: '';
+      }
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: color-mix(in srgb, var(--ui-color-text) 18%, transparent);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::before {
+        outline: 2px solid var(--ui-color-focus);
+      }
+
+      &:disabled {
+        --_face: transparent;
+        color: inherit;
+        cursor: default;
+      }
+    }
+
+    /* @unstyled tag-group: it has only the room between its tags */
+
+    @media (forced-colors: active) {
+      [data-slot='tag'] {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+
+        &[data-disabled] {
+          color: GrayText;
+          outline-color: GrayText;
+        }
+
+        &[data-selected]:not([data-disabled]) {
+          background: Highlight;
+          color: HighlightText;
+          outline-color: Highlight;
+          forced-color-adjust: none;
+        }
+      }
+
+      [data-slot='tag']:not([data-selected]) [data-slot='tag-mark'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='tag-button']:is(:focus-visible, [data-look='focus'])::before,
+      [data-slot='tag-remove']:is(:focus-visible, [data-look='focus'])::before {
+        outline-color: CanvasText;
+      }
+    }
+  }
+}

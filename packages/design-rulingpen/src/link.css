@@ -1,0 +1,32 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Ink on a line. Under the pointer the line is thicker. */
+    [data-slot='link'] {
+      color: var(--ui-color-link);
+      text-decoration: underline 1px;
+      text-underline-offset: 3px;
+
+      &[data-appearance='quiet'] {
+        text-decoration-line: none;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        text-decoration: underline 2px;
+        text-underline-offset: 3px;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='link-icon'] {
+      margin-inline-start: 0.2em;
+    }
+  }
+}

@@ -1,0 +1,135 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A pill with a tint. It never looks like a button: no edge, no shadow. */
+    [data-slot='badge'] {
+      --_ground: var(--ui-color-gray-muted);
+      --_text: var(--ui-color-text);
+      --_solid: var(--sy-inverse);
+      --_on-solid: var(--sy-on-inverse);
+      --_dot: var(--ui-color-gray-line);
+
+      gap: 4px;
+      padding: 2px 8px;
+      /* Only seen with forced colours, where grounds disappear. */
+      outline: 1px solid transparent;
+      outline-offset: -1px;
+      border-radius: var(--ui-radius-full);
+      background: var(--_ground);
+      color: var(--_text);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+
+      &[data-size='sm'] {
+        gap: 3px;
+        padding: 1px 6px;
+        font-size: 11px;
+        line-height: 14px;
+      }
+
+      &[data-tone='info'] {
+        --_ground: var(--ui-color-info-tint);
+        --_text: var(--ui-color-info-text);
+        --_solid: var(--ui-color-info);
+        --_on-solid: var(--ui-color-on-info);
+        --_dot: var(--ui-color-blue-line);
+      }
+
+      &[data-tone='success'] {
+        --_ground: var(--ui-color-success-tint);
+        --_text: var(--ui-color-success-text);
+        --_solid: var(--ui-color-success);
+        --_on-solid: var(--ui-color-on-success);
+        --_dot: var(--ui-color-green-line);
+      }
+
+      &[data-tone='warning'] {
+        --_ground: var(--ui-color-warning-tint);
+        --_text: var(--ui-color-warning-text);
+        --_solid: var(--ui-color-warning);
+        --_on-solid: var(--ui-color-on-warning);
+        --_dot: var(--ui-color-yellow-line);
+      }
+
+      &[data-tone='danger'] {
+        --_ground: var(--ui-color-danger-tint);
+        --_text: var(--ui-color-danger-text);
+        --_solid: var(--ui-color-danger);
+        --_on-solid: var(--ui-color-on-danger);
+        --_dot: var(--sy-danger-line);
+      }
+
+      &[data-appearance='outline'] {
+        background: var(--ui-color-surface);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_text) 34%, transparent);
+      }
+
+      /* The lamp has the colour and the words stay dark: for a column of them. */
+      &[data-appearance='dot'] {
+        gap: 6px;
+        background: var(--ui-color-surface);
+        box-shadow: inset 0 0 0 1px var(--ui-color-border);
+        color: var(--ui-color-text);
+      }
+
+      &[data-appearance='count'] {
+        justify-content: center;
+        min-inline-size: 20px;
+        padding-inline: 6px;
+
+        &[data-size='sm'] {
+          min-inline-size: 16px;
+          padding-inline: 4px;
+        }
+      }
+
+      &[data-appearance='solid'],
+      &[data-appearance='count']:not([data-tone='neutral']) {
+        background: var(--_solid);
+        color: var(--_on-solid);
+      }
+    }
+
+    [data-slot='badge-dot'] {
+      inline-size: 7px;
+      block-size: 7px;
+      border-radius: var(--ui-radius-full);
+      background: var(--_dot);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--_dot) 22%, transparent);
+
+      [data-size='sm'] > & {
+        inline-size: 6px;
+        block-size: 6px;
+      }
+    }
+
+    [data-slot='badge-icon'] {
+      inline-size: 12px;
+      block-size: 12px;
+      margin-inline-start: -1px;
+    }
+
+    /* @unstyled badge-label: the badge gives it its letters */
+
+    @media (forced-colors: active) {
+      [data-slot='badge'] {
+        outline-color: CanvasText;
+        box-shadow: none;
+
+        &:is([data-appearance='solid'], [data-appearance='count']:not([data-tone='neutral'])) {
+          background: CanvasText;
+          color: Canvas;
+          forced-color-adjust: none;
+        }
+      }
+
+      [data-slot='badge-dot'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

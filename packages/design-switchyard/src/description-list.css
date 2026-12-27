@@ -1,0 +1,94 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='description-list'] {
+      column-gap: 12px;
+
+      /* Cells of one sheet, with the hairlines of a table between them. */
+      &[data-layout='columns'] {
+        /* The last ones take the rest of their row, or the sheet would end in an empty cell. */
+        display: flex;
+        flex-wrap: wrap;
+        overflow: clip;
+        border-radius: var(--ui-radius-lg);
+        background: var(--ui-color-surface);
+        box-shadow: var(--ui-shadow-raised);
+        gap: 1px;
+
+        > [data-slot='description-list-item'] {
+          flex: 1 1 min(11em, 100%);
+          padding: 12px 16px;
+          /* The line before and above it. The sheet cuts off those at its edge. */
+          box-shadow: -1px -1px 0 0 var(--ui-color-separator);
+
+          &:dir(rtl) {
+            box-shadow: 1px -1px 0 0 var(--ui-color-separator);
+          }
+        }
+      }
+
+      &[data-layout='stacked'] {
+        row-gap: 14px;
+      }
+
+      &[data-layout='rows'] > [data-slot='description-list-item'] {
+        min-block-size: max(var(--ui-control-md), var(--ui-row) - 8px);
+        padding-block: 5px;
+
+        &:not(:first-child) {
+          border-block-start: 1px solid var(--ui-color-separator);
+        }
+      }
+    }
+
+    [data-slot='description-list-item'] {
+      column-gap: 12px;
+
+      &[data-tone='warning'] {
+        --_value: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_value: var(--ui-color-danger-text);
+      }
+
+      &[data-struck] {
+        --_value: var(--ui-color-text-secondary);
+
+        s {
+          text-decoration-thickness: 1px;
+        }
+      }
+
+      &[data-empty] {
+        --_value: var(--ui-color-text-tertiary);
+      }
+    }
+
+    [data-slot='description-list-label'] {
+      color: var(--ui-color-text-secondary);
+
+      :is([data-layout='stacked'], [data-layout='columns']) > * > & {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='description-list-value'] {
+      color: var(--_value, var(--ui-color-text));
+
+      [data-layout='columns'] > * > & {
+        font-size: var(--ui-text-ui-lg);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-lg);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='description-list'][data-layout='columns'] {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+}

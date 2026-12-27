@@ -1,0 +1,35 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='separator'] {
+      border-block-start: 1px solid var(--ui-color-separator);
+
+      &[data-orientation='vertical'] {
+        border-block-start: 0;
+        border-inline-start: 1px solid var(--ui-color-separator);
+      }
+
+      &[data-labelled] {
+        gap: 10px;
+        border: 0;
+
+        &::before,
+        &::after {
+          flex: 1;
+          min-inline-size: 16px;
+          border-block-start: 1px solid var(--ui-color-separator);
+          content: '';
+        }
+      }
+    }
+
+    [data-slot='separator-label'] {
+      color: var(--ui-color-text-secondary);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking-capitals);
+      line-height: 16px;
+      text-transform: uppercase;
+    }
+  }
+}

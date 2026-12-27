@@ -147,6 +147,13 @@
         "unit": "px"
       }
     },
+    "row-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
     "row": {
       "$type": "dimension",
       "$value": {
@@ -349,6 +356,13 @@
       "$type": "dimension",
       "$value": {
         "value": 24,
+        "unit": "px"
+      }
+    },
+    "status-stone": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
         "unit": "px"
       }
     }

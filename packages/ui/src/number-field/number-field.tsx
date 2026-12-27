@@ -76,7 +76,7 @@ export function NumberField({
   step = format?.style === 'percent' ? 0.01 : undefined,
   smallStep = format?.style === 'percent' ? 0.001 : undefined,
   largeStep = format?.style === 'percent' ? 0.1 : undefined,
-  locale,
+  locale: ownLocale,
   name,
   unit,
   mixed = false,
@@ -103,7 +103,8 @@ export function NumberField({
   'aria-describedby': describedBy,
   ...props
 }: NumberFieldProps): React.ReactElement {
-  const { strings } = useDesign();
+  const { strings, locale: pageLocale } = useDesign();
+  const locale = ownLocale ?? pageLocale;
   const field = React.useContext(FieldContext);
   const controlSize = useControlSize(size);
   const disabled = useDisabled(ownDisabled || field?.disabled);

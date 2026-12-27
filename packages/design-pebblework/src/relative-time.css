@@ -1,0 +1,13 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='relative-time'] {
+      font-variant-numeric: tabular-nums;
+
+      &[data-empty] {
+        color: var(--ui-color-text-tertiary);
+      }
+    }
+  }
+}

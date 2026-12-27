@@ -194,6 +194,81 @@
       "text": "ui.color.on-selection-focused",
       "grounds": ["ui.color.selection-focused", "ui.color.active"],
       "minimum": 4.5
+    },
+    {
+      "text": "pb.on-badge",
+      "grounds": ["pb.badge"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.blue-line",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.blue-line",
+      "grounds": ["ui.color.selection-focused"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.yellow-line",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.success",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.danger",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.warning-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.danger-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.surface", "ui.color.active"],
+      "minimum": 4.5
+    },
+    {
+      "text": "pb.on-tonal-on",
+      "grounds": ["pb.tonal-on"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.brand-text",
+      "grounds": ["ui.color.brand-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.selection-focused"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.surface"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.warning-text",
+      "grounds": ["ui.color.surface"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.surface", "ui.color.selected"],
+      "minimum": 4.5
     }
   ]
 }

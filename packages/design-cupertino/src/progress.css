@@ -1,0 +1,132 @@
+/* @unstyled complete: a full bar and a closed ring say it */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='progress'] {
+      --_high: 6px;
+      --_ring: 16px;
+
+      grid-template-columns: minmax(4em, 1fr) minmax(2.6em, auto);
+      gap: 5px 8px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_high: 3px;
+        --_ring: 12px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_high: 8px;
+        --_ring: 32px;
+      }
+
+      &[data-shape='ring'] {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0 8px;
+      }
+    }
+
+    /* @unstyled progress-label: as dark as the words around it, with the size of the whole */
+    [data-slot='progress-value'] {
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+
+      [data-labelled] > & {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='progress-track'] {
+      block-size: var(--_high);
+      border-radius: 999px;
+      background: var(--cup-slider-rest);
+      box-shadow: var(--cup-edge-slider);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        outline: 1px solid CanvasText;
+        background: Canvas;
+      }
+    }
+
+    [data-slot='progress-indicator'] {
+      border-radius: inherit;
+      background: var(--cup-slider-fill);
+      transition: inline-size var(--ui-duration-base) var(--ui-ease-standard);
+
+      /* Stripes over the whole line, for people who want no movement. For others a short part goes along it. */
+      &[data-indeterminate] {
+        inline-size: 100%;
+        background: repeating-linear-gradient(-45deg, var(--cup-slider-fill) 0 4px, transparent 4px 8px);
+        animation: cup-along calc(var(--ui-duration-slow) * 5) linear infinite;
+
+        &:dir(rtl) {
+          animation-direction: reverse;
+        }
+      }
+
+      @media (forced-colors: active) {
+        --cup-slider-fill: CanvasText;
+      }
+    }
+
+    [data-slot='progress-ring'] {
+      inline-size: var(--_ring);
+      block-size: var(--_ring);
+
+      [data-indeterminate] > & {
+        animation: ui-spin calc(var(--ui-duration-slow) * 4) steps(8) infinite;
+      }
+    }
+
+    [data-slot='progress-ring-rest'],
+    [data-slot='progress-ring-value'] {
+      stroke: var(--cup-slider-rest);
+      stroke-width: 5.5;
+
+      @media (forced-colors: active) {
+        stroke: GrayText;
+        stroke-width: 2;
+      }
+    }
+
+    [data-slot='progress-ring-value'] {
+      stroke: var(--cup-slider-fill);
+      stroke-linecap: round;
+
+      /* Eight pieces, as a spinner has. A quarter of a ring would look as if a quarter is done. */
+      [data-indeterminate] & {
+        stroke-dasharray: 0.0625 0.0625;
+        stroke-linecap: butt;
+      }
+
+      @media (forced-colors: active) {
+        stroke: CanvasText;
+        stroke-width: 6;
+      }
+    }
+  }
+}
+
+@keyframes cup-along {
+  from,
+  to {
+    inline-size: 30%;
+    background: var(--cup-slider-fill);
+  }
+
+  from {
+    translate: -100%;
+  }
+
+  to {
+    translate: 334%;
+  }
+}

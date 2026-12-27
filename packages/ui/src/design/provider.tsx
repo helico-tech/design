@@ -26,6 +26,9 @@ export interface DesignSettings {
   transparency: Transparency;
   windowState: WindowState;
   strings: UiStrings;
+  /** `undefined` follows the browser. */
+  locale: string | undefined;
+  timeZone: string | undefined;
 }
 
 interface DesignContextValue extends DesignSettings {
@@ -166,6 +169,13 @@ export interface DesignProviderProps extends Omit<React.ComponentProps<'div'>, '
   /** `reduced` makes blurred sidebars and menus opaque. Safari has no media query for this. */
   transparency?: Transparency;
   strings?: Partial<UiStrings>;
+  /**
+   * Language for numbers and times, such as `nl-NL`. Without it they follow the browser. Give it when a server makes the
+   * HTML, because a server does not know the browser and writes them in English until React has started.
+   */
+  locale?: string;
+  /** Such as `Europe/Amsterdam`. Without it times are those of the computer that shows them. */
+  timeZone?: string;
   /** Also puts the attributes on `<html>`, for the page background and native scrollbars. Use it once per app. */
   root?: boolean;
   /** Keeps dialogs, menus and other layers inside this element. For previews and side by side views. */
@@ -184,6 +194,8 @@ export function DesignProvider({
   direction,
   transparency,
   strings,
+  locale,
+  timeZone,
   root = false,
   contained = false,
   ...props
@@ -202,6 +214,8 @@ export function DesignProvider({
     transparency: transparency ?? parent?.transparency ?? 'full',
     windowState: parent?.windowState ?? 'active',
     strings: { ...englishStrings, ...parent?.strings, ...strings },
+    locale: locale ?? parent?.locale,
+    timeZone: timeZone ?? parent?.timeZone,
   };
   useMirrorOnDocument(root, settings);
 

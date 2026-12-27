@@ -1,0 +1,35 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='spinner'] {
+      gap: 7px;
+      color: var(--ui-color-text-secondary);
+
+      &[data-size='sm'] {
+        gap: 5px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+
+        > [data-slot='icon'] {
+          inline-size: var(--ui-icon-sm);
+          block-size: var(--ui-icon-sm);
+        }
+      }
+
+      &[data-size='lg'] {
+        gap: 12px;
+
+        > [data-slot='icon'] {
+          inline-size: 28px;
+          block-size: 28px;
+          stroke-width: 1.75;
+        }
+      }
+    }
+
+    [data-slot='spinner-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+  }
+}

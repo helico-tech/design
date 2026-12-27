@@ -12,7 +12,9 @@
     --cup-alert-button: light-dark(rgb(0 0 0 / 0.11), rgb(255 255 255 / 0.12));
     --cup-alert-button-press: light-dark(rgb(0 0 0 / 0.17), rgb(255 255 255 / 0.2));
     --cup-card: light-dark(rgb(0 0 0 / 0.015), rgb(255 255 255 / 0.015));
+    --cup-card-raised: light-dark(#ffffff, #3a3a3a);
     --cup-card-row: light-dark(rgb(0 0 0 / 0.047), rgb(255 255 255 / 0.06));
+    --cup-card-sunken: light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.2));
     --cup-check-from: light-dark(#ffffff, #515151);
     --cup-check-off-from: light-dark(#f6f6f6, #424242);
     --cup-check-off-to: light-dark(#f6f6f6, #4f4f4f);
@@ -76,6 +78,7 @@
     --cup-on-sidebar-selected: #ffffff;
     --cup-panel-tint: light-dark(rgb(233 233 233 / 0.8), rgb(45 45 45 / 0.78));
     --cup-ring: 3.5px;
+    --cup-row-stripe: light-dark(#f4f5f5, rgb(255 255 255 / 0.047));
     --cup-segment: light-dark(#ffffff, #6d6d6d);
     --cup-segment-divider: light-dark(#c9c9c9, #333333);
     --cup-segment-track: light-dark(#e0e0e0, #3c3c3c);
@@ -316,6 +319,7 @@
     --cup-sidebar-row: 24px;
     --ui-pane-padding: 12px;
     --ui-row: 20px;
+    --ui-row-sm: 20px;
   }
 
   [data-design='cupertino']:where([data-density='relaxed']) {

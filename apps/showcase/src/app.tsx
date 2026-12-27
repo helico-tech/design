@@ -1,6 +1,6 @@
 import { DesignProvider, Text } from '@helico-tech/ui';
 import * as React from 'react';
-import type { LoadedDesign } from './designs';
+import { type LoadedDesign, loadStyles } from './designs';
 import { pages } from './pages/registry';
 import { readSettings, ShowcaseContext, useAddress } from './settings';
 import { Bar } from './views/bar';
@@ -18,10 +18,35 @@ function View({ path }: { path: string }): React.ReactElement {
   return <page.Component />;
 }
 
+/** The design that has its styles: until those of the next one are there, the page keeps the one that it wears. */
+function useStyledDesign(id: string): { design: string; problems: readonly string[] } {
+  const [styled, setStyled] = React.useState<{ design: string; problems: readonly string[] }>({
+    design: id,
+    problems: [],
+  });
+  React.useEffect(() => {
+    let isLast = true;
+    const wear = async (): Promise<void> => {
+      const problems = await loadStyles(id);
+      if (!isLast) return;
+      // At the start it wears this one already, and then nothing has to be drawn again.
+      setStyled((worn) =>
+        worn.design === id && worn.problems.length === problems.length ? worn : { design: id, problems },
+      );
+    };
+    void wear();
+    return () => {
+      isLast = false;
+    };
+  }, [id]);
+  return styled;
+}
+
 export function App({ designs }: { designs: readonly LoadedDesign[] }): React.ReactElement {
   const { path, search } = useAddress();
   const settings = readSettings(search, designs);
-  const design = designs.find(({ id }) => id === settings.design)?.definition;
+  const styled = useStyledDesign(settings.design);
+  const design = designs.find(({ id }) => id === styled.design)?.definition;
   const { scheme, density, dir, accent, transparency, embed } = settings;
   const page = pages.find(({ id }) => path === `/${id}`);
   React.useEffect(() => {
@@ -37,6 +62,8 @@ export function App({ designs }: { designs: readonly LoadedDesign[] }): React.Re
       <DesignProvider
         root
         design={design}
+        // Its people read English and live by a clock of 24 hours.
+        locale="en-GB"
         scheme={scheme}
         density={density}
         direction={dir}
@@ -48,7 +75,7 @@ export function App({ designs }: { designs: readonly LoadedDesign[] }): React.Re
           view
         ) : (
           <>
-            <Bar />
+            <Bar problems={styled.problems} />
             <div className="stage">
               <DesignProvider contained>{view}</DesignProvider>
             </div>

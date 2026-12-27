@@ -1,0 +1,37 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='link'] {
+      border-radius: 2px;
+      color: var(--ui-color-link);
+      cursor: pointer;
+      text-decoration: underline 1px color-mix(in srgb, currentcolor 40%, transparent);
+      text-underline-offset: 0.22em;
+
+      &[data-appearance='quiet'] {
+        color: inherit;
+        text-decoration-color: var(--ui-color-border);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        text-decoration-color: currentcolor;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        text-decoration-color: currentcolor;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='link-icon'] {
+      margin-inline-start: 0.15em;
+      opacity: 0.8;
+    }
+  }
+}

@@ -1,0 +1,93 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='avatar'],
+    [data-slot='avatar-more'] {
+      --_size: 28px;
+      --_text: 11px;
+
+      inline-size: var(--_size);
+      block-size: var(--_size);
+      border-radius: var(--ui-radius-full);
+      background: var(--ui-category-muted, var(--ui-color-gray-muted));
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 22%, transparent);
+      color: var(--ui-category-text, var(--ui-color-text));
+      font-size: var(--_text);
+      font-weight: var(--ui-weight-medium);
+      line-height: 1;
+
+      &[data-size='xs'] {
+        --_size: 18px;
+        --_text: 9px;
+      }
+
+      &[data-size='sm'] {
+        --_size: 22px;
+        --_text: 10px;
+      }
+
+      &[data-size='lg'] {
+        --_size: 40px;
+        --_text: 14px;
+      }
+
+      &[data-size='xl'] {
+        --_size: 64px;
+        --_text: 22px;
+      }
+
+      &[data-shape='square'] {
+        border-radius: clamp(4px, var(--_size) * 0.2, 12px);
+      }
+    }
+
+    /* A picture hides an edge that is painted below it. */
+    [data-slot='avatar-image'] {
+      border-radius: inherit;
+      outline: 1px solid var(--ui-color-hover);
+      outline-offset: -1px;
+    }
+
+    /* @unstyled avatar-initials: the avatar gives them their letters */
+
+    /* A crew stands close: each lies on the edge of the one before it, but not on its letters. */
+    [data-slot='avatar-group'] {
+      --_lap: -2px;
+
+      &:is([data-size='xs'], [data-size='sm'], [data-shape='square']) {
+        --_lap: 0px;
+      }
+
+      /* The room at the start is for the first one of every line. */
+      padding-inline-start: calc(var(--_lap) * -1);
+
+      > li {
+        margin-inline-start: var(--_lap);
+      }
+
+      :is([data-slot='avatar'], [data-slot='avatar-more']) {
+        outline: 2px solid var(--ui-color-surface);
+      }
+    }
+
+    [data-slot='avatar-more'] {
+      background: var(--ui-color-raised);
+      color: var(--ui-color-text-secondary);
+      inline-size: auto;
+      min-inline-size: var(--_size);
+      padding-inline: 4px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='avatar'],
+      [data-slot='avatar-more'] {
+        border: 1px solid CanvasText;
+      }
+
+      [data-slot='avatar-group'] :is([data-slot='avatar'], [data-slot='avatar-more']) {
+        outline-color: Canvas;
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@ import {
   Checkbox,
   Dialog,
   DialogClose,
+  EmptyState,
   Field,
   Form,
   IconButton,
@@ -264,7 +265,13 @@ function Details({
   onList: (list: string) => void;
   onDelete: () => void;
 }): React.ReactElement {
-  if (!task) return <Text tone="secondary">Choose a task to see its details.</Text>;
+  if (!task) {
+    return (
+      <EmptyState size="sm" title="No task is open">
+        Choose a task to see its details.
+      </EmptyState>
+    );
+  }
   const days: [string, string][] = [
     ['', 'No date'],
     [todayDate, 'Today'],
@@ -785,34 +792,38 @@ export default function Todo(): React.ReactElement {
   let empty: React.ReactNode = null;
   if (rows.length === 0 && words) {
     empty = (
-      <Stack gap="sm" align="start">
-        <Text variant="heading">Nothing with “{query.trim()}”</Text>
-        <Text tone="secondary">
-          {inView.length > 0
-            ? `${plural(inView.length, 'task has', 'tasks have')} these words, but not in this view.`
-            : 'We looked in the words and the notes of every list.'}
-        </Text>
-        {inView.length > 0 ? <Button onClick={() => setShow('all')}>Show all tasks</Button> : null}
-        <Button onClick={() => search('')}>Clear the search</Button>
-      </Stack>
+      <EmptyState
+        kind="no-results"
+        title={`Nothing with “${query.trim()}”`}
+        actions={
+          <>
+            {inView.length > 0 ? <Button onClick={() => setShow('all')}>Show all tasks</Button> : null}
+            <Button onClick={() => search('')}>Clear the search</Button>
+          </>
+        }
+      >
+        {inView.length > 0
+          ? `${plural(inView.length, 'task has', 'tasks have')} these words, but not in this view.`
+          : 'We looked in the words and the notes of every list.'}
+      </EmptyState>
     );
   } else if (rows.length === 0 && show === 'done') {
-    empty = <Text tone="secondary">Nothing is done here yet.</Text>;
+    empty = <EmptyState title="Nothing is done here yet" />;
   } else if (rows.length === 0 && inView.length > 0) {
     empty = (
-      <Stack gap="sm" align="start">
-        <Text variant="heading">
-          <CircleCheck aria-hidden="true" /> Everything is done
-        </Text>
-        <Text tone="secondary">{plural(inView.length, 'task is', 'tasks are')} ticked off.</Text>
-        <Button onClick={() => setShow('done')}>Show what is done</Button>
-      </Stack>
+      <EmptyState
+        icon={<CircleCheck />}
+        title="Everything is done"
+        actions={<Button onClick={() => setShow('done')}>Show what is done</Button>}
+      >
+        {plural(inView.length, 'task is', 'tasks are')} ticked off.
+      </EmptyState>
     );
   } else if (rows.length === 0) {
-    empty = (
-      <Text tone="secondary">
-        {smartView ? 'Nothing here. Enjoy the sea.' : 'This list is empty. Write the first task, or paste a few lines.'}
-      </Text>
+    empty = smartView ? (
+      <EmptyState title="Nothing here">Enjoy the sea.</EmptyState>
+    ) : (
+      <EmptyState title="This list is empty">Write the first task, or paste a few lines.</EmptyState>
     );
   }
 

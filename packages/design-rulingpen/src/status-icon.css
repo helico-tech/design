@@ -1,0 +1,64 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A mark in the margin and a word. Only the red pencil has a colour. */
+    [data-slot='status-icon'] {
+      --_mark: var(--ui-color-text-secondary);
+
+      gap: 7px;
+
+      &[data-size='sm'] {
+        gap: 5px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      /* What is over or not there yet is as quiet as a guide line. */
+      &[data-tone='neutral'] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-tone='info'] {
+        --_mark: var(--ui-color-info-text);
+      }
+
+      &[data-tone='success'] {
+        --_mark: var(--ui-color-border-control);
+      }
+
+      &:is([data-tone='warning'], [data-tone='danger'], [data-tone='danger'] > [data-aside] > *) {
+        --_mark: var(--rp-pencil);
+      }
+
+      /* In a row that is lost also what has no tone of its own: "Cancelled". */
+      &:is([data-tone='danger'], [data-tone='danger'] > [data-aside] > *) {
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-medium);
+      }
+    }
+
+    [data-slot='status-icon-mark'] {
+      color: var(--_mark);
+
+      > [data-slot='icon'] {
+        inline-size: 100%;
+        block-size: 100%;
+      }
+    }
+
+    [data-slot='status-icon-label'] {
+      font-variant-numeric: tabular-nums;
+
+      [data-tone='warning'] > & {
+        text-decoration: underline 2px var(--rp-pencil);
+        text-decoration-skip-ink: none;
+        text-underline-offset: 3px;
+      }
+
+      [data-rp-pencil='none'] :is([data-tone='danger'], [data-tone='danger'] > [data-aside] > *) > & {
+        font-weight: var(--ui-weight-strong);
+        text-decoration: underline double 1px;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+}

@@ -4,6 +4,8 @@
       --_h: var(--pb-control-box-md, var(--ui-control-md));
       --_r: min(var(--ui-radius-md), calc(var(--_h) * 0.3));
       --_edge: var(--ui-color-border-control);
+      /* Not that of a card around it. */
+      --_veil: initial;
       --_line: 1px;
       /* At least as far as the words in the list of a Select. */
       --_inset: max(15px, calc(var(--_h) * 0.28));

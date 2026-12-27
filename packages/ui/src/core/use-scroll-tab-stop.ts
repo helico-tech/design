@@ -1,6 +1,5 @@
 import * as React from 'react';
-
-const focusable = 'a[href], button, input, select, textarea, [tabindex="0"]';
+import { tabStops } from './focus';
 
 /**
  * `true` when a scrolling part has nothing in it that can get the focus, such as a long text. It must then be a tab stop
@@ -11,8 +10,9 @@ export function useScrollTabStop(element: HTMLElement | null): boolean {
   React.useLayoutEffect(() => {
     if (!element) return;
     const update = (): void => {
-      const scrolls = element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth;
-      setNeeded(scrolls && !element.querySelector(focusable));
+      // WebKit rounds the size of the content up and that of the box down, so one pixel says nothing.
+      const scrolls = element.scrollHeight > element.clientHeight + 1 || element.scrollWidth > element.clientWidth + 1;
+      setNeeded(scrolls && !element.querySelector(tabStops));
     };
     // Before a dialog looks for the first thing to focus.
     update();
@@ -30,7 +30,7 @@ export function useScrollTabStop(element: HTMLElement | null): boolean {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['tabindex', 'href'],
+      attributeFilter: ['tabindex', 'href', 'disabled', 'inert'],
     });
     return () => {
       size.disconnect();

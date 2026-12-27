@@ -1,0 +1,142 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='progress'] {
+      --_line: 6px;
+      --_fill: var(--ui-color-accent);
+
+      gap: 6px 10px;
+
+      &[data-size='sm'] {
+        --_line: 4px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_line: 10px;
+      }
+
+      &[data-complete] {
+        --_fill: var(--ui-color-green-line);
+      }
+
+      &[data-shape='ring'] {
+        gap: 0 10px;
+      }
+    }
+
+    [data-slot='progress-label'] {
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='progress-value'] {
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* One rail with an edge, and the load lies in it. */
+    [data-slot='progress-track'] {
+      block-size: var(--_line);
+      border-radius: var(--ui-radius-full);
+      background: var(--ui-color-gray-muted);
+      box-shadow: inset 0 0 0 1px var(--ui-color-border);
+    }
+
+    [data-slot='progress-indicator'] {
+      /* Never less than a dot, when there is something. */
+      min-inline-size: min(var(--_line), var(--ui-part, 0) * 9999px);
+      /* And nearly full is not full. */
+      max-inline-size: calc(100% - min(4px, (1 - var(--ui-part, 0)) * 9999px));
+      border-radius: var(--ui-radius-full);
+      background: var(--_fill);
+    }
+
+    /* Nobody knows how far: the sleepers of the track, and a wagon that goes over them. Without movement only the sleepers. */
+    [data-slot='progress-track'][data-indeterminate] {
+      background: repeating-linear-gradient(90deg, var(--ui-color-gray-line) 0 2px, transparent 2px 8px);
+      box-shadow: none;
+
+      > [data-slot='progress-indicator'] {
+        inline-size: 30%;
+        max-inline-size: none;
+        margin-inline-start: -30%;
+        animation: sy-wagon calc(var(--ui-duration-slow) * 6) var(--ui-ease-standard) infinite;
+      }
+    }
+
+    [data-slot='progress-ring'] {
+      inline-size: 24px;
+      block-size: 24px;
+
+      [data-size='sm'] > & {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+
+      [data-size='lg'] > & {
+        inline-size: 48px;
+        block-size: 48px;
+      }
+
+      [data-indeterminate] > & {
+        animation: ui-spin calc(var(--ui-duration-slow) * 4) linear infinite;
+      }
+    }
+
+    [data-slot='progress-ring-rest'] {
+      stroke: var(--ui-color-border);
+      stroke-width: 4;
+
+      /* Or the seam shows where a full ring closes. */
+      [data-complete] > * > & {
+        stroke: var(--_fill);
+      }
+    }
+
+    [data-slot='progress-ring-value'] {
+      stroke: var(--_fill);
+      stroke-width: 4;
+      transition: stroke-dasharray var(--ui-duration-base) var(--ui-ease-standard);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='progress-track'][data-slot][data-indeterminate] {
+        outline: none;
+        background: repeating-linear-gradient(90deg, CanvasText 0 2px, transparent 2px 8px);
+        forced-color-adjust: none;
+      }
+
+      [data-slot='progress-track'] {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+
+      [data-slot='progress-indicator'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='progress-ring-rest'] {
+        stroke: GrayText;
+        stroke-width: 1;
+      }
+
+      [data-slot='progress-ring-value'] {
+        stroke: CanvasText;
+      }
+    }
+  }
+}
+
+@keyframes sy-wagon {
+  from {
+    margin-inline-start: -30%;
+  }
+
+  to {
+    margin-inline-start: 100%;
+  }
+}

@@ -50,7 +50,8 @@
     list-style: none;
   }
 
-  :where([data-slot])[hidden] {
+  /* `until-found` is for the browser: it hides the words itself and can still find them. */
+  :where([data-slot])[hidden]:not([hidden='until-found']) {
     display: none;
   }
 
@@ -155,6 +156,7 @@
       [data-icon='back'],
       [data-icon='breadcrumbSeparator'],
       [data-icon='disclosure'],
+      [data-icon='external'],
       [data-icon='forward'],
       [data-icon='inspector'],
       [data-icon='sidebar']
@@ -1370,9 +1372,9 @@
 
   /*
    * First the search gets small, then the view options go into their menu, and only then the names of the views do. The menu
-   * button and the smallest search always have their place.
+   * button and the smallest search always have their place. Also on a page without other views, that has nothing before them.
    */
-  [data-slot='app-shell-row']:has(> [data-side='start'] > [data-part='views'])
+  [data-slot='app-shell-row']:is(:has(> [data-side='start'] > [data-part='views']), :not(:has(> [data-side='start'])))
     > [data-side='end']:not(:has(> :not([data-part='viewActions'], [data-part='search']))) {
     flex-shrink: 99999;
     min-inline-size: var(--ui-control-lg);
@@ -1487,6 +1489,958 @@
     align-items: center;
     justify-content: space-between;
     min-inline-size: 0;
+  }
+
+  /* ---- Categories --------------------------------------------------------------------------------------------- */
+
+  /* One place turns the name of a colour into colours, so no design has to write the eight of them for each component. */
+  [data-color='blue'] {
+    --ui-category-fill: var(--ui-color-blue-fill);
+    --ui-category-on-fill: var(--ui-color-blue-on-fill);
+    --ui-category-line: var(--ui-color-blue-line);
+    --ui-category-muted: var(--ui-color-blue-muted);
+    --ui-category-text: var(--ui-color-blue-text);
+  }
+
+  [data-color='orange'] {
+    --ui-category-fill: var(--ui-color-orange-fill);
+    --ui-category-on-fill: var(--ui-color-orange-on-fill);
+    --ui-category-line: var(--ui-color-orange-line);
+    --ui-category-muted: var(--ui-color-orange-muted);
+    --ui-category-text: var(--ui-color-orange-text);
+  }
+
+  [data-color='teal'] {
+    --ui-category-fill: var(--ui-color-teal-fill);
+    --ui-category-on-fill: var(--ui-color-teal-on-fill);
+    --ui-category-line: var(--ui-color-teal-line);
+    --ui-category-muted: var(--ui-color-teal-muted);
+    --ui-category-text: var(--ui-color-teal-text);
+  }
+
+  [data-color='yellow'] {
+    --ui-category-fill: var(--ui-color-yellow-fill);
+    --ui-category-on-fill: var(--ui-color-yellow-on-fill);
+    --ui-category-line: var(--ui-color-yellow-line);
+    --ui-category-muted: var(--ui-color-yellow-muted);
+    --ui-category-text: var(--ui-color-yellow-text);
+  }
+
+  [data-color='purple'] {
+    --ui-category-fill: var(--ui-color-purple-fill);
+    --ui-category-on-fill: var(--ui-color-purple-on-fill);
+    --ui-category-line: var(--ui-color-purple-line);
+    --ui-category-muted: var(--ui-color-purple-muted);
+    --ui-category-text: var(--ui-color-purple-text);
+  }
+
+  [data-color='pink'] {
+    --ui-category-fill: var(--ui-color-pink-fill);
+    --ui-category-on-fill: var(--ui-color-pink-on-fill);
+    --ui-category-line: var(--ui-color-pink-line);
+    --ui-category-muted: var(--ui-color-pink-muted);
+    --ui-category-text: var(--ui-color-pink-text);
+  }
+
+  [data-color='green'] {
+    --ui-category-fill: var(--ui-color-green-fill);
+    --ui-category-on-fill: var(--ui-color-green-on-fill);
+    --ui-category-line: var(--ui-color-green-line);
+    --ui-category-muted: var(--ui-color-green-muted);
+    --ui-category-text: var(--ui-color-green-text);
+  }
+
+  [data-color='gray'] {
+    --ui-category-fill: var(--ui-color-gray-fill);
+    --ui-category-on-fill: var(--ui-color-gray-on-fill);
+    --ui-category-line: var(--ui-color-gray-line);
+    --ui-category-muted: var(--ui-color-gray-muted);
+    --ui-category-text: var(--ui-color-gray-text);
+  }
+
+  /* ---- Status and messages ------------------------------------------------------------------------------------ */
+
+  [data-slot='badge'],
+  [data-slot='tag'],
+  [data-slot='tag-button'],
+  [data-slot='status-icon'],
+  [data-slot='spinner'] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    vertical-align: middle;
+  }
+
+  /* Its name ends as that of an icon does, but there are words in it. */
+  [data-slot='status-icon'] {
+    flex: 0 1 auto;
+    align-items: baseline;
+    justify-content: flex-start;
+    inline-size: auto;
+    block-size: auto;
+    vertical-align: baseline;
+  }
+
+  /* These say more than a badge does, so nothing of it is cut off. */
+  [data-slot='status-icon-label'],
+  [data-slot='spinner-label'] {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* Whole words when there is room, and nothing over the edge when there is not. */
+  [data-slot='badge-label'],
+  [data-slot='tag-label'] {
+    overflow: hidden;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :is(
+    [data-slot='badge-dot'],
+    [data-slot='tag-mark'],
+    [data-slot='tag-remove'],
+    [data-slot='status-icon-mark'],
+    [data-slot='banner-icon'],
+    [data-slot='banner-dismiss']
+  ) {
+    flex: none;
+  }
+
+  /* Large enough for a shaking hand, also beside words that are a button. It makes the tag no higher than its words do. */
+  [data-slot='tag-remove'] {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+    margin-block: calc((1lh - var(--ui-target-size)) / 2);
+  }
+
+  /* A finger may miss the words by a bit. The cross comes later, so it lies on top. */
+  [data-slot='tag-button']::after {
+    position: absolute;
+    inset: min(0px, (100% - var(--ui-target-size)) / 2);
+    content: '';
+  }
+
+  /*
+   * The rows are so far apart that the cross of one does not cover that of the next, whatever the height of a tag. A design
+   * whose tags are higher than their words can take less.
+   */
+  [data-slot='tag-group'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: max(var(--ui-space-xs), var(--ui-target-size) - 1lh) var(--ui-space-xs);
+    min-inline-size: 0;
+  }
+
+  [data-slot='status-icon-mark'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--ui-icon-md);
+    block-size: var(--ui-icon-md);
+  }
+
+  [data-slot='status-icon'][data-size='sm'] > [data-slot='status-icon-mark'],
+  [data-slot='badge'][data-size='sm'] > [data-slot='badge-icon'],
+  [data-slot='tag'][data-size='sm'] [data-slot='tag-icon'] {
+    inline-size: var(--ui-icon-sm);
+    block-size: var(--ui-icon-sm);
+  }
+
+  /*
+   * A label and the value above the line, or the value after the line when there is no label. `--ui-part` is the value from
+   * 0 to 1. A design can round it, or draw something else with it.
+   */
+  [data-slot='meter'],
+  [data-slot='progress'] {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(4em, 1fr) auto;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  /*
+   * With a label it is not a grid: when the longest word of the label has no room beside the value, the value goes to a line
+   * of its own. A grid would cut the word in two. That is what `min-content` does.
+   */
+  :is([data-slot='meter'], [data-slot='progress'])[data-labelled]:not([data-shape='ring']) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+
+    & > :is([data-slot='meter-label'], [data-slot='progress-label']) {
+      flex: 1 1 min-content;
+    }
+
+    & > :is([data-slot='meter-value'], [data-slot='progress-value']) {
+      min-inline-size: 0;
+      margin-inline-start: auto;
+      white-space: normal;
+    }
+
+    & > :is([data-slot='meter-track'], [data-slot='progress-track'], [data-slot='meter-message']) {
+      flex: 0 0 100%;
+      order: 1;
+    }
+  }
+
+  [data-slot='meter-label'],
+  [data-slot='progress-label'],
+  [data-slot='meter-message'] {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  [data-slot='meter-value'],
+  [data-slot='progress-value'] {
+    display: inline-flex;
+    grid-column: 2;
+    align-items: baseline;
+    justify-content: flex-end;
+    white-space: nowrap;
+  }
+
+  /* The words give the line its baseline, and not the glyph before them. */
+  [data-slot='meter-value'] > [data-slot='icon'],
+  [data-slot='status-icon'] > [data-slot='status-icon-mark'] {
+    align-self: center;
+  }
+
+  [data-slot='meter-message'] {
+    grid-column: 1 / -1;
+  }
+
+  [data-slot='meter-track'],
+  [data-slot='progress-track'] {
+    position: relative;
+    overflow: hidden;
+    min-inline-size: 0;
+  }
+
+  [data-slot='meter-indicator'],
+  [data-slot='progress-indicator'] {
+    block-size: 100%;
+    inline-size: calc(var(--ui-part, 0) * 100%);
+  }
+
+  /* Base UI has a letter here, for a screen reader. Its own style hides it, and a strict content policy blocks that. */
+  :is([data-slot='meter'], [data-slot='progress']) > span[role='presentation']:not([data-slot]) {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+  }
+
+  [data-slot='progress'][data-shape='ring'] {
+    display: inline-grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    vertical-align: middle;
+
+    & > [data-slot='progress-ring'] {
+      grid-column: 1;
+    }
+
+    /* Beside the label and the value below it. Without both of them a second row would only be a gap. */
+    &:has(> [data-slot='progress-label'] ~ [data-slot='progress-value']) > [data-slot='progress-ring'] {
+      grid-row: 1 / span 2;
+    }
+
+    & > :is([data-slot='progress-label'], [data-slot='progress-value']) {
+      grid-row: auto;
+      grid-column: 2;
+      justify-content: flex-start;
+    }
+  }
+
+  /* A browser gives a drawing without a size 300 pixels. A design gives it another one. */
+  [data-slot='progress-ring'] {
+    display: block;
+    inline-size: var(--ui-icon-md);
+    block-size: var(--ui-icon-md);
+    rotate: -90deg;
+  }
+
+  [data-slot='spinner'][data-waiting] {
+    visibility: hidden;
+  }
+
+  [data-slot='skeleton'] {
+    position: relative;
+    display: block;
+    max-inline-size: 100%;
+
+    &[data-width='lg'] {
+      inline-size: 75%;
+    }
+
+    &[data-width='md'] {
+      inline-size: 50%;
+    }
+
+    &[data-width='sm'] {
+      inline-size: 25%;
+    }
+
+    /* What gives it its size. */
+    & > [inert] {
+      display: block;
+      visibility: hidden;
+    }
+  }
+
+  /* As wide as what it stands for. */
+  [data-slot='skeleton']:has(> [inert]) {
+    inline-size: fit-content;
+  }
+
+  /* As high as a line of the text that will come. A design draws a lower bar in the middle of it. */
+  [data-slot='skeleton-line'] {
+    display: block;
+    block-size: 1lh;
+  }
+
+  [data-slot='skeleton-line']:last-child:not(:first-child) {
+    inline-size: 60%;
+  }
+
+  /* Round, and not a wide oval, also when it does not stand for something. */
+  [data-slot='skeleton'][data-shape='circle'] {
+    inline-size: fit-content;
+
+    & > [data-slot='skeleton-line'] {
+      inline-size: 1lh;
+    }
+  }
+
+  [data-slot='avatar'],
+  [data-slot='avatar-more'] {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    vertical-align: middle;
+    user-select: none;
+  }
+
+  /* "+1,234" is wider than a circle: a design gives this one a smallest width, and no fixed one. */
+  [data-slot='avatar-more'] {
+    white-space: nowrap;
+  }
+
+  [data-slot='avatar-image'] {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  [data-slot='avatar-group'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  [data-slot='banner'],
+  [data-slot='banner-body'] {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    min-inline-size: 0;
+  }
+
+  /* A design gives the space between the parts to the banner, and here it is the same one. */
+  [data-slot='banner-body'] {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    gap: inherit;
+  }
+
+  /* The buttons go below the words when a line would have less than about 25 letters. */
+  [data-slot='banner-content'] {
+    flex: 1 1 14em;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='banner-actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    gap: var(--ui-space-sm);
+  }
+
+  /* In some designs a small button has less than the room that a finger or a shaking hand needs. */
+  [data-slot='banner-dismiss'],
+  [data-slot='collapsible-actions'] {
+    justify-content: center;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+  }
+
+  [data-slot='banner-dismiss'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  [data-slot='empty-state'] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    text-align: center;
+  }
+
+  [data-slot='empty-state-title'],
+  [data-slot='empty-state-description'] {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    text-wrap-style: balance;
+  }
+
+  [data-slot='empty-state-actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    justify-content: center;
+    gap: var(--ui-space-sm);
+  }
+
+  /*
+   * A button that has a whole line and still no room for its words gets a second line, and nothing is cut. `min-content`
+   * wins from the height that a design gives it, and is less than that for one line.
+   */
+  :is([data-slot='banner-actions'], [data-slot='empty-state-actions']) > [data-slot='button'] {
+    min-block-size: min-content;
+    padding-block: calc(var(--ui-space-2xs) / 2);
+
+    & > [data-slot='button-label'] {
+      /* Not `anywhere`: the words must keep their room beside the text. */
+      overflow-wrap: break-word;
+      text-align: center;
+      white-space: normal;
+    }
+  }
+
+  /* ---- Tables and facts --------------------------------------------------------------------------------------- */
+
+  /* Also around the words for screen readers in it, which would else make the page wider. */
+  [data-slot='table'] {
+    position: relative;
+    container: ui-table / inline-size;
+    min-inline-size: 0;
+    --ui-table-row: var(--ui-row);
+
+    &[data-row-height='xs'] {
+      --ui-table-row: var(--ui-row-xs);
+    }
+
+    &[data-row-height='sm'] {
+      --ui-table-row: var(--ui-row-sm);
+    }
+
+    &[data-row-height='md'] {
+      --ui-table-row: var(--ui-row-md);
+    }
+
+    &[data-row-height='lg'] {
+      --ui-table-row: var(--ui-row-lg);
+    }
+
+    &[data-row-height='xl'] {
+      --ui-table-row: var(--ui-row-xl);
+    }
+
+    &[data-fill] {
+      overflow: auto;
+      overscroll-behavior: contain;
+      block-size: 100%;
+      min-block-size: 0;
+    }
+
+    &[data-wide] {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+    }
+  }
+
+  /* Lines that are shared by two cells cannot move with a head that stays. */
+  [data-slot='table-grid'] {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  /* `block-size` of a cell is the least that it gets. */
+  [data-slot='table-cell'],
+  [data-slot='table-head-cell'] {
+    font: inherit;
+    text-align: start;
+    vertical-align: middle;
+
+    &[data-align='end'] {
+      text-align: end;
+    }
+
+    &[data-width='fit'] {
+      inline-size: 1px;
+      white-space: nowrap;
+    }
+
+    /* Not all of it, or the words in the other columns would break at every space. */
+    &[data-width='fill'] {
+      inline-size: 40%;
+    }
+  }
+
+  [data-slot='table-cell'] {
+    block-size: var(--ui-table-row);
+    overflow-wrap: break-word;
+  }
+
+  [data-slot='table-head-cell'] {
+    white-space: nowrap;
+  }
+
+  /* Cells stay and not the head: a row group that stays is newer than some browsers. */
+  [data-slot='table'][data-sticky] [data-slot='table-head-cell'] {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: var(--ui-sticky-offset);
+  }
+
+  /* It stays in the part that scrolls, and that is the table itself. */
+  [data-slot='table'][data-sticky]:is([data-fill], [data-wide]) [data-slot='table-head-cell'] {
+    inset-block-start: 0;
+  }
+
+  /* Or a row that gets the focus hides below the head. */
+  [data-slot='table'][data-sticky] [data-slot='table-row'] :is(a, button, input) {
+    scroll-margin-block-start: calc(var(--ui-sticky-offset) + 2 * var(--ui-row-lg));
+  }
+
+  [data-slot='table-sort'] {
+    vertical-align: middle;
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    /* The name of a column can be one short word. */
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+    white-space: nowrap;
+  }
+
+  /* The glyph stands on the inner side, or the words would not be above the numbers. */
+  [data-align='end'] > [data-slot='table-sort'] {
+    flex-direction: row-reverse;
+  }
+
+  [data-slot='table-row'][data-pressable] {
+    cursor: default;
+  }
+
+  [data-slot='table-empty'] {
+    text-align: center;
+  }
+
+  @container ui-table (inline-size < 60rem) {
+    [data-slot='table-grid'] [data-hide-below='lg'] {
+      display: none;
+    }
+  }
+
+  @container ui-table (inline-size < 45rem) {
+    [data-slot='table-grid'] [data-hide-below='md'] {
+      display: none;
+    }
+  }
+
+  @container ui-table (inline-size < 36rem) {
+    [data-slot='table-grid'] [data-hide-below='sm'] {
+      display: none;
+    }
+
+    /* Two columns with the name of the row and its status in the first line, and a value with its name in each other line. */
+    [data-slot='table'][data-narrow='blocks'] > [data-slot='table-grid'] {
+      &,
+      & > :is(thead, tbody, tfoot) {
+        display: block;
+      }
+
+      & > thead > tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--ui-space-xs) var(--ui-space-md);
+      }
+
+      & > :is(tbody, tfoot) > tr {
+        display: grid;
+        /* A long status takes no more than the name leaves. */
+        grid-template-columns: minmax(40%, 1fr) auto;
+        align-items: center;
+      }
+
+      /* Only what sorts is still of use: each value has the name of its column beside it. */
+      & > thead [data-slot='table-head-cell'] {
+        position: static;
+        inline-size: auto;
+        max-inline-size: 100%;
+
+        &:not(:has(> [data-slot='table-sort'])) {
+          position: absolute;
+          overflow: hidden;
+          clip-path: inset(50%);
+          inline-size: 1px;
+          block-size: 1px;
+        }
+      }
+
+      & :is([data-slot='table-cell'], [data-slot='table-empty']) {
+        grid-column: 1 / -1;
+        min-inline-size: 0;
+      }
+
+      /* Not the columns that `data-hide-below` leaves out. */
+      & [data-slot='table-cell']:not([data-hide-below]) {
+        display: flex;
+        gap: var(--ui-space-md);
+        align-items: center;
+        inline-size: auto;
+        block-size: auto;
+        text-align: start;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      /* The name of the row, or controls in a column without a name. A finger must not hit the next row. */
+      & [data-slot='table-cell']:not([data-label]) {
+        min-block-size: var(--ui-target-size);
+      }
+
+      /* The value stands at the end, also when it is a word with a badge. */
+      & [data-slot='table-cell'][data-label] {
+        text-align: end;
+
+        &::before {
+          flex: 0 1 auto;
+          max-inline-size: 60%;
+          margin-inline-end: auto;
+          text-align: start;
+          overflow-wrap: break-word;
+          content: attr(data-label);
+          content: attr(data-label) / '';
+        }
+      }
+
+      & [data-slot='table-cell'][data-row-header] {
+        grid-row: 1;
+        grid-column: 1;
+      }
+
+      & :is([data-slot='table-link'], [data-slot='table-sort']) {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: var(--ui-target-size);
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      & [data-slot='table-cell'][data-aside] {
+        grid-row: 1;
+        grid-column: 2;
+        text-align: start;
+
+        &::before {
+          content: none;
+        }
+      }
+
+      /* As long as there is room for, or nobody could compare them. The number keeps its place at the end. */
+      & [data-slot='table-cell'][data-label] > [data-slot='meter'] {
+        flex: 1 1 12rem;
+        max-inline-size: 12rem;
+      }
+
+      & > tfoot [data-slot='table-cell']:empty {
+        display: none;
+      }
+    }
+  }
+
+  /* All rows share their columns: the labels take what the longest one needs, and the values stand below each other. */
+  [data-slot='description-list'] {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    min-inline-size: 0;
+
+    &:has(> * > [data-slot='description-list-action']) {
+      grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
+    }
+  }
+
+  /* The words for screen readers stay in their row, or they make a page that scrolls wider. */
+  [data-slot='description-list-item'] {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    /* Beside a higher one the value stays with its label. */
+    align-content: start;
+    align-items: baseline;
+    min-inline-size: 0;
+
+    /* The room of a button in another row is not lost here. */
+    & > [data-slot='description-list-value']:last-child {
+      grid-column: 2 / -1;
+    }
+  }
+
+  [data-slot='description-list-label'],
+  [data-slot='description-list-value'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='description-list'][data-layout='stacked'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-slot='description-list'][data-layout='columns'] {
+    grid-template-columns: repeat(auto-fill, minmax(min(10em, 100%), 1fr));
+  }
+
+  [data-slot='description-list']:is([data-layout='stacked'], [data-layout='columns'])
+    > [data-slot='description-list-item'] {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    & > :is([data-slot='description-list-label'], [data-slot='description-list-value']:last-child) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* The language of the words says which way they go, or English in a page from right to left would read "of 640 512". */
+  :is(
+    [data-slot='formatted-number'],
+    [data-slot='relative-time'],
+    [data-slot='badge-label'],
+    [data-slot='tag-label'],
+    [data-slot='status-icon-label'],
+    [data-slot='spinner-label']
+  ) {
+    unicode-bidi: plaintext;
+  }
+
+  [data-slot='formatted-number'],
+  [data-slot='relative-time'] {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  /* A long date in a narrow panel goes on below, or its end would be gone. */
+  [data-slot='description-list-value'] > :is([data-slot='formatted-number'], [data-slot='relative-time']) {
+    white-space: normal;
+  }
+
+  [data-slot='card'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  [data-slot='card-header'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  [data-slot='card-title'],
+  [data-slot='card-description'] {
+    grid-column: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='card-actions'] {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  [data-slot='card-body'] {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  /* The link lies over the card. What people can press beside it stands above. */
+  [data-slot='card-link']::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  /* `:where()`, so that a control which has a place of its own in the card keeps it. */
+  :where(
+    [data-slot='card'][data-pressable]
+      :is(a, button, input, select, textarea, label, summary, [tabindex]):not([data-slot='card-link'])
+  ) {
+    position: relative;
+    z-index: 1;
+  }
+
+  [data-slot='separator'] {
+    flex: none;
+    align-self: stretch;
+
+    &[data-labelled] {
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  [data-slot='separator-label'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  [data-slot='heading'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-wrap-style: balance;
+  }
+
+  [data-slot='heading'][id] {
+    scroll-margin-block-start: calc(var(--ui-sticky-offset) + var(--ui-space-md));
+  }
+
+  [data-slot='link'] {
+    position: relative;
+    overflow-wrap: break-word;
+  }
+
+  [data-slot='link-icon'] {
+    inline-size: 0.85em;
+    block-size: 0.85em;
+    vertical-align: baseline;
+  }
+
+  [data-slot='collapsible'],
+  [data-slot='accordion-item'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='collapsible-header'] {
+    display: flex;
+    align-items: center;
+
+    & > :first-child {
+      flex: 1;
+      min-inline-size: 0;
+      margin: 0;
+      font: inherit;
+    }
+  }
+
+  [data-slot='collapsible-trigger'] {
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: var(--ui-target-size);
+  }
+
+  [data-slot='collapsible-title'] {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='collapsible-meta'],
+  [data-slot='collapsible-actions'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  /* A long one leaves room for the title. */
+  [data-slot='collapsible-meta'] {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 50%;
+    overflow-wrap: anywhere;
+  }
+
+  /* The panel cuts off what is wider, and nobody could scroll to the end of an address. */
+  [data-slot='collapsible-content'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The browser hides what is in a closed panel by itself, and must be able to find words in it. */
+  [data-slot='collapsible-panel'] {
+    overflow: hidden;
+  }
+
+  [data-panel-open] > [data-slot='collapsible-icon'] {
+    rotate: 90deg;
+  }
+
+  [data-panel-open] > [data-slot='collapsible-icon']:dir(rtl) {
+    rotate: -90deg;
+  }
+
+  /* Base UI says most of this in a style of its own, and a strict content policy blocks that in the HTML of a server. */
+  [data-slot='scroll-area'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-block-size: 100%;
+  }
+
+  [data-slot='scroll-area-viewport'] {
+    flex: 1 1 auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+    min-block-size: 0;
+  }
+
+  [data-slot='scroll-area'][data-scrolls='vertical'] [data-slot='scroll-area-content'] {
+    inline-size: 100%;
+  }
+
+  [data-slot='scroll-area-bar'] {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    touch-action: none;
+    user-select: none;
+
+    &[data-orientation='vertical'] {
+      inset-block: 0;
+      inset-inline-end: 0;
+      justify-content: center;
+    }
+
+    &[data-orientation='horizontal'] {
+      inset-block-end: 0;
+      inset-inline: 0;
+      align-items: center;
+    }
   }
 
   /* ---- Print ------------------------------------------------------------------------------------------------- */

@@ -216,7 +216,7 @@ The app loads fonts, the design only names them. Weights: 400, 500, 600. Never 7
 | Reading, size | `text-reading-sm` 14, `text-reading-md` 16, `text-reading-lg` 18, `text-reading-xl` 22, `text-reading-2xl` 28, `text-reading-3xl` 40 |
 | Reading, line | `leading-reading-sm` 22, `leading-reading-md` 26, `leading-reading-lg` 28, `leading-reading-xl` 30, `leading-reading-2xl` 36, `leading-reading-3xl` 48 |
 | Space | `space-2xs` 2, `space-xs` 4, `space-sm` 8, `space-md` 12, `space-lg` 16, `space-xl` 24, `space-2xl` 32, `space-3xl` 48 |
-| Rows by name | `row-xs` 24, `row-sm` 28, `row-md` 36, `row-lg` 44, `row-xl` 56 |
+| Rows by name | `row-xs` 24, `row-sm` 28 (compact 24), `row-md` 36, `row-lg` 44, `row-xl` 56 |
 | Rest | `radius-full` 9999 (never animated), `icon-sm` 16, `sticky-offset` 0, `--pb-gap` 2 |
 
 ### 4.3 Sizes that change with density and touch

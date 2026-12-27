@@ -1,0 +1,118 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='card'] {
+      --_pad: 16px;
+      --_ground: transparent;
+      --_edge: var(--ui-color-border);
+
+      border: 1px solid var(--_edge);
+      border-radius: var(--ui-radius-lg);
+      background: var(--_ground);
+      color: var(--ui-color-text);
+
+      &[data-padding='sm'] {
+        --_pad: 10px;
+      }
+
+      &[data-variant='raised'] {
+        --_ground: var(--ui-color-raised);
+        --_edge: var(--ui-color-separator);
+
+        box-shadow: var(--ui-shadow-raised);
+      }
+
+      &[data-variant='sunken'] {
+        --_ground: var(--ui-color-sunken);
+        --_edge: transparent;
+      }
+
+      &[data-pressable] {
+        transition: border-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+        &:is(:hover, [data-look='hover']) {
+          --_edge: var(--ui-color-border-control);
+
+          transition-duration: 0s;
+        }
+
+        &:is([data-look='active'], :has([data-slot='card-link']:active)) {
+          background: linear-gradient(var(--ui-color-active), var(--ui-color-active)), var(--_ground);
+        }
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-accent-tint);
+        --_edge: var(--ui-color-accent);
+      }
+
+      @media (forced-colors: active) {
+        &[data-selected] {
+          outline: 2px solid Highlight;
+        }
+      }
+    }
+
+    [data-slot='card-header'] {
+      column-gap: 8px;
+      padding: var(--_pad);
+
+      &:not(:last-child) {
+        padding-block-end: 0;
+      }
+    }
+
+    [data-slot='card-title'] {
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='card-link'] {
+      outline: none;
+      cursor: pointer;
+
+      &::after {
+        inset: -1px;
+        border-radius: var(--ui-radius-lg);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::after {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+    }
+
+    [data-slot='card-description'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* @unstyled card-actions: the buttons in it have the looks */
+    [data-slot='card-body'] {
+      padding: var(--_pad);
+
+      [data-padding='none'] > & {
+        padding: 0;
+      }
+
+      /* The words of a table begin below the title. */
+      [data-padding='none'] > & > [data-slot='table'] {
+        padding-inline: 8px;
+      }
+
+      [data-slot='card-header'] + & {
+        margin-block-start: 10px;
+        padding-block-start: 0;
+      }
+    }
+
+    /* No line above it: it is quieter than the rest. */
+    [data-slot='card-footer'] {
+      padding: 0 var(--_pad) var(--_pad);
+      color: var(--ui-color-text-secondary);
+
+      [data-padding='none'] > & {
+        padding-block-start: var(--_pad);
+      }
+    }
+  }
+}

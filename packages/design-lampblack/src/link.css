@@ -1,0 +1,45 @@
+/* Ink in a text, with a line in the colour of the design. */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='link'] {
+      border-radius: var(--ui-radius-sm);
+      color: inherit;
+      cursor: pointer;
+      outline: none;
+      text-decoration: underline 1px var(--ui-color-link);
+      text-underline-offset: 0.22em;
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-link);
+      }
+
+      &[data-appearance='quiet'] {
+        color: var(--ui-color-text-secondary);
+        text-decoration-color: transparent;
+
+        &:is(:hover, [data-look='hover'], :focus-visible, [data-look='focus']) {
+          color: var(--ui-color-text);
+          text-decoration-color: currentColor;
+        }
+      }
+
+      &:is(:active, [data-look='active']) {
+        color: var(--ui-color-link);
+        text-decoration-thickness: 2px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      @media (forced-colors: active) {
+        text-decoration-color: currentColor;
+      }
+    }
+
+    [data-slot='link-icon'] {
+      margin-inline-start: 0.2em;
+    }
+  }
+}

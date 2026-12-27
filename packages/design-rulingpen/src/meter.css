@@ -1,0 +1,112 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A dimension line: a tick at both ends, a thin line between them, and a bar as long as the value. */
+    [data-slot='meter'] {
+      --_ink: var(--ui-color-border-control);
+      --_tick: 13px;
+      --_bar: 7px;
+
+      gap: 4px 10px;
+
+      &[data-size='sm'] {
+        --_tick: 11px;
+        --_bar: 5px;
+
+        row-gap: 2px;
+      }
+
+      /* Over the limit the whole measure is drawn in red. */
+      &[data-tone='danger'] {
+        --_ink: var(--rp-pencil);
+      }
+    }
+
+    [data-slot='meter-label'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+
+      [data-size='sm'] > & {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='meter-value'] {
+      gap: 6px;
+      font-family: var(--ui-font-mono);
+
+      [data-size='sm'][data-labelled] > & {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      /* Below each other the lines stay as long as each other. */
+      > bdi {
+        min-inline-size: 4ch;
+        text-align: end;
+      }
+
+      [data-tone='success'] > & {
+        font-weight: var(--ui-weight-medium);
+      }
+
+      :is([data-tone='warning'], [data-tone='danger']) > & > [data-slot='icon'] {
+        color: var(--rp-pencil);
+      }
+
+      [data-tone='warning'] > & > :last-child:not([data-slot='icon']) {
+        text-decoration: underline 2px var(--rp-pencil);
+        text-decoration-skip-ink: none;
+        text-underline-offset: 3px;
+      }
+
+      [data-tone='danger'] > & {
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-medium);
+      }
+    }
+
+    /* All of it is lines and no ground, so that the colours of the system keep it. */
+    [data-slot='meter-track'] {
+      block-size: var(--_tick);
+
+      &::before,
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-inline: 1px solid var(--_ink);
+        content: '';
+      }
+
+      &::after {
+        inset-block-start: calc((var(--_tick) - 1px) / 2);
+        border-inline: 0;
+        border-block-start: 1px solid var(--_ink);
+      }
+    }
+
+    [data-slot='meter-indicator'] {
+      /* Never less than a line when there is something, and nearly full is not full. */
+      min-inline-size: min(5px, var(--ui-part, 0) * 9999px);
+      max-inline-size: calc(100% - min(5px, (1 - var(--ui-part, 0)) * 9999px));
+      block-size: 0;
+      margin-block-start: calc((var(--_tick) - var(--_bar)) / 2);
+      border-block-start: var(--_bar) solid var(--_ink);
+    }
+
+    [data-slot='meter-message'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-tone='danger'] > & {
+        color: var(--ui-color-danger-text);
+      }
+    }
+  }
+}

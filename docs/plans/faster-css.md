@@ -1,6 +1,6 @@
 # Faster CSS: classes in what is built
 
-Not done yet. Measured on 27 December 2026 on `/kit`: 17,000 elements, the CSS of all six designs loaded, time to give the
+Not now, see the end. Measured on 27 December 2026 on `/kit`: 17,000 elements, the CSS of all six designs loaded, time to give the
 whole page its style again.
 
 |                      | `[data-slot='x']`, as now | `.ui-x` |
@@ -22,4 +22,16 @@ a `data-slot` is held against every rule about any slot. An app has one design, 
   exactly the class of its slot.
 - `structure.css` as well. An app that uses `[data-slot]` in its own CSS must notice nothing.
 
-Decide with the page that has a table of 500 rows, in WebKit, with one design.
+## Decision of 27 December 2026: not now
+
+The page Fleet with 504 rows and 13,000 elements, with the CSS of one design, as in an app. Time to give the whole page its
+style again, lowest and highest of four designs:
+
+|          | `[data-slot='x']`, as now | `.ui-x`       |
+| -------- | ------------------------- | ------------- |
+| WebKit   | 0.44 to 0.51 s            | 0.12 to 0.14 s |
+| Chromium | 0.44 to 0.52 s            | 0.30 to 0.33 s |
+
+Half a second for a table that no app should draw as a whole is not worth a second name for each part of a component. The
+slow cases were pages with the CSS of six designs. The showcase loads one design now, and so do the tests (`wearOnly` in
+`tests/support/designs.ts`). Look again when `DataTable`, which draws only the rows on the screen, feels slow.

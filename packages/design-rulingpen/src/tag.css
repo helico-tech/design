@@ -1,0 +1,176 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A label on a drawing: a box with a strip in the coloured pencil. The strip is as wide as the hatch of what is chosen. */
+    [data-slot='tag'] {
+      --_line: var(--rp-line-field);
+      --_height: 24px;
+
+      min-block-size: var(--_height);
+      border: 1px solid var(--_line);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-size='sm'] {
+        --_height: 20px;
+
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &:has([data-slot='tag-button']:is(:hover, [data-look='hover'])):not([data-disabled]) {
+        --_line: var(--ui-color-border-control);
+      }
+
+      /* A thick frame, and the hatch at the end of the words that every chosen thing has. */
+      &[data-selected] {
+        --_line: var(--ui-color-border-control);
+
+        outline: 1px solid var(--_line);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-disabled] {
+        --_line: var(--rp-line-off);
+
+        border-style: dashed;
+        /* Words that nobody can press must still be easy to read. */
+        color: var(--ui-color-text-secondary);
+
+        &[data-selected] {
+          outline-style: dashed;
+        }
+      }
+
+      /* Without a strip or a picture the words begin where they begin in a small button. */
+      > [data-slot='tag-label']:first-child,
+      > [data-slot='tag-icon']:first-child {
+        margin-inline-start: 7px;
+      }
+
+      > [data-slot='tag-label']:last-child {
+        margin-inline-end: 8px;
+      }
+    }
+
+    [data-slot='tag-button'] {
+      align-self: stretch;
+      padding-inline: 7px 8px;
+      cursor: pointer;
+      outline: none;
+
+      &:has(> [data-slot='tag-mark']) {
+        padding-inline-start: 0;
+      }
+
+      /* The hatch stands in the first cell of the box, before the coloured strip. */
+      [data-selected] > &::before {
+        align-self: stretch;
+        flex: none;
+        inline-size: 9px;
+        margin-inline: -7px 7px;
+        border-inline-end: 1px solid;
+        background: var(--rp-hatch);
+        content: '';
+      }
+
+      [data-selected] > &:has(> [data-slot='tag-mark'])::before {
+        margin-inline: 0;
+      }
+
+      &:is(:hover, [data-look='hover']):not(:disabled) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']):not(:disabled) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &:disabled {
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='tag-mark'] {
+      align-self: stretch;
+      inline-size: 8px;
+      margin-inline-end: 7px;
+      /* A line and no ground: the colours of the system keep it. */
+      border-inline-start: 8px solid var(--ui-category-fill, var(--ui-color-border));
+
+      [data-disabled] & {
+        opacity: 0.5;
+      }
+    }
+
+    [data-slot='tag-icon'] {
+      margin-inline-end: 5px;
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] & {
+        color: inherit;
+      }
+    }
+
+    /* The place to press is larger than the tag, so what one sees is a square of the height of the tag. */
+    [data-slot='tag-remove'] {
+      margin-inline: calc((24px - var(--ui-target-size)) / 2) max((22px - var(--ui-target-size)) / 2, -4px);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: calc(var(--_height) - 6px);
+        block-size: calc(var(--_height) - 6px);
+        padding: 2px;
+      }
+
+      &:is(:hover, [data-look='hover']):not(:disabled) > [data-slot='icon'] {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']):not(:disabled) > [data-slot='icon'] {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      /* Around the cross, and not around the larger place that a finger can hit. */
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: calc((var(--_height) - 4px - var(--ui-target-size)) / 2);
+      }
+
+      &:disabled {
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='tag-label'] {
+      padding-block: 1px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='tag'][data-selected]:not([data-disabled]) {
+        --_line: Highlight;
+        --ui-color-text-secondary: HighlightText;
+        --ui-color-focus: CanvasText;
+
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='tag'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

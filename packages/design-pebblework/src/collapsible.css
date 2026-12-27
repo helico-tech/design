@@ -1,0 +1,103 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* @unstyled collapsible: only the row that people press has a ground */
+
+    [data-slot='collapsible-header'] {
+      gap: 4px;
+    }
+
+    [data-slot='collapsible-trigger'] {
+      --_face: transparent;
+      --_out: 8px;
+      --_ring: 2px;
+
+      gap: 8px;
+      min-block-size: max(var(--ui-control-md), var(--ui-target-size));
+      padding-block: 4px;
+      border-radius: var(--ui-radius-md);
+      outline: none;
+      background: var(--_face);
+      /* It reaches out at both sides, so that the words stand below the other words of the page. A shadow makes nothing
+         wider, so no box around it begins to scroll. */
+      box-shadow:
+        calc(-1 * var(--_out)) 0 var(--_face),
+        var(--_out) 0 var(--_face);
+      cursor: pointer;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+
+        border-radius: var(--ui-radius-sm);
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: var(--_ring);
+      }
+
+      &[data-disabled] {
+        --_face: transparent;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+
+        > * {
+          color: inherit;
+        }
+      }
+    }
+
+    [data-slot='collapsible-icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+      color: var(--ui-color-text-secondary);
+      transition: rotate var(--ui-duration-base) var(--pb-ease-spring);
+    }
+
+    /* It points at what has opened, in the colour of the words. */
+    [data-slot='collapsible-trigger'][data-panel-open] > [data-slot='collapsible-icon'] {
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='collapsible-title'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='collapsible-meta'] {
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='collapsible-panel'] {
+      block-size: var(--collapsible-panel-height, var(--accordion-panel-height));
+      transition: block-size var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        block-size: 0;
+      }
+    }
+
+    /* Below the words of the title, not below the arrow. */
+    [data-slot='collapsible-content'] {
+      padding-block: 4px 16px;
+      padding-inline-start: calc(var(--ui-icon-sm) + 8px);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='collapsible-trigger'][data-disabled] {
+        color: GrayText;
+      }
+
+      [data-slot='collapsible-trigger']:is(:hover, [data-look='hover']):not([data-disabled], :focus-visible) {
+        outline: 1px solid Highlight;
+      }
+    }
+  }
+}

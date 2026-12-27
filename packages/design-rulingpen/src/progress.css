@@ -1,0 +1,125 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A box that is filled with hatch from its start, as a surface that is being cut. Work, and no measure: so no ticks. */
+    [data-slot='progress'] {
+      --_height: 10px;
+
+      gap: 4px 10px;
+
+      &[data-size='sm'] {
+        --_height: 7px;
+      }
+
+      &[data-size='lg'] {
+        --_height: 16px;
+      }
+    }
+
+    [data-slot='progress-label'] {
+      [data-size='sm'] > & {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='progress-value'] {
+      font-family: var(--ui-font-mono);
+
+      [data-size='sm'] > & {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='progress-track'] {
+      block-size: var(--_height);
+
+      &::after {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--ui-color-border-control);
+        content: '';
+      }
+
+      /* Nobody knows how long: the box is not certain, and the hatch in it is thin. */
+      &[data-indeterminate]::after {
+        border-style: dashed;
+      }
+    }
+
+    [data-slot='progress-indicator'] {
+      background: var(--rp-hatch);
+      color: var(--ui-color-border-control);
+
+      /* The edge of what is cut, but not where nothing is cut yet. */
+      box-shadow: inset -1px 0 currentColor;
+
+      &:dir(rtl) {
+        box-shadow: inset 1px 0 currentColor;
+      }
+
+      &[data-complete] {
+        background: var(--rp-hatch-dense);
+        box-shadow: none;
+      }
+
+      &[data-indeterminate] {
+        inline-size: 100%;
+        box-shadow: none;
+        opacity: 0.45;
+      }
+    }
+
+    [data-slot='progress'][data-shape='ring'] {
+      --_ring: 24px;
+      --_rest: 1.4;
+      --_done: 5.4;
+
+      gap: 0 10px;
+
+      &[data-size='sm'] {
+        --_ring: 16px;
+        --_rest: 2;
+        --_done: 6;
+      }
+
+      &[data-size='lg'] {
+        --_ring: 44px;
+        --_rest: 0.8;
+        --_done: 4.4;
+      }
+    }
+
+    [data-slot='progress-ring'] {
+      inline-size: var(--_ring);
+      block-size: var(--_ring);
+
+      [data-indeterminate] > & {
+        animation: ui-spin calc(var(--ui-duration-slow) * 10) linear infinite;
+      }
+    }
+
+    [data-slot='progress-ring-rest'] {
+      stroke: var(--ui-color-border-control);
+      stroke-width: var(--_rest);
+    }
+
+    [data-slot='progress-ring-value'] {
+      stroke: var(--ui-color-border-control);
+      stroke-width: var(--_done);
+    }
+
+    @media (forced-colors: active) {
+      /* This mode takes a hatch away. */
+      [data-slot='progress-indicator'] {
+        background: CanvasText;
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='progress-ring'] > * {
+        stroke: CanvasText;
+      }
+    }
+  }
+}

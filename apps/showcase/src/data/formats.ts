@@ -3,3 +3,6 @@ export const euros: Intl.NumberFormatOptions = { style: 'currency', currency: 'E
 
 /** Of 1, so 0.45 is 45%. */
 export const percent: Intl.NumberFormatOptions = { style: 'percent' };
+
+/** What is left in a tank. */
+export const liters: Intl.NumberFormatOptions = { style: 'unit', unit: 'liter' };

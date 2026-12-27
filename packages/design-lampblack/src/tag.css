@@ -1,0 +1,184 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='tag'] {
+      --_pad: 9px;
+      --_edge: var(--ui-color-border);
+      --_ground: transparent;
+      --_ink: var(--ui-color-text-secondary);
+
+      border-radius: var(--ui-radius-full);
+      background: var(--_ground);
+      box-shadow: inset 0 0 0 1px var(--_edge);
+      color: var(--_ink);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: 24px;
+      transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:not(:has(> [data-slot='tag-button'])) {
+        gap: 6px;
+        padding-inline: var(--_pad);
+      }
+
+      &:has(> [data-slot='tag-remove']) {
+        padding-inline-end: 0;
+      }
+
+      &[data-size='sm'] {
+        --_pad: 7px;
+
+        font-size: var(--ui-text-ui-xs);
+        line-height: 20px;
+      }
+
+      /* A finger leaves `:hover` behind. */
+      @media (hover: hover) {
+        &:has(> [data-slot='tag-button']:is(:hover, [data-look='hover'])):not([data-disabled]) {
+          --_edge: var(--ui-color-border-control);
+
+          --_ink: var(--ui-color-text);
+        }
+      }
+
+      &:has(> [data-slot='tag-button']:is(:active, [data-look='active'])):not([data-disabled]) {
+        --_ground: var(--ui-color-active);
+
+        --_ink: var(--ui-color-text);
+      }
+
+      /* Ink on a darker ground, with a clear edge. */
+      &[data-selected] {
+        --_ground: var(--lb-fill-active);
+        --_edge: var(--ui-color-text);
+
+        --_ink: var(--ui-color-text);
+      }
+
+      &[data-disabled] {
+        --_edge: var(--ui-color-separator);
+
+        --_ink: var(--ui-color-text-disabled);
+
+        /* Words that nobody can press anyway stay easy to read. */
+        &:not(:has(> [data-slot='tag-button'])) {
+          --_ink: var(--ui-color-text-secondary);
+
+          background: var(--lb-fill);
+        }
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+
+        &[data-selected] {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+
+        &[data-disabled] {
+          outline-color: GrayText;
+          background: Canvas;
+          color: GrayText;
+        }
+
+        &[data-selected][data-disabled] {
+          outline-width: 3px;
+        }
+      }
+    }
+
+    [data-slot='tag-button'] {
+      gap: 6px;
+      padding-inline: var(--_pad);
+      border-radius: inherit;
+      outline: none;
+      cursor: pointer;
+
+      &:not(:only-child) {
+        padding-inline-end: 0;
+      }
+
+      &:disabled {
+        cursor: default;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='tag-mark'] {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--ui-category-line);
+
+      [data-disabled] & {
+        opacity: 0.4;
+      }
+
+      @media (forced-colors: active) {
+        border: 4px solid currentColor;
+      }
+    }
+
+    [data-slot='tag'][data-size] [data-slot='tag-icon'] {
+      inline-size: 12px;
+      block-size: 12px;
+    }
+
+    /* @unstyled tag-label: the words take everything from the chip */
+    [data-slot='tag-remove'] {
+      outline: none;
+      cursor: pointer;
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+        border-radius: 50%;
+      }
+
+      &:is(:hover, [data-look='hover']) > [data-slot='icon'] {
+        background: var(--lb-fill-hover);
+        box-shadow: 0 0 0 2px var(--lb-fill-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) > [data-slot='icon'] {
+        background: var(--lb-fill-active);
+        box-shadow: 0 0 0 2px var(--lb-fill-active);
+        color: var(--ui-color-text);
+      }
+
+      /* Around the cross, and not around the place to press, which is higher than the tag. */
+      &:is(:focus-visible, [data-look='focus'])::after {
+        position: absolute;
+        inline-size: 14px;
+        block-size: 14px;
+        border-radius: 50%;
+        outline: 2px solid var(--ui-color-focus);
+        content: '';
+      }
+
+      &:disabled > [data-slot='icon'] {
+        background: none;
+        box-shadow: none;
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='tag-group'] {
+      /* The tags are higher than their words, so the lines can stand closer. */
+      row-gap: max(var(--ui-space-xs), var(--ui-target-size) - 24px);
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-md);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+  }
+}

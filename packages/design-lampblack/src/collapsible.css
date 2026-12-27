@@ -1,0 +1,96 @@
+/* @unstyled open: the arrow turns */
+/* @unstyled collapsible: its title and its content have the looks */
+/* @unstyled collapsible-header: the title fills it */
+/* A quiet title. The arrow follows the word, as in the sidebar. */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='collapsible-trigger'] {
+      --_face: transparent;
+      --_out: 8px;
+
+      gap: 4px;
+      min-block-size: max(var(--ui-row-sm), var(--ui-target-size));
+      padding-block: 4px;
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      background: var(--_face);
+      /* It reaches out at both sides, so that the words stand below the other words of the page. A shadow makes nothing
+         wider, so no box around it begins to scroll. */
+      box-shadow:
+        calc(-1 * var(--_out)) 0 var(--_face),
+        var(--_out) 0 var(--_face);
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &[data-disabled] {
+        --_face: transparent;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+
+        > * {
+          color: inherit;
+        }
+
+        @media (forced-colors: active) {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='collapsible-icon'] {
+      order: 1;
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+      transition: rotate var(--ui-duration-fast) var(--ui-ease-standard);
+    }
+
+    [data-slot='collapsible-title'] {
+      flex: 0 1 auto;
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='collapsible-meta'] {
+      flex-shrink: 0;
+      order: 2;
+      margin-inline-start: auto;
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='collapsible-panel'] {
+      block-size: var(--collapsible-panel-height);
+      transition: block-size var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      [data-slot='accordion-item'] > & {
+        block-size: var(--accordion-panel-height);
+      }
+
+      &:is([data-starting-style], [data-ending-style]) {
+        block-size: 0;
+      }
+    }
+
+    [data-slot='collapsible-content'] {
+      padding-block: 4px 12px;
+    }
+  }
+}

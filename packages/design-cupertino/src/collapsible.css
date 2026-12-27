@@ -1,0 +1,85 @@
+/* @unstyled hover: a title on a Mac does not react to the pointer before it is pressed */
+/* @unstyled collapsible: its title and its content have the looks */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='collapsible-header'] {
+      gap: 4px;
+      min-block-size: var(--ui-row-md);
+    }
+
+    [data-slot='collapsible-trigger'] {
+      gap: 6px;
+      min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+      padding-block: 4px;
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+
+      &:is(:active, [data-look='active']):not([data-disabled]) > [data-slot='collapsible-icon'] {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+
+        > * {
+          color: inherit;
+        }
+
+        @media (forced-colors: active) {
+          color: GrayText;
+        }
+      }
+    }
+
+    /* A small arrow before the title, that turns down. */
+    [data-slot='collapsible-icon'] {
+      inline-size: 12px;
+      block-size: 12px;
+      color: var(--ui-color-text-secondary);
+      transition: rotate var(--ui-duration-base) var(--ui-ease-standard);
+
+      svg {
+        stroke-width: 3;
+      }
+    }
+
+    [data-slot='collapsible-title'] {
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='collapsible-meta'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='collapsible-panel'] {
+      block-size: var(--collapsible-panel-height);
+      transition: block-size var(--ui-duration-base) var(--ui-ease-standard);
+
+      [data-slot='accordion-item'] > & {
+        block-size: var(--accordion-panel-height);
+      }
+
+      &:is([data-starting-style], [data-ending-style]) {
+        block-size: 0;
+      }
+    }
+
+    /* Below the words of the title. */
+    [data-slot='collapsible-content'] {
+      padding-block: 2px 10px;
+      padding-inline-start: 18px;
+    }
+  }
+}

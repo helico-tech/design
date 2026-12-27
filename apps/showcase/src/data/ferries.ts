@@ -3,7 +3,7 @@
  * Fixed values, so that screenshots are the same on every run.
  */
 
-export type CrossingStatus = 'boarding' | 'cancelled' | 'delayed' | 'onTime';
+export type CrossingStatus = 'boarding' | 'cancelled' | 'delayed' | 'departed' | 'onTime';
 
 export interface Crossing {
   id: string;
@@ -116,6 +116,45 @@ export const crossings: readonly Crossing[] = [
   },
 ];
 
+const left = { from: 'Veldhaven', status: 'departed', delay: 0, notice: '' } as const;
+
+/** What sailed this morning, before the ones in `crossings`. */
+export const departed: readonly Crossing[] = [
+  {
+    ...left,
+    id: '0720-sundholm',
+    time: '07:20',
+    to: 'Sundholm',
+    ship: 'Meridiaan',
+    berth: '4',
+    passengers: 604,
+    cars: 97,
+    captain: 'Ines Achterberg',
+  },
+  {
+    ...left,
+    id: '1045-lisse',
+    time: '10:45',
+    to: 'Lisse aan Zee',
+    ship: 'Tij',
+    berth: '2',
+    passengers: 187,
+    cars: 0,
+    captain: 'Yuki Hoshino',
+  },
+  {
+    ...left,
+    id: '1330-oosterbaai',
+    time: '13:30',
+    to: 'Oosterbaai',
+    ship: 'Zilvermeeuw',
+    berth: '1',
+    passengers: 342,
+    cars: 31,
+    captain: 'Amara Nwosu',
+  },
+];
+
 export interface LogEntry {
   /** Local time in 24 hours. */
   time: string;
@@ -126,6 +165,15 @@ export interface LogEntry {
 
 /** What happened to a crossing, by its id. Oldest first. */
 export const logs: Readonly<Record<string, readonly LogEntry[]>> = {
+  '0720-sundholm': [
+    { time: '06:50', text: 'Boarding started.', message: true },
+    { time: '07:21', text: 'Left berth 4.', message: false },
+  ],
+  '1045-lisse': [{ time: '10:45', text: 'Left berth 2.', message: false }],
+  '1330-oosterbaai': [
+    { time: '13:25', text: 'Waited for a bus with 40 people.', message: false },
+    { time: '13:34', text: 'Left berth 1.', message: false },
+  ],
   '1615-oosterbaai': [
     { time: '15:20', text: 'Tij arrived at berth 2.', message: false },
     { time: '15:45', text: 'Boarding started.', message: true },

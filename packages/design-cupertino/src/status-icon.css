@@ -1,0 +1,49 @@
+/* @unstyled status-icon-label: the mark has the colour, and the words are as dark as the words around them */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='status-icon'] {
+      --_mark: var(--ui-color-gray-line);
+
+      gap: 5px;
+
+      &[data-tone='info'] {
+        --_mark: var(--ui-color-blue-line);
+      }
+
+      &[data-tone='success'] {
+        --_mark: var(--ui-color-green-line);
+      }
+
+      &[data-tone='warning'] {
+        --_mark: var(--ui-color-orange-line);
+      }
+
+      &[data-tone='danger'] {
+        --_mark: var(--ui-color-danger);
+      }
+
+      &[data-size='sm'] {
+        gap: 4px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    /* A little less than the line, as the marks in the lists of a Mac. */
+    [data-slot='status-icon'] > [data-slot='status-icon-mark'] {
+      color: var(--_mark);
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      [data-size='sm'] > & > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+    }
+  }
+}

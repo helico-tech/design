@@ -1,0 +1,91 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A note on the sheet: a thin frame, a strip of hatch at its start, and words that are always ink. */
+    [data-slot='banner'] {
+      --_line: var(--rp-line-field);
+      --_mark: var(--ui-color-border-control);
+
+      gap: 8px 12px;
+      padding: 10px 14px;
+      padding-inline-start: calc(var(--rp-strip) + 14px);
+      border: 1px solid var(--_line);
+      color: var(--ui-color-text);
+
+      &::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: var(--rp-strip);
+        border-inline-end: 1px solid var(--_line);
+        background: var(--rp-hatch);
+        color: var(--_mark);
+        content: '';
+      }
+
+      &[data-tone='success'] {
+        --_line: var(--ui-color-border-control);
+      }
+
+      /* Watch this: the frame stays ink, and the pencil marks its edge. */
+      &[data-tone='warning'] {
+        --_line: var(--ui-color-border-control);
+        --_mark: var(--rp-pencil);
+      }
+
+      &[data-tone='danger'] {
+        --_line: var(--rp-pencil);
+        --_mark: var(--rp-pencil);
+
+        &::before {
+          background: var(--rp-hatch-dense);
+        }
+      }
+
+      /* Only a remark: an empty strip. */
+      &[data-tone='neutral']::before {
+        background: none;
+      }
+
+      /* From edge to edge of the sheet, so only the lines above and below are left. */
+      &[data-placement='page'] {
+        border-inline: 0;
+      }
+    }
+
+    [data-slot='banner-icon'] {
+      color: var(--_mark);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-leading-ui-md);
+      }
+    }
+
+    [data-slot='banner-title'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='banner-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='banner-actions'] {
+      gap: var(--ui-space-md);
+      margin-block: -4px;
+
+      [data-slot='banner-content']:has(> [data-slot='banner-description']) + & {
+        align-self: center;
+      }
+    }
+
+    [data-slot='banner-dismiss'] {
+      margin-block: calc((var(--ui-leading-ui-md) - var(--ui-target-size)) / 2);
+      margin-inline-end: -6px;
+    }
+  }
+}

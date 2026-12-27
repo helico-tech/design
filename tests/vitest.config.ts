@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { playwright, type PlaywrightProviderOptions } from '@vitest/browser-playwright';
 import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { baseUiParts } from '../tools/design-build/src/base-ui.ts';
 import { fencePlugin } from '../tools/design-build/src/fence.ts';
 import { withWebKit } from './support/browsers.ts';
 import { emulateMedia, movePointerAway } from './support/commands.ts';
@@ -36,9 +37,9 @@ export default defineConfig({
         // The same step as in the build, so that the tests see the CSS that an app gets.
         css: { postcss: { plugins: [fencePlugin] } },
         server: { fs: { allow: ['..'] } },
-        // Found late, a dependency makes the page reload in the middle of a test.
         optimizeDeps: {
           include: [
+            ...baseUiParts,
             '@helico-tech/ui > @base-ui/react > use-sync-external-store/shim',
             'axe-core',
             'react-dom/client',

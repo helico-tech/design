@@ -192,6 +192,7 @@
     --ui-control-md: 32px;
     --ui-pane-padding: 16px;
     --ui-row: 32px;
+    --ui-row-sm: 24px;
   }
 
   [data-design='switchyard']:where([data-density='relaxed']) {

@@ -1,0 +1,94 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* An empty yard: the dots of the ground, and one tile on it. */
+    [data-slot='empty-state'] {
+      --_tile: 48px;
+      --_glyph: 22px;
+
+      padding: 40px 20px;
+      border-radius: var(--ui-radius-xl);
+      /* The dots go away towards the words, which need a quiet ground. */
+      background:
+        radial-gradient(closest-side, var(--ui-color-surface) 45%, transparent),
+        radial-gradient(circle, var(--sy-dot) 1px, transparent 1.5px) center / 20px 20px,
+        var(--ui-color-surface);
+      box-shadow: inset 0 0 0 1px var(--ui-color-border);
+
+      &[data-size='sm'] {
+        --_tile: 32px;
+        --_glyph: 16px;
+
+        padding: 16px 12px;
+        background: none;
+        box-shadow: none;
+      }
+
+      &[data-size='lg'] {
+        --_tile: 64px;
+        --_glyph: 28px;
+
+        padding-block: 72px;
+      }
+    }
+
+    [data-slot='empty-state-icon'] {
+      inline-size: var(--_tile);
+      block-size: var(--_tile);
+      margin-block-end: 14px;
+      padding: calc((var(--_tile) - var(--_glyph)) / 2);
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-control);
+      color: var(--ui-color-text-secondary);
+      stroke-width: 1.75;
+
+      [data-size='sm'] > & {
+        margin-block-end: 8px;
+        border-radius: var(--ui-radius-lg);
+      }
+
+      [data-kind='error'] > & {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='empty-state-title'] {
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+
+      [data-size='sm'] > & {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      [data-size='lg'] > & {
+        font-size: var(--ui-text-ui-xl);
+        letter-spacing: -0.01em;
+        line-height: var(--ui-leading-ui-xl);
+      }
+    }
+
+    [data-slot='empty-state-description'] {
+      margin-block-start: 4px;
+      max-inline-size: 46ch;
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='empty-state-actions'] {
+      margin-block-start: 16px;
+
+      [data-size='sm'] > & {
+        margin-block-start: 10px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='empty-state-icon'] {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+}

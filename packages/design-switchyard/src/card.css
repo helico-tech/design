@@ -1,0 +1,146 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /*
+     * The tray card, as a form section: the tray carries the name, the actions and the foot, the sheet in it the content.
+     * 12 px outside, 4 px between, 8 px inside: the corners share one centre.
+     */
+    [data-slot='card'] {
+      --_pad: 16px;
+      --_tray: var(--ui-color-raised);
+      --_sheet: var(--ui-color-surface);
+      --_sheet-edge: var(--ui-shadow-raised);
+      --_veil: transparent;
+
+      padding: 3px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-xl);
+      background:
+        linear-gradient(var(--_veil) 0 0) border-box,
+        var(--_tray) border-box;
+      box-shadow: var(--ui-shadow-raised);
+
+      /* One sheet that lies on top. */
+      &[data-variant='raised'] {
+        --_tray: var(--ui-color-surface);
+        --_sheet: transparent;
+        --_sheet-edge: none;
+
+        box-shadow: var(--ui-shadow-overlay);
+      }
+
+      /* A place in the page, without a sheet of its own. */
+      &[data-variant='sunken'] {
+        /* What is grey itself would be lost on this ground. */
+        --ui-color-gray-muted: var(--ui-color-surface);
+        --_tray: var(--ui-color-sunken);
+        --_sheet: transparent;
+        --_sheet-edge: none;
+
+        box-shadow: 0 0 0 1px var(--ui-color-border);
+      }
+
+      &[data-padding='sm'] {
+        --_pad: 12px;
+      }
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &[data-pressable]:is(:has([data-slot='card-link']:active), [data-look='active']) {
+        --ui-color-text-secondary: var(--sy-strong-secondary);
+        --_veil: var(--ui-color-active);
+      }
+
+      /* The lamp of the live route, and an edge around the whole. */
+      &[data-selected] {
+        --ui-color-text-secondary: var(--sy-strong-secondary);
+        --_tray: linear-gradient(var(--ui-color-selected) 0 0) border-box, var(--ui-color-raised);
+
+        box-shadow: 0 0 0 1px var(--ui-color-brand);
+      }
+    }
+
+    [data-slot='card-header'] {
+      column-gap: 12px;
+      padding: calc(var(--_pad) * 0.6) var(--_pad);
+      /* With the sheet below it, the words stand above the words in the sheet. */
+
+      /* Without a sheet between them, one room is enough. */
+      :is([data-variant='raised'], [data-variant='sunken']) > & + [data-slot='card-body'] {
+        padding-block-start: 0;
+      }
+    }
+
+    [data-slot='card-title'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='card-link'] {
+      cursor: pointer;
+      outline: none;
+
+      &::after {
+        border-radius: var(--ui-radius-xl);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::after {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='card-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='card-actions'] {
+      display: flex;
+      gap: 4px;
+      /* It makes the line of the title no higher. */
+      margin-block: calc((var(--ui-leading-ui-md) - var(--ui-control-sm)) / 2);
+      margin-inline-end: calc(var(--_pad) * -0.4);
+    }
+
+    [data-slot='card-body'] {
+      padding: var(--_pad);
+      border-radius: var(--ui-radius-lg);
+      background: linear-gradient(var(--_veil) 0 0) var(--_sheet);
+      box-shadow: var(--_sheet-edge);
+
+      [data-padding='none'] > & {
+        padding: 0;
+      }
+
+      /* The sheet of the card is the sheet of the table. */
+      [data-padding='none'] > & > [data-slot='table'] {
+        box-shadow: none;
+      }
+    }
+
+    [data-slot='card-footer'] {
+      padding: calc(var(--_pad) * 0.55) var(--_pad) calc(var(--_pad) * 0.5);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='card'] {
+        border-color: CanvasText;
+
+        &[data-pressable]:is(:hover, [data-look='hover']) {
+          border-color: Highlight;
+        }
+
+        &[data-selected] {
+          outline: 2px solid Highlight;
+        }
+      }
+    }
+  }
+}

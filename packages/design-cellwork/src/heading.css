@@ -1,0 +1,72 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* There is one size of letters. A plate, two lines, one line or none say how much a title is above. */
+    [data-slot='heading'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
+
+      &:is([data-size='md'], [data-size='lg'], [data-size='xl']) {
+        display: flex;
+        gap: var(--cw-cell);
+        align-items: center;
+
+        &::after {
+          flex: 1;
+          min-inline-size: calc(2 * var(--cw-cell));
+          border-block-start: 1px solid var(--ui-color-border);
+          content: '';
+        }
+      }
+
+      &:is([data-size='lg'], [data-size='xl'])::after {
+        border-block-end: 1px solid var(--ui-color-border);
+        block-size: 4px;
+      }
+
+      /* The amber cell before the title of a page. */
+      &[data-size='xl']::before {
+        align-self: stretch;
+        flex: none;
+        border-inline-start: var(--cw-cell) solid var(--ui-color-accent);
+        outline: 1px solid var(--cw-accent-line);
+        outline-offset: -1px;
+        content: '';
+      }
+
+      &[data-size='sm'] {
+        text-decoration: none;
+      }
+
+      &[data-size='display'] {
+        inline-size: fit-content;
+        padding: var(--cw-half) calc(2 * var(--cw-cell)) var(--cw-half) var(--cw-cell);
+        border-inline-start: var(--cw-cell) solid var(--ui-color-accent);
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+      }
+    }
+
+    [data-slot='heading-anchor'] {
+      min-inline-size: 0;
+
+      &:is(:hover, [data-look='hover']) {
+        text-decoration: underline;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='heading'][data-size='display'] {
+        outline: 1px solid;
+      }
+    }
+  }
+}

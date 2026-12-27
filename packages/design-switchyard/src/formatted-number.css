@@ -1,0 +1,20 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='formatted-number'] {
+      font-variant-numeric: tabular-nums;
+
+      &[data-empty] {
+        color: var(--ui-color-text-tertiary);
+      }
+    }
+
+    /* @unstyled formatted-number-value: it is the number, and it has the letters of where it stands */
+
+    [data-slot='formatted-number-rest'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+    }
+  }
+}

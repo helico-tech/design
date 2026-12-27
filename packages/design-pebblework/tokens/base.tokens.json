@@ -614,6 +614,13 @@
         "value": 36,
         "unit": "px"
       }
+    },
+    "status-stone": {
+      "$type": "dimension",
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
     }
   }
 }

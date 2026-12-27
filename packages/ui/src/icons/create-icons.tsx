@@ -27,10 +27,26 @@ const lucide: Record<IconName, readonly Shape[]> = {
   ],
   decrease: [['path', 'M5 12h14']],
   disclosure: [['path', 'm9 18 6-6-6-6']],
+  empty: [
+    ['path', 'M22 12 16 12 14 15 10 15 8 12 2 12'],
+    [
+      'path',
+      'M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11',
+    ],
+  ],
+  external: [
+    ['path', 'M7 7h10v10'],
+    ['path', 'M7 17 17 7'],
+  ],
   forward: [['path', 'm9 18 6-6-6-6']],
   increase: [
     ['path', 'M5 12h14'],
     ['path', 'M12 5v14'],
+  ],
+  info: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['path', 'M12 16v-4'],
+    ['path', 'M12 8h.01'],
   ],
   inspector: [
     ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 2 }],
@@ -46,6 +62,10 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['circle', { cx: 19, cy: 12, r: 1 }],
     ['circle', { cx: 5, cy: 12, r: 1 }],
   ],
+  noAccess: [
+    ['rect', { x: 3, y: 11, width: 18, height: 11, rx: 2 }],
+    ['path', 'M7 11V7a5 5 0 0 1 10 0v4'],
+  ],
   scrollDown: [['path', 'm6 9 6 6 6-6']],
   scrollUp: [['path', 'm18 15-6-6-6 6']],
   search: [
@@ -57,7 +77,74 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 2 }],
     ['path', 'M9 3v18'],
   ],
+  sort: [
+    ['path', 'm7 15 5 5 5-5'],
+    ['path', 'm7 9 5-5 5 5'],
+  ],
+  sortAscending: [
+    ['path', 'm5 12 7-7 7 7'],
+    ['path', 'M12 19V5'],
+  ],
+  sortDescending: [
+    ['path', 'M12 5v14'],
+    ['path', 'm19 12-7 7-7-7'],
+  ],
   spinner: [['path', 'M21 12a9 9 0 1 1-6.219-8.56']],
+  statusActive: [
+    ['path', 'M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z'],
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+  ],
+  statusBacklog: [
+    ['path', 'M10.1 2.182a10 10 0 0 1 3.8 0'],
+    ['path', 'M13.9 21.818a10 10 0 0 1-3.8 0'],
+    ['path', 'M17.609 3.721a10 10 0 0 1 2.69 2.7'],
+    ['path', 'M2.182 13.9a10 10 0 0 1 0-3.8'],
+    ['path', 'M20.279 17.609a10 10 0 0 1-2.7 2.69'],
+    ['path', 'M21.818 10.1a10 10 0 0 1 0 3.8'],
+    ['path', 'M3.721 6.391a10 10 0 0 1 2.7-2.69'],
+    ['path', 'M6.391 20.279a10 10 0 0 1-2.69-2.7'],
+  ],
+  statusCancelled: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['path', 'M4.929 4.929 19.07 19.071'],
+  ],
+  statusDone: [
+    ['path', 'M18 6 7 17l-5-5'],
+    ['path', 'm22 10-7.5 7.5L13 16'],
+  ],
+  statusFailed: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['path', 'm15 9-6 6'],
+    ['path', 'm9 9 6 6'],
+  ],
+  statusLate: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['path', 'M12 6v6l4 2'],
+  ],
+  statusOff: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['path', 'M8 12h8'],
+  ],
+  statusOk: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['path', 'm16 9-5.5 5.5L8 12'],
+  ],
+  statusReview: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['path', 'M17 12h.01'],
+    ['path', 'M12 12h.01'],
+    ['path', 'M7 12h.01'],
+  ],
+  statusTodo: [['circle', { cx: 12, cy: 12, r: 10 }]],
+  success: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['path', 'm16 9-5.5 5.5L8 12'],
+  ],
+  warning: [
+    ['path', 'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'],
+    ['path', 'M12 9v4'],
+    ['path', 'M12 17h.01'],
+  ],
 };
 
 function draw(shapes: readonly Shape[], strokeWidth: number): React.ReactNode {

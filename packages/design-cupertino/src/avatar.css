@@ -1,0 +1,92 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='avatar'],
+    [data-slot='avatar-more'] {
+      --_size: 28px;
+      --_letters: 11px;
+
+      inline-size: var(--_size);
+      block-size: var(--_size);
+      border-radius: calc(var(--_size) / 2);
+      background: linear-gradient(
+        color-mix(in oklab, var(--ui-category-fill, var(--ui-color-gray-fill)) 88%, var(--ui-color-on-accent)),
+        var(--ui-category-fill, var(--ui-color-gray-fill))
+      );
+      color: var(--ui-category-on-fill, var(--ui-color-gray-on-fill));
+      font-size: var(--_letters);
+      font-weight: var(--ui-weight-medium);
+      line-height: 1;
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+    }
+
+    [data-size='xs']:is([data-slot='avatar'], [data-slot='avatar-more']) {
+      --_size: 16px;
+      --_letters: 7px;
+    }
+
+    [data-size='sm']:is([data-slot='avatar'], [data-slot='avatar-more']) {
+      --_size: 20px;
+      --_letters: 8px;
+    }
+
+    [data-size='lg']:is([data-slot='avatar'], [data-slot='avatar-more']) {
+      --_size: 40px;
+      --_letters: 16px;
+    }
+
+    [data-size='xl']:is([data-slot='avatar'], [data-slot='avatar-more']) {
+      --_size: 64px;
+      --_letters: 26px;
+    }
+
+    /* The corner of a picture of an app: a part of its size. */
+    [data-shape='square']:is([data-slot='avatar'], [data-slot='avatar-more']) {
+      border-radius: calc(var(--_size) * 0.22);
+    }
+
+    /* A picture has an edge, or a light one has no end on a white page. */
+    [data-slot='avatar-image'] {
+      border-radius: inherit;
+      outline: 0.5px solid var(--ui-color-separator);
+      outline-offset: -0.5px;
+    }
+
+    [data-slot='avatar-initials'] {
+      letter-spacing: 0.01em;
+    }
+
+    [data-slot='avatar-group'] {
+      row-gap: 4px;
+      --_lap: 2px;
+
+      padding-inline-start: var(--_lap);
+
+      /* On a small one or a square the next one would lie on the letters. */
+      &:is([data-size='xs'], [data-size='sm'], [data-shape='square']) {
+        --_lap: 0px;
+      }
+
+      > * {
+        margin-inline-start: calc(-1 * var(--_lap));
+      }
+
+      :is([data-slot='avatar'], [data-slot='avatar-more']) {
+        box-shadow: 0 0 0 1.5px var(--ui-color-surface);
+      }
+    }
+
+    [data-slot='avatar-more'] {
+      background: var(--ui-color-gray-muted);
+      color: var(--ui-color-gray-text);
+      inline-size: auto;
+      min-inline-size: var(--_size);
+      padding-inline: 4px;
+    }
+  }
+}

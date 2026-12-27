@@ -3,6 +3,7 @@
 
 @layer theme {
   [data-design='pebblework'] {
+    --pb-badge: light-dark(#5a4300, #ffdf9e);
     --pb-box-md: 20px;
     --pb-box-sm: 16px;
     --pb-cell-pad: 8px;
@@ -31,10 +32,12 @@
     --pb-nav-row: 44px;
     --pb-number: 28px;
     --pb-number-line: 36px;
+    --pb-on-badge: light-dark(#ffdf9e, #5a4300);
     --pb-on-lime: light-dark(#404c0a, #daea98);
     --pb-on-tonal: light-dark(#3d422b, #e2e5cf);
     --pb-on-tonal-on: light-dark(#ffffff, #2c311c);
     --pb-radius-inner: 4px;
+    --pb-status-stone: 28px;
     --pb-stone-pad: 20px;
     --pb-switch-md: 32px;
     --pb-switch-sm: 24px;
@@ -229,6 +232,7 @@
     --pb-number: 16px;
     --pb-number-line: 24px;
     --pb-radius-inner: 3px;
+    --pb-status-stone: 20px;
     --pb-stone-pad: 12px;
     --pb-switch-md: 20px;
     --pb-switch-sm: 16px;
@@ -252,6 +256,7 @@
     --ui-radius-sm: 4px;
     --ui-radius-xl: 20px;
     --ui-row: 28px;
+    --ui-row-sm: 24px;
     --ui-sidebar-rail-width: 56px;
     --ui-sidebar-width: 232px;
     --ui-text-ui-2xl: 24px;

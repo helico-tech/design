@@ -1,0 +1,90 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A pebble with a shape of its own for each kind of news, so that nobody needs its colour. */
+    [data-slot='status-icon'] {
+      /* In the low rows of a table the stones of two rows keep apart. */
+      --_stone: max(18px, min(var(--pb-status-stone), var(--ui-table-row, 100px) - 8px));
+      --_ground: var(--ui-color-active);
+      --_glyph: var(--ui-color-text-secondary);
+      --_shape: none;
+
+      gap: 8px;
+
+      &[data-size='sm'] {
+        --_stone: max(18px, var(--pb-status-stone) * 0.72);
+
+        gap: 6px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-tone='info'] {
+        --_ground: var(--ui-color-info-tint);
+        --_glyph: var(--ui-color-info-text);
+        --_shape: var(--pb-stone-six);
+      }
+
+      &[data-tone='success'] {
+        --_ground: var(--ui-color-success-tint);
+        --_glyph: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_ground: var(--ui-color-warning-tint);
+        --_glyph: var(--ui-color-warning-text);
+        --_shape: var(--pb-stone-three);
+      }
+
+      &[data-tone='danger'] {
+        --_ground: var(--ui-color-danger-tint);
+        --_glyph: var(--ui-color-danger-text);
+        --_shape: var(--pb-stone-four);
+      }
+
+      /* On the tint of a choice only a dark stone stands out. */
+      [data-selected] &[data-tone='warning'] {
+        --_ground: var(--pb-badge);
+        --_glyph: var(--pb-on-badge);
+      }
+    }
+
+    [data-slot='status-icon'] > [data-slot='status-icon-mark'] {
+      --pb-line: 2.6;
+
+      /* It stands beside the first line of its words and makes that line no higher. */
+      align-self: flex-start;
+      inline-size: var(--_stone);
+      block-size: var(--_stone);
+      margin-block: calc((1lh - var(--_stone)) / 2);
+      border-radius: var(--ui-radius-full);
+      background: var(--_ground);
+      clip-path: var(--_shape);
+      color: var(--_glyph);
+
+      > [data-slot='icon'] {
+        inline-size: 62%;
+        block-size: 62%;
+      }
+    }
+
+    /* Alone it stands in the middle of the line, and not on it. */
+    [data-slot='status-icon']:not(:has(> [data-slot='status-icon-label'])) {
+      vertical-align: middle;
+    }
+
+    [data-slot='status-icon'][data-tone='neutral'] > [data-slot='status-icon-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    @media (forced-colors: active) {
+      /* The shape is half of what it says, and a ground would be gone. */
+      [data-slot='status-icon'] > [data-slot='status-icon-mark'] {
+        background: CanvasText;
+        color: Canvas;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

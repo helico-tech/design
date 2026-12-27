@@ -62,7 +62,7 @@ app. This is also the order of Tailwind 4, so an app can use both.
   shows it in a review.
 - `light-dark()` and nesting need browsers from about 2024. `light-dark()` cannot be rewritten for older ones, so the CSS is
   bundled without browser targets.
-- Two designs in one page load both stylesheets, about 20 kB each after compression. The build stops at 23 kB. An app that
+- Two designs in one page load both stylesheets, 18 to 30 kB each after compression. The build stops at the budget in `budget.ts`. An app that
   uses few components can load `@helico-tech/design-<id>/css/<component>.css` for each of them instead.
 - `DesignOptions` can grow into a place for special cases. An option needs proof that tokens and CSS cannot do it.
 - A design cannot add a prop. An idea that needs one becomes a feature of the component, in all designs.

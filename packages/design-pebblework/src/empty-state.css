@@ -1,0 +1,89 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='empty-state'] {
+      --_stone: 96px;
+      --_glyph: 40px;
+
+      padding: 32px 20px;
+
+      &[data-size='sm'] {
+        --_stone: 48px;
+        --_glyph: 22px;
+
+        padding: 16px 12px;
+      }
+
+      &[data-size='lg'] {
+        --_stone: 128px;
+        --_glyph: 56px;
+
+        padding-block: 64px;
+      }
+    }
+
+    /* A river stone, uneven as they are. A problem has the shape of a problem. */
+    [data-slot='empty-state-icon'] {
+      --pb-line: 1.75;
+
+      inline-size: var(--_stone);
+      block-size: var(--_stone);
+      margin-block-end: calc(var(--_stone) / 6);
+      padding: calc((var(--_stone) - var(--_glyph)) / 2);
+      border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%;
+      background: var(--ui-color-brand-tint);
+      color: var(--ui-color-brand-text);
+
+      [data-kind='no-results'] > &,
+      [data-kind='no-access'] > & {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text-secondary);
+      }
+
+      [data-kind='error'] > & {
+        /* The icon is a stone itself. */
+        padding: calc(var(--_stone) * 0.12);
+        background: none;
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='empty-state-title'] {
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xl);
+
+      [data-size='sm'] > & {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      [data-size='lg'] > & {
+        font-size: var(--ui-text-reading-2xl);
+        letter-spacing: -0.011em;
+        line-height: var(--ui-leading-reading-2xl);
+      }
+    }
+
+    [data-slot='empty-state-description'] {
+      margin-block-start: 4px;
+      max-inline-size: 44ch;
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='empty-state-actions'] {
+      margin-block-start: 20px;
+
+      [data-size='sm'] > & {
+        margin-block-start: 12px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='empty-state-icon'] {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+}

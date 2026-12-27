@@ -1,0 +1,282 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A sheet with a head strip and a hairline between two rows. */
+    [data-slot='table'] {
+      --_edge: 16px;
+      --_lamp: linear-gradient(var(--ui-color-brand) 0 0) 0 50% / 3px 100% no-repeat;
+
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-raised);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &:dir(rtl) {
+        --_lamp: linear-gradient(var(--ui-color-brand) 0 0) 100% 50% / 3px 100% no-repeat;
+      }
+
+      /* Its corners cut the strips. This makes no part that scrolls, so the head can stay while the page moves. */
+      &:not([data-fill], [data-wide]) {
+        overflow: clip;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      /* The old rows stay, and step back. */
+      &[data-loading] [data-slot='table-body'] {
+        opacity: 0.6;
+      }
+    }
+
+    [data-slot='table-head-cell'],
+    [data-slot='table-cell'] {
+      padding: 4px 10px;
+
+      &:first-child {
+        padding-inline-start: var(--_edge);
+      }
+
+      &:last-child {
+        padding-inline-end: var(--_edge);
+      }
+
+      /* Times, dates and names of the first column stand below each other too. */
+      &:is(:first-child, [data-align='end']) {
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    /* @unstyled table-head: the head is its cells, because they can stay while the page scrolls */
+
+    [data-slot='table-head-cell'] {
+      block-size: var(--ui-control-md);
+      padding-block: 0;
+      border-block-end: 1px solid var(--ui-color-border);
+      background: var(--ui-color-raised);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+
+      &[data-sorted] {
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='table-sort'] {
+      position: relative;
+      gap: 4px;
+      cursor: pointer;
+      outline: none;
+
+      &::after {
+        position: absolute;
+        inset: calc((100% - 22px) / 2) -6px;
+        border-radius: var(--ui-radius-sm);
+        background: var(--_face, transparent);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::after {
+        outline: 2px solid var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='table-sort-icon'] {
+      inline-size: 12px;
+      block-size: 12px;
+
+      :not([data-sorted]) > [data-slot='table-sort']:not(:hover, [data-look]) > & {
+        opacity: 0.55;
+      }
+    }
+
+    [data-slot='table-row'] {
+      --_ground: var(--ui-color-surface);
+      --_veil: transparent;
+
+      &[data-pressable] {
+        cursor: pointer;
+      }
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &[data-pressable]:is(:active, [data-look='active']) {
+        --ui-color-text-secondary: var(--sy-strong-secondary);
+        --_veil: var(--ui-color-active);
+      }
+
+      /* The live route: one lamp on its edge, as in the sidebar. */
+      &[data-selected] {
+        --ui-color-text-secondary: var(--sy-strong-secondary);
+        --_ground: linear-gradient(var(--ui-color-selected) 0 0) var(--ui-color-surface);
+
+        > :first-child {
+          background: var(--_lamp), linear-gradient(var(--_veil) 0 0), var(--_ground);
+        }
+      }
+
+      /* The name has the colour. The rest of the row stays as easy to read as the others. */
+      &[data-tone='warning'] {
+        --_name: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_name: var(--ui-color-danger-text);
+      }
+
+      &[data-struck] {
+        color: var(--ui-color-text-secondary);
+
+        s {
+          text-decoration-thickness: 1px;
+        }
+      }
+    }
+
+    [data-slot='table-cell'] {
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: linear-gradient(var(--_veil, transparent) 0 0), var(--_ground, var(--ui-color-surface));
+
+      [data-slot='table-body']:last-child > :last-child > & {
+        border-block-end: 0;
+      }
+
+      &[data-row-header] {
+        color: var(--_name, inherit);
+        font-weight: var(--ui-weight-medium);
+      }
+    }
+
+    [data-slot='table-link'] {
+      border-radius: var(--ui-radius-sm);
+      cursor: pointer;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='table-foot'] > * > [data-slot='table-cell'] {
+      border-block-end: 0;
+      background: var(--ui-color-raised);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /* The line above the sums is the edge of the strip, and not one more hairline. */
+    [data-slot='table-body']:not(:last-child) > :last-child > * {
+      border-block-end-color: var(--ui-color-border);
+    }
+
+    [data-slot='table-empty'] {
+      padding: 16px var(--_edge);
+    }
+
+    /* Less room around the words, before the table has to scroll. */
+    @container ui-table (inline-size < 45rem) {
+      :is([data-slot='table-head-cell'], [data-slot='table-cell']) {
+        padding-inline: 7px;
+
+        &:first-child {
+          padding-inline-start: 12px;
+        }
+
+        &:last-child {
+          padding-inline-end: 12px;
+        }
+      }
+    }
+
+    /* Rows as blocks with a hairline between them. */
+    @container ui-table (inline-size < 36rem) {
+      [data-slot='table'][data-narrow='blocks'] > [data-slot='table-grid'] {
+        > thead:has([data-slot='table-sort']) > tr {
+          padding: 4px 14px;
+          border-block-end: 1px solid var(--ui-color-border);
+          background: var(--ui-color-raised);
+          column-gap: 18px;
+        }
+
+        > :is(tbody, tfoot) > tr {
+          row-gap: 2px;
+          padding: 10px 14px 11px;
+          border-block-end: 1px solid var(--ui-color-separator);
+          background: linear-gradient(var(--_veil, transparent) 0 0), var(--_ground, var(--ui-color-surface));
+
+          &[data-selected] {
+            background: var(--_lamp), linear-gradient(var(--_veil) 0 0), var(--_ground);
+          }
+        }
+
+        > :last-child > tr:last-child {
+          border-block-end: 0;
+        }
+
+        /* One cell as wide as the table. It has room of its own. */
+        > tbody > tr:has(> [data-slot='table-empty']) {
+          padding: 0;
+        }
+
+        > tfoot > tr {
+          background: var(--ui-color-raised);
+        }
+
+        [data-slot='table-head-cell'],
+        [data-slot='table-cell'] {
+          block-size: auto;
+          padding: 0;
+          border: 0;
+          background: none;
+        }
+
+        [data-slot='table-cell'] {
+          &[data-label]::before {
+            color: var(--ui-color-text-secondary);
+            font-size: var(--ui-text-ui-sm);
+            font-weight: var(--ui-weight-regular);
+            line-height: var(--ui-leading-ui-sm);
+          }
+
+          &[data-row-header] {
+            font-weight: var(--ui-weight-strong);
+          }
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='table'] {
+        box-sizing: border-box;
+        border: 1px solid CanvasText;
+      }
+
+      [data-slot='table-row'][data-selected] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+
+      [data-slot='table-row'][data-pressable]:is(:hover, [data-look='hover']):not([data-selected]) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+    }
+  }
+}

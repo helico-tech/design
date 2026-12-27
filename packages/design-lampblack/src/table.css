@@ -1,0 +1,270 @@
+/* No lines and no box: space, one quiet head and the ground of the row below the pointer. */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='table'] {
+      --_pad: 8px;
+      /* Not those of a card around it. */
+      --_edge: initial;
+      --_ground: initial;
+
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    /* @unstyled table-grid: the cells in it have the looks */
+    [data-slot='table-head'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* Not see-through, or the rows would show below the head that stays. */
+    [data-slot='table-head-cell'] {
+      block-size: 32px;
+      padding-inline: var(--_pad);
+      box-shadow: inset 0 -1px 0 0 var(--ui-color-separator);
+
+      [data-sticky] > * > * > * > & {
+        background: var(--ui-color-surface);
+      }
+
+      &[data-sorted] {
+        color: var(--ui-color-text);
+      }
+
+      @media (forced-colors: active) {
+        border-block-end: 1px solid CanvasText;
+      }
+    }
+
+    /* The arrow follows the word. */
+    [data-slot='table-sort'] {
+      gap: 4px;
+      max-inline-size: calc(100% + 12px);
+      margin-inline: -6px;
+      padding-inline: 6px;
+      border-radius: var(--ui-radius-full);
+      outline: none;
+      cursor: pointer;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='table-sort-icon'] {
+      inline-size: 12px;
+      block-size: 12px;
+
+      @media (hover: hover) {
+        :not([data-sorted]) > :not(:hover, :focus-visible, [data-look]) > & {
+          opacity: 0;
+        }
+      }
+    }
+
+    /* The rows begin a little below the line. */
+    [data-slot='table-body']::before {
+      display: block;
+      block-size: 4px;
+      content: '';
+    }
+
+    [data-slot='table-row'] {
+      /* The colour of a status comes in from the side and is gone before the words end. */
+      &[data-tone='warning'] {
+        --_tint: var(--ui-color-warning-tint);
+      }
+
+      &[data-tone='danger'] {
+        --_tint: var(--ui-color-danger-tint);
+      }
+
+      &[data-pressable] {
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']) {
+          --_ground: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']):not(:has(button:not([data-slot='table-link']):active)) {
+          --_ground: var(--ui-color-active);
+        }
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-accent-tint);
+        --_edge: var(--lb-on-edge);
+        /* On this ground amber turns to mud. The mark of the status says it. */
+        --_tint: transparent;
+        /* A little darker, or the mark of a status fades on this ground. */
+        --ui-color-teal-line: var(--ui-color-teal-text);
+      }
+
+      &[data-struck] {
+        --_name: var(--ui-color-text-secondary);
+      }
+
+      @media (forced-colors: active) {
+        &[data-selected] {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+      }
+    }
+
+    [data-slot='table-cell'] {
+      padding: 2px var(--_pad);
+      background: var(--_ground, transparent);
+      /* Only seen with more contrast. */
+      box-shadow:
+        inset 0 1px 0 0 var(--_edge, transparent),
+        inset 0 -1px 0 0 var(--_edge, transparent);
+
+      &:first-child {
+        border-start-start-radius: var(--ui-radius-md);
+        border-end-start-radius: var(--ui-radius-md);
+        background:
+          linear-gradient(90deg, var(--_tint, transparent), transparent min(var(--_fade, 100px), 100%)),
+          var(--_ground, transparent);
+
+        &:dir(rtl) {
+          background:
+            linear-gradient(-90deg, var(--_tint, transparent), transparent min(var(--_fade, 100px), 100%)),
+            var(--_ground, transparent);
+        }
+      }
+
+      &:last-child {
+        border-start-end-radius: var(--ui-radius-md);
+        border-end-end-radius: var(--ui-radius-md);
+      }
+
+      &[data-row-header] {
+        color: var(--_name, var(--ui-color-text));
+        font-weight: var(--ui-weight-medium);
+      }
+
+      &[data-align='end'] {
+        color: var(--ui-color-text);
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    [data-slot='table-link'] {
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+      cursor: pointer;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+
+        @media (forced-colors: active) {
+          outline-color: CanvasText;
+        }
+      }
+    }
+
+    [data-slot='table-foot'] [data-slot='table-cell'] {
+      block-size: 36px;
+      border-block-start: 1px solid var(--ui-color-border);
+      border-radius: 0;
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='table-empty'] {
+      padding: var(--_pad);
+    }
+
+    /* What was there before turns grey: the words stay easy to read, the marks and the bars fade. */
+    [data-slot='table'][data-loading] [data-slot='table-row']:not([aria-hidden], [data-selected]) {
+      --_name: var(--ui-color-text-secondary);
+      --ui-color-text: var(--ui-color-text-secondary);
+      --ui-color-info-text: var(--ui-color-text-secondary);
+      --ui-color-success-text: var(--ui-color-text-secondary);
+      --ui-color-warning-text: var(--ui-color-text-secondary);
+      --ui-color-danger-text: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='table'][data-loading] :is([data-slot='meter-track'], [data-slot='status-icon-mark']) {
+      opacity: 0.4;
+    }
+
+    @container ui-table (inline-size < 36rem) {
+      [data-slot='table'][data-narrow='blocks'] {
+        [data-slot='table-cell'] > [data-slot='meter'] {
+          max-inline-size: 12rem;
+        }
+
+        [data-slot='table-head'] > tr {
+          padding: 2px var(--_pad) 6px;
+        }
+
+        [data-slot='table-head-cell'] {
+          block-size: auto;
+          padding: 0;
+          box-shadow: none;
+        }
+
+        [data-slot='table-sort-icon'] {
+          opacity: 1;
+        }
+
+        [data-slot='table-row'] {
+          padding: 8px var(--_pad);
+          margin-block-end: 4px;
+          border-radius: var(--ui-radius-md);
+          background: linear-gradient(var(--_tint, transparent), transparent 40px), var(--_ground, transparent);
+        }
+
+        [data-slot='table-cell'] {
+          padding: 2px 0;
+          border-radius: 0;
+          background: none;
+          box-shadow: none;
+          color: var(--ui-color-text);
+
+          &::before {
+            color: var(--ui-color-text-secondary);
+            font-size: var(--ui-text-ui-sm);
+            font-weight: var(--ui-weight-regular);
+            line-height: var(--ui-leading-ui-md);
+          }
+
+          &[data-row-header] {
+            color: var(--_name, var(--ui-color-text));
+          }
+        }
+
+        /* The arrow stands behind the name of the column, also when the numbers are at the other end. */
+        [data-align='end'] > [data-slot='table-sort'] {
+          flex-direction: row;
+        }
+
+        [data-slot='table-foot'] [data-slot='table-cell'] {
+          border: 0;
+        }
+
+        [data-slot='table-foot'] > tr {
+          padding: 8px var(--_pad);
+          border-block-start: 1px solid var(--ui-color-border);
+        }
+      }
+    }
+  }
+}

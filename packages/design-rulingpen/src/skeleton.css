@@ -1,0 +1,36 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Dashed: a part that is hidden or not drawn yet. It stands still. */
+    [data-slot='skeleton'] {
+      color: var(--rp-line-off);
+
+      &[data-shape='block']::after,
+      &[data-shape='circle']::after {
+        position: absolute;
+        inset: 0;
+        border: 1px dashed;
+        content: '';
+      }
+
+      &[data-shape='circle']::after {
+        border-radius: var(--ui-radius-full);
+      }
+
+      &:not([data-shape='text']) > [data-slot='skeleton-line'] {
+        visibility: hidden;
+      }
+    }
+
+    [data-slot='skeleton-line'] {
+      position: relative;
+
+      &::before {
+        position: absolute;
+        inset-block: calc((1lh - 10px) / 2);
+        inset-inline: 0;
+        border: 1px dashed;
+        content: '';
+      }
+    }
+  }
+}

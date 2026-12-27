@@ -1477,6 +1477,26 @@
         "hex": "#ffffff"
       }
     },
+    "card-raised": {
+      "$type": "color",
+      "$description": "A card that lies on the window.",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.227, 0.227, 0.227],
+        "alpha": 1,
+        "hex": "#3a3a3a"
+      }
+    },
+    "card-sunken": {
+      "$type": "color",
+      "$description": "A card that lies in the window, as the ground of a list.",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0, 0],
+        "alpha": 0.2,
+        "hex": "#000000"
+      }
+    },
     "card-row": {
       "$type": "color",
       "$value": {
@@ -3773,6 +3793,14 @@
           "inset": true
         }
       ]
+    },
+    "row-stripe": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "alpha": 0.047
+      }
     }
   }
 }

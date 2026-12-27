@@ -1,0 +1,191 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A mark and a word, without a box, as notes beside a drawing. */
+    [data-slot='badge'] {
+      --_mark: var(--ui-color-text-secondary);
+
+      gap: 6px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-size='sm'] {
+        gap: 4px;
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-tone='info'] {
+        --_mark: var(--ui-color-info-text);
+      }
+
+      /* Good news has no colour: it is simply drawn in ink. */
+      &[data-tone='success'] {
+        --_mark: var(--ui-color-border-control);
+      }
+
+      &:is([data-tone='warning'], [data-tone='danger']) {
+        --_mark: var(--rp-pencil);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-medium);
+      }
+    }
+
+    [data-slot='badge-icon'] {
+      color: var(--_mark);
+    }
+
+    [data-slot='badge-label'] {
+      font-variant-numeric: tabular-nums;
+
+      /* Late or watch: ink, and the red pencil draws a line below it. The line needs room, or the box cuts it off. */
+      [data-tone='warning'] > & {
+        padding-block-end: 4px;
+        margin-block-end: -4px;
+        text-decoration: underline 2px var(--rp-pencil);
+        text-decoration-skip-ink: none;
+        text-underline-offset: 3px;
+      }
+
+      /* With one ink a loss is bold, with a double line. */
+      [data-rp-pencil='none'] [data-tone='danger'] > & {
+        padding-block-end: 4px;
+        margin-block-end: -4px;
+        font-weight: var(--ui-weight-strong);
+        text-decoration: underline double 1px;
+        text-underline-offset: 3px;
+      }
+    }
+
+    [data-slot='badge']:is([data-appearance='outline'], [data-appearance='solid']) {
+      min-block-size: 20px;
+      padding-inline: 7px;
+      border: 1px solid var(--rp-line-field);
+
+      &[data-size='sm'] {
+        min-block-size: 18px;
+        padding-inline: 5px;
+      }
+    }
+
+    [data-slot='badge'][data-appearance='outline']:is([data-tone='warning'], [data-tone='danger']) {
+      border-color: var(--rp-pencil);
+    }
+
+    /* A name plate. Its line keeps it in the colours of the system. */
+    [data-slot='badge'][data-appearance='solid'] {
+      --_plate: var(--ui-color-accent-tint);
+      --_on: var(--ui-color-text);
+      --_mark: var(--_on);
+
+      border-color: var(--_edge, var(--_plate));
+      background: var(--_plate);
+      color: var(--_on);
+      font-weight: var(--ui-weight-medium);
+
+      &[data-tone='neutral'] {
+        --_edge: var(--rp-line-field);
+      }
+
+      &[data-tone='info'] {
+        --_plate: var(--ui-color-info);
+        --_on: var(--ui-color-on-info);
+      }
+
+      &[data-tone='success'] {
+        --_plate: var(--ui-color-success);
+        --_on: var(--ui-color-on-success);
+      }
+
+      &[data-tone='warning'] {
+        --_plate: var(--ui-color-warning);
+        --_on: var(--ui-color-on-warning);
+
+        > [data-slot='badge-label'] {
+          text-decoration: none;
+        }
+      }
+
+      &[data-tone='danger'] {
+        --_plate: var(--ui-color-danger);
+        --_on: var(--ui-color-on-danger);
+      }
+    }
+
+    [data-slot='badge'][data-appearance='dot'] {
+      gap: 8px;
+    }
+
+    /* A point of a survey: a small square, more filled when it matters more. A line and no ground, so that it always shows. */
+    [data-slot='badge-dot'] {
+      inline-size: 8px;
+      block-size: 8px;
+      border: 1px solid var(--_mark);
+
+      [data-tone='info'] > & {
+        border-width: 2px;
+      }
+
+      [data-tone='warning'] > & {
+        border-width: 3px;
+      }
+
+      :is([data-tone='success'], [data-tone='danger']) > & {
+        border-width: 4px;
+      }
+    }
+
+    /* A number in a balloon, as the parts of a drawing have. */
+    [data-slot='badge'][data-appearance='count'] {
+      justify-content: center;
+      min-inline-size: 22px;
+      min-block-size: 22px;
+      padding-inline: 6px;
+      border: 1px solid var(--ui-color-border-control);
+      border-radius: var(--ui-radius-full);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+
+      &[data-size='sm'] {
+        min-inline-size: 18px;
+        min-block-size: 18px;
+        padding-inline: 4px;
+      }
+
+      &[data-tone='info'] {
+        border-color: var(--rp-line-field);
+      }
+
+      &[data-tone='success'] {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-tone='warning'] {
+        border-color: var(--rp-pencil);
+
+        > [data-slot='badge-label'] {
+          text-decoration: none;
+        }
+      }
+
+      &[data-tone='danger'] {
+        border-color: var(--ui-color-danger);
+        background: var(--ui-color-danger);
+        color: var(--ui-color-on-danger);
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    @media (forced-colors: active) {
+      /* The ground goes, so what was solid has a thicker line. */
+      [data-slot='badge']:is([data-appearance='solid'], [data-appearance='count'][data-tone='danger']) {
+        outline: 1px solid;
+        outline-offset: -2px;
+      }
+    }
+  }
+}

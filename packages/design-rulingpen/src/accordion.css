@@ -1,0 +1,18 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The rows of a parts list: a thick line above the first one. */
+    [data-slot='accordion'] {
+      border-block-start: var(--rp-line-strong) solid var(--ui-color-border-control);
+    }
+
+    [data-slot='accordion-item'] {
+      &[data-open] {
+        border-block-end: var(--rp-line-thin) solid var(--ui-color-separator);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+  }
+}

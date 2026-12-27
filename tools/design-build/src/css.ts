@@ -3,15 +3,16 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { bundleAsync } from 'lightningcss';
+import { checkBudget } from './budget.ts';
 import { fence } from './fence.ts';
 
 /**
  * Bundles CSS entry files of a package from `src` to `dist`:
- * `node css.ts <package folder> <file>[:<name in dist>] ... [--components <folder in dist>] [--limit <kB>]`
+ * `node css.ts <package folder> <file>[:<name in dist>] ... [--components <folder in dist>] [--budget]`
  *
  * - `--components` also writes every other CSS file of `src` on its own, for an app that uses only a few components.
- * - `--limit` is the most that the first file may weigh after compression. A design grows with every component, so a new
- *   limit is a decision and not an accident.
+ * - `--budget` compares the weight after compression with `budget.ts`, of the first file and of each component. It needs
+ *   `--components`.
  *
  * Runs after tsdown, which empties `dist`. No browser targets are given on purpose. With targets, `light-dark()` would be
  * rewritten into variables that a nested scheme does not reset. `@scope` becomes selectors, see `fence.ts`.
@@ -19,13 +20,11 @@ import { fence } from './fence.ts';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { components: { type: 'string' }, limit: { type: 'string' } },
+  options: { components: { type: 'string' }, budget: { type: 'boolean' } },
 });
 const [folder, ...entries] = positionals;
 if (!folder || entries.length === 0) {
-  console.error(
-    'Usage: node css.ts <package folder> <file>[:<name in dist>] ... [--components <folder>] [--limit <kB>]',
-  );
+  console.error('Usage: node css.ts <package folder> <file>[:<name in dist>] ... [--components <folder>] [--budget]');
   process.exit(1);
 }
 
@@ -63,19 +62,18 @@ for (const entry of entries) {
   sizes.push(await bundle(source, target));
 }
 
+const parts = new Map<string, number>();
 if (values.components) {
   const done = new Set(entries.map((entry) => entry.split(':')[0]));
   const files = readdirSync(path.resolve(folder, 'src')).filter((name) => name.endsWith('.css') && !done.has(name));
-  // oxlint-disable-next-line no-await-in-loop
-  for (const name of files) await bundle(name, path.join(values.components, name));
+  for (const name of files) {
+    // oxlint-disable-next-line no-await-in-loop
+    parts.set(name.replace(/\.css$/, ''), await bundle(name, path.join(values.components, name)));
+  }
 }
 
-const limit = Number(values.limit ?? Infinity) * 1024;
-const [size = 0] = sizes;
-if (size > limit) {
-  console.error(
-    `${entries[0]} is ${kilobytes(size)} after compression, and the limit is ${kilobytes(limit)}. ` +
-      'Make it smaller, or raise --limit in package.json and say why.',
-  );
-  process.exit(1);
+if (values.budget) {
+  const problems = checkBudget(sizes[0] ?? 0, parts);
+  for (const problem of problems) console.error(problem);
+  if (problems.length > 0) process.exit(1);
 }

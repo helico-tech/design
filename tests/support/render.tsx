@@ -1,8 +1,17 @@
 import { type DesignDefinition, DesignProvider, type DesignProviderProps } from '@helico-tech/ui';
 import type * as React from 'react';
 import { vi } from 'vitest';
-import { server, userEvent } from 'vitest/browser';
+import { type Locator, server, userEvent } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
+import { wearOnly } from './designs';
+
+/** Once before, so that the first measurement is right, and once after, for designs inside this one. */
+async function dressed(design: DesignDefinition, rendering: () => Promise<RenderResult>): Promise<RenderResult> {
+  wearOnly(design.id);
+  const result = await rendering();
+  wearOnly(design.id);
+  return result;
+}
 
 /** Renders in one design, with room around it, as an app would. */
 export function renderIn(
@@ -10,10 +19,29 @@ export function renderIn(
   children: React.ReactNode,
   props: Omit<DesignProviderProps, 'children' | 'design'> = {},
 ): Promise<RenderResult> {
-  return render(
-    <DesignProvider design={design} {...props}>
-      {children}
-    </DesignProvider>,
+  return dressed(design, () =>
+    render(
+      <DesignProvider design={design} {...props}>
+        {children}
+      </DesignProvider>,
+    ),
+  );
+}
+
+/** As `renderIn`, and `rerender` stays in the design. Everything keeps its state then, as in an app. */
+export function renderAgainIn(
+  design: DesignDefinition,
+  children: React.ReactNode,
+  props: Omit<DesignProviderProps, 'children' | 'design'> = {},
+): Promise<RenderResult> {
+  return dressed(design, () =>
+    render(children, {
+      wrapper: ({ children: inside }: { children: React.ReactNode }) => (
+        <DesignProvider design={design} {...props}>
+          {inside}
+        </DesignProvider>
+      ),
+    }),
   );
 }
 
@@ -52,6 +80,12 @@ export function isInSight(element: Element): boolean {
   ] as const;
   return points.every((point) => element.contains(document.elementFromPoint(...point)));
 }
+
+/**
+ * For words in something that closes. `toBeVisible` does not ask WebKit about `content-visibility`, and calls what is in a
+ * closed panel visible.
+ */
+export const isShown = (words: Locator): boolean => words.element().checkVisibility({ visibilityProperty: true });
 
 /** WebKit skips buttons and links with Tab, as Safari does by default. With Option it visits everything. */
 const tabKeys = server.browser === 'webkit' ? '{Alt>}{Tab}{/Alt}' : '{Tab}';

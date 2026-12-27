@@ -10,6 +10,9 @@ const selectors = {
     '[data-slot="slider-thumb"]',
   /** A press anywhere on these goes to the control in them. */
   around: '[data-slot="field-frame"], [data-slot="checkbox"], [data-slot="radio-option"], [data-slot="switch"]',
+  /** The name of a row is the link, and the table sends it every press on the row. */
+  inRow: '[data-slot="table-link"]',
+  row: '[data-slot="table-row"]',
 };
 
 for (const design of designs) {
@@ -32,6 +35,13 @@ for (const design of designs) {
     'kit/text-area',
     'kit/number-field',
     'kit/slider',
+    'kit/tag',
+    'kit/banner',
+    'kit/empty-state',
+    'kit/table',
+    'kit/card',
+    'kit/collapsible',
+    'kit/accordion',
   ]) {
     test(`${design}: ${id} can be used with a finger`, async ({ page }) => {
       await open(page, `/${id}`, { design });
@@ -39,7 +49,7 @@ for (const design of designs) {
       // A page with one task has no sidebar.
       const isTask = await page.locator('main[data-slot="focus-shell"], [data-slot="focus-shell"] main').count();
       if (pageIds.includes(id) && isTask === 0) await page.getByRole('button', { name: 'Show sidebar' }).tap();
-      const small = await page.evaluate(({ controls, around }) => {
+      const small = await page.evaluate(({ controls, around, inRow, row }) => {
         const wanted = 44;
         const result: string[] = [];
         for (const control of document.querySelectorAll<HTMLElement>(controls)) {
@@ -50,7 +60,9 @@ for (const design of designs) {
           const box = control.getBoundingClientRect();
           if (box.width === 0) continue;
           const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-          const target = control.matches('button, a') ? control : (control.closest(around) ?? control);
+          const outside = control.matches(inRow) ? row : around;
+          const target =
+            control.matches('button, a') && !control.matches(inRow) ? control : (control.closest(outside) ?? control);
           if (!target.contains(document.elementFromPoint(x, y))) continue;
           let clip = control.parentElement;
           while (clip && getComputedStyle(clip).overflowX === 'visible') clip = clip.parentElement;

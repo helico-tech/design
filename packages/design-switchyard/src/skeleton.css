@@ -1,0 +1,46 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='skeleton'] {
+      --_ground: var(--ui-color-active);
+
+      animation: sy-breathe calc(var(--ui-duration-slow) * 5) ease-in-out infinite alternate;
+    }
+
+    [data-slot='skeleton-line'] {
+      border: 1px solid transparent;
+      border-block-width: calc((1lh - 0.72em) / 2);
+      border-radius: calc(1lh / 2.4);
+      background: var(--_ground) padding-box;
+    }
+
+    [data-slot='skeleton'][data-shape='block'] {
+      border-radius: var(--ui-radius-lg);
+      background: var(--_ground);
+    }
+
+    [data-slot='skeleton'][data-shape='circle'] {
+      border-radius: var(--ui-radius-full);
+      background: var(--_ground);
+    }
+
+    [data-slot='skeleton']:not([data-shape='text']) > [data-slot='skeleton-line'] {
+      background: none;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='skeleton']:not([data-shape='text']),
+      [data-slot='skeleton'][data-shape='text'] > [data-slot='skeleton-line'] {
+        background-color: GrayText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}
+
+@keyframes sy-breathe {
+  to {
+    opacity: 0.55;
+  }
+}

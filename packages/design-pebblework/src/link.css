@@ -1,0 +1,42 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='link'] {
+      --_line: 1px;
+
+      border-radius: 4px;
+      color: var(--ui-color-link);
+      cursor: pointer;
+      text-decoration: underline var(--_line);
+      text-underline-offset: 0.2em;
+
+      &[data-appearance='quiet'] {
+        font-weight: var(--ui-weight-medium);
+        text-decoration-color: transparent;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_line: 2px;
+        text-decoration-color: currentcolor;
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_line: 2px;
+        background: var(--ui-color-active);
+        text-decoration-color: currentcolor;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='link-icon'] {
+      --pb-line: 2.4;
+
+      margin-inline-start: 0.15em;
+    }
+  }
+}

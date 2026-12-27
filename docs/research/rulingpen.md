@@ -356,7 +356,7 @@ Not National Park: in this package its figures are 0.48 to 0.64 em wide, also wi
 | `icon-sm` | 14px |  |  |  |
 | `icon-md` | 18px |  |  |  |
 | `row-xs` | 24px |  |  |  |
-| `row-sm` | 28px |  |  |  |
+| `row-sm` | 28px | 24px |  |  |
 | `row-md` | 32px |  |  |  |
 | `row-lg` | 36px |  |  |  |
 | `row-xl` | 44px |  |  |  |
@@ -478,7 +478,8 @@ the only edge of a control. Disabled text is not checked by rule, and is 3.7:1 (
 - **Square ends, mitred corners.** `createIcons` writes round ones. CSS overrides that for all icons, also those that an
   app brings. Thin line icons work best (Tabler 3.62.0 is MIT, VERIFIED; Lucide is what the showcase uses).
 - **Sizes:** 18 px, in small controls 14 px.
-- Status icons: `check-circle`, `clock`, `ban`, triangle, `pencil`. Each stands next to a word.
+- Status icons: `check-circle`, `clock`, `ban`, triangle, `pencil`. The triangle is danger, the pencil a warning. Each
+  stands next to a word.
 
 ## 5. DesignOptions and layout
 
@@ -525,7 +526,7 @@ and not three.
 - **Page, window 600 px or higher:** 428 px wide, two rows, in the bottom end corner of the content. The page gets 112 px
   padding below and `scroll-padding-block-end: 100px`, so it hides nothing and focus never ends up behind it. In a column under
   500 px it takes the whole width, and its line lies on the line of the sidebar.
-- **`flush` content, low window or phone:** one strip under the content: brand, path, person. When the
+- **`flush` content, a page with a `Table`, low window or phone:** one strip under the content: brand, path, person. When the
   whole path has no room, `ui` shows only the way back. Where even that has no room its cell is 48 px with three dots, so that
   the name of the app stays whole. On a phone under 375 px that name is 18 px, and under 350 px its icon goes.
 

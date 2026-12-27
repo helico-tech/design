@@ -1,0 +1,77 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The name in grey at the start, the value at the end of the row, one line for each. */
+    [data-slot='description-list'] {
+      column-gap: calc(2 * var(--cw-cell));
+
+      /* Rows of a line and a half stand a quarter lower, so that their words are on the lines of the page. */
+      &[data-layout='rows'] {
+        padding-block: mod((var(--cw-line) - min(var(--ui-row), 3 * var(--cw-half))) / 2, var(--cw-half));
+      }
+
+      &[data-layout='columns'] {
+        gap: var(--cw-half) calc(2 * var(--cw-cell));
+      }
+
+      &[data-layout='stacked'] > [data-slot='description-list-item'] + [data-slot='description-list-item'] {
+        margin-block-start: var(--cw-half);
+      }
+    }
+
+    [data-slot='description-list-item'] {
+      column-gap: calc(2 * var(--cw-cell));
+
+      [data-layout='rows'] > & {
+        --_row: min(var(--ui-row), 3 * var(--cw-half));
+
+        padding-block: calc((var(--_row) - var(--cw-line)) / 2);
+      }
+
+      /* A button is higher than the line and does not make it higher. */
+      > [data-slot='description-list-action'] {
+        margin-block: calc((var(--cw-line) - max(var(--ui-control-sm), var(--ui-target-size))) / 2);
+
+        @media (pointer: coarse) {
+          margin-block: 0;
+        }
+      }
+    }
+
+    [data-slot='description-list-label'] {
+      color: var(--ui-color-text-secondary);
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+    }
+
+    [data-slot='description-list-value'] {
+      font-variant-numeric: tabular-nums;
+
+      [data-layout='rows'] > * > & {
+        text-align: end;
+      }
+
+      [data-empty] > & {
+        color: var(--ui-color-text-secondary);
+      }
+
+      /* A colour alone says nothing to some people, so these are bold. */
+      [data-tone='warning'] > & {
+        color: var(--ui-color-warning-text);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      [data-tone='danger'] > & {
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      [data-struck] > & > s {
+        color: var(--ui-color-text-secondary);
+        font-weight: var(--ui-weight-regular);
+        text-decoration: line-through 1px var(--ui-color-danger-text);
+      }
+    }
+  }
+}

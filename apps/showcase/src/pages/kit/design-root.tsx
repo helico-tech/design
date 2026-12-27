@@ -10,7 +10,9 @@ import {
   TextField,
 } from '@helico-tech/ui';
 import { Bold } from 'lucide-react';
+import { useAllStyles } from '../../designs';
 import { Matrix, Panel, Specimen } from '../../kit/matrix';
+import { Scene } from '../../kit/scene';
 import { useShowcase } from '../../settings';
 
 const ports = [
@@ -40,7 +42,6 @@ function Sample({ name }: { name: string }): React.ReactElement {
 }
 
 export default function DesignRootKit(): React.ReactElement {
-  const { designs } = useShowcase();
   return (
     <>
       <Matrix
@@ -70,36 +71,49 @@ export default function DesignRootKit(): React.ReactElement {
         )}
       </Matrix>
       <Panel title="A design in a design in a design" note="No style may leak, in either direction.">
-        {designs.map((outer) => (
-          <DesignProvider key={outer.id} design={outer.definition}>
-            <Specimen>
-              <Stack direction="row" gap="lg" wrap>
-                <Specimen width={240}>
-                  <Sample name={outer.definition.name} />
-                </Specimen>
-                {designs
-                  .filter((inner) => inner !== outer)
-                  .map((inner) => (
-                    <DesignProvider key={inner.id} design={inner.definition}>
-                      <Specimen>
-                        <Stack direction="row" gap="lg" wrap>
-                          <Specimen width={240}>
-                            <Sample name={`${inner.definition.name} in ${outer.definition.name}`} />
-                          </Specimen>
-                          <DesignProvider design={outer.definition}>
-                            <Specimen width={240}>
-                              <Sample name={`${outer.definition.name} again`} />
-                            </Specimen>
-                          </DesignProvider>
-                        </Stack>
-                      </Specimen>
-                    </DesignProvider>
-                  ))}
-              </Stack>
-            </Specimen>
-          </DesignProvider>
-        ))}
+        <Scene id="design-root/nested" height={1080} />
       </Panel>
     </>
   );
 }
+
+/** In a frame of its own, or everything else on the page has the CSS of all designs to go through. */
+function Nested(): React.ReactElement {
+  useAllStyles();
+  const { designs } = useShowcase();
+  return (
+    <>
+      {designs.map((outer) => (
+        <DesignProvider key={outer.id} design={outer.definition}>
+          <Specimen>
+            <Stack direction="row" gap="lg" wrap>
+              <Specimen width={240}>
+                <Sample name={outer.definition.name} />
+              </Specimen>
+              {designs
+                .filter((inner) => inner !== outer)
+                .map((inner) => (
+                  <DesignProvider key={inner.id} design={inner.definition}>
+                    <Specimen>
+                      <Stack direction="row" gap="lg" wrap>
+                        <Specimen width={240}>
+                          <Sample name={`${inner.definition.name} in ${outer.definition.name}`} />
+                        </Specimen>
+                        <DesignProvider design={outer.definition}>
+                          <Specimen width={240}>
+                            <Sample name={`${outer.definition.name} again`} />
+                          </Specimen>
+                        </DesignProvider>
+                      </Stack>
+                    </Specimen>
+                  </DesignProvider>
+                ))}
+            </Stack>
+          </Specimen>
+        </DesignProvider>
+      ))}
+    </>
+  );
+}
+
+export const scenes = { nested: Nested };

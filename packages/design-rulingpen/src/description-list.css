@@ -1,0 +1,68 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The parts list of a drawing: a small name, a value, and a thin line below each. */
+    [data-slot='description-list'] {
+      column-gap: var(--ui-space-md);
+
+      &[data-layout='columns'] {
+        column-gap: var(--ui-space-xl);
+      }
+    }
+
+    [data-slot='description-list-item'] {
+      column-gap: var(--ui-space-md);
+      min-block-size: var(--ui-row-md);
+      padding-block: 5px;
+      border-block-end: var(--rp-line-thin) solid var(--ui-color-separator);
+
+      :is([data-layout='stacked'], [data-layout='columns']) > & {
+        padding-block: 6px;
+      }
+    }
+
+    [data-slot='description-list-label'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='description-list-value'] {
+      font-variant-numeric: tabular-nums;
+
+      [data-empty] > & {
+        color: var(--ui-color-text-secondary);
+      }
+
+      /* Late or watch: ink, with a red line below it. */
+      [data-tone='warning'] > & {
+        text-decoration: underline 2px var(--rp-pencil);
+        text-decoration-skip-ink: none;
+        text-underline-offset: 3px;
+      }
+
+      [data-tone='danger'] > & {
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-medium);
+      }
+
+      [data-rp-pencil='none'] [data-tone='danger']:not([data-struck]) > & {
+        font-weight: var(--ui-weight-strong);
+        text-decoration: underline double 1px;
+        text-underline-offset: 3px;
+      }
+
+      /* A correction: the old value can still be read. */
+      [data-struck] > & {
+        text-decoration: none;
+
+        > s {
+          color: var(--ui-color-text-secondary);
+          font-weight: var(--ui-weight-regular);
+          text-decoration: line-through 1px var(--rp-pencil);
+        }
+      }
+    }
+  }
+}

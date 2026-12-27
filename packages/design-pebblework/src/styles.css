@@ -4,10 +4,31 @@
 @import './tokens.gen.css';
 
 /* Files that look like each other stand together: compressed, that makes the whole 7% smaller. */
+@import './accordion.css';
 @import './app-shell.css';
+@import './avatar.css';
+@import './badge.css';
+@import './banner.css';
 @import './breadcrumbs.css';
 @import './button.css';
+@import './card.css';
+@import './collapsible.css';
+@import './description-list.css';
+@import './empty-state.css';
+@import './formatted-number.css';
+@import './heading.css';
 @import './icon-button.css';
+@import './link.css';
+@import './meter.css';
+@import './progress.css';
+@import './relative-time.css';
+@import './scroll-area.css';
+@import './separator.css';
+@import './skeleton.css';
+@import './spinner.css';
+@import './status-icon.css';
+@import './table.css';
+@import './tag.css';
 @import './toggle.css';
 @import './toggle-group.css';
 @import './segmented-control.css';

@@ -1,0 +1,50 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='heading'] {
+      color: var(--sy-text-strong);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+
+      &[data-size='sm'] {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      &[data-size='lg'] {
+        font-size: var(--ui-text-ui-xl);
+        letter-spacing: -0.01em;
+        line-height: var(--ui-leading-ui-xl);
+      }
+
+      &[data-size='xl'] {
+        font-size: var(--ui-text-reading-3xl);
+        letter-spacing: -0.02em;
+        line-height: var(--ui-leading-reading-3xl);
+      }
+
+      &[data-size='display'] {
+        font-size: calc(var(--ui-text-reading-3xl) * 1.4);
+        letter-spacing: -0.025em;
+        line-height: 1.1;
+      }
+    }
+
+    [data-slot='heading-anchor'] {
+      border-radius: var(--ui-radius-sm);
+
+      &:is(:hover, [data-look='hover']) {
+        text-decoration: underline 1px var(--ui-color-brand);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.22em;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+  }
+}

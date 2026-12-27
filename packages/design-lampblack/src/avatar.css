@@ -1,0 +1,84 @@
+/* Coloured letters on a pale ground, so that a list of people does not shout. */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='avatar'],
+    [data-slot='avatar-more'] {
+      --_size: 24px;
+      --_letters: 10px;
+
+      inline-size: var(--_size);
+      block-size: var(--_size);
+      border-radius: calc(var(--_size) / 2);
+      background: var(--ui-category-muted, var(--ui-color-gray-muted));
+      color: var(--ui-category-text, var(--ui-color-gray-text));
+      font-size: var(--_letters);
+      font-weight: var(--ui-weight-strong);
+      line-height: 1;
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+    }
+
+    [data-size='xs']:is([data-slot='avatar'], [data-slot='avatar-more']) {
+      --_size: 16px;
+      --_letters: 7px;
+    }
+
+    [data-size='sm']:is([data-slot='avatar'], [data-slot='avatar-more']) {
+      --_size: 18px;
+      --_letters: 8px;
+    }
+
+    [data-size='lg']:is([data-slot='avatar'], [data-slot='avatar-more']) {
+      --_size: 36px;
+      --_letters: 14px;
+    }
+
+    [data-size='xl']:is([data-slot='avatar'], [data-slot='avatar-more']) {
+      --_size: 56px;
+      --_letters: 21px;
+    }
+
+    [data-shape='square']:is([data-slot='avatar'], [data-slot='avatar-more']) {
+      border-radius: calc(2px + var(--_size) / 8);
+    }
+
+    [data-slot='avatar-image'] {
+      border-radius: inherit;
+    }
+
+    [data-slot='avatar-initials'] {
+      letter-spacing: 0.02em;
+    }
+
+    [data-slot='avatar-group'] {
+      row-gap: 4px;
+      --_lap: 2px;
+
+      padding-inline-start: var(--_lap);
+
+      /* On a small one or a square the next one would lie on the letters. */
+      &:is([data-size='xs'], [data-size='sm'], [data-shape='square']) {
+        --_lap: 0px;
+      }
+
+      > * {
+        margin-inline-start: calc(-1 * var(--_lap));
+      }
+
+      :is([data-slot='avatar'], [data-slot='avatar-more']) {
+        box-shadow: 0 0 0 2px var(--ui-color-surface);
+      }
+    }
+
+    [data-slot='avatar-more'] {
+      background: var(--ui-color-gray-muted);
+      color: var(--ui-color-gray-text);
+      inline-size: auto;
+      min-inline-size: var(--_size);
+      padding-inline: 4px;
+    }
+  }
+}

@@ -277,7 +277,7 @@ The 17 icons of the contract are drawn on 16 px, which is two cells. 1.5 px stro
 
 Icons of the app keep their own drawing (G6). They get 16 px and `text-secondary`, with one cell between icon and name.
 
-**Status marks** are the same everywhere, in `text` size, always before the word: `●` good, `▲` look at this, `✕` wrong or failed, `◇` off or closed, `◆` info. In CSS: `content: '▲ ' / ''`. As markup: `aria-hidden="true"`.
+**Status marks** are the same everywhere, in `text` size, always before the word: `●` good, `▲` look at this, `✕` wrong or failed, `◇` off or closed, `◆` info. Cancelled is a circle with a line through it. In CSS: `content: '▲ ' / ''`. As markup: `aria-hidden="true"`.
 
 ## 6. `DesignDefinition`
 

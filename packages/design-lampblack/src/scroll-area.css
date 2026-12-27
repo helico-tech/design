@@ -1,0 +1,77 @@
+/* @unstyled scroll-area: its parts have the looks */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='scroll-area-viewport'] {
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+
+      /* What goes on below fades out. */
+      &[data-has-overflow-y]:not([data-look='focus'], :focus-visible) {
+        mask-image: linear-gradient(to top, transparent, black min(24px, var(--scroll-area-overflow-y-end, 0px)));
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    /* The bar has a lane of its own, or it would lie on the last letters. */
+    [data-slot='scroll-area-content'] {
+      :not([data-scrolls='horizontal']) > * > & {
+        padding-inline-end: 12px;
+      }
+
+      :not([data-scrolls='vertical']) > * > & {
+        padding-block-end: 12px;
+      }
+    }
+
+    [data-slot='scroll-area-bar'] {
+      --_thumb: var(--lb-fill-active);
+
+      padding: 3px;
+
+      &[data-orientation='vertical'] {
+        inline-size: 12px;
+      }
+
+      &[data-orientation='horizontal'] {
+        block-size: 12px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_thumb: var(--ui-color-border-control);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_thumb: var(--ui-color-text-tertiary);
+      }
+    }
+
+    [data-slot='scroll-area-thumb'] {
+      border-radius: var(--ui-radius-full);
+      background: var(--_thumb);
+      transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      [data-orientation='vertical'] > & {
+        inline-size: 4px;
+        min-block-size: 24px;
+      }
+
+      [data-orientation='horizontal'] > & {
+        block-size: 4px;
+        min-inline-size: 24px;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: CanvasText;
+
+        :is(:active, [data-look='active']) > & {
+          background: Highlight;
+        }
+      }
+    }
+  }
+}
