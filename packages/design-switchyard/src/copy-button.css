@@ -2,7 +2,15 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
-    [data-slot='copy-button'] {
+    /* Done: a check in green, and in a button with words the same in its edge. */
+    [data-slot='copy-button'][data-complete] {
+      > [data-slot='icon-button'] {
+        --_text: var(--ui-color-success-text);
+      }
+
+      > [data-slot='button'][data-slot] > [data-slot='button-icon'] {
+        color: var(--ui-color-success-text);
+      }
     }
   }
 }

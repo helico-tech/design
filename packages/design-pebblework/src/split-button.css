@@ -2,7 +2,39 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Two stones. While its menu is open the small one is a circle: it has let go of the other. */
     [data-slot='split-button'] {
+      gap: var(--pb-gap);
+
+      > :is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+      }
+
+      > [data-slot='button']:not(:active, [data-look='active']) {
+        border-start-end-radius: var(--pb-radius-inner);
+        border-end-end-radius: var(--pb-radius-inner);
+      }
+
+      > [data-slot='icon-button']:not(:active, [data-look='active'], [data-popup-open]) {
+        border-start-start-radius: var(--pb-radius-inner);
+        border-end-start-radius: var(--pb-radius-inner);
+      }
+
+      > [data-slot='icon-button'][data-popup-open] {
+        --_r: 0.5;
+        --_face: var(--pb-tonal-on);
+        --_text: var(--pb-on-tonal-on);
+      }
+
+      &[data-variant='primary'] > [data-slot='icon-button'][data-popup-open] {
+        --_face: var(--ui-color-accent-active);
+        --_text: var(--ui-color-on-accent);
+      }
+
+      &[data-variant='primary'][data-tone='danger'] > [data-slot='icon-button'][data-popup-open] {
+        --_face: var(--pb-danger-active);
+        --_text: var(--ui-color-on-danger);
+      }
     }
   }
 }

@@ -42,20 +42,30 @@ describe.each(designs)('SiteShell in $id', (design) => {
     expect(slot('site-shell').getBoundingClientRect().height).toBeGreaterThanOrEqual(700);
   });
 
-  test('leaves a list in the story alone', async () => {
+  test('leaves the lists of an article as they are', async () => {
     const list = (
-      <Prose>
-        <p>Before it</p>
-        <ul>
-          <li>Wind</li>
-          <li>Tide</li>
-        </ul>
-      </Prose>
+      <ul>
+        <li>Eleven cars</li>
+        <li>One truck</li>
+      </ul>
     );
-    await renderIn(design, site({ children: list }));
-    const looks = (): CSSStyleDeclaration => getComputedStyle(slot('prose').querySelector('ul')!);
-    expect([looks().display, looks().listStyleType]).toEqual(['block', 'disc']);
-    expect(getComputedStyle(slot('site-shell-nav').querySelector('ul')!).listStyleType).toBe('none');
+    const screen = await renderIn(design, site({ children: <Prose>{list}</Prose> }));
+    const [first, second] = ['Eleven cars', 'One truck'].map((name) =>
+      screen.getByText(name).element().getBoundingClientRect(),
+    );
+    expect(second!.top).toBeGreaterThanOrEqual(first!.bottom);
+    expect(second!.left).toBe(first!.left);
+  });
+
+  test('keeps room for a long name on a phone', async () => {
+    await page.viewport(320, 700);
+    const brand = { name: 'Donaudampfschifffahrtsgesellschaft Veldhaven', href: '#home' };
+    await renderIn(design, site({ brand, actions: <Button>Jetzt buchen</Button> }));
+    const box = (name: string): DOMRect => slot(name).getBoundingClientRect();
+    expect(box('site-shell-brand').width).toBeGreaterThanOrEqual(144);
+    expect(box('site-shell-menu').right).toBeGreaterThan(box('site-shell-bar').right - 32);
+    for (const name of ['brand', 'actions', 'menu'])
+      expect(box(`site-shell-${name}`).right, name).toBeLessThanOrEqual(320);
   });
 
   test('has a link to the content as the first stop', async () => {

@@ -2,7 +2,84 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
-    [data-slot='image'] {
+    [data-slot='image-frame'] {
+      border-radius: var(--ui-radius-lg);
+
+      /* A line in the picture, so that a white sky does not run into the page. */
+      &::after {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--ui-color-separator);
+        border-radius: inherit;
+        pointer-events: none;
+        content: '';
+      }
+
+      [data-flush] > & {
+        border-radius: 0;
+
+        &::after {
+          content: none;
+        }
+      }
+
+      [data-loading] > &,
+      [data-empty] > &,
+      [data-fit='contain'] > & {
+        background: color-mix(in srgb, var(--ui-color-text) 8%, transparent);
+      }
+    }
+
+    [data-slot='image-picture'] {
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      [data-loading] > [data-slot='image-frame'] & {
+        opacity: 0;
+      }
+
+      /* All of it shows, and not up to the edge. */
+      [data-fit='contain'] > [data-slot='image-frame'] & {
+        padding: 8px;
+      }
+    }
+
+    /* A stone in the place of the picture, and what one would have seen. */
+    [data-slot='image-fallback'] {
+      gap: 6px;
+      padding: 8px 12px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: balance;
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: 32px;
+        block-size: 32px;
+        padding: 7px;
+        border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%;
+        background: var(--ui-color-active);
+      }
+    }
+
+    [data-slot='image-caption'] {
+      margin-block-start: 10px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      [data-flush] > & {
+        padding-inline: var(--pb-stone-pad);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='image']:is([data-empty], [data-loading]) > [data-slot='image-frame'] {
+        border-radius: 0;
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
     }
   }
 }

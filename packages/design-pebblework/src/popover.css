@@ -2,7 +2,64 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A stone, and the foot a second one: 2 px apart, as the parts of a card. */
     [data-slot='popover'] {
+      inline-size: 320px;
+      border-radius: calc(var(--ui-radius-lg) * 1.5);
+
+      &[data-size='sm'] {
+        inline-size: 240px;
+      }
+
+      &[data-size='lg'] {
+        inline-size: 400px;
+      }
+    }
+
+    [data-slot='popover-header'] {
+      display: grid;
+      gap: 2px;
+      padding: calc(var(--pb-stone-pad) - 1px) calc(var(--pb-stone-pad) - 1px) 0;
+    }
+
+    [data-slot='popover-title'] {
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='popover-description'] {
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='popover-body'] {
+      padding: calc(var(--pb-stone-pad) - 1px);
+      border-radius: inherit;
+      scrollbar-width: thin;
+
+      /* The padding of the header is above it already, and this has room for a ring. */
+      [data-slot='popover-header'] + & {
+        margin-block-start: 4px;
+        padding-block-start: 8px;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -4px;
+      }
+    }
+
+    [data-slot='popover-footer'] {
+      gap: 8px;
+      padding: calc(var(--pb-stone-pad) * 0.6) calc(var(--pb-stone-pad) * 0.6 - 1px);
+      border-block-start: var(--pb-gap) solid var(--ui-color-canvas);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='popover-footer'] {
+        border-color: CanvasText;
+      }
     }
   }
 }

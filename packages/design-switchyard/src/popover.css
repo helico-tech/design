@@ -2,7 +2,55 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A sheet, with its buttons on the edge of the tray below it. */
     [data-slot='popover'] {
+      inline-size: 320px;
+
+      &[data-size='sm'] {
+        inline-size: 240px;
+      }
+
+      &[data-size='lg'] {
+        inline-size: 400px;
+      }
+    }
+
+    [data-slot='popover-header'] {
+      display: grid;
+      gap: 2px;
+      padding: 13px 15px 0;
+    }
+
+    [data-slot='popover-title'] {
+      color: var(--sy-text-strong);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='popover-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='popover-body'] {
+      padding: 13px 15px 15px;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-md);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='popover-footer'] {
+      gap: var(--ui-space-sm);
+      padding: 9px 9px 9px 15px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      border-end-start-radius: calc(var(--ui-radius-lg) - 1px);
+      border-end-end-radius: calc(var(--ui-radius-lg) - 1px);
+      background: var(--ui-color-raised);
     }
   }
 }

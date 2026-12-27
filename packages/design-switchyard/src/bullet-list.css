@@ -3,6 +3,52 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='bullet-list'] {
+      gap: 4px 10px;
+
+      /* A list in an item stands close to its words. */
+      & [data-slot='bullet-list'] {
+        margin-block-start: 4px;
+      }
+    }
+
+    [data-slot='bullet-list-marker'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-marker='bullet'] > [data-slot='bullet-list-item'] > & {
+        align-self: start;
+        inline-size: 4px;
+        block-size: 4px;
+        margin-block-start: calc((1lh - 4px) / 2);
+        margin-inline-start: 5px;
+        border-radius: 2px;
+        background: var(--ui-color-text-tertiary);
+      }
+
+      [data-marker='number'] > [data-slot='bullet-list-item'] > & {
+        font-variant-numeric: tabular-nums;
+      }
+
+      [data-marker='check'] > [data-slot='bullet-list-item'] > & {
+        display: grid;
+        align-self: start;
+        align-items: center;
+        block-size: 1lh;
+        color: var(--ui-color-success-text);
+
+        > [data-slot='icon'] {
+          inline-size: var(--ui-icon-sm);
+          block-size: var(--ui-icon-sm);
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='bullet-list'][data-marker='bullet']
+        > [data-slot='bullet-list-item']
+        > [data-slot='bullet-list-marker'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

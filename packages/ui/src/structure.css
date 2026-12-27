@@ -3130,16 +3130,27 @@
   }
 
   @container ui-site (inline-size < 44rem) {
+    /* A long name keeps room for a word, or its letters stand below each other. Then the buttons take a second line. */
+    [data-slot='site-shell-bar'] {
+      flex-wrap: wrap;
+    }
+
+    [data-slot='site-shell-brand'] {
+      flex: 100 1 9rem;
+      max-inline-size: max-content;
+    }
+
+    [data-slot='site-shell-actions'] {
+      flex: 1 0 auto;
+      justify-content: flex-end;
+    }
+
     [data-slot='site-shell-nav'] {
       display: none;
     }
 
     [data-slot='site-shell-menu'] {
       display: flex;
-    }
-
-    [data-slot='site-shell-actions'] ~ [data-slot='site-shell-menu'] {
-      margin-inline-start: 0;
     }
   }
 

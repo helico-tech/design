@@ -2,7 +2,161 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* One big stone. The search is its head, 2 px above the rows. */
+    [data-slot='command-palette-viewport'] {
+      container: pb-palette / inline-size;
+    }
+
     [data-slot='command-palette'] {
+      inline-size: min(640px, 100% - 32px);
+      max-block-size: min(560px, 100% - 64px);
+      margin-block: min(96px, 12dvh) 16px;
+
+      @container pb-palette (inline-size < 600px) {
+        inline-size: calc(100% - 16px);
+        max-block-size: calc(100% - 16px);
+        margin-block: 8px;
+      }
+    }
+
+    [data-slot='command-palette-search'] {
+      gap: 14px;
+      min-block-size: 64px;
+      padding-inline: 23px;
+      border-block-end: var(--pb-gap) solid var(--ui-color-canvas);
+
+      [data-density='compact'] & {
+        min-block-size: 48px;
+        padding-inline: 17px;
+      }
+
+      &:focus-within {
+        border-color: var(--ui-color-focus);
+      }
+
+      &:has(> [data-slot='command-palette-page']) {
+        padding-inline-start: 15px;
+      }
+    }
+
+    [data-slot='command-palette-icon'] {
+      display: inline-flex;
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* The page that you are in: a stone that goes back. */
+    [data-slot='command-palette-page'] {
+      --_h: max(var(--ui-control-sm), var(--ui-target-size));
+
+      gap: 4px;
+      block-size: var(--_h);
+      padding-inline: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: calc(var(--_h) * 0.5);
+      background: color-mix(in srgb, var(--pb-on-tonal) var(--_veil, 7%), var(--pb-tonal)) border-box;
+      color: var(--pb-on-tonal);
+      cursor: pointer;
+      font-weight: var(--ui-weight-strong);
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: 14%;
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: 20%;
+
+        border-radius: calc(var(--_h) * 0.2);
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='command-palette-input'] {
+      padding-block: 12px;
+      font-size: max(var(--ui-text-ui-lg), 16px);
+      font-weight: var(--ui-weight-medium);
+      line-height: 24px;
+      outline: none;
+
+      /* Large, because it is all that you do here. */
+      @media (width >= 600px) {
+        font-size: calc(var(--ui-text-ui-lg) * 1.125);
+      }
+    }
+
+    /* The row that Enter runs is the one that you choose, so it is a pill in lime. */
+    [data-slot='command-palette'] {
+      --_h: var(--ui-row);
+
+      > [data-slot='option-list'] {
+        padding: 7px;
+
+        [data-slot='option-group']::before {
+          inset-inline: -7px;
+        }
+
+        [data-slot='option'] {
+          --_h: var(--ui-row);
+
+          min-block-size: max(var(--ui-row), var(--ui-target-size));
+          padding-inline: 16px;
+          border-radius: var(--ui-radius-lg);
+
+          &[data-highlighted] {
+            --ui-color-text-secondary: var(--ui-color-on-selection-focused);
+
+            border-radius: calc(var(--ui-row) * 0.5);
+            background: var(--ui-color-selection-focused);
+            color: var(--ui-color-on-selection-focused);
+          }
+        }
+
+        [data-slot='option-group-label'] {
+          padding-inline: 16px;
+        }
+      }
+
+      > [data-slot='option-status'] {
+        min-block-size: 64px;
+        padding-inline: 24px;
+      }
+    }
+
+    /* A stone below the rows, with what else there is to know. */
+    [data-slot='command-palette-footer'] {
+      order: 2;
+      gap: 16px;
+      min-block-size: 44px;
+      padding: 8px 23px;
+      border-block-start: var(--pb-gap) solid var(--ui-color-canvas);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='command-palette-search'],
+      [data-slot='command-palette-footer'] {
+        border-color: CanvasText;
+      }
+
+      [data-slot='command-palette'] > [data-slot='option-list'] [data-slot='option'][data-highlighted] {
+        --ui-color-text-secondary: HighlightText;
+
+        background: Highlight;
+        color: HighlightText;
+      }
     }
   }
 }

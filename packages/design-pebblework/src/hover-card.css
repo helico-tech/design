@@ -3,6 +3,10 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='hover-card'] {
+      inline-size: max-content;
+      max-inline-size: min(320px, var(--available-width));
+      padding: calc(var(--pb-stone-pad) - 1px);
+      border-radius: calc(var(--ui-radius-lg) * 1.5);
     }
   }
 }

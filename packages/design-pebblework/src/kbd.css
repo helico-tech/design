@@ -2,7 +2,46 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Each key is a small stone. */
     [data-slot='kbd'] {
+      gap: 3px;
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-ui);
+      font-size: var(--ui-text-ui-sm);
+      line-height: 20px;
+
+      &[data-size='sm'] {
+        gap: 2px;
+        font-size: var(--ui-text-ui-xs);
+        line-height: 16px;
+      }
+    }
+
+    [data-slot='kbd-key'] {
+      display: inline-block;
+      min-inline-size: 1lh;
+      padding-inline: 5px;
+      outline: 1px solid transparent;
+      outline-offset: -1px;
+      border-radius: 6px;
+      background: var(--ui-color-active);
+      color: var(--ui-color-text);
+      font-family: inherit;
+      font-size: inherit;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      text-align: center;
+
+      [data-size='sm'] > & {
+        padding-inline: 4px;
+        border-radius: 5px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='kbd-key'] {
+        outline-color: CanvasText;
+      }
     }
   }
 }

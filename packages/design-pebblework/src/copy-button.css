@@ -2,7 +2,22 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
-    [data-slot='copy-button'] {
+    /* Done: a circle turns into a soft square with a check, in the green of "all is well". */
+    [data-slot='copy-button'][data-complete] > :is([data-slot='button'], [data-slot='icon-button']) {
+      --_r: 0.3;
+      --_face: var(--ui-color-success-tint);
+      --_text: var(--ui-color-success-text);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='copy-button'][data-complete] > :is([data-slot='button'], [data-slot='icon-button']) {
+        border-color: ButtonText;
+      }
+    }
+
+    /* The words begin beside the sign, and not in the middle of the room for the longest answer. */
+    [data-slot='copy-button'] [data-slot='button-label'] {
+      text-align: start;
     }
   }
 }
