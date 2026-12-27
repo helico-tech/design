@@ -3,6 +3,163 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='progress'] {
+      --_line: 12px;
+      --_fill: var(--ui-color-blue-line);
+
+      gap: 8px 12px;
+
+      &[data-size='sm'] {
+        --_line: 8px;
+
+        gap: 6px 10px;
+      }
+
+      &[data-labelled]:not([data-shape='ring']) {
+        row-gap: 6px;
+      }
+
+      &[data-size='lg'] {
+        --_line: 16px;
+      }
+
+      &[data-complete] {
+        --_fill: var(--ui-color-success);
+      }
+
+      &[data-shape='ring'] {
+        gap: 0 12px;
+      }
     }
+
+    [data-slot='progress-label'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='progress-value'] {
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+
+      [data-labelled]:not([data-size='sm'], [data-shape='ring']) > & {
+        font-size: var(--ui-text-ui-xl);
+        line-height: var(--ui-leading-ui-xl);
+      }
+    }
+
+    /*
+     * Two stones with 2 px between them: what is taken and what is free. The smallest part of either is still a pebble, so
+     * nearly full is not full, and a little is not nothing.
+     */
+    [data-slot='progress-track'] {
+      display: flex;
+      overflow: visible;
+      block-size: var(--_line);
+
+      &::after {
+        flex: 1;
+        margin-inline-start: min(2px, var(--ui-part, 0) * 9999px, (1 - var(--ui-part, 0)) * 9999px);
+        border-radius: var(--ui-radius-full);
+        background: var(--pb-track);
+        content: '';
+      }
+    }
+
+    [data-slot='progress-indicator'] {
+      flex: none;
+      min-inline-size: min(var(--_line), var(--ui-part, 0) * 9999px);
+      max-inline-size: calc(100% - min(var(--_line) + 2px, (1 - var(--ui-part, 0)) * 9999px));
+      border-radius: var(--ui-radius-full);
+      background: var(--_fill);
+    }
+
+    /* Nobody knows how far: stepping stones, and a light that walks over them. Without movement the stones say it. */
+    [data-slot='progress-track'][data-indeterminate] {
+      mask: radial-gradient(circle closest-side, black 92%, transparent) 0 0 / calc(var(--_line) + 2px) 100% round
+        no-repeat;
+      mask-repeat: round no-repeat;
+      background: var(--pb-track);
+
+      &::after {
+        content: none;
+      }
+
+      > [data-slot='progress-indicator'] {
+        inline-size: 40%;
+        max-inline-size: none;
+        margin-inline-start: -40%;
+        border-radius: 0;
+        animation: pb-walk calc(var(--ui-duration-slow) * 5) linear infinite;
+      }
+    }
+
+    [data-slot='progress-ring'] {
+      inline-size: 32px;
+      block-size: 32px;
+      overflow: visible;
+
+      [data-size='sm'] > & {
+        inline-size: 20px;
+        block-size: 20px;
+      }
+
+      [data-size='lg'] > & {
+        inline-size: 56px;
+        block-size: 56px;
+      }
+
+      [data-indeterminate] > & {
+        animation: ui-spin calc(var(--ui-duration-slow) * 3) linear infinite;
+      }
+    }
+
+    :is([data-slot='progress-ring-rest'], [data-slot='progress-ring-value']) {
+      stroke: var(--pb-track);
+      stroke-linecap: round;
+      stroke-width: 5;
+    }
+
+    [data-slot='progress-ring-value'] {
+      stroke: var(--_fill);
+      transition: stroke-dasharray var(--ui-duration-base) var(--ui-ease-standard);
+    }
+
+    @media (forced-colors: active) {
+      /* No border: that would leave a line where there is nothing. */
+      [data-slot='progress-track']::after {
+        background: Canvas;
+        box-shadow: inset 0 0 0 1px CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='progress-track'][data-indeterminate] {
+        background: GrayText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='progress-indicator'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='progress-ring-rest'] {
+        stroke: GrayText;
+        stroke-width: 1;
+      }
+
+      [data-slot='progress-ring-value'] {
+        stroke: CanvasText;
+      }
+    }
+  }
+}
+
+@keyframes pb-walk {
+  from {
+    margin-inline-start: -40%;
+  }
+
+  to {
+    margin-inline-start: 100%;
   }
 }

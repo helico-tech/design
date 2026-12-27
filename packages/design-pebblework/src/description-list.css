@@ -3,6 +3,89 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='description-list'] {
+      display: grid;
+
+      &:not([data-layout='columns']) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      row-gap: 10px;
+
+      [data-density='compact'] & {
+        row-gap: 6px;
+      }
+
+      /* A mosaic of facts: every one has a stone. */
+      &[data-layout='columns'] {
+        overflow: clip;
+        /* A few facts take the whole row, or the block would stop halfway. */
+        grid-template-columns: repeat(auto-fit, minmax(min(10em, 100%), 1fr));
+        gap: var(--pb-gap);
+        border-radius: var(--ui-radius-lg);
+
+        > [data-slot='description-list-item'] {
+          padding: calc(var(--pb-stone-pad) * 0.8) var(--pb-stone-pad);
+          border-radius: var(--pb-radius-inner);
+          background: var(--ui-color-surface);
+        }
+      }
+
+      &[data-layout='stacked'] {
+        row-gap: 16px;
+      }
+    }
+
+    [data-slot='description-list-item'] {
+      column-gap: 12px;
+      /* A button in it makes it no higher than the ones above. */
+      min-block-size: var(--ui-leading-ui-md);
+
+      &[data-tone='warning'] {
+        --_value: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_value: var(--ui-color-danger-text);
+      }
+
+      &[data-struck] {
+        --_value: var(--ui-color-text-secondary);
+
+        s {
+          text-decoration-thickness: 1px;
+        }
+      }
+
+      &[data-empty] {
+        --_value: var(--ui-color-text-tertiary);
+      }
+    }
+
+    [data-slot='description-list-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='description-list-value'] {
+      color: var(--_value, var(--ui-color-text));
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+
+      [data-layout='columns'] > * > & {
+        font-size: var(--ui-text-ui-xl);
+        line-height: var(--ui-leading-ui-xl);
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      [data-slot='description-list'][data-layout='columns'] > [data-slot='description-list-item'] {
+        outline: 1px solid var(--ui-color-border);
+        outline-offset: -1px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='description-list'][data-layout='columns'] {
+        border: 1px solid CanvasText;
+      }
     }
   }
 }

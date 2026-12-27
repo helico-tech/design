@@ -3,6 +3,26 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='formatted-number'] {
+      font-variant-numeric: tabular-nums;
+
+      &[data-empty] {
+        color: var(--ui-color-text-tertiary);
+      }
+    }
+
+    /* The first number is the news, and the whole is what it stands in. */
+    [data-slot='formatted-number-value']:has(+ [data-slot='formatted-number-rest']),
+    [data-slot='formatted-number-rest'] + [data-slot='formatted-number-value'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='formatted-number-rest'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+
+      [data-labelled] > * > * > & {
+        font-size: var(--ui-text-ui-md);
+      }
     }
   }
 }

@@ -2,7 +2,65 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
-    [data-slot='avatar'] {
+    /* River, and not the green of what people can press. */
+    [data-slot='avatar'],
+    [data-slot='avatar-more'] {
+      --_size: 32px;
+      --_text: 12px;
+
+      inline-size: var(--_size);
+      block-size: var(--_size);
+      border-radius: var(--ui-radius-full);
+      background: var(--ui-category-fill, var(--ui-color-brand));
+      color: var(--ui-category-on-fill, var(--ui-color-on-brand));
+      font-size: var(--_text);
+      font-weight: var(--ui-weight-strong);
+      line-height: 1;
+
+      &[data-size='xs'] {
+        --_size: 20px;
+        --_text: 9px;
+      }
+
+      &[data-size='sm'] {
+        --_size: 24px;
+        --_text: 10px;
+      }
+
+      &[data-size='lg'] {
+        --_size: 40px;
+        --_text: 15px;
+      }
+
+      &[data-size='xl'] {
+        --_size: 64px;
+        --_text: 24px;
+      }
+
+      &[data-shape='square'] {
+        border-radius: calc(var(--_size) * 0.3);
+      }
+    }
+
+    /* @unstyled avatar-image: it fills the stone */
+    /* @unstyled avatar-initials: the avatar gives them their letters */
+
+    /* Stones lie beside each other and never on each other. */
+    [data-slot='avatar-group'] {
+      gap: var(--pb-gap);
+    }
+
+    [data-slot='avatar-more'] {
+      background: var(--ui-color-active);
+      color: var(--ui-color-text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='avatar'],
+      [data-slot='avatar-more'] {
+        border: 1px solid CanvasText;
+      }
     }
   }
 }

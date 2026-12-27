@@ -2,7 +2,59 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A signal lamp: full when it says something, a ring while the work is on its way. Never a ground, that is a badge. */
     [data-slot='status-icon'] {
+      --_lamp: var(--ui-color-text-secondary);
+
+      gap: 7px;
+
+      &[data-size='sm'] {
+        gap: 5px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-tone='info'] {
+        --_lamp: var(--ui-color-info-text);
+      }
+
+      &[data-tone='success'] {
+        --_lamp: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_lamp: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_lamp: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='status-icon'] > [data-slot='status-icon-mark'] {
+      inline-size: 15px;
+      block-size: 15px;
+      color: var(--_lamp);
+
+      [data-size='sm'] > & {
+        inline-size: 13px;
+        block-size: 13px;
+      }
+    }
+
+    /* Alone it stands in the middle of the line, and not on it. */
+    [data-slot='status-icon']:not(:has(> [data-slot='status-icon-label'])) {
+      vertical-align: middle;
+    }
+
+    [data-slot='status-icon-label'] {
+      /* The words of what is over step back. */
+      [data-status='done'] > &,
+      [data-status='off'] > &,
+      [data-status='cancelled'] > &,
+      [data-status='backlog'] > & {
+        color: var(--ui-color-text-secondary);
+      }
     }
   }
 }
