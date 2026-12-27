@@ -12,6 +12,8 @@ const views = [
   { id: 'freight', label: 'Freight', count: 1204 },
 ];
 
+const more = [...views, { id: 'cold', label: 'Kühlkettenüberwachung', count: 38, icon: <Snowflake /> }];
+
 function Views(props: Partial<SavedViewsProps>): React.ReactElement {
   const [value, setValue] = React.useState('late');
   return (
@@ -45,15 +47,18 @@ export default function SavedViewsKit(): React.ReactElement {
           <Views changed />
         </Specimen>
       </Panel>
-      <Panel title="On a phone" note="The view that is on stays in view, also when it is the last one.">
+      <Panel
+        title="On a phone"
+        note="The view that is on stays in view, also when it is the last one, and the row shows at which end there is more."
+      >
         <Specimen width={320}>
           <Views changed />
         </Specimen>
         <Specimen width={320}>
-          <Views
-            views={[...views, { id: 'cold', label: 'Kühlkettenüberwachung', count: 38, icon: <Snowflake /> }]}
-            value="cold"
-          />
+          <Views views={more} value="cold" />
+        </Specimen>
+        <Specimen width={320}>
+          <Views views={more} value="all" />
         </Specimen>
       </Panel>
       <Matrix title="States" rows={['chosen', 'other'] as const} columns={looks}>

@@ -263,11 +263,14 @@ for (const design of designs) {
         await list.evaluate((box) => {
           box.scrollTop = 4000;
         });
-        await expect.poll(() => names(page).then((all) => all.length)).toBeGreaterThan(0);
+        // The rows of the new place come a moment after the list has scrolled.
+        const nameBelow = (): Promise<string> =>
+          table(page)
+            .getByRole('rowheader')
+            .evaluateAll((cells) => cells.find((cell) => cell.getBoundingClientRect().top > 420)?.textContent ?? '');
+        await expect.poll(nameBelow).not.toBe('');
         const place = await list.evaluate((box) => box.scrollTop);
-        const name = await table(page)
-          .getByRole('rowheader')
-          .evaluateAll((cells) => cells.find((cell) => cell.getBoundingClientRect().top > 420)!.textContent);
+        const name = await nameBelow();
         await table(page).getByRole('button', { name, exact: true }).click();
         const details = page.getByRole('dialog', { name });
         await expect(details.getByRole('tab', { name: /^Payments/ })).toBeVisible();

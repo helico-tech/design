@@ -15,8 +15,9 @@
         --_air: calc((var(--cw-nav-row) - var(--cw-line)) / 2);
       }
 
+      /* Not a whole half line, so that ten messages fit beside an open one. */
       &[data-lines='3'] {
-        --_air: var(--cw-half);
+        --_air: calc(var(--cw-half) / 2);
       }
 
       &[data-loading] [data-slot='list-item']:not([data-current]) {

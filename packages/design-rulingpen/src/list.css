@@ -19,7 +19,7 @@
       }
 
       &[data-lines='3'] {
-        --_air: 9px;
+        --_air: 8px;
       }
 
       /* The old rows can still be read. */

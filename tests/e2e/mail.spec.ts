@@ -74,12 +74,14 @@ for (const design of designs) {
           const top = box.getBoundingClientRect().top + 200;
           const row = [...box.querySelectorAll('[data-slot="list-item"]')].find(
             (one) => one.getBoundingClientRect().top > top,
-          )!;
-          return { words: row.textContent, top: Math.round(row.getBoundingClientRect().top) };
+          );
+          // The rows of the new place come a moment after the list has scrolled.
+          return { words: row?.textContent ?? '', top: Math.round(row?.getBoundingClientRect().top ?? 0) };
         });
       await expect.poll(() => middle().then(({ words }) => words)).not.toBe('');
       await page.waitForTimeout(300);
       const before = await middle();
+      expect(before.words).not.toBe('');
       await page.getByRole('button', { name: 'Get mail' }).click();
       await expect(page.getByText('497 messages')).toBeVisible();
       const after = await middle();

@@ -165,7 +165,7 @@
     }
 
     [data-lines='3'] [data-slot='list-item'] {
-      padding-block: 12px;
+      padding-block: 5px;
 
       > * > [data-slot='list-item-media'] {
         align-self: start;

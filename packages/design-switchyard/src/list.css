@@ -28,7 +28,7 @@
       }
 
       &[data-lines='3'] {
-        --_pad: 11px;
+        --_pad: 8px;
       }
     }
 
@@ -208,7 +208,6 @@
 
     [data-slot='list-item-content'] {
       column-gap: 12px;
-      row-gap: 2px;
       padding-block: var(--_pad);
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-sm);
