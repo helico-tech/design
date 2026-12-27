@@ -326,7 +326,9 @@ function ValueEditor({
             aria-label={label}
             {...(items ? { items } : {})}
             // The names of what is chosen: the server only gives what fits the words.
-            {...(load ? { loadItems: load, knownOptions: values.map((value) => ({ value, label: nameOf(value) })) } : {})}
+            {...(load
+              ? { loadItems: load, knownOptions: values.map((value) => ({ value, label: nameOf(value) })) }
+              : {})}
             value={draft}
             onValueChange={setDraft}
           />

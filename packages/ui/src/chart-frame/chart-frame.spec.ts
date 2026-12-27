@@ -48,7 +48,7 @@ export const chartFrameSpec = {
     axis: ['x', 'y'],
     // The line of the grid at zero.
     zero: [],
-    // A crosshair as wide as a bar.
+    // A crosshair as wide as a bar, or an axis with names and not with numbers.
     band: [],
     // The first and last label of an axis stand inside the plot.
     edge: ['start', 'end'],

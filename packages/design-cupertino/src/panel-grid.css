@@ -2,7 +2,154 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: the pointer changes at the handle, and that is all a Mac shows */
+    /* Tiles on the ground of the window, as in the overview of an app for health or for time. */
     [data-slot='panel-grid'] {
+      gap: 12px;
+    }
+
+    [data-slot='panel-section-title'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='panel'] {
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: 0 0 0 0.5px var(--ui-color-border);
+      color: var(--ui-color-text);
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+
+      [data-editable] > & {
+        box-shadow: 0 0 0 1px var(--ui-color-border-control);
+      }
+
+      /* It lies above the others while people move it. */
+      &[data-dragging] {
+        z-index: 2;
+        box-shadow: var(--ui-shadow-overlay);
+        opacity: 0.92;
+
+        @media (forced-colors: active) {
+          outline: 3px solid Highlight;
+        }
+      }
+
+      &[data-loading] > [data-slot='panel-body'] {
+        opacity: 0.6;
+      }
+    }
+
+    /* One ground, with a hairline between two panels. Those at the edge are cut off. */
+    [data-slot='panel-grid'][data-variant='flush'] {
+      overflow: clip;
+      gap: 1px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: 0 0 0 0.5px var(--ui-color-border);
+
+      > [data-slot='panel'] {
+        border-radius: 0;
+        background: var(--ui-color-surface);
+
+        &:not([data-dragging]) {
+          box-shadow:
+            1px 0 0 0 var(--ui-color-separator),
+            -1px 0 0 0 var(--ui-color-separator),
+            0 1px 0 0 var(--ui-color-separator),
+            0 -1px 0 0 var(--ui-color-separator);
+        }
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='panel-header'] {
+      column-gap: 6px;
+      padding: 8px 10px 6px 12px;
+
+      &:dir(rtl) {
+        padding-inline: 12px 10px;
+      }
+    }
+
+    [data-slot='panel-title'] {
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='panel-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* The buttons make the line of the title no higher. */
+    [data-slot='panel-actions'] {
+      margin-block: -4px;
+    }
+
+    [data-slot='panel-body'] {
+      padding: 4px 12px 12px;
+    }
+
+    :is([data-slot='panel-handle'], [data-slot='panel-resize']) {
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='panel-handle'] {
+      margin-block: -4px;
+      margin-inline-start: -6px;
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+    }
+
+    /* Two lines in the corner. */
+    [data-slot='panel-resize'] {
+      &::before {
+        position: absolute;
+        inset-block-end: 5px;
+        inset-inline-end: 5px;
+        inline-size: 9px;
+        block-size: 9px;
+        background: linear-gradient(
+          -45deg,
+          transparent 1.5px,
+          currentcolor 1.5px 2.5px,
+          transparent 2.5px 4.5px,
+          currentcolor 4.5px 5.5px,
+          transparent 5.5px
+        );
+        content: '';
+      }
+
+      &:dir(rtl)::before {
+        scale: -1 1;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        color: CanvasText;
+      }
     }
   }
 }

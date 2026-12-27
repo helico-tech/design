@@ -2,7 +2,116 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* Narrow bars beside each other, as the days on a page about uptime. What is well is pale. */
     [data-slot='status-grid'] {
+      --_wide: 16px;
+      --_high: 26px;
+      --_corner: 2px;
+
+      color: var(--ui-color-text);
+
+      &[data-size='sm'] {
+        --_wide: 10px;
+        --_high: 20px;
+        --_corner: 2px;
+      }
+
+      &[data-size='lg'] {
+        --_wide: 24px;
+        --_high: 32px;
+        --_corner: 3px;
+      }
+    }
+
+    [data-slot='status-grid-group'] {
+      gap: 6px;
+    }
+
+    [data-slot='status-grid-title'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='status-grid-cells'] {
+      gap: 2px;
+    }
+
+    [data-slot='status-grid-cell'] {
+      --_cell: var(--ui-color-gray-muted);
+      --_sign: var(--ui-color-text);
+
+      inline-size: var(--_wide);
+      block-size: var(--_high);
+      border-radius: var(--_corner);
+      outline: none;
+      background: var(--_cell);
+      color: var(--_sign);
+
+      &[data-tone='success'] {
+        --_cell: color-mix(in oklab, var(--ui-color-green-line) 40%, var(--ui-color-surface));
+      }
+
+      &[data-tone='warning'] {
+        --_cell: var(--ui-color-yellow-fill);
+        --_sign: var(--ui-color-yellow-on-fill);
+      }
+
+      &[data-tone='danger'] {
+        --_cell: var(--ui-color-danger);
+        --_sign: var(--ui-color-on-danger);
+      }
+
+      &[data-tone='info'] {
+        --_cell: var(--ui-color-blue-fill);
+        --_sign: var(--ui-color-blue-on-fill);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        outline: 1px solid var(--ui-color-text-secondary);
+        outline-offset: 0;
+      }
+
+      &[data-selected] {
+        outline: 2px solid var(--ui-color-text);
+        outline-offset: 1px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      @media (pointer: coarse) {
+        button& {
+          min-inline-size: 24px;
+          min-block-size: 24px;
+        }
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+
+        &[data-selected] {
+          outline-color: Highlight;
+        }
+      }
+    }
+
+    [data-slot='status-grid-sign'] > [data-slot='icon'] {
+      inline-size: calc(var(--_wide) - 4px);
+      block-size: calc(var(--_wide) - 4px);
+    }
+
+    [data-slot='status-grid-detail'] {
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='status-grid-foot'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
     }
   }
 }

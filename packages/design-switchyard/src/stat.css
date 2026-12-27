@@ -3,6 +3,158 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='stat'] {
+      --_veil: transparent;
+
+      color: var(--ui-color-text);
+
+      &[data-pressable] {
+        padding: 12px 16px 14px;
+        border-radius: var(--ui-radius-lg);
+        background: linear-gradient(var(--_veil) 0 0) var(--ui-color-surface);
+        box-shadow: var(--ui-shadow-raised);
+
+        > [data-slot='stat-label'] > [data-slot='stat-press'] {
+          cursor: pointer;
+        }
+      }
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &[data-pressable]:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-active);
+        --ui-color-text-secondary: var(--sy-strong-secondary);
+      }
+
+      /* The number that the chart below is about: a lamp on its edge, as at an open tab. */
+      &[data-selected] {
+        --ui-color-text-secondary: var(--sy-strong-secondary);
+
+        background:
+          linear-gradient(var(--ui-color-brand) 0 0) 0 100% / 100% 3px no-repeat,
+          linear-gradient(var(--_veil) 0 0),
+          linear-gradient(var(--ui-color-selected) 0 0) var(--ui-color-surface);
+
+        @media (forced-colors: active) {
+          outline: 3px solid Highlight;
+          outline-offset: -3px;
+        }
+      }
+
+      &:is(:has(> * > [data-slot='stat-press']:focus-visible), [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      &[data-loading] > [data-slot='stat-body'] {
+        opacity: 0.6;
+      }
+    }
+
+    [data-slot='stat-label'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* The number is the only large thing here, and it is not bold. */
+    [data-slot='stat-value'] {
+      margin-block-start: 4px;
+      font-size: var(--ui-text-ui-2xl);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      letter-spacing: -0.01em;
+      line-height: var(--ui-leading-ui-2xl);
+
+      [data-size='sm'] > * > & {
+        margin-block-start: 2px;
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+      }
+
+      [data-size='lg'] > * > & {
+        font-size: calc(var(--ui-text-ui-2xl) * 1.4);
+        line-height: calc(var(--ui-leading-ui-2xl) * 1.35);
+      }
+    }
+
+    [data-slot='stat-change'] {
+      --_tone: var(--ui-color-text-secondary);
+
+      margin-block-start: 3px;
+      color: var(--_tone);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-xs);
+
+      &[data-tone='success'] {
+        --_tone: var(--ui-color-success-text);
+      }
+
+      /* More than a colour: a change for the worse is heavier. */
+      &[data-tone='danger'] {
+        --_tone: var(--ui-color-danger-text);
+
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='stat-change-icon'] {
+      display: inline-flex;
+
+      > [data-slot='icon'] {
+        inline-size: 13px;
+        block-size: 13px;
+      }
+    }
+
+    [data-slot='stat-period'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+    }
+
+    [data-slot='stat-trend'] {
+      padding-block-start: 10px;
+
+      > [data-slot='sparkline'] {
+        block-size: 32px;
+
+        [data-size='sm'] > * > & {
+          block-size: 24px;
+        }
+
+        [data-size='lg'] > * > & {
+          block-size: 48px;
+        }
+      }
+    }
+
+    /* One sheet with a hairline between two numbers. Those at the edge are cut off. */
+    [data-slot='stat-group'] {
+      overflow: clip;
+      gap: 1px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-raised);
+
+      > [data-slot='stat'] {
+        row-gap: 0;
+        padding: 12px 16px 14px;
+        border-radius: 0;
+        box-shadow:
+          1px 0 0 0 var(--ui-color-separator),
+          -1px 0 0 0 var(--ui-color-separator),
+          0 1px 0 0 var(--ui-color-separator);
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+
+        > [data-slot='stat'] {
+          border: 1px solid CanvasText;
+        }
+      }
     }
   }
 }

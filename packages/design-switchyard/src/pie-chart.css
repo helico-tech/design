@@ -2,7 +2,43 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The hole of a ring is cut out of all slices at once. */
     [data-slot='pie-chart-disc'] {
+      [data-shape='pie'] > & {
+        border-radius: 50%;
+      }
+
+      [data-shape='donut'] > & {
+        border-radius: 50%;
+        mask: radial-gradient(circle closest-side, transparent calc(72% - 0.5px), black 72%);
+      }
+    }
+
+    [data-slot='pie-chart-slice'] {
+      background: var(--ui-category-fill);
+
+      @media print, (prefers-contrast: more) {
+        background: var(--ui-category-texture), var(--ui-category-fill);
+        color: var(--ui-category-on-fill);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: var(--ui-category-texture), Canvas;
+        color: CanvasText;
+      }
+
+      /* The others step back when one is chosen. */
+      [data-slot='pie-chart-disc']:has(> * > [data-selected]) &:not([data-selected]) {
+        opacity: 0.35;
+      }
+    }
+
+    [data-slot='pie-chart-center'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-lg);
     }
   }
 }

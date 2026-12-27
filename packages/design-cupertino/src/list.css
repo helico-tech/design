@@ -288,7 +288,9 @@
       margin-inline: 6px -4px;
 
       @media (hover: hover) {
-        [data-slot='list-item']:not(:hover, :focus-within, [data-look]) > & > :not([data-popup-open], [aria-expanded='true']) {
+        [data-slot='list-item']:not(:hover, :focus-within, [data-look])
+          > &
+          > :not([data-popup-open], [aria-expanded='true']) {
           opacity: 0;
         }
       }

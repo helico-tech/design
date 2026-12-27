@@ -3,6 +3,62 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='sparkline'] {
+      inline-size: 80px;
+      block-size: 24px;
+
+      /* Columns are heavier than a line, so they are a little lower. */
+      &[data-type='bar'] {
+        block-size: 20px;
+      }
+    }
+
+    [data-slot='sparkline-line'] {
+      stroke: var(--ui-category-line, var(--ui-color-blue-line));
+      stroke-width: 1.5px;
+      stroke-linejoin: round;
+
+      &[data-incomplete] {
+        stroke-dasharray: 2 2;
+      }
+
+      @media (forced-colors: active) {
+        stroke: CanvasText;
+      }
+    }
+
+    [data-slot='sparkline-area'] {
+      fill: var(--ui-category-fill, var(--ui-color-blue-line));
+      opacity: 0.14;
+
+      @media (forced-colors: active) {
+        fill: CanvasText;
+      }
+    }
+
+    [data-slot='sparkline-bar'] {
+      fill: var(--ui-category-fill, var(--ui-color-blue-line));
+
+      &[data-incomplete] {
+        opacity: 0.5;
+      }
+
+      @media (forced-colors: active) {
+        fill: CanvasText;
+      }
+    }
+
+    [data-slot='sparkline-end'] {
+      stroke: var(--ui-category-line, var(--ui-color-blue-line));
+      stroke-linecap: round;
+      stroke-width: 5px;
+
+      [data-type='area'] & {
+        stroke-width: 4px;
+      }
+
+      @media (forced-colors: active) {
+        stroke: CanvasText;
+      }
     }
   }
 }

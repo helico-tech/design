@@ -3,6 +3,42 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='funnel-chart-bar'] {
+      border-start-end-radius: 2px;
+      border-end-end-radius: 2px;
+      background: var(--ui-category-fill);
+
+      @media print, (prefers-contrast: more) {
+        background: var(--ui-category-texture), var(--ui-category-fill);
+        color: var(--ui-category-on-fill);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        border: 1px solid CanvasText;
+        background: var(--ui-category-texture), Canvas;
+        color: CanvasText;
+      }
+    }
+
+    /* The time before: a thin line below the bar. */
+    [data-slot='funnel-chart-compare'] {
+      border-start-end-radius: 2px;
+      border-end-end-radius: 2px;
+      background: var(--ui-color-gray-line);
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='funnel-chart-value'] {
+      padding-inline: 8px;
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='funnel-chart-loss'] {
+      color: var(--ui-color-text-secondary);
     }
   }
 }

@@ -1570,24 +1570,32 @@
 
   /* Data that means good or bad. The text colour, because that one shows on every ground. */
   [data-color='success'] {
+    --ui-category-fill: var(--ui-color-success-text);
+    --ui-category-on-fill: var(--ui-color-surface);
     --ui-category-line: var(--ui-color-success-text);
     --ui-category-muted: var(--ui-color-success-tint);
     --ui-category-text: var(--ui-color-success-text);
   }
 
   [data-color='warning'] {
+    --ui-category-fill: var(--ui-color-warning-text);
+    --ui-category-on-fill: var(--ui-color-surface);
     --ui-category-line: var(--ui-color-warning-text);
     --ui-category-muted: var(--ui-color-warning-tint);
     --ui-category-text: var(--ui-color-warning-text);
   }
 
   [data-color='danger'] {
+    --ui-category-fill: var(--ui-color-danger-text);
+    --ui-category-on-fill: var(--ui-color-surface);
     --ui-category-line: var(--ui-color-danger-text);
     --ui-category-muted: var(--ui-color-danger-tint);
     --ui-category-text: var(--ui-color-danger-text);
   }
 
   [data-color='info'] {
+    --ui-category-fill: var(--ui-color-info-text);
+    --ui-category-on-fill: var(--ui-color-surface);
     --ui-category-line: var(--ui-color-info-text);
     --ui-category-muted: var(--ui-color-info-tint);
     --ui-category-text: var(--ui-color-info-text);

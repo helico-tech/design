@@ -2,7 +2,35 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* Close together: it is one shape, and each bar only a part of it. */
     [data-slot='histogram-bar'] {
+      background: var(--ui-category-fill);
+
+      &[data-end] {
+        border-start-start-radius: 1px;
+        border-start-end-radius: 1px;
+      }
+
+      @media print, (prefers-contrast: more) {
+        background: var(--ui-category-texture), var(--ui-category-fill);
+        color: var(--ui-category-on-fill);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        border: 1px solid CanvasText;
+        background: var(--ui-category-texture), Canvas;
+        color: CanvasText;
+      }
+
+      /* In the part that people chose, with a line below it. */
+      &[data-selected] {
+        border-block-end: 3px solid var(--ui-color-text);
+
+        @media (forced-colors: active) {
+          border-block-end: 4px solid Highlight;
+        }
+      }
     }
   }
 }

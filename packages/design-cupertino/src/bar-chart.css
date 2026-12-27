@@ -3,6 +3,54 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='bar-chart-bar'] {
+      background: var(--ui-category-fill);
+
+      &[data-end][data-orientation='vertical'] {
+        border-radius: 3px 3px 0 0;
+
+        &[data-negative] {
+          border-radius: 0 0 3px 3px;
+        }
+      }
+
+      &[data-end][data-orientation='horizontal'] {
+        border-start-end-radius: 3px;
+        border-end-end-radius: 3px;
+
+        &[data-negative] {
+          border-radius: 0;
+          border-start-start-radius: 3px;
+          border-end-start-radius: 3px;
+        }
+      }
+
+      @media print, (prefers-contrast: more) {
+        background: var(--ui-category-texture), var(--ui-category-fill);
+        color: var(--ui-category-on-fill);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        border: 1px solid CanvasText;
+        background: var(--ui-category-texture), Canvas;
+        color: CanvasText;
+      }
+
+      /* An edge around the chosen one, with the ground between them. */
+      &[data-selected] {
+        outline: 2px solid var(--ui-color-text);
+        outline-offset: 1px;
+
+        @media (forced-colors: active) {
+          outline: 3px solid Highlight;
+        }
+      }
+    }
+
+    [data-slot='bar-chart-value'] {
+      padding: 3px 5px;
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-medium);
     }
   }
 }

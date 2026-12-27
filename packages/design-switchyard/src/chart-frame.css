@@ -3,6 +3,318 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='chart'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='chart-header'] {
+      align-items: center;
+    }
+
+    [data-slot='chart-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='chart-legend'] {
+      gap: 2px 14px;
+
+      /* A button has room around its words. Without it the words stand below those above the chart. */
+      &:has(> li > button) {
+        column-gap: 2px;
+        margin-inline-start: -6px;
+      }
+    }
+
+    /* The names read as a line of meters: a mark, a word and a strong number. */
+    [data-slot='chart-legend-item'] {
+      gap: 6px;
+      min-block-size: 24px;
+      color: var(--ui-color-text-secondary);
+
+      button& {
+        padding-inline: 6px;
+        border-radius: var(--ui-radius-sm);
+        cursor: pointer;
+        outline: none;
+
+        &:is(:hover, [data-look='hover']) {
+          background: var(--ui-color-hover);
+          color: var(--ui-color-text);
+        }
+
+        &:is(:active, [data-look='active']) {
+          background: var(--ui-color-active);
+          color: var(--ui-color-text);
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+      }
+
+      &[data-struck] {
+        text-decoration: line-through;
+
+        > [data-slot='chart-key'] {
+          opacity: 0.35;
+        }
+      }
+    }
+
+    [data-slot='chart-legend-label'] {
+      text-decoration: inherit;
+    }
+
+    [data-slot='chart-legend-value'] {
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /* A short bar for what is filled, as the lamp of a row. */
+    [data-slot='chart-key'] {
+      &:is([data-mark='area'], [data-mark='bar']) {
+        inline-size: 4px;
+        block-size: 12px;
+        border-radius: 1px;
+        background: var(--ui-category-fill);
+
+        @media print, (prefers-contrast: more) {
+          inline-size: 12px;
+          color: var(--ui-category-on-fill);
+          background: var(--ui-category-texture), var(--ui-category-fill);
+        }
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          inline-size: 12px;
+          border: 1px solid CanvasText;
+          background: var(--ui-category-texture), Canvas;
+          color: CanvasText;
+        }
+      }
+
+      &:is([data-mark='line'], [data-mark='point']) {
+        inline-size: 10px;
+      }
+    }
+
+    [data-slot='chart-key-shape'] {
+      inline-size: 10px;
+      block-size: 10px;
+      fill: var(--ui-category-line);
+
+      @media (forced-colors: active) {
+        fill: CanvasText;
+      }
+    }
+
+    [data-slot='chart-axis'] {
+      &[data-axis='x'] {
+        margin-block-start: 8px;
+      }
+
+      &[data-axis='y'] {
+        padding-inline-end: 10px;
+      }
+    }
+
+    [data-slot='chart-axis-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='chart-axis-title'] {
+      padding-block: 0 8px;
+
+      &[data-axis='x'] {
+        padding-block: 4px 0;
+      }
+    }
+
+    /* Quiet: only the lines that a value is read from, thin and dashed, and a whole one at zero. */
+    [data-slot='chart-grid-line'] {
+      stroke: var(--ui-color-separator);
+      stroke-dasharray: 3 4;
+
+      &[data-axis='x']:not([data-zero]) {
+        stroke: transparent;
+      }
+
+      &[data-zero] {
+        stroke: var(--ui-color-border);
+        stroke-dasharray: none;
+      }
+
+      @media (forced-colors: active) {
+        stroke: GrayText;
+      }
+    }
+
+    [data-slot='chart-plot'] {
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 3px;
+        border-radius: 2px;
+      }
+    }
+
+    [data-slot='chart-series'] {
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-dimmed] {
+        opacity: 0.2;
+      }
+
+      [data-slot='chart'][data-loading] & {
+        opacity: 0.4;
+      }
+    }
+
+    [data-slot='chart-threshold'] {
+      --_tone: var(--ui-color-text-secondary);
+
+      color: var(--_tone);
+
+      &[data-axis='y'] {
+        border-block-start: 1px solid var(--_tone);
+      }
+
+      &[data-axis='x'] {
+        border-left: 1px solid var(--_tone);
+      }
+
+      &[data-tone='success'] {
+        --_tone: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_tone: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_tone: var(--ui-color-danger-text);
+      }
+    }
+
+    /* A flag on the line. */
+    [data-slot='chart-threshold-label'] {
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: color-mix(in oklab, var(--ui-color-surface) 86%, transparent);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='chart-crosshair'] {
+      &[data-axis='x'] {
+        inline-size: 1px;
+        background: var(--ui-color-text-secondary);
+      }
+
+      &[data-axis='y'] {
+        block-size: 1px;
+        background: var(--ui-color-text-secondary);
+      }
+
+      &[data-band] {
+        background: var(--ui-color-hover);
+
+        &[data-axis='x'] {
+          inline-size: auto;
+        }
+
+        &[data-axis='y'] {
+          block-size: auto;
+        }
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: Highlight;
+
+        &[data-band] {
+          outline: 1px solid Highlight;
+          background: none;
+        }
+      }
+    }
+
+    [data-slot='chart-range'] {
+      background: var(--ui-color-selection-range);
+
+      &[data-axis='x'] {
+        border-inline: 1px solid var(--ui-color-accent);
+      }
+
+      &[data-axis='y'] {
+        border-block: 1px solid var(--ui-color-accent);
+      }
+
+      &[data-dragging] {
+        border-width: 2px;
+      }
+
+      @media (forced-colors: active) {
+        border-color: Highlight;
+      }
+    }
+
+    [data-slot='chart-dot-shape'] {
+      overflow: visible;
+      fill: var(--ui-category-line);
+      stroke: var(--ui-color-surface);
+      stroke-width: 3px;
+      paint-order: stroke;
+
+      @media (forced-colors: active) {
+        fill: CanvasText;
+        stroke: Canvas;
+      }
+    }
+
+    /* A small sheet with a head strip, as each box here. */
+    [data-slot='chart-tooltip'] {
+      min-inline-size: 140px;
+      overflow: clip;
+      padding-block-end: 6px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='chart-tooltip-title'] {
+      margin-block-end: 6px;
+      padding: 6px 10px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-raised);
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='chart-tooltip-row'] {
+      gap: 8px;
+      min-block-size: 20px;
+      padding-inline: 10px;
+
+      &[data-dimmed] {
+        opacity: 0.55;
+      }
+    }
+
+    [data-slot='chart-tooltip-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='chart-tooltip-value'] {
+      margin-inline-start: 16px;
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
     }
   }
 }

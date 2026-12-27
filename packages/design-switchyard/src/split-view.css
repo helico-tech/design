@@ -83,7 +83,15 @@
 
         forced-color-adjust: none;
 
-        &:is(:hover, [data-look='hover'], :focus-visible, [data-look='focus'], :active, [data-look='active'], [data-dragging]) {
+        &:is(
+          :hover,
+          [data-look='hover'],
+          :focus-visible,
+          [data-look='focus'],
+          :active,
+          [data-look='active'],
+          [data-dragging]
+        ) {
           --_line: Highlight;
         }
       }

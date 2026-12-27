@@ -2,7 +2,132 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* Hardly there: the line says the value, and the ground only that it starts at zero. */
     [data-slot='time-series-area'] {
+      background: color-mix(in oklab, var(--ui-category-fill) 16%, transparent);
+
+      @media print, (prefers-contrast: more) {
+        background: var(--ui-category-texture), var(--ui-category-muted);
+        color: var(--ui-category-line);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: var(--ui-category-texture);
+        color: CanvasText;
+      }
+    }
+
+    [data-slot='time-series-line'] {
+      stroke: var(--ui-category-line);
+      stroke-width: 1.5px;
+      stroke-linejoin: round;
+
+      @media print, (prefers-contrast: more) {
+        stroke-dasharray: var(--ui-category-dash);
+      }
+
+      @media (forced-colors: active) {
+        stroke: CanvasText;
+        stroke-dasharray: var(--ui-category-dash);
+      }
+
+      /* The value can still change. */
+      &[data-incomplete] {
+        stroke-dasharray: 3 3;
+        opacity: 0.75;
+      }
+    }
+
+    [data-slot='time-series-bar'] {
+      background: var(--ui-category-fill);
+
+      &[data-end] {
+        border-start-start-radius: 2px;
+        border-start-end-radius: 2px;
+      }
+
+      &[data-end][data-negative] {
+        border-radius: 0 0 2px 2px;
+      }
+
+      &[data-incomplete] {
+        background: repeating-linear-gradient(-45deg, var(--ui-category-fill) 0 2px, var(--ui-category-muted) 2px 5px);
+      }
+
+      @media print, (prefers-contrast: more) {
+        background: var(--ui-category-texture), var(--ui-category-fill);
+        color: var(--ui-category-on-fill);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        border: 1px solid CanvasText;
+        background: var(--ui-category-texture), Canvas;
+        color: CanvasText;
+      }
+
+      @media (forced-colors: active) {
+        &[data-incomplete] {
+          border-style: dashed;
+          background: Canvas;
+        }
+      }
+    }
+
+    /* A value alone between two gaps. */
+    [data-slot='time-series-point'] {
+      inline-size: 6px;
+      block-size: 6px;
+      margin: -3px;
+      border-radius: 50%;
+      background: var(--ui-category-line);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: CanvasText;
+      }
+    }
+
+    /* @unstyled time-series-end: it is only the place of its shape */
+    [data-slot='time-series-end-shape'] {
+      overflow: visible;
+      fill: var(--ui-category-line);
+      stroke: var(--ui-color-surface);
+      stroke-width: 2px;
+      paint-order: stroke;
+
+      @media (forced-colors: active) {
+        fill: CanvasText;
+        stroke: Canvas;
+      }
+    }
+
+    [data-slot='time-series-marker'] {
+      --_tone: var(--ui-color-text-secondary);
+
+      border-left: 1px dashed var(--_tone);
+      color: var(--_tone);
+
+      &[data-tone='success'] {
+        --_tone: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_tone: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_tone: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='time-series-marker-label'] {
+      margin-inline: 4px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--ui-color-surface) 84%, transparent);
+      font-weight: var(--ui-weight-medium);
     }
   }
 }

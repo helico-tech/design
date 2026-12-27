@@ -2,7 +2,98 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A ruler: a thin line, a band where it is normal, and an upright mark. */
     [data-slot='range-indicator'] {
+      --_high: 16px;
+      --_tone: var(--ui-color-text);
+
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-size='sm'] {
+        --_high: 12px;
+
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &:is([data-flag='low'], [data-flag='high']) {
+        --_tone: var(--ui-color-warning-text);
+      }
+
+      &[data-flag='critical'] {
+        --_tone: var(--ui-color-danger-text);
+      }
+
+      &[data-empty] > [data-slot='range-indicator-track'] {
+        opacity: 0.55;
+      }
+    }
+
+    [data-slot='range-indicator-label'] {
+      margin-block-end: 4px;
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='range-indicator-track'] {
+      block-size: var(--_high);
+      background: linear-gradient(var(--ui-color-border-control) 0 0) center / 100% 1px no-repeat;
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: linear-gradient(CanvasText 0 0) center / 100% 1px no-repeat;
+      }
+    }
+
+    [data-slot='range-indicator-band'] {
+      margin-block: calc(var(--_high) / 2 - 4px);
+      border-radius: 2px;
+      background: var(--ui-color-gray-muted);
+      box-shadow: inset 0 0 0 1px var(--ui-color-border-control);
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+        background: Canvas;
+      }
+    }
+
+    /* A small flag below the line is what people aim for. */
+    [data-slot='range-indicator-target'] {
+      inline-size: 0;
+      margin-inline-start: -1px;
+      border-inline-start: 2px dotted var(--ui-color-text-secondary);
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
+    }
+
+    [data-slot='range-indicator-mark'] {
+      inline-size: 4px;
+      margin-inline-start: -2px;
+      border-radius: 2px;
+      background: var(--_tone);
+      box-shadow: 0 0 0 2px var(--ui-color-surface);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: Highlight;
+        box-shadow: 0 0 0 2px Canvas;
+      }
+    }
+
+    [data-slot='range-indicator-value'] {
+      min-inline-size: 4ch;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      text-align: end;
+    }
+
+    [data-slot='range-indicator-flag'] {
+      color: var(--_tone);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-strong);
     }
   }
 }

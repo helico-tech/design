@@ -59,7 +59,7 @@ export function AxisLabels({ axis, ticks, size, band = 0, onMeasure }: AxisLabel
     shown.push({ ...tick, edge: tick.part < half ? 'start' : tick.part > 1 - half ? 'end' : undefined });
   }
   return (
-    <div ref={ref} data-slot="chart-axis" data-axis={axis} aria-hidden="true">
+    <div ref={ref} data-slot="chart-axis" data-axis={axis} data-band={band > 0 ? '' : undefined} aria-hidden="true">
       {shown.map(({ value, part, label, edge }) => (
         <span
           key={value}

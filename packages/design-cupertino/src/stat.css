@@ -2,7 +2,135 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a tile of a Mac does not react to the pointer, only to a press */
     [data-slot='stat'] {
+      color: var(--ui-color-text);
+
+      /* A number that is a button is a tile. */
+      &[data-pressable],
+      [data-slot='stat-group'] > & {
+        padding: 9px 12px 10px;
+        border-radius: var(--ui-radius-lg);
+        background: var(--ui-color-surface);
+        box-shadow: 0 0 0 0.5px var(--ui-color-border);
+
+        @media (forced-colors: active) {
+          outline: 1px solid CanvasText;
+        }
+      }
+
+      &[data-pressable]:is(:active, [data-look='active']) {
+        background: linear-gradient(var(--cup-tile), var(--cup-tile)), var(--ui-color-surface);
+      }
+
+      &[data-selected] {
+        background: var(--ui-color-accent-tint);
+        box-shadow: inset 0 0 0 2px var(--ui-color-accent);
+
+        @media (forced-colors: active) {
+          outline: 3px solid Highlight;
+          outline-offset: -3px;
+        }
+      }
+
+      &:is(:has(> * > [data-slot='stat-press']:focus-visible), [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      &[data-loading] > [data-slot='stat-body'] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='stat-label'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-size='lg'] > & {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+    }
+
+    [data-slot='stat-value'] {
+      margin-block-start: 1px;
+      font-size: var(--ui-text-ui-xl);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xl);
+
+      [data-size='sm'] > * > & {
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+      }
+
+      [data-size='lg'] > * > & {
+        font-size: calc(var(--ui-text-ui-2xl) * 1.2);
+        line-height: calc(var(--ui-leading-ui-2xl) * 1.2);
+      }
+    }
+
+    [data-slot='stat-change'] {
+      --_tone: var(--ui-color-text-secondary);
+
+      margin-block-start: 1px;
+      color: var(--_tone);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-tone='success'] {
+        --_tone: var(--ui-color-success-text);
+      }
+
+      /* More than a colour: a change for the worse is heavier. */
+      &[data-tone='danger'] {
+        --_tone: var(--ui-color-danger-text);
+
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='stat-change-icon'] {
+      display: inline-flex;
+
+      > [data-slot='icon'] {
+        inline-size: 11px;
+        block-size: 11px;
+      }
+    }
+
+    [data-slot='stat-period'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+    }
+
+    [data-slot='stat-trend'] {
+      padding-block-start: 8px;
+
+      > [data-slot='sparkline'] {
+        block-size: 28px;
+
+        [data-size='sm'] > * > & {
+          block-size: 20px;
+        }
+
+        [data-size='lg'] > * > & {
+          block-size: 40px;
+        }
+      }
+    }
+
+    /* Tiles beside each other, as widgets. */
+    [data-slot='stat-group'] {
+      gap: 10px;
+
+      > [data-slot='stat'] {
+        row-gap: 0;
+      }
     }
   }
 }

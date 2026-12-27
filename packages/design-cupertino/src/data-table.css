@@ -5,8 +5,8 @@
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     /* A see-through colour of a row lies on the ground of the list, or the columns that move would show through it. */
     [data-slot='data-table'] {
-      --_mark: linear-gradient(var(--ui-color-accent), var(--ui-color-accent)) 3px center / 3px calc(100% - 8px) no-repeat
-        border-box;
+      --_mark: linear-gradient(var(--ui-color-accent), var(--ui-color-accent)) 3px center / 3px calc(100% - 8px)
+        no-repeat border-box;
 
       min-inline-size: 0;
 
@@ -391,8 +391,8 @@
 
           &[data-current] {
             background:
-              linear-gradient(var(--ui-color-accent), var(--ui-color-accent)) 1px center / 3px calc(100% - 12px) no-repeat
-                border-box,
+              linear-gradient(var(--ui-color-accent), var(--ui-color-accent)) 1px center / 3px calc(100% - 12px)
+                no-repeat border-box,
               linear-gradient(var(--_ground), var(--_ground)) padding-box;
 
             &:dir(rtl) {
