@@ -3369,12 +3369,6 @@
     display: flex;
     justify-content: center;
     align-items: center;
-
-    /* In a row of cards of one height the feet stand on one line, also without a body between. */
-    &:not(:has(+ [data-slot='card-body'])) {
-      flex: 1 1 auto;
-      align-content: start;
-    }
   }
 
   [data-slot='card-media'] {
@@ -4169,6 +4163,12 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+
+    /* In a row of cards of one height the feet stand on one line, also without a body between. */
+    &:not(:has(+ [data-slot='card-body'])) {
+      flex: 1 1 auto;
+      align-content: start;
+    }
   }
 
   [data-slot='card-title'],

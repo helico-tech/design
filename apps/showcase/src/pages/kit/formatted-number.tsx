@@ -1,5 +1,5 @@
 import { FormattedNumber, Table, type TableColumn, Text } from '@helico-tech/ui';
-import { euros, percent } from '../../data/formats';
+import { euros, moneyIn, percent } from '../../data/formats';
 import { Matrix, Panel } from '../../kit/matrix';
 
 const formats = {
@@ -25,13 +25,7 @@ const columns: readonly TableColumn<Amount>[] = [
     id: 'value',
     header: 'Amount',
     align: 'end',
-    cell: ({ currency, value }) => (
-      <FormattedNumber
-        value={value}
-        format={{ style: 'currency', currency, currencyDisplay: 'code' }}
-        decimalRoom={3}
-      />
-    ),
+    cell: ({ currency, value }) => <FormattedNumber value={value} format={moneyIn(currency)} decimalRoom={3} />,
   },
 ];
 

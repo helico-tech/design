@@ -72,11 +72,14 @@ export function useFocusAfterMenu(from: () => Element | null | undefined): void 
     const opener = open();
     const wayOn = wayOnFrom(opener);
     return () => {
-      // The first one is that of Base UI, which knows more places, and leaves the focus where the app has put it.
+      // The first one is that of Base UI, which knows more places, and leaves the focus where the app has put it. A popup
+      // that opens from the menu takes the focus in the next frame, and would close when it went elsewhere before that.
       queueMicrotask(() =>
-        queueMicrotask(() => {
-          if (!opener.isConnected && isFocusLost()) wayOn().next.focus();
-        }),
+        queueMicrotask(() =>
+          requestAnimationFrame(() => {
+            if (!opener.isConnected && isFocusLost()) wayOn().next.focus();
+          }),
+        ),
       );
     };
   }, []);

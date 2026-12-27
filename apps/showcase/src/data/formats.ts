@@ -8,3 +8,10 @@ export const percent: Intl.NumberFormatOptions = { style: 'percent' };
 export const liters: Intl.NumberFormatOptions = { style: 'unit', unit: 'liter' };
 
 export const celsius: Intl.NumberFormatOptions = { style: 'unit', unit: 'celsius' };
+
+/** With the letters of the currency, for amounts in many of them. */
+export const moneyIn = (currency: string): Intl.NumberFormatOptions => ({
+  style: 'currency',
+  currency,
+  currencyDisplay: 'code',
+});
