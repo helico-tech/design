@@ -17,6 +17,13 @@ export const pages: readonly PageEntry[] = [
     Component: React.lazy(() => import('./departures')),
   },
   {
+    id: 'fleet',
+    title: 'Fleet',
+    description:
+      'All 84 ships of the ferry company: where they are, how full, who is late. Search, filter, sort and open one.',
+    Component: React.lazy(() => import('./fleet')),
+  },
+  {
     id: 'sign-in',
     title: 'Sign in',
     description:

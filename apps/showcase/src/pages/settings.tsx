@@ -1,8 +1,11 @@
 import {
   AppShell,
+  Badge,
+  Banner,
   Button,
   CheckboxGroup,
   ConfirmDialog,
+  EmptyState,
   Field,
   Form,
   FormSection,
@@ -322,6 +325,7 @@ function Sessions(): React.ReactElement {
             media={deviceIcons[kind]}
             title={device}
             description={`${place}. ${when}.`}
+            meta={id === 'this' ? <Badge appearance="outline">This one</Badge> : undefined}
             actions={
               id === 'this' ? undefined : (
                 <Button
@@ -369,6 +373,15 @@ function DangerZone(): React.ReactElement {
       setAsking(open ? kind : null);
   return (
     <>
+      {closes ? (
+        <Banner
+          tone="warning"
+          title="This account goes away"
+          actions={<Button onClick={() => setCloses(false)}>Keep the account</Button>}
+        >
+          Closes on Monday 25 January. Until then you can change your mind.
+        </Banner>
+      ) : null}
       <FormSection title="What you cannot undo">
         <Stack direction="row" justify="between" align="center" gap="lg" wrap>
           <Stack gap="none">
@@ -385,18 +398,12 @@ function DangerZone(): React.ReactElement {
           <Stack gap="none">
             <Text>Account of Veldhaven Ferries</Text>
             <Text variant="caption" tone="secondary">
-              {closes
-                ? 'Closes on Monday 25 January. Until then you can change your mind.'
-                : 'In use since 2 May 2019.'}
+              In use since 2 May 2019.
             </Text>
           </Stack>
-          {closes ? (
-            <Button onClick={() => setCloses(false)}>Keep the account</Button>
-          ) : (
-            <Button tone="danger" onClick={() => setAsking('close')}>
-              Close the account…
-            </Button>
-          )}
+          <Button tone="danger" disabled={closes} onClick={() => setAsking('close')}>
+            Close the account…
+          </Button>
         </Stack>
       </FormSection>
       <ConfirmDialog
@@ -593,11 +600,13 @@ export default function Settings(): React.ReactElement {
     >
       <Stack gap="xl">
         {found.length === 0 ? (
-          <Stack gap="sm" align="start">
-            <Text variant="heading">No setting with “{query.trim()}”</Text>
-            <Text tone="secondary">Try another word, such as “sound”, “refund” or “dark”.</Text>
-            <Button onClick={() => setQuery('')}>Clear the search</Button>
-          </Stack>
+          <EmptyState
+            kind="no-results"
+            title={`No setting with “${query.trim()}”`}
+            actions={<Button onClick={() => setQuery('')}>Clear the search</Button>}
+          >
+            Try another word, such as “sound”, “refund” or “dark”.
+          </EmptyState>
         ) : null}
         {found.map(({ panel: one, sections, extra }) => {
           const Extra = extra ? extras[one.id] : undefined;

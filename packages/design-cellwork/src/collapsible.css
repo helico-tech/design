@@ -10,7 +10,10 @@
     /* The triangle of the sidebar, a name in bold, and a line that runs to the edge. */
     [data-slot='collapsible-trigger'] {
       gap: var(--cw-cell);
-      min-block-size: round(up, max(var(--ui-row), var(--ui-target-size)), var(--cw-half));
+      --_row: round(up, max(var(--ui-row), var(--ui-target-size)), var(--cw-half));
+
+      min-block-size: var(--_row);
+      margin-block: mod((var(--cw-line) - var(--_row)) / 2, var(--cw-half));
       padding-inline: var(--cw-cell);
       cursor: pointer;
       outline: none;

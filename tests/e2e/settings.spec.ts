@@ -73,6 +73,8 @@ for (const design of designs) {
       await page.getByRole('button', { name: 'Ines Achterberg' }).click();
       await page.getByRole('menuitem', { name: 'Departures' }).click();
       await expect(page).toHaveURL(/\/departures/);
+      // Whoever goes back before a page is there cancels its files, and that is a message in the console.
+      await expect(page.getByRole('table', { name: 'Crossings today' })).toBeVisible();
       await page.goBack();
       await expect(page.getByRole('textbox', { name: 'Name on your badge' })).toHaveValue('Captain Ines');
       await page.reload();

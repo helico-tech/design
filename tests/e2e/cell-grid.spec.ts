@@ -55,6 +55,8 @@ async function offTheLines(page: Page): Promise<string[]> {
       if (!text.parentElement?.checkVisibility()) continue;
       if (text.parentElement.closest(`[data-visually-hidden], [data-slot='button'], [data-slot='app-shell-skip-link']`))
         continue;
+      // The library hides a letter in each meter for one screen reader. Nobody sees it.
+      if (getComputedStyle(text.parentElement).clipPath === 'inset(50%)') continue;
       const range = document.createRange();
       range.selectNodeContents(text);
       const line = [...range.getClientRects()].find(({ width }) => width > 1);

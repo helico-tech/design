@@ -746,33 +746,25 @@ interface ScrollAreaProps extends Omit<React.ComponentProps<typeof BaseScrollAre
 | Departures, local `Fact` and `Load` | `DescriptionList`, two `Meter`s and `StatusIcon` in `Collapsible`s |
 | "Nothing has happened yet" in the log | `EmptyState size="sm"` |
 
-**Departures.** The page keeps its address, its form, dialogs and tests. It gets, above the form, a `Table` "Crossings
-today":
-Time, Destination (row header), Ship, Berth (end, `hideBelow="lg"`), Load (`Meter`, `total`, `fill`), Status (`StatusIcon`,
-`aside`). The open crossing is `selected`, a press opens it (address `crossing`). Late is `tone: 'warning'`, cancelled is
-`struck: 'Cancelled'`. The foot sums passengers. A `Banner` says that the northern terminal is closed. On a phone the table
-stands first and the form below. The inspector has the parts Status, Load (passengers and cars; no car deck is words and no
-meter of 0 of 0) and On the bridge.
+**Departures** (built). The page keeps its address, its form and its dialogs. Above the form stands a `Table` "Crossings
+today" with the five crossings ahead and the three of this morning: Time (row header), Destination, Ship, Berth, Load
+(`Meter`, `total`), Status (`aside`). A press opens a crossing, on a phone with its details over the page. The search also
+filters the table. A crossing that has left can be read and not changed. A `Banner` says that the northern terminal is closed.
+The inspector has the status, a `Badge` with the berth, two `Meter`s and the facts.
 
-**Fleet** (`pages/fleet.tsx`, `data/fleet.ts`), a dense page. `AppShell` with `content="flush"`; a table that fills the page
-and scrolls by itself (`fill`, `rowHeight="sm"`).
+**Fleet** (built: `pages/fleet.tsx`, `data/fleet.ts`), a dense page with 84 ships.
 
-- Data: 40 invented ships with fixed values: name, kind (passengers, cars, freight, tug), home port, seats, cars, year, load
-  now, fuel, last report, next service, captain, status. The four ships of `ferries.ts` are among them with the same numbers.
-- Columns: Ship (row header), Kind (`Badge appearance="outline"`, `lg`), Home (`md`), Load (`Meter size="sm"`), Fuel (`Meter`
-  with `limits` where little is bad, `lg`), Seats and Cars (end, sum in the foot), Last report (`RelativeTime`, `narrow`,
-fixed
-  `now`), Status (`aside`). All sort except Kind.
-- `viewActions`: a search field, a `Select` for the port and `Tag`s for each filter that is on, in a `TagGroup`, with "Clear
-  all". Filters, order and the open ship are in the address (`useQueryState`). The foot sums what is shown, and the subtitle
-  says "12 of 40 ships".
-- Inspector: name, `Avatar shape="square"`, `StatusIcon`, `DescriptionList` for the facts, two `Meter`s, the crew as
-  `AvatarGroup`, service in an `Accordion`.
-- Cases, each with an address so that tests and pictures can open it: late report (`warning`), out of service (`struck`), no
-  report (dash), nothing found (`EmptyState kind="no-results"` with "Clear all"), `?state=loading`, `?state=empty`,
-  `?state=failed` (`EmptyState kind="error"` with `onRetry`; retry shows the ships).
-- One test in `tests/e2e/fleet.spec.ts`: filter on a port, sort by fuel, open the first ship, read its fuel in the inspector,
-  go back. And at 320 px: no word is cut, nothing scrolls sideways.
+- `content="page"` and not `flush` with `fill`: on a phone the bars of a page scroll away with it, and those of `flush` stay
+  and leave half a screen for the ships. The heads of the columns stay in both.
+- Columns: Ship, Status, Position, Load, Crew, Inspected, Cost. The foot counts the ships and sums crew and cost of what
+  shows. Home port, kind and fuel are in the inspector: with them the table was too wide beside it.
+- The sidebar has the groups with their numbers. `viewActions` has the port and "Overdue". A `TagGroup` shows every filter
+  that is on. The address keeps `q`, `status`, `home`, `due`, `sort` (`-cost` for the highest first) and `ship`.
+- `?state=loading`, `?state=failed` and `?state=empty` show those cases. "Refresh" and "Try again" load for a moment.
+- `tests/e2e/fleet.spec.ts` finds a late ship, takes filters away, recovers from a failure, and uses a phone of 320 px.
+
+The sidebar still draws its own badge. Every design has a look for it that is right on a selected row, so the change to `Badge`
+waits for a reason.
 
 ## 7. Who owns which file
 

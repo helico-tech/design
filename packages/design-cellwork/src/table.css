@@ -23,6 +23,8 @@
     }
 
     [data-slot='table-grid'] {
+      /* Rows of a line and a half stand a quarter lower, or their words would be between two lines of the page. */
+      margin-block: mod((var(--cw-line) - var(--ui-table-row)) / 2, var(--cw-half));
       font-variant-numeric: tabular-nums;
     }
 
@@ -30,9 +32,11 @@
       color: var(--ui-color-text-secondary);
     }
 
+    /* The line below it is one of its pixels, and there is one above the words to keep them in the middle. */
     [data-slot='table-head-cell'] {
-      block-size: var(--ui-row);
-      padding: 0 var(--cw-cell);
+      block-size: var(--ui-table-row);
+      padding: 1px var(--cw-cell) 0;
+      line-height: calc(var(--cw-line) - 2px);
       border-block-end: 1px solid var(--ui-color-border);
       background: var(--cw-ground);
 
@@ -67,7 +71,8 @@
     /* As high as a line, also when the place to press is higher. */
     [data-slot='table-sort'] {
       gap: var(--cw-cell);
-      margin-block: calc((var(--cw-line) - var(--ui-target-size)) / 2);
+      margin-block: calc((var(--cw-line) - 2px - var(--ui-target-size)) / 2);
+      vertical-align: top;
       cursor: pointer;
       outline: none;
 
@@ -211,6 +216,7 @@
     [data-slot='table-foot'] [data-slot='table-cell'] {
       border-block-start: 1px solid var(--ui-color-border);
       font-weight: var(--ui-weight-strong);
+      line-height: calc(var(--cw-line) - 1px);
     }
 
     [data-slot='table-empty'] {
@@ -229,9 +235,12 @@
         }
 
         [data-slot='table-head-cell'] {
-          display: flex;
-          align-items: center;
           border: 0;
+
+          &:not([data-hide-below]) {
+            display: flex;
+            align-items: center;
+          }
         }
 
         :is([data-slot='table-row'], [data-slot='table-foot'] > tr) {

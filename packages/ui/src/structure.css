@@ -1372,9 +1372,9 @@
 
   /*
    * First the search gets small, then the view options go into their menu, and only then the names of the views do. The menu
-   * button and the smallest search always have their place.
+   * button and the smallest search always have their place. Also on a page without other views, that has nothing before them.
    */
-  [data-slot='app-shell-row']:has(> [data-side='start'] > [data-part='views'])
+  [data-slot='app-shell-row']:is(:has(> [data-side='start'] > [data-part='views']), :not(:has(> [data-side='start'])))
     > [data-side='end']:not(:has(> :not([data-part='viewActions'], [data-part='search']))) {
     flex-shrink: 99999;
     min-inline-size: var(--ui-control-lg);

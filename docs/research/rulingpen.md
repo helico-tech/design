@@ -525,7 +525,7 @@ and not three.
 - **Page, window 600 px or higher:** 428 px wide, two rows, in the bottom end corner of the content. The page gets 112 px
   padding below and `scroll-padding-block-end: 100px`, so it hides nothing and focus never ends up behind it. In a column under
   500 px it takes the whole width, and its line lies on the line of the sidebar.
-- **`flush` content, low window or phone:** one strip under the content: brand, path, person. When the
+- **`flush` content, a page with a `Table`, low window or phone:** one strip under the content: brand, path, person. When the
   whole path has no room, `ui` shows only the way back. Where even that has no room its cell is 48 px with three dots, so that
   the name of the app stays whole. On a phone under 375 px that name is 18 px, and under 350 px its icon goes.
 

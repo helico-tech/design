@@ -1,0 +1,105 @@
+import type { Locator, Page } from '@playwright/test';
+import { designs, expect, open, test } from './showcase';
+
+const table = (page: Page): Locator => page.getByRole('table', { name: 'Ships' });
+/** The names of the ships that show, from top to bottom. */
+const names = (page: Page): Promise<string[]> =>
+  table(page)
+    .getByRole('rowheader')
+    .evaluateAll((cells) => cells.map((cell) => cell.textContent));
+
+for (const design of designs) {
+  test.describe(design, () => {
+    test('find the late ship that costs the most, and see why it is late', async ({ page }) => {
+      await open(page, '/fleet', { design });
+      await expect(page.getByText('84 ships, Saturday 26 December')).toBeVisible();
+      const groups = page.getByRole('navigation', { name: 'Ships' });
+      await groups.getByRole('button', { name: /^Late/ }).click();
+      await expect(page.getByText('5 of 84 ships')).toBeVisible();
+      expect(await names(page)).toEqual(['Bruinvis', 'Eider', 'Kokmeeuw', 'Noorderlicht', 'Westenwind']);
+
+      // The latest first: people press the name of the column.
+      await table(page).getByRole('button', { name: 'Status' }).click();
+      expect(await names(page)).toEqual(['Kokmeeuw', 'Noorderlicht', 'Bruinvis', 'Westenwind', 'Eider']);
+
+      // With the keyboard, and with a click beside the name.
+      const details = page.getByRole('complementary', { name: 'Details of Kokmeeuw' });
+      await table(page).getByRole('button', { name: 'Kokmeeuw' }).press('Enter');
+      await expect(details.getByText('Went back for a passenger who was ill. She is well again.')).toBeVisible();
+      await expect(details.getByRole('meter', { name: 'Fuel' })).toBeVisible();
+      await table(page).getByText('35 min late').click();
+      await expect(page.getByRole('complementary', { name: 'Details of Noorderlicht' })).toBeVisible();
+
+      // All of it is in the address.
+      await page.reload();
+      await expect(page.getByRole('complementary', { name: 'Details of Noorderlicht' })).toBeVisible();
+      expect(await names(page)).toEqual(['Kokmeeuw', 'Noorderlicht', 'Bruinvis', 'Westenwind', 'Eider']);
+      await expect(table(page).getByRole('columnheader', { name: 'Status' })).toHaveAttribute('aria-sort', 'ascending');
+
+      await page.getByRole('link', { name: 'Crossings of today' }).click();
+      await expect(page.getByRole('heading', { level: 1, name: '17:40 Sundholm' })).toBeVisible();
+      await expect(page.getByRole('table', { name: 'Crossings today' }).getByRole('rowheader')).toHaveText('17:40');
+      expect([...new URL(page.url()).searchParams.keys()]).not.toContain('status');
+    });
+
+    test('search, take filters away, and the sums follow', async ({ page }) => {
+      await open(page, '/fleet', { design, home: 'Sundholm' });
+      const foot = table(page).getByRole('rowgroup').last();
+      const [all] = await foot.getByRole('cell').allTextContents();
+      expect(all).toMatch(/^\d+ ships$/);
+      await page.locator('body').press('/');
+      await page.keyboard.type('eide');
+      expect(await names(page)).toEqual([]);
+      await expect(page.getByText('No ship fits all of this')).toBeVisible();
+      await page.getByRole('button', { name: 'Remove Home: Sundholm' }).click();
+      expect(await names(page)).toEqual(['Eider']);
+      await expect(foot).toContainText('1 ship');
+      await page.getByRole('button', { name: 'Clear all' }).click();
+      await expect(page.getByText('84 ships, Saturday 26 December')).toBeVisible();
+    });
+
+    test('the harbour office does not answer, and then it does', async ({ page }) => {
+      await open(page, '/fleet', { design, state: 'failed' });
+      await expect(page.getByRole('alert')).toContainText('The ships do not answer');
+      await page.getByRole('button', { name: 'Try again' }).click();
+      await expect(table(page)).toHaveAttribute('aria-busy', 'true');
+      await expect(table(page).getByRole('rowheader')).toHaveCount(84);
+      await expect(table(page)).not.toHaveAttribute('aria-busy');
+    });
+
+    for (const width of [320, 390]) {
+      test(`works on a phone of ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await open(page, '/fleet', { design });
+        await page.getByRole('button', { name: 'Show sidebar' }).click();
+        const drawer = page.getByRole('dialog', { name: 'Veldhaven Ferries' });
+        await drawer.getByRole('button', { name: /^Needs help/ }).click();
+        await expect(drawer).toBeHidden();
+        await table(page).getByRole('button', { name: 'Status' }).click();
+        expect((await names(page)).slice(0, 3)).toEqual(['Deining', 'Voorspoed', 'Nachtwacht']);
+        const cut = await page.evaluate(() => {
+          const box = document.querySelector('[data-slot="table"]')!;
+          return {
+            page: document.documentElement.scrollWidth - innerWidth,
+            table: box.scrollWidth - box.clientWidth,
+            words: [...box.querySelectorAll('[data-slot="table-cell"]')]
+              .filter((cell) => cell.scrollWidth > cell.clientWidth + 1)
+              .map((cell) => cell.textContent),
+          };
+        });
+        expect(cut).toEqual({ page: 0, table: 0, words: [] });
+
+        // The details lie over the page, and open again for the same ship.
+        const details = page.getByRole('dialog', { name: 'Details of Deining' });
+        const openAndClose = async (): Promise<void> => {
+          await table(page).getByRole('button', { name: 'Deining' }).click();
+          await expect(details.getByText('The port engine stopped.')).toBeVisible();
+          await details.getByRole('button', { name: 'Close' }).click();
+          await expect(details).toBeHidden();
+        };
+        await openAndClose();
+        await openAndClose();
+      });
+    }
+  });
+}

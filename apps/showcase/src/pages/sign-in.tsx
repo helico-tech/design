@@ -1,5 +1,17 @@
-import { Button, ButtonLink, Checkbox, Field, FocusShell, Form, Stack, Text, TextField } from '@helico-tech/ui';
-import { CircleAlert, KeyRound, Waves } from 'lucide-react';
+import {
+  Banner,
+  Button,
+  ButtonLink,
+  Checkbox,
+  Field,
+  FocusShell,
+  Form,
+  Separator,
+  Stack,
+  Text,
+  TextField,
+} from '@helico-tech/ui';
+import { KeyRound, Waves } from 'lucide-react';
 import * as React from 'react';
 import { flushSync } from 'react-dom';
 import {
@@ -21,7 +33,12 @@ type Step = 'code' | 'forgot' | 'mail' | 'password' | 'sent';
 const atTheDoor: { typed: string; reached: readonly Step[] } = { typed: '', reached: ['mail', 'forgot'] };
 
 /** Apps that people can come back to. An address from a link is never followed as it is. */
-const apps: Readonly<Record<string, string>> = { departures: 'Departures', settings: 'Settings', todo: 'To-do' };
+const apps: Readonly<Record<string, string>> = {
+  departures: 'Departures',
+  fleet: 'Fleet',
+  settings: 'Settings',
+  todo: 'To-do',
+};
 
 const looksLikeMail = (text: string): boolean => /^\S+@\S+\.\S+$/.test(text);
 const secondsUntil = (time: number): number => Math.max(0, Math.ceil((time - Date.now()) / 1000));
@@ -148,26 +165,15 @@ function MailStep({
         <Button type="submit" variant="primary">
           Next
         </Button>
-        <Stack gap="sm">
-          <Stack direction="row" justify="center">
-            <Text variant="caption" tone="secondary">
-              or
-            </Text>
-          </Stack>
-          <Stack gap={passkey === 'none' ? 'sm' : 'none'}>
-            <Button icon={<KeyRound />} loading={passkey === 'asking'} onClick={askPasskey}>
-              Use a passkey
-            </Button>
-            <output>
-              {passkey === 'none' ? (
-                <Text variant="caption" tone="secondary" render={<span />}>
-                  <CircleAlert aria-hidden="true" /> This browser has no passkey for Veldhaven Ferries. Sign in with
-                  your email address.
-                </Text>
-              ) : null}
-            </output>
-          </Stack>
-        </Stack>
+        <Separator label="or" />
+        <Button icon={<KeyRound />} loading={passkey === 'asking'} onClick={askPasskey}>
+          Use a passkey
+        </Button>
+        {passkey === 'none' ? (
+          <Banner title="There is no passkey here">
+            This browser has none for Veldhaven Ferries. Sign in with your email address.
+          </Banner>
+        ) : null}
         <Button variant="ghost" onClick={onForgot}>
           Forgot your password?
         </Button>
@@ -248,7 +254,7 @@ function CodeStep({
   const [code, setCode] = React.useState('');
   const [resendAt, setResendAt] = React.useState(() => Date.now() + 30_000);
   const [resending, setResending] = React.useState(false);
-  const [news, setNews] = React.useState('');
+  const [news, setNews] = React.useState<SignInAnswer['kind']>();
   const wait = useSecondsUntil(resendAt);
   const check = (text: string): void =>
     answered.ask(
@@ -260,11 +266,7 @@ function CodeStep({
     setResending(true);
     const answer = await sendCode(mail);
     setResending(false);
-    setNews(
-      answer.kind === 'ok'
-        ? 'A new code is on its way. The old one does not work any more.'
-        : 'You are offline, so there is no new code. Try again when the network is back.',
-    );
+    setNews(answer.kind);
     if (answer.kind === 'ok') setResendAt(Date.now() + 30_000);
   };
   return (
@@ -299,14 +301,14 @@ function CodeStep({
           <Button variant="ghost" onClick={onBack}>
             Use another address
           </Button>
-          <output>
-            {news ? (
-              <Text variant="caption" tone="secondary" render={<span />}>
-                {news}
-              </Text>
-            ) : null}
-          </output>
         </Stack>
+        {news === undefined ? null : (
+          <Banner tone={news === 'ok' ? 'success' : 'warning'} title={news === 'ok' ? 'Sent' : 'Not sent'}>
+            {news === 'ok'
+              ? 'A new code is on its way. The old one does not work any more.'
+              : 'You are offline, so there is no new code. Try again when the network is back.'}
+          </Banner>
+        )}
       </Stack>
     </Form>
   );

@@ -279,9 +279,14 @@
       }
     }
 
-    /* On a page it stands in the corner of the sheet, in two rows. The page keeps free what lies behind it. */
+    /*
+     * On a page it stands in the corner of the sheet, in two rows. The page keeps free what lies behind it. Not over a table:
+     * its last columns, with the status and the sums, would be behind the block.
+     */
     @media (height >= 600px) {
-      :scope:not([data-narrow]) > [data-slot='app-shell-body'] [data-slot='app-shell-main'][data-content='page'] {
+      :scope:not([data-narrow])
+        > [data-slot='app-shell-body']
+        [data-slot='app-shell-main'][data-content='page']:not(:has([data-slot='table'])) {
         scroll-padding-block-end: 100px;
 
         > [data-slot='app-shell-content'] {

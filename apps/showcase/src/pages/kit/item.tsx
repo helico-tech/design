@@ -1,4 +1,4 @@
-import { Checkbox, IconButton, Item, ItemGroup, TextField } from '@helico-tech/ui';
+import { Avatar, Badge, Checkbox, IconButton, Item, ItemGroup, StatusIcon, TextField } from '@helico-tech/ui';
 import { Anchor, Flag, Ship, Trash2, Wrench } from 'lucide-react';
 import { ForceLook, looks, Matrix, Panel, Specimen } from '../../kit/matrix';
 
@@ -62,6 +62,27 @@ export default function ItemKit(): React.ReactElement {
           </Specimen>
         )}
       </Matrix>
+      <Panel title="A person, a badge and a status">
+        <Specimen width={320}>
+          <ItemGroup title="On duty tonight">
+            <Item
+              media={<Avatar name="Tomasz Wilk" size="sm" color="auto" decorative />}
+              title="Tomasz Wilk"
+              description="Captain of Tij"
+              meta={<StatusIcon status="active">Boarding</StatusIcon>}
+              onClick={nothing}
+              selected
+            />
+            <Item
+              media={<Avatar name="Yuki Hoshino" size="sm" color="auto" decorative />}
+              title="Yuki Hoshino"
+              description="Captain of Noorderlicht"
+              meta={<Badge tone="warning">Late</Badge>}
+              onClick={nothing}
+            />
+          </ItemGroup>
+        </Specimen>
+      </Panel>
       <Panel title="Media, facts and actions" note="The whole row is a link. The box and the buttons keep working.">
         <Specimen width={480}>
           <ItemGroup title="Before the next crossing">

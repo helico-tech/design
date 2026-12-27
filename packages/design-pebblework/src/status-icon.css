@@ -4,7 +4,8 @@
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     /* A pebble with a shape of its own for each kind of news, so that nobody needs its colour. */
     [data-slot='status-icon'] {
-      --_stone: var(--pb-status-stone);
+      /* In the low rows of a table the stones of two rows keep apart. */
+      --_stone: max(18px, min(var(--pb-status-stone), var(--ui-table-row, 100px) - 8px));
       --_ground: var(--ui-color-active);
       --_glyph: var(--ui-color-text-secondary);
       --_shape: none;
