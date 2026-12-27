@@ -1,4 +1,5 @@
 import { Button, ContextMenu, MenuItem, MenuSub } from '@helico-tech/ui';
+import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
@@ -116,5 +117,39 @@ describe.each(designs)('ContextMenu in $id', (design) => {
     expect(first!.right).toBeLessThanOrEqual(1100);
     await userEvent.keyboard('{ArrowRight}');
     await expect.poll(() => slots('menu').length).toBe(1);
+  });
+
+  test('the keyboard goes on behind a row that its menu takes away', async () => {
+    function Ships(): React.ReactElement {
+      const [ships, setShips] = React.useState(['Tern', 'Gull', 'Eider']);
+      return (
+        <main>
+          {ships.map((ship) => (
+            <ContextMenu
+              key={ship}
+              items={<MenuItem onClick={() => setShips(ships.filter((one) => one !== ship))}>Delete</MenuItem>}
+            >
+              <Button>{ship}</Button>
+            </ContextMenu>
+          ))}
+        </main>
+      );
+    }
+    await renderIn(design, <Ships />);
+    const press = async (ship: string): Promise<void> => {
+      const button = page.getByRole('button', { name: ship }).element() as HTMLElement;
+      button.focus();
+      const { left, bottom } = button.getBoundingClientRect();
+      const place = { bubbles: true, cancelable: true, clientX: left, clientY: bottom };
+      button.dispatchEvent(new MouseEvent('contextmenu', place));
+      await expect.poll(() => slots('menu').length).toBe(1);
+      await expect.poll(() => slot('menu').contains(document.activeElement)).toBe(true);
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+      await expect.poll(() => slots('menu').length).toBe(0);
+    };
+    await press('Gull');
+    await expect.element(page.getByRole('button', { name: 'Eider' })).toHaveFocus();
+    await press('Eider');
+    await expect.element(page.getByRole('button', { name: 'Tern' })).toHaveFocus();
   });
 });

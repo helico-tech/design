@@ -3,7 +3,7 @@ import * as React from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { openPopups, pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import { isInSight, openPopups, pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
 
 const { innerWidth: width, innerHeight: height } = window;
 afterEach(async () => {
@@ -221,5 +221,85 @@ describe.each(designs)('Drawer in $id', (design) => {
     await expect.element(slot('drawer-body')).toHaveFocus();
     await userEvent.keyboard('{End}');
     await expect.poll(() => slot('drawer-body').scrollTop).toBeGreaterThan(0);
+  });
+
+  /** Down with a finger, as a browser says it. */
+  async function pull(part: Element, by: number): Promise<void> {
+    const { left, top, width: wide } = part.getBoundingClientRect();
+    const at = (y: number): Touch => new Touch({ identifier: 1, target: part, clientX: left + wide / 2, clientY: y });
+    const say = (type: string, y: number): void => {
+      const touches = type === 'touchend' ? [] : [at(y)];
+      const about = { touches, targetTouches: touches, changedTouches: [at(y)], bubbles: true, cancelable: true };
+      part.dispatchEvent(new TouchEvent(type, about));
+    };
+    say('touchstart', top + 5);
+    for (let step = 1; step <= 10; step += 1) {
+      say('touchmove', top + 5 + (by * step) / 10);
+      // oxlint-disable-next-line no-await-in-loop -- A finger needs time.
+      await settle(16);
+    }
+    say('touchend', top + 5 + by);
+  }
+
+  // Safari on a Mac knows no `Touch`.
+  test.skipIf(!('Touch' in window)).each([true, false])(
+    'goes away under a finger only when people may dismiss it: %s',
+    async (dismissible) => {
+      await page.viewport(390, 700);
+      const onOpenChange = vi.fn();
+      await renderIn(
+        design,
+        <Drawer title="Meridiaan" defaultOpen dismissible={dismissible} onOpenChange={onOpenChange}>
+          Built in 2014
+        </Drawer>,
+      );
+      await expect.poll(() => slots('drawer').length).toBe(1);
+      await settle();
+      await pull(slot('drawer-title'), 500);
+      if (dismissible) await closed();
+      else await settle(300);
+      expect(slots('drawer')).toHaveLength(dismissible ? 0 : 1);
+      expect(onOpenChange.mock.calls).toEqual(dismissible ? [[false]] : []);
+    },
+  );
+
+  test('does not open the keys of a phone after a touch', async () => {
+    await page.viewport(390, 700);
+    const screen = await renderIn(design, drawer);
+    const button = screen.getByRole('button', { name: 'Ship' }).element();
+    for (const type of ['pointerdown', 'pointerup'])
+      button.dispatchEvent(new PointerEvent(type, { pointerType: 'touch', bubbles: true, cancelable: true }));
+    button.dispatchEvent(
+      new PointerEvent('click', { pointerType: 'touch', bubbles: true, cancelable: true, detail: 1 }),
+    );
+    await expect.element(page.getByRole('dialog', { name: 'Meridiaan' })).toBeVisible();
+    await expect.poll(() => slot('drawer').contains(document.activeElement)).toBe(true);
+    await settle();
+    expect(document.activeElement!.matches('input')).toBe(false);
+  });
+
+  test('its buttons can be reached in a window that is hardly there', async () => {
+    // A phone on its side, or 1280 px at 400%.
+    await page.viewport(320, 256);
+    await renderIn(
+      design,
+      <Drawer
+        title={`${long} und Mannschaft`}
+        description="Nur für Schiffe mit einer Genehmigung der Hafenverwaltung"
+        defaultOpen
+        footer={
+          <>
+            <DrawerClose>Zurücksetzen</DrawerClose>
+            <DrawerClose variant="primary">Überfahrten anzeigen</DrawerClose>
+          </>
+        }
+      >
+        <TextField aria-label="Captain" />
+      </Drawer>,
+    );
+    await expect.poll(() => slots('drawer').length).toBe(1);
+    const show = page.getByRole('button', { name: 'Überfahrten anzeigen' });
+    show.element().scrollIntoView({ block: 'nearest' });
+    await expect.poll(() => isInSight(show.element())).toBe(true);
   });
 });

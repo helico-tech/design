@@ -290,6 +290,11 @@
         color: var(--ui-color-text-secondary);
         font-weight: var(--ui-weight-medium);
         text-align: start;
+
+        /* It stays, so its first letters go out from under the sign that there is more. */
+        [data-overflow-start] > & {
+          padding-inline-start: 24px;
+        }
       }
 
       &:is(th, td) {

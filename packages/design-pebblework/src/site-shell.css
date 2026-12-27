@@ -268,6 +268,7 @@
       }
     }
 
+    /* @unstyled site-shell-footer-brand: the links say enough, and the name is at the top */
     [data-slot='site-shell-footer-content'] {
       gap: 12px 24px;
     }
@@ -318,12 +319,20 @@
         }
 
         [data-slot='heading'][data-size='xl'] {
-          font-size: 68px;
+          /* Half of a tablet is for the picture beside it. */
+          font-size: clamp(40px, 5.3cqi, 68px);
         }
 
         [data-slot='heading'][data-size='display'] {
           font-size: 84px;
         }
+      }
+    }
+
+    /* The name starts where the page does. */
+    @container ui-site (inline-size >= 80rem) {
+      [data-slot='site-shell-bar'] {
+        padding-inline-start: 40px;
       }
     }
 

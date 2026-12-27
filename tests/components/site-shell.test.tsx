@@ -294,4 +294,47 @@ describe.each(designs)('SiteShell in $id', (design) => {
     await page.viewport(700, 700);
     await expect.poll(() => isShown(list)).toBe(false);
   });
+
+  test('its drawers close when there is room for what is in them, and the keyboard goes on there', async () => {
+    const aside = { title: 'Filters', children: <Checkbox label="Late" /> };
+    const children = (
+      <Container>
+        <SiteAsideTrigger>Filter</SiteAsideTrigger>
+      </Container>
+    );
+    await page.viewport(360, 700);
+    const screen = await renderIn(design, site({ aside, children }));
+    await screen.getByRole('button', { name: 'Menu' }).click();
+    await expect.poll(() => slots('drawer').length).toBe(1);
+    await expect.poll(() => slot('drawer').contains(document.activeElement)).toBe(true);
+    await page.viewport(1300, 700);
+    await expect.poll(() => slots('drawer').length).toBe(0);
+    await expect.poll(() => slot('site-shell-nav').contains(document.activeElement)).toBe(true);
+    await page.viewport(360, 700);
+    await screen.getByRole('button', { name: 'Filter', exact: true }).click();
+    await expect.poll(() => slots('drawer').length).toBe(1);
+    await expect.poll(() => slot('drawer').contains(document.activeElement)).toBe(true);
+    await page.viewport(1300, 700);
+    await expect.poll(() => slots('drawer').length).toBe(0);
+    await expect.poll(() => slot('site-shell-aside').contains(document.activeElement)).toBe(true);
+  });
+
+  test('the button of the filters does what the app says first', async () => {
+    await page.viewport(390, 700);
+    const onClick = vi.fn((event: React.MouseEvent) => event.preventDefault());
+    const children = <SiteAsideTrigger onClick={onClick}>Filter</SiteAsideTrigger>;
+    const aside = { title: 'Filters', children: <Checkbox label="Late" /> };
+    const screen = await renderIn(design, site({ aside, children }));
+    await screen.getByRole('button', { name: 'Filter', exact: true }).click();
+    await settle();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(slots('drawer')).toHaveLength(0);
+  });
+
+  test('says its name once, also when a design writes it at the foot too', async () => {
+    const screen = await renderIn(design, site());
+    expect(slot('site-shell-footer-brand').textContent).toBe('Veldhaven');
+    await expect.element(screen.getByRole('contentinfo')).not.toHaveAccessibleDescription('Veldhaven');
+    expect(slot('site-shell-footer-brand').getAttribute('aria-hidden')).toBe('true');
+  });
 });

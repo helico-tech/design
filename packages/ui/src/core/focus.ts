@@ -8,15 +8,36 @@ const stopsIn = (element: Element): HTMLElement[] =>
   [...element.querySelectorAll<HTMLElement>(tabStops)].filter((stop) => stop.getClientRects().length > 0);
 
 /**
+ * Where the keyboard goes on after `part`: the next stop, or the page or dialog around it. Call this while the part is in
+ * the page, and what it returns when the part is gone.
+ */
+function wayOnFrom(part: Element): () => { next: HTMLElement; place: HTMLElement } {
+  const place = part.closest<HTMLElement>('main, [role="dialog"], [role="alertdialog"]') ?? document.body;
+  const before = stopsIn(place).filter(
+    (stop) => stop.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING && !stop.contains(part),
+  );
+  return () => {
+    // What came in place of the part stands behind the last one before it.
+    const stops = stopsIn(place);
+    const last = before.findLast((stop) => stop.isConnected);
+    return { next: stops[last ? stops.indexOf(last) + 1 : 0] ?? last ?? place, place };
+  };
+}
+
+const isFocusLost = (): boolean => (document.activeElement ?? document.body) === document.body;
+
+/**
  * A button can take away the part of the page that it stands in: the cross of a message, "Try again". The focus would then
  * be nowhere, and people with a keyboard would start again at the top. It goes to the next stop, or to the page or dialog
  * around it. Not when they press but when React takes the part away: that can be much later, or never. Returns the ref for
- * the part, and `ref` of the app still gets it.
+ * the part, and `ref` of the app still gets it. `instead` is for a component that knows a better place.
  */
 export function useFocusAfterRemoval<Part extends HTMLElement>(
-  ref: React.Ref<Part> | undefined,
+  ref?: React.Ref<Part>,
+  instead?: () => HTMLElement | null | undefined,
 ): React.RefObject<Part | null> {
   const partRef = React.useRef<Part>(null);
+  const better = React.useEffectEvent(() => instead?.());
   React.useImperativeHandle(ref, () => partRef.current!, []);
   React.useLayoutEffect(() => {
     const part = partRef.current;
@@ -25,23 +46,38 @@ export function useFocusAfterRemoval<Part extends HTMLElement>(
       // It is still in the page here.
       const focused = document.activeElement;
       if (!focused || !part.contains(focused)) return;
-      const place = part.closest<HTMLElement>('main, [role="dialog"], [role="alertdialog"]') ?? document.body;
-      const before = stopsIn(place).filter(
-        (stop) => stop.compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING && !stop.contains(part),
-      );
+      const wayOn = wayOnFrom(part);
       const byKeyboard = focused.matches(':focus-visible');
       queueMicrotask(() => {
         // In development React also does this once at the start. And the app may know a better place.
-        if (part.isConnected || (document.activeElement ?? document.body) !== document.body) return;
-        // What came in place of the part stands behind the last one before it.
-        const stops = stopsIn(place);
-        const last = before.findLast((stop) => stop.isConnected);
-        const next = stops[last ? stops.indexOf(last) + 1 : 0] ?? last ?? place;
+        if (part.isConnected || !isFocusLost()) return;
+        const { next, place } = wayOn();
         // A finger that closes a message does not ask for the keys on the screen.
         const opensKeys = !byKeyboard && next.matches('input, textarea');
-        (opensKeys ? place : next).focus();
+        (better() ?? (opensKeys ? place : next)).focus();
       });
     };
   }, []);
   return partRef;
+}
+
+/**
+ * In a menu, for as long as it is open. It gives the focus back to what it was opened from, but that can be gone: "Delete"
+ * takes the row away. Then the keyboard goes on behind it. `from` is the button of the menu, and without one it is what has
+ * the focus when the menu opens.
+ */
+export function useFocusAfterMenu(from: () => Element | null | undefined): void {
+  const open = React.useEffectEvent(() => from() ?? document.activeElement ?? document.body);
+  React.useLayoutEffect(() => {
+    const opener = open();
+    const wayOn = wayOnFrom(opener);
+    return () => {
+      // The first one is that of Base UI, which knows more places, and leaves the focus where the app has put it.
+      queueMicrotask(() =>
+        queueMicrotask(() => {
+          if (!opener.isConnected && isFocusLost()) wayOn().next.focus();
+        }),
+      );
+    };
+  }, []);
 }

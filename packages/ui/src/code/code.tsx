@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { hasContent } from '../core/has-content';
+import { useOverflowMarks } from '../core/overflow-marks';
 import { useScrollTabStop } from '../core/use-scroll-tab-stop';
 import { CopyButton } from '../copy-button/copy-button';
 import { useDesign } from '../design/provider';
@@ -36,6 +37,7 @@ export function CodeBlock({
   const { strings } = useDesign();
   const [body, setBody] = React.useState<HTMLElement | null>(null);
   const tabStop = useScrollTabStop(body);
+  useOverflowMarks(body);
   const hasTitle = hasContent(title);
   return (
     <div {...props} data-slot="code-block" data-wrap={wrap ? '' : undefined}>

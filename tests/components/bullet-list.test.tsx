@@ -52,4 +52,9 @@ describe.each(designs)('BulletList in $id', (design) => {
     expect(marker.getBoundingClientRect().left).toBeGreaterThanOrEqual(content.getBoundingClientRect().right - 1);
     expect(slot('bullet-list').scrollWidth).toBeLessThanOrEqual(slot('bullet-list').clientWidth + 1);
   });
+
+  test('is a list for Safari too, which forgets it without the marks of a browser', async () => {
+    await renderIn(design, <BulletList items={['A car']} />);
+    expect(slot('bullet-list').getAttribute('role')).toBe('list');
+  });
 });

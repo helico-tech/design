@@ -8,7 +8,9 @@
 
       inline-size: 22px;
       block-size: 22px;
+      /* The room to press is not room in the sentence: a full stop stands right behind it. */
       margin-block: -3px;
+      margin-inline: 0 -3px;
       border-radius: 11px;
       background: var(--_face);
       color: var(--ui-color-text-secondary);

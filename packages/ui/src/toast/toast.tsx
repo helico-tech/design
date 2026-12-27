@@ -29,8 +29,14 @@ const everyDirection: React.ComponentProps<typeof BaseToast.Root>['swipeDirectio
 /** A short message that something happened. It goes away by itself, so it is never the only place of an error. */
 export function Toast({ message }: { message: Message }): React.ReactElement {
   const { strings } = useDesign();
-  const { close } = BaseToast.useToastManager<ToastData>();
-  const { tone, loading = false, action } = message.data ?? { tone: 'neutral' };
+  const { close, update } = BaseToast.useToastManager<ToastData>();
+  const { tone, loading = false, action, time = 0 } = message.data ?? { tone: 'neutral' };
+  // Its time begins when people can see it. Base UI also counts while there is no room for it.
+  const timeout = message.limited ? 0 : time;
+  const { id } = message;
+  React.useEffect(() => {
+    if (message.timeout !== timeout) update(id, { timeout });
+  }, [id, message.timeout, timeout, update]);
   const sign = tone === 'neutral' ? null : toneSigns[tone];
   return (
     <BaseToast.Root
@@ -41,6 +47,10 @@ export function Toast({ message }: { message: Message }): React.ReactElement {
       aria-hidden={undefined}
       aria-live={tone === 'danger' ? 'off' : undefined}
       swipeDirection={everyDirection}
+      // Closes the message and nothing else. A dialog under it hears the key too, and people would lose what they typed.
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') event.stopPropagation();
+      }}
       data-slot="toast"
       data-tone={tone}
       data-loading={loading ? '' : undefined}
@@ -86,11 +96,14 @@ export function Toast({ message }: { message: Message }): React.ReactElement {
 export interface ToasterProps {
   /** A queue of its own. Default: the one of `toast`. */
   queue?: ToastQueue;
-  /** How many show at once. The oldest wait out of view. */
+  /** How many show at once. The oldest wait out of view, and their time with them. */
   limit?: number;
 }
 
-/** The place of the messages. Put one in the app, inside the `DesignProvider`. F6 brings the keyboard there and back. */
+/**
+ * The place of the messages. F6 brings the keyboard there and back. Put one in the app, inside the `DesignProvider` and not
+ * in a page: the messages in it go when it goes, without `onClose`.
+ */
 export function Toaster({ queue = appQueue, limit = 3 }: ToasterProps): React.ReactElement {
   const { portal, strings } = useDesign();
   const { manager, open } = partsOfQueue(queue);

@@ -81,6 +81,8 @@
     /* As a tag: a word on the second ground, two pixels lower than its line, so that rows of them do not touch. */
     [data-slot='combobox-chip'] {
       background: linear-gradient(var(--ui-color-sunken) 0 0) center / 100% calc(100% - 2px) no-repeat;
+      /* Whole cells, and beside the longest one there is still room for the cursor. */
+      max-inline-size: calc(100% - 3 * var(--cw-cell));
       line-height: var(--cw-line);
       cursor: default;
       outline: none;

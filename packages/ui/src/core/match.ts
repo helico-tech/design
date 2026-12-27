@@ -42,6 +42,23 @@ export function foldText(text: string): FoldedText {
   return { text, folded, places };
 }
 
+const foldedOnes = new WeakMap<object, readonly FoldedText[]>();
+
+/**
+ * The texts of an option, made ready once and not for each letter that people type: with thousands of options that is most
+ * of the work of a search.
+ */
+export function foldOnce<Item extends object>(
+  item: Item,
+  textsOf: (item: Item) => readonly string[],
+): readonly FoldedText[] {
+  const known = foldedOnes.get(item);
+  if (known) return known;
+  const texts = textsOf(item).map(foldText);
+  foldedOnes.set(item, texts);
+  return texts;
+}
+
 /** Where something was found, in letters of the text as it is. */
 export type TextRange = readonly [start: number, end: number];
 

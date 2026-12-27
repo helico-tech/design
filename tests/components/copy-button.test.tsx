@@ -123,4 +123,21 @@ describe.each(designs)('CopyButton in $id', (design) => {
     await expect.element(screen.getByRole('status')).toHaveTextContent('Could not copy');
     expect(slot('copy-button').hasAttribute('data-complete')).toBe(false);
   });
+
+  test('says it as long after the second press as after the first', async () => {
+    vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    const screen = await renderIn(design, <CopyButton value="SK112" />);
+    const button = screen.getByRole('button', { name: 'Copy' }).element() as HTMLElement;
+    const isDone = (): boolean => slot('copy-button').hasAttribute('data-complete');
+    button.click();
+    await expect.poll(isDone).toBe(true);
+    const first = performance.now();
+    await settle(1200);
+    button.click();
+    const second = performance.now();
+    await expect.poll(isDone, { timeout: 6000, interval: 20 }).toBe(false);
+    const [shown, late] = [performance.now() - first, second - first];
+    // With the clock of the first press it would be gone that much earlier.
+    expect(shown).toBeGreaterThan(late + 1500);
+  });
 });

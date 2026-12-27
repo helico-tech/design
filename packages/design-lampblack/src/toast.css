@@ -28,6 +28,22 @@
         outline-offset: 2px;
       }
 
+      /* A long text on a phone: the action takes a line of its own, below the words. */
+      @media (width < 480px) {
+        &:has(> [data-slot='toast-action']) {
+          flex-wrap: wrap;
+
+          > [data-slot='toast-text'] {
+            flex-basis: calc(100% - 80px);
+          }
+
+          > [data-slot='toast-action'] {
+            order: 1;
+            margin-inline-start: auto;
+          }
+        }
+      }
+
       &[data-tone='info'] {
         --_glyph: var(--ui-color-info-text);
       }

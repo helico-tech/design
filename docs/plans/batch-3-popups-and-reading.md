@@ -198,8 +198,10 @@ interface ContextMenuProps extends Omit<React.ComponentProps<'div'>, 'children'>
 - The same everywhere: the part is `display: block` and has no look.
 - Designs: only the state `open`: which row or card the menu is about. Cup: a ring of 2 px in the accent, as Finder does.
   Others: `color-hover`, or the frame a step stronger.
-- Tests that are there: right button, arrow keys, state `open`, attributes on the part.
-- Left out: a table that opens it per row. `Table` gets that with `DataTable`.
+- When an item takes the part away, such as "Delete", the keyboard goes on at the next stop behind it. `Menu` does the same
+  (`useFocusAfterMenu`), so the menu of a table row and of the sidebar too.
+- Tests that are there: right button, arrow keys, state `open`, attributes on the part, an item that takes its row away.
+- `rowMenu` of `Table` opens it per row.
 
 ### 5.5 Drawer
 
@@ -223,11 +225,14 @@ interface DrawerProps extends Omit<DialogProps, 'size'> {
   bar to pull is hidden for a screen reader, because Escape and the cross do the same. With `dismissible={false}` it is not
   there, and a finger that pulls lets the drawer go back to its place.
 - The same everywhere: header and footer stay, the body scrolls (`ScrollPart`, shared with `Dialog`). `transform` follows the
-  finger, so **a design moves it in and out with `translate`**, which is in `layer.css`.
+  finger, so **a design moves it in and out with `translate`**, which is in `layer.css`. In a window under 20rem high, such as
+  a page at 400%, all of it scrolls, and so do a dialog and a popover: else title and buttons leave no room for each other.
+- `finalFocus` may be a function, as in Base UI.
 - Designs: put the cross at the end of the header with `position: absolute`. Cup: full height without round corners, sheet with
   12 px corners. Swi: hairline and shadow. Lam: 8 px from the edges, radius 12. Peb: `radius-xl`, a bar of 32 by 4 to pull.
   Rul: 2 px line at the free side. Cel: a double line at the open side. Widths of `size` about 320, 400 and 560.
-- Tests that are there: side, right to left, sheet on a phone, focus and back, footer, and a pull with a finger in
+- Tests that are there: side, right to left, sheet on a phone, focus and back, footer, a finger that may not pull it away, no
+  keys on the screen after a touch, a window of 320 by 256, and a pull with a finger in
   `tests/e2e/touch.spec.ts`. Not tested: the keys of a real phone over a field in a sheet.
 - Left out: a drawer at the top, heights that it stops at (snap points), a drawer that is part of the page (that is the
   inspector of `AppShell`).
@@ -274,19 +279,23 @@ interface ToasterProps {
 - States: loading
 - Attributes: `limited` (a design may ignore it); `swiping` (a design may ignore it)
 - `toast.promise(work, { loading, success, error })` gives the same promise back and changes one message. When people closed
-  it before the end, only an error comes back.
+  it before the end, only an error comes back. When `success` or `error` of the app throws, the message closes and the app
+  hears of the mistake.
 - Time: 5 seconds and longer for a long text or an action. It stops under the pointer, with the focus and in a window behind
-  another one. `danger` stays until people close it, and a screen reader says it at once.
-- `limit` is 3. Older ones wait out of view.
-- Keyboard and screen reader: F6 goes to the messages and back, Tab through them, Escape closes. The list has the name
-  "Messages".
+  another one. `danger` stays until people close it, and a screen reader says it at once. `Infinity`, and a number that is too
+  large for the clock of a browser, stay too.
+- `limit` is 3. Older ones wait out of view, and their time begins when people can see them.
+- Put the `Toaster` in the app and not in a page: the messages in it go when it goes, without `onClose`.
+- Keyboard and screen reader: F6 goes to the messages and back, Tab through them, Escape closes the message and not the dialog
+  under it. The list has the name "Messages".
 - The same everywhere: only the messages take the pointer, not the area around them. It moves under a finger with `transform`.
 - **The place is CSS, and no option**: `inset` on `toast-viewport`, and `column-reverse` when the newest one is at the bottom.
 - Designs: Cup: top right, comes from the side, no colour but the glyph. Swi: bottom right, radius 12, ring in the colour of the
   tone. Lam: 384 px bottom right, neutral. Peb: bottom middle, the other way round (`note` in `layer.css`), at least 48 high, a
   pill when it is one line. Rul: bottom right above the title block, 1 px frame with a hatched strip in the tone. Cel: 48 cells
   bottom right, 2 px line in the tone at the start.
-- Tests that are there: outside React, before the page, action once, time, `danger` stays, promise, F6 and back.
+- Tests that are there: outside React, before the page, action once, time for words and an action, time of a message that
+  waits, `danger` and `Infinity` stay, promise, F6 and back, Escape above a dialog, a long action on a phone.
 - Left out: toasts that lie on a pile, a close button for all, a history.
 
 ### 5.7 Tabs, TabLinks
@@ -344,13 +353,15 @@ interface TabLinksProps extends Omit<React.ComponentProps<'nav'>, 'children'> {
 - Keyboard and screen reader: Tab goes to the open tab, arrows go to the others and open them at once.
   Then Tab goes to the panel. `keepMounted` keeps what people typed in a panel that is closed.
 - Too many: the row scrolls, the open one stays in view with 32 px of its neighbours, and `data-overflow-start` and `-end` say where there is more. No menu
-  "More", because people then lose their place.
+  "More", because people then lose their place. When the counts come later the open one stays in view, unless people scrolled.
+- When the app takes away the tab that has the focus, the open one gets it.
 - The same everywhere: one line, never two. `tabs-indicator` has `--active-tab-*` for a mark that moves. `TabLinks` have none,
   so a design must show the open one without it too.
 - Designs: Cup: a segmented bezel in the middle. Swi: 2 px underline. Lam: free pills of 28. Peb: quiet pills, the open one in
   lime with 600. Rul: folder tabs, the open one has no bottom line. Cel: names on a line, the open one in a box without a bottom
   and 2 px amber on top. A count is `tab-count`: secondary, tabular.
-- Tests that are there: arrows, names with a count, disabled, in view with 20 tabs, links.
+- Tests that are there: arrows, names with a count, disabled, in view with 20 tabs and with counts that come later, a tab that
+  is wider than the list, one that goes away, links.
 - Left out: vertical tabs, sizes, arrows that do not open (for panels that load slowly), closing and moving a tab (that is an app with documents, a later batch).
 
 ### 5.8 ButtonGroup, ButtonGroupText
@@ -468,8 +479,9 @@ interface SiteShellProps extends Omit<React.ComponentProps<'div'>, 'title'> {
 
 - Slots: `site-shell`, `site-shell-skip-link`, `site-shell-header`, `site-shell-bar`, `site-shell-brand`, `site-shell-logo`,
   `site-shell-nav`, `site-shell-link`, `site-shell-actions`, `site-shell-menu`, `site-shell-menu-list`, `site-shell-body`,
+  `site-shell-aside`, `site-shell-aside-title`, `site-shell-aside-trigger`,
   `site-shell-contents`, `site-shell-contents-title`, `site-shell-contents-link`, `site-shell-main`, `site-shell-footer`,
-  `site-shell-footer-content`, `site-shell-note`. Without a look of their own: `site-shell`, `site-shell-bar`,
+  `site-shell-footer-content`, `site-shell-footer-brand`, `site-shell-note`. Without a look of their own: `site-shell`, `site-shell-bar`,
   `site-shell-menu`, `site-shell-body`, `site-shell-footer-content`. The skip link lies on
   the header, so it needs a ground of its own, as `app-shell-skip-link` has.
 - States: hover, active, focus, selected
@@ -481,6 +493,10 @@ interface SiteShellProps extends Omit<React.ComponentProps<'div'>, 'title'> {
   `aria-current="location"`.
 - With `sticky`, `--ui-site-header-size` on the shell is the height of the header, measured. The headings beside the text
   stick under it, and a heading or a field that gets the focus stops under it too. A design does not set it.
+- `site-shell-footer-brand` is the name again, in front of `footer`, silent and not shown. Only Rul has a place for it: the first
+  cell of the title block. In a design that shows nothing it still is the first child there, so no rule may ask for
+  `:first-child`.
+- When the window becomes wide enough for the links or the `aside`, their drawer closes and the focus goes to the first stop there.
 - Following a link in the menu closes the menu. A long name and many links take a second line, so give the bar a least height
   and no fixed one.
 - Keyboard and screen reader: the skip link is the first stop and puts the focus in `main`. `banner`, `navigation`, `main`,
@@ -492,7 +508,7 @@ interface SiteShellProps extends Omit<React.ComponentProps<'div'>, 'title'> {
   footer is the title block (cells with lines, `site-shell-note` is its last cell). Cel: a double line under the name, the
   links in brackets, the footer as a line of status.
 - Tests that are there: landmarks, skip link, menu on a phone and after a link, headings only with room, what is under a header
-  that stays, German names at four widths, HTML of a server.
+  that stays, German names at four widths, HTML of a server, drawers that close when there is room.
 - Known gap: without scripts a phone does not get the links, because the menu is a drawer. An app puts the main ones in `footer`
   too. The example pages do so.
 - Left out: a header that hides while scrolling, two levels of links, a search that is built in (put it in `actions`).
@@ -526,14 +542,16 @@ interface ProseProps extends React.ComponentProps<'div'> {
   `img`, `figure`, `figcaption`, `table`, `th`, `td`, `sup`, `dl`, `dt`, `dd`, `caption`,
   and the `footer` of a quote
 - The same everywhere: `measure="normal"` is 60 to 75 characters (`68ch`, and in Cel 68 cells). A wide table and long code scroll in
-  their own box. No picture is wider than the text.
+  their own box, and get `data-overflow-start` and `-end`, as in `Tabs`. Each design says that there is more, in its `code.css`.
+  The `caption` of a table stays when the table scrolls. No picture, field, key or formula is wider than the text.
 - Designs: 16 px for `md`, 17 or 18 for `lg`, `sm` is the size of the controls. Line height 1.5 to 1.65. Space above a heading is
   larger than under it. Rul: headings with a line, quotes with a dimension line, tables with a frame. Cel: `#` before a heading,
   `>` before a quote, `-` before an item, all on the lines of 20. Peb: quote as a stone. `kbd`, `code`, `pre` and `mark` look as
   `Kbd`, `Code`, `CodeBlock` and `Highlight`.
 - Keyboard: a table or `pre` that scrolls gets a `tabindex` by itself, because nobody can write one in HTML of a CMS.
 - Code, keys and `pre` go from left to right, also in a text that does not.
-- Tests that are there: a component inside, wide table, long code, keyboard, right to left, long words.
+- Tests that are there: a component inside, wide table, long code, keyboard, right to left, long words, where there is more, the
+  whole `caption` on a phone, HTML that comes later.
 - Screen reader: `display: block` on a table takes its role away in some browsers. VERIFIED in the accessibility tree of
   Chromium 161: it stays a table with rows, cells and headers. Not checked in Firefox, which gives no such tree to a test. The
   coordinator checks it in WebKit.
@@ -614,7 +632,9 @@ interface ImageProps extends Omit<
   1 px, caption in mono with a line, loading and missing as the crossed empty field. Cel: a box of cells, the caption starts with
   `└`. `flush` takes frame and corners away.
 - Every other prop goes to the `img`, so with `src={null}` it is not in the page, and `ref` is `null`.
-- Tests that are there: height before, during and after, broken, missing, caption, `ref`, long words.
+- In a place under 7rem high the words of a missing picture stand without the glyph, at most four lines.
+- Tests that are there: height before, during and after, broken, missing, caption, `ref`, long words, a small place, one that the
+  browser has already.
 - Left out: `srcSet` helpers (the attribute itself arrives), zoom, blurred first picture.
 
 ### 6.6 AspectRatio
@@ -650,14 +670,17 @@ interface CodeBlockProps extends Omit<React.ComponentProps<'div'>, 'children' | 
 - Slots: `code`, `code-block`, `code-block-header`, `code-block-title`, `code-block-body`, `code-block-text`. Without a look
   of their own: `code-block-text`.
 - States: focus
-- Attributes: `wrap` (a design may ignore it)
+- Attributes: `wrap` (a design may ignore it); `overflow-start` and `overflow-end` on `code-block-body`, which each design shows:
+  a fade, a broken line in Rul, two dots in Cel. In forced colours Rul and Cel draw a border there. Not on paper and not with
+  the focus.
 - Keyboard: a block that scrolls has a tab stop.
 - The same everywhere: from left to right, no line is broken unless `wrap`. Without a title the copy button has a column of its
   own beside the text, so it never lies on it. A long title takes more lines.
 - Designs: Peb: mono on a sunken ground with corner 6. Rul: mono without a box in a sentence, so that it does not look like a
   field. Cel: the font is mono already, so a soft ground. Swi and Lam: `code-block` with a header line. Cup: 12 px in text of
   13. In a sentence it is about 0.92 em, so the line does not grow.
-- Tests that are there: scrolls, wraps, right to left, no button, what is copied, the place of the button.
+- Tests that are there: scrolls, wraps, right to left, no button, what is copied, the place of the button, where there
+  is more.
 - Left out: line numbers and a tool that colours. The page Docs (tier 2) asks for them.
 
 ### 6.8 BulletList
@@ -769,13 +792,13 @@ interface PaginationProps extends Omit<React.ComponentProps<'nav'>, 'children'> 
 - Attributes: `direction` previous, next (a design may ignore it); `collapsed` (a design may ignore it); `number` (a design
   may ignore it)
 - Without a known end (`hasNext`) there are two steps and "Page 3". From a page that is no longer there the way back goes to the
-  last one. Words in the element of `renderLink` do not show.
+  last one, and from one before the first the way on goes to the first. Words in the element of `renderLink` do not show.
 - Keyboard and screen reader: a `nav` with a name. "Page 4", and the open one has `aria-current`. The step at the end stays and
   keeps the focus (`aria-disabled`).
 - The same everywhere: without room only the steps and "Page 4 of 20" stay (`useRoom`, `data-collapsed`).
 - Designs: Peb: circles, the open one a soft square. Rul: joined numbers, the open one with a 2 px frame and 600. Cel:
   `[<] 1 2 [3] 4 [>]`, the open one a plate. Swi: a joined row. Lam: quiet numbers. Cup: a joined bezel. Each at least 24 by 24.
-- Tests that are there: focus at the end with buttons and with links of a router, no room, no end.
+- Tests that are there: focus at the end with buttons and with links of a router, no room, no end, a page that is not there.
 - Left out: "Rows per page". That goes with `DataTable`.
 
 ### 6.13 Combobox
@@ -823,8 +846,12 @@ type ComboboxProps<Value extends string = string> = ComboboxOneProps<Value> | Co
 - `items` is searched here, with groups. `loadItems(query, signal)` asks a server when people stop typing for 200 ms. The old
   options stay until the new ones are there, and an old answer is never shown.
 - `multiple` shows a chip per value in the field, which grows (`data-kind="tags"` of `FieldFrame`). `creatable` adds a last option
-  "Add “tern”", when the server has said that it does not have it.
-- Enter chooses nothing while the options are still those of the last question.
+  "Add “tern”", when the server has said that it does not have it. One that they already gave stands there as chosen and off.
+- Enter chooses nothing while the options are still those of the last question. While the list is open and has nothing to choose,
+  it also does not send the form: that would go with the old value.
+- What people type stays when the app draws again, also with a new `items` each time.
+- The list stands at the line where people type, and not below the whole field: with many tags there would be no room for it.
+- `onValueChange` comes only when the value is another one. That is so for every component with `useControlled`.
 - An option that was chosen and stands behind the first 100 is the first one when the list opens. Else it would not be drawn.
 - `form` and every `aria-*` arrive. With tags in it the field has no placeholder. While it is off or only to read there are no
   buttons to clear or remove.
@@ -841,7 +868,8 @@ type ComboboxProps<Value extends string = string> = ComboboxOneProps<Value> | Co
 - Typing in 5,000 options, measured in the development build on a busy Mac without looks: 28 to 107 ms from a key to the
   next frame, the most for the first letter. Measure again with looks.
 - Tests that are there: accents, form and reset, several, own values, server, nothing found, 5,000, Escape in a dialog, arrow
-  keys through the tags in both directions, long words, a value from the app.
+  keys through the tags in both directions, long words, a value from the app, new options while people type, many tags, one
+  line for tags that fit, the wait before a server is asked.
 - Left out: a list without a field (that is `CommandPalette`), choosing all at once, an icon in the closed field.
 
 ### 6.14 CommandPalette
@@ -883,13 +911,15 @@ interface CommandPaletteProps {
   `command-palette-page-label`.
 - Enter runs nothing while the commands are still those of the last question. `recent` only knows commands of the first page.
 - `keys` of a command only shows them. The app listens itself, because it works without the palette too.
-- Keyboard and screen reader: a dialog with a name, the focus always in the field. Enter runs, Backspace in an empty field goes
+- On a page of its own the field says `strings.search`, and not the `placeholder` of the first page.
+- Keyboard and screen reader: a dialog with a name, the focus always in the field. Keys of `hotkey` that people hold down count
+  once. Enter runs, Backspace in an empty field goes
   a page back, Escape closes all of it.
 - The same everywhere: the first option is always marked. Its top edge stays where it is and it grows down.
 - Designs: about 640 wide, 96 from the top; on a phone the whole width. Cup: rows of 32, large text in the field. Swi: a sunken tray
   with the footer. Lam: **no scrim**: `command-palette-backdrop` gets no ground. Peb: `radius-xl`, search 64, rows 44. Rul: frame
   of 2 px, a line under the search. Cel: a double line, 64 cells, `>` before the text, rows of 30.
-- Tests that are there: keys, words nobody sees, run, disabled, pages, back, server per page, recent, the focus back and in a
+- Tests that are there: keys, also held down, the order of what is found, words nobody sees, run, disabled, pages, back, server per page, recent, the focus back and in a
   dialog that a command opens, 320 px.
 - Left out: ranking by use, a page with a form, a preview at the side.
 
@@ -903,7 +933,8 @@ at 320 px, right to left, printed, and without JavaScript as far as the text goe
 - `Blog` has 36 stories (13 on the first page, then 12), topics as `TabLinks` and no `Tag` in a card. The footer copies the
   address of the page: there is no feed.
 - `Article` has 1,900 words, because the owner asked for 1,500 to 2,500. There is no `?doc=reference` and no `?` for the
-  keys, and no `HoverCard` or `InfoTip` in the text. The kit page of `Prose` shows the wide table.
+  keys, and no `HoverCard` in the text. The kit page of `Prose` shows the wide table. An address with a story that is not there
+  says so, and does not show another one.
 - `Browse` finds 36 stories and 4,964 crossings. A crossing opens in a `Drawer` (`?open=`), a story is a page. Below 480 px
   the order stands in the drawer with the filters.
 - `ui` got what these pages missed: `media` of a `Card`, `aside` of a `SiteShell` with `SiteAsideTrigger`, `rowMenu` of a

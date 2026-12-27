@@ -4,6 +4,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu';
 import * as React from 'react';
 import type { ButtonTone } from '../button/button';
 import { KeyCaps, useShownKeys } from '../core/key-caps';
+import { useFocusAfterMenu } from '../core/focus';
 import { useFocusWhenMarked } from '../core/use-focus-when-marked';
 import { useDesign } from '../design/provider';
 import { Icon } from '../icons/icon';
@@ -28,21 +29,30 @@ export interface MenuProps {
  */
 export function MenuLayer({
   Positioner = BaseMenu.Positioner,
+  opener,
   children,
   ...place
 }: React.ComponentProps<typeof BaseMenu.Positioner> & {
   Positioner?: React.ComponentType<React.ComponentProps<typeof BaseMenu.Positioner>>;
+  /** The button that it opens from. */
+  opener?: React.RefObject<Element | null>;
 }): React.ReactElement {
   const { portal } = useDesign();
   return (
     <BaseMenu.Portal container={portal}>
       <Positioner collisionPadding={8} {...place} data-slot="menu-positioner">
         <BaseMenu.Popup {...layerProps('list')} data-slot="menu">
+          <FocusKeeper opener={opener} />
           {children}
         </BaseMenu.Popup>
       </Positioner>
     </BaseMenu.Portal>
   );
+}
+
+function FocusKeeper({ opener }: { opener: React.RefObject<Element | null> | undefined }): null {
+  useFocusAfterMenu(() => opener?.current);
+  return null;
 }
 
 /** A list of actions behind a button. To choose a value for a form, use `Select`. */
@@ -55,10 +65,11 @@ export function Menu({
   defaultOpen,
   onOpenChange,
 }: MenuProps): React.ReactElement {
+  const button = React.useRef<HTMLButtonElement>(null);
   return (
     <BaseMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange && ((next) => onOpenChange(next))}>
-      <BaseMenu.Trigger render={trigger} />
-      <MenuLayer side={side} align={align} sideOffset={4}>
+      <BaseMenu.Trigger ref={button} render={trigger} />
+      <MenuLayer opener={button} side={side} align={align} sideOffset={4}>
         {children}
       </MenuLayer>
     </BaseMenu.Root>

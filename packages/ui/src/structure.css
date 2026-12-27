@@ -2190,6 +2190,15 @@
     &:has(> * > [data-slot='description-list-action']) {
       grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
     }
+
+    /* A small panel is only as wide as its words, and 40% of that can be less than one word of a label. */
+    [data-layer='panel'] &[data-layout='rows'] {
+      grid-template-columns: minmax(0, max-content) minmax(4em, 1fr);
+
+      &:has(> * > [data-slot='description-list-action']) {
+        grid-template-columns: minmax(0, max-content) minmax(4em, 1fr) auto;
+      }
+    }
   }
 
   /* The words for screen readers stay in their row, or they make a page that scrolls wider. */
@@ -2620,6 +2629,25 @@
     justify-content: flex-end;
   }
 
+  /* A window as low as a page at four times its size has no room for title, buttons and text. Then all of it scrolls. */
+  @media (height < 20rem) {
+    [data-slot='dialog'],
+    [data-slot='confirm-dialog'],
+    [data-slot='popover'],
+    [data-slot='drawer'] {
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    [data-slot='dialog-body'],
+    [data-slot='confirm-dialog-body'],
+    [data-slot='popover-body'],
+    [data-slot='drawer-body'] {
+      flex: none;
+      overflow: visible;
+    }
+  }
+
   /*
    * The place on the screen is a matter of the design: `inset`, and `column-reverse` when the newest one is at the bottom.
    * Only the messages take the pointer, so that the page around them still works.
@@ -2872,6 +2900,21 @@
     overflow: hidden;
     overflow-wrap: anywhere;
     text-align: center;
+    container-type: size;
+
+    /* In a small place the words are worth more than the sign, and they end with a whole line. */
+    @container (height < 7rem) {
+      > [data-slot='icon']:has(+ :not([data-visually-hidden])) {
+        display: none;
+      }
+
+      > span:not([data-visually-hidden]) {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+      }
+    }
   }
 
   [data-slot='code'] {
@@ -2919,6 +2962,17 @@
     [data-slot='code-block'][data-wrap] & {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+    }
+  }
+
+  /* As wide as its longest line, so that a change of the code changes its size. */
+  [data-slot='code-block-text'] {
+    display: block;
+    inline-size: max-content;
+    min-inline-size: 100%;
+
+    [data-slot='code-block'][data-wrap] & {
+      inline-size: auto;
     }
   }
 
@@ -2980,6 +3034,15 @@
       max-inline-size: 100%;
     }
 
+    /* The title is about all of the table, and stays when the table scrolls below it. */
+    &:is(caption) {
+      position: sticky;
+      inset-inline-start: 0;
+      display: block;
+      box-sizing: border-box;
+      inline-size: 100%;
+    }
+
     &:is(pre) {
       overflow-x: auto;
       text-align: left;
@@ -2991,8 +3054,13 @@
       unicode-bidi: isolate;
     }
 
-    &:is(img, video, svg, iframe, object) {
+    &:is(img, video, svg, iframe, object, canvas, input, select, textarea, button, kbd) {
       box-sizing: border-box;
+      max-inline-size: 100%;
+    }
+
+    &:is(math[display='block']) {
+      overflow-x: auto;
       max-inline-size: 100%;
     }
 
@@ -3142,9 +3210,14 @@
     flex: none;
   }
 
+  [data-slot='site-shell-footer-brand'] {
+    display: none;
+  }
+
   [data-slot='site-shell-footer-content'] {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
 
     /* A link here stands alone, and not in a sentence: a finger must hit it. */
     @media (pointer: coarse) {
@@ -3243,10 +3316,22 @@
     min-inline-size: min(100%, 6em);
   }
 
+  /* Beside a tag it is as wide as what people type in it. An empty one has room there, and no line of its own. */
+  [data-slot='combobox-chip'] ~ [data-slot='combobox-input'] {
+    flex-basis: auto;
+    min-inline-size: 1px;
+    field-sizing: content;
+
+    @supports not (field-sizing: content) {
+      flex-basis: 5em;
+    }
+  }
+
   [data-slot='combobox-chip'] {
     display: inline-flex;
     align-items: center;
-    max-inline-size: 100%;
+    /* Beside the longest one there is still room for the cursor. */
+    max-inline-size: calc(100% - 14px);
   }
 
   [data-slot='combobox-chip-label'] {
@@ -3447,6 +3532,10 @@
 
     [data-slot='site-shell-header'] {
       position: static;
+    }
+
+    [data-slot='code-block-text'] {
+      inline-size: auto;
     }
 
     /* Paper does not scroll. */

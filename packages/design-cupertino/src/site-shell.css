@@ -253,6 +253,7 @@
       line-height: 16px;
     }
 
+    /* @unstyled site-shell-footer-brand: the links say enough, and the name is at the top */
     [data-slot='site-shell-footer-content'] {
       gap: 4px 20px;
     }

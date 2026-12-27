@@ -671,6 +671,28 @@ describe.each(designs)('Table in $id', (design) => {
     expect(value!.top).toBeGreaterThanOrEqual(title!.bottom - 1);
     expect(getComputedStyle(slots('table-cell')[1]!, '::before').content).toContain('Seats');
   });
+
+  test('the keyboard goes on in the next row when the menu of a row takes it away', async () => {
+    function Ships(): React.ReactElement {
+      const [gone, setGone] = React.useState<string[]>([]);
+      const rowMenu = ({ name }: Ship): React.ReactElement => (
+        <MenuItem onClick={() => setGone([...gone, name])}>Delete</MenuItem>
+      );
+      return table({ rowMenu, onRowPress: () => undefined, rows: fleet.filter(({ name }) => !gone.includes(name)) });
+    }
+    const screen = await renderIn(design, <Ships />);
+    const button = screen.getByRole('button', { name: 'Tij', exact: true }).element() as HTMLElement;
+    button.focus();
+    const { left, bottom } = button.getBoundingClientRect();
+    button.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: left, clientY: bottom }),
+    );
+    await expect.poll(() => slots('menu').length).toBe(1);
+    await expect.poll(() => slot('menu').contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect.poll(() => slots('menu').length).toBe(0);
+    await expect.element(screen.getByRole('button', { name: 'Meridiaan', exact: true })).toHaveFocus();
+  });
 });
 
 test('choosing a row draws two rows again, also with a new function and a new order each time', async () => {

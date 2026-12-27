@@ -522,4 +522,183 @@ describe.each(designs)('Combobox in $id', (design) => {
     await userEvent.keyboard('xyz');
     await expect.element(page.getByText('Nothing found for “xyz”')).toBeVisible();
   });
+
+  test.each([undefined, 'veldhaven'])('keeps what people type when the app draws again: %s', async (value) => {
+    let draw = (): void => undefined;
+    function App(): React.ReactElement {
+      const [count, setCount] = React.useState(0);
+      draw = () => setCount(count + 1);
+      // New options each time, as an app makes them in passing.
+      const items = ports.map((port) => ({ ...port }));
+      return <Combobox aria-label={`Port ${count}`} items={items} value={value} defaultValue="sundholm" />;
+    }
+    await renderIn(design, <App />);
+    await userEvent.click(field());
+    await userEvent.clear(field());
+    await userEvent.keyboard('krak');
+    await expect.poll(labels).toEqual(['Kråkvik']);
+    draw();
+    await expect.poll(() => field().getAttribute('aria-label')).toBe('Port 1');
+    await settle();
+    expect(field().value).toBe('krak');
+    expect(labels()).toEqual(['Kråkvik']);
+  });
+
+  test('does not take away what people type a second time', async () => {
+    const onValueChange = vi.fn();
+    await renderIn(
+      design,
+      <Combobox
+        aria-label="Ports"
+        multiple
+        creatable
+        items={ports}
+        defaultValue={['Tern']}
+        onValueChange={onValueChange}
+      />,
+    );
+    await userEvent.click(field());
+    await userEvent.keyboard('tern');
+    await expect.poll(labels).toEqual(['Tern']);
+    const given = page.getByRole('option', { name: 'Tern' });
+    await expect.element(given).toHaveAttribute('aria-selected', 'true');
+    await expect.element(given).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.keyboard('{Enter}');
+    await settle();
+    expect(chips()).toEqual(['Tern']);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  test('sends no form while people look for something that is not there', async () => {
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    await renderIn(
+      design,
+      <form onSubmit={onSubmit}>
+        <Combobox aria-label="Port" name="port" items={ports} defaultValue="sundholm" />
+        <Button type="submit">Send</Button>
+      </form>,
+    );
+    await userEvent.click(field());
+    await userEvent.clear(field());
+    await userEvent.keyboard('zzz');
+    await expect.poll(() => slot('option-status').textContent).toContain('zzz');
+    await userEvent.keyboard('{Enter}');
+    await settle();
+    expect(onSubmit).not.toHaveBeenCalled();
+    // Closed it is a field as any other.
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => slots('combobox-popup').length).toBe(0);
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => onSubmit.mock.calls.length).toBe(1);
+  });
+
+  test('has room for its list below many tags, on a phone too', async () => {
+    await page.viewport(390, 740);
+    const many = Array.from({ length: 60 }, (_, index) => ({ value: `${index}`, label: `Berth ${index}` }));
+    await renderIn(
+      design,
+      <div style={{ paddingBlockStart: 130 }}>
+        <Combobox
+          aria-label="Berths"
+          multiple
+          items={many}
+          defaultValue={many.slice(0, 48).map(({ value }) => value)}
+        />
+      </div>,
+    );
+    await userEvent.click(field());
+    await expect.poll(() => slots('combobox-popup').length).toBe(1);
+    await settle();
+    const [popup, input] = [slot('combobox-popup'), field()].map((part) => part.getBoundingClientRect());
+    expect(popup!.height).toBeGreaterThan(150);
+    expect([popup!.top >= 0, popup!.bottom <= 740, popup!.left >= 0, popup!.right <= 390]).toEqual(Array(4).fill(true));
+    // And not on the words that people type.
+    expect(popup!.top >= input!.bottom - 1 || popup!.bottom <= input!.top + 1).toBe(true);
+  });
+
+  test('tells the app only what is new', async () => {
+    const onValueChange = vi.fn();
+    const screen = await renderIn(
+      design,
+      <form>
+        <Combobox aria-label="Port" items={ports} defaultValue="sundholm" onValueChange={onValueChange} />
+        <Combobox aria-label="Ports" multiple items={ports} defaultValue={['krakvik']} onValueChange={onValueChange} />
+        <Button type="reset">Again</Button>
+      </form>,
+    );
+    await screen.getByRole('button', { name: 'Again' }).click();
+    await settle();
+    expect(onValueChange).not.toHaveBeenCalled();
+    await screen.getByRole('button', { name: 'Show options' }).first().click();
+    await page.getByRole('option', { name: 'Sundholm' }).click();
+    await expect.poll(() => slots('combobox-popup').length).toBe(0);
+    expect(onValueChange).not.toHaveBeenCalled();
+    await expect.element(screen.getByRole('combobox', { name: 'Port', exact: true })).toHaveValue('Sundholm');
+  });
+
+  test('a reset also takes away the words that nobody chose', async () => {
+    const screen = await renderIn(
+      design,
+      <form>
+        <Combobox aria-label="Ports" multiple items={ports} />
+        <Button type="reset">Again</Button>
+      </form>,
+    );
+    await userEvent.click(field());
+    await userEvent.keyboard('sund');
+    await expect.element(screen.getByRole('combobox')).toHaveValue('sund');
+    document.querySelector('form')!.reset();
+    await expect.element(screen.getByRole('combobox')).toHaveValue('');
+  });
+
+  test('keeps the name of a choice that the server does not give any more', async () => {
+    const loadItems = async (query: string): Promise<typeof ports> =>
+      ports.filter(({ label }) => label.toLowerCase().startsWith(query));
+    await renderIn(design, <Combobox aria-label="Ports" multiple loadItems={loadItems} />);
+    await userEvent.click(field());
+    await userEvent.keyboard('sund');
+    await expect.poll(labels).toEqual(['Sundholm']);
+    await page.getByRole('option', { name: 'Sundholm' }).click();
+    await expect.poll(chips).toEqual(['Sundholm']);
+    await userEvent.keyboard('veld');
+    await expect.poll(labels).toEqual(['Veldhaven']);
+    expect(chips()).toEqual(['Sundholm']);
+  });
+
+  test('asks the server once people stop typing, and not for each letter', async () => {
+    const loadItems = vi.fn(async (_query: string) => ports);
+    await renderIn(design, <Combobox aria-label="Port" loadItems={loadItems} />);
+    await userEvent.click(field());
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(() => loadItems.mock.calls.length).toBe(1);
+    // With a clock of our own, because a busy computer takes longer between two letters than people do.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      for (const letter of 'sund') {
+        document.execCommand('insertText', false, letter);
+        // oxlint-disable-next-line no-await-in-loop -- One letter after the other.
+        await vi.advanceTimersByTimeAsync(150);
+      }
+      expect(loadItems).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(loadItems.mock.calls.map(([query]) => query)).toEqual(['', 'sund']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test.each(['md', 'lg'] as const)('is one line high with tags that fit beside the empty field: %s', async (size) => {
+    const items = [...ports, { value: 'long', label: 'Rechtsschutzversicherungsgesellschaften'.repeat(2) }];
+    const box = (value: string[]): React.ReactElement => (
+      <div style={{ inlineSize: 300 }}>
+        <Combobox aria-label="Ports" multiple size={size} items={items} value={value} />
+      </div>
+    );
+    const screen = await renderIn(design, box(['krakvik']));
+    const { height } = slot('field-frame').getBoundingClientRect();
+    await screen.unmount();
+    await renderIn(design, box(['long']));
+    expect(slot('field-frame').getBoundingClientRect().height).toBe(height);
+    expect(isInside(slot('combobox-chip'), slot('field-frame'))).toBe(true);
+  });
 });

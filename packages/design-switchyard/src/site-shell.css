@@ -278,6 +278,7 @@
       }
     }
 
+    /* @unstyled site-shell-footer-brand: the links say enough, and the name is at the top */
     [data-slot='site-shell-footer-content'] {
       gap: 10px 24px;
     }
@@ -303,7 +304,8 @@
         }
 
         [data-slot='heading'][data-size='xl'] {
-          font-size: 48px;
+          /* Half of a tablet is for the picture beside it. */
+          font-size: clamp(32px, 3.9cqi, 48px);
         }
 
         [data-slot='heading'][data-size='display'] {

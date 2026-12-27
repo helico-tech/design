@@ -236,8 +236,8 @@
       line-height: var(--ui-leading-ui-sm);
     }
 
+    /* @unstyled site-shell-footer-brand: the footer is one quiet line, and the name is at the top */
     [data-slot='site-shell-footer-content'] {
-      align-items: center;
       gap: 6px 18px;
     }
 

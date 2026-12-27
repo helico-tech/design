@@ -1,5 +1,11 @@
 import * as React from 'react';
 
+/** A list is made again for every change, so two of them are the same when the same things are in them. */
+const isSame = (a: unknown, b: unknown): boolean =>
+  Array.isArray(a) && Array.isArray(b)
+    ? a.length === b.length && a.every((one, index) => Object.is(one, b[index]))
+    : Object.is(a, b);
+
 /** State that the parent may own. The value is the parent's when `controlled` is not undefined. */
 export function useControlled<Value>(
   controlled: Value | undefined,
@@ -10,7 +16,7 @@ export function useControlled<Value>(
   const value = controlled === undefined ? internal : controlled;
   const setValue = (next: Value): void => {
     if (controlled === undefined) setInternal(next);
-    if (!Object.is(next, value)) onChange?.(next);
+    if (!isSame(next, value)) onChange?.(next);
   };
   return [value, setValue];
 }

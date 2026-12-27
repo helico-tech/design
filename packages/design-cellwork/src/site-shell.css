@@ -222,10 +222,12 @@
       background: var(--ui-color-chrome);
 
       @media (width < 44rem) {
+        row-gap: var(--cw-half);
         padding-inline: calc(2 * var(--cw-cell));
       }
     }
 
+    /* @unstyled site-shell-footer-brand: the footer is a line of status, and the name is at the top */
     [data-slot='site-shell-footer-content'] {
       flex: 1 1 auto;
       gap: 0 calc(3 * var(--cw-cell));

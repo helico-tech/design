@@ -87,6 +87,8 @@
     /* A detail stands off from the drawing, and a leader line goes from it to the part that it is about. */
     [data-layer='panel'] {
       max-block-size: calc(var(--available-height) - 14px);
+      /* Free paper around it, or its frame strikes through a line of the text under it. */
+      box-shadow: 0 0 0 6px var(--ui-color-surface);
 
       &[data-side='bottom'] {
         margin-block-start: 14px;
@@ -112,6 +114,7 @@
       color: var(--ui-color-border-control);
       /* Its place is counted from inside the thick frame. */
       translate: -2px 0;
+      filter: drop-shadow(0 0 2px var(--ui-color-surface)) drop-shadow(0 0 1px var(--ui-color-surface));
 
       > svg {
         display: none;

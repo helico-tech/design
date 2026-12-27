@@ -327,4 +327,58 @@ describe.each(designs)('CommandPalette in $id', (design) => {
     await userEvent.keyboard('{Enter}');
     await expect.poll(() => onSelect.mock.calls.length).toBe(1);
   });
+
+  test('keys that people hold down open it once', async () => {
+    const onOpenChange = vi.fn();
+    await renderIn(design, <CommandPalette commands={[{ id: 'a', label: 'Ships' }]} onOpenChange={onOpenChange} />, {
+      platform: 'other',
+    });
+    const press = (repeat: boolean): boolean =>
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, repeat, bubbles: true, cancelable: true }),
+      );
+    press(false);
+    await expect.poll(() => slots('command-palette').length).toBe(1);
+    // Not the bar of the browser either.
+    expect(press(true)).toBe(false);
+    expect(press(true)).toBe(false);
+    await settle();
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    expect(slots('command-palette')).toHaveLength(1);
+  });
+
+  test('people go on typing after a press on another page, and are asked for the right thing there', async () => {
+    const commands: CommandEntry[] = [
+      { id: 'move', label: 'Move to', commands: [{ id: 'one', label: 'Berth 1' }] },
+      { id: 'find', label: 'Find a ship', commands: [{ id: 'two', label: 'Tern' }] },
+    ];
+    await renderIn(design, <CommandPalette defaultOpen commands={commands} placeholder="A command" />);
+    await ready();
+    expect(field().placeholder).toBe('A command');
+    await page.getByText('Move to').click();
+    await expect.poll(labels).toEqual(['Berth 1']);
+    // Not "a command": here are only berths.
+    expect(field().placeholder).toBe('Search');
+    field().blur();
+    await userEvent.click(slot('command-palette-page'));
+    await expect.poll(labels).toEqual(['Move to', 'Find a ship']);
+    await ready();
+    await page.getByText('Find a ship').click();
+    await ready();
+    await expect.poll(labels).toEqual(['Tern']);
+    await userEvent.keyboard('ter');
+    await expect.element(page.getByRole('combobox')).toHaveValue('ter');
+  });
+
+  test('puts the best first', async () => {
+    const commands: CommandEntry[] = [
+      { id: 'a', label: 'Print the crew', keywords: ['ship'] },
+      { id: 'b', label: 'Find a ship' },
+      { id: 'c', label: 'Ship to the yard' },
+    ];
+    await renderIn(design, <CommandPalette defaultOpen commands={commands} />);
+    await ready();
+    await userEvent.keyboard('ship');
+    await expect.poll(labels).toEqual(['Ship to the yard', 'Find a ship', 'Print the crew']);
+  });
 });

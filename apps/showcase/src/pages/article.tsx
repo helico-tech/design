@@ -2,6 +2,7 @@ import {
   Avatar,
   Card,
   Container,
+  EmptyState,
   Grid,
   Heading,
   Image,
@@ -58,10 +59,42 @@ function Short({ story: { text } }: { story: Story }): React.ReactElement {
   );
 }
 
+/** An address that was cut off, or a story that is gone. Another story in its place would look like the right one. */
+function NotFound(): React.ReactElement {
+  React.useEffect(() => {
+    document.title = 'Story not found - Veldhaven Ferries';
+  }, []);
+  return (
+    <Site part="blog">
+      <Container width="prose">
+        <Stack gap="lg">
+          <Heading level={1}>Story not found</Heading>
+          <EmptyState
+            kind="no-results"
+            title="There is no story at this address"
+            size="lg"
+            actions={
+              <Link href={addressOfApp('blog', {})} onClick={followLink}>
+                All stories
+              </Link>
+            }
+          >
+            Perhaps a part of the address is missing.
+          </EmptyState>
+        </Stack>
+      </Container>
+    </Site>
+  );
+}
+
 export default function Article(): React.ReactElement {
   const { search } = useAddress();
   const id = new URLSearchParams(search).get('story');
-  const story = stories.find((one) => one.id === id) ?? stories[0]!;
+  const story = id === null ? stories[0] : stories.find((one) => one.id === id);
+  return story ? <Reading story={story} /> : <NotFound />;
+}
+
+function Reading({ story }: { story: Story }): React.ReactElement {
   const { title, lead, topic, writer, day: date, alt } = story;
   React.useEffect(() => {
     document.title = `${title} - Veldhaven Ferries`;

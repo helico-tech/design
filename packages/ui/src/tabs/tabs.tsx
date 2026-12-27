@@ -3,8 +3,10 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { useRender } from '@base-ui/react/use-render';
 import * as React from 'react';
+import { useFocusAfterRemoval } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { numberFormatter, useLocale } from '../core/locale';
+import { markOverflow } from '../core/overflow-marks';
 import { useControlled } from '../core/use-controlled';
 
 export interface TabWords {
@@ -68,24 +70,27 @@ function showOpenTab(list: HTMLElement): void {
 
 /**
  * Tabs that do not fit scroll. Says at which ends there are more, and keeps the open one in view. `tabs` has the names of all
- * of them, because one that comes or goes changes what fits, and not the size of the list.
+ * of them, because one that comes or goes changes what fits, and not the size of the list. Tabs also grow, when their counts
+ * come. The open one then stays in view too, unless people went to look at others.
  */
 function useScrollingList(list: HTMLElement | null, value: string | undefined, tabs: string): void {
+  /** Where we left it. Anywhere else is where people scrolled to. */
+  const placeRef = React.useRef(0);
+  const isMovedRef = React.useRef(false);
   React.useLayoutEffect(() => {
     if (!list) return;
     const update = (): void => {
-      const { scrollWidth, clientWidth } = list;
-      // Negative in right to left.
-      const start = Math.abs(list.scrollLeft);
-      // WebKit rounds the size of the content up, so one pixel says nothing.
-      list.toggleAttribute('data-overflow-start', start > 1);
-      list.toggleAttribute('data-overflow-end', scrollWidth - clientWidth - start > 1);
+      if (Math.abs(list.scrollLeft - placeRef.current) > 1) isMovedRef.current = true;
+      markOverflow(list);
     };
-    update();
+    markOverflow(list);
     list.addEventListener('scroll', update, { passive: true });
     const observer = new ResizeObserver((entries) => {
-      if (entries.some(({ target }) => target === list)) showOpenTab(list);
-      update();
+      if (!isMovedRef.current || entries.some(({ target }) => target === list)) {
+        showOpenTab(list);
+        placeRef.current = list.scrollLeft;
+      }
+      markOverflow(list);
     });
     observer.observe(list);
     for (const tab of list.children) observer.observe(tab);
@@ -95,8 +100,33 @@ function useScrollingList(list: HTMLElement | null, value: string | undefined, t
     };
   }, [list, tabs]);
   React.useLayoutEffect(() => {
-    if (list) showOpenTab(list);
+    if (!list) return;
+    showOpenTab(list);
+    placeRef.current = list.scrollLeft;
+    isMovedRef.current = false;
   }, [list, value]);
+}
+
+interface TabProps {
+  item: TabItem;
+  selected: boolean;
+  list: HTMLElement | null;
+}
+
+function Tab({ item, selected, list }: TabProps): React.ReactElement {
+  // The app can take a tab away while the keyboard is on it.
+  const tab = useFocusAfterRemoval<HTMLElement>(undefined, () => list?.querySelector<HTMLElement>('[data-selected]'));
+  return (
+    <BaseTabs.Tab
+      ref={tab}
+      value={item.value}
+      disabled={item.disabled}
+      data-slot="tab"
+      data-selected={selected ? '' : undefined}
+    >
+      <Words {...item} />
+    </BaseTabs.Tab>
+  );
 }
 
 /**
@@ -147,15 +177,7 @@ export function Tabs<Value extends string = string>({
         onKeyDownCapture={forget}
       >
         {items.map((item) => (
-          <BaseTabs.Tab
-            key={item.value}
-            value={item.value}
-            disabled={item.disabled}
-            data-slot="tab"
-            data-selected={item.value === value ? '' : undefined}
-          >
-            <Words {...item} />
-          </BaseTabs.Tab>
+          <Tab key={item.value} item={item} selected={item.value === value} list={list} />
         ))}
         <BaseTabs.Indicator data-slot="tabs-indicator" />
       </BaseTabs.List>

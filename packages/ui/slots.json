@@ -426,7 +426,9 @@
         "focus"
       ],
       "attributes": {
-        "wrap": []
+        "wrap": [],
+        "overflow-start": [],
+        "overflow-end": []
       },
       "optional": [
         "wrap"
@@ -1726,6 +1728,7 @@
         "site-shell-contents-link",
         "site-shell-main",
         "site-shell-footer",
+        "site-shell-footer-brand",
         "site-shell-footer-content",
         "site-shell-note"
       ],

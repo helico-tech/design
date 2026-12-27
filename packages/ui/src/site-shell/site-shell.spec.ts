@@ -21,6 +21,8 @@ export const siteShellSpec = {
     'site-shell-contents-link',
     'site-shell-main',
     'site-shell-footer',
+    // The name of the site again, as in the title block of a drawing. A design may leave it out.
+    'site-shell-footer-brand',
     'site-shell-footer-content',
     'site-shell-note',
   ],

@@ -314,4 +314,88 @@ describe.each(designs)('Tabs in $id', (design) => {
     await screen.getByRole('link', { name: 'Repairs 3' }).click();
     expect(onRoute).toHaveBeenCalledTimes(1);
   });
+
+  test('keeps the open tab in view when the counts of the others come later', async () => {
+    const example = (count?: number): React.ReactElement => (
+      <div style={{ inlineSize: 320 }}>
+        <Tabs label="Berths" items={berths(12).map((item) => Object.assign(item, { count }))} defaultValue="5" />
+      </div>
+    );
+    const isIn = (): boolean => {
+      const [box, tab] = [slot('tabs-list'), slots('tab')[5]!].map((part) => part.getBoundingClientRect());
+      return tab!.left >= box!.left - 1 && tab!.right <= box!.right + 1;
+    };
+    const screen = await renderAgainIn(design, example());
+    await settleSize();
+    expect(isIn()).toBe(true);
+    await screen.rerender(example(1234));
+    await settleSize();
+    await expect.poll(isIn).toBe(true);
+    // Not when they went to look at others.
+    slot('tabs-list').scrollLeft = 0;
+    await settle();
+    await screen.rerender(example(1234567));
+    await settleSize();
+    expect(slot('tabs-list').scrollLeft).toBe(0);
+  });
+
+  test.each(['ltr', 'rtl'] as const)(
+    'shows the beginning of a tab that is wider than the list: %s',
+    async (direction) => {
+      const some = [
+        ...berths(3),
+        { value: 'long', label: 'Donaudampfschifffahrtsgesellschaftskapitänsmütze', panel: '' },
+        ...berths(6).slice(3),
+      ];
+      await renderIn(
+        design,
+        <div style={{ inlineSize: 200 }}>
+          <Tabs label="Berths" items={some} defaultValue="long" />
+        </div>,
+        { direction },
+      );
+      await settleSize();
+      const [box, tab] = [slot('tabs-list'), slots('tab')[3]!].map((part) => part.getBoundingClientRect());
+      expect(tab!.width).toBeGreaterThan(box!.width);
+      const beginning = direction === 'ltr' ? tab!.left - box!.left : box!.right - tab!.right;
+      expect(beginning).toBeGreaterThanOrEqual(-1);
+      expect(beginning).toBeLessThan(60);
+    },
+  );
+
+  test('sees that a tab became wider', async () => {
+    const example = (label: string): React.ReactElement => (
+      <div style={{ inlineSize: 320 }}>
+        <Tabs
+          label="Berths"
+          items={[
+            { value: 'a', label: 'A', panel: '' },
+            { value: 'b', label, panel: '' },
+          ]}
+        />
+      </div>
+    );
+    const screen = await renderAgainIn(design, example('B'));
+    await settleSize();
+    expect(slot('tabs-list').hasAttribute('data-overflow-end')).toBe(false);
+    // The font of the page that comes late: React does not know of it.
+    slots('tab')[1]!.style.fontSize = '90px';
+    slots('tab')[1]!.style.minInlineSize = '400px';
+    await expect.poll(() => slot('tabs-list').hasAttribute('data-overflow-end')).toBe(true);
+    await screen.rerender(example('B'));
+  });
+
+  test('gives the keyboard to the open tab when the app takes away the one that it is on', async () => {
+    const example = (shown: typeof items): React.ReactElement => (
+      <>
+        <Tabs label="SK 112" items={shown} defaultValue="crew" />
+        <TextField aria-label="Name" />
+      </>
+    );
+    const screen = await renderAgainIn(design, example(items));
+    await pressTab();
+    await expect.element(screen.getByRole('tab', { name: 'Crew' })).toHaveFocus();
+    await screen.rerender(example(items.slice(0, 3)));
+    await expect.element(screen.getByRole('tab', { name: 'Facts' })).toHaveFocus();
+  });
 });

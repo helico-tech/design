@@ -1,8 +1,9 @@
 import { Button, Card, Item, ItemGroup, Prose, Text } from '@helico-tech/ui';
 import type * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
-import { designs } from '../support/designs';
-import { pressTab, renderIn, slot } from '../support/render';
+import { page } from 'vitest/browser';
+import { designs, packagedDesigns } from '../support/designs';
+import { pressTab, renderAgainIn, renderIn, settle, slot } from '../support/render';
 
 /** What a design can change of an element, as one text. */
 const looksOf = (root: Element): string[] =>
@@ -112,5 +113,99 @@ describe.each(designs)('Prose in $id', (design) => {
     expect([prose.id, prose.className, prose.lang]).toEqual(['story', 'mine', 'de']);
     expect(prose.dataset).toMatchObject({ size: 'lg', measure: 'none' });
     expect(prose.scrollWidth).toBeLessThanOrEqual(prose.clientWidth + 1);
+  });
+
+  test('leaves the stops of the app alone, and finds what comes later', async () => {
+    const wide = `<pre>${'tide '.repeat(100)}</pre>`;
+    const example = (html: string): React.ReactElement => (
+      <div style={{ inlineSize: 300 }}>
+        <Prose dangerouslySetInnerHTML={{ __html: html }} />
+      </div>
+    );
+    const screen = await renderAgainIn(design, example(wide.replace('<pre>', '<pre tabindex="-1">')));
+    await settle();
+    expect(slot('prose').querySelector('pre')!.getAttribute('tabindex')).toBe('-1');
+    await screen.rerender(example(`<p>Later</p>${wide}`));
+    await expect.poll(() => slot('prose').querySelector('pre')!.getAttribute('tabindex')).toBe('0');
+    // And what somebody else puts in, such as a script that draws a table.
+    slot('prose').insertAdjacentHTML('beforeend', wide);
+    await expect.poll(() => slot('prose').querySelectorAll('pre')[1]!.getAttribute('tabindex')).toBe('0');
+  });
+
+  test.each(['ltr', 'rtl'] as const)('says where a wide table and long code go on: %s', async (direction) => {
+    const cells = Array.from({ length: 30 }, () => '<td>Veldhaven</td>').join('');
+    const html = `<table><tbody><tr>${cells}</tr></tbody></table><pre>${'tide '.repeat(100)}</pre><pre>tide</pre>`;
+    await renderIn(
+      design,
+      <div style={{ inlineSize: 300 }}>
+        <Prose dangerouslySetInnerHTML={{ __html: html }} />
+      </div>,
+      { direction },
+    );
+    const parts = [...slot('prose').querySelectorAll<HTMLElement>('table, pre')];
+    const ends = (): string[] =>
+      parts.map((part) => ['start', 'end'].filter((end) => part.hasAttribute(`data-overflow-${end}`)).join(' '));
+    await expect.poll(ends).toEqual(['end', 'end', '']);
+    for (const part of parts) part.scrollLeft = getComputedStyle(part).direction === 'rtl' ? -100 : 100;
+    await expect.poll(ends).toEqual(['start end', 'start end', '']);
+    for (const part of parts) part.scrollLeft = getComputedStyle(part).direction === 'rtl' ? -99_999 : 99_999;
+    await expect.poll(ends).toEqual(['start', 'start', '']);
+    // Each design says it with more than nothing.
+    if (packagedDesigns.includes(design)) expect(getComputedStyle(parts[0]!).maskImage).not.toBe('none');
+  });
+
+  test('shows the whole name of a wide table on a phone', async () => {
+    await page.viewport(320, 640);
+    const cells = Array.from({ length: 12 }, () => '<td>Veldhaven</td>').join('');
+    const name = 'Crossings per week and per harbour, from the first timetable of the company until the last';
+    await renderIn(
+      design,
+      <Prose
+        dangerouslySetInnerHTML={{
+          __html: `<table><caption>${name}</caption><tbody><tr>${cells}</tr></tbody></table>`,
+        }}
+      />,
+    );
+    const table = slot('prose').querySelector('table')!;
+    expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
+    const range = document.createRange();
+    range.selectNodeContents(table.caption!);
+    const isIn = (): boolean => {
+      const { left, right } = range.getBoundingClientRect();
+      return left >= -1 && right <= 321;
+    };
+    expect(isIn()).toBe(true);
+    // It stays when people look at the last column.
+    table.scrollLeft = 99_999;
+    await settle();
+    expect(isIn()).toBe(true);
+    await expect.element(page.getByRole('table', { name })).toBeVisible();
+  });
+
+  test('keeps everything that a server may send inside a phone', async () => {
+    await page.viewport(320, 640);
+    const word = 'Donaudampfschifffahrtsgesellschaftskapitänsmütze';
+    const html = `
+      <h1>${word}</h1><h2>${word}</h2><p><kbd>${word}</kbd> <code>${word}</code></p>
+      <p><input size="80" value="Name"> <select><option>${word}</option></select> <button>${word}</button></p>
+      <p><textarea cols="80">Text</textarea></p><canvas width="900" height="60"></canvas>
+      <math display="block"><mi>${'x</mi><mo>+</mo><mi>'.repeat(60)}y</mi></math>
+      <dl><dt>${word}</dt><dd>${word}</dd></dl><ul><li>${word}</li></ul>`;
+    // With the room that a page has beside its text, as wide as here in every app.
+    await renderIn(
+      design,
+      <div style={{ paddingInline: 16 }}>
+        <Prose dangerouslySetInnerHTML={{ __html: html }} />
+      </div>,
+    );
+    const out = [
+      ...slot('prose').querySelectorAll<HTMLElement>(
+        'h1, h2, p, kbd, code, input, select, button, textarea, canvas, math, dl, ul',
+      ),
+    ]
+      .filter((part) => part.getBoundingClientRect().right > 304 + 6)
+      .map((part) => part.tagName);
+    expect(out).toEqual([]);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
   });
 });

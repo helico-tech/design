@@ -63,15 +63,6 @@
       }
     }
 
-    /* As wide as what people type, and then on a line of its own. Else a field with two tags has an empty line. */
-    @supports (field-sizing: content) {
-      [data-slot='combobox-chip'] ~ [data-slot='combobox-input'] {
-        flex-basis: auto;
-        min-inline-size: 2em;
-        field-sizing: content;
-      }
-    }
-
     /* A tag, and no badge: a soft square. */
     [data-slot='combobox-chip'] {
       gap: 2px;

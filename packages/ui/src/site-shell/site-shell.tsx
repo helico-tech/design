@@ -4,6 +4,7 @@ import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import * as React from 'react';
 import { Button, type ButtonProps } from '../button/button';
+import { tabStops } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { useDesign } from '../design/provider';
 import { Drawer } from '../drawer/drawer';
@@ -174,6 +175,25 @@ function useHeaderSize(header: HTMLElement | null, sticky: boolean): void {
 }
 
 /**
+ * A drawer has what stands in `part` when there is room for it. When the window becomes wider the part shows again, the
+ * button of the drawer is gone, and the drawer would lie on the page without a reason. It closes, and the focus goes to the
+ * same thing in the page. Returns `finalFocus` of the drawer.
+ */
+function useCloseWithRoom(part: HTMLElement | null, close: () => void): () => HTMLElement | true {
+  const closeNow = React.useEffectEvent(close);
+  const isShown = (): boolean => part !== null && part.getClientRects().length > 0;
+  React.useEffect(() => {
+    if (!part) return;
+    const sizes = new ResizeObserver(() => {
+      if (part.getClientRects().length > 0) closeNow();
+    });
+    sizes.observe(part);
+    return () => sizes.disconnect();
+  }, [part]);
+  return () => (isShown() ? (part?.querySelector<HTMLElement>(tabStops) ?? true) : true);
+}
+
+/**
  * The frame of a website: a header, the page and a footer. The document itself scrolls, so a link to a heading, the way
  * back and printing work as people know them. For an app with a sidebar and its own panes use `AppShell`.
  */
@@ -197,6 +217,10 @@ export function SiteShell({
   useHeaderSize(header, sticky);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [asideOpen, setAsideOpen] = React.useState(false);
+  const [navigation, setNavigation] = React.useState<HTMLElement | null>(null);
+  const [asidePart, setAsidePart] = React.useState<HTMLElement | null>(null);
+  const afterMenu = useCloseWithRoom(navigation, () => setMenuOpen(false));
+  const afterAside = useCloseWithRoom(asidePart, () => setAsideOpen(false));
   return (
     <div {...props} data-slot="site-shell" data-sticky={sticky ? '' : undefined}>
       <a data-slot="site-shell-skip-link" href={`#${mainId}`}>
@@ -221,7 +245,7 @@ export function SiteShell({
             }}
           />
           {nav.length > 0 ? (
-            <nav data-slot="site-shell-nav" aria-label={strings.siteNavigation}>
+            <nav ref={setNavigation} data-slot="site-shell-nav" aria-label={strings.siteNavigation}>
               <ul role="list">
                 <SiteLinks links={nav} />
               </ul>
@@ -235,6 +259,7 @@ export function SiteShell({
                 size="sm"
                 open={menuOpen}
                 onOpenChange={setMenuOpen}
+                finalFocus={afterMenu}
                 trigger={<IconButton label={strings.siteMenu} icon={<Icon name="menu" />} tooltip={false} />}
               >
                 <nav aria-label={strings.siteNavigation}>
@@ -250,7 +275,7 @@ export function SiteShell({
       </header>
       <div data-slot="site-shell-body">
         {aside ? (
-          <aside data-slot="site-shell-aside" aria-label={aside.title}>
+          <aside ref={setAsidePart} data-slot="site-shell-aside" aria-label={aside.title}>
             <div data-slot="site-shell-aside-title" aria-hidden="true">
               {aside.title}
             </div>
@@ -285,13 +310,29 @@ export function SiteShell({
         </main>
       </div>
       {aside ? (
-        <Drawer title={aside.title} side="start" open={asideOpen} onOpenChange={setAsideOpen} footer={aside.footer}>
+        <Drawer
+          title={aside.title}
+          side="start"
+          open={asideOpen}
+          onOpenChange={setAsideOpen}
+          finalFocus={afterAside}
+          footer={aside.footer}
+        >
           {aside.children}
         </Drawer>
       ) : null}
       {hasContent(footer) || hasContent(note) ? (
         <footer data-slot="site-shell-footer">
-          {hasContent(footer) ? <div data-slot="site-shell-footer-content">{footer}</div> : null}
+          {hasContent(footer) ? (
+            <div data-slot="site-shell-footer-content">
+              {/* The same as at the top, so nobody needs to hear it again. Only a design with a place for it shows it. */}
+              <div data-slot="site-shell-footer-brand" aria-hidden="true">
+                {hasContent(logo) ? <span data-slot="site-shell-logo">{logo}</span> : null}
+                {name}
+              </div>
+              {footer}
+            </div>
+          ) : null}
           {hasContent(note) ? <div data-slot="site-shell-note">{note}</div> : null}
         </footer>
       ) : null}

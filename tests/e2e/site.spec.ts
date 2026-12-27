@@ -54,6 +54,14 @@ for (const design of designs) {
       await expect(stories.getByRole('heading', { level: 2 })).toHaveCount(7);
     });
 
+    test('says it when there is no story at an address, and shows no other one', async ({ page }) => {
+      await open(page, '/article?story=nope', { design });
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Story not found');
+      await expect(page).toHaveTitle('Story not found - Veldhaven Ferries');
+      await page.getByRole('main').getByRole('link', { name: 'All stories' }).click();
+      await expect(page.getByRole('heading', { level: 1, name: 'Stories from the water' })).toBeVisible();
+    });
+
     test('read the long story: its notes, its headings and its list of contents', async ({ page }) => {
       await open(page, '/article', { design });
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Why the 07:10 to Skarholm left early');

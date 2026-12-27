@@ -18,7 +18,8 @@ export interface ToastOptions {
   action?: ToastAction;
   /**
    * Milliseconds. Without it there is time to read all words, and more with an action. `danger` stays until people close
-   * it, as `'stay'` does. The time stops under the pointer, with the focus in it and while the window is not in use.
+   * it, as `'stay'` and `Infinity` do. The time stops under the pointer, with the focus in it, while the window is not in
+   * use and while there is no room for the message.
    */
   duration?: number | 'stay';
   /** After it closed, by people or because the time was over. */
@@ -52,6 +53,8 @@ export interface ToastData {
   tone: Tone;
   loading?: boolean;
   action?: ToastAction;
+  /** Milliseconds that people see it, or 0 for one that stays. */
+  time?: number;
 }
 
 type Manager = ReturnType<typeof BaseToast.createToastManager<ToastData>>;
@@ -74,18 +77,25 @@ function readingTime(title: string, { description, action }: ToastOptions): numb
   return Math.max(5000, 2000 + words * 300) + (action ? 3000 : 0);
 }
 
+/** A browser takes a longer time for none at all. */
+const longestTime = 2 ** 31 - 1;
+
 function toBase(title: string, options: ToastOptions): Parameters<Manager['add']>[0] {
-  const { tone = 'neutral', description, action, duration, onClose } = options;
-  const stays = duration === 'stay' || (duration === undefined && tone === 'danger');
+  const { tone = 'neutral', description, action, duration = tone === 'danger' ? 'stay' : undefined, onClose } = options;
+  const stays = duration === 'stay' || (duration !== undefined && duration > longestTime);
+  const time = stays ? 0 : (duration ?? readingTime(title, options));
   return {
     title,
     description,
-    data: { tone, action, loading: false },
-    timeout: stays ? 0 : (duration ?? readingTime(title, options)),
+    data: { tone, action, loading: false, time },
+    timeout: time,
     priority: tone === 'danger' ? 'high' : 'low',
     onClose,
   };
 }
+
+const optionsOf = (after: (ToastOptions & { title: string }) | string): ToastOptions & { title: string } =>
+  typeof after === 'string' ? { title: after } : after;
 
 /** For an app with a place of its own for some messages. Give it to a `Toaster`. */
 export function createToastQueue(): ToastQueue {
@@ -113,13 +123,21 @@ export function createToastQueue(): ToastQueue {
       isClosed = true;
     };
     whenOpen(() => manager.add({ id, title: loading, timeout: 0, data: { tone: 'neutral', loading: true }, onClose }));
+    const wordsOf = <Result>(after: After<Result>, result: Result): ReturnType<typeof optionsOf> => {
+      try {
+        return optionsOf(typeof after === 'function' ? after(result) : after);
+      } catch (mistake) {
+        // The app hears of its mistake, and nobody waits for work that is done.
+        queue.close(id);
+        throw mistake;
+      }
+    };
     const end = <Result>(tone: Tone, after: After<Result>, result: Result): void => {
-      const said = typeof after === 'function' ? after(result) : after;
-      const { title, ...options } = typeof said === 'string' ? { title: said } : said;
+      const { title, ...options } = wordsOf(after, result);
       const message = toBase(title, { tone, ...options });
       whenOpen(() => {
-        if (!isClosed) manager.update(id, message);
-        else if (tone === 'danger') manager.add({ ...message, id });
+        // Not an update: the message is gone when its `Toaster` went away in the meantime.
+        if (!isClosed || tone === 'danger') manager.add({ ...message, id });
       });
     };
     promise.then(

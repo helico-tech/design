@@ -21,6 +21,15 @@
       > * {
         background: color-mix(in srgb, var(--ui-color-text) 8%, transparent);
       }
+
+      /* One stone, or the lines that fade beside the button would make a hole in it. */
+      &:not(:has([data-slot='code-block-title'])) {
+        background: color-mix(in srgb, var(--ui-color-text) 8%, transparent);
+
+        > * {
+          background: none;
+        }
+      }
     }
 
     [data-slot='code-block-header'] {
@@ -89,6 +98,27 @@
       [data-slot='code-block-header']:has(> [data-slot='code-block-title']) {
         margin-block-end: 0;
         border-block-end: 1px solid CanvasText;
+      }
+    }
+
+    /* As in the tabs, where there is more the stone goes under. On paper nothing goes on. */
+    @media screen {
+      :is([data-slot='code-block-body'], [data-slot='prose'] :is(table, pre)):is(
+          [data-overflow-start],
+          [data-overflow-end]
+        ):not(:focus-visible, [data-look='focus']) {
+        --_left: 0px;
+        --_right: 0px;
+
+        mask: linear-gradient(to right, transparent, black var(--_left) calc(100% - var(--_right)), transparent);
+
+        &:is([data-overflow-start]:dir(ltr), [data-overflow-end]:dir(rtl)) {
+          --_left: 32px;
+        }
+
+        &:is([data-overflow-end]:dir(ltr), [data-overflow-start]:dir(rtl)) {
+          --_right: 32px;
+        }
       }
     }
   }

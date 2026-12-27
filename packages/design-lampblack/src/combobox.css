@@ -42,10 +42,6 @@
       }
 
       [data-kind='tags'] & {
-        /* It is as wide as what is typed in it, so that an empty one does not take a line of its own. */
-        field-sizing: content;
-        flex: 1 1 auto;
-        min-inline-size: 1px;
         max-inline-size: 100%;
         block-size: var(--_chip);
       }
@@ -54,12 +50,6 @@
       [data-slot='combobox-chip'] ~ & {
         margin-inline-start: -3px;
         text-indent: 4px;
-      }
-    }
-
-    @supports not (field-sizing: content) {
-      [data-kind='tags'] [data-slot='combobox-input'] {
-        flex-basis: 5em;
       }
     }
 

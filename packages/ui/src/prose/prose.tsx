@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { tabStops } from '../core/focus';
+import { markOverflow } from '../core/overflow-marks';
 import { useOwnElement } from '../core/use-own-element';
 import type { proseSpec } from './prose.spec';
 
@@ -16,7 +17,8 @@ export interface ProseProps extends React.ComponentProps<'div'> {
 
 /**
  * A wide table and long code scroll in a box of their own, and Safari lets nobody go there with the keyboard. Nobody can
- * give a prop to this HTML, so they become a tab stop here, as long as there is something to scroll.
+ * give a prop to this HTML, so they become a tab stop here, as long as there is something to scroll. They also say at which
+ * end there is more, as in `Tabs`.
  */
 function useScrollStops(prose: HTMLElement | null): void {
   React.useEffect(() => {
@@ -24,6 +26,7 @@ function useScrollStops(prose: HTMLElement | null): void {
     // Those of the app are not ours to take away.
     const ours = new Set<Element>();
     const update = (part: Element): void => {
+      markOverflow(part);
       // WebKit rounds the size of the content up and that of the box down, so one pixel says nothing.
       const scrolls = part.scrollWidth > part.clientWidth + 1 && !part.querySelector(tabStops);
       if (scrolls && !part.hasAttribute('tabindex')) {
@@ -34,18 +37,24 @@ function useScrollStops(prose: HTMLElement | null): void {
     const sizes = new ResizeObserver((entries) => {
       for (const { target } of entries) update(target);
     });
+    // Not those of a component in the text.
+    const isOurs = (part: Element): boolean => part.matches('table, pre') && part.closest('[data-slot]') === prose;
     const find = (): void => {
       sizes.disconnect();
-      for (const part of prose.querySelectorAll('table, pre'))
-        // Not those of a component in the text.
-        if (part.closest('[data-slot]') === prose) sizes.observe(part);
+      for (const part of prose.querySelectorAll('table, pre')) if (isOurs(part)) sizes.observe(part);
     };
     find();
+    const scroll = ({ target }: Event): void => {
+      if (target instanceof Element && isOurs(target)) markOverflow(target);
+    };
+    // It does not come up from the part that scrolls, so it is heard on its way down.
+    prose.addEventListener('scroll', scroll, { capture: true, passive: true });
     const content = new MutationObserver(find);
     content.observe(prose, { childList: true, subtree: true });
     return () => {
       sizes.disconnect();
       content.disconnect();
+      prose.removeEventListener('scroll', scroll, { capture: true });
       for (const part of ours) part.removeAttribute('tabindex');
     };
   }, [prose]);

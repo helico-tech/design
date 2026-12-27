@@ -51,7 +51,8 @@ Finish with `pnpm run ci`.
    - Something in a list that can be late or cancelled takes `StatusProps` from `core/status.ts`.
    - A part of a bar that gives up something when there is no room uses `useRoom`.
    - Keys are written as `Mod+P` and drawn by `KeyCaps`.
-   - A part that scrolls uses `ScrollPart` or `useScrollTabStop`, or the keyboard cannot scroll a long text in it.
+   - A part that scrolls uses `ScrollPart` or `useScrollTabStop`, or the keyboard cannot scroll a long text in it. One that
+     scrolls sideways also uses `useOverflowMarks`, and each design says at that end that there is more.
    - A component with a title renders its header or title first in the DOM, in a slot of its own. A design may put it
      elsewhere with CSS (`title-first.test.tsx`).
    - A text-like field draws `FieldFrame`. It has the edge, the ground, the focus ring and the sizes.
