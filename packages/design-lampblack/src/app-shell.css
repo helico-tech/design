@@ -63,6 +63,17 @@
       gap: var(--ui-space-xs);
     }
 
+    /* The search has a size of its own here, and what is left goes to the line behind the title. */
+    :scope:not([data-narrow]) [data-slot='app-shell-row']:has(> * > [data-part='title']) {
+      > [data-side='start'] {
+        flex-grow: 1;
+      }
+
+      > [data-side='end'] {
+        flex-grow: 0;
+      }
+    }
+
     /* On a phone the search takes all the room that the views leave. */
     :scope[data-narrow] [data-slot='app-shell-row']:has(> [data-side='end'] > [data-part='search']) {
       > [data-side='start'] {

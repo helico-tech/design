@@ -5,7 +5,7 @@
     /* The bar below the files of a window: small words on the material of the window. */
     [data-slot='status-bar'] {
       gap: 12px;
-      padding-inline: 8px;
+      padding-inline: 10px;
       border-block-start: 1px solid var(--ui-color-separator);
       background: var(--ui-color-chrome);
       color: var(--ui-color-text-secondary);

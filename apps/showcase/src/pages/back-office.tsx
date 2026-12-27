@@ -560,7 +560,7 @@ export default function BackOffice(): React.ReactElement {
             min: 320,
             flush: true,
             header: (
-              <Stack gap="sm">
+              <Stack direction="row" gap="sm" align="center" wrap>
                 <SavedViews
                   label="Views of the customers"
                   views={views.map(({ id, label }) => ({ id, label, fixed: !ownViews.some((one) => one.id === id) }))}

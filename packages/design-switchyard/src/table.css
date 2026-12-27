@@ -221,7 +221,7 @@
           column-gap: 18px;
         }
 
-        > :is(tbody, tfoot) > tr {
+        > :is(tbody, tfoot) > tr:not([data-slot='data-table-space']) {
           row-gap: 2px;
           padding: 10px 14px 11px;
           border-block-end: 1px solid var(--ui-color-separator);

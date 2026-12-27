@@ -30,6 +30,8 @@ export const iconNames = [
   'menu',
   'more',
   'noAccess',
+  // What has no room in a bar.
+  'overflow',
   'picture',
   'pin',
   'scrollDown',

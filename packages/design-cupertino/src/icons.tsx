@@ -54,7 +54,7 @@ export const icons: IconSet = createIcons({
       </>,
     ),
     // The two arrows at the end of a toolbar with too little room.
-    more: glyph(<path d="m5 5 7 7-7 7m8-14 7 7-7 7" />),
+    overflow: glyph(<path d="m5 5 7 7-7 7m8-14 7 7-7 7" />),
     // Up and down: the list opens over the button, so it can go both ways.
     selectArrow: glyph(<path d="M5 6.25 8 3.25l3 3m-6 3.5 3 3 3-3" />, 16, 1.5),
     sidebar: glyph(

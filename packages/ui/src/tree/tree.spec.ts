@@ -10,6 +10,8 @@ export const treeSpec = {
     'tree-toggle',
     'tree-icon',
     'tree-title',
+    // One place for the three that follow: the actions come where the count was, and take no room from the name.
+    'tree-end',
     'tree-meta',
     'tree-actions',
     'tree-handle',
@@ -30,5 +32,5 @@ export const treeSpec = {
     fill: [],
   },
   optional: ['index', 'fill', 'pressable'],
-  structural: ['tree-space'],
+  structural: ['tree-space', 'tree-end'],
 } as const;

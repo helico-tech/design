@@ -59,11 +59,7 @@
 
     [data-slot='panel-header'] {
       min-block-size: 40px;
-      padding: 6px 6px 6px 16px;
-
-      &:dir(rtl) {
-        padding-inline: 16px 6px;
-      }
+      padding: 6px 16px;
 
       [data-variant='flush'] > * > & {
         padding-inline: 0;
@@ -90,6 +86,11 @@
     [data-slot='panel-actions'] {
       gap: 2px;
       margin-inline-start: 2px;
+
+      /* What people see of a button is smaller than the button. */
+      &:has(> :is(button, [data-slot='panel-tools']):last-child) {
+        margin-inline-end: -6px;
+      }
     }
 
     [data-slot='panel-body'] {

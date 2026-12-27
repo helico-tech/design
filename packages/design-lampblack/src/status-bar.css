@@ -3,7 +3,7 @@
     [data-slot='status-bar'] {
       gap: var(--ui-space-md);
       min-block-size: 28px;
-      padding-inline: 6px;
+      padding-inline: 9px;
       border-block-start: 1px solid var(--ui-color-separator);
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-sm);

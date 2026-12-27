@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { hasContent } from '../core/has-content';
 import { fill } from '../core/locale';
+import { PanelToolsContext } from '../core/panel-tools';
 import { ScrollPart } from '../core/scroll-part';
 import { useCssVariables } from '../core/use-css-variables';
 import { useDesign } from '../design/provider';
@@ -72,6 +73,13 @@ export function Panel({
   React.useImperativeHandle(ref, () => own.ref.current!, [own.ref]);
   // The places are those of a wide window. In one column nobody sees what a change does to them.
   const isEditable = grid !== null && grid.editable && !grid.narrow;
+  const [toolsPlace, setToolsPlace] = React.useState<HTMLElement | null>(null);
+  const [claims, setClaims] = React.useState(0);
+  const claim = React.useCallback(() => {
+    setClaims((count) => count + 1);
+    return () => setClaims((count) => count - 1);
+  }, []);
+  const tools = React.useMemo(() => ({ place: toolsPlace, claim }), [toolsPlace, claim]);
   const name = (words: string): string => fill(words, { name: title });
   const step = (to: PanelStep): void => grid?.step(id, title, to, own.ref.current);
   const item = (to: PanelStep, words: string): React.ReactElement => (
@@ -115,8 +123,10 @@ export function Panel({
           {title}
         </Title>
         {hasContent(description) ? <div data-slot="panel-description">{description}</div> : null}
-        {hasContent(actions) || hasContent(menu) || isEditable ? (
+        {claims > 0 || hasContent(actions) || hasContent(menu) || isEditable ? (
           <div data-slot="panel-actions">
+            {/* First, so that a number in the actions ends above the end of the chart. */}
+            {claims > 0 ? <span ref={setToolsPlace} data-slot="panel-tools" /> : null}
             {actions}
             {hasContent(menu) || isEditable ? (
               <Menu
@@ -143,7 +153,9 @@ export function Panel({
           </div>
         ) : null}
       </div>
-      <ScrollPart slot="panel-body">{children}</ScrollPart>
+      <ScrollPart slot="panel-body">
+        <PanelToolsContext value={tools}>{children}</PanelToolsContext>
+      </ScrollPart>
       {isEditable ? (
         <button
           type="button"

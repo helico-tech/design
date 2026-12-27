@@ -302,7 +302,7 @@
           column-gap: 20px;
         }
 
-        > :is(tbody, tfoot) > tr {
+        > :is(tbody, tfoot) > tr:not([data-slot='data-table-space']) {
           row-gap: 4px;
           padding: 12px 14px;
           border-radius: var(--pb-radius-inner);

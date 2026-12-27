@@ -78,6 +78,15 @@
 
     [data-slot='split-pane-header'] {
       border-block-end: 1px solid var(--ui-color-separator);
+
+      /* What goes from line to line has its words here, so what stands above it too. */
+      [data-flush] > & {
+        padding-inline: 16px;
+
+        @container ui-split (inline-size >= 45rem) {
+          padding-inline: 24px;
+        }
+      }
     }
 
     [data-slot='split-pane-footer'] {
@@ -91,17 +100,7 @@
     }
 
     /* Words and forms get room. A list, a table and a panel go from line to line. */
-    [data-slot='split-pane-body']:not(
-      :has(
-        > :is(
-          [data-slot='list'],
-          [data-slot='data-table'],
-          [data-slot='tree'],
-          [data-slot='side-panel'],
-          [data-slot='split-view']
-        )
-      )
-    ) {
+    [data-slot='split-pane']:not([data-flush]) > [data-slot='split-pane-body'] {
       padding: 10px 12px;
     }
 

@@ -46,8 +46,12 @@
 
     [data-slot='split-pane-header'] {
       min-block-size: var(--ui-toolbar-height);
-      padding: 6px var(--ui-space-md);
+      padding: 6px var(--ui-space-lg);
       border-block-end: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='split-pane']:not([data-flush]) > [data-slot='split-pane-body'] {
+      padding: var(--ui-space-md);
     }
 
     [data-slot='split-pane-footer'] {

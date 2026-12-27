@@ -94,9 +94,12 @@ export function checkShellLayout(layout: ShellLayout, situation: ShellSituation)
   return problems;
 }
 
+/** They can be small, and none of them is the name of the page. */
+const roomyParts: ReadonlySet<ShellPart> = new Set(['brand', 'inspectorToggle', 'search', 'sidebarToggle']);
+
 /**
  * The layout while there is no sidebar to see, made from the one that has it: what stood on the sidebar moves beside the
- * title, in the first row of the bar. On a narrow screen the title would have no room left, so there it gets a row below.
+ * title, in the first row of the bar. On a narrow screen the title would have no room left, so there it stands beside the search or the brand, or gets a row below.
  */
 export function withoutSidebar(layout: ShellLayout, situation: ShellSituation): ShellLayout {
   const { sidebarBar, sidebarFooter, ...others } = layout;
@@ -106,6 +109,18 @@ export function withoutSidebar(layout: ShellLayout, situation: ShellSituation): 
   const name = others.contentBar || !others.topBar ? 'contentBar' : 'topBar';
   const target = others[name] ?? { ...model, rows: [] };
   if (situation === 'narrow') {
+    const lowest = target.rows.at(-1);
+    // Beside a search or the brand there is room for a name. In a row of its own it would stand alone.
+    if (
+      lowest &&
+      first.length === 0 &&
+      Object.values(lowest)
+        .flat()
+        .every((part) => roomyParts.has(part))
+    ) {
+      const joined: ShellRow = { ...lowest, end: [...(lowest.end ?? []), ...last] };
+      return { ...others, [name]: { ...target, rows: [...target.rows.slice(0, -1), joined] } };
+    }
     const own: ShellRow = { ...(first.length > 0 && { start: first }), ...(last.length > 0 && { end: last }) };
     return { ...others, [name]: { ...target, rows: [...target.rows, own] } };
   }

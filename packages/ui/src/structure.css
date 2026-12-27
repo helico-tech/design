@@ -2046,7 +2046,7 @@
 
   [data-axis='x'] > [data-slot='chart-threshold-label'],
   [data-slot='time-series-marker-label'] {
-    inset-block-start: 0;
+    inset-block-start: calc(var(--ui-line) * 1.5lh);
     right: 0;
     max-inline-size: var(--ui-room);
     text-align: right;
@@ -2353,7 +2353,7 @@
 
   [data-slot='stat-group'] {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9rem, 128px)), 1fr));
     min-inline-size: 0;
 
     /* The label and the rest are rows of the group, so the numbers stand on one line when one label takes two. */
@@ -2429,7 +2429,7 @@
   [data-slot='panel-actions'] {
     gap: var(--ui-space-sm);
 
-    > button {
+    button {
       min-inline-size: 24px;
       min-block-size: 24px;
     }
@@ -2609,6 +2609,10 @@
     grid-column: 3;
     align-items: center;
     justify-content: flex-end;
+  }
+
+  [data-slot='panel-tools'] {
+    display: contents;
   }
 
   /* The pointer moves the panel, and not the page. */
@@ -3702,18 +3706,54 @@
     align-items: center;
   }
 
+  /* It gets what the count leaves, so a count is never cut off for a long name. */
   [data-slot='tree-title'] {
     overflow: hidden;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-inline-size: 0;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  [data-slot='tree-end'] {
+    display: grid;
+    flex: none;
+    grid-auto-columns: minmax(0, auto);
+    grid-auto-flow: column;
+    align-items: center;
+    justify-items: end;
+    max-inline-size: 50%;
+
+    /* A finger always sees both. With a pointer the actions come in the place of the count. */
+    @media (hover: hover) {
+      grid-template-columns: minmax(0, auto) auto;
+
+      > * {
+        grid-row: 1;
+      }
+
+      > [data-slot='tree-meta'] {
+        grid-column: 1 / -1;
+      }
+
+      > [data-slot='tree-actions'] {
+        grid-column: 1;
+      }
+
+      > [data-slot='tree-handle'] {
+        grid-column: 2;
+      }
+
+      :is([data-slot='tree-item']:is(:hover, :focus-within, [data-look]) > * > &, &:has([data-popup-open]))
+        > [data-slot='tree-meta']:not(:last-child) {
+        opacity: 0;
+      }
+    }
+  }
+
   [data-slot='tree-meta'] {
     overflow: hidden;
-    flex: 0 1 auto;
-    max-inline-size: 40%;
+    max-inline-size: 100%;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -4085,6 +4125,11 @@
 
   [data-slot='filter-bar-end'] {
     margin-inline-start: auto;
+  }
+
+  /* Beside something else, such as the saved views, it takes the rest of the line. With many filters it goes on below. */
+  [data-slot='stack'][data-direction='row'] > [data-slot='filter-bar'] {
+    flex: 1 1 auto;
   }
 
   /* The views scroll sideways on a phone, and the menu stays. */

@@ -1,12 +1,14 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { nearestTo } from '../core/chart/reduce';
 import { seriesColorOf } from '../core/chart/series';
 import { useElementSize } from '../core/chart/use-size';
 import { useFocusAfterRemoval } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { useLocale } from '../core/locale';
+import { PanelToolsContext } from '../core/panel-tools';
 import { partOf } from '../core/part';
 import { ScrollPart } from '../core/scroll-part';
 import { useControlled } from '../core/use-controlled';
@@ -45,7 +47,10 @@ export interface ChartOptions extends Omit<React.ComponentProps<'div'>, 'childre
   description?: React.ReactNode;
   /** Of the plot with its axes, in pixels: known before there is data, so nothing moves when it comes. `fill` takes what the parent has. */
   height?: number | 'fill';
-  /** Off for a chart with one series, whose name is already in the title. */
+  /**
+   * Off for a chart with one series, whose name is already in the title. With `height="fill"` in a `Panel` the button for the
+   * table then stands beside that title.
+   */
   legend?: Attributes['legend'][number];
   /** The ids of the series that people have switched off in the legend. */
   hiddenSeries?: readonly string[];
@@ -321,6 +326,12 @@ export function ChartFrame({
     onSelect,
   });
 
+  // Without a legend that button would have a line of its own above the chart. In a panel there is room beside the title.
+  const panel = React.useContext(PanelToolsContext);
+  const isInPanel = panel !== null && height === 'fill' && legend === 'none' && !hasContent(actions);
+  const claim = panel?.claim;
+  React.useLayoutEffect(() => (isInPanel ? claim?.() : undefined), [isInPanel, claim]);
+
   const strut = typeof height === 'number' ? height : undefined;
   const isTable = view === 'table';
   const list =
@@ -335,6 +346,15 @@ export function ChartFrame({
         cursor={cursor}
       />
     );
+
+  const viewButton = (
+    <IconButton
+      size="sm"
+      label={isTable ? strings.showChart : strings.showTable}
+      icon={<Icon name={isTable ? 'chart' : 'table'} />}
+      onClick={() => setView(isTable ? 'chart' : 'table')}
+    />
+  );
 
   let picture: React.ReactNode;
   if (status === 'error') picture = <EmptyState kind="error" title={strings.chartFailed} onRetry={onRetry} />;
@@ -364,18 +384,17 @@ export function ChartFrame({
       data-fill={height === 'fill' ? '' : undefined}
     >
       {hasContent(description) ? <div data-slot="chart-description">{description}</div> : null}
-      <div data-slot="chart-header">
-        {legend === 'top' ? list : null}
-        <div data-slot="chart-tools">
-          {actions}
-          <IconButton
-            size="sm"
-            label={isTable ? strings.showChart : strings.showTable}
-            icon={<Icon name={isTable ? 'chart' : 'table'} />}
-            onClick={() => setView(isTable ? 'chart' : 'table')}
-          />
+      {isInPanel ? (
+        panel.place && createPortal(viewButton, panel.place)
+      ) : (
+        <div data-slot="chart-header">
+          {legend === 'top' ? list : null}
+          <div data-slot="chart-tools">
+            {actions}
+            {viewButton}
+          </div>
         </div>
-      </div>
+      )}
       <div data-slot="chart-body">
         {/* The height as an attribute: a strict content policy blocks a style in the HTML of a server. */}
         <svg data-slot="chart-size" width="1" height={strut ?? 1} aria-hidden="true" />

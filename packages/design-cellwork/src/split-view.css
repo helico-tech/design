@@ -65,17 +65,7 @@
     }
 
     /* Words and forms get room. A list, a table and a panel go from line to line. */
-    [data-slot='split-pane-body']:not(
-      :has(
-        > :is(
-          [data-slot='list'],
-          [data-slot='data-table'],
-          [data-slot='tree'],
-          [data-slot='side-panel'],
-          [data-slot='split-view']
-        )
-      )
-    ) {
+    [data-slot='split-pane']:not([data-flush]) > [data-slot='split-pane-body'] {
       padding: var(--cw-half) calc(2 * var(--cw-cell));
     }
 

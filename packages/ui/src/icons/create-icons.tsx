@@ -119,6 +119,11 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['rect', { x: 3, y: 11, width: 18, height: 11, rx: 2 }],
     ['path', 'M7 11V7a5 5 0 0 1 10 0v4'],
   ],
+  overflow: [
+    ['circle', { cx: 12, cy: 12, r: 1 }],
+    ['circle', { cx: 19, cy: 12, r: 1 }],
+    ['circle', { cx: 5, cy: 12, r: 1 }],
+  ],
   picture: [
     ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 2 }],
     ['circle', { cx: 9, cy: 9, r: 2 }],

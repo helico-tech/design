@@ -80,6 +80,7 @@ const icons: Record<IconName, React.ReactNode> = {
     </svg>
   ),
   more: fill('M2 6.5h3v3H2zM6.5 6.5h3v3h-3zM11 6.5h3v3h-3z'),
+  overflow: fill('M2 6.5h3v3H2zM6.5 6.5h3v3h-3zM11 6.5h3v3h-3z'),
   /* Eight blocks in a ring. The design turns it in eight steps, so it jumps from place to place as in a terminal. */
   spinner: (
     <svg viewBox="0 0 16 16" fill="currentColor">

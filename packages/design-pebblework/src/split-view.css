@@ -60,7 +60,7 @@
 
     [data-slot='split-pane-header'] {
       min-block-size: var(--ui-toolbar-height);
-      padding: 8px 16px;
+      padding-block: 8px;
       font-weight: var(--ui-weight-strong);
     }
 

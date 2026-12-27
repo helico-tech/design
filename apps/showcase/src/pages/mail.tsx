@@ -90,9 +90,7 @@ const drawMessage = ({ from, subject, start, time, unread, flagged }: Message): 
     <>
       {flagged ? (
         <>
-          <Badge appearance="outline" icon={<Flag />}>
-            Flagged
-          </Badge>{' '}
+          <Flag role="img" aria-label="Flagged" size="1em" />{' '}
         </>
       ) : null}
       <When time={time} />
@@ -505,7 +503,7 @@ export default function MailPage(): React.ReactElement {
           {
             id: 'boxes',
             label: 'Mailboxes',
-            size: 'sm',
+            size: 'md',
             min: 180,
             max: 400,
             collapsible: true,
@@ -555,7 +553,7 @@ export default function MailPage(): React.ReactElement {
           {
             id: 'list',
             label: 'Messages',
-            size: 'md',
+            size: 'lg',
             min: 260,
             max: 640,
             flush: true,

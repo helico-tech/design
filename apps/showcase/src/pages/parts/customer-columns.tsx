@@ -20,10 +20,10 @@ const text = (id: TextKey, header: string, size = 140): DataTableColumn<Customer
   cell: (customer) => customer[id],
   sortBy: (customer) => customer[id],
 });
-const number = (id: NumberKey, header: string): DataTableColumn<Customer> => ({
+const number = (id: NumberKey, header: string, size = 120): DataTableColumn<Customer> => ({
   id,
   header,
-  size: 120,
+  size,
   align: 'end',
   cell: (customer) => <FormattedNumber value={customer[id]} />,
   sortBy: (customer) => customer[id],
@@ -49,7 +49,7 @@ const money = (id: 'balance' | 'turnover', header: string): DataTableColumn<Cust
 
 /** All 24 facts about a customer. */
 export const customerColumns: readonly DataTableColumn<Customer>[] = [
-  { ...text('name', 'Customer', 220), rowHeader: true },
+  { ...text('name', 'Customer', 260), rowHeader: true },
   {
     id: 'status',
     header: 'Status',
@@ -58,7 +58,7 @@ export const customerColumns: readonly DataTableColumn<Customer>[] = [
     cell: ({ status }) => states[status],
     sortBy: ({ status }) => status,
   },
-  { ...text('currency', 'Currency', 120), hideInBlocks: true },
+  { ...text('currency', 'Currency', 140), hideInBlocks: true },
   money('balance', 'Balance'),
   { ...text('contact', 'Contact'), edit: { value: ({ contact }) => contact } },
   text('city', 'City'),
@@ -79,14 +79,14 @@ export const customerColumns: readonly DataTableColumn<Customer>[] = [
       cell: ({ discount }: Customer) => <FormattedNumber value={discount} format={percent} />,
       sortBy: ({ discount }: Customer) => discount,
     },
-    text('since', 'Customer since', 130),
-    text('lastCrossing', 'Last crossing', 130),
-    text('invoice', 'Last invoice', 120),
+    text('since', 'Customer since', 170),
+    text('lastCrossing', 'Last crossing', 170),
+    text('invoice', 'Last invoice', 160),
     text('terminal', 'Terminal', 120),
     text('route', 'Route', 200),
     text('manager', 'Manager'),
     number('score', 'Score'),
-    number('open', 'Open cases'),
+    number('open', 'Open cases', 150),
     text('id', 'Number', 110),
   ].map((column) => Object.assign(column, { hideInBlocks: true })),
 ];

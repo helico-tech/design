@@ -91,8 +91,12 @@
     }
 
     [data-slot='panel-actions'] {
+      --_h: round(up, var(--ui-target-size), var(--cw-half));
+
       gap: var(--cw-cell);
-      margin-block: calc((var(--cw-line) - round(up, var(--ui-target-size), var(--cw-half))) / 2);
+      min-block-size: var(--_h);
+      margin-block: calc((var(--cw-line) - var(--_h)) / 2);
+      padding-inline: var(--cw-cell);
       background: var(--ui-color-surface);
     }
 

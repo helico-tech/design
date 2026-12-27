@@ -27,6 +27,7 @@ import {
   type TableSort,
   textToFilters,
   toast,
+  Toolbar,
   ToolbarButton,
 } from '@helico-tech/ui';
 import { Panel, PanelGrid, type PanelPlace } from '@helico-tech/ui/board';
@@ -799,24 +800,6 @@ export default function Analytics(): React.ReactElement {
           Copy link
         </ToolbarButton>
       }
-      viewActions={
-        <>
-          <Select
-            aria-label="Period"
-            items={[
-              ...(range === 'part' ? [{ value: 'part', label: part }] : []),
-              ...salesPeriods.map(({ id, label }) => ({ value: id, label })),
-            ]}
-            value={range}
-            onValueChange={(id) => {
-              if (id !== 'part') setRange(id);
-            }}
-          />
-          <ToolbarButton icon={<LayoutDashboard />} pressed={editable} onClick={() => setEditable(!editable)}>
-            Arrange
-          </ToolbarButton>
-        </>
-      }
       sidebar={
         <Sidebar label="Questions">
           <SidebarSection title="Often asked">
@@ -845,15 +828,34 @@ export default function Analytics(): React.ReactElement {
           value={filters}
           onValueChange={(next) => ask({ filter: filtersToText(next) || null, page: null })}
           end={
-            look?.id === 'all' ? undefined : (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => ask({ range: null, from: null, to: null, filter: null, page: null })}
-              >
-                Show everything
-              </Button>
-            )
+            <Stack direction="row" gap="xs" align="center" justify="end" wrap>
+              {look?.id === 'all' ? null : (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => ask({ range: null, from: null, to: null, filter: null, page: null })}
+                >
+                  Show everything
+                </Button>
+              )}
+              <Toolbar label="Period and panels">
+                {' '}
+                <Select
+                  aria-label="Period"
+                  items={[
+                    ...(range === 'part' ? [{ value: 'part', label: part }] : []),
+                    ...salesPeriods.map(({ id, label }) => ({ value: id, label })),
+                  ]}
+                  value={range}
+                  onValueChange={(id) => {
+                    if (id !== 'part') setRange(id);
+                  }}
+                />
+                <ToolbarButton icon={<LayoutDashboard />} pressed={editable} onClick={() => setEditable(!editable)}>
+                  Arrange
+                </ToolbarButton>
+              </Toolbar>
+            </Stack>
           }
         />
         <StatGroup label="The period in five numbers">

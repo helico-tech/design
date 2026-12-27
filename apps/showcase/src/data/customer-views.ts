@@ -16,7 +16,7 @@ export interface CustomerView extends ViewContent {
   label: string;
 }
 
-const usual = 'name.status.balance.currency.open.contact.city.lastCrossing.manager';
+const usual = 'name.status.balance.currency.open.contact.city.lastCrossing';
 
 /** Those of the app itself. Nobody can change them. */
 export const fixedViews: readonly [CustomerView, ...CustomerView[]] = [

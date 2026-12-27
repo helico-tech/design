@@ -188,7 +188,7 @@
       margin-inline-start: var(--cw-cell);
 
       @media (hover: hover) {
-        [data-slot='tree-item']:not(:hover, :focus-within, [data-look='hover']) > * > & > :not([data-popup-open]) {
+        [data-slot='tree-item']:not(:hover, :focus-within, [data-look='hover']) & > :not([data-popup-open]) {
           opacity: 0;
         }
       }

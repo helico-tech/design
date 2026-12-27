@@ -1866,7 +1866,8 @@
     {
       "name": "panel-grid",
       "structural": [
-        "panel-section"
+        "panel-section",
+        "panel-tools"
       ],
       "slots": [
         "panel-grid",
@@ -1877,6 +1878,7 @@
         "panel-title",
         "panel-description",
         "panel-actions",
+        "panel-tools",
         "panel-handle",
         "panel-body",
         "panel-resize"
@@ -3233,7 +3235,8 @@
     {
       "name": "tree",
       "structural": [
-        "tree-space"
+        "tree-space",
+        "tree-end"
       ],
       "slots": [
         "tree",
@@ -3243,6 +3246,7 @@
         "tree-toggle",
         "tree-icon",
         "tree-title",
+        "tree-end",
         "tree-meta",
         "tree-actions",
         "tree-handle",

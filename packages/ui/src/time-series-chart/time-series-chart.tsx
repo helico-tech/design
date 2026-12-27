@@ -202,27 +202,49 @@ export function TimeSeriesChart({
                 />
               </SeriesMarks>
             ))}
-            {markers?.map(({ time, label, tone = 'neutral' }) => {
-              if (time < from || time > to) return null;
-              const at = plot.x.at(time) / plot.width;
-              return (
-                <div
-                  key={`${time} ${label}`}
-                  data-slot="time-series-marker"
-                  data-tone={tone}
-                  // Its words stand on the side with the most room.
-                  data-edge={at < 0.5 ? 'start' : 'end'}
-                  style={{ '--ui-at': at, '--ui-room': roomBeside(at, plot) } as React.CSSProperties}
-                >
-                  <span data-slot="time-series-marker-label">{label}</span>
-                </div>
-              );
-            })}
+            {placeMarkers(markers ?? [], plot, from, to).map(({ time, label, tone = 'neutral', at, line }) => (
+              <div
+                key={`${time} ${label}`}
+                data-slot="time-series-marker"
+                data-tone={tone}
+                // Its words stand on the side with the most room.
+                data-edge={at < 0.5 ? 'start' : 'end'}
+                style={{ '--ui-at': at, '--ui-line': line, '--ui-room': roomBeside(at, plot) } as React.CSSProperties}
+              >
+                <span data-slot="time-series-marker-label">{label}</span>
+              </div>
+            ))}
           </>
         );
       }}
     </ChartFrame>
   );
+}
+
+/** How wide a letter of a label is at most in a design, in pixels. A word that seems longer than it is only goes lower. */
+const letterWidth = 8;
+
+/** Where the markers stand. Words that would lie on those of another one go a line lower. */
+function placeMarkers(
+  markers: readonly TimeMarker[],
+  plot: ChartPlot,
+  from: number,
+  to: number,
+): (TimeMarker & { at: number; line: number })[] {
+  /** Of each line, the parts that have words already. */
+  const lines: [start: number, end: number][][] = [];
+  return markers
+    .filter(({ time }) => time >= from && time <= to)
+    .map((marker) => {
+      const x = plot.x.at(marker.time);
+      const at = x / plot.width;
+      const width = marker.label.length * letterWidth;
+      const [start, end] = at < 0.5 ? [x, x + width] : [x - width, x];
+      const found = lines.findIndex((parts) => parts.every((part) => end <= part[0] || start >= part[1]));
+      const line = found === -1 ? lines.length : found;
+      (lines[line] ??= []).push([start, end]);
+      return { ...marker, at, line };
+    });
 }
 
 interface TimeMarksProps {

@@ -51,15 +51,16 @@ export const lampblack: DesignDefinition = defineDesign({
         sidebarFooter: { rows: [{ start: ['account'] }], controlSize: 'lg', toolbarDisplay: 'icon' },
         omit: ['brand', 'breadcrumbs', 'history'],
       },
-      // No sidebar: search and the person move into the panel, and the path says enough without the brand.
+      // No sidebar: search and the person move into the first bar, so that a page without views has only that one. The path
+      // says enough without the brand.
       closed: {
         contentBar: {
           rows: [
             {
               start: ['sidebarToggle', 'history', 'breadcrumbs', 'title'],
-              end: ['actions', 'inspectorToggle', 'account'],
+              end: ['search', 'actions', 'inspectorToggle', 'account'],
             },
-            { start: ['views'], end: ['viewActions', 'search'] },
+            { start: ['views'], end: ['viewActions'] },
           ],
           controlSize: 'md',
           toolbarDisplay: 'primaryLabel',

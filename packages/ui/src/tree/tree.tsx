@@ -523,9 +523,13 @@ function TreeLine<Item>({
             </Button>
           </span>
         ) : null}
-        {hasContent(meta) ? <span data-slot="tree-meta">{meta}</span> : null}
-        {actions ? <span data-slot="tree-actions">{actions}</span> : null}
-        {handle}
+        {hasContent(meta) || actions || handle ? (
+          <span data-slot="tree-end">
+            {hasContent(meta) ? <span data-slot="tree-meta">{meta}</span> : null}
+            {actions ? <span data-slot="tree-actions">{actions}</span> : null}
+            {handle}
+          </span>
+        ) : null}
       </div>
     </div>
   );

@@ -62,11 +62,11 @@
 
     [data-slot='panel-header'] {
       min-block-size: 38px;
-      padding: 6px 4px 5px 10px;
+      padding: 6px 14px 5px 10px;
       border-block-end: 1px solid var(--ui-color-separator);
 
       &:dir(rtl) {
-        padding-inline: 10px 4px;
+        padding-inline: 10px 14px;
       }
 
       &:has(> [data-slot='panel-handle']) {
@@ -97,6 +97,11 @@
 
     [data-slot='panel-actions'] {
       gap: 4px;
+
+      /* What people see of a button is smaller than the button. */
+      &:has(> :is(button, [data-slot='panel-tools']):last-child) {
+        margin-inline-end: -6px;
+      }
     }
 
     :is([data-slot='panel-handle'], [data-slot='panel-resize']) {

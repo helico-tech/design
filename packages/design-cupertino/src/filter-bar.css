@@ -108,6 +108,11 @@
       }
     }
 
+    /* The edge of this button is not there to see, so its icon stands at the edge of the page. */
+    [data-slot='filter-bar']:first-child > [data-slot='button']:first-child {
+      margin-inline-start: -8px;
+    }
+
     [data-slot='filter-bar-end'] {
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-sm);

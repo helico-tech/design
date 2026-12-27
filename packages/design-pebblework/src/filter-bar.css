@@ -109,8 +109,13 @@
       }
     }
 
+    /* The edge of this button is not there to see, so its icon stands at the edge of the page. */
+    [data-slot='filter-bar']:first-child > [data-slot='button']:first-child {
+      margin-inline-start: -12px;
+    }
+
     [data-slot='filter-bar-end'] {
-      padding-inline: 8px;
+      padding-inline-start: 8px;
       color: var(--ui-color-text-secondary);
       font-variant-numeric: tabular-nums;
     }
