@@ -201,6 +201,25 @@ test('leaves the focus on the view when there is nothing more to do', async () =
   await expect.poll(() => document.activeElement).toBe(chosen());
 });
 
+test('says at which end the row goes on, also when a view comes or goes', async () => {
+  const many = ['North', 'South', 'East', 'West', 'Harbour', 'Freight'].map((label) => ({ id: label, label }));
+  const row = (shown: SavedViewsProps['views']): React.ReactElement => (
+    <div style={{ width: 200 }}>
+      <SavedViews views={shown} value="North" onValueChange={() => undefined} />
+    </div>
+  );
+  const screen = await renderAgainIn(designs[0]!, row(many));
+  const list = slot('saved-views-list');
+  const marks = (): string[] => ['start', 'end'].filter((side) => list.hasAttribute(`data-overflow-${side}`));
+  expect(marks()).toEqual(['end']);
+  list.scrollLeft = 40;
+  await expect.poll(marks).toEqual(['start', 'end']);
+  list.scrollLeft = 4000;
+  await expect.poll(marks).toEqual(['start']);
+  await screen.rerender(row(many.slice(0, 1)));
+  await expect.poll(marks).toEqual([]);
+});
+
 test('goes with the keys, says numbers in the language of the page, and passes on the rest', async () => {
   const ref = React.createRef<HTMLDivElement>();
   const onValueChange = vi.fn();

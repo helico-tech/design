@@ -364,5 +364,12 @@
         }
       }
     }
+
+    /* A row has the height that people chose, whatever air its cells have elsewhere. One with more lines still grows. */
+    @container ui-table (inline-size >= 36rem) {
+      [data-slot='data-table'] > [data-slot='table'][data-row-height] [data-slot='table-cell'] {
+        padding-block: 0;
+      }
+    }
   }
 }

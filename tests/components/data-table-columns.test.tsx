@@ -1,4 +1,4 @@
-import { everything } from '@helico-tech/ui';
+import { everything, StatusIcon } from '@helico-tech/ui';
 import { DataTable, type ColumnState, type DataTableColumn, type DataTableProps } from '@helico-tech/ui/table';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
@@ -334,3 +334,20 @@ describe.each(packagedDesigns)('What stays in view in a DataTable in $id', (desi
     expect(clear.map((cell) => cell.textContent)).toEqual([]);
   });
 });
+
+test.each(packagedDesigns)(
+  'rows have the height that the app chose in $id, also when they are compact and have a sign',
+  async (design) => {
+    const own: readonly DataTableColumn<Person>[] = [
+      columns[0]!,
+      { ...columns[1]!, cell: ({ city }) => <StatusIcon status="ok">{city}</StatusIcon> },
+    ];
+    await renderIn(design, inBox({ columns: own, rowHeight: 'sm', selectable: true, onRowPress: () => undefined }), {
+      density: 'compact',
+    });
+    const asked = Number.parseFloat(getComputedStyle(slot('table')).getPropertyValue('--ui-row-sm'));
+    expect(asked).toBeGreaterThan(0);
+    for (const row of slots('table-row').filter(({ textContent }) => /Anker|Bries|Duin/.test(textContent)))
+      expect(row.getBoundingClientRect().height).toBeCloseTo(asked, 0);
+  },
+);

@@ -1,5 +1,6 @@
 import { Button, MenuItem } from '@helico-tech/ui';
 import { Panel, PanelGrid, type PanelGridProps, type PanelPlace, PanelSection } from '@helico-tech/ui/board';
+import { BarChart } from '@helico-tech/ui/chart';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -318,6 +319,35 @@ describe.each(designs)('PanelGrid in $id', (design) => {
     await expect.poll(() => slots('panel-handle')).toHaveLength(1);
     expect(cutWords(slot('panel'))).toEqual([]);
     expect(slot('panel-title').getBoundingClientRect().width).toBeGreaterThan(50);
+  });
+
+  test('a chart without a legend has its button beside the title, and one with a legend keeps it', async () => {
+    const chart = (legend: 'none' | 'top'): React.ReactElement => (
+      <div style={{ width: 700 }}>
+        <PanelGrid label="Zahlen" defaultLayout={[{ id: 'a', column: 0, row: 0, width: 6, height: 4 }]}>
+          <Panel id="a" title="Per route">
+            <BarChart
+              label="Per route"
+              title="Route"
+              height="fill"
+              legend={legend}
+              names={['Norvik', 'Skarholm']}
+              series={[{ id: 'a', label: 'Tickets', values: [3, 2] }]}
+            />
+          </Panel>
+        </PanelGrid>
+      </div>
+    );
+    const screen = await renderAgainIn(design, chart('none'));
+    const button = screen.getByRole('button', { name: 'View as table' });
+    await expect.element(button).toBeVisible();
+    expect(button.element().closest('[data-slot="panel-header"]')).not.toBeNull();
+    await button.click();
+    await expect.element(screen.getByRole('table')).toBeVisible();
+    await screen.getByRole('button', { name: 'View as chart' }).click();
+    await screen.rerender(chart('top'));
+    await expect.poll(() => button.element().closest('[data-slot="panel-body"]')).not.toBeNull();
+    expect(button.elements()).toHaveLength(1);
   });
 
   test('every prop of the parts arrives, also outside a board', async () => {

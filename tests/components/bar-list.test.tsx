@@ -120,6 +120,27 @@ describe.each(designs)('BarList in $id', (design) => {
     expect(attributes('bar-list-link', 'aria-pressed')).toEqual([null, null, null]);
   });
 
+  test('in a narrow list a name keeps its room, and the buttons can be pressed where the number was', async () => {
+    const tell = vi.fn();
+    const screen = await renderIn(
+      design,
+      <div style={{ width: 210 }}>
+        <BarList
+          label="Places"
+          items={[{ id: 'web', label: 'Website', value: 8_169_781 }]}
+          onInclude={tell}
+          onExclude={tell}
+        />
+      </div>,
+    );
+    expect(cutWords(slot('bar-list'))).toEqual([]);
+    const words = document.createRange();
+    words.selectNodeContents(slot('bar-list-label'));
+    expect(new Set([...words.getClientRects()].map(({ top }) => Math.round(top))).size).toBe(1);
+    await screen.getByRole('button', { name: 'Without Website' }).click();
+    expect(tell).toHaveBeenCalledWith('web');
+  });
+
   test('numbers and buttons of all rows stand below each other, also with long words on a phone', async () => {
     const long: BarListItem[] = [
       { id: 'a', label: 'Fahrplanübertragungsfehlerbehandlungsstelle Ostfriesland', value: 1_234_567 },

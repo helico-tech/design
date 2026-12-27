@@ -346,6 +346,18 @@ describe('TimeSeriesChart', () => {
     expect(title()).not.toContain('Long ago');
   });
 
+  test('the words of events that are close stand below each other, and those far away on one line', async () => {
+    const markers = [
+      { time: times[1]!, label: 'Release 2.4' },
+      { time: times[9]!, label: 'Storm' },
+      { time: times[10]!, label: 'North closed' },
+    ];
+    await renderIn(one, <Chart markers={markers} />, utc);
+    const [release, storm, north] = slots('time-series-marker-label').map(box);
+    expect(storm!.top).toBeCloseTo(release!.top, 0);
+    expect(north!.top).toBeGreaterThanOrEqual(storm!.bottom - 1);
+  });
+
   test('writes in the way of the app, and gives it what people choose', async () => {
     const [choose, select] = [vi.fn(), vi.fn()];
     await renderIn(

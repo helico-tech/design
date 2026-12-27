@@ -94,6 +94,13 @@ for (const design of designs) {
                 page.evaluate(() =>
                   [...document.querySelectorAll('[data-slot="table"], [data-slot="meter-value"]')]
                     .filter((part) => part.scrollWidth > part.clientWidth + 1)
+                    // One with many columns scrolls sideways, and the first stays in sight. Then nothing is cut off.
+                    .filter(
+                      (part) =>
+                        !part.closest('[data-slot="data-table"]') ||
+                        getComputedStyle(part).overflowX !== 'auto' ||
+                        !part.querySelector('[data-row-header][data-frozen]'),
+                    )
                     .map((part) => part.getAttribute('data-slot')),
                 ),
               { message: `${width} px` },
