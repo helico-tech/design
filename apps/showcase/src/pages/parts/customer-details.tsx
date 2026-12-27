@@ -330,7 +330,7 @@ export function CustomerDetails({ customer }: { customer: Customer }): React.Rea
               <DescriptionList
                 items={[
                   { label: 'Contact', value: <bdi>{customer.contact}</bdi> },
-                  { label: 'Town', value: `${customer.city}, ${customer.country}` },
+                  { label: 'City', value: `${customer.city}, ${customer.country}` },
                   { label: 'Plan', value: <Badge appearance="outline">{customer.plan}</Badge> },
                   { label: 'Usual route', value: customer.route },
                   { label: 'Terminal', value: customer.terminal },

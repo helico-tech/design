@@ -123,7 +123,7 @@ function Letters({ message, path }: { message: Message; path: string | undefined
           <Stack direction="row" gap="sm" align="center">
             <Avatar name={message.from} color="auto" decorative />
             <Stack gap="none">
-              <Text variant="heading">
+              <Text variant="heading" render={<p />}>
                 <bdi>{message.from}</bdi>
               </Text>
               <Text variant="caption" tone="secondary">

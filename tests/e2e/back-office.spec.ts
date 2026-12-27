@@ -1,7 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import { designs, expect, open, test } from './showcase';
 
-const table = (page: Page): Locator => page.getByRole('grid', { name: 'Customers' });
+/** With groups it is a tree of rows. */
+const table = (page: Page): Locator => page.locator('[data-slot="data-table"] [data-slot="table-grid"]');
 const row = (page: Page, name: string): Locator => table(page).getByRole('row').filter({ hasText: name });
 /** The names of the customers in view, from top to bottom. */
 const names = (page: Page): Promise<string[]> =>
@@ -16,7 +17,7 @@ async function tabTo(page: Page, target: Locator, key: 'Shift+Tab' | 'Tab' = 'Ta
   /* oxlint-disable no-await-in-loop -- Keys come one after the other. */
   for (let step = 0; step < 40; step += 1) {
     await page.keyboard.press(key);
-    if (await target.evaluate((element) => element.contains(document.activeElement))) return;
+    if (await target.evaluateAll((all) => all.some((element) => element.contains(document.activeElement)))) return;
   }
   /* oxlint-enable no-await-in-loop */
   throw new Error('The keyboard does not come there.');
@@ -39,14 +40,9 @@ for (const design of designs) {
       await expect(bar(page)).toHaveAccessibleName('Selected: 3');
 
       // They stay chosen in another order.
-      await tabTo(
-        page,
-        table(page)
-          .getByRole('columnheader', { name: /^Customer/ })
-          .getByRole('button')
-          .first(),
-        'Shift+Tab',
-      );
+      // All names of columns are one stop, and the arrows go from one to the next.
+      await tabTo(page, table(page).getByRole('checkbox', { name: 'Select all' }), 'Shift+Tab');
+      await page.keyboard.press('ArrowRight');
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(/sort=name/);
       await expect(bar(page)).toHaveAccessibleName('Selected: 3');
@@ -146,9 +142,7 @@ for (const design of designs) {
       await other.goto(page.url());
       await expect(other.getByRole('complementary', { name })).toBeVisible();
       await expect(row(other, name).first()).toHaveAttribute('aria-current', 'true');
-      expect(await other.getByRole('grid', { name: 'Customers' }).getByRole('columnheader').allTextContents()).toEqual(
-        heads,
-      );
+      expect(await table(other).getByRole('columnheader').allTextContents()).toEqual(heads);
       expect((await names(other)).slice(0, 10)).toEqual(rows.slice(0, 10));
       await other.close();
 
@@ -163,7 +157,7 @@ for (const design of designs) {
       await open(page, '/back-office', { design, filter: 'status.is.active~crossings.more.300', customer: 'C-000001' });
       const details = page.getByRole('complementary');
       const payments = details.getByRole('table', { name: /^Payments of/ });
-      const paid = payments.getByRole('row').filter({ hasText: 'Paid' }).first();
+      const paid = payments.getByRole('row').filter({ hasText: /Paid$/ }).first();
       await paid.getByRole('button').click();
       const dialog = page.getByRole('dialog', { name: /^Payment P-/ });
       const amount = dialog.getByRole('textbox', { name: 'Pay back' });
@@ -212,16 +206,28 @@ for (const design of designs) {
     test('keeps a view of your own, with its filters, order and columns', async ({ page }) => {
       await open(page, '/back-office', { design });
       await page.getByRole('button', { name: 'Filter', exact: true }).click();
-      await page.getByRole('menuitem', { name: 'Town' }).click();
+      await page.getByRole('menuitem', { name: 'City' }).click();
+      await page.keyboard.type('birken');
       await page.getByRole('option', { name: 'Birkenes' }).click();
+      // The first Escape is for the list of values.
       await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: 'Apply' }).click();
       const count = await page.getByText(/^\d+ of 5,000 customers$/).textContent();
+      await page.getByRole('button', { name: 'Options for All customers' }).click();
+      await page.getByRole('menuitem', { name: 'Save as a new view' }).click();
+      await page.keyboard.type('Birkenes');
+      await page.keyboard.press('Enter');
+      const mine = page
+        .getByRole('group', { name: 'Views of the customers' })
+        .getByRole('button', { name: 'Birkenes', exact: true });
+      await expect(mine).toBeVisible();
       await page.keyboard.press('ControlOrMeta+k');
       await page.keyboard.type('open cases');
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(/view=cases/);
       await expect(page.getByText(count!, { exact: true })).toHaveCount(0);
-      await page.goBack();
+      await page.reload();
+      await mine.click();
       await expect(page.getByText(count!, { exact: true })).toBeVisible();
     });
 

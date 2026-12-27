@@ -155,7 +155,7 @@ const fieldsFor = (all: readonly Customer[]): readonly FilterField[] => {
     },
     {
       id: 'city',
-      label: 'Town',
+      label: 'City',
       icon: <Building2 />,
       kind: 'choice',
       items: valuesOf('city').map(same),
@@ -471,7 +471,7 @@ export default function BackOffice(): React.ReactElement {
       title="No customer fits all of this"
       actions={<Button onClick={clearFilters}>Clear search and filters</Button>}
     >
-      Take a filter away, or search for a name, a person, a town, a number or an invoice.
+      Take a filter away, or search for a name, a person, a city, a number or an invoice.
     </EmptyState>
   );
   if (state === 'failed') {

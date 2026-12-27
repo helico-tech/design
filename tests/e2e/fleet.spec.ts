@@ -67,8 +67,12 @@ for (const design of designs) {
       await open(page, '/fleet', { design });
       await page.getByRole('button', { name: 'Filter', exact: true }).click();
       await page.getByRole('menuitem', { name: 'Inspection' }).click();
+      await page.keyboard.type('over');
       await page.getByRole('option', { name: 'Overdue' }).click();
+      // The first Escape is for the list of values.
       await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await expect(page.getByText(/^\d+ of 84 ships$/)).toBeVisible();
       const overdue = await names(page);
       expect(overdue.length).toBeGreaterThan(0);
       expect(overdue.length).toBeLessThan(84);
@@ -94,7 +98,7 @@ for (const design of designs) {
       // One of two filters goes, and the keys go on at the other one. After the last one they are at the button for a new one.
       await open(page, '/fleet', { design, filter: 'inspection.is.overdue~home.is.Sundholm' });
       await press('Remove Inspection');
-      await expect(focused).toHaveAccessibleName(/Home port/);
+      await expect(page.getByRole('group', { name: 'Home port' }).locator(':focus')).toHaveCount(1);
       await press('Clear filters');
       await expect(focused).toHaveText('Filter');
       await open(page, '/fleet', { design, state: 'failed' });
