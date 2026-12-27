@@ -1,8 +1,175 @@
+/* Big round stones with a small gap. The one that people move comes up from the ground. */
 @layer theme, base, components, utilities;
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='panel-grid'] {
+      gap: 8px;
+
+      &[data-variant='flush'] {
+        gap: 24px 32px;
+      }
+    }
+
+    [data-slot='panel-section-title'] {
+      margin: 0;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xl);
+    }
+
+    [data-slot='panel'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      [data-variant='card'] > & {
+        --pb-ground: var(--ui-color-surface);
+
+        border-radius: 20px;
+        background: var(--pb-ground);
+      }
+
+      /* On one ground only the room and the names keep them apart. */
+      [data-variant='flush'] > & {
+        border-radius: var(--ui-radius-md);
+      }
+
+      &[data-dragging] {
+        z-index: 1;
+        border-radius: var(--ui-radius-xl);
+        outline: 3px solid var(--ui-color-focus);
+        box-shadow: var(--ui-shadow-overlay);
+      }
+
+      &[data-loading] > [data-slot='panel-body'] {
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        color: var(--ui-color-text-secondary);
+
+        [data-slot='chart-series'] {
+          opacity: 0.35;
+        }
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='panel-header'] {
+      min-block-size: 52px;
+      padding: 10px 6px 6px 20px;
+
+      &:dir(rtl) {
+        padding-inline: 20px 6px;
+      }
+
+      [data-variant='flush'] > * > & {
+        padding-inline: 0;
+      }
+
+      &:has(> [data-slot='panel-handle']) {
+        padding-inline-start: 4px;
+      }
+    }
+
+    [data-slot='panel-title'] {
+      margin: 0;
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='panel-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='panel-actions'] {
+      gap: 4px;
+      margin-inline-start: 2px;
+
+      /* A panel of three columns still has room for a long German word. */
+      > [data-slot='button'] {
+        padding-inline: 8px;
+      }
+    }
+
+    [data-slot='panel-body'] {
+      padding: 8px 20px 20px;
+      scrollbar-width: thin;
+
+      /* The last mark of a chart is half outside, and this scrolls: it has room that nobody sees. */
+      [data-variant='flush'] > * > & {
+        margin-inline: -8px;
+        padding-inline: 8px;
+      }
+    }
+
+    /* A little darker, because all of it can be taken. */
+    [data-variant='card'][data-editable] > [data-slot='panel'] {
+      --pb-ground: color-mix(in srgb, var(--ui-color-text) 4%, var(--ui-color-surface));
+    }
+
+    :is([data-slot='panel-handle'], [data-slot='panel-resize']) {
+      padding: 0;
+      border: 0;
+      border-radius: 14px;
+      background: none;
+      color: var(--ui-color-text-secondary);
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='panel-handle'] {
+      margin-inline-end: 0;
+
+      > * {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+    }
+
+    /* A thick round stroke that follows the corner of the stone. */
+    [data-slot='panel-resize'] {
+      &::before {
+        position: absolute;
+        inset: auto 5px 5px auto;
+        inline-size: 13px;
+        block-size: 13px;
+        border: solid;
+        border-width: 0 3px 3px 0;
+        border-end-end-radius: 13px;
+        content: '';
+      }
+
+      &:dir(rtl)::before {
+        inset: auto auto 5px 5px;
+        border-width: 0 0 3px 3px;
+      }
+
+      > * {
+        opacity: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='panel-handle'], [data-slot='panel-resize']):is(:hover, [data-look='hover']) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
     }
   }
 }

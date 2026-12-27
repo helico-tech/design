@@ -1,8 +1,112 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='range-indicator'] {
+      --_sign: var(--ui-color-text);
+      --_high: 12px;
+
+      gap: 2px 10px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_high: 8px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &:is([data-flag='low'], [data-flag='high']) {
+        --_sign: var(--ui-color-warning-text);
+      }
+
+      &[data-flag='critical'] {
+        --_sign: var(--ui-color-danger-text);
+      }
+
+      &[data-empty] > [data-slot='range-indicator-value'] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='range-indicator-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* A hairline for all that can be, a band for what is well, and a stroke of ink where it is. */
+    [data-slot='range-indicator-track'] {
+      block-size: var(--_high);
+      background: linear-gradient(var(--lb-fill-active) 0 0) center / 100% 2px no-repeat;
+    }
+
+    [data-slot='range-indicator-band'] {
+      margin-block: calc((var(--_high) - 4px) / 2);
+      border-radius: 2px;
+      background: var(--ui-color-green-line);
+    }
+
+    [data-slot='range-indicator-target'] {
+      inline-size: 1px;
+      margin-inline-start: -0.5px;
+      background: repeating-linear-gradient(var(--ui-color-text-secondary) 0 2px, transparent 2px 4px);
+    }
+
+    [data-slot='range-indicator-mark'] {
+      inline-size: 3px;
+      margin-inline-start: -1.5px;
+      border-radius: 1.5px;
+      background: var(--_sign);
+      box-shadow: 0 0 0 1.5px var(--lb-ground, var(--ui-color-surface));
+    }
+
+    [data-slot='range-indicator-value'] {
+      color: var(--_sign);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='range-indicator-flag'] {
+      color: var(--_sign);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      /* Which side of the band, also for who does not know the word. */
+      [data-flag='low'] > &::before {
+        content: '\2193\a0' / '';
+      }
+
+      [data-flag='high'] > &::before {
+        content: '\2191\a0' / '';
+      }
+
+      [data-flag='critical'] > & {
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='range-indicator-track'] {
+        background: linear-gradient(CanvasText 0 0) center / 100% 1px no-repeat;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='range-indicator-band'] {
+        border: 1px solid CanvasText;
+        background: Canvas;
+      }
+
+      [data-slot='range-indicator-target'] {
+        background: repeating-linear-gradient(CanvasText 0 2px, transparent 2px 4px);
+      }
+
+      [data-slot='range-indicator-mark'] {
+        background: CanvasText;
+        box-shadow: 0 0 0 1.5px Canvas;
+      }
+
+      :is([data-slot='range-indicator-value'], [data-slot='range-indicator-flag']) {
+        color: CanvasText;
+      }
     }
   }
 }

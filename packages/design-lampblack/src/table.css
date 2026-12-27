@@ -12,7 +12,6 @@
       line-height: var(--ui-leading-ui-md);
     }
 
-    /* @unstyled table-grid: the cells in it have the looks */
     [data-slot='table-head'] {
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-sm);
@@ -101,7 +100,7 @@
       &[data-pressable] {
         cursor: pointer;
 
-        &:is(:hover, [data-look='hover']) {
+        &:is(:hover, [data-look='hover']):not([data-selected]) {
           --_ground: var(--ui-color-hover);
         }
 

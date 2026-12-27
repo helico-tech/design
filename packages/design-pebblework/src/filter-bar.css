@@ -1,8 +1,133 @@
+/* One filter is a block of small stones: each part can be pressed, and only the outer corners are round. */
 @layer theme, base, components, utilities;
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='filter-bar'] {
+      gap: 8px;
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='filter-bar-chip'] {
+      --_h: max(var(--ui-control-sm), var(--ui-target-size));
+      --_face: var(--pb-tonal);
+
+      gap: var(--pb-gap);
+      block-size: var(--_h);
+      color: var(--pb-on-tonal);
+      font-weight: var(--ui-weight-medium);
+
+      > * {
+        border-radius: var(--pb-radius-inner);
+      }
+
+      > :first-child {
+        border-start-start-radius: calc(var(--_h) / 2);
+        border-end-start-radius: calc(var(--_h) / 2);
+      }
+
+      > :last-child {
+        border-start-end-radius: calc(var(--_h) / 2);
+        border-end-end-radius: calc(var(--_h) / 2);
+      }
+
+      /* The line below the words says it without the colour. */
+      &[data-invalid] > [data-slot='filter-bar-value'] {
+        --_face: var(--ui-color-danger-tint);
+
+        color: var(--ui-color-danger-text);
+        text-decoration: underline wavy 1.5px;
+        text-underline-offset: 3px;
+      }
+    }
+
+    [data-slot='filter-bar-field'] {
+      gap: 6px;
+      padding-inline: 12px 10px;
+      background: var(--_face);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+    }
+
+    :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']) {
+      --_veil: transparent;
+
+      padding: 0 10px;
+      border: 0;
+      background: linear-gradient(var(--_veil) 0 0) var(--_face);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      outline: none;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-popup-open], [data-look='active']) {
+        --_veil: var(--ui-color-active);
+
+        border-radius: 8px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+    }
+
+    /* The word between the two is quieter: people read the field and the value first. */
+    [data-slot='filter-bar-test'] {
+      font-weight: var(--ui-weight-regular);
+    }
+
+    [data-slot='filter-bar-value'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='filter-bar-remove'] {
+      display: grid;
+      place-items: center;
+      min-inline-size: 32px;
+      padding: 0 4px 0 0;
+
+      &:dir(rtl) {
+        padding: 0 0 0 4px;
+      }
+
+      > [data-slot='icon'] {
+        --pb-line: 2.4;
+
+        inline-size: 14px;
+        block-size: 14px;
+      }
+    }
+
+    [data-slot='filter-bar-end'] {
+      padding-inline: 8px;
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='filter-bar-chip'] > * {
+        border: 1px solid CanvasText;
+      }
+
+      :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']):is(
+        :hover,
+        [data-popup-open],
+        [data-look='hover']
+      ) {
+        border-color: Highlight;
+        outline: 1px solid Highlight;
+      }
     }
   }
 }

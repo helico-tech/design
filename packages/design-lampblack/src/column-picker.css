@@ -1,8 +1,53 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* The rows of a menu, with a box before the name and the handle at the end. */
     [data-slot='column-picker'] {
+      margin: 0 -10px;
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='column-picker-item'] {
+      min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+      padding-inline: 10px 4px;
+      border-radius: var(--ui-radius-md);
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &[data-dragging] {
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        box-shadow: inset 0 0 0 1px var(--ui-color-border);
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-target]::before {
+        position: absolute;
+        inset: -1px 0 auto;
+        block-size: 2px;
+        border-radius: 1px;
+        background: var(--ui-color-focus);
+        content: '';
+
+        @media (forced-colors: active) {
+          background: Highlight;
+          forced-color-adjust: none;
+        }
+      }
+
+      &[data-target][data-edge='after']::before {
+        inset-block: auto -1px;
+      }
+    }
+
+    [data-slot='column-picker-handle'] {
+      @media (hover: hover) {
+        :not(:hover, :focus-within, [data-look]) > & > * {
+          opacity: 0.6;
+        }
+      }
     }
   }
 }

@@ -1,8 +1,74 @@
-@layer theme, base, components, utilities;
-
+/* A card of its own beside the page, as the inspector of the app. */
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='side-panel'] {
+      border: 1px solid var(--ui-color-separator);
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-raised);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      /* It lies up against the page, with a breath between the two. */
+      &[data-side='end'] {
+        max-inline-size: calc(100% - var(--ui-space-xs));
+        margin-inline-start: var(--ui-space-xs);
+      }
+
+      &[data-side='start'] {
+        max-inline-size: calc(100% - var(--ui-space-xs));
+        margin-inline-end: var(--ui-space-xs);
+      }
+
+      [data-slot='split-pane-body'] > & {
+        max-inline-size: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='side-panel-header'] {
+      gap: 2px var(--ui-space-sm);
+      padding: 10px 10px 10px var(--ui-space-lg);
+
+      &:dir(rtl) {
+        padding-inline: var(--ui-space-lg) 10px;
+      }
+    }
+
+    [data-slot='side-panel-title'] {
+      margin: 0;
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='side-panel-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='side-panel-actions'] {
+      gap: 2px;
+    }
+
+    [data-slot='side-panel-body'] {
+      padding: 6px var(--ui-space-lg) var(--ui-space-lg);
+      scrollbar-width: thin;
+    }
+
+    [data-slot='side-panel-footer'] {
+      gap: var(--ui-space-sm);
+      padding: 10px var(--ui-space-lg);
+      border-block-start: 1px solid var(--ui-color-separator);
     }
   }
 }

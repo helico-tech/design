@@ -3442,6 +3442,11 @@
     inset-block-start: 100%;
     inset-inline-start: 0;
     white-space: normal;
+
+    /* Of the last column it opens to the other side, or the table would scroll to show its end. */
+    [data-slot='table-cell']:last-child > * > & {
+      inset-inline: auto 0;
+    }
   }
 
   @container ui-table (inline-size < 36rem) {
@@ -3525,6 +3530,11 @@
     grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
     align-items: center;
     min-inline-size: 0;
+  }
+
+  /* The first time it loads. In the column of the picture it would have no width. */
+  [data-slot='list-item-content'] > [data-slot='skeleton'] {
+    grid-column: 1 / -1;
   }
 
   [data-slot='list-item-media'] {
@@ -4408,6 +4418,16 @@
   /* Here only a word that has no room by itself breaks: `anywhere` would also press what is beside it together. */
   :is([data-slot='popover-body'], [data-slot='hover-card-body'], [data-slot='drawer-body'], [data-slot='tabs-panel']) {
     overflow-wrap: break-word;
+  }
+
+  /* A small form that a component puts in it: the fields, and the button that takes them over below their end. */
+  [data-slot='popover-body'] > form {
+    display: grid;
+    gap: var(--ui-space-md);
+
+    > [type='submit'] {
+      justify-self: end;
+    }
   }
 
   [data-slot='popover-footer'] {

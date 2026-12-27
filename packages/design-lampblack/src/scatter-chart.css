@@ -1,8 +1,48 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='scatter-point'] {
+      /* The chosen one is larger, in a ring of ink with air between. */
+      &[data-selected] {
+        z-index: 1;
+
+        &::before {
+          position: absolute;
+          margin: -9px;
+          padding: 7.5px;
+          border: 1.5px solid var(--ui-color-text);
+          border-radius: 50%;
+          content: '';
+        }
+      }
+    }
+
+    [data-slot='scatter-point-shape'] {
+      overflow: visible;
+      inline-size: 9px;
+      block-size: 9px;
+      fill: var(--ui-category-line);
+      fill-opacity: 0.8;
+      stroke: var(--lb-ground, var(--ui-color-surface));
+      stroke-width: 1px;
+      paint-order: stroke;
+    }
+
+    [data-slot='scatter-cloud'] {
+      opacity: 0.7;
+      stroke: var(--ui-category-line);
+      stroke-linecap: round;
+      stroke-width: 4px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='scatter-point-shape'] {
+        fill: CanvasText;
+        stroke: Canvas;
+      }
+
+      [data-slot='scatter-cloud'] {
+        stroke: CanvasText;
+      }
     }
   }
 }

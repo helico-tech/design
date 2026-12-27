@@ -11,6 +11,15 @@
       }
     }
 
+    /* The item keeps the turn of its marker. A rule about what is in an :nth-child() makes each new row of a table slow. */
+    [data-slot='bullet-list-item'] {
+      --_turn: 0deg;
+
+      &:nth-child(even) {
+        --_turn: 90deg;
+      }
+    }
+
     /* A small stone, no two the same way up. */
     [data-slot='bullet-list-marker'] {
       color: var(--ui-color-text-secondary);
@@ -23,10 +32,7 @@
         margin-inline-start: 4px;
         border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%;
         background: var(--ui-color-border-control);
-      }
-
-      [data-marker='bullet'] > [data-slot='bullet-list-item']:nth-child(even) > & {
-        rotate: 90deg;
+        rotate: var(--_turn);
       }
 
       [data-marker='number'] > [data-slot='bullet-list-item'] > & {

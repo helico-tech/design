@@ -1,8 +1,208 @@
+/* A big number. In a group each is a stone, and how it changed stands in a pebble. */
 @layer theme, base, components, utilities;
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='stat'] {
+      --_number: 28px;
+      --_line: 36px;
+
+      gap: 6px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_number: var(--ui-text-ui-xl);
+        --_line: var(--ui-leading-ui-xl);
+
+        gap: 4px;
+      }
+
+      &[data-size='lg'] {
+        --_number: 40px;
+        --_line: 48px;
+      }
+
+      &[data-pressable] {
+        --_ground: var(--ui-color-surface);
+        --_veil: transparent;
+
+        padding: 16px var(--pb-stone-pad);
+        border-radius: var(--ui-radius-lg);
+        background: linear-gradient(var(--_veil) 0 0) var(--_ground);
+        cursor: pointer;
+        transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+        &:is(:hover, [data-look='hover']) {
+          --_veil: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_veil: var(--ui-color-active);
+
+          border-radius: var(--ui-radius-sm);
+          transition-duration: var(--ui-duration-fast);
+        }
+
+        &:is(:focus-within:has(:focus-visible), [data-look='focus']) {
+          outline: 3px solid var(--ui-color-focus);
+          outline-offset: -3px;
+        }
+      }
+
+      /* Lime, and rounder than the others. Also when it is only shown and cannot be pressed. */
+      &[data-selected] {
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--ui-color-on-selection-focused);
+        --ui-color-text-tertiary: var(--ui-color-on-selection-focused);
+        --ui-color-accent: var(--ui-color-on-selection-focused);
+        --_ground: var(--ui-color-selection-focused);
+        --_round: 32px;
+
+        border-radius: var(--_round);
+        background: linear-gradient(var(--_veil, transparent) 0 0) var(--_ground);
+        color: var(--ui-color-text);
+      }
+
+      /* @unstyled stat-press hover: the tile around it has the ground */
+      /* @unstyled stat-press active: the tile around it has the ground */
+      &[data-loading] > [data-slot='stat-body'] {
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        color: var(--ui-color-text-secondary);
+
+        [data-slot='chart-series'] {
+          opacity: 0.35;
+        }
+      }
+    }
+
+    [data-slot='stat-label'] {
+      gap: 6px;
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='stat-press'] {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+      outline: none;
+    }
+
+    [data-slot='stat-body'] {
+      gap: 6px;
+    }
+
+    [data-slot='stat-value'] {
+      font-size: var(--_number);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      letter-spacing: -0.02em;
+      line-height: var(--_line);
+    }
+
+    [data-slot='stat-change'] {
+      --_ink: var(--pb-on-tonal);
+      --_tint: var(--pb-tonal);
+
+      gap: 4px 8px;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+
+      &[data-tone='success'] {
+        --_ink: var(--ui-color-success-text);
+        --_tint: var(--ui-color-success-tint);
+      }
+
+      /* Good is a round pebble. Bad has corners and more weight. */
+      &[data-tone='danger'] {
+        --_ink: var(--ui-color-danger-text);
+        --_tint: var(--ui-color-danger-tint);
+
+        font-weight: 700;
+      }
+    }
+
+    [data-slot='stat-change-icon'] {
+      display: grid;
+      place-items: center;
+      inline-size: 20px;
+      block-size: 20px;
+      border-radius: 10px;
+      background: var(--_tint);
+      color: var(--_ink);
+
+      [data-tone='danger'] > & {
+        border-radius: 5px;
+      }
+
+      > * {
+        --pb-line: 2.8;
+
+        display: block;
+        inline-size: 14px;
+        block-size: 14px;
+      }
+    }
+
+    [data-slot='stat-period'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+    }
+
+    [data-slot='stat-trend'] {
+      padding-block-start: 10px;
+
+      > [data-slot='sparkline'] {
+        inline-size: 100%;
+        block-size: 40px;
+      }
+    }
+
+    /* A mosaic. The group cuts its outer corners, however many stand beside each other. */
+    [data-slot='stat-group'] {
+      overflow: clip;
+      gap: var(--pb-gap);
+      border-radius: var(--ui-radius-lg);
+
+      > [data-slot='stat'] {
+        padding: 16px var(--pb-stone-pad);
+        background: linear-gradient(var(--_veil, transparent) 0 0) var(--_ground, var(--ui-color-surface));
+
+        &:not([data-selected], :active, [data-look]) {
+          border-radius: var(--pb-radius-inner);
+        }
+      }
+
+      /* On a stone they are a shade darker, or nobody sees them. */
+      :is([data-slot='card'], [data-slot='panel']) & > [data-slot='stat']:not([data-selected]) {
+        --_ground: color-mix(in srgb, var(--ui-color-text) 5%, var(--ui-color-surface));
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='stat-group'] {
+        border-radius: 0;
+      }
+
+      [data-slot='stat'][data-pressable],
+      [data-slot='stat-group'] > [data-slot='stat'] {
+        border: 1px solid CanvasText;
+
+        &[data-selected] {
+          border: 4px solid Highlight;
+        }
+      }
+
+      [data-slot='stat-change-icon'] {
+        border: 1px solid currentColor;
+      }
     }
   }
 }

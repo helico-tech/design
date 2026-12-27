@@ -2,7 +2,131 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A block of stones that people can put in another order. */
     [data-slot='sortable-list'] {
+      gap: var(--pb-gap);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-orientation='vertical'] > [data-slot='sortable-list-item'] {
+        &:first-child {
+          border-start-start-radius: var(--ui-radius-lg);
+          border-start-end-radius: var(--ui-radius-lg);
+        }
+
+        &:last-child {
+          border-end-start-radius: var(--ui-radius-lg);
+          border-end-end-radius: var(--ui-radius-lg);
+        }
+      }
+
+      /* Beside each other they are loose pebbles. */
+      &[data-orientation='horizontal'] {
+        gap: 8px;
+
+        > [data-slot='sortable-list-item'] {
+          min-block-size: max(var(--ui-control-md), var(--ui-target-size));
+          padding: 0 14px 0 4px;
+          border-radius: var(--ui-radius-md);
+          background: linear-gradient(var(--_veil) 0 0) var(--pb-tonal);
+          color: var(--pb-on-tonal);
+
+          &:dir(rtl) {
+            padding-inline: 4px 14px;
+          }
+        }
+      }
+    }
+
+    [data-slot='sortable-list-item'] {
+      --_veil: transparent;
+
+      gap: 8px;
+      min-block-size: max(var(--ui-row) + 4px, var(--ui-target-size));
+      padding: 6px 12px 6px 8px;
+      border-radius: var(--pb-radius-inner);
+      background: linear-gradient(var(--_veil) 0 0) var(--ui-color-surface);
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:dir(rtl) {
+        padding-inline: 8px 12px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      /* Where it came from: an empty place. */
+      &[data-dragging][data-slot] {
+        background: none;
+        box-shadow: inset 0 0 0 2px var(--ui-color-border);
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-disabled] {
+        --_veil: transparent;
+
+        /* Only the order is fixed: the names stay readable. */
+        color: var(--ui-color-text-secondary);
+      }
+
+      /* A thick round line in the gap. */
+      &[data-target]::before {
+        position: absolute;
+        z-index: 1;
+        inset: -3px 8px auto;
+        block-size: 4px;
+        border-radius: 2px;
+        background: var(--ui-color-accent);
+        content: '';
+
+        @media (forced-colors: active) {
+          background: Highlight;
+          forced-color-adjust: none;
+        }
+      }
+
+      &[data-target][data-edge='after']::before {
+        inset-block: auto -3px;
+      }
+
+      [data-orientation='horizontal'] > &[data-target][data-slot]::before {
+        inset-block: 0;
+        inset-inline: -6px auto;
+        inline-size: 4px;
+        block-size: auto;
+      }
+
+      [data-orientation='horizontal'] > &[data-target][data-slot][data-edge='after']::before {
+        inset-inline: auto -6px;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='sortable-list-handle'] {
+      color: var(--ui-color-text-secondary);
+
+      > :focus-visible,
+      [data-look='focus'] > & > * {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='sortable-list-content'] {
+      font-weight: var(--ui-weight-medium);
+
+      /* It cannot move, and its name still stands below the others. */
+      &:first-child {
+        padding-inline-start: calc(max(var(--ui-control-xs), var(--ui-target-size)) + 8px);
+      }
+
+      [data-orientation='horizontal'] > * > &:first-child {
+        padding-inline-start: 10px;
+      }
     }
   }
 }

@@ -1,8 +1,114 @@
-@layer theme, base, components, utilities;
-
+/* One filter is one block of parts that touch. Only the part below the pointer answers. */
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='filter-bar'] {
+      gap: 6px;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='filter-bar-chip'] {
+      block-size: max(var(--ui-control-sm), var(--ui-target-size));
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-raised) padding-box;
+      font-weight: var(--ui-weight-medium);
+
+      /* The buttons are as high as the place to press, which is more than fits between the edges. */
+      > button {
+        margin-block: -1px;
+      }
+
+      > [data-slot] + [data-slot] {
+        border-inline-start: 1px solid var(--ui-color-border);
+      }
+
+      > :last-child {
+        border-start-end-radius: var(--ui-radius-md);
+        border-end-end-radius: var(--ui-radius-md);
+      }
+
+      /* The mark says it without the colour. */
+      &[data-invalid] {
+        border-color: var(--ui-color-danger-text);
+
+        > [data-slot='filter-bar-value'] {
+          color: var(--ui-color-danger-text);
+          text-decoration: underline wavy 1px;
+          text-underline-offset: 3px;
+        }
+      }
+    }
+
+    [data-slot='filter-bar-field'] {
+      gap: 6px;
+      padding-inline: 7px 8px;
+      color: var(--ui-color-text);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']) {
+      padding: 0 8px;
+      border: 0 solid;
+      background: none;
+      color: var(--ui-color-text);
+      font: inherit;
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-popup-open], [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='filter-bar-test']:not(:hover, [data-popup-open], [data-look]) {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='filter-bar-remove'] {
+      display: grid;
+      place-items: center;
+      padding: 0;
+
+      &:not(:hover, [data-look]) {
+        color: var(--ui-color-text-secondary);
+      }
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+    }
+
+    [data-slot='filter-bar-end'] {
+      padding-inline: var(--ui-space-sm);
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']):is(
+        :hover,
+        [data-popup-open],
+        [data-look='hover']
+      ) {
+        outline: 1px solid Highlight;
+        outline-offset: -2px;
+      }
     }
   }
 }

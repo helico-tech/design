@@ -1,8 +1,381 @@
-@layer theme, base, components, utilities;
-
+/* The data has the ink. The grid is nearly gone, the numbers stand at the end, and only the line that people move is clear. */
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='chart'] {
+      gap: var(--ui-space-md);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-loading] [data-slot='chart-series'] {
+        opacity: 0.35;
+      }
+    }
+
+    [data-slot='chart-description'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* ---- The names ---- */
+
+    [data-slot='chart-header'] {
+      align-items: center;
+    }
+
+    [data-slot='chart-legend'] {
+      gap: 2px 20px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-slot='chart-legend-item'] {
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ui-color-text-secondary);
+      font: inherit;
+      outline: none;
+
+      /* The pill is wider than the words, so the first sign stands below the first letter of the title. */
+      button& {
+        position: relative;
+        isolation: isolate;
+        cursor: pointer;
+
+        &::before {
+          position: absolute;
+          z-index: -1;
+          inset: 0 -8px;
+          border-radius: var(--ui-radius-full);
+          content: '';
+        }
+
+        &:is(:hover, [data-look='hover']) {
+          color: var(--ui-color-text);
+
+          &::before {
+            background: var(--ui-color-hover);
+          }
+        }
+
+        &:is(:active, [data-look='active'])::before {
+          background: var(--ui-color-active);
+        }
+
+        &:is(:focus-visible, [data-look='focus'])::before {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -1px;
+        }
+      }
+
+      /* Hidden: a line through the name, and only the edge of its sign. */
+      &[data-struck] {
+        > [data-slot='chart-legend-label'] {
+          text-decoration: line-through;
+        }
+
+        > [data-slot='chart-key'] {
+          opacity: 0.4;
+        }
+      }
+    }
+
+    [data-slot='chart-legend-value'] {
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='chart-key'] {
+      &[data-mark='line'],
+      &[data-mark='point'] {
+        inline-size: 10px;
+        block-size: 10px;
+      }
+
+      &[data-mark='area'],
+      &[data-mark='bar'] {
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 2px;
+        background: var(--ui-category-line);
+      }
+
+      /* As in the chart: a line with a paler ground below it, and points that show each other. */
+      &[data-mark='area'] {
+        background:
+          linear-gradient(var(--ui-category-line) 0 0) top / 100% 3px no-repeat,
+          color-mix(in srgb, var(--ui-category-line) 40%, transparent);
+      }
+
+      &[data-mark='point'] {
+        fill-opacity: 0.8;
+      }
+    }
+
+    [data-slot='chart-key-shape'],
+    [data-slot='chart-dot-shape'] {
+      inline-size: 10px;
+      block-size: 10px;
+      fill: var(--ui-category-line);
+    }
+
+    /* ---- The room of the data ---- */
+
+    /* The names of rows stand before them. Numbers stand at the end, where the last value is. */
+    [data-slot='chart-view']:not(
+      :has([data-slot='heatmap-cell'], [data-slot='funnel-chart-bar'], [data-orientation='horizontal'])
+    ) {
+      grid-template: 'top top' auto 'plot y' minmax(0, 1fr) 'x .' auto 'below .' auto / minmax(0, 1fr) auto;
+
+      > [data-slot='chart-axis-title'][data-axis='y'] {
+        text-align: end;
+      }
+
+      > [data-slot='chart-axis'][data-axis='y'] {
+        margin-inline: 8px 0;
+      }
+
+      > [data-axis='y'] > [data-slot='chart-axis-label'] {
+        justify-self: start;
+        text-align: start;
+      }
+    }
+
+    [data-slot='chart-axis'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+
+      &[data-axis='x'] {
+        margin-block-start: 6px;
+      }
+
+      &[data-axis='y'] {
+        margin-inline-end: 8px;
+      }
+    }
+
+    [data-slot='chart-axis-title'] {
+      padding-block: 4px 0;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+
+      &[data-axis='y'] {
+        padding-block: 0 8px;
+      }
+    }
+
+    [data-slot='chart-plot'] {
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 3px;
+      }
+    }
+
+    [data-slot='chart-grid-line'] {
+      stroke: var(--ui-color-separator);
+      stroke-dasharray: 2 4;
+
+      &[data-zero] {
+        stroke: var(--ui-color-border);
+        stroke-dasharray: none;
+      }
+    }
+
+    [data-slot='chart-series'] {
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-dimmed] {
+        opacity: 0.25;
+      }
+    }
+
+    [data-slot='chart-threshold'] {
+      --_ink: var(--ui-color-text-secondary);
+
+      color: var(--_ink);
+
+      &[data-tone='success'] {
+        --_ink: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_ink: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_ink: var(--ui-color-danger-text);
+      }
+
+      &[data-axis='y'] {
+        margin-block-start: -0.5px;
+        border-block-start: 1px dashed;
+      }
+
+      &[data-axis='x'] {
+        margin-left: -0.5px;
+        border-left: 1px dashed;
+      }
+    }
+
+    [data-slot='chart-threshold-label'] {
+      padding: 0 4px;
+      /* The air around it is a part of it, or it would not fit in a small plot. */
+      border: 2px solid transparent;
+      border-radius: calc(var(--ui-radius-sm) + 2px);
+      background: color-mix(in srgb, var(--lb-ground, var(--ui-color-surface)) 80%, transparent) padding-box;
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='chart-range'] {
+      background: color-mix(in srgb, var(--ui-color-accent) 9%, transparent);
+
+      &[data-axis='x'] {
+        box-shadow:
+          inset 1px 0 0 var(--ui-color-focus),
+          inset -1px 0 0 var(--ui-color-focus);
+      }
+
+      &[data-axis='y'] {
+        box-shadow:
+          inset 0 1px 0 var(--ui-color-focus),
+          inset 0 -1px 0 var(--ui-color-focus);
+      }
+
+      &[data-dragging] {
+        background: color-mix(in srgb, var(--ui-color-accent) 16%, transparent);
+      }
+    }
+
+    [data-slot='chart-crosshair'] {
+      background: var(--ui-color-border-control);
+
+      &[data-axis='x']:not([data-band]) {
+        inline-size: 1px;
+        margin-left: -0.5px;
+      }
+
+      &[data-axis='y']:not([data-band]) {
+        block-size: 1px;
+        margin-block-start: -0.5px;
+      }
+
+      &[data-band] {
+        border-radius: var(--ui-radius-sm);
+        background: var(--ui-color-hover);
+      }
+    }
+
+    /* Lifted off its line by an edge of the ground. */
+    [data-slot='chart-dot-shape'] {
+      overflow: visible;
+      stroke: var(--lb-ground, var(--ui-color-surface));
+      stroke-width: 2px;
+      paint-order: stroke;
+    }
+
+    /* ---- What the pointer tells ---- */
+
+    [data-slot='chart-tooltip'] {
+      min-inline-size: 132px;
+      padding: 8px 10px;
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='chart-tooltip-title'] {
+      margin-block-end: 4px;
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='chart-tooltip-row'] {
+      gap: 6px;
+      min-block-size: 20px;
+
+      /* Paler words would be hard to read, so the row of the pointer is the only one in full ink. */
+      &[data-dimmed] {
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        color: var(--ui-color-text-secondary);
+
+        > [data-slot='chart-key'] {
+          opacity: 0.5;
+        }
+
+        > [data-slot='chart-tooltip-value'] {
+          color: inherit;
+          font-weight: var(--ui-weight-regular);
+        }
+      }
+    }
+
+    /* @unstyled chart-tooltip-label: the tooltip has its letters */
+    [data-slot='chart-tooltip-value'] {
+      padding-inline-start: 12px;
+      font-weight: var(--ui-weight-medium);
+    }
+
+    /* ---- Without colours ---- */
+
+    @media (prefers-contrast: more), print {
+      [data-slot='chart-key']:is([data-mark='area'], [data-mark='bar']) {
+        outline: 1px solid var(--ui-category-line);
+        background: var(--ui-category-texture);
+        color: var(--ui-category-line);
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='chart-key-shape'], [data-slot='chart-dot-shape']) {
+        fill: CanvasText;
+        stroke: Canvas;
+      }
+
+      [data-slot='chart-key']:is([data-mark='area'], [data-mark='bar']) {
+        inline-size: 12px;
+        block-size: 12px;
+        outline: 1px solid CanvasText;
+        background: var(--ui-category-texture);
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='chart-crosshair'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+
+        &[data-band] {
+          outline: 1px solid CanvasText;
+          background: none;
+        }
+      }
+
+      [data-slot='chart-range'] {
+        border: 0 solid Highlight;
+
+        &[data-axis='x'] {
+          border-inline-width: 2px;
+        }
+
+        &[data-axis='y'] {
+          border-block-width: 2px;
+        }
+      }
+
+      [data-slot='chart-grid-line'] {
+        stroke: CanvasText;
+        stroke-opacity: 0.35;
+      }
     }
   }
 }

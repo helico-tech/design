@@ -1,8 +1,84 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='bar-chart-bar'] {
+      background: var(--ui-category-line) padding-box;
+
+      &[data-orientation='vertical'] {
+        --_free: 2px 2px 0 0;
+        --_start: 1px 0 0;
+
+        &[data-negative] {
+          --_free: 0 0 2px 2px;
+          --_start: 0 0 1px;
+        }
+      }
+
+      &[data-orientation='horizontal'] {
+        --_free: 0 2px 2px 0;
+        --_start: 0 1px 0 0;
+
+        &:is([data-negative]:dir(ltr), :not([data-negative]):dir(rtl)) {
+          --_free: 2px 0 0 2px;
+          --_start: 0 0 0 1px;
+        }
+      }
+
+      /* Two parts of one bar are apart by a line of the ground. */
+      &:not([data-end]) {
+        border: 0 solid transparent;
+        border-width: var(--_start);
+      }
+
+      &[data-end] {
+        border-radius: var(--_free);
+      }
+
+      /* An edge in ink, with air between. */
+      &[data-selected] {
+        outline: 2px solid var(--ui-color-text);
+        outline-offset: 1px;
+      }
+    }
+
+    [data-slot='bar-chart-value'] {
+      padding: 1px 6px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+
+      [data-orientation='vertical'] > & {
+        padding: 4px 0;
+      }
+
+      [data-selected] > & {
+        color: var(--ui-color-text);
+      }
+    }
+
+    @media (prefers-contrast: more), (forced-colors: active), print {
+      [data-slot='bar-chart-bar'][data-slot] {
+        border: 1px solid var(--ui-category-line);
+        background: var(--ui-category-texture);
+        color: var(--ui-category-line);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='bar-chart-bar'][data-slot] {
+        border-color: CanvasText;
+        color: CanvasText;
+        forced-color-adjust: none;
+
+        &[data-selected] {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='bar-chart-value'] {
+        color: CanvasText;
+      }
     }
   }
 }

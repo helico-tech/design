@@ -1,8 +1,119 @@
+/* Each row is a long pebble that fills up. */
 @layer theme, base, components, utilities;
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='bar-list'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='bar-list-rows'] {
+      gap: 4px 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-slot='bar-list-item'] {
+      --_line: var(--ui-category-line, var(--pb-on-tonal));
+      --_part: 24%;
+      --_veil: transparent;
+
+      min-block-size: max(var(--ui-row-md) + 4px, var(--ui-target-size));
+      padding: 4px 14px;
+      border-radius: 20px;
+      background: linear-gradient(var(--_veil) 0 0) color-mix(in srgb, var(--ui-color-text) 4%, transparent);
+
+      &:not([data-color]) {
+        --_line: var(--pb-on-tonal);
+        --_part: 14%;
+      }
+
+      &[data-pressable] {
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']) {
+          --_veil: var(--ui-color-hover);
+        }
+      }
+
+      /* Lime, with a clear edge. */
+      &[data-selected] {
+        --_line: var(--pb-on-lime);
+        --_part: 24%;
+
+        background: var(--pb-lime);
+        box-shadow: inset 0 0 0 2px var(--_line);
+        color: var(--pb-on-lime);
+
+        > [data-slot='bar-list-label'] {
+          font-weight: var(--ui-weight-strong);
+        }
+      }
+
+      &:is(:has(> * > [data-slot='bar-list-link']:is(:focus-visible, [data-look='focus'])), [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='bar-list-bar'] {
+      min-inline-size: min(8px, var(--ui-part, 0) * 9999px);
+      border-radius: 20px;
+      background: color-mix(in srgb, var(--_line) var(--_part), transparent);
+    }
+
+    [data-slot='bar-list-link'] {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      text-decoration: none;
+      cursor: pointer;
+      outline: none;
+    }
+
+    [data-slot='bar-list-value'] {
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='bar-list-actions'] {
+      gap: 4px;
+
+      @media (hover: hover) {
+        [data-slot='bar-list-item']:not(:hover, :focus-within, [data-look]) > & > :not([data-pressed]) {
+          opacity: 0;
+        }
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      [data-slot='bar-list-item'] {
+        --_part: 40%;
+
+        box-shadow: inset 0 0 0 1px var(--ui-color-border-control);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='bar-list-item'] {
+        border-radius: 0;
+      }
+
+      [data-slot='bar-list-bar'] {
+        border-block-end: 4px solid CanvasText;
+        border-radius: 0;
+      }
+
+      [data-slot='bar-list-item'][data-selected] {
+        outline: 3px solid Highlight;
+        outline-offset: -1px;
+      }
     }
   }
 }

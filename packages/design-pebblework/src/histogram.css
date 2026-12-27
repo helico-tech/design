@@ -3,6 +3,43 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='histogram-bar'] {
+      border-inline: 0.5px solid transparent;
+      border-radius: 2px;
+      background: var(--ui-category-line) padding-box;
+
+      &[data-end] {
+        border-radius: 5px 5px 2px 2px;
+      }
+
+      /* More ink. The ground behind the chosen part has its edges too. */
+      &[data-selected] {
+        background-color: color-mix(in oklab, var(--ui-category-line) 60%, var(--ui-color-text));
+      }
+    }
+
+    @media (prefers-contrast: more), (forced-colors: active), print {
+      [data-slot='histogram-bar'] {
+        outline: 1px solid var(--ui-category-line);
+        outline-offset: -1px;
+        background: var(--ui-category-texture);
+        color: var(--ui-category-line);
+
+        &[data-selected] {
+          background: var(--ui-category-line);
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='histogram-bar'] {
+        outline-color: CanvasText;
+        color: CanvasText;
+        forced-color-adjust: none;
+
+        &[data-selected] {
+          background: Highlight;
+        }
+      }
     }
   }
 }
