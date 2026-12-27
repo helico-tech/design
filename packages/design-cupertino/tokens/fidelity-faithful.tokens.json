@@ -87,6 +87,10 @@
   },
   "ui": {
     "color": {
+      "link": {
+        "$type": "color",
+        "$value": "{cup.faithful-link}"
+      },
       "text-secondary": {
         "$type": "color",
         "$value": "{cup.faithful-secondary}"

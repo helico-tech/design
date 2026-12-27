@@ -19,6 +19,11 @@ describe.each(designs)('Progress in $id', (design) => {
     await expect.element(progress).toHaveAttribute('data-complete');
   });
 
+  test('without a number the line takes the whole width', async () => {
+    await renderIn(design, <Progress aria-label="Sending" value={40} showValue="none" style={{ inlineSize: 180 }} />);
+    expect(slot('progress-track').getBoundingClientRect().width).toBeCloseTo(180, 0);
+  });
+
   test('people see the label', async () => {
     await renderIn(design, <Progress label="Sending the list" value={3} />);
     expect(getComputedStyle(slot('progress-label')).clipPath).toBe('none');

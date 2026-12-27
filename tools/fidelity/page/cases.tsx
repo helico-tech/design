@@ -3,10 +3,13 @@ import {
   Checkbox,
   type ControlSize,
   IconButton,
+  Link,
   NumberField,
+  Progress,
   RadioGroup,
   SegmentedControl,
   Select,
+  Separator,
   Slider,
   Switch,
   Text,
@@ -288,6 +291,34 @@ const steppers = (
   origin,
 }));
 
+/** 60 of 100, as in the captures. */
+const progress: readonly FidelityCase[] = [
+  {
+    native: 'progressBar.determinate.regular.normal',
+    component: 'progress',
+    element: <Progress aria-label="Bar" value={60} showValue="none" style={{ inlineSize: 180 }} />,
+    origin: { x: 20, y: 26 },
+  },
+  {
+    native: 'progressBar.determinate.small.normal',
+    component: 'progress',
+    element: <Progress aria-label="Bar" value={60} showValue="none" size="sm" style={{ inlineSize: 180 }} />,
+    origin: { x: 20, y: 24 },
+  },
+  {
+    native: 'spinner.determinate.regular.normal',
+    component: 'progress',
+    element: <Progress aria-label="Ring" value={60} showValue="none" shape="ring" size="lg" />,
+    origin: { x: 20, y: 20 },
+  },
+  {
+    native: 'spinner.determinate.small.normal',
+    component: 'progress',
+    element: <Progress aria-label="Ring" value={60} showValue="none" shape="ring" />,
+    origin: { x: 20, y: 20 },
+  },
+];
+
 /** Everything in `ui` that has a capture we can trust. What has none is in `src/skip.ts`, with the reason. */
 export const cases: readonly FidelityCase[] = [
   ...buttons('push'),
@@ -378,6 +409,23 @@ export const cases: readonly FidelityCase[] = [
   ...sliders(),
   ...segments(),
   ...steppers,
+  ...progress,
+  {
+    native: 'box.separator.regular.normal',
+    component: 'separator',
+    element: <Separator style={{ inlineSize: 200 }} />,
+    origin: { x: 20, y: 21.5 },
+  },
+  {
+    native: 'label.link.regular.normal',
+    component: 'link',
+    element: (
+      <Link href="#link" appearance="quiet">
+        Link
+      </Link>
+    ),
+    origin: { x: 22, y: 20 },
+  },
 
   {
     native: 'label.body.regular.normal',

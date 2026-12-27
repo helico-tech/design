@@ -7,6 +7,10 @@
       --_high: 6px;
       --_ring: 16px;
 
+      /* In parts of a ring of 32. A line of 5 pixels, as on a Mac. */
+      --_line: 10;
+      --_radius: 11px;
+
       grid-template-columns: minmax(4em, 1fr) minmax(2.6em, auto);
       gap: 5px 8px;
       color: var(--ui-color-text);
@@ -24,6 +28,8 @@
       &[data-size='lg'] {
         --_high: 8px;
         --_ring: 32px;
+        --_line: 5;
+        --_radius: 13.5px;
       }
 
       &[data-shape='ring'] {
@@ -88,8 +94,9 @@
 
     [data-slot='progress-ring-rest'],
     [data-slot='progress-ring-value'] {
+      r: var(--_radius);
       stroke: var(--cup-slider-rest);
-      stroke-width: 5.5;
+      stroke-width: var(--_line);
 
       @media (forced-colors: active) {
         stroke: GrayText;

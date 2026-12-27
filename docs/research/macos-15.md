@@ -52,7 +52,7 @@ MEASURED (`output/colors.json`; these semantic colours did not change with the n
 | `--label-2` | `/.498` (ship `.55` for contrast, see `macos-hig.md` 5.3) | `/.549` |
 | `--label-3` disabled, placeholder | `/.259` | `/.247` |
 | `--label-4` | `/.098` | `/.098` |
-| `--separator` | `rgb(0 0 0/.10)` | `rgb(255 255 255/.12)` |
+| `--separator` | `rgb(0 0 0/.10)` | `rgb(255 255 255/.10)` (C:box.separator) |
 | `--fill-1 .. 5` | black `.098 .078 .047 .027 .008` | white, same |
 | `--row-stripe` | `#F4F5F5` | `rgb(255 255 255/.047)` = `#292929` |
 | `--link` | `#0068DA` | `#419CFF` |

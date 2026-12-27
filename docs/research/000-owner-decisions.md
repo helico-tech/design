@@ -28,5 +28,5 @@ These come from the repo owner. They override any recommendation in the other re
    - Six designs in total. The order is Cupertino, Switchyard, Lampblack, then these three.
    - Each is a design package only, under the same rules as decision 6: original name, no names, logos, fonts or artwork of the companies behind the inspiration.
    - The drawings in `.shots/idea-*` are the target for the look.
-   - Puttywork: the owner finds it "also fun as a joke". Our reading: an optional extra, built last. Until the owner says otherwise it is not one of the designs that every component must support, and no work waits for it.
-   - Stonecourse and Latefinal were not chosen. Their briefs stay in `more-designs.md`.
+   - Puttywork is not built. The owner first called it "also fun as a joke", and dropped it on 2026-12-27: "not needed".
+   - Stonecourse and Latefinal were not chosen either. The briefs of all three stay in `more-designs.md`.
