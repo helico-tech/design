@@ -1,8 +1,101 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* At the bottom, on the side where the eyes end. The newest lies nearest to the corner. */
+    [data-slot='toast-viewport'] {
+      inset-block-end: 16px;
+      inset-inline-end: 16px;
+      flex-direction: column-reverse;
+      gap: var(--ui-space-sm);
+      inline-size: min(368px, 100% - 32px);
+    }
+
+    /* Grey for every tone: a small picture says what it is. */
     [data-slot='toast'] {
+      --_glyph: var(--ui-color-text-secondary);
+
+      gap: 10px;
+      min-block-size: 44px;
+      padding: 9px 7px 9px 13px;
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &:dir(rtl) {
+        padding-inline: 13px 7px;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &[data-tone='info'] {
+        --_glyph: var(--ui-color-info-text);
+      }
+
+      &[data-tone='success'] {
+        --_glyph: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_glyph: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_glyph: var(--ui-color-danger-text);
+      }
+
+      /* Full ink, as in a button that is busy. */
+      &[data-loading] {
+        --_glyph: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='toast-icon'] {
+      display: inline-flex;
+      flex: none;
+      align-self: start;
+      margin-block-start: 4px;
+      color: var(--_glyph);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+    }
+
+    /* One line, perhaps with a button that is higher than the words: all of it in the middle. */
+    [data-slot='toast']:not(:has([data-slot='toast-description']))
+      > :is([data-slot='toast-icon'], [data-slot='toast-close']) {
+      align-self: center;
+      margin-block: 0;
+    }
+
+    [data-slot='toast-title'] {
+      padding-block: 3px;
+      font-weight: var(--ui-weight-medium);
+
+      &:not(:last-child) {
+        padding-block-end: 0;
+      }
+    }
+
+    [data-slot='toast-description'] {
+      padding-block-end: 3px;
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='toast-action'] {
+      margin-inline-end: 2px;
+    }
+
+    [data-slot='toast-close'] {
+      align-self: start;
+      margin-inline-start: -4px;
+
+      > [data-slot='icon-button'] {
+        --_size: 24px;
+      }
     }
   }
 }

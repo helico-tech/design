@@ -3,6 +3,79 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='image'] {
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+    }
+
+    [data-slot='image-frame'] {
+      border-radius: 8px;
+      background: var(--cup-tile);
+
+      /* An edge of half a pixel over the picture, so that a light one does not run into the page. */
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 0.5px var(--ui-color-border);
+        content: '';
+        pointer-events: none;
+      }
+
+      [data-flush] > & {
+        border-radius: 0;
+
+        &::after {
+          content: none;
+        }
+      }
+
+      /* At the top of a card it follows the corners of the card. */
+      [data-slot='card-body']:first-child > [data-flush]:first-child > & {
+        border-start-start-radius: var(--ui-radius-lg);
+        border-start-end-radius: var(--ui-radius-lg);
+      }
+
+      [data-loading] > & {
+        background: var(--ui-color-active);
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='image-picture'] {
+      [data-loading] & {
+        color: transparent;
+      }
+
+      /* All of it shows, so the ground beside it is part of the picture. */
+      [data-fit='contain'] & {
+        padding: 8px;
+      }
+    }
+
+    [data-slot='image-fallback'] {
+      gap: 5px;
+      padding: 8px 12px;
+      color: var(--ui-color-text-secondary);
+      font-size: 12px;
+      line-height: 15px;
+
+      [data-empty] & > [data-slot='icon'] {
+        flex: none;
+        inline-size: 20px;
+        block-size: 20px;
+      }
+    }
+
+    [data-slot='image-caption'] {
+      margin-block-start: 8px;
+      color: var(--ui-color-text-secondary);
+      font-size: 12px;
+      line-height: 16px;
+      text-align: center;
+      text-wrap-style: balance;
     }
   }
 }

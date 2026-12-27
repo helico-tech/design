@@ -2,7 +2,254 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* White paper below a bar that lets the page through: a plain blur, as below the title of a Mac window. */
     [data-slot='site-shell'] {
+      background: var(--ui-color-surface);
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+    }
+
+    [data-slot='site-shell-skip-link'] {
+      padding: 6px 12px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-link);
+
+      &:is(:hover, [data-look='hover']) {
+        text-decoration: underline;
+      }
+
+      &:is(:active, [data-look='active']) {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+    }
+
+    [data-slot='site-shell-header'] {
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-surface);
+
+      [data-sticky] > & {
+        background: var(--cup-site-bar);
+        backdrop-filter: var(--cup-backdrop);
+      }
+    }
+
+    [data-slot='site-shell-bar'] {
+      column-gap: 16px;
+      min-block-size: var(--ui-toolbar-height);
+      max-inline-size: 1080px;
+      margin-inline: auto;
+      padding: 6px max(20px, var(--ui-pane-padding));
+    }
+
+    /* The links in the middle of the window, whatever stands beside them. */
+    @container ui-site (inline-size >= 44rem) {
+      [data-slot='site-shell-bar']:has(> [data-slot='site-shell-nav']) {
+        display: grid;
+        grid-template-columns: minmax(8rem, 1fr) auto minmax(min-content, 1fr);
+      }
+
+      [data-slot='site-shell-actions'] {
+        justify-self: end;
+      }
+    }
+
+    [data-slot='site-shell-brand'] {
+      gap: 7px;
+      margin-inline-start: -4px;
+      padding-inline: 4px;
+      border-radius: var(--ui-radius-md);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      letter-spacing: -0.01em;
+      line-height: 18px;
+    }
+
+    [data-slot='site-shell-logo'] {
+      color: var(--ui-color-brand-text);
+
+      > :is(svg, img, [data-slot='icon']) {
+        inline-size: 20px;
+        block-size: 20px;
+      }
+    }
+
+    [data-slot='site-shell-nav'] > ul {
+      gap: 2px;
+      justify-content: center;
+    }
+
+    [data-slot='site-shell-link'] {
+      padding: 2px 10px;
+      border-radius: var(--ui-radius-lg);
+      color: var(--ui-color-text-secondary);
+
+      &[data-selected] {
+        background: var(--cup-tile);
+        color: var(--ui-color-text);
+
+        @media (forced-colors: active) {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+      }
+    }
+
+    /* Everything here that people follow. */
+    :is([data-slot='site-shell-link'], [data-slot='site-shell-brand'], [data-slot='site-shell-contents-link']) {
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+    }
+
+    /* The name is as dark already, so it gets a line. */
+    [data-slot='site-shell-brand']:is(:hover, [data-look='hover']) {
+      text-decoration: underline 1px var(--ui-color-border-control);
+      text-underline-offset: 0.2em;
+    }
+
+    [data-slot='site-shell-actions'] {
+      gap: var(--ui-space-sm);
+    }
+
+    [data-slot='site-shell-menu-list'] {
+      gap: 0;
+      margin-inline: -8px;
+
+      > li:not(:first-child) {
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      [data-slot='site-shell-link'] {
+        min-block-size: 44px;
+        padding-inline: 8px;
+        color: var(--ui-color-text);
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+
+        &[data-selected] {
+          font-weight: var(--ui-weight-strong);
+        }
+      }
+    }
+
+    /* The headings of this page, in small letters beside the text. A line shows where the eyes are. */
+    [data-slot='site-shell-contents'] {
+      inline-size: 220px;
+      padding: 48px 20px 24px 0;
+
+      &:dir(rtl) {
+        padding-inline: 0 20px;
+      }
+
+      & ul {
+        border-inline-start: 1px solid var(--ui-color-separator);
+      }
+    }
+
+    [data-slot='site-shell-contents-title'] {
+      margin-block-end: 8px;
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='site-shell-contents-link'] {
+      position: relative;
+      padding: 4px 8px 4px 12px;
+      border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
+      color: var(--ui-color-text-secondary);
+      font-size: 12px;
+      line-height: 16px;
+
+      &:dir(rtl) {
+        padding-inline: 12px 8px;
+        border-radius: var(--ui-radius-sm) 0 0 var(--ui-radius-sm);
+      }
+
+      &[data-level='3'] {
+        padding-inline-start: 24px;
+      }
+
+      &[data-selected] {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-medium);
+
+        &::before {
+          position: absolute;
+          inset-block: 4px;
+          inset-inline-start: -2px;
+          inline-size: 3px;
+          border-radius: 2px;
+          background: var(--ui-color-accent);
+          content: '';
+
+          @media (forced-colors: active) {
+            forced-color-adjust: none;
+            background: Highlight;
+          }
+        }
+      }
+    }
+
+    /* The headings stay near the text, also in a wide window. */
+    [data-slot='site-shell-body']:has(> [data-slot='site-shell-contents']) {
+      inline-size: 100%;
+      max-inline-size: 1080px;
+      margin-inline: auto;
+    }
+
+    [data-slot='site-shell-main'] {
+      padding-block: 48px 72px;
+
+      @container ui-site (inline-size < 44rem) {
+        padding-block: 28px 56px;
+      }
+    }
+
+    /* The end of the page is the grey of a window, in small letters. */
+    [data-slot='site-shell-footer'] {
+      padding: 20px max(20px, var(--ui-pane-padding), (100% - 1080px) / 2 + max(20px, var(--ui-pane-padding)));
+      border-block-start: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-canvas);
+      color: var(--ui-color-text-secondary);
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    [data-slot='site-shell-footer-content'] {
+      gap: 4px 20px;
+    }
+
+    [data-slot='site-shell-note'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &:not(:first-child) {
+        margin-block-start: 14px;
+        padding-block-start: 14px;
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
     }
   }
 }

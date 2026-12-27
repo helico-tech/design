@@ -36,6 +36,11 @@
         }
       }
 
+      /* Its submenu is open, and the arrow keys are in there. */
+      &[data-popup-open]:not([data-highlighted]) {
+        background: var(--ui-color-hover);
+      }
+
       &[data-disabled] {
         background: none;
         color: var(--ui-color-text-disabled);
@@ -91,6 +96,21 @@
       }
     }
 
+    [data-slot='menu-item-arrow'] {
+      display: inline-flex;
+      margin-inline: auto -2px;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      :is([data-highlighted], [data-disabled]) > & {
+        color: inherit;
+      }
+    }
+
     [data-slot='menu-separator'] {
       block-size: 1px;
       margin: 3px -3px;
@@ -112,6 +132,11 @@
     @media (forced-colors: active) {
       [data-slot='menu-separator'] {
         background: CanvasText;
+      }
+
+      [data-slot='menu-item'][data-popup-open] {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
       }
 
       [data-slot='menu-item'][data-highlighted] {

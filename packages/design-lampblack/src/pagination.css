@@ -1,8 +1,96 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Quiet numbers in a row. Only the open one has a ground. */
     [data-slot='pagination'] {
+      display: flex;
+      justify-content: center;
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='pagination-list'] {
+      /* Without room it gets smaller than its numbers, and then they go away. */
+      min-inline-size: 0;
+      gap: 2px;
+    }
+
+    :is([data-slot='pagination-page'], [data-slot='pagination-step']) {
+      min-inline-size: max(28px, var(--ui-target-size));
+      min-block-size: max(28px, var(--ui-target-size));
+      padding-inline: 7px;
+      border: 1px solid transparent;
+      border-radius: var(--lb-radius-control);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease-standard),
+        color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--lb-fill-hover);
+        color: var(--ui-color-text);
+        transition-duration: 0s;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--lb-fill-active);
+        color: var(--ui-color-text);
+        transition-duration: 0s;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 0;
+      }
+    }
+
+    [data-slot='pagination-page'][data-selected] {
+      border-color: var(--lb-on-edge);
+      background: var(--lb-fill-active);
+      color: var(--ui-color-text);
+
+      &:is(:active, [data-look='active']) {
+        background: color-mix(in srgb, currentColor 20%, transparent);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+
+    [data-slot='pagination-step'] {
+      padding-inline: 0;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+
+        @media (forced-colors: active) {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='pagination-gap'] {
+      min-inline-size: 20px;
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='pagination-summary'] {
+      padding-inline: 10px;
+      color: var(--ui-color-text-secondary);
+      white-space: nowrap;
     }
   }
 }

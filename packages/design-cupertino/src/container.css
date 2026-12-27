@@ -3,6 +3,33 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='container'] {
+      max-inline-size: 1080px;
+      padding-inline: max(20px, var(--ui-pane-padding));
+
+      &[data-width='prose'] {
+        /* A line of 70 letters of a story, and the room beside it. */
+        max-inline-size: 660px;
+      }
+
+      &[data-width='form'] {
+        max-inline-size: 480px;
+      }
+
+      &[data-width='wide'] {
+        max-inline-size: 1360px;
+      }
+
+      &[data-width='full'] {
+        max-inline-size: none;
+      }
+
+      &[data-padding='none'] {
+        padding-inline: 0;
+      }
+
+      &[data-padding='lg'] {
+        padding-inline: clamp(20px, 5cqi, 48px);
+      }
     }
   }
 }

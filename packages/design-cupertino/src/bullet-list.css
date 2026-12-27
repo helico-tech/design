@@ -3,6 +3,47 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='bullet-list'] {
+      column-gap: 8px;
+      row-gap: 6px;
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      /* A list in a list stands close to the words above it. */
+      [data-slot='bullet-list-content'] > & {
+        margin-block-start: 6px;
+      }
+    }
+
+    /* @unstyled bullet-list-item: only a place for its two parts */
+    [data-slot='bullet-list-marker'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-marker='bullet'] > * > & {
+        align-self: start;
+        inline-size: 4px;
+        block-size: 4px;
+        margin-block-start: 6px;
+        margin-inline-start: 4px;
+        border-radius: var(--ui-radius-full);
+        background: currentColor;
+
+        @media (forced-colors: active) {
+          background: CanvasText;
+        }
+      }
+
+      [data-marker='number'] > * > & {
+        font-variant-numeric: tabular-nums;
+      }
+
+      [data-marker='check'] > * > & {
+        color: var(--ui-color-accent-text);
+
+        > [data-slot='icon'] {
+          inline-size: 13px;
+          block-size: 13px;
+          vertical-align: -2px;
+        }
+      }
     }
   }
 }

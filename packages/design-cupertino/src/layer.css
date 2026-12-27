@@ -108,12 +108,62 @@
       }
     }
 
-    [data-slot='layer-arrow'] path {
-      fill: var(--cup-menu-tint);
-      stroke: var(--ui-color-separator);
+    /*
+     * A popover and a hover card. A solid ground: a see-through arrow would show the shadow of its own panel. It grows out
+     * of its arrow.
+     */
+    [data-layer='panel'] {
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-overlay);
+      backdrop-filter: none;
+      transform-origin: var(--transform-origin);
+      transition:
+        scale var(--ui-duration-base) var(--ui-ease-emphasized),
+        opacity var(--ui-duration-fast) linear;
 
-      @media (forced-colors: active) {
-        stroke: CanvasText;
+      &[data-starting-style] {
+        scale: 0.9;
+        opacity: 0;
+      }
+
+      /* Room for the arrow, so that it points at the button and does not lie on it. */
+      &[data-side] {
+        max-block-size: calc(var(--available-height) - 7px);
+        margin: 7px 0 0;
+      }
+
+      &[data-side='top'] {
+        margin: 0 0 7px;
+      }
+
+      &[data-side='left'],
+      &[data-side='inline-start'] {
+        margin: 0;
+        margin-inline-end: 7px;
+      }
+
+      &[data-side='right'],
+      &[data-side='inline-end'] {
+        margin: 0;
+        margin-inline-start: 7px;
+      }
+
+      /* A panel has a light rim inside its dark one. The arrow lies on both and takes them round its point. */
+      > [data-slot='layer-arrow'] svg {
+        filter: drop-shadow(0 0 0.5px var(--cup-popover-shade));
+        translate: 0 1px;
+      }
+
+      > [data-slot='layer-arrow'] path {
+        fill: var(--ui-color-overlay);
+        stroke: var(--cup-popover-line);
+        /* Its feet lie inside the panel, and there it has no line. */
+        stroke-dasharray: 0 4px 17.4px 99px;
+
+        @media (forced-colors: active) {
+          fill: Canvas;
+          stroke: CanvasText;
+        }
       }
     }
   }

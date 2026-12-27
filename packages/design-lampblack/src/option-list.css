@@ -1,8 +1,180 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* The rows of a menu, with the mark at the end. */
     [data-slot='option-list'] {
+      padding: 3px;
+      scroll-padding-block: 3px;
+      scrollbar-width: thin;
+
+      &:empty {
+        padding: 0;
+      }
+    }
+
+    [data-slot='option-group'] {
+      + [data-slot='option-group'] {
+        margin-block-start: 3px;
+        margin-inline: -3px;
+        padding: 3px 3px 0;
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+    }
+
+    [data-slot='option-group-label'] {
+      padding: 7px var(--ui-space-sm) var(--ui-space-xs);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='option'] {
+      --lb-option-gap: var(--ui-space-sm);
+
+      gap: var(--lb-option-gap);
+      min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+      padding: 5px var(--ui-space-sm);
+      border-radius: var(--ui-radius-md);
+
+      /* Full ink, beside others that are a little softer. */
+      &[data-selected] [data-slot='option-label'] {
+        font-weight: var(--ui-weight-medium);
+      }
+
+      &[data-highlighted] {
+        outline: 1px solid var(--lb-on-edge);
+        outline-offset: -1px;
+        background: var(--ui-color-active);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+
+        &[data-highlighted] {
+          background: var(--ui-color-hover);
+        }
+      }
+
+      @media (forced-colors: active) {
+        &[data-highlighted] {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &[data-disabled][data-highlighted] {
+          background: none;
+          outline: 1px solid GrayText;
+        }
+      }
+    }
+
+    [data-slot='option-indicator'] {
+      order: 1;
+      margin-inline-end: -2px;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    [data-slot='option-icon'] {
+      display: inline-flex;
+      flex: none;
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* All names start on one line, also the ones without a picture. */
+    [data-slot='option-list']:has([data-slot='option-icon'])
+      [data-slot='option']:not(:has(> [data-slot='option-icon']))
+      > [data-slot='option-text'] {
+      padding-inline-start: calc(var(--ui-icon-sm) + var(--lb-option-gap));
+    }
+
+    [data-slot='option-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='option-end'] {
+      gap: 2px;
+      margin-inline-start: 12px;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      /* A cap for each key. */
+      > [data-slot='option-key'] {
+        display: inline-flex;
+        justify-content: center;
+        min-inline-size: 18px;
+        padding-inline: 3px;
+        border: 1px solid var(--ui-color-border);
+        border-radius: var(--ui-radius-sm);
+        font-size: var(--ui-text-ui-xs);
+        font-weight: var(--ui-weight-medium);
+        line-height: 16px;
+
+        @media (forced-colors: active) {
+          border-color: currentColor;
+        }
+      }
+    }
+
+    :is([data-highlighted], [data-disabled]) > :is([data-slot='option-icon'], [data-slot='option-end']) {
+      color: inherit;
+    }
+
+    [data-disabled] > [data-slot='option-text'] > [data-slot='option-description'] {
+      color: inherit;
+    }
+
+    @media (forced-colors: active) {
+      [data-highlighted] > [data-slot='option-text'] > [data-slot='option-description'] {
+        color: inherit;
+      }
+    }
+
+    /* Nothing was found, or it is not here yet. */
+    [data-slot='option-status']:not([data-visually-hidden]) {
+      gap: 7px;
+      padding: 10px 12px;
+      color: var(--ui-color-text-secondary);
+      overflow-wrap: anywhere;
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &[data-failed] {
+        color: var(--ui-color-danger-text);
+      }
+
+      /* The old rows are still there: it lies over the end of them, so that none of them moves. */
+      &[data-loading]:has(+ [data-slot='option-list'] > *) {
+        position: absolute;
+        z-index: 1;
+        inset-block-end: 0;
+        inset-inline: 0;
+        border-block-start: 1px solid var(--ui-color-separator);
+        background: var(--lb-overlay-high);
+      }
     }
   }
 }

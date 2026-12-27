@@ -1,8 +1,164 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Free pills above the content. There is no box and no line: the chosen one has more ink and a darker ground. */
     [data-slot='tabs'] {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    [data-slot='tabs-list'] {
+      gap: 6px;
+      /* Room for the place to press of a finger, which this element would cut off. */
+      margin-block: -2px;
+      padding-block: 2px;
+
+      /* The words fade where there are more. */
+      &[data-overflow-start],
+      &[data-overflow-end] {
+        --lb-fade-left: 0px;
+        --lb-fade-right: 0px;
+
+        mask: linear-gradient(
+          to right,
+          transparent,
+          black var(--lb-fade-left) calc(100% - var(--lb-fade-right)),
+          transparent
+        );
+      }
+
+      &[data-overflow-start]:dir(ltr),
+      &[data-overflow-end]:dir(rtl) {
+        --lb-fade-left: 32px;
+      }
+
+      &[data-overflow-end]:dir(ltr),
+      &[data-overflow-start]:dir(rtl) {
+        --lb-fade-right: 32px;
+      }
+    }
+
+    [data-slot='tab'] {
+      position: relative;
+      gap: 6px;
+      block-size: var(--ui-control-md);
+      padding-inline: 11px;
+      border: 1px solid var(--lb-control-edge);
+      border-radius: var(--lb-radius-control);
+      background: var(--lb-fill);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+      cursor: pointer;
+      outline: none;
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease-standard),
+        color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &::after {
+        position: absolute;
+        inset: -3px;
+        content: '';
+      }
+
+      /* Not outside the row, or it could always scroll by three pixels. */
+      &:first-child::after {
+        inset-inline-start: -1px;
+      }
+
+      &:nth-last-child(1 of [data-slot='tab'])::after {
+        inset-inline-end: -1px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--lb-fill-hover);
+        color: var(--ui-color-text);
+        transition-duration: 0s;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--lb-fill-active);
+        color: var(--ui-color-text);
+        transition-duration: 0s;
+      }
+
+      &[data-selected] {
+        border-color: var(--lb-on-edge);
+        background: var(--lb-fill-active);
+        color: var(--ui-color-text);
+
+        &:is(:active, [data-look='active']) {
+          background: color-mix(in srgb, currentColor 20%, transparent);
+        }
+      }
+
+      &[data-disabled] {
+        background: var(--lb-fill);
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+
+      /* Inside: the row cuts off what sticks out. */
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      @media (forced-colors: active) {
+        border-color: ButtonBorder;
+
+        &[data-selected] {
+          forced-color-adjust: none;
+          border-color: Highlight;
+          background: Highlight;
+          color: HighlightText;
+
+          > * {
+            color: inherit;
+          }
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='tab-icon'] {
+      display: inline-flex;
+      margin-inline-start: -2px;
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* @unstyled tab-label: it has the letters of the tab */
+    [data-slot='tab-count'] {
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='tabs-panel'] {
+      border-radius: var(--ui-radius-md);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 4px;
+      }
     }
   }
 }

@@ -2,7 +2,181 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a tab of a Mac does not react to the pointer before it is pressed */
+
+    /* A bezel in the middle, on the upper edge of a box with what is in the open tab. */
     [data-slot='tabs'] {
+      display: flex;
+      flex-direction: column;
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+    }
+
+    [data-slot='tabs-list'] {
+      --cup-tab: max(var(--ui-control-md) + 2px, var(--ui-target-size) - 2px);
+
+      align-self: center;
+      z-index: 1;
+      max-inline-size: 100%;
+      /* The box below it is always a little wider. */
+      margin-inline: 12px;
+      padding: 1px;
+      border-radius: calc(var(--ui-radius-md) + 1px);
+      background: var(--cup-segment-track);
+      box-shadow: var(--cup-edge-segment-track);
+      color: var(--cup-face-text);
+
+      /* The words fade where there are more. */
+      &[data-overflow-start],
+      &[data-overflow-end] {
+        --cup-fade-left: 0px;
+        --cup-fade-right: 0px;
+
+        border-radius: calc(var(--ui-radius-md) + 1px);
+        mask: linear-gradient(
+          to right,
+          transparent,
+          black var(--cup-fade-left) calc(100% - var(--cup-fade-right)),
+          transparent
+        );
+      }
+
+      &[data-overflow-start]:dir(ltr),
+      &[data-overflow-end]:dir(rtl) {
+        --cup-fade-left: 28px;
+      }
+
+      &[data-overflow-end]:dir(ltr),
+      &[data-overflow-start]:dir(rtl) {
+        --cup-fade-right: 28px;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid ButtonBorder;
+      }
+    }
+
+    [data-slot='tab'] {
+      position: relative;
+      gap: 5px;
+      block-size: var(--cup-tab);
+      padding-inline: 12px;
+      border-radius: var(--ui-radius-md);
+      color: inherit;
+      cursor: default;
+      outline: none;
+      -webkit-user-select: none;
+
+      /* The place to press reaches the edge of the trough. */
+      &::after {
+        position: absolute;
+        inset: -1px 0;
+        content: '';
+      }
+
+      &:not(:first-child)::before {
+        position: absolute;
+        inset-block: calc((100% - 11px) / 2);
+        inset-inline-start: -0.5px;
+        inline-size: 1px;
+        background: var(--cup-segment-divider);
+        content: '';
+      }
+
+      &:not([data-selected], [data-disabled]):is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &[data-selected] {
+        background: var(--cup-segment);
+        box-shadow: var(--ui-shadow-control);
+
+        &:is(:active, [data-look='active']) {
+          background: var(--cup-face-press);
+        }
+      }
+
+      /* The open one has an edge of its own. */
+      &[data-selected]::before,
+      &[data-selected] + [data-slot='tab']::before {
+        content: none;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* Inside: the trough cuts off what sticks out. */
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      @media (forced-colors: active) {
+        &::before {
+          background: ButtonBorder;
+        }
+
+        &[data-selected] {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+
+          > * {
+            color: inherit;
+          }
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+          outline-offset: -3px;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='tab-icon'] {
+      display: inline-flex;
+      margin-inline-start: -3px;
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+    }
+
+    /* As in a push button: the letters are in the middle, not the line. */
+    [data-slot='tab-label'],
+    [data-slot='tab-count'] {
+      margin-block-end: 1px;
+    }
+
+    [data-slot='tab-count'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='tabs-panel'] {
+      margin-block-start: calc(var(--ui-target-size) / -2);
+      padding: calc(var(--ui-target-size) / 2 + 14px) 16px 16px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--cup-card);
+      box-shadow: inset 0 0 0 0.5px var(--ui-color-border);
+
+      &:focus-visible {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+
+        &:focus-visible {
+          outline: 3px solid Highlight;
+        }
+      }
     }
   }
 }

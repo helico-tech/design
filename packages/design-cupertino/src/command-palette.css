@@ -2,7 +2,162 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* One line of large words over the whole screen, which does not get darker. What was found grows out below it. */
+    [data-slot='command-palette-backdrop'] {
+      background: none;
+    }
+
+    [data-slot='command-palette-viewport'] {
+      padding: min(18dvh, 180px) 16px 16px;
+
+      @media (width <= 40rem) {
+        padding: 12px;
+      }
+    }
+
     [data-slot='command-palette'] {
+      max-inline-size: 680px;
+      max-block-size: min(100%, 460px);
+      border-radius: calc(var(--ui-radius-xl) + 2px);
+      background: var(--cup-menu-tint);
+      backdrop-filter: var(--cup-backdrop);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      transform-origin: top;
+      transition:
+        scale var(--ui-duration-base) var(--ui-ease-emphasized),
+        opacity var(--ui-duration-fast) linear;
+
+      &:is([data-starting-style], [data-ending-style]) {
+        translate: none;
+        scale: 0.97;
+        opacity: 0;
+      }
+
+      /* Larger rows than a menu: here the names are what people read. */
+      [data-slot='option'] {
+        --cup-option-gap: 9px;
+
+        min-block-size: max(32px, var(--ui-target-size));
+        padding-block: 4px;
+        padding-inline: 11px;
+        margin-inline: 6px;
+        border-radius: var(--ui-radius-lg);
+        contain-intrinsic-block-size: auto 32px;
+      }
+
+      [data-slot='option-list'] {
+        padding-block: 6px 8px;
+        border-block-start: 1px solid var(--ui-color-separator);
+
+        &:empty {
+          padding: 0;
+          border: 0;
+        }
+      }
+
+      [data-slot='option-group'] + [data-slot='option-group'] {
+        margin-block-start: 6px;
+        padding-block-start: 0;
+        border: 0;
+      }
+
+      [data-slot='option-group-label'] {
+        padding: 6px 17px 4px;
+      }
+
+      [data-slot='option-status']:not([data-visually-hidden]) {
+        padding: 14px 18px;
+        border-block-start: 1px solid var(--ui-color-separator);
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+      }
+
+      /* Beside the words, so that nothing below them moves. */
+      [data-slot='option-status'][data-loading] {
+        position: absolute;
+        inset-block: 0 auto;
+        inset-inline: auto 0;
+        block-size: 56px;
+        padding-block: 0;
+        border: 0;
+        background: none;
+        font-size: var(--ui-text-ui-md);
+      }
+    }
+
+    [data-slot='command-palette-search'] {
+      gap: 11px;
+      block-size: 56px;
+      padding-inline: 16px;
+
+      /* The line below it is a little darker as long as people type here. */
+      &:focus-within {
+        box-shadow: 0 1px 0 var(--ui-color-separator);
+      }
+    }
+
+    [data-slot='command-palette-icon'] {
+      display: inline-flex;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: 22px;
+        block-size: 22px;
+      }
+    }
+
+    [data-slot='command-palette-page'] {
+      gap: 3px;
+      padding-inline: 5px 10px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--cup-tile);
+      font-size: var(--ui-text-ui-lg);
+      line-height: var(--ui-leading-ui-lg);
+      outline: none;
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: 14px;
+        block-size: 14px;
+        color: var(--ui-color-text-secondary);
+      }
+
+      &:active {
+        background: var(--ui-color-active);
+      }
+
+      &:focus-visible {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+    }
+
+    [data-slot='command-palette-input'] {
+      block-size: 100%;
+      outline: none;
+      font-size: 22px;
+      letter-spacing: -0.005em;
+      line-height: 28px;
+      text-overflow: ellipsis;
+    }
+
+    /* Long words stop before the note that it is loading. */
+    [data-slot='command-palette']:has([data-slot='option-status'][data-loading]) [data-slot='command-palette-input'] {
+      margin-inline-end: 92px;
+    }
+
+    [data-slot='command-palette-footer'] {
+      gap: 12px;
+      min-block-size: 30px;
+      padding: 5px 17px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+
+      &,
+      > [data-slot='text'] {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
     }
   }
 }

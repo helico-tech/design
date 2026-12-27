@@ -1,8 +1,198 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
-    [data-slot='combobox'] {
+    /* A quiet field. The frame around it is in `field-frame.css`. */
+    [data-slot='combobox-chips'] {
+      gap: 3px;
+    }
+
+    /* The height of a tag. The arrow stands beside the first line of them. */
+    :is([data-slot='combobox-chips'], [data-kind='tags']) {
+      --_chip: 20px;
+
+      &[data-size='xs'] {
+        --_chip: 16px;
+      }
+
+      &[data-size='sm'] {
+        --_chip: 18px;
+      }
+
+      &[data-size='lg'] {
+        --_chip: 24px;
+      }
+
+      &[data-size] {
+        @media (pointer: coarse) {
+          --_chip: 32px;
+        }
+      }
+    }
+
+    /* @unstyled combobox-input disabled: the frame has the colour of the words, and beside tags there are none */
+    [data-slot='combobox-input'] {
+      block-size: 100%;
+      outline: none;
+      text-overflow: ellipsis;
+
+      &:disabled {
+        --ui-color-text-placeholder: currentColor;
+
+        opacity: 1;
+        -webkit-text-fill-color: currentColor;
+      }
+
+      [data-kind='tags'] & {
+        /* It is as wide as what is typed in it, so that an empty one does not take a line of its own. */
+        field-sizing: content;
+        flex: 1 1 auto;
+        min-inline-size: 1px;
+        max-inline-size: 100%;
+        block-size: var(--_chip);
+      }
+
+      /* Behind the last tag it takes no room of its own: the distance is in its line. */
+      [data-slot='combobox-chip'] ~ & {
+        margin-inline-start: -3px;
+        text-indent: 4px;
+      }
+    }
+
+    @supports not (field-sizing: content) {
+      [data-kind='tags'] [data-slot='combobox-input'] {
+        flex-basis: 5em;
+      }
+    }
+
+    [data-slot='combobox-chip'] {
+      /* Beside the widest one there is still room for the cursor. */
+      max-inline-size: calc(100% - 3px);
+      block-size: var(--_chip);
+      padding-inline: 6px;
+      border-radius: var(--ui-radius-sm);
+      background: var(--lb-fill-active);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      outline: none;
+
+      [data-size='xs'] & {
+        padding-inline: 5px;
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &:has(> [data-slot='combobox-chip-remove']) {
+        padding-inline-end: 0;
+      }
+
+      /* The arrow keys walk through them. */
+      &:is(:focus, [data-look='focus']) {
+        background: var(--ui-color-accent);
+        color: var(--ui-color-on-accent);
+      }
+
+      [data-disabled] & {
+        background: var(--lb-fill);
+        color: var(--ui-color-text-disabled);
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+
+        &:is(:focus, [data-look='focus']) {
+          outline: 2px solid Highlight;
+        }
+
+        [data-disabled] & {
+          outline-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+
+    /* @unstyled combobox-chip-label: it has the letters of the chip */
+    :is([data-slot='combobox-clear'], [data-slot='combobox-chip-remove'], [data-slot='combobox-trigger']) {
+      position: relative;
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        border-radius: var(--ui-radius-sm);
+      }
+
+      &:is(:hover, [data-look='hover'], [data-popup-open]) {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        color: var(--ui-color-text);
+
+        > [data-slot='icon'] {
+          background: var(--ui-color-active);
+          box-shadow: 0 0 0 2px var(--ui-color-active);
+        }
+      }
+
+      /* Around the drawing, and not around the place to press, which is higher than the field. */
+      &:is(:focus-visible, [data-look='focus']) > [data-slot='icon'] {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      &:disabled {
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='combobox-chip-remove'] {
+      margin-inline: -2px;
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+
+      [data-slot='combobox-chip']:focus > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='combobox-clear'] {
+      margin-inline: -4px;
+    }
+
+    [data-slot='combobox-trigger'] {
+      margin-inline: -4px -3px;
+    }
+
+    [data-kind='tags'] > [data-slot='combobox-trigger'] {
+      align-self: start;
+      margin-block-start: calc((var(--_chip) - var(--ui-target-size)) / 2);
+    }
+
+    /* It sticks out by its inset, so the words stand below those of the field. */
+    [data-slot='combobox-popup'] {
+      inline-size: calc(var(--anchor-width) + 8px);
+      margin-inline: -4px;
+
+      &:is([data-size='xs'], [data-size='sm']) {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+
+        [data-slot='option'] {
+          min-block-size: max(var(--ui-row-sm), var(--ui-target-size));
+        }
+      }
+
+      &[data-size='lg'] [data-slot='option'] {
+        min-block-size: max(var(--ui-row-lg), var(--ui-target-size));
+      }
     }
   }
 }

@@ -77,6 +77,8 @@
     --cup-menu-tint: light-dark(rgb(231 231 231 / 0.82), rgb(45 45 45 / 0.8));
     --cup-on-sidebar-selected: #ffffff;
     --cup-panel-tint: light-dark(rgb(233 233 233 / 0.8), rgb(45 45 45 / 0.78));
+    --cup-popover-line: light-dark(rgb(0 0 0 / 0.17), rgb(255 255 255 / 0.22));
+    --cup-popover-shade: light-dark(rgb(0 0 0 / 0), rgb(0 0 0 / 0.85));
     --cup-ring: 3.5px;
     --cup-row-stripe: light-dark(#f4f5f5, rgb(255 255 255 / 0.047));
     --cup-segment: light-dark(#ffffff, #6d6d6d);
@@ -86,6 +88,7 @@
     --cup-sidebar-line: light-dark(#d2d2d2, #000000);
     --cup-sidebar-row: 28px;
     --cup-sidebar-selected: light-dark(#0064e1, #1f62cc);
+    --cup-site-bar: light-dark(rgb(255 255 255 / 0.82), rgb(30 30 30 / 0.82));
     --cup-slider-fill: light-dark(#0f70f0, #1768e6);
     --cup-slider-inactive: light-dark(#d4d4d4, #5a5a5a);
     --cup-slider-knob: light-dark(#ffffff, #999999);
@@ -360,6 +363,9 @@
       --cup-edge-switch: 0px 0px 0px 1px light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.6));
       --cup-menu-tint: light-dark(#e8e8e8, #2e2e2e);
       --cup-panel-tint: light-dark(#e8e8e8, #2e2e2e);
+      --cup-popover-line: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.6));
+      --cup-popover-shade: rgb(0 0 0 / 0);
+      --cup-site-bar: light-dark(#ffffff, #1e1e1e);
       --cup-title: light-dark(#000000, #ffffff);
       --cup-toolbar-field-line: light-dark(rgb(0 0 0 / 0.757), rgb(255 255 255 / 0.8));
       --cup-toolbar-icon: light-dark(#3b3b3b, #d7d7d7);
@@ -371,6 +377,7 @@
       --ui-color-text-placeholder: light-dark(rgb(0 0 0 / 0.757), rgb(255 255 255 / 0.8));
       --ui-color-text-secondary: light-dark(rgb(0 0 0 / 0.757), rgb(255 255 255 / 0.8));
       --ui-shadow-control: 0px 0px 0px 1px light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.6));
+      --ui-shadow-overlay: 0px 4px 16px 0px rgb(0 0 0 / 0.25), 0px 0px 0px 1px light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.6));
     }
   }
 
@@ -487,12 +494,14 @@
   [data-design='cupertino']:where([data-transparency='reduced']) {
     --cup-menu-tint: light-dark(#e8e8e8, #2e2e2e);
     --cup-panel-tint: light-dark(#e8e8e8, #2e2e2e);
+    --cup-site-bar: light-dark(#ffffff, #1e1e1e);
   }
 
   @media (prefers-reduced-transparency: reduce) {
     [data-design='cupertino'] {
       --cup-menu-tint: light-dark(#e8e8e8, #2e2e2e);
       --cup-panel-tint: light-dark(#e8e8e8, #2e2e2e);
+      --cup-site-bar: light-dark(#ffffff, #1e1e1e);
     }
   }
 

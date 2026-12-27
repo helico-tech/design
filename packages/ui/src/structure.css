@@ -2998,7 +2998,8 @@
       min-block-size: 100%;
     }
 
-    & :is(ul:not([data-slot]), [data-slot='site-shell-menu-list']) {
+    /* Its own lists by name. One in the story keeps its bullets. */
+    & :is([data-slot='site-shell-nav'] > ul, [data-slot='site-shell-contents'] ul, [data-slot='site-shell-menu-list']) {
       display: flex;
       list-style: none;
       margin: 0;

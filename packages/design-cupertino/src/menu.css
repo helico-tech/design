@@ -37,12 +37,22 @@
         color: var(--ui-color-on-accent);
       }
 
+      /* Its submenu is open, and the arrow keys are in there. */
+      &[data-popup-open]:not([data-highlighted]) {
+        background: var(--ui-color-active);
+      }
+
       &[data-disabled] {
         background: none;
         color: var(--ui-color-text-disabled);
       }
 
       @media (forced-colors: active) {
+        &[data-popup-open] {
+          outline: 1px solid Highlight;
+          outline-offset: -1px;
+        }
+
         &[data-highlighted] {
           forced-color-adjust: none;
           background: Highlight;
@@ -87,6 +97,16 @@
 
       :is([data-highlighted], [data-disabled]) > & {
         color: inherit;
+      }
+    }
+
+    [data-slot='menu-item-arrow'] {
+      display: inline-flex;
+      margin-inline: auto -3px;
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
       }
     }
 

@@ -1,8 +1,111 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='drawer-viewport'] {
+      padding: var(--lb-panel-gap);
+    }
+
+    /* A panel of the app that floats, with the same gap around it as every panel has. */
     [data-slot='drawer'] {
+      inline-size: 400px;
+
+      &[data-size='sm'] {
+        inline-size: 320px;
+      }
+
+      &[data-size='lg'] {
+        inline-size: 560px;
+      }
+
+      /* Its shadow falls to the other side. */
+      &[data-side='start'] {
+        box-shadow: var(--ui-shadow-overlay);
+      }
+
+      &[data-side='bottom'] {
+        inline-size: 100%;
+        max-inline-size: 640px;
+        max-block-size: calc(100% - 40px);
+        border-radius: var(--ui-radius-xl);
+
+        &[data-size='sm'] {
+          max-inline-size: 440px;
+        }
+
+        &[data-size='lg'] {
+          max-inline-size: 960px;
+        }
+      }
+
+      /* The close button. It is the last element, so that the first field gets the focus. */
+      > [data-slot='icon-button']:last-child {
+        position: absolute;
+        inset-block-start: 9px;
+        inset-inline-end: 9px;
+
+        [data-slot='drawer-handle'] ~ & {
+          inset-block-start: 14px;
+        }
+      }
+    }
+
+    [data-slot='drawer-handle'] {
+      inline-size: 32px;
+      block-size: 4px;
+      margin-block: 7px -4px;
+      border-radius: var(--ui-radius-full);
+      background: var(--ui-color-border-control);
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+      }
+    }
+
+    [data-slot='drawer-header'] {
+      padding: 14px 16px 10px;
+      /* Room for the close button. */
+      padding-inline-end: calc(var(--ui-control-md) + 18px);
+    }
+
+    [data-slot='drawer-title'] {
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: 20px;
+      letter-spacing: -0.008em;
+      text-wrap-style: balance;
+    }
+
+    [data-slot='drawer-description'] {
+      margin-block-start: 3px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='drawer-body'] {
+      padding: 4px 16px 16px;
+      outline: none;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-lg);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      [data-side='bottom'] > & {
+        padding-block-end: max(16px, env(safe-area-inset-bottom));
+      }
+    }
+
+    [data-slot='drawer-footer'] {
+      gap: var(--ui-space-sm);
+      padding: 10px 12px;
+      border-block-start: 1px solid var(--ui-color-separator);
+
+      [data-side='bottom'] > & {
+        padding-block-end: max(10px, env(safe-area-inset-bottom));
+      }
     }
   }
 }

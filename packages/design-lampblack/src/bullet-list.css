@@ -1,8 +1,48 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='bullet-list'] {
+      column-gap: 8px;
+      row-gap: 5px;
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      /* A list in a list stands close to the words above it. */
+      [data-slot='bullet-list-content'] > & {
+        margin-block-start: 5px;
+      }
+    }
+
+    /* @unstyled bullet-list-item: only a place for its two parts */
+    [data-slot='bullet-list-marker'] {
+      color: var(--ui-color-text-secondary);
+
+      /* A short dash instead of a dot. */
+      [data-marker='bullet'] > * > & {
+        align-self: start;
+        inline-size: 7px;
+        block-size: 1.5px;
+        margin-block-start: 8px;
+        margin-inline-start: 1px;
+        background: currentColor;
+
+        @media (forced-colors: active) {
+          background: CanvasText;
+        }
+      }
+
+      [data-marker='number'] > * > & {
+        font-variant-numeric: tabular-nums;
+      }
+
+      [data-marker='check'] > * > & {
+        color: var(--ui-color-success-text);
+
+        > [data-slot='icon'] {
+          inline-size: var(--ui-icon-sm);
+          block-size: var(--ui-icon-sm);
+          vertical-align: -2px;
+        }
+      }
     }
   }
 }

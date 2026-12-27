@@ -1,8 +1,33 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='container'] {
+      max-inline-size: 1080px;
+      padding-inline: max(20px, var(--ui-pane-padding));
+
+      &[data-width='prose'] {
+        /* A line of 70 letters of a story, and the room beside it. */
+        max-inline-size: 632px;
+      }
+
+      &[data-width='form'] {
+        max-inline-size: 460px;
+      }
+
+      &[data-width='wide'] {
+        max-inline-size: 1400px;
+      }
+
+      &[data-width='full'] {
+        max-inline-size: none;
+      }
+
+      &[data-padding='none'] {
+        padding-inline: 0;
+      }
+
+      &[data-padding='lg'] {
+        padding-inline: clamp(20px, 5cqi, 56px);
+      }
     }
   }
 }

@@ -2,7 +2,117 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A panel of the window: its full height, and straight corners. From below it is a sheet. */
     [data-slot='drawer'] {
+      inline-size: 400px;
+
+      &[data-size='sm'] {
+        inline-size: 320px;
+      }
+
+      &[data-size='lg'] {
+        inline-size: 560px;
+      }
+
+      &[data-side='start'] {
+        border-radius: 0;
+      }
+
+      &[data-side='bottom'] {
+        inline-size: 100%;
+        max-inline-size: 680px;
+        max-block-size: calc(100% - 44px);
+        border-start-start-radius: calc(var(--ui-radius-xl) + 2px);
+        border-start-end-radius: calc(var(--ui-radius-xl) + 2px);
+
+        &[data-size='sm'] {
+          max-inline-size: 480px;
+        }
+
+        &[data-size='lg'] {
+          max-inline-size: 960px;
+        }
+      }
+
+      /* The close button. It is the last element, so that the first field gets the focus. */
+      > [data-slot='icon-button']:last-child {
+        --_size: 20px;
+
+        position: absolute;
+        inset-block-start: 18px;
+        inset-inline-end: 16px;
+        border-radius: var(--ui-radius-full);
+        background: var(--cup-tile);
+
+        &:is(:active, [data-look='active']) {
+          background: var(--ui-color-active);
+        }
+
+        [data-slot='drawer-handle'] ~ & {
+          inset-block-start: 22px;
+        }
+      }
+    }
+
+    [data-slot='drawer-handle'] {
+      inline-size: 36px;
+      block-size: 5px;
+      margin-block: 6px -7px;
+      border-radius: var(--ui-radius-full);
+      background: var(--ui-color-border-control);
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+      }
+    }
+
+    [data-slot='drawer-header'] {
+      padding: 18px 20px 14px;
+      /* Room for the close button. */
+      padding-inline-end: 48px;
+    }
+
+    [data-slot='drawer-title'] {
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+      text-wrap-style: balance;
+    }
+
+    [data-slot='drawer-description'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='drawer-body'] {
+      padding: 4px 20px 20px;
+      outline: none;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      [data-side='bottom'] > & {
+        padding-block-end: max(20px, env(safe-area-inset-bottom));
+      }
+    }
+
+    [data-slot='drawer-footer'] {
+      gap: var(--ui-space-md);
+      padding: 14px 20px;
+      border-block-start: 1px solid var(--ui-color-separator);
+
+      [data-side='bottom'] > & {
+        padding-block-end: max(14px, env(safe-area-inset-bottom));
+      }
+
+      > [data-slot='button'] {
+        min-inline-size: 70px;
+      }
     }
   }
 }

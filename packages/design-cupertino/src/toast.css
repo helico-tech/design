@@ -2,7 +2,121 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A notification: at the top, on the side of the clock. */
+    [data-slot='toast-viewport'] {
+      inset-block-start: 14px;
+      inset-inline-end: 14px;
+      gap: 10px;
+      inline-size: min(344px, 100% - 28px);
+    }
+
     [data-slot='toast'] {
+      --_glyph: var(--ui-color-text-secondary);
+
+      position: relative;
+      gap: 10px;
+      min-block-size: 48px;
+      padding: 11px 12px;
+      border-radius: calc(var(--ui-radius-xl) + 4px);
+
+      /* It comes in from the edge of the window, and goes back there. */
+      &[data-starting-style],
+      &[data-ending-style] {
+        translate: calc(100% + 14px) 0;
+
+        &:dir(rtl) {
+          translate: calc(-100% - 14px) 0;
+        }
+      }
+
+      &[data-starting-style] {
+        opacity: 1;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      &[data-tone='info'] {
+        --_glyph: var(--ui-color-blue-line);
+      }
+
+      &[data-tone='success'] {
+        --_glyph: var(--ui-color-green-line);
+      }
+
+      &[data-tone='warning'] {
+        --_glyph: var(--ui-color-orange-line);
+      }
+
+      &[data-tone='danger'] {
+        --_glyph: var(--ui-color-danger);
+      }
+    }
+
+    [data-slot='toast-icon'] {
+      display: inline-flex;
+      flex: none;
+      color: var(--_glyph);
+
+      > [data-slot='icon'] {
+        inline-size: 22px;
+        block-size: 22px;
+      }
+
+      [data-loading] > & > [data-slot='icon'] {
+        inline-size: 18px;
+        block-size: 18px;
+        margin: 2px;
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='toast-title'] {
+      font-weight: var(--ui-weight-strong);
+      text-wrap-style: balance;
+    }
+
+    [data-slot='toast-description'] {
+      color: var(--ui-color-text);
+      text-wrap-style: pretty;
+    }
+
+    /* As high as every button, also in a small message. */
+    [data-slot='toast-action'] > [data-slot='button'][data-size='sm'] {
+      block-size: var(--ui-control-md);
+      padding-inline: 10px;
+      border-radius: var(--ui-radius-md);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    /* On the corner, as on every notification. It is quiet until the pointer or the keyboard is in the message. */
+    [data-slot='toast-close'] {
+      position: absolute;
+      inset-block-start: -9px;
+      inset-inline-start: 0;
+
+      > [data-slot='icon-button'] {
+        --_size: 20px;
+        --_icon: 10px;
+
+        border-radius: var(--ui-radius-full);
+        background: var(--ui-color-overlay);
+        box-shadow: var(--ui-shadow-overlay);
+        color: var(--ui-color-text);
+
+        &:is(:hover, [data-look='hover']) {
+          background: var(--ui-color-sunken);
+        }
+      }
+
+      @media (hover: hover) {
+        [data-slot='toast']:not([data-tone='danger'], :hover, :focus-within) > & {
+          opacity: 0;
+        }
+      }
     }
   }
 }

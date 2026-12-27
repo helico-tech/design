@@ -2,7 +2,23 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
-    [data-slot='highlight'] {
+    /* A marker pen, and heavier letters for who does not see the colour. */
+    [data-slot='highlight-mark'] {
+      border-radius: 2px;
+      background: var(--ui-color-yellow-muted);
+      font-weight: var(--ui-weight-strong);
+
+      /* On the row that is chosen the ground is blue already, so a line says it. */
+      [data-highlighted] & {
+        background: none;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+
+      @media (forced-colors: active) {
+        background: Mark;
+        color: MarkText;
+      }
     }
   }
 }

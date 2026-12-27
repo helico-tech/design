@@ -2,7 +2,51 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* One push button with a line in it, and one arrow down: it opens a menu below, and is no choice of its own. */
     [data-slot='split-button'] {
+      --cup-split-line: var(--cup-toggle-divider);
+
+      vertical-align: middle;
+
+      &[data-variant='primary'] {
+        --cup-split-line: color-mix(in srgb, var(--cup-accent-face-text) 35%, transparent);
+      }
+
+      > [data-slot='button']:first-child {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+      }
+
+      > [data-slot='icon-button'] {
+        min-inline-size: max(18px, var(--ui-target-size));
+        padding-inline: 0;
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+
+        &::before {
+          position: absolute;
+          inset-block: 4px;
+          inset-inline-start: -0.5px;
+          inline-size: 1px;
+          background: var(--cup-split-line);
+          content: '';
+        }
+
+        &[data-popup-open]:not([data-disabled]) {
+          background: var(--_press);
+          color: var(--_press-text);
+        }
+      }
+
+      > :is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+      }
+
+      /* Only the lower arrow of the two. */
+      & [data-slot='icon-button-icon'] > [data-slot='icon'] {
+        clip-path: inset(50% 0 0);
+        translate: 0 -20%;
+      }
     }
   }
 }

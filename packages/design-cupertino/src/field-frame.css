@@ -309,6 +309,50 @@
       }
     }
 
+    /* With a list to choose from: round corners, and as high as a push button. A small arrow button stands in it. */
+    [data-slot='field-frame'][data-appearance='form']:has(> [data-slot='combobox-trigger']) {
+      --_radius: var(--ui-radius-md);
+      --_ring-radius: calc(var(--_radius) + 3.5px);
+
+      block-size: var(--ui-control-md);
+      padding-block-end: 0;
+      padding-inline: 7px 2px;
+      border-radius: var(--_radius);
+
+      &[data-size='xs'] {
+        --_radius: calc(var(--ui-radius-sm) - 1px);
+
+        block-size: var(--ui-control-xs);
+      }
+
+      &[data-size='sm'] {
+        --_radius: var(--ui-radius-sm);
+
+        block-size: var(--ui-control-sm);
+      }
+    }
+
+    /* It grows with the names in it. */
+    [data-slot='field-frame'][data-kind='tags'][data-appearance][data-size] {
+      block-size: auto;
+      min-block-size: calc(var(--ui-control-md) + 2px);
+      padding-block: 3px;
+
+      &:has([data-slot='combobox-chip']) {
+        padding-inline-start: 3px;
+      }
+
+      &[data-size='xs'] {
+        min-block-size: calc(var(--ui-control-xs) + 2px);
+        padding-block: 2px;
+      }
+
+      &[data-size='sm'] {
+        min-block-size: calc(var(--ui-control-sm) + 2px);
+        padding-block: 2px;
+      }
+    }
+
     /* As high as its text, which brings its own padding: the scrollbar stands at the edge. */
     [data-slot='field-frame'][data-kind='area'][data-appearance][data-size] {
       block-size: auto;

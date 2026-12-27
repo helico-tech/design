@@ -3,6 +3,90 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='button-group'] {
+      gap: var(--ui-space-sm);
+
+      /* One push button that is cut in parts. */
+      &[data-attached] {
+        gap: 0;
+
+        > :is([data-slot='button'], [data-slot='icon-button'], [data-slot='button-group-text']) {
+          position: relative;
+
+          /* The one with the focus lies on top. */
+          &:is(:focus-visible, [data-look='focus']) {
+            z-index: 1;
+          }
+
+          /* A short line between two. */
+          &:not(:first-child, [data-variant='primary'])::before {
+            position: absolute;
+            inset-block: calc(50% - 5.5px);
+            inset-inline-start: -0.5px;
+            inline-size: 1px;
+            background: var(--cup-toggle-divider);
+            content: '';
+          }
+        }
+      }
+
+      /* Small ones that touch each other are still 24 px from middle to middle. */
+      &[data-attached] > [data-slot='icon-button'] {
+        min-inline-size: 24px;
+      }
+
+      &[data-attached][data-orientation='vertical'] > * {
+        min-block-size: 24px;
+      }
+
+      &[data-attached][data-orientation='horizontal'] > * {
+        &:not(:first-child) {
+          border-start-start-radius: 0;
+          border-end-start-radius: 0;
+        }
+
+        &:not(:last-child) {
+          border-start-end-radius: 0;
+          border-end-end-radius: 0;
+        }
+      }
+
+      &[data-orientation='vertical'] {
+        align-items: stretch;
+
+        &[data-attached] > * {
+          &:not(:first-child) {
+            border-start-start-radius: 0;
+            border-start-end-radius: 0;
+
+            &::before {
+              inset-block: -0.5px auto;
+              inset-inline: 6px;
+              inline-size: auto;
+              block-size: 1px;
+            }
+          }
+
+          &:not(:last-child) {
+            border-end-start-radius: 0;
+            border-end-end-radius: 0;
+          }
+        }
+      }
+    }
+
+    /* The words between the buttons lie a little deeper than their faces. */
+    [data-slot='button-group-text'] {
+      min-block-size: var(--ui-control-md);
+      padding: 0 9px 1px;
+      border-radius: var(--ui-radius-md);
+      background: var(--cup-segment-track);
+      box-shadow: var(--cup-edge-segment-track);
+      color: var(--ui-color-text-secondary);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      @media (forced-colors: active) {
+        border: 1px solid ButtonBorder;
+      }
     }
   }
 }

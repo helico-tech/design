@@ -1,8 +1,17 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='copy-button'] {
+      vertical-align: middle;
+
+      /* It keeps room for what it says afterwards. The words stay beside the picture. */
+      & [data-slot='copy-button-words'] {
+        text-align: start;
+      }
+
+      /* The tick is green, for as long as it says so. */
+      &[data-complete] :is([data-slot='icon-button-icon'], [data-slot='button-icon']) {
+        color: var(--ui-color-success-text);
+      }
     }
   }
 }

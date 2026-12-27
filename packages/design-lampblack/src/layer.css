@@ -101,5 +101,26 @@
     [data-slot='layer-arrow'] {
       display: none;
     }
+
+    /*
+     * A popover and a hover card have the ground of a menu. A panel comes out of its button by a few pixels, and is gone at
+     * once.
+     */
+    [data-layer='panel'] {
+      transform-origin: var(--transform-origin);
+      transition:
+        scale var(--ui-duration-base) var(--ui-ease-emphasized),
+        opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-starting-style] {
+        scale: 0.96;
+        opacity: 0;
+      }
+
+      &[data-ending-style] {
+        opacity: 0;
+        transition-duration: var(--ui-duration-fast);
+      }
+    }
   }
 }

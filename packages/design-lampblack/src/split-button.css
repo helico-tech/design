@@ -1,8 +1,41 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* One pill, cut by a gap as thin as a hair. */
     [data-slot='split-button'] {
+      gap: 1px;
+      vertical-align: middle;
+
+      > :is([data-slot='button'], [data-slot='icon-button'])::after {
+        inset-inline: 0;
+      }
+
+      > [data-slot='button']:first-child {
+        border-start-end-radius: 2px;
+        border-end-end-radius: 2px;
+      }
+
+      > [data-slot='icon-button'] {
+        inline-size: max(26px, var(--ui-target-size));
+        border-start-start-radius: 2px;
+        border-end-start-radius: 2px;
+
+        /* The end of a pill is round, so the middle is not where one sees it. */
+        > [data-slot='icon-button-icon'] {
+          margin-inline-end: 2px;
+        }
+
+        &[data-popup-open]:not([data-disabled]) {
+          background: var(--lb-fill-active);
+        }
+      }
+
+      &[data-variant='primary'] > [data-slot='icon-button'][data-popup-open]:not([data-disabled]) {
+        background: var(--ui-color-accent-active);
+      }
+
+      > :is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+      }
     }
   }
 }
