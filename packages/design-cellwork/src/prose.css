@@ -399,7 +399,7 @@
       }
 
       /* What follows a title belongs to it. */
-      &:is(:is(h2, h3, h4) + *) {
+      :where(h2, h3, h4) + &:is(p, ul, ol, dl, pre, blockquote, figure, table, aside, details, div, hr, img, h3, h4) {
         margin-block-start: calc(var(--_l) / 2);
       }
     }

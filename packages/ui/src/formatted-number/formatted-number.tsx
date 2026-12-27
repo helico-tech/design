@@ -12,6 +12,12 @@ export interface FormattedNumberProps extends Omit<React.ComponentProps<'span'>,
    * line up. A change shows its plus with `signDisplay: 'exceptZero'`.
    */
   format?: Intl.NumberFormatOptions;
+  /**
+   * Keeps room for this many digits behind the point, so that the points of a column stand below each other when its numbers
+   * have different ones: 1,200 yen, 80.50 euro and 3.125 dinar. Give the most of the column, here 3. Nobody hears or copies
+   * the room. In a cell with `align: 'end'`.
+   */
+  decimalRoom?: number;
   /** Writes "512 of 640". The design makes the first number the one that people see first. Nothing leaves it out. */
   total?: number | null;
   /** Leave it out to follow the `DesignProvider`. */
@@ -21,10 +27,34 @@ export interface FormattedNumberProps extends Omit<React.ComponentProps<'span'>,
 const isMissing = (value: number | null | undefined): value is null | undefined =>
   value === null || value === undefined || Number.isNaN(value);
 
+const joined = (some: readonly Intl.NumberFormatPart[]): string => some.map((part) => part.value).join('');
+
+/** The text of a number up to its last digit, the digits that it does not have, and what stands behind it, such as "€". */
+function withRoom(
+  writer: Intl.NumberFormat,
+  value: number,
+  room: number,
+): [number: string, room: string, rest: string] {
+  const parts = writer.formatToParts(value);
+  const last = parts.findLastIndex(({ type }) => type === 'integer' || type === 'fraction');
+  const digits = parts.find(({ type }) => type === 'fraction')?.value.length ?? 0;
+  const { locale, numberingSystem } = writer.resolvedOptions();
+  const tenth = numberFormatter(locale, { numberingSystem, minimumFractionDigits: 1 }).formatToParts(0);
+  const zero = tenth.find(({ type }) => type === 'fraction')?.value ?? '0';
+  const point = tenth.find(({ type }) => type === 'decimal')?.value ?? '.';
+  const missing = Math.max(0, room - digits);
+  return [
+    joined(parts.slice(0, last + 1)),
+    missing === 0 ? '' : (digits === 0 ? point : '') + zero.repeat(missing),
+    joined(parts.slice(last + 1)),
+  ];
+}
+
 /** A number, money, a percentage or a size in the language of the page, with digits of one width. */
 export function FormattedNumber({
   value,
   format,
+  decimalRoom = 0,
   total,
   locale: ownLocale,
   ...props
@@ -35,6 +65,11 @@ export function FormattedNumber({
     return (
       <span {...props} data-slot="formatted-number" data-empty="">
         <span aria-hidden="true">–</span>
+        {decimalRoom > 0 ? (
+          <span data-slot="formatted-number-room" aria-hidden="true">
+            {withRoom(writer, 0, decimalRoom)[1]}
+          </span>
+        ) : null}
         <span data-visually-hidden="">{strings.noValue}</span>
       </span>
     );
@@ -47,10 +82,19 @@ export function FormattedNumber({
         {fill(text, { total: isMissing(total) ? '' : writer.format(total) })}
       </span>
     ) : null;
+  const [number, room, rest] = decimalRoom > 0 ? withRoom(writer, value, decimalRoom) : [writer.format(value), '', ''];
   return (
     <span {...props} data-slot="formatted-number">
       {words(before)}
-      <span data-slot="formatted-number-value">{writer.format(value)}</span>
+      <span data-slot="formatted-number-value">
+        {number}
+        {room ? (
+          <span data-slot="formatted-number-room" aria-hidden="true">
+            {room}
+          </span>
+        ) : null}
+        {rest}
+      </span>
       {words(after)}
     </span>
   );

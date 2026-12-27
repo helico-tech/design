@@ -72,6 +72,22 @@ const selectors = [
   `:scope:not([data-narrow]) [data-slot='icon']`,
   `:is([data-size='md'], [data-size='lg']) > [data-slot='icon']`,
   `[data-slot='button']:has(> [data-slot='icon'])`,
+  `[data-slot='icon'] + [data-slot='button']`,
+  `[data-slot='icon'] ~ [data-slot='button']`,
+  `[data-slot='text'] > * + *`,
+  `[data-slot='text'] > * + [data-slot='button']`,
+  `i + button`,
+  `:is([data-slot='icon'], [data-slot='text']) + [data-slot='button']`,
+  `:not([data-slot='button']) + [data-slot='button']`,
+  `i, [data-slot='button']`,
+  `[data-slot='icon']:not(:last-child, [data-slot='text'] > *) + [data-slot='button']`,
+  `[data-slot='icon']:is([data-size], :empty) ~ [data-slot='button']`,
+  `[data-slot='icon'] { &:not(:has(> i)) + [data-slot='button']`,
+  `[data-slot='icon'] { & + [data-slot='button']`,
+  `i { & + [data-slot='button']`,
+  `[data-slot='text'] { > * + *`,
+  `[data-slot='text'] { > i { & + *`,
+  `@media (min-width: 1px) { i`,
   `:is(:scope[data-narrow], :scope[data-other]) [data-slot='icon']`,
   `[data-slot='button'] { [data-slot='icon']`,
   `[data-slot='button'] { &[data-size='md']`,
@@ -136,6 +152,18 @@ test('a rule wins from the same rules as before', () => {
     .map((selector, index) => closed(selector, `outline-offset: ${index + 1}px`))
     .join('\n');
   expectSame(`${block('x', body)}\n${block('y', body.replaceAll(/(\d+)px }/g, '1$1px }'))}`, 'outline-offset');
+});
+
+// Chromium looks at the whole table again for each row that comes, when anything could stand before a `+` or `~`.
+test.each([
+  `[data-slot='text'] + [data-slot='button']`,
+  `[data-slot='text'] { & ~ [data-slot='button']`,
+  `[data-slot='text']:not(:empty) + [data-slot='button']`,
+  `[data-slot='text'] > * + *`,
+])('says what stands before the next element: %s', (selector) => {
+  const fenced = fence(block('x', closed(selector, 'outline-offset: 7px')));
+  expect(fenced).not.toMatch(/:where\(:not\([^+~]*[+~]/);
+  expect(fenced).not.toMatch(/\*(?::where\([^+~]*\))? \+/);
 });
 
 test('keeps an animation that is written inside the block', () => {

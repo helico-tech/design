@@ -110,7 +110,7 @@
       }
 
       &[data-checked]::before,
-      &[data-checked] + input + [data-slot='segment']::before {
+      &[data-checked] + input:where([type]) + [data-slot='segment']::before {
         content: none;
       }
 

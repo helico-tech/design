@@ -253,6 +253,21 @@
       ]
     },
     {
+      "name": "bulk-action-bar",
+      "slots": [
+        "bulk-action-bar",
+        "bulk-action-bar-count",
+        "bulk-action-bar-actions"
+      ],
+      "axes": {
+        "placement": [
+          "floating",
+          "inline"
+        ]
+      },
+      "states": []
+    },
+    {
       "name": "bullet-list",
       "structural": [
         "bullet-list-content"
@@ -458,6 +473,26 @@
       ]
     },
     {
+      "name": "column-picker",
+      "slots": [
+        "column-picker",
+        "column-picker-item",
+        "column-picker-handle"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "dragging",
+        "target"
+      ],
+      "attributes": {
+        "edge": [
+          "before",
+          "after"
+        ]
+      }
+    },
+    {
       "name": "combobox",
       "structural": [
         "combobox-chips",
@@ -581,6 +616,121 @@
       ]
     },
     {
+      "name": "data-table",
+      "structural": [
+        "data-table-space"
+      ],
+      "slots": [
+        "data-table",
+        "data-table-space",
+        "data-table-menu",
+        "data-table-resizer",
+        "data-table-select",
+        "data-table-indent",
+        "data-table-toggle",
+        "data-table-group",
+        "data-table-group-name",
+        "data-table-group-count",
+        "data-table-detail",
+        "data-table-editor",
+        "data-table-problem",
+        "data-table-more"
+      ],
+      "axes": {
+        "lines": [
+          "rows",
+          "grid",
+          "none"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected",
+        "open",
+        "loading",
+        "empty",
+        "dragging",
+        "target",
+        "invalid"
+      ],
+      "attributes": {
+        "current": [],
+        "frozen": [
+          "inner",
+          "edge"
+        ],
+        "shifted": [],
+        "edge": [
+          "before",
+          "after"
+        ],
+        "editable": [],
+        "index": [
+          "*"
+        ],
+        "side": [
+          "start",
+          "end"
+        ],
+        "align": [
+          "start",
+          "end"
+        ],
+        "aside": [],
+        "label": [
+          "*"
+        ],
+        "narrow": [
+          "blocks",
+          "table"
+        ],
+        "popup-open": [],
+        "pressable": [],
+        "row-header": [],
+        "row-height": [
+          "xs",
+          "sm",
+          "md",
+          "lg",
+          "xl"
+        ],
+        "sorted": [
+          "ascending",
+          "descending"
+        ],
+        "sticky": [],
+        "fill": [],
+        "struck": [],
+        "tone": [
+          "neutral",
+          "warning",
+          "danger"
+        ],
+        "wide": []
+      },
+      "optional": [
+        "shifted",
+        "index",
+        "side",
+        "align",
+        "aside",
+        "label",
+        "narrow",
+        "popup-open",
+        "pressable",
+        "row-header",
+        "row-height",
+        "sorted",
+        "sticky",
+        "fill",
+        "struck",
+        "tone",
+        "wide"
+      ]
+    },
+    {
       "name": "description-list",
       "structural": [
         "description-list-action"
@@ -689,6 +839,17 @@
       ]
     },
     {
+      "name": "display-options",
+      "slots": [
+        "display-options",
+        "display-options-row",
+        "display-options-label",
+        "display-options-properties"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "drawer",
       "structural": [
         "drawer-backdrop",
@@ -755,6 +916,30 @@
       },
       "optional": [
         "kind"
+      ]
+    },
+    {
+      "name": "facet-list",
+      "slots": [
+        "facet-list",
+        "facet-list-group",
+        "facet-list-title",
+        "facet-list-values",
+        "facet-list-value",
+        "facet-list-label",
+        "facet-list-count",
+        "facet-list-bar",
+        "facet-list-exclude",
+        "facet-list-empty"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "focus",
+        "selected",
+        "struck",
+        "loading",
+        "disabled"
       ]
     },
     {
@@ -858,6 +1043,26 @@
       ]
     },
     {
+      "name": "filter-bar",
+      "slots": [
+        "filter-bar",
+        "filter-bar-chip",
+        "filter-bar-field",
+        "filter-bar-test",
+        "filter-bar-value",
+        "filter-bar-remove",
+        "filter-bar-end"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "open",
+        "invalid"
+      ]
+    },
+    {
       "name": "focus-shell",
       "slots": [
         "focus-shell",
@@ -902,11 +1107,13 @@
     {
       "name": "formatted-number",
       "structural": [
-        "formatted-number-value"
+        "formatted-number-value",
+        "formatted-number-room"
       ],
       "slots": [
         "formatted-number",
         "formatted-number-value",
+        "formatted-number-room",
         "formatted-number-rest"
       ],
       "axes": {},
@@ -1194,6 +1401,67 @@
         "hover",
         "active",
         "focus"
+      ]
+    },
+    {
+      "name": "list",
+      "structural": [
+        "list-space"
+      ],
+      "slots": [
+        "list",
+        "list-space",
+        "list-group",
+        "list-group-toggle",
+        "list-group-name",
+        "list-group-count",
+        "list-item",
+        "list-item-select",
+        "list-item-media",
+        "list-item-content",
+        "list-item-title",
+        "list-item-meta",
+        "list-item-description",
+        "list-item-actions",
+        "list-more",
+        "list-empty"
+      ],
+      "axes": {
+        "lines": [
+          "2",
+          "1",
+          "3"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected",
+        "open",
+        "disabled",
+        "loading",
+        "empty",
+        "struck"
+      ],
+      "attributes": {
+        "current": [],
+        "unread": [],
+        "tone": [
+          "neutral",
+          "warning",
+          "danger"
+        ],
+        "pressable": [],
+        "index": [
+          "*"
+        ],
+        "fill": []
+      },
+      "optional": [
+        "index",
+        "fill",
+        "pressable"
       ]
     },
     {
@@ -1516,6 +1784,23 @@
       ]
     },
     {
+      "name": "saved-views",
+      "slots": [
+        "saved-views",
+        "saved-views-list",
+        "saved-views-item",
+        "saved-views-count",
+        "saved-views-changed"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected"
+      ]
+    },
+    {
       "name": "scroll-area",
       "structural": [
         "scroll-area-content"
@@ -1658,6 +1943,35 @@
       },
       "optional": [
         "labelled"
+      ]
+    },
+    {
+      "name": "side-panel",
+      "slots": [
+        "side-panel",
+        "side-panel-header",
+        "side-panel-title",
+        "side-panel-description",
+        "side-panel-actions",
+        "side-panel-body",
+        "side-panel-footer"
+      ],
+      "axes": {
+        "side": [
+          "end",
+          "start"
+        ]
+      },
+      "states": [],
+      "attributes": {
+        "size": [
+          "md",
+          "sm",
+          "lg"
+        ]
+      },
+      "optional": [
+        "size"
       ]
     },
     {
@@ -1811,6 +2125,34 @@
       ]
     },
     {
+      "name": "sortable-list",
+      "slots": [
+        "sortable-list",
+        "sortable-list-item",
+        "sortable-list-handle",
+        "sortable-list-content"
+      ],
+      "axes": {
+        "orientation": [
+          "vertical",
+          "horizontal"
+        ]
+      },
+      "states": [
+        "hover",
+        "focus",
+        "dragging",
+        "target",
+        "disabled"
+      ],
+      "attributes": {
+        "edge": [
+          "before",
+          "after"
+        ]
+      }
+    },
+    {
       "name": "spinner",
       "slots": [
         "spinner",
@@ -1856,6 +2198,53 @@
       ]
     },
     {
+      "name": "split-view",
+      "structural": [
+        "split-pane",
+        "split-pane-body"
+      ],
+      "slots": [
+        "split-view",
+        "split-pane",
+        "split-pane-back",
+        "split-pane-header",
+        "split-pane-body",
+        "split-pane-footer",
+        "split-view-divider"
+      ],
+      "axes": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "dragging"
+      ],
+      "attributes": {
+        "size": [
+          "md",
+          "sm",
+          "lg"
+        ],
+        "shown": [],
+        "folded": [],
+        "side": [
+          "start",
+          "end"
+        ]
+      },
+      "optional": [
+        "size",
+        "shown",
+        "folded",
+        "side"
+      ]
+    },
+    {
       "name": "stack",
       "structural": true,
       "slots": [
@@ -1892,6 +2281,31 @@
       "states": [],
       "attributes": {
         "wrap": []
+      }
+    },
+    {
+      "name": "status-bar",
+      "slots": [
+        "status-bar",
+        "status-bar-start",
+        "status-bar-end",
+        "status-bar-item",
+        "status-bar-icon"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled"
+      ],
+      "attributes": {
+        "pressable": [],
+        "tone": [
+          "neutral",
+          "warning",
+          "danger"
+        ]
       }
     },
     {
@@ -2305,6 +2719,62 @@
       ],
       "axes": {},
       "states": []
+    },
+    {
+      "name": "tree",
+      "structural": [
+        "tree-space"
+      ],
+      "slots": [
+        "tree",
+        "tree-space",
+        "tree-item",
+        "tree-indent",
+        "tree-toggle",
+        "tree-icon",
+        "tree-title",
+        "tree-meta",
+        "tree-actions",
+        "tree-handle",
+        "tree-problem",
+        "tree-empty"
+      ],
+      "axes": {
+        "variant": [
+          "plain",
+          "nav"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected",
+        "open",
+        "dragging",
+        "target",
+        "disabled",
+        "loading",
+        "empty"
+      ],
+      "attributes": {
+        "edge": [
+          "before",
+          "after",
+          "inside"
+        ],
+        "current": [],
+        "pressable": [],
+        "index": [
+          "*"
+        ],
+        "fill": []
+      },
+      "optional": [
+        "index",
+        "fill",
+        "pressable"
+      ]
     },
     {
       "name": "visually-hidden",

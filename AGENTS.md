@@ -41,6 +41,7 @@ Finish with `pnpm run ci`.
 ## Add a component
 
 1. `pnpm gen:component progress-bar`. It creates every file, and `pnpm check` now fails in each design. That is on purpose.
+   `pnpm gen:component data-table table` puts it in the entry `./table`: for something heavy that not every app needs.
 2. Write the component on Base UI if it has the behaviour. Look at `button`, `field` and `select` first, and copy how
    they do it:
    - Every element that a design may style has a `data-slot`. Variants are `data-*` attributes with a value, states are
@@ -59,6 +60,9 @@ Finish with `pnpm run ci`.
    - A container that handles events ignores those from outside its own element: React events pass through portals.
    - A part that a button in it can take away uses `useFocusAfterRemoval`, or the keyboard starts again at the top.
    - A control that keeps its value in React uses `useFormValue` with `useFormReset`.
+   - Rows that people go through with the keys use `useLineFocus`, and hundreds of them also `useVirtualLines`. Their rows come
+     and go in parts without a `data-slot`. Choosing is `useChoice`, dragging `useDragLines` with a `DragHandle`, a line that
+     changes a size `Divider`.
    - React does not repair `style` attributes that a content policy blocked in HTML of a server. Add the component to
      `server.test.tsx`.
 3. List slots, axes and states in `<name>.spec.ts`. The first value of an axis is the default. Every other `data-*` goes in
@@ -100,6 +104,8 @@ Finish with `pnpm run ci`.
 - If a slot or state needs nothing in this design, say why: `/* @unstyled hover: a Mac shows only another pointer */`.
   A variant cannot be left out. `@unstyled slider-mark hover: reason` is about a state of one slot.
 - Never `:has()` without a slot in front of it, as in `:is(:has(...))`: the browser then asks every element of the page.
+- Before a `+` or `~` stands something with a slot, never only `*`, `:not(...)` or the name of an element. Or the browser looks
+  at all cells of a table again for each row that comes.
 - Never `::placeholder`, because Firefox does not paint it in `@scope`. For another colour, set
   `--ui-color-text-placeholder` on the input.
 - `text-wrap-style`, never `text-wrap`: that also ends the `nowrap` of a text that is cut off.

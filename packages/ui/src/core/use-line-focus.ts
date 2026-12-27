@@ -1,0 +1,221 @@
+import * as React from 'react';
+import { lineAfterKey, lineWithText } from './line-keys';
+import { giveTabStops, takeTabStops } from './one-tab-stop';
+
+/** Where the keys are: a line, or a cell in it. */
+export interface LinePlace {
+  index: number;
+  /** `null` is the line as a whole. */
+  cell: number | null;
+}
+
+export interface LineFocusOptions {
+  count: number;
+  keyAt: (index: number) => string;
+  /** How many cells the arrow keys can go into. 0 for a list, where a line is one thing. */
+  cells?: number;
+  direction: 'ltr' | 'rtl';
+  /** Around the lines. */
+  scroller: HTMLElement | null;
+  /**
+   * What people type to go to a line. Leave it out when single letters do something else, such as E for archive. Without a
+   * choice of the app nobody expects both.
+   */
+  textAt?: ((index: number) => string | undefined) | undefined;
+  /** The component looks at the key first. It says `true` when it did something. */
+  onKey?: (event: React.KeyboardEvent<HTMLElement>, place: LinePlace) => boolean;
+  /** The arrow keys, a letter or a press took the focus to another line. `extend` is with Shift. */
+  onMove?: (index: number, how: { extend: boolean }) => void;
+}
+
+export interface LineFocus {
+  /** The one tab stop. It is always a line that exists, unless there are none. */
+  place: LinePlace;
+  /** Puts the focus there, also when the line is not in the page yet. */
+  moveTo: (index: number, cell?: number | null) => void;
+  /** Every line gives its element here. */
+  register: (key: string, element: HTMLElement | null) => void;
+  /** For the element around the lines. */
+  handlers: Pick<React.DOMAttributes<HTMLElement>, 'onBlur' | 'onFocus' | 'onKeyDown'>;
+}
+
+/** Here the arrow keys and letters belong to the control. */
+const takesKeys =
+  'input:not([type="checkbox"], [type="radio"], [type="button"]), textarea, select, [contenteditable], [role="combobox"], [role="slider"], [role="spinbutton"], [role="separator"]';
+/** The time after which letters start a new word. */
+const typingPause = 700;
+/** How long lines around a far one may still change their height after a jump, in milliseconds. */
+const settling = 150;
+
+/**
+ * One tab stop for all lines, and the arrow keys in it. The line with the focus must stay in the page: give `place.index` to
+ * `useVirtualLines` as one to keep. When the line is gone, the focus goes to the one that took its place.
+ */
+export function useLineFocus({
+  count,
+  keyAt,
+  cells = 0,
+  direction,
+  scroller,
+  textAt,
+  onKey,
+  onMove,
+}: LineFocusOptions): LineFocus {
+  const [active, setActive] = React.useState<{ key: string | undefined } & LinePlace>({
+    key: undefined,
+    index: 0,
+    cell: null,
+  });
+  const elements = React.useRef(new Map<string, HTMLElement>());
+  const register = React.useCallback((key: string, element: HTMLElement | null) => {
+    if (element) elements.current.set(key, element);
+    else elements.current.delete(key);
+  }, []);
+
+  // A sort or a filter moves the line, and the keys go with it.
+  let index = Math.min(active.index, count - 1);
+  if (active.key !== undefined && index >= 0 && keyAt(index) !== active.key) {
+    for (let place = 0; place < count; place += 1) {
+      if (keyAt(place) !== active.key) continue;
+      index = place;
+      break;
+    }
+  }
+  index = Math.max(0, index);
+  const activeKey = count > 0 ? keyAt(index) : undefined;
+  const cell = active.cell === null || cells === 0 ? null : Math.min(active.cell, cells - 1);
+
+  /** Whether the focus was in here. React takes a line away without a word about it. */
+  const hadFocus = React.useRef(false);
+  const wanted = React.useRef(false);
+  const arrival = React.useRef({ time: -Infinity, top: 0 });
+  const focusOf = (line: HTMLElement): HTMLElement =>
+    (cell === null ? null : line.querySelector<HTMLElement>(`:scope > [aria-colindex="${cell + 1}"]`)) ?? line;
+
+  React.useLayoutEffect(() => {
+    const line = activeKey === undefined ? undefined : elements.current.get(activeKey);
+    const focused = document.activeElement;
+    const isLost = hadFocus.current && (focused === null || focused === document.body);
+    if ((wanted.current || isLost) && line) {
+      const target = focusOf(line);
+      // Not `focus()` alone: it puts the line in the middle, and that makes every step a jump.
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      arrival.current = { time: performance.now(), top: scroller?.scrollTop ?? 0 };
+    } else if (
+      line &&
+      performance.now() - arrival.current.time < settling &&
+      // Not when people have scrolled since.
+      scroller?.scrollTop === arrival.current.top
+    ) {
+      // Lines that came with it have another height than was thought, and pushed it away.
+      focusOf(line).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      arrival.current.top = scroller.scrollTop;
+    } else if (isLost && count === 0) {
+      scroller?.focus({ preventScroll: true });
+    }
+    wanted.current = false;
+    for (const [key, element] of elements.current) {
+      if (key === activeKey) giveTabStops(element);
+      else takeTabStops(element);
+    }
+  });
+
+  const moveTo = (next: number, nextCell: number | null = cell): void => {
+    wanted.current = true;
+    setActive({ key: keyAt(next), index: next, cell: nextCell });
+  };
+  const typing = React.useRef({ text: '', time: -Infinity });
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLElement>): void => {
+    const { target, key } = event;
+    // Popups are elsewhere in the page, and React still sends their keys here.
+    if (event.defaultPrevented || !(target instanceof HTMLElement) || !scroller?.contains(target)) return;
+    const line = activeKey === undefined ? undefined : elements.current.get(activeKey);
+    if (!line?.contains(target)) return;
+    const isInControl = target !== line && target !== focusOf(line);
+    const place = { index, cell };
+    if (isInControl) {
+      if (key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        focusOf(line).focus({ preventScroll: true });
+        return;
+      }
+      // Enter and the space bar press it.
+      if (target.closest(takesKeys) || key === 'Enter' || key === ' ' || event.altKey) return;
+    }
+    const isTyping = textAt !== undefined && event.timeStamp - typing.current.time < typingPause;
+    if (!(isTyping && key === ' ') && onKey?.(event, place)) {
+      event.preventDefault();
+      return;
+    }
+    if (event.altKey) return;
+    const sideways = direction === 'rtl' ? { ArrowLeft: 1, ArrowRight: -1 } : { ArrowLeft: -1, ArrowRight: 1 };
+    const step = key === 'ArrowLeft' || key === 'ArrowRight' ? sideways[key] : 0;
+    const isJump = event.ctrlKey || event.metaKey;
+    if (step !== 0 && cells > 0 && !isJump) {
+      event.preventDefault();
+      const next = (cell ?? -1) + step;
+      if (next < cells) moveTo(index, next < 0 ? null : next);
+      return;
+    }
+    if (cell !== null && !isJump && (key === 'Home' || key === 'End')) {
+      event.preventDefault();
+      moveTo(index, key === 'Home' ? 0 : cells - 1);
+      return;
+    }
+    // Ctrl or Command with an arrow belongs to the browser or the app.
+    if (isJump && key !== 'Home' && key !== 'End') return;
+    const page = Math.max(1, Math.floor((scroller.clientHeight * 0.9) / Math.max(1, line.offsetHeight)));
+    const next = lineAfterKey(key, index, count, page);
+    if (next !== undefined) {
+      event.preventDefault();
+      if (next !== index) {
+        moveTo(next);
+        onMove?.(next, { extend: event.shiftKey });
+      }
+      return;
+    }
+    if (!textAt || isJump || key.length !== 1) return;
+    const typed = isTyping ? typing.current.text + key : key;
+    // The space bar chooses, unless it is in the middle of words.
+    if (typed === ' ') return;
+    typing.current = { text: typed, time: event.timeStamp };
+    event.preventDefault();
+    const found = lineWithText(typed, index, count, textAt);
+    if (found === -1 || found === index) return;
+    moveTo(found);
+    onMove?.(found, { extend: false });
+  };
+
+  return {
+    place: { index, cell },
+    moveTo,
+    register,
+    handlers: {
+      onKeyDown,
+      onFocus: ({ target }) => {
+        for (const [key, element] of elements.current) {
+          if (!element.contains(target)) continue;
+          hadFocus.current = true;
+          const own = cells > 0 && target.parentElement === element ? target.getAttribute('aria-colindex') : null;
+          // A control in the line does not change where the keys are in it.
+          const isInside = target !== element && own === null && key === activeKey;
+          const inCell = isInside ? cell : own === null ? null : Number(own) - 1;
+          if (key === activeKey && inCell === cell) return;
+          let place = index;
+          while (place < count && keyAt(place) !== key) place += 1;
+          if (place === count) place = 0;
+          while (place < count && keyAt(place) !== key) place += 1;
+          setActive({ key, index: place, cell: inCell });
+          return;
+        }
+      },
+      // React says nothing about a line that it takes away, so this is only when people go elsewhere.
+      onBlur: ({ relatedTarget, currentTarget }) => {
+        if (!(relatedTarget instanceof Node) || !currentTarget.contains(relatedTarget)) hadFocus.current = false;
+      },
+    },
+  };
+}

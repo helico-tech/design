@@ -4,7 +4,8 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */
 
 import * as React from 'react';
-import { collator, useLocale } from '../core/locale';
+import { useLocale } from '../core/locale';
+import { sortedBy, type SortValue } from '../core/sort-rows';
 import type { StatusProps } from '../core/status';
 import { useControlled } from '../core/use-controlled';
 import { useOwnElement } from '../core/use-own-element';
@@ -33,7 +34,7 @@ export interface TableColumn<Row> {
   /** `end` for numbers. Their digits then stand below each other. */
   align?: (typeof tableSpec.axes.align)[number];
   /** Makes the column sortable by this value. Rows without a value come last, in both directions. */
-  sortBy?: (row: Row) => Date | number | string | null | undefined;
+  sortBy?: (row: Row) => SortValue;
   /** Below the column, from all rows: a sum or a count. */
   footer?: (rows: readonly Row[]) => React.ReactNode;
   /** The column with the name of the row. It is the first one, unless another says so. */
@@ -89,8 +90,8 @@ export interface TableProps<Row> extends Omit<React.ComponentProps<'div'>, 'aria
 /** What does something itself, also when it is no control of the browser. A click on it is not a click on the row. */
 const controls = 'a, button, input, select, textarea, label, summary, [tabindex], [contenteditable]';
 
-/** The row that people press beside its link and its controls. */
-function pressedRow(event: React.MouseEvent<HTMLElement>): Element | undefined {
+/** The row that people press beside its link and its controls. Not for apps. */
+export function pressedRow(event: React.MouseEvent<HTMLElement>): Element | undefined {
   const { target, currentTarget } = event;
   // Popups are elsewhere in the page, and React still sends their clicks here.
   if (!(target instanceof Element) || !currentTarget.contains(target)) return;
@@ -106,39 +107,6 @@ function pressedRow(event: React.MouseEvent<HTMLElement>): Element | undefined {
 
 /** Skeletons: enough to see that it is a list. */
 const loadingRows = [0, 1, 2, 3, 4];
-
-const isMissing = (value: unknown): boolean =>
-  value === null ||
-  value === undefined ||
-  value === '' ||
-  Number.isNaN(value) ||
-  (value instanceof Date && Number.isNaN(value.getTime()));
-
-function sorted<Row>(
-  rows: readonly Row[],
-  columns: readonly TableColumn<Row>[],
-  sort: TableSort | null,
-  locale: Intl.LocalesArgument,
-): readonly Row[] {
-  const by = sort && columns.find(({ id }) => id === sort.column)?.sortBy;
-  if (!by) return rows;
-  const words = collator(locale);
-  const sign = sort.direction === 'ascending' ? 1 : -1;
-  return rows
-    .map((row) => ({ row, value: by(row) }))
-    .toSorted((a, b) => {
-      const missing = Number(isMissing(a.value)) - Number(isMissing(b.value));
-      if (missing !== 0 || isMissing(a.value)) return missing;
-      const [first, second] = [a.value, b.value];
-      return (
-        sign *
-        (typeof first === 'string' && typeof second === 'string'
-          ? words.compare(first, second)
-          : Number(first) - Number(second))
-      );
-    })
-    .map(({ row }) => row);
-}
 
 /** What the cells of a column have in common, in the head, in the rows and in the footer. */
 function cellAttributes<Row>(column: TableColumn<Row>, sort: TableSort | null): Record<string, string | undefined> {
@@ -327,7 +295,8 @@ export function Table<Row>({
     );
   };
   const headerId = (columns.find(({ rowHeader }) => rowHeader) ?? columns[0])?.id ?? '';
-  const shown = sortRows ? sorted(rows, columns, sort, locale) : rows;
+  const sortValue = sort && sortRows ? columns.find(({ id }) => id === sort.column)?.sortBy : undefined;
+  const shown = sort && sortValue ? sortedBy(rows, sortValue, sort.direction, locale) : rows;
   const hasFooter = columns.some(({ footer }) => footer);
   const cell = (column: TableColumn<Row>): Record<string, string | undefined> => cellAttributes(column, sort);
   // On the box around the table nobody would hear it.

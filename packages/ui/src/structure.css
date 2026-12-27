@@ -71,6 +71,14 @@
     white-space: nowrap;
   }
 
+  /* It stands beside something that scrolls, and must not make the page longer or wider. */
+  [data-visually-hidden='status'] {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    margin: 0;
+  }
+
   /*
    * The inputs that Base UI has for the form. It hides them with a style of their own, and a strict content security policy
    * blocks that in the HTML of a server: people would see a second checkbox beside ours.
@@ -2184,6 +2192,729 @@
       & > tfoot [data-slot='table-cell']:empty {
         display: none;
       }
+    }
+  }
+
+  /* As wide as digits that a number does not have. Nobody copies them either. */
+  [data-slot='formatted-number-room'] {
+    visibility: hidden;
+    user-select: none;
+  }
+
+  /* ---- Tables, lists and panes for work -------------------------------------------------------------------------- */
+
+  /* It scrolls by itself, because only the rows on the screen are in the page. So it needs an end, also in a page that
+     scrolls. */
+  [data-slot='data-table'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-block-size: 100dvh;
+
+    &[data-fill] {
+      block-size: 100%;
+      max-block-size: none;
+    }
+
+    > [data-slot='table'] {
+      flex: 0 1 auto;
+      overflow: auto;
+      /* The script keeps the place itself, where the browser and the script would both move it. */
+      overflow-anchor: none;
+      min-block-size: 0;
+      outline: none;
+      /* Or the row with the focus lies below the names of the columns, or below those that stay. */
+      scroll-padding-block: calc(var(--ui-row-lg) + var(--ui-space-xs)) var(--ui-row-lg);
+    }
+
+    &[data-fill] > [data-slot='table'] {
+      flex: 1 1 0;
+    }
+
+    /* The columns have the size that people gave them, and no row can change it: rows come and go all the time. */
+    > [data-slot='table'] > [data-slot='table-grid'] {
+      table-layout: fixed;
+    }
+
+    [data-slot='table-cell'] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &:has(> [data-slot='data-table-editor']) {
+        overflow: visible;
+      }
+    }
+
+    [data-slot='table-head-cell'] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    [data-frozen] {
+      position: sticky;
+      z-index: 1;
+    }
+
+    [data-slot='table-head-cell'][data-frozen] {
+      z-index: 3;
+    }
+
+    [data-slot='table-head-cell'] {
+      z-index: 2;
+    }
+
+    [data-slot='table-foot'] [data-slot='table-cell'] {
+      position: sticky;
+      z-index: 2;
+      inset-block-end: 0;
+
+      &[data-frozen] {
+        z-index: 3;
+      }
+    }
+
+    [data-slot='table-row']:focus-visible,
+    [data-slot='table-cell']:focus-visible {
+      z-index: 1;
+    }
+  }
+
+  [data-slot='data-table-space'] > td {
+    padding: 0;
+  }
+
+  [data-slot='data-table-select'] {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  :is([data-slot='data-table-menu'], [data-slot='data-table-toggle']) {
+    display: inline-flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    vertical-align: middle;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+  }
+
+  [data-slot='data-table-toggle'][data-open] > * {
+    rotate: 90deg;
+  }
+
+  [data-slot='data-table-toggle']:not([data-open]):dir(rtl) > * {
+    rotate: 180deg;
+  }
+
+  /* As wide as the button that opens a row, so that names of one level stand below each other. */
+  [data-slot='data-table-indent'] {
+    display: inline-block;
+    vertical-align: middle;
+    inline-size: var(--ui-target-size);
+  }
+
+  /* The words of a group and of a detail stay in view when people scroll sideways. */
+  [data-slot='data-table-group'] > td {
+    text-align: start;
+  }
+
+  [data-slot='data-table-detail'] {
+    white-space: normal;
+  }
+
+  [data-slot='data-table-more'] {
+    text-align: center;
+  }
+
+  [data-slot='data-table-resizer'] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 8px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  [data-slot='data-table-editor'] {
+    position: relative;
+  }
+
+  [data-slot='data-table-problem'] {
+    position: absolute;
+    z-index: 4;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    white-space: normal;
+  }
+
+  @container ui-table (inline-size < 36rem) {
+    [data-slot='data-table'] > [data-slot='table'][data-narrow='blocks'] > [data-slot='table-grid'] {
+      & > tbody > [data-slot='data-table-space'] {
+        display: block;
+      }
+
+      & [data-slot='table-cell'],
+      & [data-slot='table-head-cell'] {
+        position: static;
+        overflow: visible;
+      }
+
+      /* The box stands before the name, in the same line. */
+      & > tbody > [data-slot='table-row']:has(> * > [data-slot='data-table-select']) {
+        grid-template-columns: auto minmax(40%, 1fr) auto;
+      }
+
+      & [data-slot='table-cell']:has(> [data-slot='data-table-select']) {
+        grid-row: 1;
+        grid-column: 1;
+      }
+
+      & [data-slot='table-cell']:has(> [data-slot='data-table-select']) ~ [data-slot='table-cell'] {
+        &[data-row-header] {
+          grid-column: 2;
+        }
+
+        &[data-aside] {
+          grid-column: 3;
+        }
+      }
+
+      /* A menu for each column has no place here. A `ColumnPicker` does the same. */
+      & :is([data-slot='data-table-menu'], [data-slot='data-table-resizer']) {
+        display: none;
+      }
+    }
+  }
+
+  /* Rows below each other, of which only those on the screen are in the page. */
+  :is([data-slot='list'], [data-slot='tree']) {
+    position: relative;
+    overflow: hidden auto;
+    /* The script keeps the place itself, where the browser and the script would both move it. */
+    overflow-anchor: none;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-block-size: 100dvh;
+    outline: none;
+
+    &[data-fill] {
+      block-size: 100%;
+      max-block-size: none;
+    }
+  }
+
+  [data-slot='list-item'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--ui-row);
+  }
+
+  [data-slot='list-item-select'],
+  [data-slot='list-item-actions'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  /* The picture stands beside all lines, the facts at the end of the first one. */
+  [data-slot='list-item-content'] {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='list-item-media'] {
+    display: inline-flex;
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+
+  [data-slot='list-item-title'] {
+    overflow: hidden;
+    grid-column: 2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='list-item-meta'] {
+    grid-row: 1;
+    grid-column: 3;
+    white-space: nowrap;
+  }
+
+  [data-slot='list-item-description'] {
+    overflow: hidden;
+    grid-column: 2 / -1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='list'][data-lines='3'] [data-slot='list-item-description'] {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  [data-slot='list'][data-lines='1'] [data-slot='list-item-content'] {
+    grid-template-columns: auto minmax(30%, auto) minmax(0, 1fr) auto;
+
+    > [data-slot='list-item-media'] {
+      grid-row: 1;
+    }
+
+    > [data-slot='list-item-description'] {
+      grid-row: 1;
+      grid-column: 3;
+    }
+
+    > [data-slot='list-item-meta'] {
+      grid-column: 4;
+    }
+  }
+
+  [data-slot='list-group'] > [role='gridcell'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='list-group-name'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :is([data-slot='list-group-toggle'], [data-slot='tree-toggle']) {
+    display: inline-flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+
+    &[data-open] > * {
+      rotate: 90deg;
+    }
+
+    &:not([data-open]):dir(rtl) > * {
+      rotate: 180deg;
+    }
+  }
+
+  [data-slot='list-more'] {
+    text-align: center;
+  }
+
+  [data-slot='tree-item'] > [role='gridcell'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--ui-row);
+  }
+
+  /* As wide as the button that opens a row, so that names of one level stand below each other. */
+  [data-slot='tree-indent'] {
+    flex: none;
+    align-self: stretch;
+    inline-size: var(--ui-target-size);
+  }
+
+  :is([data-slot='tree-icon'], [data-slot='tree-actions'], [data-slot='tree-handle']) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+
+  [data-slot='tree-title'] {
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='tree-meta'] {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  [data-slot='sortable-list'] {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+
+    &[data-orientation='horizontal'] {
+      flex-flow: row wrap;
+    }
+  }
+
+  :is([data-slot='sortable-list-item'], [data-slot='column-picker-item']) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='sortable-list-content'],
+  [data-slot='column-picker-item'] > :first-child {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  /* Panes that fill their place. Each scrolls by itself. */
+  [data-slot='split-view'] {
+    display: flex;
+    container: ui-split / inline-size;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+
+    &[data-orientation='vertical'] {
+      flex-direction: column;
+    }
+  }
+
+  [data-slot='split-pane'] {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    outline: none;
+
+    /* The script gives `--_pane` when people drag. Not from the pane around it: each has its own or none. */
+    --_pane: initial;
+
+    &[data-size] {
+      flex: 0 1 var(--_pane, 20rem);
+    }
+
+    &[data-size='sm'] {
+      flex-basis: var(--_pane, 15rem);
+    }
+
+    &[data-size='lg'] {
+      flex-basis: var(--_pane, 28rem);
+    }
+
+    &[data-folded] {
+      display: none;
+    }
+  }
+
+  [data-slot='split-pane-body'] {
+    overflow: auto;
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+
+  [data-slot='split-pane-back'] {
+    display: none;
+  }
+
+  :is([data-slot='split-pane-header'], [data-slot='split-pane-footer']) {
+    flex: none;
+    min-inline-size: 0;
+  }
+
+  /* The line is thin, and what people take hold of is wide enough for a finger beside it. */
+  [data-slot='split-view-divider'] {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    touch-action: none;
+
+    [data-slot='split-view'][data-orientation='horizontal'] > & {
+      cursor: col-resize;
+    }
+
+    [data-slot='split-view'][data-orientation='vertical'] > & {
+      cursor: row-resize;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+
+      @media (pointer: coarse) {
+        inset: -12px;
+      }
+    }
+  }
+
+  /* One pane at a time, as pages on top of each other. */
+  @container ui-split (inline-size < 40rem) {
+    [data-slot='split-view'][data-orientation='horizontal'] {
+      > [data-slot='split-pane'] {
+        flex: 1 1 0;
+
+        &:not([data-shown]),
+        &[data-folded]:not([data-shown]) {
+          display: none;
+        }
+
+        &[data-shown] {
+          display: flex;
+        }
+
+        > [data-slot='split-pane-back'] {
+          display: flex;
+          flex: none;
+        }
+      }
+
+      > [data-slot='split-view-divider'] {
+        display: none;
+      }
+    }
+  }
+
+  [data-slot='side-panel'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    inline-size: 20rem;
+    max-inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+
+    &[data-size='sm'] {
+      inline-size: 16rem;
+    }
+
+    &[data-size='lg'] {
+      inline-size: 28rem;
+    }
+
+    /* There the pane has the size. */
+    [data-slot='split-pane-body'] > & {
+      inline-size: 100%;
+    }
+  }
+
+  [data-slot='side-panel-header'] {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+
+    > [data-slot='side-panel-actions'] {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    > [data-slot='side-panel-description'] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  [data-slot='side-panel-title'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='side-panel-actions'] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-slot='side-panel-body'] {
+    overflow: auto;
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+
+  [data-slot='side-panel-footer'] {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  [data-slot='status-bar'] {
+    display: flex;
+    overflow: hidden;
+    flex: none;
+    justify-content: space-between;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  /* What does not fit goes to the next line, which nobody sees: half a word says nothing. */
+  :is([data-slot='status-bar-start'], [data-slot='status-bar-end']) {
+    display: flex;
+    overflow: hidden;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 0;
+    block-size: var(--ui-target-size);
+  }
+
+  [data-slot='status-bar-end'] {
+    justify-content: flex-end;
+  }
+
+  [data-slot='status-bar-item'] {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    min-block-size: var(--ui-target-size);
+    white-space: nowrap;
+  }
+
+  [data-slot='status-bar-icon'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-slot='facet-list'],
+  [data-slot='facet-list-group'],
+  [data-slot='display-options'] {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  [data-slot='facet-list-value'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-block-size: var(--ui-target-size);
+    min-inline-size: 0;
+
+    > :first-child {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+  }
+
+  [data-slot='facet-list-label'] {
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='facet-list-count'] {
+    flex: none;
+  }
+
+  [data-slot='facet-list-bar'] {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    pointer-events: none;
+  }
+
+  [data-slot='bulk-action-bar'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+
+    &[data-placement='floating'] {
+      position: sticky;
+      z-index: 5;
+      inset-block-end: 0;
+      margin-inline: auto;
+      max-inline-size: 100%;
+    }
+  }
+
+  [data-slot='bulk-action-bar-count'] {
+    white-space: nowrap;
+  }
+
+  /* The actions give up their room first: they have a menu for it. */
+  [data-slot='bulk-action-bar-actions'] {
+    flex: 1 1 0;
+    min-inline-size: var(--ui-target-size);
+  }
+
+  [data-slot='filter-bar'],
+  [data-slot='saved-views'],
+  [data-slot='display-options-properties'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='filter-bar-chip'] {
+    display: inline-flex;
+    align-items: stretch;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='filter-bar-field'] {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  [data-slot='filter-bar-value'] {
+    overflow: hidden;
+    min-inline-size: var(--ui-target-size);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :is([data-slot='filter-bar-test'], [data-slot='filter-bar-remove']) {
+    flex: none;
+    min-inline-size: var(--ui-target-size);
+  }
+
+  [data-slot='filter-bar-end'] {
+    margin-inline-start: auto;
+  }
+
+  /* The views scroll sideways on a phone, and the menu stays. */
+  [data-slot='saved-views'] {
+    flex-wrap: nowrap;
+  }
+
+  [data-slot='saved-views-list'] {
+    display: flex;
+    overflow-x: auto;
+    min-inline-size: 0;
+  }
+
+  [data-slot='saved-views-item'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  /* The small buttons of these parts are smaller than a finger or a shaking hand can hit in some designs. */
+  :is(
+      [data-slot='sortable-list-handle'],
+      [data-slot='column-picker-handle'],
+      [data-slot='tree-handle'],
+      [data-slot='facet-list-exclude'],
+      [data-slot='side-panel-header'],
+      [data-slot='filter-bar'],
+      [data-slot='saved-views'],
+      [data-slot='display-options']
+    )
+    button {
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+  }
+
+  [data-slot='display-options-row'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
+    align-items: center;
+
+    > [data-slot='display-options-properties'] {
+      grid-column: 1 / -1;
     }
   }
 

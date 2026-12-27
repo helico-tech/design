@@ -43,6 +43,12 @@ const mistakes: [name: string, file: string, content: string, message: string][]
     'data-mood is in no *.spec.ts of this folder',
   ],
   [
+    'an attribute without a contract beside slots that start with data-',
+    'packages/ui/src/data-table/mood.tsx',
+    'export const a = <i data-slot="data-table" data-tableau="" />;',
+    'data-tableau is in no *.spec.ts of this folder',
+  ],
+  [
     'a contract without a slot',
     `${ui}/ghost.spec.ts`,
     "export const ghostSpec = { name: 'ghost', slots: ['ghost'], axes: {}, states: [], structural: true } as const;",

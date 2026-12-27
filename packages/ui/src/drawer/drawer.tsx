@@ -6,6 +6,7 @@ import { Button, type ButtonProps } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
 import { hasContent } from '../core/has-content';
 import { ScrollPart } from '../core/scroll-part';
+import { usePhone } from '../core/use-phone';
 import { useDesign } from '../design/provider';
 import type { DialogProps } from '../dialog/dialog';
 import { IconButton } from '../icon-button/icon-button';
@@ -20,22 +21,6 @@ export interface DrawerProps extends Omit<DialogProps, 'size'> {
   side?: DrawerSide;
   size?: (typeof drawerSpec.axes.size)[number];
 }
-
-/** The width of a phone, also on its side in a split window. Of the window, because the drawer lies on the window. */
-const phone = '(max-width: 40rem)';
-
-function subscribeToPhone(onChange: () => void): () => void {
-  const query = window.matchMedia(phone);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-const usePhone = (): boolean =>
-  React.useSyncExternalStore(
-    subscribeToPhone,
-    () => window.matchMedia(phone).matches,
-    () => false,
-  );
 
 /**
  * A panel from the side, for something that belongs to the page and needs more room than a `Popover`: the details of a row,

@@ -4,6 +4,7 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import * as React from 'react';
 import { type Breadcrumb, Breadcrumbs } from '../breadcrumbs/breadcrumbs';
 import { LayerBoundary } from '../core/boundaries';
+import { Divider } from '../core/divider';
 import { ControlSizeProvider } from '../core/control-size';
 import { createRoom, isCut, type Room, RoomContext } from '../core/room';
 import { useControlled } from '../core/use-controlled';
@@ -25,7 +26,6 @@ import { SidebarContext } from '../sidebar/sidebar-context';
 import { Toolbar, ToolbarButton } from '../toolbar/toolbar';
 import { ToolbarDisplayContext } from '../toolbar/toolbar-context';
 import type { appShellSpec } from './app-shell.spec';
-import { PaneResizer } from './pane-resizer';
 
 /** Below this width the sidebar is a drawer. */
 const narrowWidth = 700;
@@ -386,10 +386,11 @@ function Frame({
               {region('sidebarFooter')}
             </div>
             {sidebarOpen ? (
-              <PaneResizer
+              <Divider
+                slot="app-shell-resizer"
                 label={strings.resizeSidebar}
                 side="start"
-                width={widths.sidebar ?? defaults?.['sidebar-width'] ?? options.sidebarRange[0]}
+                size={widths.sidebar ?? defaults?.['sidebar-width'] ?? options.sidebarRange[0]}
                 range={options.sidebarRange}
                 onResize={(next) => onWidthsChange({ ...widths, sidebar: next })}
                 onDraggingChange={onDraggingChange}
@@ -420,10 +421,11 @@ function Frame({
             {inspector && !inspectorAsDrawer ? (
               <>
                 {inspectorOpen ? (
-                  <PaneResizer
+                  <Divider
+                    slot="app-shell-resizer"
                     label={strings.resizeDetails}
                     side="end"
-                    width={widths.inspector ?? defaults?.['inspector-width'] ?? options.inspectorRange[0]}
+                    size={widths.inspector ?? defaults?.['inspector-width'] ?? options.inspectorRange[0]}
                     range={options.inspectorRange}
                     onResize={(next) => onWidthsChange({ ...widths, inspector: next })}
                     onDraggingChange={onDraggingChange}

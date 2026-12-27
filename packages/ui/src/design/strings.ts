@@ -104,6 +104,91 @@ export interface UiStrings {
   searchFailed: string;
   /** The box above a `CheckboxGroup` that switches all of them. */
   selectAll: string;
+  /** The words of `./table`, `./list` and `./tree`, and of what stands around them, in one block. */
+  columns: string;
+  /** The menu of a column. `{name}` is what stands above it. */
+  columnOptions: string;
+  columnSmaller: string;
+  columnLarger: string;
+  sortUp: string;
+  sortDown: string;
+  hideColumn: string;
+  freezeColumn: string;
+  releaseColumn: string;
+  /** Goes back to how it was made. */
+  resetAll: string;
+  /** The box of a row. The name of the row comes behind it. */
+  selectRow: string;
+  /** Not "12 selected", or a language needs another word for one. */
+  selectedCount: string;
+  /** When also what is not on the screen is chosen. */
+  selectedOfTotal: string;
+  /** How many of the chosen ones a filter hides. */
+  selectedElsewhere: string;
+  /** Chooses more than what is on the screen. */
+  selectEverything: string;
+  clearSelection: string;
+  /** Opens a row, a group or a branch. The name comes behind it. */
+  expand: string;
+  loadMore: string;
+  loadFailed: string;
+  /** Of a cell that people edited. */
+  notSaved: string;
+  /** The button to drag by, which also opens a menu that does the same. */
+  moveName: string;
+  moveUp: string;
+  moveDown: string;
+  /** Beside each other: to the start of the line. */
+  moveStart: string;
+  moveEnd: string;
+  moveFirst: string;
+  moveLast: string;
+  /** The menu with the branches of a `Tree`. */
+  moveInside: string;
+  moveOut: string;
+  /** Said after a move. */
+  moved: string;
+  filterAdd: string;
+  filterClear: string;
+  filterApply: string;
+  filterEdit: string;
+  filterIs: string;
+  filterIsNot: string;
+  filterAnyOf: string;
+  filterNoneOf: string;
+  filterContains: string;
+  filterNotContains: string;
+  filterMore: string;
+  filterLess: string;
+  filterEmpty: string;
+  filterNotEmpty: string;
+  /** Of a `FacetList`. */
+  exclude: string;
+  views: string;
+  viewSave: string;
+  viewSaveNew: string;
+  /** Behind the name of a view with other filters than it was saved with. */
+  viewChanged: string;
+  viewReset: string;
+  viewName: string;
+  viewRename: string;
+  viewDelete: string;
+  viewShare: string;
+  viewMenu: string;
+  displayOptions: string;
+  displayLayout: string;
+  displayGroup: string;
+  displayOrder: string;
+  displayAscending: string;
+  displayDescending: string;
+  displayProperties: string;
+  displayNone: string;
+  resizePane: string;
+  statusBar: string;
+  /** Of a message in a `List`. People who see it see a mark. */
+  unread: string;
+  /** The other way from `expand`, for a list that became longer. */
+  showLess: string;
   showDetails: string;
   showOptions: string;
   showSidebar: string;
@@ -207,6 +292,73 @@ export const englishStrings: UiStrings = {
   retry: 'Try again',
   searchFailed: 'The search did not work',
   selectAll: 'Select all',
+  columns: 'Columns',
+  columnOptions: 'Options for {name}',
+  columnSmaller: 'Narrower',
+  columnLarger: 'Wider',
+  sortUp: 'Sort ascending',
+  sortDown: 'Sort descending',
+  hideColumn: 'Hide',
+  freezeColumn: 'Keep in view',
+  releaseColumn: 'Do not keep in view',
+  resetAll: 'Reset',
+  selectRow: 'Select',
+  selectedCount: 'Selected: {count}',
+  selectedOfTotal: 'Selected: all {count}',
+  selectedElsewhere: 'Not in this view: {count}',
+  selectEverything: 'Select all {count}',
+  clearSelection: 'Clear selection',
+  expand: 'Show more',
+  loadMore: 'Load more',
+  loadFailed: 'Could not load this',
+  notSaved: 'Not saved: {reason}',
+  moveName: 'Move {name}',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  moveStart: 'Move back',
+  moveEnd: 'Move forward',
+  moveFirst: 'Move to the start',
+  moveLast: 'Move to the end',
+  moveInside: 'Move into',
+  moveOut: 'Move out one level',
+  moved: '{name}: place {place} of {count}',
+  filterAdd: 'Filter',
+  filterClear: 'Clear filters',
+  filterApply: 'Apply',
+  filterEdit: 'Change the filter {name}',
+  filterIs: 'is',
+  filterIsNot: 'is not',
+  filterAnyOf: 'is any of',
+  filterNoneOf: 'is none of',
+  filterContains: 'contains',
+  filterNotContains: 'does not contain',
+  filterMore: 'is more than',
+  filterLess: 'is less than',
+  filterEmpty: 'is empty',
+  filterNotEmpty: 'is not empty',
+  exclude: 'Not {name}',
+  views: 'Views',
+  viewSave: 'Save view',
+  viewSaveNew: 'Save as a new view',
+  viewChanged: 'changed',
+  viewReset: 'Undo changes',
+  viewName: 'Name of the view',
+  viewRename: 'Rename',
+  viewDelete: 'Delete',
+  viewShare: 'Copy link',
+  viewMenu: 'Options for {name}',
+  displayOptions: 'Display',
+  displayLayout: 'Layout',
+  displayGroup: 'Group by',
+  displayOrder: 'Order by',
+  displayAscending: 'Ascending',
+  displayDescending: 'Descending',
+  displayProperties: 'Show',
+  displayNone: 'Nothing',
+  resizePane: 'Size of {name}',
+  statusBar: 'Status',
+  unread: 'Unread',
+  showLess: 'Show less',
   showDetails: 'Show details',
   showOptions: 'Show options',
   showSidebar: 'Show sidebar',

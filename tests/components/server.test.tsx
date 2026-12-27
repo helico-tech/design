@@ -26,6 +26,7 @@ import { packagedDesigns } from '../support/designs';
 import { reading } from '../support/new-parts';
 import { renderIn, settle } from '../support/render';
 import { takeConsoleMessages } from '../support/setup';
+import { work } from '../support/work-parts';
 
 const ports = [
   { value: 'veldhaven', label: 'Veldhaven' },
@@ -180,6 +181,33 @@ test.each(packagedDesigns)('texts look the same after a server and a strict cont
   const root = hydrateRoot(container, app);
   // The HTML is so good that it already looks right before React is there.
   await expect.poll(() => hasStarted, { timeout: 5000 }).toBe(true);
+  await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);
+  for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
+  root.unmount();
+});
+
+test.each(packagedDesigns)('work looks the same after a server and a strict content policy in $id', async (design) => {
+  // Wide enough for the columns of a table and for two panes.
+  const parts = <div style={{ width: 800 }}>{work}</div>;
+  const screen = await renderIn(design, parts);
+  await settle();
+  const wanted = placesIn(screen.container);
+  await screen.unmount();
+
+  const container = document.createElement('div');
+  document.body.prepend(container);
+  added.push(container);
+  container.innerHTML = renderToString(page(design, parts));
+  expect(container.querySelector('script'), 'a script that the policy blocks').toBeNull();
+  const own = container.querySelector<HTMLElement>('[data-slot="design-root"] > div, [data-design] > div')!;
+  const styled = [...container.querySelectorAll('[style]')].filter(
+    (element) => element.closest('[data-slot]') !== null,
+  );
+  for (const element of styled) element.removeAttribute('style');
+  own.style.width = '800px';
+  container.querySelector<HTMLElement>('div:has(> [data-slot="split-view"])')!.style.height = '300px';
+
+  const root = hydrateRoot(container, page(design, parts));
   await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);
   for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
   root.unmount();

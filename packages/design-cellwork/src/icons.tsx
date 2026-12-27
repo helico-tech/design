@@ -20,6 +20,12 @@ const icons: Record<IconName, React.ReactNode> = {
   checkMixed: fill('M3 7h10v2H3z'),
   clear: line('m5 5 6 6m0-6-6 6'),
   close: line('m4.5 4.5 7 7m0-7-7 7'),
+  /* For tables and lists. */
+  columns: line('M2.75 3.75h10.5v8.5H2.75zM6.25 4v8M9.75 4v8'),
+  display: line('M3 5h5M12 5h1M10 3.5v3M3 11h1M8 11h5M6 9.5v3'),
+  drag: fill('M5 3h2v2H5zM9 3h2v2H9zM5 7h2v2H5zM9 7h2v2H9zM5 11h2v2H5zM9 11h2v2H9z'),
+  filter: line('M2.75 4.5h10.5M5 8h6M7 11.5h2'),
+  pin: fill('M5 2h6v2h-1v4l2 2v1H8.75v3h-1.5v-3H4v-1l2-2V4H5z'),
   copy: line('M5.75 5.75h7.5v7.5h-7.5zM3.5 10.25H2.75v-7.5h7.5v.75'),
   danger: fill('M2 2h12v12H2zM7.1 4v5h1.8V4zm0 6.2V12h1.8v-1.8z'),
   decrease: line('M4.5 8h7'),

@@ -20,6 +20,11 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['path', 'M18 6 6 18'],
     ['path', 'm6 6 12 12'],
   ],
+  columns: [
+    ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 2 }],
+    ['path', 'M9 3v18'],
+    ['path', 'M15 3v18'],
+  ],
   copy: [
     ['rect', { x: 8, y: 8, width: 14, height: 14, rx: 2 }],
     ['path', 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'],
@@ -31,6 +36,25 @@ const lucide: Record<IconName, readonly Shape[]> = {
   ],
   decrease: [['path', 'M5 12h14']],
   disclosure: [['path', 'm9 18 6-6-6-6']],
+  display: [
+    ['path', 'M10 5H3'],
+    ['path', 'M12 19H3'],
+    ['path', 'M14 3v4'],
+    ['path', 'M16 17v4'],
+    ['path', 'M21 12h-9'],
+    ['path', 'M21 19h-5'],
+    ['path', 'M21 5h-7'],
+    ['path', 'M8 10v4'],
+    ['path', 'M8 12H3'],
+  ],
+  drag: [
+    ['circle', { cx: 9, cy: 12, r: 1 }],
+    ['circle', { cx: 9, cy: 5, r: 1 }],
+    ['circle', { cx: 9, cy: 19, r: 1 }],
+    ['circle', { cx: 15, cy: 12, r: 1 }],
+    ['circle', { cx: 15, cy: 5, r: 1 }],
+    ['circle', { cx: 15, cy: 19, r: 1 }],
+  ],
   empty: [
     ['path', 'M22 12 16 12 14 15 10 15 8 12 2 12'],
     [
@@ -41,6 +65,11 @@ const lucide: Record<IconName, readonly Shape[]> = {
   external: [
     ['path', 'M7 7h10v10'],
     ['path', 'M7 17 17 7'],
+  ],
+  filter: [
+    ['path', 'M2 5h20'],
+    ['path', 'M6 12h12'],
+    ['path', 'M9 19h6'],
   ],
   forward: [['path', 'm9 18 6-6-6-6']],
   increase: [
@@ -74,6 +103,13 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 2 }],
     ['circle', { cx: 9, cy: 9, r: 2 }],
     ['path', 'm21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'],
+  ],
+  pin: [
+    ['path', 'M12 17v5'],
+    [
+      'path',
+      'M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z',
+    ],
   ],
   scrollDown: [['path', 'm6 9 6 6 6-6']],
   scrollUp: [['path', 'm18 15-6-6-6 6']],
@@ -168,7 +204,7 @@ function draw(shapes: readonly Shape[], strokeWidth: number): React.ReactNode {
     >
       {shapes.map((shape) => {
         if (shape[0] === 'path') return <path key={shape[1]} d={shape[1]} />;
-        if (shape[0] === 'circle') return <circle key={shape[1].cx} {...shape[1]} />;
+        if (shape[0] === 'circle') return <circle key={`${shape[1].cx} ${shape[1].cy}`} {...shape[1]} />;
         return <rect key="rect" {...shape[1]} />;
       })}
     </svg>

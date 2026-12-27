@@ -3,18 +3,20 @@
 What is copied into the packages or the built showcase, and under which licence. Tools that only run while we build are
 not listed.
 
-| What             | Version          | Licence                   | Where                                                                                                           |
-| ---------------- | ---------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Lucide           | 1.96.0           | ISC, partly MIT (Feather) | Shapes copied into `packages/ui/src/icons/create-icons.tsx`. The showcase also uses the package `lucide-react`. |
-| Base UI          | 1.10.0           | MIT                       | Dependency of `@helico-tech/ui`, bundled in the showcase                                                        |
-| React, React DOM | 19.3.1           | MIT                       | Bundled in the showcase                                                                                         |
-| Inter            | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
-| Geist Mono       | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
-| JetBrains Mono   | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
-| Figtree          | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
-| IBM Plex Sans    | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
-| IBM Plex Mono    | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
-| National Park    | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
+| What                    | Version          | Licence                   | Where                                                                                                           |
+| ----------------------- | ---------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Lucide                  | 1.96.0           | ISC, partly MIT (Feather) | Shapes copied into `packages/ui/src/icons/create-icons.tsx`. The showcase also uses the package `lucide-react`. |
+| Base UI                 | 1.10.0           | MIT                       | Dependency of `@helico-tech/ui`, bundled in the showcase                                                        |
+| TanStack Virtual        | 3.15.4           | MIT                       | Dependency of `@helico-tech/ui`, bundled in the showcase                                                        |
+| Pragmatic drag and drop | 4.0.2            | Apache-2.0                | Dependency of `@helico-tech/ui`, bundled in the showcase                                                        |
+| React, React DOM        | 19.3.1           | MIT                       | Bundled in the showcase                                                                                         |
+| Inter                   | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
+| Geist Mono              | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
+| JetBrains Mono          | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
+| Figtree                 | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
+| IBM Plex Sans           | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
+| IBM Plex Mono           | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
+| National Park           | Fontsource 6.0.0 | SIL OFL 1.1               | Font files in the showcase only                                                                                 |
 
 The published packages have no font files. Cupertino names the system font of the reader and ships nothing of Apple.
 Before the first publish, this file must also go into the package `@helico-tech/ui`, because the Lucide shapes are in it.

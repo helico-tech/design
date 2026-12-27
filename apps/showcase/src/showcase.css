@@ -225,6 +225,10 @@
     &[data-height='160'] {
       block-size: 176px;
     }
+
+    &[data-height='420'] {
+      block-size: 420px;
+    }
   }
 
   .kit-matrix .kit-specimen {

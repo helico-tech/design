@@ -22,10 +22,30 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./list": {
+      "@helico-tech/source": "./src/list.ts",
+      "types": "./dist/list.d.ts",
+      "default": "./dist/list.js"
+    },
+    "./split-view": {
+      "@helico-tech/source": "./src/split-view.ts",
+      "types": "./dist/split-view.d.ts",
+      "default": "./dist/split-view.js"
+    },
+    "./table": {
+      "@helico-tech/source": "./src/table.ts",
+      "types": "./dist/table.d.ts",
+      "default": "./dist/table.js"
+    },
     "./tokens": {
       "@helico-tech/source": "./src/design/tokens.ts",
       "types": "./dist/design/tokens.d.ts",
       "default": "./dist/design/tokens.js"
+    },
+    "./tree": {
+      "@helico-tech/source": "./src/tree.ts",
+      "types": "./dist/tree.d.ts",
+      "default": "./dist/tree.js"
     },
     "./structure.css": {
       "@helico-tech/source": "./src/structure.css",
@@ -45,7 +65,9 @@
     "build": "tsdown && node ../../tools/design-build/src/css.ts . structure.css tailwind.css && publint --strict"
   },
   "dependencies": {
-    "@base-ui/react": "^1.10.0"
+    "@atlaskit/pragmatic-drag-and-drop": "^4.0.2",
+    "@base-ui/react": "^1.10.0",
+    "@tanstack/react-virtual": "^3.15.4"
   },
   "devDependencies": {
     "@rolldown/plugin-babel": "catalog:",
