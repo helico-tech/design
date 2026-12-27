@@ -2,7 +2,76 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* All letters are those of a machine already, so code has a ground. */
     [data-slot='code'] {
+      background: var(--ui-color-sunken);
+      font-family: var(--ui-font-mono);
+      font-size: inherit;
+    }
+
+    /* The letters of the page around it are larger in a text to read. Code stays in the cell of the work. */
+    [data-slot='code-block'] {
+      --_ground: var(--cw-ground);
+
+      background: linear-gradient(var(--_ground) 0 0) padding-box;
+      border: 1px solid var(--ui-color-border);
+      font-size: var(--ui-text-ui-md);
+      letter-spacing: var(--cw-tracking);
+      line-height: var(--cw-line);
+
+      &:has([data-slot='code-block-title']) {
+        margin-block-start: var(--cw-half);
+      }
+    }
+
+    /* The name and the button stand in the edge, as in a dialog. */
+    [data-slot='code-block-header'] {
+      gap: var(--cw-cell);
+      align-items: flex-start;
+
+      [data-slot='code-block']:has([data-slot='code-block-title']) > & {
+        margin-block: calc(-1 * var(--cw-half) - 1px) calc(var(--cw-half) - var(--ui-control-sm) + 10px);
+        padding-inline: calc(var(--cw-cell) - 1px);
+
+        > [data-slot='copy-button'] {
+          margin-block-start: calc((var(--cw-line) - var(--ui-control-sm)) / 2);
+          background: linear-gradient(var(--_ground) 0 0) center / 100% var(--cw-line) no-repeat;
+
+          @media (forced-colors: active) {
+            background: Canvas;
+          }
+        }
+      }
+
+      [data-slot='code-block']:not(:has([data-slot='code-block-title'])) > & {
+        padding: calc(var(--cw-half) - 1px) calc(var(--cw-cell) - 1px);
+      }
+    }
+
+    [data-slot='code-block-title'] {
+      padding-inline: var(--cw-cell);
+      background: var(--_ground);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='code-block-body'],
+    [data-slot='code-block-text'] {
+      font: inherit;
+    }
+
+    [data-slot='code-block-body'] {
+      padding: calc(var(--cw-half) - 1px) calc(2 * var(--cw-cell) - 1px);
+      scrollbar-width: thin;
+
+      [data-slot='code-block']:has([data-slot='code-block-title']) > & {
+        padding-block-start: 0;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
     }
   }
 }

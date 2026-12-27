@@ -84,8 +84,72 @@
       }
     }
 
+    /* A detail stands off from the drawing, and a leader line goes from it to the part that it is about. */
+    [data-layer='panel'] {
+      max-block-size: calc(var(--available-height) - 14px);
+
+      &[data-side='bottom'] {
+        margin-block-start: 14px;
+      }
+
+      &[data-side='top'] {
+        margin-block-end: 14px;
+      }
+
+      &[data-side='inline-end'] {
+        margin-inline-start: 14px;
+      }
+
+      &[data-side='inline-start'] {
+        margin-inline-end: 14px;
+      }
+    }
+
+    /* Drawn upwards. `ui` turns it for the other sides. */
     [data-slot='layer-arrow'] {
-      display: none;
+      inline-size: 7px;
+      block-size: 19px;
+      color: var(--ui-color-border-control);
+      /* Its place is counted from inside the thick frame. */
+      translate: -2px 0;
+
+      > svg {
+        display: none;
+      }
+
+      &::before {
+        position: absolute;
+        inset-block: 4px 0;
+        inset-inline-start: 3px;
+        border-inline-start: 1px solid;
+        content: '';
+      }
+
+      &::after {
+        position: absolute;
+        inset: 0;
+        block-size: 8px;
+        background: currentColor;
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        content: '';
+        forced-color-adjust: none;
+
+        @media (forced-colors: active) {
+          background: CanvasText;
+        }
+      }
+
+      &:is([data-side='inline-start'], [data-side='inline-end']) {
+        translate: 0 -2px;
+      }
+
+      &:is([data-side='inline-start']:dir(ltr), [data-side='inline-end']:dir(rtl)) {
+        left: calc(100% + 6px);
+      }
+
+      &:is([data-side='inline-end']:dir(ltr), [data-side='inline-start']:dir(rtl)) {
+        right: calc(100% + 6px);
+      }
     }
   }
 }

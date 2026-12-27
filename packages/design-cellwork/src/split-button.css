@@ -2,7 +2,55 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Two closed boxes that share one line. */
     [data-slot='split-button'] {
+      isolation: isolate;
+
+      > :is([data-slot='button'], [data-slot='icon-button']) {
+        --_tick: 100%;
+      }
+
+      > [data-slot='icon-button'] {
+        inline-size: calc(var(--_width) + 1px);
+        block-size: auto;
+        min-block-size: var(--_height);
+        margin-inline-start: -1px;
+      }
+
+      > :is(:hover, [data-look='hover'], [data-popup-open]) {
+        z-index: 1;
+      }
+
+      > :is(:focus-visible, [data-look='focus']) {
+        z-index: 2;
+      }
+
+      > [data-slot='icon-button'][data-popup-open] {
+        --_face: var(--ui-color-selection-focused);
+        --_line: var(--ui-color-selection-focused);
+        --_text: var(--ui-color-on-selection-focused);
+      }
+
+      /* On amber the line between them is as dark as the words. */
+      &[data-variant='primary'] > [data-slot='icon-button']:not([data-disabled])::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        border-inline-start: 1px solid var(--_text);
+        content: '';
+      }
+
+      @media (forced-colors: active) {
+        &[data-variant='primary'] > [data-slot='icon-button']:not([data-disabled])::before {
+          border-color: ButtonFace;
+        }
+
+        > [data-popup-open] {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+      }
     }
   }
 }

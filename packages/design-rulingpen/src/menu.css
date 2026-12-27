@@ -45,6 +45,29 @@
         color: var(--ui-color-text-disabled);
         cursor: default;
       }
+
+      /* Its own menu is open beside it: the frame stays, and the strip is there only where the pointer is. */
+      &[data-popup-open] {
+        outline: 1px solid var(--ui-color-border-control);
+        outline-offset: -1px;
+        background: var(--ui-color-selected);
+      }
+    }
+
+    [data-slot='menu-item-arrow'] {
+      display: inline-flex;
+      align-items: center;
+      margin-inline-end: -2px;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
     }
 
     /* The check stands at the end, where it does not push the names to the side. */

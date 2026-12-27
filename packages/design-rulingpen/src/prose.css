@@ -1,8 +1,438 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /*
+     * A technical report. Letters of a drawing for its titles, each on a ruled line, and figures and notes with a number in a
+     * balloon. The space above a title is four times the space below it.
+     */
     [data-slot='prose'] {
+      --_size: var(--ui-text-reading-md);
+      --_leading: var(--ui-leading-reading-md);
+      --_gap: 18px;
+
+      counter-reset: rp-figure;
+      max-inline-size: 35em;
+      color: var(--ui-color-text);
+      font-family: var(--ui-font-reading);
+      font-size: var(--_size);
+      hanging-punctuation: first;
+      line-height: var(--_leading);
+
+      &[data-size='sm'] {
+        --_size: var(--ui-text-reading-sm);
+        --_leading: var(--ui-leading-reading-sm);
+        --_gap: 14px;
+      }
+
+      &[data-size='lg'] {
+        --_size: var(--ui-text-reading-lg);
+        --_leading: var(--ui-leading-reading-lg);
+        --_gap: 20px;
+      }
+
+      &[data-measure='none'] {
+        max-inline-size: none;
+      }
+
+      > :first-child {
+        margin-block-start: 0;
+      }
+
+      > :last-child {
+        margin-block-end: 0;
+      }
+
+      /* A component brings no space of its own, and a paragraph beside it does. Two of them need some between them. */
+      > [data-slot] + [data-slot] {
+        margin-block-start: var(--_gap);
+      }
+    }
+
+    /* The letters of a card or control are those of the app. Points under each other belong to the text. */
+    :where([data-slot='prose'] > [data-slot]:not([data-slot='bullet-list'])) {
+      font-family: var(--ui-font-ui);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    :where([data-slot='prose'] :not([data-slot], [data-slot='prose'] [data-slot] *)) {
+      &:is(h1, h2, h3, h4) {
+        hyphenate-limit-chars: 14 5 5;
+        hyphens: auto;
+        font-family: var(--rp-font-lettering);
+        font-weight: var(--rp-weight-lettering);
+        letter-spacing: var(--rp-tracking);
+        text-wrap-style: balance;
+      }
+
+      &:is(h1) {
+        margin-block: 0 24px;
+        padding-block-end: 12px;
+        border-block-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+        font-size: var(--ui-text-reading-3xl);
+        letter-spacing: 0.02em;
+        line-height: var(--ui-leading-reading-3xl);
+      }
+
+      &:is(h2) {
+        margin-block: 52px 14px;
+        padding-block-end: 6px;
+        border-block-end: 1px solid var(--ui-color-border-control);
+        font-size: var(--ui-text-reading-xl);
+        line-height: var(--ui-leading-reading-xl);
+      }
+
+      &:is(h3) {
+        margin-block: 36px 8px;
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+      }
+
+      &:is(h4) {
+        margin-block: 30px 6px;
+        font-size: var(--ui-text-ui-sm);
+        letter-spacing: var(--rp-tracking-capitals);
+        line-height: 20px;
+        text-transform: uppercase;
+      }
+
+      &:is(p) {
+        margin-block: var(--_gap);
+        text-wrap-style: pretty;
+      }
+
+      &:is(a) {
+        color: var(--ui-color-link);
+        text-decoration: underline 1px;
+        text-underline-offset: 3px;
+
+        &:hover {
+          text-decoration-thickness: 2px;
+        }
+
+        &:active {
+          background: var(--ui-color-active);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: 2px;
+        }
+      }
+
+      &:is(strong, b) {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* The app may load only upright letters, and a stressed word must still look like one. */
+      &:is(em, i, cite, dfn) {
+        font-style: italic;
+        font-synthesis: style;
+      }
+
+      /* Short dashes, and numbers in the letters of a table. */
+      &:is(ul, ol) {
+        margin-block: var(--_gap);
+        padding-inline-start: 28px;
+      }
+
+      &:is(ul) {
+        list-style: '\2013\2002';
+      }
+
+      &:is(ol) {
+        padding-inline-start: 36px;
+        list-style: decimal;
+      }
+
+      &:is(li) {
+        margin-block: 6px;
+        padding-inline-start: 2px;
+
+        &::marker {
+          color: var(--ui-color-text-secondary);
+          font-family: var(--ui-font-mono);
+          font-size: 0.93em;
+        }
+
+        > :is(ul, ol) {
+          margin-block: 6px;
+        }
+
+        > p {
+          margin-block: 6px;
+        }
+      }
+
+      /* A dimension line says how far it goes: a thin line with a tick at both ends. */
+      &:is(blockquote) {
+        position: relative;
+        margin-block: 32px;
+        margin-inline: 0;
+        padding-block: 8px;
+        padding-inline-start: 32px;
+        font-size: 1.125em;
+        line-height: 1.5;
+
+        &::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 4px;
+          inline-size: 11px;
+          border-block: 1px solid var(--ui-color-border-control);
+          background: linear-gradient(var(--ui-color-border-control) 0 0) 50% / 1px 100% no-repeat;
+          content: '';
+          forced-color-adjust: none;
+        }
+
+        > :first-child {
+          margin-block-start: 0;
+        }
+
+        > :last-child {
+          margin-block-end: 0;
+        }
+      }
+
+      &:is(code, pre, kbd, samp) {
+        font-family: var(--ui-font-mono);
+      }
+
+      &:is(code, samp) {
+        font-size: 0.93em;
+      }
+
+      &:is(pre) {
+        margin-block: 28px;
+        padding: 12px 16px;
+        border: 1px solid var(--ui-color-border-control);
+        font-size: var(--ui-text-ui-sm);
+        line-height: 21px;
+        scrollbar-width: thin;
+        tab-size: 2;
+
+        > code {
+          font-size: inherit;
+        }
+      }
+
+      &:is(:focus-visible) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &:is(kbd) {
+        padding: 1px 5px;
+        border: 1px solid var(--rp-line-field);
+        font-size: 0.78em;
+        vertical-align: 0.09em;
+      }
+
+      &:is(mark) {
+        font-weight: var(--ui-weight-strong);
+        text-decoration: underline 1px;
+        text-underline-offset: 3px;
+      }
+
+      @media not (forced-colors: active) {
+        &:is(mark) {
+          background: none;
+          color: inherit;
+        }
+      }
+
+      /* A centre line. */
+      &:is(hr) {
+        block-size: 1px;
+        margin-block: 44px;
+        border: 0;
+        background: repeating-linear-gradient(
+          90deg,
+          var(--ui-color-border-control) 0 22px,
+          transparent 0 27px,
+          var(--ui-color-border-control) 0 30px,
+          transparent 0 35px
+        );
+        forced-color-adjust: none;
+      }
+
+      &:is(img) {
+        display: block;
+        border: 1px solid var(--ui-color-border-control);
+      }
+
+      &:is(figure) {
+        margin-block: 32px;
+        margin-inline: 0;
+        counter-increment: rp-figure;
+      }
+
+      /* The number of the figure in a balloon, and its name on a ruled line. */
+      &:is(figcaption) {
+        position: relative;
+        min-block-size: 22px;
+        margin-block-start: 10px;
+        padding-block: 2px 9px;
+        padding-inline-start: 32px;
+        border-block-end: 1px solid var(--ui-color-separator);
+        color: var(--ui-color-text-secondary);
+        font-family: var(--ui-font-mono);
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+        text-wrap-style: pretty;
+
+        &::before {
+          position: absolute;
+          box-sizing: border-box;
+          inset-block-start: 0;
+          inset-inline-start: 0;
+          min-inline-size: 22px;
+          padding-inline: 3px;
+          border: 1px solid var(--ui-color-border-control);
+          border-radius: var(--ui-radius-full);
+          color: var(--ui-color-text);
+          font-size: 12px;
+          line-height: 20px;
+          text-align: center;
+          content: counter(rp-figure);
+          content: counter(rp-figure) / '';
+        }
+      }
+
+      /* The ruled rows of every table, in a frame. */
+      &:is(table) {
+        inline-size: fit-content;
+        margin-block: 28px;
+        border: 1px solid var(--ui-color-border-control);
+        border-spacing: 0;
+        font-size: var(--ui-text-ui-md);
+        font-variant-numeric: tabular-nums;
+        line-height: var(--ui-leading-ui-md);
+        scrollbar-width: thin;
+      }
+
+      &:is(caption) {
+        padding-block-end: 8px;
+        color: var(--ui-color-text-secondary);
+        text-align: start;
+      }
+
+      &:is(th, td) {
+        padding: 7px 14px;
+        border-block-end: 1px solid var(--ui-color-separator);
+        text-align: start;
+        vertical-align: baseline;
+      }
+
+      &:is(th) {
+        font-weight: var(--ui-weight-strong);
+
+        thead & {
+          border-block-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+          font-family: var(--rp-font-lettering);
+          font-size: var(--ui-text-ui-sm);
+          font-weight: var(--rp-weight-lettering);
+          letter-spacing: var(--rp-tracking-capitals);
+          line-height: 18px;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+      }
+
+      &:is(tbody:last-child > tr:last-child > *) {
+        border-block-end: 0;
+      }
+
+      /* The number of a note, in a small balloon of its own. */
+      &:is(sup) {
+        font-size: 0.7em;
+        line-height: 1;
+        vertical-align: 0.45em;
+
+        > a {
+          display: inline-block;
+          box-sizing: border-box;
+          min-inline-size: 1.6em;
+          margin-inline-start: 0.2em;
+          padding: 0.2em 0.35em;
+          border: 1px solid var(--rp-line-field);
+          border-radius: var(--ui-radius-full);
+          font-family: var(--ui-font-mono);
+          text-align: center;
+          text-decoration: none;
+
+          &:hover {
+            border-color: var(--ui-color-border-control);
+            background: var(--ui-color-hover);
+          }
+        }
+      }
+
+      /* A note of the writer: small, behind a line. Beside a text in the middle of a wide sheet it stands in the margin. */
+      &:is(aside) {
+        margin-block: 24px;
+        padding-inline-start: 14px;
+        border-inline-start: 1px solid var(--ui-color-border-control);
+        color: var(--ui-color-text-secondary);
+        font-size: var(--ui-text-ui-sm);
+        line-height: 20px;
+
+        > :first-child {
+          margin-block-start: 0;
+        }
+
+        > :last-child {
+          margin-block-end: 0;
+        }
+      }
+
+      &:is(dl) {
+        margin-block: 24px;
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      &:is(dt) {
+        padding-block-start: 8px;
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &:is(dd) {
+        margin-inline-start: 0;
+        padding-block-end: 8px;
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+
+      /* What follows a title belongs to it. */
+      &:is(h2 + *) {
+        margin-block-start: 14px;
+      }
+
+      &:is(:is(h3, h4) + *) {
+        margin-block-start: 8px;
+      }
+    }
+
+    /* The leader line goes from the note to the paragraph below it. */
+    @container ui-site (inline-size >= 80rem) {
+      [data-slot='container'][data-width='prose'] > [data-slot='prose'][data-measure='normal'] > aside {
+        position: relative;
+        float: inline-end;
+        inline-size: 176px;
+        margin-block: 4px 16px;
+        margin-inline-end: -208px;
+        padding-inline: 0;
+        padding-block-start: 8px;
+        border-inline-start: 0;
+        border-block-start: 1px solid var(--ui-color-border-control);
+
+        &::before {
+          position: absolute;
+          inset-block-start: -1px;
+          inset-inline-end: 100%;
+          inline-size: 24px;
+          border-block-start: 1px solid var(--ui-color-border-control);
+          content: '';
+        }
+      }
     }
   }
 }

@@ -1,8 +1,45 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A balloon with a letter, as at a part of a drawing. Open, it is filled, and its leader line goes to the words. */
     [data-slot='info-tip'] {
+      inline-size: 16px;
+      block-size: 16px;
+      border-radius: var(--ui-radius-full);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+
+      > [data-slot='icon'] {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &[data-popup-open] {
+        background: var(--ui-color-accent);
+        color: var(--ui-color-on-accent);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='info-tip'][data-popup-open] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

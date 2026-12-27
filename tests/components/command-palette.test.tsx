@@ -220,6 +220,17 @@ describe.each(designs)('CommandPalette in $id', (design) => {
     await expect.poll(() => slot('option-status').hasAttribute('data-failed')).toBe(true);
   });
 
+  test('its keys stand from left to right, also in a text from right to left', async () => {
+    const print = { id: 'print', label: 'Print', keys: 'Mod+P' };
+    await renderIn(design, <CommandPalette defaultOpen commands={[print]} />, {
+      platform: 'apple',
+      direction: 'rtl',
+    });
+    await expect.poll(() => slots('option-key').length).toBe(2);
+    const [first, second] = slots('option-key').map((key) => key.getBoundingClientRect().left);
+    expect(first).toBeLessThan(second!);
+  });
+
   test.each(['ltr', 'rtl'] as const)('keeps long words inside a phone: %s', async (direction) => {
     await page.viewport(320, 640);
     await renderIn(

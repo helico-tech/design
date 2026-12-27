@@ -1,8 +1,86 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The search is the head of the frame, and the keys stand in its foot, each behind a line. */
+    [data-slot='command-palette-viewport'] {
+      padding: min(96px, 12vh) var(--ui-space-xl) var(--ui-space-xl);
+
+      @media (width < 40rem) {
+        padding: 0;
+      }
+    }
+
     [data-slot='command-palette'] {
+      max-inline-size: 640px;
+
+      @media (width < 40rem) {
+        border-width: 0 0 2px;
+        padding-block-start: env(safe-area-inset-top);
+      }
+    }
+
+    [data-slot='command-palette-search'] {
+      min-block-size: 56px;
+      padding-inline-end: 20px;
+      border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+
+      /* A thicker line, as a field has for the keyboard. */
+      &:focus-within {
+        box-shadow: inset 0 -1px 0 var(--ui-color-focus);
+      }
+    }
+
+    /* The same width as the strip and the first column of the rows below it. */
+    [data-slot='command-palette-icon'] {
+      margin-inline: 24px 8px;
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* The page people are on is a cell of its own, and a press on it goes back. */
+    [data-slot='command-palette-page'] {
+      align-self: stretch;
+      gap: 6px;
+      margin-inline-end: 14px;
+      padding-inline: 16px;
+      border-inline-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+      cursor: pointer;
+      font-weight: var(--ui-weight-medium);
+      outline: none;
+
+      &:hover {
+        background: var(--ui-color-hover);
+      }
+
+      &:active {
+        background: var(--ui-color-active);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='command-palette-input'] {
+      align-self: stretch;
+      font-size: 16px;
+      outline: none;
+    }
+
+    [data-slot='command-palette-footer'] {
+      gap: var(--ui-space-lg);
+      min-block-size: 36px;
+      padding: 6px 24px;
+      border-block-start: var(--rp-line-regular) solid var(--ui-color-border-control);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='command-palette'] {
+      & [data-slot='option'] {
+        min-block-size: max(36px, var(--ui-target-size));
+        padding-block: max(7px, (var(--ui-target-size) - var(--ui-leading-ui-md)) / 2);
+      }
     }
   }
 }

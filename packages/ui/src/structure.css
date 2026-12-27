@@ -3310,6 +3310,11 @@
     align-items: center;
   }
 
+  /* Keys stand from left to right, as in `Kbd`. */
+  kbd[data-slot='option-end'] {
+    direction: ltr;
+  }
+
   [data-slot='option-indicator']:not([data-selected]) {
     visibility: hidden;
   }

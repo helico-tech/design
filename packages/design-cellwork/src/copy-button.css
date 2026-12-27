@@ -2,7 +2,24 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    [data-slot='copy-button'] {
+    /* Done: the box closes and has the colour of what went well. The sign and the words change by themselves. */
+    [data-slot='copy-button'][data-complete] {
+      > :is([data-slot='button'], [data-slot='icon-button']) {
+        --_line: var(--ui-color-success-text);
+        --_text: var(--ui-color-success-text);
+        --_tick: 100%;
+      }
+
+      @media (forced-colors: active) {
+        > :is([data-slot='button'], [data-slot='icon-button']) {
+          outline-width: 2px;
+        }
+      }
+    }
+
+    /* The longer words, that are not there yet, can take two lines. */
+    [data-slot='copy-button-words'] {
+      align-items: center;
     }
   }
 }

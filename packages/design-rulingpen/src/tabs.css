@@ -1,8 +1,153 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /*
+     * The tabs of sheets in a folder. The open one has a thick frame without a line below, so its sheet begins in the tab.
+     * The others are only words on the line.
+     */
     [data-slot='tabs'] {
+      min-inline-size: 0;
+    }
+
+    [data-slot='tabs-list'] {
+      gap: 2px;
+      /* The line belongs to the row and does not scroll with the tabs. */
+      background: linear-gradient(var(--ui-color-border-control) 0 0) 0 100% / 100% 1px no-repeat;
+      /* Room for the outline of the focus at both ends. */
+      scroll-padding-inline: 32px;
+
+      /* A broken line: there is more. */
+      &[data-overflow-start]::before,
+      &[data-overflow-end]::after {
+        position: sticky;
+        z-index: 1;
+        flex: none;
+        inline-size: 0;
+        margin-block: 4px;
+        border-inline-start: 1px dashed var(--ui-color-border-control);
+        content: '';
+      }
+
+      &[data-overflow-start]::before {
+        inset-inline-start: 0;
+      }
+
+      &[data-overflow-end]::after {
+        inset-inline-end: 0;
+      }
+    }
+
+    [data-slot='tab'] {
+      gap: var(--ui-space-sm);
+      min-block-size: max(36px, var(--ui-target-size));
+      padding-inline: 14px;
+      border: solid transparent;
+      border-width: 2px 2px 0;
+      background-clip: padding-box;
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background-color: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background-color: var(--ui-color-active);
+      }
+
+      /* It covers the line. */
+      &[data-selected] {
+        border-color: var(--ui-color-border-control);
+        background: var(--rp-ground);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-disabled] {
+        border: 1px dashed var(--rp-line-off);
+        border-block-end: 0;
+        margin: 1px 1px 0;
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -5px;
+      }
+    }
+
+    [data-slot='tab-icon'] {
+      display: inline-flex;
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+
+      [data-selected] > & {
+        color: inherit;
+      }
+    }
+
+    /* Heavier letters stand a little closer, so that the next tab stays nearly where it is. */
+    [data-slot='tab-label'] {
+      [data-selected] > & {
+        letter-spacing: calc(var(--rp-tracking) * -0.6);
+      }
+    }
+
+    [data-slot='tab-count'] {
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-regular);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='tabs-panel'] {
+      padding-block-start: var(--ui-space-lg);
+      outline: none;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 4px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      /* This mode paints a line that has no colour. */
+      [data-slot='tab']:not([data-selected], [data-disabled]) {
+        border-color: Canvas;
+      }
+
+      [data-slot='tabs-list'] {
+        box-shadow: none;
+        border-block-end: 1px solid CanvasText;
+      }
+
+      [data-slot='tab'][data-selected] {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        > * {
+          color: inherit;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: HighlightText;
+        }
+      }
+
+      [data-slot='tab'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+      }
     }
   }
 }

@@ -1,8 +1,48 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* In a sentence only other letters: a box would look like a field. A block is a framed cutting. */
     [data-slot='code'] {
+      font-family: var(--ui-font-mono);
+      font-size: 0.93em;
+    }
+
+    [data-slot='code-block'] {
+      border: 1px solid var(--ui-color-border-control);
+      font-size: var(--ui-text-ui-sm);
+      line-height: 20px;
+    }
+
+    [data-slot='code-block-header'] {
+      gap: var(--ui-space-md);
+
+      [data-slot='code-block']:has([data-slot='code-block-title']) > & {
+        min-block-size: 36px;
+        padding-inline: 14px 4px;
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+
+      /* Beside the first line of the text. */
+      [data-slot='code-block']:not(:has([data-slot='code-block-title'])) > & {
+        padding: 6px;
+      }
+    }
+
+    [data-slot='code-block-title'] {
+      padding-block: 8px;
+      font-family: var(--rp-font-lettering);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+    }
+
+    [data-slot='code-block-body'] {
+      padding: 10px 14px;
+      font-family: var(--ui-font-mono);
+      scrollbar-width: thin;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
     }
   }
 }

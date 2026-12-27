@@ -210,5 +210,17 @@
         }
       }
     }
+
+    /* In a closed group, where the shared line is a pixel of its own. */
+    [data-slot='button-group'][data-attached][data-orientation='horizontal']
+      > [data-slot='icon-button']:not(:first-child) {
+      inline-size: calc(var(--_width) + 1px);
+    }
+
+    /* Three cells less that pixel are too small to hit. */
+    [data-slot='button-group'][data-attached][data-orientation='horizontal']
+      > [data-slot='icon-button'][data-size='xs'] {
+      --_width: max(4 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell)));
+    }
   }
 }
