@@ -8,7 +8,8 @@ import { useDesign } from '../design/provider';
 
 /** Words of a computer inside a sentence: a name, a path, a value. For keys use `Kbd`, for several lines `CodeBlock`. */
 export function Code(props: React.ComponentProps<'code'>): React.ReactElement {
-  return <code {...props} data-slot="code" />;
+  // Between words of a language from right to left, the dashes of `--port` would go to its other end.
+  return <code dir="ltr" {...props} data-slot="code" />;
 }
 
 export interface CodeBlockProps extends Omit<React.ComponentProps<'div'>, 'children' | 'title'> {
@@ -41,7 +42,7 @@ export function CodeBlock({
       {hasTitle || copyable ? (
         <div data-slot="code-block-header">
           {hasTitle ? <span data-slot="code-block-title">{title}</span> : null}
-          {copyable ? <CopyButton value={code} label={strings.copy} /> : null}
+          {copyable ? <CopyButton value={code} label={strings.copy} size="sm" /> : null}
         </div>
       ) : null}
       <pre

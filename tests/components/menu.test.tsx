@@ -16,6 +16,12 @@ import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
 import { holdFrames, pressTab, renderIn, settle, slot, slots } from '../support/render';
 
+/** As the link of a router. */
+const RouterLink = ({ to, children, ...props }: React.ComponentProps<'a'> & { to: string }): React.ReactElement => (
+  <a {...props} href={to}>
+    {children}
+  </a>
+);
 const highlighted = (): string | undefined =>
   document.querySelector('[data-slot="menu-item"][data-highlighted] [data-slot="menu-item-label"]')?.textContent;
 const closed = async (): Promise<void> => {
@@ -176,5 +182,46 @@ describe.each(designs)('Menu in $id', (design) => {
     expect(box.right).toBeLessThanOrEqual(320);
     expect(slot('menu').scrollHeight).toBeGreaterThan(slot('menu').clientHeight);
     expect(slot('menu').scrollWidth).toBeLessThanOrEqual(slot('menu').clientWidth);
+  });
+
+  test('has a menu in it that opens at the side where people read on, and that can be disabled', async () => {
+    const [onAll, ref] = [vi.fn((event: React.MouseEvent) => event.preventDefault()), vi.fn()];
+    await renderIn(
+      design,
+      <Menu trigger={<Button>Arrange</Button>}>
+        <MenuSub label="Move to" icon={<svg viewBox="0 0 24 24" />}>
+          <MenuItem>Berth 1</MenuItem>
+        </MenuSub>
+        <MenuSub label="Send to" disabled>
+          <MenuItem>Crew</MenuItem>
+        </MenuSub>
+        <MenuLinkItem render={<RouterLink ref={ref} to="#routed" />} onClick={onAll} shortcut="Mod+B">
+          All berths
+        </MenuLinkItem>
+      </Menu>,
+      { direction: 'rtl', platform: 'other' },
+    );
+    await pressTab();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(highlighted).toBe('Move to');
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.element(page.getByRole('menuitem', { name: 'Berth 1' })).toHaveFocus();
+    // One level back, and not all of it.
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.poll(() => slots('menu').length).toBe(1);
+    await expect.element(page.getByRole('menuitem', { name: 'Move to' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(highlighted).toBe('Send to');
+    await userEvent.keyboard('{ArrowLeft}');
+    await settle();
+    expect(slots('menu')).toHaveLength(1);
+    await userEvent.keyboard('{ArrowDown}');
+    const all = page.getByRole('menuitem', { name: 'All berths Ctrl B' });
+    await expect.element(all).toHaveFocus();
+    expect(all.element().getAttribute('href')).toBe('#routed');
+    expect(ref).toHaveBeenCalledWith(all.element());
+    await userEvent.keyboard('{Enter}');
+    await closed();
+    expect(onAll).toHaveBeenCalledTimes(1);
   });
 });

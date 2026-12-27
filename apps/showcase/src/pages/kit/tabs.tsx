@@ -55,6 +55,17 @@ export default function TabsKit(): React.ReactElement {
         <Specimen width={320}>
           <Tabs label="Berths" items={many} defaultValue="berth-6" />
         </Specimen>
+        <Specimen width={320} lang="de">
+          <Tabs
+            label="Überfahrt SK 112"
+            defaultValue="permits"
+            items={[
+              { value: 'cargo', label: 'Ladungsverzeichnis', count: 48, panel: <Text>48 Autos.</Text> },
+              { value: 'permits', label: 'Überfahrtsgenehmigungen', panel: <Text>Gültig bis Dezember.</Text> },
+              { value: 'crew', label: 'Besatzung', panel: <Text>Sieben Personen.</Text> },
+            ]}
+          />
+        </Specimen>
       </Panel>
     </>
   );

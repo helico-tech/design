@@ -1,4 +1,8 @@
-import type * as React from 'react';
+'use client';
+
+import * as React from 'react';
+import { tabStops } from '../core/focus';
+import { useOwnElement } from '../core/use-own-element';
 import type { proseSpec } from './prose.spec';
 
 type Axes = typeof proseSpec.axes;
@@ -11,10 +15,49 @@ export interface ProseProps extends React.ComponentProps<'div'> {
 }
 
 /**
+ * A wide table and long code scroll in a box of their own, and Safari lets nobody go there with the keyboard. Nobody can
+ * give a prop to this HTML, so they become a tab stop here, as long as there is something to scroll.
+ */
+function useScrollStops(prose: HTMLElement | null): void {
+  React.useEffect(() => {
+    if (!prose) return;
+    // Those of the app are not ours to take away.
+    const ours = new Set<Element>();
+    const update = (part: Element): void => {
+      // WebKit rounds the size of the content up and that of the box down, so one pixel says nothing.
+      const scrolls = part.scrollWidth > part.clientWidth + 1 && !part.querySelector(tabStops);
+      if (scrolls && !part.hasAttribute('tabindex')) {
+        ours.add(part);
+        part.setAttribute('tabindex', '0');
+      } else if (!scrolls && ours.delete(part)) part.removeAttribute('tabindex');
+    };
+    const sizes = new ResizeObserver((entries) => {
+      for (const { target } of entries) update(target);
+    });
+    const find = (): void => {
+      sizes.disconnect();
+      for (const part of prose.querySelectorAll('table, pre'))
+        // Not those of a component in the text.
+        if (part.closest('[data-slot]') === prose) sizes.observe(part);
+    };
+    find();
+    const content = new MutationObserver(find);
+    content.observe(prose, { childList: true, subtree: true });
+    return () => {
+      sizes.disconnect();
+      content.disconnect();
+      for (const part of ours) part.removeAttribute('tabindex');
+    };
+  }, [prose]);
+}
+
+/**
  * HTML that somebody wrote elsewhere, in a CMS or in Markdown: headings, lists, quotes, code, pictures, tables and notes
  * without components. A component in it looks as it does outside. Clean the HTML before it comes here: this shows what it
  * gets.
  */
-export function Prose({ size = 'md', measure = 'normal', ...props }: ProseProps): React.ReactElement {
-  return <div {...props} data-slot="prose" data-size={size} data-measure={measure} />;
+export function Prose({ size = 'md', measure = 'normal', ref, ...props }: ProseProps): React.ReactElement {
+  const [prose, setProse] = useOwnElement(ref);
+  useScrollStops(prose);
+  return <div {...props} ref={setProse} data-slot="prose" data-size={size} data-measure={measure} />;
 }

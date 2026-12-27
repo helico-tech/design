@@ -1,5 +1,5 @@
 import { MenuItem, SplitButton } from '@helico-tech/ui';
-import { Matrix, Panel } from '../../kit/matrix';
+import { Matrix, Panel, Specimen } from '../../kit/matrix';
 import { PressOnce } from '../../kit/press';
 import { Scene } from '../../kit/scene';
 
@@ -28,6 +28,13 @@ export default function SplitButtonKit(): React.ReactElement {
           </SplitButton>
         )}
       </Matrix>
+      <Panel title="No room">
+        <Specimen width={200} lang="de">
+          <SplitButton variant="primary" items={items}>
+            Überfahrtsgenehmigung beantragen
+          </SplitButton>
+        </Specimen>
+      </Panel>
       <Panel title="Open">
         <Scene id="split-button/open" height={240} />
       </Panel>

@@ -4,6 +4,7 @@ import { Popover as BasePopover } from '@base-ui/react/popover';
 import * as React from 'react';
 import { Button, type ButtonProps } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
+import { hasContent } from '../core/has-content';
 import { ScrollPart } from '../core/scroll-part';
 import { useDesign } from '../design/provider';
 import { LayerArrow, layerProps } from '../layer/layer';
@@ -70,24 +71,24 @@ export function Popover({
             {...layerProps('panel')}
             data-slot="popover"
             data-size={size}
-            aria-label={title ? undefined : label}
+            aria-label={hasContent(title) ? undefined : label}
             initialFocus={initialFocus}
           >
-            <LayerArrow Arrow={BasePopover.Arrow} />
             <LayerBoundary>
-              {title || description ? (
+              {hasContent(title) || hasContent(description) ? (
                 <div data-slot="popover-header">
-                  {title ? <BasePopover.Title data-slot="popover-title">{title}</BasePopover.Title> : null}
-                  {description ? (
+                  {hasContent(title) ? <BasePopover.Title data-slot="popover-title">{title}</BasePopover.Title> : null}
+                  {hasContent(description) ? (
                     <BasePopover.Description data-slot="popover-description" render={<div />}>
                       {description}
                     </BasePopover.Description>
                   ) : null}
                 </div>
               ) : null}
-              {children ? <ScrollPart slot="popover-body">{children}</ScrollPart> : null}
-              {footer ? <div data-slot="popover-footer">{footer}</div> : null}
+              {hasContent(children) ? <ScrollPart slot="popover-body">{children}</ScrollPart> : null}
+              {hasContent(footer) ? <div data-slot="popover-footer">{footer}</div> : null}
             </LayerBoundary>
+            <LayerArrow Arrow={BasePopover.Arrow} />
           </BasePopover.Popup>
         </BasePopover.Positioner>
       </BasePopover.Portal>

@@ -30,12 +30,5 @@ export const siteShellSpec = {
     level: ['2', '3'],
   },
   optional: ['sticky'],
-  structural: [
-    'site-shell',
-    'site-shell-bar',
-    'site-shell-menu',
-    'site-shell-body',
-    'site-shell-footer-content',
-    'site-shell-skip-link',
-  ],
+  structural: ['site-shell', 'site-shell-bar', 'site-shell-menu', 'site-shell-body', 'site-shell-footer-content'],
 } as const;

@@ -15,6 +15,13 @@ export default function CopyButtonKit(): React.ReactElement {
           <CopyButton value="SK112-7F3K" size={size} showLabel={column === 'words'} disabled={column === 'disabled'} />
         )}
       </Matrix>
+      <Panel title="A text that is only made now" note="It says what the text is, and waits for it.">
+        <CopyButton
+          value={() => Promise.resolve('https://ferry.example/7F3K')}
+          label="Copy a link for the crew"
+          showLabel
+        />
+      </Panel>
       <Panel title="After the press">
         <ForceLook look="complete" slot="copy-button">
           <CopyButton value="SK112-7F3K" />

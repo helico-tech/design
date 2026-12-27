@@ -27,12 +27,26 @@ See <a href="#log">the log</a> and the first note<sup><a href="#note">1</a></sup
 <p id="note">1. The times are those of Veldhaven.</p>
 `;
 
+const hours = ['05:00', '06:00', '07:00', '08:00', '09:00', '10:00'];
+const wide = `
+<h2>Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz</h2>
+<table><thead><tr><th>Port</th>${hours.map((hour) => `<th>${hour}</th>`).join('')}</tr></thead>
+<tbody><tr><td>Skarholm</td>${hours.map(() => '<td>17 m/s west</td>').join('')}</tr></tbody></table>
+<p>The wind of one morning.</p>
+`;
+
 export default function ProseKit(): React.ReactElement {
   return (
     <>
       <Panel title="From a CMS">
         {/* oxlint-disable-next-line react/no-danger -- Our own words. An app cleans what it gets first. */}
         <Prose dangerouslySetInnerHTML={{ __html: written }} />
+      </Panel>
+      <Panel title="On a phone" note="A wide table and long code scroll by themselves, also with the keyboard.">
+        <Specimen width={320}>
+          {/* oxlint-disable-next-line react/no-danger -- As above. */}
+          <Prose dangerouslySetInnerHTML={{ __html: wide }} />
+        </Specimen>
       </Panel>
       <Matrix title="Sizes" rows={['sm', 'md', 'lg']} columns={['normal', 'none']}>
         {(size, measure) => (

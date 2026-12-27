@@ -28,7 +28,10 @@ export interface ImageProps extends Omit<
   flush?: boolean;
 }
 
-/** A picture in a page. Its size is known before it is there. For the face of a person use `Avatar`. */
+/**
+ * A picture in a page. Its size is known before it is there. Other props, such as `srcSet` and `className`, are for the
+ * `img` itself. For the face of a person use `Avatar`.
+ */
 export function Image({
   src,
   alt,
@@ -47,7 +50,6 @@ export function Image({
 }: ImageProps): React.ReactElement {
   const { strings } = useDesign();
   const pictureRef = React.useRef<HTMLImageElement>(null);
-  React.useImperativeHandle(ref, () => pictureRef.current!, []);
   // Of which picture: a new `src` starts again.
   const [state, setState] = React.useState<{ src: typeof src; is: 'broken' | 'loading' | 'ready' }>({
     src,
@@ -62,6 +64,9 @@ export function Image({
     const known = picture.complete ? (picture.naturalWidth === 0 ? 'broken' : 'ready') : 'loading';
     setState({ src, is: known });
   }, [src]);
+  const hasPicture = Boolean(src) && is !== 'broken';
+  // Again when the picture comes or goes, or the app would keep an element that is not in the page.
+  React.useImperativeHandle(ref, () => (hasPicture ? pictureRef.current! : null!), [hasPicture]);
   const hasCaption = hasContent(caption);
   const Root = hasCaption ? 'figure' : 'div';
   return (
@@ -74,7 +79,7 @@ export function Image({
     >
       <div data-slot="image-frame">
         <AspectRatio ratio={ratio}>
-          {src && is !== 'broken' ? (
+          {src && hasPicture ? (
             <img
               {...props}
               ref={pictureRef}

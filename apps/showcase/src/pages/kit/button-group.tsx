@@ -1,6 +1,6 @@
 import { Button, ButtonGroup, ButtonGroupText, IconButton } from '@helico-tech/ui';
 import { AlignCenter, AlignLeft, AlignRight, Minus, Plus } from 'lucide-react';
-import { Matrix, Panel } from '../../kit/matrix';
+import { Matrix, Panel, Specimen } from '../../kit/matrix';
 
 export default function ButtonGroupKit(): React.ReactElement {
   return (
@@ -21,6 +21,17 @@ export default function ButtonGroupKit(): React.ReactElement {
           </ButtonGroup>
         )}
       </Matrix>
+      <Panel title="No room">
+        {[true, false].map((attached) => (
+          <Specimen key={String(attached)} width={320} lang="de">
+            <ButtonGroup label="Überfahrt" attached={attached}>
+              <Button>Früher abfahren</Button>
+              <Button>Überfahrt stornieren</Button>
+              <Button>Drucken</Button>
+            </ButtonGroup>
+          </Specimen>
+        ))}
+      </Panel>
       <Matrix title="Sizes" rows={['xs', 'sm', 'md', 'lg']} columns={['words', 'icons']}>
         {(size, kind) => (
           <ButtonGroup label={`${size} ${kind}`}>

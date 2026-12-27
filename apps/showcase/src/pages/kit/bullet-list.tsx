@@ -19,6 +19,15 @@ export default function BulletListKit(): React.ReactElement {
           </Specimen>
         )}
       </Matrix>
+      <Panel title="Many numbers, and long words">
+        <Specimen width={240}>
+          <BulletList
+            marker="number"
+            start={98}
+            items={['Close the bow door', 'Betriebsgenehmigungsverfahrensordnung lesen', 'Leave']}
+          />
+        </Specimen>
+      </Panel>
       <Panel title="One in another">
         <Specimen width={320}>
           <BulletList

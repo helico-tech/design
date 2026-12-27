@@ -26,6 +26,13 @@ export default function CodeKit(): React.ReactElement {
           </Specimen>
         )}
       </Matrix>
+      <Panel title="With colours" note="The app gives them. What is copied is the text.">
+        <Specimen width={320}>
+          <CodeBlock code="tide --port skarholm" title="betriebsgenehmigung/liegeplatzverlegung/tide.log">
+            <strong>tide</strong> --port <em>skarholm</em>
+          </CodeBlock>
+        </Specimen>
+      </Panel>
       <Panel title="With the focus">
         <ForceLook look="focus" slot="code-block-body">
           <Specimen width={320}>

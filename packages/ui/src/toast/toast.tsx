@@ -4,6 +4,7 @@ import { Toast as BaseToast } from '@base-ui/react/toast';
 import * as React from 'react';
 import { Button } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
+import { hasContent } from '../core/has-content';
 import { toneSigns } from '../core/status';
 import { useDesign } from '../design/provider';
 import { IconButton } from '../icon-button/icon-button';
@@ -35,6 +36,10 @@ export function Toast({ message }: { message: Message }): React.ReactElement {
     <BaseToast.Root
       {...layerProps('note')}
       toast={message}
+      // Base UI hides a problem and every cross from a screen reader until the focus is on them, and a phone has no F6. So
+      // they can be found, and `aria-live` keeps them out of what is said by itself: a problem has an alert of its own.
+      aria-hidden={undefined}
+      aria-live={tone === 'danger' ? 'off' : undefined}
       swipeDirection={everyDirection}
       data-slot="toast"
       data-tone={tone}
@@ -49,23 +54,27 @@ export function Toast({ message }: { message: Message }): React.ReactElement {
         ) : null}
         <div data-slot="toast-text">
           <BaseToast.Title data-slot="toast-title" render={<div />} />
-          {message.description ? <BaseToast.Description data-slot="toast-description" render={<div />} /> : null}
+          {hasContent(message.description) ? (
+            <BaseToast.Description data-slot="toast-description" render={<div />} />
+          ) : null}
         </div>
         {action ? (
           <span data-slot="toast-action">
             <Button
               size="sm"
               onClick={() => {
-                action.onClick();
+                // First, because the action may show a message in its place, and may put the focus somewhere.
                 close(message.id);
+                action.onClick();
               }}
             >
               {action.label}
             </Button>
           </span>
         ) : null}
-        <span data-slot="toast-close">
+        <span data-slot="toast-close" aria-live="off">
           <BaseToast.Close
+            aria-hidden={undefined}
             render={<IconButton label={strings.dismiss} icon={<Icon name="close" />} size="sm" tooltip={false} />}
           />
         </span>

@@ -15,6 +15,11 @@ export default function HighlightKit(): React.ReactElement {
           </Specimen>
         )}
       </Matrix>
+      <Panel title="Letters written in another way" note="People typed “strasse” and “skaerholm”.">
+        <Text>
+          <Highlight text="Lange Straße 4, Hamburg" query="strasse" />, <Highlight text="Skærholm" query="skaerholm" />
+        </Text>
+      </Panel>
       <Panel title="From a server">
         <Text>
           <Highlight text={name} ranges={[[13, 20]]} />

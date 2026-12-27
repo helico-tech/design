@@ -1,6 +1,7 @@
 import { type ChoiceOption, Combobox, Field, Stack } from '@helico-tech/ui';
 import { Anchor, Ship } from 'lucide-react';
 import { ForceLook, lookOf, Matrix, Panel, Specimen } from '../../kit/matrix';
+import { TypeOnce } from '../../kit/type';
 import { Scene } from '../../kit/scene';
 
 const ports: ChoiceOption[] = [
@@ -18,6 +19,10 @@ const ships: ChoiceOption[] = Array.from({ length: 5000 }, (_, index) => ({
 const groups = [
   { label: 'Ports', options: ports.map((port) => Object.assign({ icon: <Anchor /> }, port)) },
   { label: 'Ships', options: ships.slice(0, 5).map((ship) => Object.assign({ icon: <Ship /> }, ship)) },
+];
+const long: ChoiceOption[] = [
+  { value: 'schifffahrt', label: 'Donaudampfschifffahrtsgesellschaft am Nordkai' },
+  { value: 'versicherung', label: 'Rechtsschutzversicherungsgesellschaften', description: 'Nur mit Genehmigung' },
 ];
 const states = ['rest', 'hover', 'focus', 'empty', 'invalid', 'read-only', 'disabled'] as const;
 
@@ -70,6 +75,31 @@ export default function ComboboxKit(): React.ReactElement {
           </Specimen>
         )}
       </Matrix>
+      <Matrix title="Several, in every state" rows={['form', 'cell', 'chip', 'plain']} columns={states}>
+        {(appearance, state) => (
+          <Specimen width={200}>
+            <Combobox
+              aria-label={`${appearance} ${state} several`}
+              multiple
+              items={ports}
+              appearance={appearance}
+              placeholder="Choose ports"
+              defaultValue={state === 'empty' ? [] : ['sundholm', 'skarholm']}
+              data-look={lookOf(state)}
+              invalid={state === 'invalid'}
+              readOnly={state === 'read-only'}
+              disabled={state === 'disabled'}
+            />
+          </Specimen>
+        )}
+      </Matrix>
+      <Panel title="Long words" note="A tag is never wider than the field, and a row takes the lines that it needs.">
+        <Specimen width={240} lang="de">
+          <Combobox aria-label="Eine Gesellschaft" items={long} defaultValue="schifffahrt" />
+          <Combobox aria-label="Gesellschaften" multiple items={long} defaultValue={['schifffahrt', 'versicherung']} />
+        </Specimen>
+        <Scene id="combobox/long" height={320} width={390} />
+      </Panel>
       <Matrix title="The buttons in it" rows={['one']} columns={['rest', 'hover', 'active', 'focus']}>
         {(_, look) => (
           <ForceLook look={look} slot="combobox-clear combobox-trigger combobox-chip-remove">
@@ -83,6 +113,7 @@ export default function ComboboxKit(): React.ReactElement {
       <Panel title="Open">
         <Scene id="combobox/open" height={320} />
         <Scene id="combobox/groups" height={480} />
+        <Scene id="combobox/searched" height={320} />
         <Scene id="combobox/many" height={320} />
         <Scene id="combobox/loading" height={240} />
         <Scene id="combobox/failed" height={240} />
@@ -103,6 +134,12 @@ function Open(props: Partial<React.ComponentProps<typeof Combobox>>): React.Reac
 export const scenes = {
   open: () => <Open />,
   groups: () => <Open items={groups} multiple defaultValue={['veldhaven', 'ship-2']} />,
+  searched: () => (
+    <TypeOnce text="ho">
+      <Open multiple creatable defaultValue={['sundholm']} />
+    </TypeOnce>
+  ),
+  long: () => <Open items={long} multiple defaultValue={['versicherung']} />,
   many: () => <Open items={ships} defaultValue={null} />,
   loading: () => <Open defaultValue={null} loadItems={() => new Promise(() => undefined)} />,
   failed: () => <Open defaultValue={null} loadItems={() => Promise.reject(new Error('No answer'))} />,

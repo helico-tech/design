@@ -31,6 +31,7 @@ export default function ToastKit(): React.ReactElement {
         <Scene id="toast/tones" height={640} />
         <Scene id="toast/loading" height={240} />
         <Scene id="toast/tones" height={640} width={390} />
+        <Scene id="toast/long" height={320} width={390} />
       </Panel>
     </>
   );
@@ -56,6 +57,17 @@ export const scenes = {
         queue('Manifest sent', { tone: 'success', duration });
         queue('Two cars do not fit', { tone: 'warning', description: 'They go with the 08:40.', duration });
         queue('The printer does not answer', { tone: 'danger', action: { ...undo, label: 'Try again' }, duration });
+      }}
+    />
+  ),
+  long: () => (
+    <Shown
+      show={(queue) => {
+        queue('Überfahrtsgenehmigung nicht gespeichert', {
+          tone: 'danger',
+          description: 'Die Hafenverwaltung Veldhaven antwortet nicht. Ihre Angaben sind noch da.',
+          action: { ...undo, label: 'Erneut versuchen' },
+        });
       }}
     />
   ),

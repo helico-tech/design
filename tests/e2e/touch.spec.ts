@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { designs, expect, open, pageIds, test } from './showcase';
 
 /** On a phone a finger must hit every control: 44 px high and wide, or up to the next control. */
@@ -15,7 +16,119 @@ const selectors = {
   row: '[data-slot="table-row"]',
 };
 
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** A real finger: Chromium makes the scrolling, the presses and the events of it, as on a phone. */
+async function finger(page: Page): Promise<{ down: Finger; move: Finger; up: () => Promise<void> }> {
+  const session = await page.context().newCDPSession(page);
+  const send =
+    (type: 'touchMove' | 'touchStart'): Finger =>
+    async (point) => {
+      await session.send('Input.dispatchTouchEvent', { type, touchPoints: [point] });
+    };
+  return {
+    down: send('touchStart'),
+    move: send('touchMove'),
+    up: async () => {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    },
+  };
+}
+type Finger = (point: Point) => Promise<void>;
+
+/** Pulls slowly enough that it is no throw: only the distance counts. */
+async function pull(page: Page, { x, y }: Point, by: Point): Promise<void> {
+  const { down, move, up } = await finger(page);
+  await down({ x, y });
+  for (let step = 1; step <= 10; step += 1) {
+    /* oxlint-disable no-await-in-loop -- One movement after the other. */
+    await page.waitForTimeout(16);
+    await move({ x: x + (by.x * step) / 10, y: y + (by.y * step) / 10 });
+    /* oxlint-enable no-await-in-loop */
+  }
+  await up();
+}
+
+async function middleOf(page: Page, selector: string): Promise<Point> {
+  const box = await page.locator(selector).boundingBox();
+  if (!box) throw new Error(`${selector} is not in the page.`);
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
 for (const design of designs) {
+  test(`${design}: a finger pulls a sheet away, and scrolls what is in it`, async ({ page }) => {
+    await open(page, '/kit/drawer/end', { design });
+    const [drawer, body] = [page.locator('[data-slot="drawer"]'), page.locator('[data-slot="drawer-body"]')];
+    await expect(drawer).toHaveAttribute('data-side', 'bottom');
+    // A long text, or there is nothing to scroll in some designs.
+    await body.evaluate((element) => {
+      for (let line = 0; line < 60; line += 1)
+        element.append(Object.assign(document.createElement('p'), { textContent: `Line ${line}` }));
+    });
+    const middle = await middleOf(page, '[data-slot="drawer-body"]');
+    await pull(page, middle, { x: 0, y: -200 });
+    await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(50);
+    await expect(drawer).toBeVisible();
+    // Down again inside the text scrolls it back, and does not close it.
+    await pull(page, middle, { x: 0, y: 40 });
+    await expect(drawer).toBeVisible();
+    // A small pull at the title is a mistake, and a large one closes it.
+    const title = await middleOf(page, '[data-slot="drawer-title"]');
+    const before = (await drawer.boundingBox())!.y;
+    await pull(page, title, { x: 0, y: 12 });
+    await expect.poll(async () => Math.round((await drawer.boundingBox())!.y)).toBe(Math.round(before));
+    await pull(page, title, { x: 0, y: 600 });
+    await expect(drawer).toHaveCount(0);
+  });
+
+  test(`${design}: a finger cannot pull a sheet away that must be answered`, async ({ page }) => {
+    await open(page, '/kit/drawer/fixed', { design });
+    const drawer = page.locator('[data-slot="drawer"]');
+    const before = (await drawer.boundingBox())!.y;
+    await page.getByRole('textbox', { name: 'Kapitän' }).fill('Bram');
+    await pull(page, await middleOf(page, '[data-slot="drawer-title"]'), { x: 0, y: 400 });
+    await expect.poll(async () => Math.round((await drawer.boundingBox())!.y)).toBe(Math.round(before));
+    await expect(page.getByRole('textbox', { name: 'Kapitän' })).toHaveValue('Bram');
+  });
+
+  test(`${design}: a finger pulls a message away`, async ({ page }) => {
+    await open(page, '/kit/toast/tones', { design });
+    const toasts = page.locator('[data-slot="toast"]');
+    await expect(toasts).toHaveCount(5);
+    const title = page.getByText('Manifest sent', { exact: true });
+    const box = (await title.boundingBox())!;
+    await pull(page, { x: box.x + 10, y: box.y + box.height / 2 }, { x: 150, y: 0 });
+    await expect(toasts).toHaveCount(4);
+    await expect(title).toHaveCount(0);
+  });
+
+  test(`${design}: a finger presses for an explanation, and holds for a menu`, async ({ page }) => {
+    await open(page, '/kit/info-tip', { design });
+    await page.getByRole('button', { name: 'About Berth' }).last().tap();
+    await expect(page.getByRole('dialog', { name: 'About Berth' })).toBeVisible();
+
+    await open(page, '/kit/context-menu', { design });
+    const part = page.locator('[data-slot="context-menu"]');
+    await part.scrollIntoViewIfNeeded();
+    const place = await middleOf(page, '[data-slot="context-menu"]');
+    const { down, up } = await finger(page);
+    await down(place);
+    const menu = page.getByRole('menu');
+    await expect(menu).toBeVisible();
+    await up();
+    await page.waitForTimeout(300);
+    await expect(menu).toBeVisible();
+    await page.getByRole('menuitem', { name: 'Open' }).tap();
+    await expect(menu).toHaveCount(0);
+    // A short press is for what is in the part.
+    await page.touchscreen.tap(place.x, place.y);
+    await page.waitForTimeout(700);
+    await expect(menu).toHaveCount(0);
+  });
+
   for (const id of [
     ...pageIds,
     'kit/button',

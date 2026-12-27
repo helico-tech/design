@@ -56,7 +56,16 @@ function SiteAnchor({ render, own, ...props }: SiteLinkBase & { own: Record<stri
   return useRender({ defaultTagName: 'a', render, props: mergeProps<'a'>(own, props) });
 }
 
-function SiteLinks({ links }: { links: readonly SiteLink[] }): React.ReactNode {
+interface SiteLinksProps {
+  links: readonly SiteLink[];
+  /** After a press that opens the page here, and not in a new tab. */
+  onFollow?: () => void;
+}
+
+const opensHere = ({ button, metaKey, ctrlKey, shiftKey, altKey }: React.MouseEvent): boolean =>
+  button === 0 && !metaKey && !ctrlKey && !shiftKey && !altKey;
+
+function SiteLinks({ links, onFollow }: SiteLinksProps): React.ReactNode {
   return links.map(({ label, current, ...link }) => (
     <li key={label}>
       <SiteAnchor
@@ -65,6 +74,7 @@ function SiteLinks({ links }: { links: readonly SiteLink[] }): React.ReactNode {
           'data-slot': 'site-shell-link',
           'data-selected': current ? '' : undefined,
           'aria-current': current ? 'page' : undefined,
+          onClick: onFollow && ((event: React.MouseEvent) => (opensHere(event) ? onFollow() : undefined)),
           children: label,
         }}
       />
@@ -75,7 +85,10 @@ function SiteLinks({ links }: { links: readonly SiteLink[] }): React.ReactNode {
 const noLinks: readonly SiteLink[] = [];
 const noHeadings: readonly SiteHeading[] = [];
 
-/** The heading that people read under: the last one that is above the upper third of the window. */
+/**
+ * The heading that people read under: the last one that is above the upper third of the window. At the end of the page it
+ * is the last one, because a short last chapter never comes so far up.
+ */
 function useCurrentHeading(headings: readonly SiteHeading[]): string | undefined {
   const [current, setCurrent] = React.useState<string>();
   const ids = headings.map(({ id }) => id).join('\n');
@@ -85,7 +98,9 @@ function useCurrentHeading(headings: readonly SiteHeading[]): string | undefined
     const update = (): void => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const line = window.innerHeight / 3;
+        const { scrollTop, scrollHeight, clientHeight } = document.scrollingElement ?? document.documentElement;
+        const isAtEnd = scrollTop > 0 && scrollTop + clientHeight >= scrollHeight - 2;
+        const line = isAtEnd ? window.innerHeight : window.innerHeight / 3;
         const above = ids
           .split('\n')
           .filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line);
@@ -103,6 +118,25 @@ function useCurrentHeading(headings: readonly SiteHeading[]): string | undefined
     };
   }, [ids]);
   return current;
+}
+
+/**
+ * How high a header is that stays in view, for what must not be under it: a heading that a link goes to, a field that gets
+ * the focus and the list of headings. A design decides the height, and long words can make it two lines.
+ */
+function useHeaderSize(header: HTMLElement | null, sticky: boolean): void {
+  React.useLayoutEffect(() => {
+    const shell = header?.parentElement;
+    if (!sticky || !header || !shell) return;
+    const update = (): void => shell.style.setProperty('--ui-site-header-size', `${header.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      shell.style.removeProperty('--ui-site-header-size');
+    };
+  }, [header, sticky]);
 }
 
 /**
@@ -124,13 +158,15 @@ export function SiteShell({
   const mainId = React.useId();
   const current = useCurrentHeading(contents);
   const { name, logo, ...home } = brand;
-  const links = <SiteLinks links={nav} />;
+  const [header, setHeader] = React.useState<HTMLElement | null>(null);
+  useHeaderSize(header, sticky);
+  const [menuOpen, setMenuOpen] = React.useState(false);
   return (
     <div {...props} data-slot="site-shell" data-sticky={sticky ? '' : undefined}>
       <a data-slot="site-shell-skip-link" href={`#${mainId}`}>
         {strings.skipToContent}
       </a>
-      <header data-slot="site-shell-header">
+      <header ref={setHeader} data-slot="site-shell-header">
         <div data-slot="site-shell-bar">
           <SiteAnchor
             {...home}
@@ -150,7 +186,9 @@ export function SiteShell({
           />
           {nav.length > 0 ? (
             <nav data-slot="site-shell-nav" aria-label={strings.siteNavigation}>
-              <ul role="list">{links}</ul>
+              <ul role="list">
+                <SiteLinks links={nav} />
+              </ul>
             </nav>
           ) : null}
           {hasContent(actions) ? <div data-slot="site-shell-actions">{actions}</div> : null}
@@ -159,11 +197,14 @@ export function SiteShell({
               <Drawer
                 title={strings.siteMenu}
                 size="sm"
+                open={menuOpen}
+                onOpenChange={setMenuOpen}
                 trigger={<IconButton label={strings.siteMenu} icon={<Icon name="menu" />} tooltip={false} />}
               >
                 <nav aria-label={strings.siteNavigation}>
                   <ul role="list" data-slot="site-shell-menu-list">
-                    {links}
+                    {/* With a router the frame stays, and the menu would stay over the new page. */}
+                    <SiteLinks links={nav} onFollow={() => setMenuOpen(false)} />
                   </ul>
                 </nav>
               </Drawer>

@@ -8,10 +8,11 @@ export const commandPaletteSpec = {
     'command-palette-search',
     'command-palette-icon',
     'command-palette-page',
+    'command-palette-page-label',
     'command-palette-input',
     'command-palette-footer',
   ],
   axes: {},
   states: [],
-  structural: ['command-palette-backdrop', 'command-palette-viewport'],
+  structural: ['command-palette-backdrop', 'command-palette-viewport', 'command-palette-page-label'],
 } as const;

@@ -37,9 +37,15 @@ export default function PaginationKit(): React.ReactElement {
           </ForceLook>
         )}
       </Matrix>
+      <Panel title="Large numbers">
+        <Pages start={4821} count={12_400} />
+      </Panel>
       <Panel title="No room">
         <Specimen width={240}>
           <Pages start={8} />
+        </Specimen>
+        <Specimen width={240}>
+          <Pages start={4820} count={12_400} />
         </Specimen>
       </Panel>
     </>

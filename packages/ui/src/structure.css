@@ -2469,11 +2469,28 @@
     max-block-size: var(--available-height);
   }
 
-  [data-slot='popover-body'] {
+  [data-slot='popover-body'],
+  [data-slot='hover-card-body'] {
     flex: 0 1 auto;
     min-block-size: 0;
     overflow: auto;
     overscroll-behavior: contain;
+  }
+
+  /* Words of the app that wrap, as in a dialog. */
+  :is(
+    [data-slot='popover-title'],
+    [data-slot='popover-description'],
+    [data-slot='drawer-title'],
+    [data-slot='drawer-description']
+  ) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Here only a word that has no room by itself breaks: `anywhere` would also press what is beside it together. */
+  :is([data-slot='popover-body'], [data-slot='hover-card-body'], [data-slot='drawer-body'], [data-slot='tabs-panel']) {
+    overflow-wrap: break-word;
   }
 
   [data-slot='popover-footer'] {
@@ -2508,11 +2525,25 @@
     }
   }
 
+  /* It stands in a line of text and is as small as a letter. The area to press is larger than what people see. */
   [data-slot='info-tip'] {
+    position: relative;
     display: inline-flex;
+    flex: none;
     align-items: center;
     justify-content: center;
     vertical-align: middle;
+
+    &::after {
+      position: absolute;
+      inset: min(0px, (100% - var(--ui-target-size)) / 2);
+      content: '';
+    }
+  }
+
+  /* Base UI writes this as a style, which a strict content policy blocks in the HTML of a server. */
+  [data-slot='context-menu'] {
+    -webkit-touch-callout: none;
   }
 
   [data-slot='command-palette-backdrop'],
@@ -2651,6 +2682,18 @@
     flex-direction: column;
   }
 
+  /* Without room the words of the buttons give up some of theirs, and buttons that stand apart take another line. */
+  [data-slot='button-group'][data-orientation='horizontal'] {
+    &:not([data-attached]) {
+      flex-wrap: wrap;
+    }
+
+    > [data-slot='button'] {
+      flex: 0 1 auto;
+      min-inline-size: 0;
+    }
+  }
+
   [data-slot='button-group-text'] {
     display: inline-flex;
     align-items: center;
@@ -2658,8 +2701,9 @@
     white-space: nowrap;
   }
 
-  [data-slot='split-button'] > :last-child {
-    flex: none;
+  [data-slot='split-button'] > [data-slot='button'] {
+    flex: 0 1 auto;
+    min-inline-size: 0;
   }
 
   /* Keys always stand from left to right, also in a text from right to left. */
@@ -2768,6 +2812,7 @@
   }
 
   [data-slot='aspect-ratio'] {
+    display: flow-root;
     position: relative;
     inline-size: 100%;
 
@@ -2779,10 +2824,12 @@
     }
   }
 
+  /* Only its height counts: with no width of its own, words that are not in an element begin at the top. */
   [data-slot='aspect-ratio-size'] {
-    display: block;
+    float: inline-start;
     inline-size: 100%;
     block-size: auto;
+    margin-inline-end: -100%;
   }
 
   [data-slot='image'] {
@@ -2806,12 +2853,15 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    /* Of long words in a small place people see the beginning. */
+    justify-content: safe center;
     overflow: hidden;
+    overflow-wrap: anywhere;
     text-align: center;
   }
 
   [data-slot='code'] {
+    unicode-bidi: isolate;
     overflow-wrap: anywhere;
   }
 
@@ -2828,17 +2878,22 @@
 
   [data-slot='code-block-title'] {
     min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
-  /* Without a title the button stands on the first line, at the end. */
-  [data-slot='code-block-header']:not(:has([data-slot='code-block-title'])) {
-    position: absolute;
-    z-index: 1;
-    inset-block-start: 0;
-    inset-inline-end: 0;
+  /* Without a title the button stands beside the first line, and not on it. */
+  [data-slot='code-block']:has(> [data-slot='code-block-header']):not(:has([data-slot='code-block-title'])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    > [data-slot='code-block-header'] {
+      grid-area: 1 / 2;
+      align-self: start;
+    }
+
+    > [data-slot='code-block-body'] {
+      grid-area: 1 / 1;
+    }
   }
 
   [data-slot='code-block-body'] {
@@ -2856,6 +2911,24 @@
   [data-slot='copy-button'] {
     display: inline-flex;
     flex: none;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='copy-button-words'] {
+    display: inline-grid;
+    grid-template-columns: minmax(0, auto);
+    max-inline-size: 100%;
+    vertical-align: bottom;
+
+    > * {
+      grid-area: 1 / 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    > [aria-hidden] {
+      visibility: hidden;
+    }
   }
 
   /* One column for all markers, so that the texts after 9 and 10 stand under each other. */
@@ -2895,10 +2968,21 @@
 
     &:is(pre) {
       overflow-x: auto;
+      text-align: left;
+    }
+
+    /* As `Code` and `CodeBlock`: a computer reads from left to right, also in a story that does not. */
+    &:is(pre, code, kbd, samp) {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    &:is(img, video, svg, iframe, object) {
+      box-sizing: border-box;
+      max-inline-size: 100%;
     }
 
     &:is(img, video, svg) {
-      max-inline-size: 100%;
       block-size: auto;
     }
   }
@@ -2924,6 +3008,9 @@
 
   [data-slot='site-shell-skip-link'] {
     position: absolute;
+    display: flex;
+    align-items: center;
+    min-block-size: var(--ui-target-size);
     z-index: 3;
     inset-block-start: var(--ui-space-sm);
     inset-inline-start: var(--ui-space-sm);
@@ -2944,17 +3031,25 @@
     }
   }
 
+  /* Not under the header: where a link to a heading goes, and what the keyboard goes to. The number is for before React. */
+  [data-slot='site-shell'][data-sticky] {
+    & [data-slot='site-shell-main'],
+    & [data-slot='site-shell-main'] :where([id], [tabindex], a, button, input, select, textarea) {
+      scroll-margin-block-start: calc(var(--ui-site-header-size, 4rem) + var(--ui-space-md));
+    }
+  }
+
   [data-slot='site-shell-bar'] {
     display: flex;
     align-items: center;
   }
 
+  /* A long name takes two lines on a phone. It is the last thing to cut off. */
   [data-slot='site-shell-brand'] {
     display: inline-flex;
     align-items: center;
     min-inline-size: 0;
-    overflow: hidden;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   [data-slot='site-shell-logo'] {
@@ -2962,9 +3057,27 @@
     flex: none;
   }
 
+  [data-slot='site-shell-brand'],
+  [data-slot='site-shell-link'],
+  [data-slot='site-shell-contents-link'] {
+    min-block-size: var(--ui-target-size);
+  }
+
+  [data-slot='site-shell-link'],
+  [data-slot='site-shell-contents-link'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
   [data-slot='site-shell-nav'] {
     flex: 1;
     min-inline-size: 0;
+
+    > ul {
+      flex-wrap: wrap;
+    }
   }
 
   [data-slot='site-shell-actions'],
@@ -3040,8 +3153,8 @@
       display: block;
       grid-column: 2;
       grid-row: 1;
-      inset-block-start: 0;
-      max-block-size: 100dvh;
+      inset-block-start: var(--ui-site-header-size, 0px);
+      max-block-size: calc(100dvh - var(--ui-site-header-size, 0px));
       overflow-y: auto;
     }
   }
@@ -3049,9 +3162,12 @@
   /* ---- Finding (group B) ---------------------------------------------------------------------------------------- */
 
   /* In the line of the text: a box of its own would break where the text is cut off. */
-  [data-slot='highlight-mark'] {
-    background: none;
-    color: inherit;
+  @media not (forced-colors: active) {
+    /* Not in forced colours, where the browser has two colours for this that people chose. */
+    [data-slot='highlight-mark'] {
+      background: none;
+      color: inherit;
+    }
   }
 
   [data-slot='field-frame'][data-kind='tags'] {
@@ -3085,6 +3201,7 @@
     white-space: nowrap;
   }
 
+  /* As the cross of a tag: large enough for a shaking hand, and no reason for the field to be higher. */
   [data-slot='combobox-clear'],
   [data-slot='combobox-trigger'],
   [data-slot='combobox-chip-remove'] {
@@ -3092,6 +3209,9 @@
     flex: none;
     align-items: center;
     justify-content: center;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+    margin-block: calc((1lh - var(--ui-target-size)) / 2);
   }
 
   [data-slot='combobox-popup'],
@@ -3131,11 +3251,20 @@
     display: inline-flex;
     flex: none;
     align-items: center;
+    min-block-size: var(--ui-target-size);
     max-inline-size: 50%;
+  }
+
+  /* The field has the same name, so nothing is lost for who hears it. */
+  [data-slot='command-palette-page-label'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   [data-slot='command-palette-input'] {
     flex: 1;
+    min-inline-size: 0;
   }
 
   [data-slot='command-palette-footer'] {
@@ -3212,6 +3341,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
   }
 
   [data-slot='pagination']:not([data-collapsed]) [data-slot='pagination-summary'],

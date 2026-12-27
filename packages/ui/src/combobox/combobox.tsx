@@ -15,6 +15,7 @@ import { FieldFrame, type FieldFrameOptions } from '../field-frame/field-frame';
 import { Icon } from '../icons/icon';
 import { layerProps } from '../layer/layer';
 import {
+  firstOnes,
   flatOptions,
   isGroup,
   OptionContent,
@@ -46,7 +47,7 @@ interface ComboboxCommonProps<Value extends string>
   creatable?: boolean;
   /** In place of "Nothing found". */
   empty?: React.ReactNode;
-  /** Name in a submitted form. */
+  /** Name in a submitted form. With several values there is one entry for each. */
   name?: string;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -109,6 +110,8 @@ export function Combobox<Value extends string = string>({
   defaultValue,
   onValueChange,
   name,
+  form,
+  placeholder,
   size,
   appearance,
   invalid,
@@ -120,6 +123,7 @@ export function Combobox<Value extends string = string>({
   'data-look': look,
   defaultOpen,
   onOpenChange,
+  onKeyDown,
   ref,
   ...props
 }: ComboboxProps<Value>): React.ReactElement {
@@ -147,15 +151,26 @@ export function Combobox<Value extends string = string>({
   });
 
   const loaded = useLoadedOptions<Entry<string>>(loadItems, query, open);
-  const entries = React.useMemo(
-    () => (loadItems ? loaded.entries : search(items ?? none, query)),
-    [loadItems, loaded.entries, items, query],
-  );
-  const options = flatOptions(entries);
+  const isLoading = loaded.state === 'loading';
+  // What was chosen when the list opened. Not what is chosen now: a row would jump away from under the pointer.
+  const [chosenBefore, setChosenBefore] = React.useState(chosen);
+  const entries = React.useMemo(() => {
+    const found = loadItems ? loaded.entries : search(items ?? none, query);
+    return query === '' ? firstOnes(found, ({ value }) => (chosenBefore as readonly string[]).includes(value)) : found;
+  }, [loadItems, loaded.entries, items, query, chosenBefore]);
   const own = query.trim();
+  // Not before the server has said that it does not have it.
   const canCreate =
-    creatable && own !== '' && !options.some(({ label }) => foldText(label).folded === foldText(own).folded);
-  const offered = canCreate ? [...entries, { value: own, label: own }] : entries;
+    creatable &&
+    own !== '' &&
+    !isLoading &&
+    !flatOptions(entries).some(({ label }) => foldText(label).folded === foldText(own).folded);
+  const offered = React.useMemo(
+    () => (canCreate ? [...entries, { value: own, label: own }] : entries),
+    [canCreate, entries, own],
+  );
+  // The same list as long as nothing changed. With a new one Base UI writes the label of the choice in the field again.
+  const options = React.useMemo(() => flatOptions(offered), [offered]);
 
   // Labels of what was chosen, for when a new answer of the server has it no longer.
   const [seen, setSeen] = React.useState<Readonly<Record<string, ChoiceOption>>>({});
@@ -173,7 +188,7 @@ export function Combobox<Value extends string = string>({
 
   return (
     <BaseCombobox.Root<ChoiceOption, boolean>
-      items={flatOptions(offered)}
+      items={options}
       filter={null}
       multiple={multiple ?? false}
       value={multiple ? selected : (selected[0] ?? null)}
@@ -188,6 +203,7 @@ export function Combobox<Value extends string = string>({
       onInputValueChange={(text, { reason }) => setQuery(reason === 'input-change' ? text : '')}
       autoHighlight
       name={name}
+      form={form}
       disabled={disabled}
       readOnly={readOnly}
       required={required ?? field?.required}
@@ -198,6 +214,7 @@ export function Combobox<Value extends string = string>({
           details.cancel();
           return;
         }
+        if (next) setChosenBefore(chosen);
         setOpen(next);
         onOpenChange?.(next);
       }}
@@ -219,12 +236,14 @@ export function Combobox<Value extends string = string>({
             ? selected.map((option) => (
                 <BaseCombobox.Chip key={option.value} data-slot="combobox-chip">
                   <span data-slot="combobox-chip-label">{option.label}</span>
-                  <BaseCombobox.ChipRemove
-                    data-slot="combobox-chip-remove"
-                    aria-label={fill(strings.remove, { name: option.label })}
-                  >
-                    <Icon name="close" />
-                  </BaseCombobox.ChipRemove>
+                  {disabled || readOnly ? null : (
+                    <BaseCombobox.ChipRemove
+                      data-slot="combobox-chip-remove"
+                      aria-label={fill(strings.remove, { name: option.label })}
+                    >
+                      <Icon name="close" />
+                    </BaseCombobox.ChipRemove>
+                  )}
                 </BaseCombobox.Chip>
               ))
             : null}
@@ -236,7 +255,21 @@ export function Combobox<Value extends string = string>({
               if (ref) ref.current = element;
             }}
             data-slot="combobox-input"
+            // Beside tags there is no room for it, and nobody asks any more what to choose.
+            placeholder={multiple && selected.length > 0 ? undefined : placeholder}
             aria-invalid={invalid || undefined}
+            onKeyDown={(event) => {
+              onKeyDown?.(event);
+              // Base UI empties a closed field with Escape, and all tags with it. That key closes things, and nobody
+              // expects to lose something with it.
+              if (event.key === 'Escape' && !open) event.preventBaseUIHandler();
+              // The options are still those of the last question, so nobody means the first one.
+              const chooses = event.key === 'Enter' || (event.key === ' ' && event.currentTarget.value === '');
+              if (chooses && open && isLoading) {
+                event.preventDefault();
+                event.preventBaseUIHandler();
+              }
+            }}
           />
         </BaseCombobox.Chips>
         {!multiple && selected.length > 0 && !disabled && !readOnly && !(required ?? field?.required) ? (
@@ -260,12 +293,7 @@ export function Combobox<Value extends string = string>({
           collisionPadding={8}
         >
           <BaseCombobox.Popup {...layerProps('list')} data-slot="combobox-popup" data-size={controlSize}>
-            <OptionStatus
-              state={loaded.state}
-              count={options.length + (canCreate ? 1 : 0)}
-              query={query}
-              empty={empty}
-            />
+            <OptionStatus state={loaded.state} count={options.length} query={query} empty={empty} />
             <OptionList entries={offered} about={query}>
               {(option, place) => (
                 <BaseCombobox.Item

@@ -47,9 +47,11 @@ function Part({ to, off = false, onPress, own, getHref, renderLink, onPageChange
           onPageChange?.(to);
         },
       };
+  const link = off ? undefined : renderLink?.(to);
   return useRender({
     defaultTagName: isLink ? 'a' : 'button',
-    render: off ? undefined : renderLink?.(to),
+    // Words that the app gave to its link would stand in place of the arrow.
+    render: link && React.cloneElement(link, { children: own['children'] } as React.PropsWithChildren),
     props: mergeProps<'a'>(kind, own, press),
   });
 }
@@ -82,7 +84,9 @@ export function Pagination({
       if (list && sticksOut(list)) nav.toggleAttribute('data-collapsed', true);
     },
   });
-  const count = ownCount ?? (total !== undefined && pageSize ? Math.max(1, Math.ceil(total / pageSize)) : undefined);
+  const known = ownCount ?? (total !== undefined && pageSize ? Math.ceil(total / pageSize) : undefined);
+  // A list without anything in it still has the page that says so.
+  const count = known === undefined ? undefined : Math.max(1, known);
   const write = (one: number): string => numberFormatter(locale).format(one);
   const summary =
     count === undefined
@@ -101,7 +105,8 @@ export function Pagination({
   };
 
   const step = (direction: 'next' | 'previous'): React.ReactElement => {
-    const to = direction === 'next' ? page + 1 : page - 1;
+    // An old link can lead to a page that is no longer there. The way back goes to the last one that is.
+    const to = direction === 'next' ? page + 1 : Math.min(page - 1, count ?? page);
     const off = to < 1 || (count === undefined ? direction === 'next' && !hasNext : to > count);
     const own = {
       'data-slot': 'pagination-step',

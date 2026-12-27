@@ -64,6 +64,10 @@ export default function SiteShellKit(): React.ReactElement {
         <Scene id="site-shell/article" height={720} />
         <Scene id="site-shell/plain" height={480} />
       </Panel>
+      <Panel title="Long names" note="Nothing is cut: a name and the links take a second line.">
+        <Scene id="site-shell/long" height={480} width={390} />
+        <Scene id="site-shell/long" height={480} />
+      </Panel>
       <Panel title="On a phone">
         <Scene id="site-shell/article" height={640} width={390} />
         <Scene id="site-shell/menu" height={640} width={390} />
@@ -87,6 +91,15 @@ export const scenes = {
         <Text>A site with one page.</Text>
       </Container>
     </Site>
+  ),
+  long: () => (
+    <Site
+      brand={{ name: 'Donaudampfschifffahrtsgesellschaft Veldhaven und Skarholm', logo: <Waves />, href: '#home' }}
+      nav={['Fahrplanauskunft', 'Betriebsgenehmigungen', 'Rechtsschutzversicherung', 'Schiffe', 'Unternehmen'].map(
+        (label, index) => ({ label, href: `#${label}`, current: index === 0 }),
+      )}
+      actions={<Button size="sm">Jetzt buchen</Button>}
+    />
   ),
   menu: () => (
     <PressOnce name="Menu">

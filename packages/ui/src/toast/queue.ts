@@ -40,7 +40,10 @@ export interface ToastQueue {
   (title: string, options?: ToastOptions): string;
   /** Closes one, or all of them. */
   close: (id?: string) => void;
-  /** Shows that something is going on, and then how it ended. Returns the promise as it is, so that the app handles its error. */
+  /**
+   * Shows that something is going on, and then how it ended. When people closed the message before the end, only an error
+   * comes back. Returns the promise as it is, so that the app handles its error.
+   */
   promise: <Value>(promise: Promise<Value>, options: ToastPromiseOptions<Value>) => Promise<Value>;
 }
 
@@ -105,11 +108,19 @@ export function createToastQueue(): ToastQueue {
   queue.close = (id) => whenOpen(() => manager.close(id));
   queue.promise = <Value>(promise: Promise<Value>, { loading, success, error }: ToastPromiseOptions<Value>) => {
     const id = newId();
-    whenOpen(() => manager.add({ id, title: loading, timeout: 0, data: { tone: 'neutral', loading: true } }));
+    let isClosed = false;
+    const onClose = (): void => {
+      isClosed = true;
+    };
+    whenOpen(() => manager.add({ id, title: loading, timeout: 0, data: { tone: 'neutral', loading: true }, onClose }));
     const end = <Result>(tone: Tone, after: After<Result>, result: Result): void => {
       const said = typeof after === 'function' ? after(result) : after;
       const { title, ...options } = typeof said === 'string' ? { title: said } : said;
-      whenOpen(() => manager.update(id, toBase(title, { tone, ...options })));
+      const message = toBase(title, { tone, ...options });
+      whenOpen(() => {
+        if (!isClosed) manager.update(id, message);
+        else if (tone === 'danger') manager.add({ ...message, id });
+      });
     };
     promise.then(
       (value) => end('success', success, value),

@@ -4,6 +4,7 @@ import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import * as React from 'react';
 import { LayerBoundary } from '../core/boundaries';
+import { hasContent } from '../core/has-content';
 import { usePlatform } from '../core/key-caps';
 import { matchesKeys } from '../core/keys';
 import { foldText, searchIn } from '../core/match';
@@ -44,7 +45,10 @@ export type CommandEntry = Command | OptionGroup<Command>;
 
 export interface CommandPaletteProps {
   commands: readonly CommandEntry[];
-  /** The `id`s of what people used last, the newest first. They stand on top until people type. The app keeps them. */
+  /**
+   * The `id`s of what people used last, the newest first. They stand on top until people type. The app keeps them. One of
+   * a list inside another command does not show here: without that list nobody knows what it is about.
+   */
   recent?: readonly string[];
   /** After every command that ran, for example to keep `recent`. */
   onRun?: (command: Command) => void;
@@ -58,6 +62,16 @@ export interface CommandPaletteProps {
   empty?: React.ReactNode;
   /** One line at the bottom, such as the keys that work here in `Kbd`s. */
   footer?: React.ReactNode;
+}
+
+/** The page as the app gives it now. The one that people opened can be of an earlier render. */
+function pageNow(commands: readonly CommandEntry[], path: readonly Command[]): Command | undefined {
+  let [entries, page]: [readonly CommandEntry[], Command | undefined] = [commands, undefined];
+  for (const step of path) {
+    page = flatOptions(entries).find(({ id }) => id === step.id) ?? step;
+    entries = page.commands ?? [];
+  }
+  return page;
 }
 
 function search(entries: readonly CommandEntry[], query: string): readonly CommandEntry[] {
@@ -128,13 +142,13 @@ function Palette({
   const [query, setQuery] = React.useState('');
   const [path, setPath] = React.useState<readonly Command[]>([]);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const page = path.at(-1);
+  const page = pageNow(commands, path);
   const loaded = useLoadedOptions(page?.loadCommands, query, true, page?.id);
 
   const own = page ? (page.commands ?? []) : commands;
-  const last = page || query.trim() !== '' ? [] : (recent ?? []);
+  const last = page || query.trim() !== '' ? [] : new Set(recent);
   const all = flatOptions(commands);
-  const recentOnes = last.flatMap((id) => all.find((command) => command.id === id) ?? []);
+  const recentOnes = [...last].flatMap((id) => all.find((command) => command.id === id) ?? []);
   const rest = own.flatMap((entry): readonly CommandEntry[] => {
     if (!isGroup(entry)) return recentOnes.includes(entry) ? [] : [entry];
     const options = entry.options.filter((command) => !recentOnes.includes(command));
@@ -144,6 +158,7 @@ function Palette({
     ? loaded.entries
     : [...(recentOnes.length > 0 ? [{ label: strings.recent, options: recentOnes }] : []), ...search(rest, query)];
   const options = flatOptions(entries);
+  const state = page?.loadCommands ? loaded.state : 'ready';
 
   const go = (next: readonly Command[]): void => {
     setPath(next);
@@ -182,7 +197,7 @@ function Palette({
           <button type="button" data-slot="command-palette-page" onClick={() => go(path.slice(0, -1))}>
             <Icon name="back" />
             <span data-visually-hidden="">{strings.back} </span>
-            {page.label}
+            <span data-slot="command-palette-page-label">{page.label}</span>
           </button>
         ) : (
           <span data-slot="command-palette-icon" aria-hidden="true">
@@ -195,18 +210,20 @@ function Palette({
           aria-label={page?.label ?? strings.commandSearch}
           placeholder={page ? undefined : (placeholder ?? strings.commandSearch)}
           onKeyDown={(event) => {
-            if (event.key !== 'Backspace' || query !== '' || !page || event.repeat) return;
+            // The commands are still those of the last question, so nobody means the first one.
+            if (event.key === 'Enter' && state === 'loading') {
+              event.preventDefault();
+              event.preventBaseUIHandler();
+              return;
+            }
+            // Base UI only tells about letters that are ready, so the field can have some while `query` is empty.
+            if (event.key !== 'Backspace' || event.currentTarget.value !== '' || !page || event.repeat) return;
             event.preventDefault();
             go(path.slice(0, -1));
           }}
         />
       </div>
-      <OptionStatus
-        state={page?.loadCommands ? loaded.state : 'ready'}
-        count={options.length}
-        query={query}
-        empty={empty}
-      />
+      <OptionStatus state={state} count={options.length} query={query} empty={empty} />
       <OptionList entries={entries} about={`${page?.id ?? ''} ${query}`}>
         {(command, place) => (
           <Autocomplete.Item
@@ -226,7 +243,7 @@ function Palette({
           </Autocomplete.Item>
         )}
       </OptionList>
-      {footer ? <div data-slot="command-palette-footer">{footer}</div> : null}
+      {hasContent(footer) ? <div data-slot="command-palette-footer">{footer}</div> : null}
     </Autocomplete.Root>
   );
 }

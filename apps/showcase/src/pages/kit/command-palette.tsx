@@ -3,6 +3,7 @@ import { Anchor, Printer, Ship } from 'lucide-react';
 import * as React from 'react';
 import { Panel } from '../../kit/matrix';
 import { PressOnce } from '../../kit/press';
+import { TypeOnce } from '../../kit/type';
 import { Scene } from '../../kit/scene';
 
 const nothing = (): void => undefined;
@@ -61,6 +62,8 @@ export default function CommandPaletteKit(): React.ReactElement {
       </Panel>
       <Panel title="Open">
         <Scene id="command-palette/open" height={480} />
+        <Scene id="command-palette/searched" height={320} />
+        <Scene id="command-palette/nothing" height={240} />
         <Scene id="command-palette/nested" height={320} />
         <Scene id="command-palette/loading" height={320} />
         <Scene id="command-palette/open" height={640} width={390} />
@@ -75,6 +78,16 @@ export const scenes = {
       <Text>The page behind it.</Text>
       <CommandPalette defaultOpen commands={commands} recent={['settings']} footer={keys} />
     </Stack>
+  ),
+  searched: () => (
+    <TypeOnce text="ma">
+      <CommandPalette defaultOpen commands={commands} />
+    </TypeOnce>
+  ),
+  nothing: () => (
+    <TypeOnce text="submarine">
+      <CommandPalette defaultOpen commands={commands} />
+    </TypeOnce>
   ),
   nested: () => (
     <PressOnce name="Move to another berth">

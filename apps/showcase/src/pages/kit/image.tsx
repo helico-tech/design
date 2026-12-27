@@ -12,6 +12,23 @@ export default function ImageKit(): React.ReactElement {
           <Image src={at('ferry')} alt="A ferry at sea in the evening" caption="The Meridiaan off Skarholm" {...size} />
         </Specimen>
       </Panel>
+      <Panel title="Long words">
+        <Specimen width={240}>
+          <Image
+            src={at('chart')}
+            alt="A chart"
+            caption="The way from Veldhaven to Skarholm in a storm from the west, with the place where the Meridiaan turned back"
+            {...size}
+          />
+        </Specimen>
+        <Specimen width={160}>
+          <Image
+            src={null}
+            alt="The Meridiaan at the quay of Skarholm, an hour after the storm of the ninth"
+            {...size}
+          />
+        </Specimen>
+      </Panel>
       <Matrix title="Another shape than the picture" rows={['cover', 'contain']} columns={['square', 'wide']}>
         {(fit, shape) => (
           <Specimen width={240}>

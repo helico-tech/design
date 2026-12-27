@@ -1,7 +1,8 @@
 import { Button, Card, Item, ItemGroup, Prose, Text } from '@helico-tech/ui';
-import { describe, expect, test } from 'vitest';
+import type * as React from 'react';
+import { describe, expect, test, vi } from 'vitest';
 import { designs } from '../support/designs';
-import { renderIn, slot } from '../support/render';
+import { pressTab, renderIn, slot } from '../support/render';
 
 /** What a design can change of an element, as one text. */
 const looksOf = (root: Element): string[] =>
@@ -54,5 +55,61 @@ describe.each(designs)('Prose in $id', (design) => {
       const wide = prose.querySelector(name)!;
       expect(wide.scrollWidth, name).toBeGreaterThan(wide.clientWidth);
     }
+  });
+
+  test('gives the keyboard a way to what scrolls, and only to that', async () => {
+    const cells = (count: number, inside = 'Veldhaven'): string =>
+      `<table><tbody><tr>${Array.from({ length: count }, () => `<td>${inside}</td>`).join('')}</tr></tbody></table>`;
+    const html = `${cells(30)}${cells(1)}${cells(30, '<a href="#ship">Ship</a>')}<pre>${'tide '.repeat(100)}</pre>`;
+    const around = (inlineSize: number): React.ReactElement => (
+      <div style={{ inlineSize }}>
+        <Prose dangerouslySetInnerHTML={{ __html: html }} />
+        <Card>
+          <pre style={{ overflow: 'auto' }}>{'tide '.repeat(100)}</pre>
+        </Card>
+      </div>
+    );
+    const screen = await renderIn(design, around(300));
+    const stops = (): (string | null)[] =>
+      [...slot('prose').querySelectorAll('table, pre')].map((part) => part.getAttribute('tabindex'));
+    // Who can go to the links in it can also scroll it.
+    await expect.poll(stops).toEqual(['0', null, null, '0']);
+    await pressTab();
+    expect(document.activeElement).toBe(slot('prose').querySelector('table'));
+    slot('prose').parentElement!.style.inlineSize = '6000px';
+    await expect.poll(stops).toEqual([null, null, null, null]);
+    await screen.unmount();
+  });
+
+  test('keeps code from left to right, and a film inside the text', async () => {
+    const html =
+      '<p>اكتب <code>--port</code> و <kbd>F5</kbd></p><pre>tide</pre><iframe width="900" title="Film"></iframe>';
+    await renderIn(
+      design,
+      <div style={{ inlineSize: 288 }}>
+        <Prose dangerouslySetInnerHTML={{ __html: html }} />
+      </div>,
+      { direction: 'rtl' },
+    );
+    for (const name of ['code', 'kbd', 'pre'])
+      expect(getComputedStyle(slot('prose').querySelector(name)!).direction, name).toBe('ltr');
+    expect(slot('prose').querySelector('iframe')!.getBoundingClientRect().width).toBeLessThanOrEqual(288);
+  });
+
+  test('breaks a word that is longer than a phone is wide, and takes attributes', async () => {
+    const ref = vi.fn();
+    await renderIn(
+      design,
+      <div style={{ inlineSize: 288 }}>
+        <Prose ref={ref} id="story" className="mine" lang="de" size="lg" measure="none">
+          <h2>Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz</h2>
+        </Prose>
+      </div>,
+    );
+    const prose = slot('prose');
+    expect(ref).toHaveBeenCalledWith(prose);
+    expect([prose.id, prose.className, prose.lang]).toEqual(['story', 'mine', 'de']);
+    expect(prose.dataset).toMatchObject({ size: 'lg', measure: 'none' });
+    expect(prose.scrollWidth).toBeLessThanOrEqual(prose.clientWidth + 1);
   });
 });

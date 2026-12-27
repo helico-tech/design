@@ -21,8 +21,9 @@ export interface HoverCardProps {
 }
 
 /**
- * A look at what is behind a link, for people with a pointer. A finger, a keyboard and a screen reader do not get it: they
- * follow the link. So everything in it, also every action, must be on the page behind the link.
+ * A look at what is behind a link, for people with a pointer. It also opens when the link has the focus for a while, but a
+ * finger and a screen reader do not get it: they follow the link. So everything in it, also every action, must be on the
+ * page behind the link.
  */
 export function HoverCard({
   trigger,
@@ -52,8 +53,10 @@ export function HoverCard({
           arrowPadding={12}
         >
           <PreviewCard.Popup {...layerProps('panel')} data-slot="hover-card">
+            <LayerBoundary>
+              <div data-slot="hover-card-body">{children}</div>
+            </LayerBoundary>
             <LayerArrow Arrow={PreviewCard.Arrow} />
-            <LayerBoundary>{children}</LayerBoundary>
           </PreviewCard.Popup>
         </PreviewCard.Positioner>
       </PreviewCard.Portal>

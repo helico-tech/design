@@ -73,6 +73,24 @@ export function firstOf<Option extends object>(
   return result;
 }
 
+/**
+ * The list with these options in front, when they stand so far down that nobody would see them. Without that a chosen
+ * option is not in the page, and the list opens as if nothing was chosen.
+ */
+export function firstOnes<Option extends object>(
+  entries: readonly (Option | OptionGroup<Option>)[],
+  wants: (option: Option) => boolean,
+): readonly (Option | OptionGroup<Option>)[] {
+  const far = new Set(flatOptions(entries).slice(step).filter(wants));
+  if (far.size === 0) return entries;
+  const rest = entries.flatMap((entry): readonly (Option | OptionGroup<Option>)[] => {
+    if (!isGroup(entry)) return far.has(entry) ? [] : [entry];
+    const options = entry.options.filter((option) => !far.has(option));
+    return options.length > 0 ? [{ ...entry, options }] : [];
+  });
+  return [...far, ...rest];
+}
+
 export interface OptionListProps<Option extends object> {
   entries: readonly (Option | OptionGroup<Option>)[];
   /** What the list is about: the words of the search and the page. */

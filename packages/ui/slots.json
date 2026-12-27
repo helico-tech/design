@@ -494,7 +494,8 @@
       "name": "command-palette",
       "structural": [
         "command-palette-backdrop",
-        "command-palette-viewport"
+        "command-palette-viewport",
+        "command-palette-page-label"
       ],
       "slots": [
         "command-palette-backdrop",
@@ -503,6 +504,7 @@
         "command-palette-search",
         "command-palette-icon",
         "command-palette-page",
+        "command-palette-page-label",
         "command-palette-input",
         "command-palette-footer"
       ],
@@ -566,8 +568,12 @@
     },
     {
       "name": "copy-button",
+      "structural": [
+        "copy-button-words"
+      ],
       "slots": [
-        "copy-button"
+        "copy-button",
+        "copy-button-words"
       ],
       "axes": {},
       "states": [
@@ -980,11 +986,13 @@
     {
       "name": "hover-card",
       "structural": [
-        "hover-card-positioner"
+        "hover-card-positioner",
+        "hover-card-body"
       ],
       "slots": [
         "hover-card-positioner",
-        "hover-card"
+        "hover-card",
+        "hover-card-body"
       ],
       "axes": {},
       "states": []
@@ -1691,8 +1699,7 @@
         "site-shell-bar",
         "site-shell-menu",
         "site-shell-body",
-        "site-shell-footer-content",
-        "site-shell-skip-link"
+        "site-shell-footer-content"
       ],
       "slots": [
         "site-shell",

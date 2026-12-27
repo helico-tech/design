@@ -1,6 +1,7 @@
 import {
   Checkbox,
   CheckboxGroup,
+  Combobox,
   NumberField,
   RadioGroup,
   SegmentedControl,
@@ -86,6 +87,32 @@ const controls: Case[] = [
     ),
     value: 'sundholm',
     start: 'veldhaven',
+    sends: [['sundholm'], ['veldhaven']],
+  },
+  {
+    name: 'Combobox',
+    draw: ({ value, tell, start }) => (
+      <Combobox aria-label="A" name="a" items={ports} value={value} onValueChange={tell} defaultValue={start} />
+    ),
+    value: 'sundholm',
+    start: 'veldhaven',
+    sends: [['sundholm'], ['veldhaven']],
+  },
+  {
+    name: 'Combobox with several values',
+    draw: ({ value, tell, start }) => (
+      <Combobox
+        aria-label="A"
+        name="a"
+        multiple
+        items={ports}
+        value={value}
+        onValueChange={tell}
+        defaultValue={start}
+      />
+    ),
+    value: ['sundholm'],
+    start: ['veldhaven'],
     sends: [['sundholm'], ['veldhaven']],
   },
   {

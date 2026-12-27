@@ -31,6 +31,7 @@ export default function PopoverKit(): React.ReactElement {
         <Scene id="popover/small" height={240} />
         <Scene id="popover/large" height={480} />
         <Scene id="popover/sides" height={480} />
+        <Scene id="popover/long" height={480} width={390} />
       </Panel>
     </>
   );
@@ -68,6 +69,27 @@ export const scenes = {
         {Array.from({ length: 14 }, (_, index) => (
           <Text key={index}>{String(index + 6).padStart(2, '0')}:10. Left Veldhaven on time, 48 cars, calm sea.</Text>
         ))}
+      </Stack>
+    </Popover>
+  ),
+  long: () => (
+    <Popover
+      defaultOpen
+      align="start"
+      size="lg"
+      trigger={<Button icon={<Funnel />}>Filter</Button>}
+      title="Überfahrtsgenehmigungen"
+      description="Gilt, bis Sie die Auswahl wieder zurücksetzen."
+      footer={
+        <>
+          <PopoverClose>Zurücksetzen</PopoverClose>
+          <PopoverClose variant="primary">Überfahrten anzeigen</PopoverClose>
+        </>
+      }
+    >
+      <Stack gap="sm">
+        <Checkbox label="Mit Verspätungsbenachrichtigung" defaultChecked />
+        <Checkbox label="Ausgebucht" />
       </Stack>
     </Popover>
   ),

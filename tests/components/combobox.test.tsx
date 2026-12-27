@@ -1,8 +1,9 @@
-import { Button, Combobox, Field } from '@helico-tech/ui';
+import { Button, Combobox, Dialog, Field, Form, Stack } from '@helico-tech/ui';
+import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { renderIn, slot, slots } from '../support/render';
+import { renderIn, settle, slot, slots } from '../support/render';
 
 const ports = [
   { value: 'veldhaven', label: 'Veldhaven' },
@@ -11,6 +12,23 @@ const ports = [
 ];
 const labels = (): (string | null)[] => slots('option-label').map((label) => label.textContent);
 const values = (name: string): FormDataEntryValue[] => new FormData(document.querySelector('form')!).getAll(name);
+const field = (): HTMLInputElement => slot('combobox-input') as HTMLInputElement;
+/** The option that a screen reader says, and that Enter takes. */
+const marked = (): string | undefined =>
+  document.getElementById(field().getAttribute('aria-activedescendant') ?? '')?.textContent ?? undefined;
+const chips = (): (string | null)[] => slots('combobox-chip-label').map((chip) => chip.textContent);
+const german = [
+  { value: 'schifffahrt', label: 'Donaudampfschifffahrtsgesellschaft am Nordkai' },
+  {
+    value: 'versicherung',
+    label: 'Rechtsschutzversicherungsgesellschaften',
+    description: 'Nur mit einer Betriebsgenehmigung der Hafenverwaltung',
+  },
+];
+const isInside = (part: Element, around: Element): boolean => {
+  const [a, b] = [part.getBoundingClientRect(), around.getBoundingClientRect()];
+  return a.left >= b.left - 1 && a.right <= b.right + 1;
+};
 
 describe.each(designs)('Combobox in $id', (design) => {
   test('finds an option by typing, and gives its value to the form', async () => {
@@ -100,6 +118,400 @@ describe.each(designs)('Combobox in $id', (design) => {
     expect(labels()).toHaveLength(3);
     answer([ports[1]!]);
     await expect.poll(labels).toEqual(['Sundholm']);
+  });
+
+  test('chooses with a press, and marks what is chosen', async () => {
+    const onValueChange = vi.fn();
+    const screen = await renderIn(
+      design,
+      <Combobox aria-label="Port" items={ports} defaultValue="veldhaven" onValueChange={onValueChange} />,
+    );
+    await screen.getByRole('button', { name: 'Show options' }).click();
+    await expect.element(page.getByRole('option', { name: 'Veldhaven' })).toHaveAttribute('aria-selected', 'true');
+    await page.getByRole('option', { name: 'Kråkvik' }).click();
+    expect(onValueChange.mock.calls).toEqual([['krakvik']]);
+    await expect.poll(() => slots('combobox-popup').length).toBe(0);
+    expect(document.activeElement).toBe(field());
+  });
+
+  test('loses nothing with Escape, and closes a dialog around it with the second one', async () => {
+    const onValueChange = vi.fn();
+    await renderIn(
+      design,
+      <Dialog title="Crossing" defaultOpen>
+        <Combobox aria-label="Port" items={ports} defaultValue="sundholm" onValueChange={onValueChange} />
+        <Combobox
+          aria-label="Ports"
+          multiple
+          items={ports}
+          defaultValue={['veldhaven']}
+          onValueChange={onValueChange}
+        />
+      </Dialog>,
+    );
+    const [one, several] = slots('combobox-input') as HTMLInputElement[];
+    one!.focus();
+    one!.select();
+    await userEvent.keyboard('veld');
+    await expect.poll(labels).toEqual(['Veldhaven']);
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => slots('combobox-popup').length).toBe(0);
+    await expect.poll(() => one!.value).toBe('Sundholm');
+    expect(slots('dialog')).toHaveLength(1);
+    several!.focus();
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => slots('dialog').length).toBe(0);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  test('puts the old text back when people go on without a choice', async () => {
+    await renderIn(
+      design,
+      <Stack>
+        <Combobox aria-label="Port" items={ports} defaultValue="sundholm" />
+        <Button>Next</Button>
+      </Stack>,
+    );
+    field().select();
+    await userEvent.keyboard('veld');
+    await expect.poll(labels).toEqual(['Veldhaven']);
+    await userEvent.keyboard('{Tab}');
+    await expect.poll(() => field().value).toBe('Sundholm');
+    await expect.poll(() => slots('combobox-popup').length).toBe(0);
+  });
+
+  test('keeps the focus in the field when a button in it goes away', async () => {
+    const onValueChange = vi.fn();
+    const screen = await renderIn(
+      design,
+      <Combobox aria-label="Port" items={ports} defaultValue="sundholm" onValueChange={onValueChange} />,
+    );
+    await userEvent.click(slot('combobox-clear'));
+    expect(onValueChange.mock.calls).toEqual([[null]]);
+    expect(slots('combobox-clear')).toHaveLength(0);
+    expect(document.activeElement).toBe(field());
+    await screen.unmount();
+
+    await renderIn(design, <Combobox aria-label="Ports" multiple items={ports} defaultValue={['sundholm']} />);
+    await userEvent.click(slot('combobox-chip-remove'));
+    expect(chips()).toEqual([]);
+    expect(document.activeElement).toBe(field());
+  });
+
+  test.each([
+    ['ltr', '{ArrowLeft}', '{ArrowRight}'],
+    ['rtl', '{ArrowRight}', '{ArrowLeft}'],
+  ] as const)('goes through the tags with the arrow keys: %s', async (direction, back, on) => {
+    await renderIn(
+      design,
+      <Combobox aria-label="Ports" multiple items={ports} defaultValue={['veldhaven', 'sundholm', 'krakvik']} />,
+      { direction },
+    );
+    const [first, last] = [slots('combobox-chip')[0]!, slots('combobox-chip')[2]!].map(
+      (chip) => chip.getBoundingClientRect().left,
+    );
+    expect(first! < last!).toBe(direction === 'ltr');
+    field().focus();
+    await userEvent.keyboard(back + back);
+    expect(document.activeElement?.textContent).toBe('Sundholm');
+    await userEvent.keyboard('{Delete}');
+    expect(chips()).toEqual(['Veldhaven', 'Kråkvik']);
+    // The keyboard goes on from there.
+    expect(document.activeElement).not.toBe(document.body);
+    await userEvent.keyboard(on + on);
+    expect(document.activeElement).toBe(field());
+  });
+
+  test('takes nothing while it is off or only to read', async () => {
+    const onValueChange = vi.fn();
+    for (const state of [{ disabled: true }, { readOnly: true }]) {
+      // oxlint-disable-next-line no-await-in-loop -- One after the other: there is one page.
+      const screen = await renderIn(
+        design,
+        <Stack>
+          <Combobox aria-label="A" items={ports} defaultValue="sundholm" onValueChange={onValueChange} {...state} />
+          <Combobox
+            aria-label="B"
+            multiple
+            items={ports}
+            defaultValue={['sundholm']}
+            onValueChange={onValueChange}
+            {...state}
+          />
+        </Stack>,
+      );
+      expect([...slots('combobox-clear'), ...slots('combobox-chip-remove')]).toEqual([]);
+      for (const input of slots('combobox-input')) {
+        input.focus();
+        // oxlint-disable-next-line no-await-in-loop -- The same.
+        await userEvent.keyboard('{Backspace}{ArrowDown}{ArrowDown}{Enter}{Escape}{Escape}');
+      }
+      // oxlint-disable-next-line no-await-in-loop -- The same.
+      await screen.unmount();
+    }
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  test('shows what the app holds, also when it says no', async () => {
+    const onValueChange = vi.fn();
+    function Page(): React.ReactElement {
+      const [value, setValue] = React.useState<string | null>('sundholm');
+      const [several, setSeveral] = React.useState<readonly string[]>(['sundholm']);
+      return (
+        <>
+          <Combobox aria-label="A" items={ports} value={value} onValueChange={onValueChange} />
+          <Combobox aria-label="B" multiple items={ports} value={several} onValueChange={onValueChange} />
+          <Button
+            onClick={() => {
+              setValue('krakvik');
+              setSeveral(['krakvik', 'veldhaven']);
+            }}
+          >
+            App
+          </Button>
+        </>
+      );
+    }
+    const screen = await renderIn(design, <Page />);
+    const [one] = slots('combobox-input') as HTMLInputElement[];
+    await screen.getByRole('button', { name: 'Show options' }).first().click();
+    await page.getByRole('option', { name: 'Veldhaven' }).click();
+    expect(onValueChange).toHaveBeenLastCalledWith('veldhaven');
+    await expect.poll(() => one!.value).toBe('Sundholm');
+    await screen.getByRole('button', { name: 'Remove Sundholm' }).click();
+    expect(onValueChange).toHaveBeenLastCalledWith([]);
+    expect(chips()).toEqual(['Sundholm']);
+    await screen.getByRole('button', { name: 'App' }).click();
+    await expect.poll(() => one!.value).toBe('Kråkvik');
+    expect(chips()).toEqual(['Kråkvik', 'Veldhaven']);
+  });
+
+  test('gives everything that an app sets to the right element', async () => {
+    const [ref, onBlur, onKeyDown, onOpenChange] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
+    await renderIn(
+      design,
+      <>
+        <p id="hint">A hint</p>
+        <form id="far" />
+        <Combobox
+          ref={ref}
+          id="port"
+          aria-label="Port"
+          aria-describedby="hint"
+          data-testid="port"
+          name="port"
+          form="far"
+          items={ports}
+          defaultValue="sundholm"
+          size="lg"
+          appearance="chip"
+          invalid
+          className="mine"
+          style={{ marginTop: 7 }}
+          onBlur={onBlur}
+          onKeyDown={onKeyDown}
+          onOpenChange={onOpenChange}
+        />
+      </>,
+    );
+    expect(ref).toHaveBeenCalledWith(field());
+    expect(field().id).toBe('port');
+    expect(field().dataset['testid']).toBe('port');
+    expect(field().getAttribute('aria-describedby')).toContain('hint');
+    expect(field().getAttribute('aria-invalid')).toBe('true');
+    expect(new FormData(document.querySelector<HTMLFormElement>('#far')!).get('port')).toBe('sundholm');
+    const frame = slot('field-frame');
+    expect(frame.dataset).toMatchObject({ size: 'lg', appearance: 'chip', invalid: '' });
+    expect(frame.className).toBe('mine');
+    expect(frame.style.marginTop).toBe('7px');
+    field().focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(() => slot('combobox-popup').dataset['size']).toBe('lg');
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    field().blur();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  test('takes over what its Field says, and an empty one stops the form', async () => {
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    const screen = await renderIn(
+      design,
+      <Form onSubmit={onSubmit}>
+        <Field label="Ports" name="ports" required description="Where the ship stops">
+          <Combobox multiple items={ports} placeholder="Choose" />
+        </Field>
+        <Button type="submit">Send</Button>
+      </Form>,
+    );
+    const input = screen.getByRole('combobox', { name: 'Ports' });
+    await expect.element(input).toHaveAttribute('placeholder', 'Choose');
+    await expect.element(input).toHaveAttribute('aria-required', 'true');
+    expect(slot('field-description').id).toBe(field().getAttribute('aria-describedby'));
+    await screen.getByRole('button', { name: 'Send' }).click();
+    await expect.poll(() => slots('field-error').length).toBe(1);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(field());
+    await userEvent.keyboard('sund');
+    await expect.poll(labels).toEqual(['Sundholm']);
+    await userEvent.keyboard('{Enter}{Escape}');
+    // Beside a tag there is no room for it.
+    await expect.element(input).not.toHaveAttribute('placeholder');
+    await expect.poll(() => slots('combobox-popup').length).toBe(0);
+    await screen.getByRole('button', { name: 'Send' }).click();
+    await expect.poll(() => onSubmit.mock.calls.length).toBe(1);
+  });
+
+  test('sends one entry for each value', async () => {
+    await renderIn(
+      design,
+      <form>
+        <Combobox aria-label="Ports" name="ports" multiple items={ports} defaultValue={['krakvik', 'veldhaven']} />
+        <Combobox aria-label="Off" name="off" disabled items={ports} defaultValue="veldhaven" />
+      </form>,
+    );
+    expect(values('ports')).toEqual(['krakvik', 'veldhaven']);
+    expect(values('off')).toEqual([]);
+  });
+
+  test('says the name of a value that is not among the options', async () => {
+    await renderIn(
+      design,
+      <>
+        <Combobox
+          aria-label="Ports"
+          multiple
+          loadItems={() => new Promise<never>(() => undefined)}
+          knownOptions={ports}
+          defaultValue={['krakvik', 'nobody-knows']}
+        />
+      </>,
+    );
+    expect(chips()).toEqual(['Kråkvik', 'nobody-knows']);
+  });
+
+  test('shows the groups that have something, and not a disabled option as the first', async () => {
+    const onValueChange = vi.fn();
+    const groups = [
+      { label: 'Ports', options: [...ports, { value: 'sund', label: 'Sund', disabled: true }] },
+      { label: 'Ships', options: [{ value: 'ship-1', label: 'Sundvik', description: 'Under repair' }] },
+      { label: 'People', options: [{ value: 'ines', label: 'Ines' }] },
+    ];
+    await renderIn(design, <Combobox aria-label="Look" items={groups} onValueChange={onValueChange} />);
+    field().focus();
+    await userEvent.keyboard('sund');
+    await expect.poll(labels).toEqual(['Sundholm', 'Sund', 'Sundvik']);
+    expect(slots('option-group-label').map((label) => label.textContent)).toEqual(['Ports', 'Ships']);
+    await expect
+      .element(page.getByRole('group', { name: 'Ships' }).getByRole('option', { name: /^Sundvik/ }))
+      .toBeVisible();
+    await page.getByRole('option', { name: 'Sund', exact: true }).click({ force: true });
+    await settle();
+    expect(onValueChange).not.toHaveBeenCalled();
+    // In a description too.
+    await userEvent.fill(field(), 'repair');
+    await expect.poll(labels).toEqual(['Sundvik']);
+  });
+
+  test('opens at the choice, also when it stands behind thousands of others', async () => {
+    const ships = Array.from({ length: 5000 }, (_, index) => ({ value: `${index + 1}`, label: `Ship ${index + 1}` }));
+    await renderIn(design, <Combobox aria-label="Ship" items={ships} defaultValue="4000" />);
+    field().focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(marked).toBe('Ship 4000');
+    expect(labels().slice(0, 3)).toEqual(['Ship 4000', 'Ship 1', 'Ship 2']);
+    await expect.poll(() => slots('option')[0]!.getAttribute('aria-selected')).toBe('true');
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(marked).toBe('Ship 1');
+    // One near the top keeps its place, because people see it there.
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => slots('combobox-popup').length).toBe(0);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(() => labels().slice(0, 2)).toEqual(['Ship 1', 'Ship 2']);
+  });
+
+  test('does not choose from the answer to an old question', async () => {
+    const [onValueChange, onSubmit] = [vi.fn(), vi.fn((event: React.FormEvent) => event.preventDefault())];
+    const answers: ((items: typeof ports) => void)[] = [];
+    const signals: AbortSignal[] = [];
+    await renderIn(
+      design,
+      <form onSubmit={onSubmit}>
+        <Combobox
+          aria-label="Port"
+          creatable
+          onValueChange={onValueChange}
+          loadItems={(_, signal) => {
+            signals.push(signal);
+            return new Promise((resolve) => {
+              answers.push(resolve);
+            });
+          }}
+        />
+      </form>,
+    );
+    field().focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(() => answers.length).toBe(1);
+    answers[0]!(ports);
+    await expect.poll(labels).toHaveLength(3);
+    // Veldhaven is still the first one in the list, and the server has not said whether there is a Sund.
+    await userEvent.keyboard('sund{Enter}');
+    expect(labels()).toHaveLength(3);
+    await expect.poll(() => answers.length).toBe(2);
+    expect(signals.map(({ aborted }) => aborted)).toEqual([true, false]);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+    answers[1]!([ports[1]!]);
+    await expect.poll(labels).toEqual(['Sundholm', 'Add “sund”']);
+    await expect.poll(marked).toBe('Sundholm');
+    await userEvent.keyboard('{Enter}');
+    expect(onValueChange.mock.calls).toEqual([['sundholm']]);
+  });
+
+  test('says that the server did not answer, and asks again', async () => {
+    const loadItems = vi.fn().mockRejectedValueOnce(new Error('Out')).mockResolvedValue(ports);
+    await renderIn(design, <Combobox aria-label="Port" loadItems={loadItems} />);
+    field().focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(() => slot('option-status').hasAttribute('data-failed')).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => slots('combobox-popup').length).toBe(0);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(labels).toHaveLength(3);
+    expect(slot('option-status').hasAttribute('data-failed')).toBe(false);
+  });
+
+  test('keeps long words inside a phone', async () => {
+    await renderIn(
+      design,
+      <div style={{ inlineSize: 288 }}>
+        <Combobox
+          aria-label="Gesellschaften"
+          multiple
+          items={german}
+          defaultValue={['schifffahrt', 'versicherung']}
+          defaultOpen
+        />
+      </div>,
+    );
+    await expect.poll(labels).toHaveLength(2);
+    const frame = slot('field-frame');
+    for (const chip of slots('combobox-chip')) expect(isInside(chip, frame)).toBe(true);
+    for (const button of slots('combobox-chip-remove')) expect(isInside(button, frame)).toBe(true);
+    // The first tag does not lie on the second.
+    const [first, second] = slots('combobox-chip').map((chip) => chip.getBoundingClientRect());
+    expect(first!.bottom).toBeLessThanOrEqual(second!.top + 1);
+    const popup = slot('combobox-popup');
+    for (const text of [...slots('option-label'), ...slots('option-description')]) {
+      expect(isInside(text, popup)).toBe(true);
+      expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth + 1);
+    }
+  });
+
+  test('has other words for nothing found', async () => {
+    await renderIn(design, <Combobox aria-label="Port" items={[]} empty="No ports today" defaultOpen />);
+    await expect.element(page.getByText('No ports today')).toBeVisible();
   });
 
   test('says that nothing was found', async () => {

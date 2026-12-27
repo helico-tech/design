@@ -43,6 +43,7 @@ export default function DrawerKit(): React.ReactElement {
         <Scene id="drawer/large" height={480} />
         <Scene id="drawer/bottom" height={480} />
         <Scene id="drawer/end" height={640} width={390} />
+        <Scene id="drawer/fixed" height={480} width={390} />
       </Panel>
     </>
   );
@@ -52,5 +53,24 @@ export const scenes = {
   end: () => <Ship defaultOpen />,
   start: () => <Ship defaultOpen side="start" size="sm" />,
   large: () => <Ship defaultOpen size="lg" />,
+  /** Nobody loses what they typed by a press beside it, so it has no bar to pull. */
+  fixed: () => (
+    <Drawer
+      defaultOpen
+      dismissible={false}
+      title="Überfahrtsgenehmigung"
+      description="Gilt für alle Fahrten nach Sundholm."
+      footer={
+        <>
+          <DrawerClose>Verwerfen</DrawerClose>
+          <DrawerClose variant="primary">Genehmigung beantragen</DrawerClose>
+        </>
+      }
+    >
+      <Field label="Kapitän">
+        <TextField defaultValue="Ines Achterberg" />
+      </Field>
+    </Drawer>
+  ),
   bottom: () => <Ship defaultOpen side="bottom" footer={undefined} />,
 };
