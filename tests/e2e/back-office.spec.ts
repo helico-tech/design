@@ -215,7 +215,7 @@ for (const design of designs) {
       const count = await page.getByText(/^\d+ of 5,000 customers$/).textContent();
       await page.getByRole('button', { name: 'Options for All customers' }).click();
       await page.getByRole('menuitem', { name: 'Save as a new view' }).click();
-      await page.keyboard.type('Birkenes');
+      await page.getByRole('textbox', { name: 'Name of the view' }).fill('Birkenes');
       await page.keyboard.press('Enter');
       const mine = page
         .getByRole('group', { name: 'Views of the customers' })

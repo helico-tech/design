@@ -632,6 +632,7 @@ export default function BackOffice(): React.ReactElement {
                   {...(isMixed ? { rowStatus } : {})}
                   rowMenu={drawMenu}
                   onCellEdit={(one, _, value) => changeContact(one, value)}
+                  rowHeight="sm"
                   loading={busy}
                   empty={empty}
                   fill
