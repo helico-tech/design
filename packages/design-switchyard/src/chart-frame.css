@@ -92,23 +92,47 @@
         border-radius: 1px;
         background: var(--ui-category-fill);
 
+        /* As the area itself: a line with a pale ground below it. */
+        &[data-mark='area'] {
+          inline-size: 10px;
+          block-size: 10px;
+          background:
+            linear-gradient(var(--ui-category-line) 0 0) top / 100% 2px no-repeat,
+            color-mix(in srgb, var(--ui-category-fill) 25%, transparent);
+        }
+
         @media print, (prefers-contrast: more) {
-          inline-size: 12px;
-          color: var(--ui-category-on-fill);
-          background: var(--ui-category-texture), var(--ui-category-fill);
+          &[data-mark] {
+            inline-size: 12px;
+            color: var(--ui-category-on-fill);
+            background: var(--ui-category-texture), var(--ui-category-fill);
+          }
         }
 
         @media (forced-colors: active) {
-          forced-color-adjust: none;
-          inline-size: 12px;
-          border: 1px solid CanvasText;
-          background: var(--ui-category-texture), Canvas;
-          color: CanvasText;
+          &[data-mark] {
+            forced-color-adjust: none;
+            inline-size: 12px;
+            border: 1px solid CanvasText;
+            background: var(--ui-category-texture), Canvas;
+            color: CanvasText;
+          }
         }
       }
 
       &:is([data-mark='line'], [data-mark='point']) {
+        justify-content: center;
         inline-size: 10px;
+      }
+
+      &[data-mark='line'] {
+        inline-size: 18px;
+        background: linear-gradient(var(--ui-category-line) 0 0) center / 100% 1.5px no-repeat;
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: linear-gradient(CanvasText 0 0) center / 100% 2px no-repeat;
+        }
       }
     }
 
@@ -311,8 +335,13 @@
       min-block-size: 20px;
       padding-inline: 10px;
 
+      /* Its words stay as strong as others, so only the mark and the colour step back. */
       &[data-dimmed] {
-        opacity: 0.55;
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        > [data-slot='chart-key'] {
+          opacity: 0.4;
+        }
       }
     }
 

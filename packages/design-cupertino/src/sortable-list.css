@@ -69,7 +69,15 @@
       }
 
       &[data-dragging] {
-        opacity: 0.4;
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text-secondary);
+        outline: 1px dashed var(--ui-color-border-control);
+        outline-offset: -1px;
+        box-shadow: none;
+
+        > [data-slot='sortable-list-handle'] {
+          opacity: 0.4;
+        }
       }
 
       &[data-target]::after {
@@ -104,7 +112,7 @@
       }
 
       &[data-disabled] {
-        color: var(--ui-color-text-disabled);
+        color: var(--ui-color-text-secondary);
 
         @media (forced-colors: active) {
           color: GrayText;
@@ -124,6 +132,7 @@
       }
 
       &[data-look='focus'] > button,
+      [data-look='focus'] > & > button,
       > button:focus-visible {
         outline: 2px solid var(--ui-color-focus);
         outline-offset: -3px;

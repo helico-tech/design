@@ -3,6 +3,7 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     /* @unstyled hover: the row stays as it is, and only its button comes with the pointer */
+    /* @unstyled facet-list-values: the rows in it have the looks */
     /* @unstyled focus: the box and the button in a row show it */
     [data-slot='facet-list'] {
       gap: 16px;
@@ -10,10 +11,6 @@
 
     [data-slot='facet-list-group'] {
       gap: 4px;
-
-      &[data-loading] > [data-slot='facet-list-values'] {
-        opacity: 0.5;
-      }
 
       > button {
         align-self: flex-start;
@@ -55,7 +52,7 @@
         font-weight: var(--ui-weight-medium);
       }
 
-      [data-struck] & {
+      :is([data-struck], [data-disabled], [data-loading]) & {
         color: var(--ui-color-text-secondary);
       }
     }
@@ -77,7 +74,7 @@
         background: var(--ui-color-accent);
       }
 
-      [data-struck] > & {
+      :is([data-struck] > &, [data-loading] &) {
         opacity: 0.4;
       }
 

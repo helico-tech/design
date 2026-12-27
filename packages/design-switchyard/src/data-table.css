@@ -208,11 +208,9 @@
 
     [data-slot='data-table'] [data-slot='table-head-cell'] {
       &[data-dragging] {
+        outline: 1px dashed var(--ui-color-border-control);
+        outline-offset: -2px;
         background: var(--ui-color-sunken);
-
-        > * {
-          opacity: 0.5;
-        }
       }
 
       &[data-target]::before {

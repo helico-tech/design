@@ -99,7 +99,9 @@
         outline: 1px dashed var(--ui-color-border-control);
         outline-offset: -1px;
 
-        > * {
+        color: var(--ui-color-text-secondary);
+
+        > * > [data-slot='tree-icon'] {
           opacity: 0.45;
         }
       }
@@ -137,6 +139,10 @@
             content: none;
           }
         }
+      }
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
       }
 
       &[data-disabled] {

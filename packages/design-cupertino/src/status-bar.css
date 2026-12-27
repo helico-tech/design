@@ -51,6 +51,11 @@
         --_status: var(--ui-color-danger-text);
       }
 
+      /* The red and the brown on the darkest grey are hard to read. */
+      &[data-pressable]:is(:active, [data-look='active']) {
+        --_status: var(--ui-color-text);
+      }
+
       &:is([data-disabled], :disabled) {
         color: var(--ui-color-text-disabled);
 

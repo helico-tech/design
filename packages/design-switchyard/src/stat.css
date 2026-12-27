@@ -2,6 +2,7 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* @unstyled stat-press hover: the whole tile shows it */
     [data-slot='stat'] {
       --_veil: transparent;
 

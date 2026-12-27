@@ -2,6 +2,7 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled stat-press active: the whole tile shows it */
     /* @unstyled hover: a tile of a Mac does not react to the pointer, only to a press */
     [data-slot='stat'] {
       color: var(--ui-color-text);

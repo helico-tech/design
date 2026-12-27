@@ -12,7 +12,11 @@
       padding-inline: 4px 0;
 
       &[data-dragging] {
-        opacity: 0.4;
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        background: var(--ui-color-hover);
+        outline: 1px dashed var(--ui-color-border-control);
+        outline-offset: -1px;
       }
 
       &[data-target]::after {

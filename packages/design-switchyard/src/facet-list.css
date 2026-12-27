@@ -2,6 +2,7 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* @unstyled facet-list-values: the rows in it have the looks */
     /* @unstyled focus: the box and the button in a row show it */
     [data-slot='facet-list'] {
       gap: 20px;
@@ -9,10 +10,6 @@
 
     [data-slot='facet-list-group'] {
       gap: 6px;
-
-      &[data-loading] > [data-slot='facet-list-values'] {
-        opacity: 0.55;
-      }
 
       > button {
         align-self: flex-start;
@@ -49,7 +46,7 @@
         font-weight: var(--ui-weight-medium);
       }
 
-      [data-struck] & {
+      :is([data-struck], [data-disabled], [data-loading]) & {
         color: var(--ui-color-text-secondary);
       }
     }
@@ -68,7 +65,7 @@
         background: var(--ui-color-brand);
       }
 
-      [data-struck] > & {
+      :is([data-struck] > &, [data-loading] &) {
         opacity: 0.4;
       }
 

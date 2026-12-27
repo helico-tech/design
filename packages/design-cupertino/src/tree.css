@@ -100,7 +100,15 @@
       }
 
       &[data-dragging] {
-        opacity: 0.4;
+        --_ground: var(--ui-color-hover);
+        --_name: var(--ui-color-text-secondary);
+
+        outline: 1px dashed var(--ui-color-border-control);
+        outline-offset: -1px;
+
+        > * > [data-slot='tree-icon'] {
+          opacity: 0.4;
+        }
       }
 
       /* Where it lands: a line with a small ring at its start, or the whole branch. */
@@ -157,7 +165,7 @@
           }
 
           @media (forced-colors: active) {
-            outline: 2px solid Highlight;
+            outline: 2px dashed Highlight;
             outline-offset: -2px;
           }
         }
@@ -186,7 +194,7 @@
           outline-offset: -2px;
         }
 
-        &[data-current] {
+        &[data-current]:not([data-selected]) {
           outline: 2px dashed Highlight;
           outline-offset: -2px;
         }

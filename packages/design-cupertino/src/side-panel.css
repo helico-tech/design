@@ -43,7 +43,7 @@
     }
 
     [data-slot='side-panel-actions'] {
-      gap: 4px;
+      gap: 8px;
     }
 
     [data-slot='side-panel-body'] {

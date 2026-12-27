@@ -202,12 +202,20 @@
       margin-inline: -4px 0;
     }
 
-    /* The arrow of a pull-down button. It shows with the pointer on the name, as in a spreadsheet. */
-    [data-slot='data-table-menu'] {
-      margin-inline-end: -4px;
+    :is([data-slot='data-table-menu'], [data-slot='data-table-toggle']) {
       border-radius: var(--ui-radius-sm);
       color: var(--ui-color-text-secondary);
       outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* The arrow of a pull-down button. It shows with the pointer on the name, as in a spreadsheet. */
+    [data-slot='data-table-menu'] {
+      margin-inline-end: -4px;
 
       > [data-slot='icon'] {
         inline-size: 14px;
@@ -231,11 +239,6 @@
       &:is(:active, [data-look='active'], [data-popup-open]) {
         background: var(--ui-color-active);
         color: var(--ui-color-text);
-      }
-
-      &:is(:focus-visible, [data-look='focus']) {
-        outline: 2px solid var(--ui-color-focus);
-        outline-offset: -2px;
       }
 
       @media (forced-colors: active) {
@@ -267,8 +270,11 @@
     }
 
     [data-slot='data-table'] [data-slot='table-head-cell'] {
-      &[data-dragging] > * {
-        opacity: 0.4;
+      &[data-dragging] {
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        outline: 1px dashed var(--ui-color-border-control);
+        outline-offset: -2px;
       }
 
       &[data-target]::after {
@@ -292,9 +298,6 @@
 
     [data-slot='data-table-toggle'] {
       margin-block: -6px;
-      border-radius: var(--ui-radius-sm);
-      color: var(--ui-color-text-secondary);
-      outline: none;
 
       > [data-slot='icon'] {
         inline-size: 10px;
@@ -304,11 +307,6 @@
 
       &:is(:active, [data-look='active']) {
         color: var(--ui-color-text);
-      }
-
-      &:is(:focus-visible, [data-look='focus']) {
-        outline: 2px solid var(--ui-color-focus);
-        outline-offset: -3px;
       }
     }
 

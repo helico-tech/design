@@ -15,7 +15,8 @@
     }
 
     [data-slot='pie-chart-slice'] {
-      background: var(--ui-category-fill);
+      /* A picture and no colour: the hole is cut out of the slices, and there are words in it. */
+      background: linear-gradient(var(--ui-category-fill) 0 0);
 
       @media print, (prefers-contrast: more) {
         background: var(--ui-category-texture), var(--ui-category-fill);

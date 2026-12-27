@@ -90,23 +90,45 @@
         border-radius: 2px;
         background: var(--ui-category-fill);
 
+        /* As the area itself: a line with its colour below it. */
+        &[data-mark='area'] {
+          background:
+            linear-gradient(var(--ui-category-line) 0 0) top / 100% 2px no-repeat,
+            color-mix(in srgb, var(--ui-category-fill) 46%, transparent);
+        }
+
         @media print, (prefers-contrast: more) {
-          color: var(--ui-category-on-fill);
-          background: var(--ui-category-texture), var(--ui-category-fill);
+          &[data-mark] {
+            color: var(--ui-category-on-fill);
+            background: var(--ui-category-texture), var(--ui-category-fill);
+          }
         }
 
         @media (forced-colors: active) {
-          inline-size: 13px;
-          block-size: 13px;
-          forced-color-adjust: none;
-          border: 1px solid CanvasText;
-          background: var(--ui-category-texture), Canvas;
-          color: CanvasText;
+          &[data-mark] {
+            inline-size: 13px;
+            block-size: 13px;
+            forced-color-adjust: none;
+            border: 1px solid CanvasText;
+            background: var(--ui-category-texture), Canvas;
+            color: CanvasText;
+          }
         }
       }
 
       &:is([data-mark='line'], [data-mark='point']) {
+        justify-content: center;
         inline-size: 11px;
+      }
+
+      &[data-mark='line'] {
+        inline-size: 19px;
+        background: linear-gradient(var(--ui-category-line) 0 0) center / 100% 2px no-repeat;
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: linear-gradient(CanvasText 0 0) center / 100% 2px no-repeat;
+        }
       }
     }
 
@@ -325,8 +347,13 @@
       gap: 6px;
       min-block-size: 18px;
 
+      /* Its words stay as strong as others, so only the mark and the colour step back. */
       &[data-dimmed] {
-        opacity: 0.55;
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        > [data-slot='chart-key'] {
+          opacity: 0.4;
+        }
       }
     }
 
