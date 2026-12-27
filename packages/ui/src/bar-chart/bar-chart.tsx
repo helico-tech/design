@@ -211,7 +211,8 @@ function Bars({
             key={index}
             data-slot="bar-chart-bar"
             data-orientation={orientation}
-            data-end={isCovered ? undefined : ''}
+            // A design may draw a line here, and zero has none.
+            data-end={isCovered || value === 0 ? undefined : ''}
             data-negative={value < 0 ? '' : undefined}
             data-selected={selected === index ? '' : undefined}
             style={boxStyle(plot, box)}

@@ -54,7 +54,8 @@ describe.each(designs)('StatusBar in $id', (design) => {
     expect(seen(first!)).toBe('yes');
     expect(slots('status-bar-item').map(seen)).not.toContain('cut');
     expect(seen(last!)).toBe('no');
-    await pressTab();
+    // Not from the top of the page: after another test the browser goes on where the focus was.
+    first!.focus();
     await pressTab();
     await pressTab();
     await pressTab();

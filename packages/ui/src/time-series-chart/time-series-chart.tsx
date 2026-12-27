@@ -202,18 +202,20 @@ export function TimeSeriesChart({
                 />
               </SeriesMarks>
             ))}
-            {placeMarkers(markers ?? [], plot, from, to).map(({ time, label, tone = 'neutral', at, line }) => (
-              <div
-                key={`${time} ${label}`}
-                data-slot="time-series-marker"
-                data-tone={tone}
-                // Its words stand on the side with the most room.
-                data-edge={at < 0.5 ? 'start' : 'end'}
-                style={{ '--ui-at': at, '--ui-line': line, '--ui-room': roomBeside(at, plot) } as React.CSSProperties}
-              >
-                <span data-slot="time-series-marker-label">{label}</span>
-              </div>
-            ))}
+            {placeMarkers(markers ?? [], plot, from, to).map(
+              ({ marker: { time, label, tone = 'neutral' }, at, line }) => (
+                <div
+                  key={`${time} ${label}`}
+                  data-slot="time-series-marker"
+                  data-tone={tone}
+                  // Its words stand on the side with the most room.
+                  data-edge={at < 0.5 ? 'start' : 'end'}
+                  style={{ '--ui-at': at, '--ui-line': line, '--ui-room': roomBeside(at, plot) } as React.CSSProperties}
+                >
+                  <span data-slot="time-series-marker-label">{label}</span>
+                </div>
+              ),
+            )}
           </>
         );
       }}
@@ -230,7 +232,7 @@ function placeMarkers(
   plot: ChartPlot,
   from: number,
   to: number,
-): (TimeMarker & { at: number; line: number })[] {
+): { marker: TimeMarker; at: number; line: number }[] {
   /** Of each line, the parts that have words already. */
   const lines: [start: number, end: number][][] = [];
   return markers
@@ -243,7 +245,7 @@ function placeMarkers(
       const found = lines.findIndex((parts) => parts.every((part) => end <= part[0] || start >= part[1]));
       const line = found === -1 ? lines.length : found;
       (lines[line] ??= []).push([start, end]);
-      return { ...marker, at, line };
+      return { marker, at, line };
     });
 }
 

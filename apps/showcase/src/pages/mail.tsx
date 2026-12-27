@@ -19,6 +19,7 @@ import {
   TextField,
   Toolbar,
   ToolbarButton,
+  VisuallyHidden,
 } from '@helico-tech/ui';
 import { List, type ListItemContent } from '@helico-tech/ui/list';
 import { SplitView } from '@helico-tech/ui/split-view';
@@ -90,7 +91,8 @@ const drawMessage = ({ from, subject, start, time, unread, flagged }: Message): 
     <>
       {flagged ? (
         <>
-          <Flag role="img" aria-label="Flagged" size="1em" />{' '}
+          <Flag size="1em" />
+          <VisuallyHidden>Flagged</VisuallyHidden>{' '}
         </>
       ) : null}
       <When time={time} />

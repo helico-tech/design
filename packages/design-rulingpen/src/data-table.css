@@ -212,17 +212,11 @@
       }
     }
 
-    [data-slot='data-table-toggle'] {
-      margin-inline-end: 4px;
-
-      &[data-open] {
-        color: var(--ui-color-text);
-      }
+    [data-slot='data-table-toggle'][data-open] {
+      color: var(--ui-color-text);
     }
 
-    [data-slot='data-table-indent'] {
-      margin-inline-end: 4px;
-    }
+    /* @unstyled data-table-indent: room as wide as the arrow, and `ui` measures it */
 
     /* The tick of a measure at the end of each column. It grows to a line when people take hold of it. */
     [data-slot='data-table-resizer'] {
