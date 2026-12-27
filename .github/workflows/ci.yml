@@ -20,7 +20,7 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 150 || 60 }}
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 350 || 75 }}
     steps:
       # Actions are pinned to a commit, because a tag can be moved.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,13 +42,14 @@ jobs:
       # Downloads no browser that the cache has. The system packages that WebKit and Firefox need are installed every time.
       - run: pnpm --filter @helico-tech/tests exec playwright install --with-deps chromium webkit firefox
       - run: pnpm ci:code
-      # A Mac runs everything in Chromium and Firefox with `pnpm run ci` before a push, and cannot run WebKit. Here it is the
-      # other way round, because this machine has two processors and private minutes. "Run workflow" on GitHub does it all,
-      # also the looks of every kit page in WebKit. Do that before a release.
+      # Before a push a Mac runs everything in Chromium and Firefox with `pnpm run ci`, and WebKit in Docker with
+      # `pnpm webkit`. This machine has two processors and private minutes, so it runs only WebKit again: every component
+      # test, and every page and task of the apps. Not the 1000 tests that open the page of one component. "Run workflow" on
+      # GitHub does it all. Do that before a release.
       - if: github.event_name != 'workflow_dispatch'
         run: pnpm test --project tools --project 'components (webkit)'
       - if: github.event_name != 'workflow_dispatch'
-        run: pnpm e2e --project webkit --grep-invert 'people can see|shows by itself'
+        run: pnpm e2e --project webkit --grep-invert ' kit [a-z-]+(,| does)|the kit page of|people can see|shows by itself'
       - if: github.event_name == 'workflow_dispatch'
         run: pnpm test
       - if: github.event_name == 'workflow_dispatch'

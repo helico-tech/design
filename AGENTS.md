@@ -138,12 +138,13 @@ Fontsource in `apps/showcase` (`package.json` and `src/fonts.css`), a row in `TH
 
 - `pnpm test components/button` runs one file. `pnpm test --project tools` runs only the Node tests.
 - A console warning fails a test. `takeConsoleMessages()` is for a test that causes one on purpose.
-- Run the whole `pnpm run ci` before a push: GitHub runs only what a Mac cannot, the tests in WebKit. A run there costs the owner minutes, so
-  push a finished round, not every commit.
+- Run the whole `pnpm run ci` before a push, and WebKit in Docker as below: GitHub repeats only the component tests and the real pages in WebKit,
+  not the page of each component. A run there costs the owner minutes, so push a finished round, not every commit.
 - WebKit runs in Docker and on GitHub, not on a Mac: it leaves graphics memory behind until the window system stops and the
   owner is logged out (`tests/support/browsers.ts`). `pnpm webkit` runs all component tests in WebKit in about 7 minutes, and
   `pnpm webkit 'pnpm test --project "components (webkit)" components/select'` one file. It needs Docker with 9 GB of memory.
-  Run it before a push. Never record or film a page in WebKit.
+  Run it before a push, and then the pages: `pnpm webkit 'pnpm build && pnpm e2e --project=webkit'`. Never record or film a
+  page in WebKit.
 - WebKit skips buttons with Tab, as Safari does. Use `pressTab()` from `tests/support/render.tsx`.
 - `components/pixels.test.tsx` looks at what a browser paints, and is the only file that also runs in Firefox. Use it for
   a defect that `getComputedStyle` does not show.
