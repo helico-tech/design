@@ -4,6 +4,7 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */
 
 import * as React from 'react';
+import { ContextMenu } from '../context-menu/context-menu';
 import { useLocale } from '../core/locale';
 import { isPressOn } from '../core/pressed-line';
 import { sortedBy, type SortValue } from '../core/sort-rows';
@@ -67,6 +68,11 @@ export interface TableProps<Row> extends Omit<React.ComponentProps<'div'>, 'aria
   rowHref?: (row: Row) => string | undefined;
   /** Makes each row a button. With `rowHref` it runs before the link, and can stop it with `preventDefault`. */
   onRowPress?: (row: Row, event: React.MouseEvent) => void;
+  /**
+   * What people can do with a row, as in a `Menu`. It opens with the other button, the menu key or a long press. Nothing on
+   * the screen says so, so the same actions must also stand elsewhere.
+   */
+  rowMenu?: (row: Row) => React.ReactNode;
   /** The id of the row that is open, for example in the inspector. */
   selected?: string | null;
   /** For rows that are late, wrong or cancelled. */
@@ -140,6 +146,7 @@ interface RowProps<Row> {
   href: string | undefined;
   onPress: ((row: Row, event: React.MouseEvent) => void) | undefined;
   selected: boolean;
+  menuOpen: boolean;
   tone: StatusProps['tone'];
   struck: string | undefined;
 }
@@ -152,6 +159,7 @@ function TableRow<Row>({
   href,
   onPress,
   selected,
+  menuOpen,
   tone = 'neutral',
   struck,
 }: RowProps<Row>): React.ReactElement {
@@ -189,6 +197,7 @@ function TableRow<Row>({
       data-pressable={pressable ? '' : undefined}
       data-selected={selected ? '' : undefined}
       data-struck={struck ? '' : undefined}
+      data-popup-open={menuOpen ? '' : undefined}
       aria-current={pressable ? undefined : current}
     >
       {columns.map((column) =>
@@ -239,6 +248,7 @@ export function Table<Row>({
   sortRows = true,
   rowHref,
   onRowPress,
+  rowMenu,
   selected = null,
   rowStatus,
   rowHeight,
@@ -285,6 +295,17 @@ export function Table<Row>({
       new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey, altKey }),
     );
   };
+  const [menu, setMenu] = React.useState<{ row: string; open: boolean }>();
+  /** Runs before the menu opens, also for a finger: then there is no event of the other button. */
+  const aim = (event: React.MouseEvent<HTMLElement> | React.TouchEvent<HTMLElement>): void => {
+    const { target, currentTarget } = event;
+    // Popups are elsewhere in the page, and React still sends their events here.
+    if (!(target instanceof Element) || !currentTarget.contains(target)) return;
+    const row = shown[[...currentTarget.children].findIndex((child) => child.contains(target))];
+    if (row) setMenu({ row: getRowId(row), open: false });
+    // Without rows there is nothing to do, and the browser has its own menu.
+    else event.stopPropagation();
+  };
   const headerId = (columns.find(({ rowHeader }) => rowHeader) ?? columns[0])?.id ?? '';
   const sortValue = sort && sortRows ? columns.find(({ id }) => id === sort.column)?.sortBy : undefined;
   const shown = sort && sortValue ? sortedBy(rows, sortValue, sort.direction, locale) : rows;
@@ -293,6 +314,77 @@ export function Table<Row>({
   // On the box around the table nobody would hear it.
   const [around, said]: Record<string, unknown>[] = [{}, {}];
   for (const [name, value] of Object.entries(props)) (name.startsWith('aria-') ? said : around)![name] = value;
+
+  const menuRow = shown.find((row) => getRowId(row) === menu?.row);
+  const bodyRows = (
+    <>
+      {shown.map((row) => {
+        const id = getRowId(row);
+        const status = rowStatus?.(row);
+        return (
+          <MemoRow
+            key={id}
+            row={row}
+            columns={columns}
+            headerId={headerId}
+            sort={sort}
+            href={rowHref?.(row)}
+            onPress={onRowPress && press}
+            selected={id === selected}
+            menuOpen={menu?.open === true && id === menu.row}
+            tone={status?.tone}
+            struck={status?.struck}
+          />
+        );
+      })}
+      {shown.length === 0 && loading
+        ? loadingRows.map((row) => (
+            <tr key={row} role="row" data-slot="table-row" data-tone="neutral" aria-hidden="true">
+              {columns.map((column) => (
+                <td
+                  key={column.id}
+                  role="cell"
+                  data-slot="table-cell"
+                  data-row-header={column.id === headerId ? '' : undefined}
+                  {...(column.id === headerId ? undefined : blockAttributes(column))}
+                  {...cell(column)}
+                >
+                  <Skeleton width={column.id === headerId ? 'lg' : 'md'} />
+                </td>
+              ))}
+            </tr>
+          ))
+        : null}
+      {shown.length === 0 && !loading ? (
+        <tr role="row">
+          <td role="cell" colSpan={columns.length} data-slot="table-empty">
+            {empty ?? <EmptyState size="sm" title={strings.noRows} />}
+          </td>
+        </tr>
+      ) : null}
+    </>
+  );
+  const bodyProps: React.ComponentProps<'tbody'> = {
+    role: 'rowgroup',
+    onClick: rowHref || onRowPress ? pressRow : undefined,
+    // Where the middle button scrolls, the browser would take the press before the row hears it. Not so on a link.
+    onMouseDown: rowHref ? (event) => event.button === 1 && pressedRow(event) && event.preventDefault() : undefined,
+    onAuxClick: rowHref ? (event) => event.button === 1 && pressRow(event) : undefined,
+  };
+  // The links and buttons in the rows do the same for a keyboard.
+  const body = rowMenu ? (
+    <ContextMenu
+      render={<tbody {...bodyProps} data-slot="table-body" onContextMenuCapture={aim} onTouchStartCapture={aim} />}
+      items={menuRow === undefined ? null : rowMenu(menuRow)}
+      onOpenChange={(open) => setMenu((before) => before && { ...before, open })}
+    >
+      {bodyRows}
+    </ContextMenu>
+  ) : (
+    <tbody {...bodyProps} data-slot="table-body">
+      {bodyRows}
+    </tbody>
+  );
 
   return (
     <div
@@ -361,62 +453,7 @@ export function Table<Row>({
             })}
           </tr>
         </thead>
-        {/* The links and buttons in the rows do the same for a keyboard. */}
-        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
-        <tbody
-          role="rowgroup"
-          data-slot="table-body"
-          onClick={rowHref || onRowPress ? pressRow : undefined}
-          // Where the middle button scrolls, the browser would take the press before the row hears it. Not so on a link.
-          onMouseDown={
-            rowHref ? (event) => event.button === 1 && pressedRow(event) && event.preventDefault() : undefined
-          }
-          onAuxClick={rowHref ? (event) => event.button === 1 && pressRow(event) : undefined}
-        >
-          {shown.map((row) => {
-            const id = getRowId(row);
-            const status = rowStatus?.(row);
-            return (
-              <MemoRow
-                key={id}
-                row={row}
-                columns={columns}
-                headerId={headerId}
-                sort={sort}
-                href={rowHref?.(row)}
-                onPress={onRowPress && press}
-                selected={id === selected}
-                tone={status?.tone}
-                struck={status?.struck}
-              />
-            );
-          })}
-          {shown.length === 0 && loading
-            ? loadingRows.map((row) => (
-                <tr key={row} role="row" data-slot="table-row" data-tone="neutral" aria-hidden="true">
-                  {columns.map((column) => (
-                    <td
-                      key={column.id}
-                      role="cell"
-                      data-slot="table-cell"
-                      data-row-header={column.id === headerId ? '' : undefined}
-                      {...(column.id === headerId ? undefined : blockAttributes(column))}
-                      {...cell(column)}
-                    >
-                      <Skeleton width={column.id === headerId ? 'lg' : 'md'} />
-                    </td>
-                  ))}
-                </tr>
-              ))
-            : null}
-          {shown.length === 0 && !loading ? (
-            <tr role="row">
-              <td role="cell" colSpan={columns.length} data-slot="table-empty">
-                {empty ?? <EmptyState size="sm" title={strings.noRows} />}
-              </td>
-            </tr>
-          ) : null}
-        </tbody>
+        {body}
         {hasFooter && shown.length > 0 ? (
           <tfoot role="rowgroup" data-slot="table-foot">
             <tr role="row">

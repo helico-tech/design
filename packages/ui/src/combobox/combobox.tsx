@@ -6,7 +6,7 @@ import type { ChoiceOption } from '../core/choice-option';
 import { useControlSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
 import { fill } from '../core/locale';
-import { foldText, searchIn } from '../core/match';
+import { foldOnce, foldText, type FoldedText, searchIn } from '../core/match';
 import { useFormValue } from '../core/use-controlled';
 import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
@@ -24,6 +24,12 @@ import {
   OptionStatus,
   useLoadedOptions,
 } from '../option-list/option-list';
+
+/** What the types of Base UI leave out, and its code asks for: the element whose size and place it watches. */
+interface VirtualAnchor {
+  contextElement: Element;
+  getBoundingClientRect: () => DOMRect;
+}
 
 type Entry<Value extends string> = ChoiceOption<Value> | OptionGroup<ChoiceOption<Value>>;
 
@@ -76,6 +82,9 @@ const listOf = <Value extends string>(
 ): readonly Value[] | undefined =>
   value === undefined ? undefined : value === null ? none : typeof value === 'string' ? [value] : value;
 
+const textsOf = (option: ChoiceOption): readonly FoldedText[] =>
+  foldOnce(option, ({ label, description }) => [label, description].filter((text) => typeof text === 'string'));
+
 /** The options with the words in them, in their groups. */
 function search(entries: readonly Entry<string>[], query: string): readonly Entry<string>[] {
   if (query.trim() === '') return entries;
@@ -83,7 +92,7 @@ function search(entries: readonly Entry<string>[], query: string): readonly Entr
     searchIn(
       options.map((item) => ({
         item,
-        texts: [item.label, item.description].filter((text) => typeof text === 'string').map(foldText),
+        texts: textsOf(item),
       })),
       query,
     );
@@ -93,6 +102,25 @@ function search(entries: readonly Entry<string>[], query: string): readonly Entr
     const options = find(entry.options);
     return options.length > 0 ? [{ ...entry, options }] : [];
   });
+}
+
+/**
+ * Where the list hangs: from the line that people type in, as wide as the field. With many tags the field is higher than the
+ * window, and below or above all of it there is no room.
+ */
+function lineOf(input: HTMLInputElement | null): VirtualAnchor | null {
+  const frame = input?.closest('[data-slot="field-frame"]');
+  if (!input || !frame) return null;
+  return {
+    contextElement: frame,
+    getBoundingClientRect: () => {
+      const box = frame.getBoundingClientRect();
+      const line = input.getBoundingClientRect();
+      // The input is always in the last line. Above it there is as much of the frame as below it.
+      const top = Math.max(box.top, line.top - (box.bottom - line.bottom));
+      return new DOMRect(box.left, top, box.width, box.bottom - top);
+    },
+  };
 }
 
 /**
@@ -159,27 +187,48 @@ export function Combobox<Value extends string = string>({
     return query === '' ? firstOnes(found, ({ value }) => (chosenBefore as readonly string[]).includes(value)) : found;
   }, [loadItems, loaded.entries, items, query, chosenBefore]);
   const own = query.trim();
+  // Labels of what was chosen, for when a new answer of the server has it no longer.
+  const [seen, setSeen] = React.useState<Readonly<Record<string, ChoiceOption>>>({});
+  const byValue = React.useMemo(
+    () =>
+      new Map<string, ChoiceOption>(flatOptions<ChoiceOption>(items ?? none).map((option) => [option.value, option])),
+    [items],
+  );
+  const selected = React.useMemo(() => {
+    const loadedOptions = flatOptions(loaded.entries);
+    return chosen.map(
+      (value) =>
+        byValue.get(value) ??
+        knownOptions?.find((option) => option.value === value) ??
+        seen[value] ??
+        loadedOptions.find((option) => option.value === value) ?? { value, label: value },
+    );
+  }, [chosen, byValue, knownOptions, seen, loaded.entries]);
   // Not before the server has said that it does not have it.
   const canCreate =
     creatable &&
     own !== '' &&
     !isLoading &&
-    !flatOptions(entries).some(({ label }) => foldText(label).folded === foldText(own).folded);
-  const offered = React.useMemo(
-    () => (canCreate ? [...entries, { value: own, label: own }] : entries),
-    [canCreate, entries, own],
-  );
+    !flatOptions(entries).some((option) => textsOf(option)[0]?.folded === foldText(own).folded);
+  // One that they already gave would go away with the same press that adds one. It only shows that it is there.
+  const given =
+    canCreate && multiple ? selected.find(({ label }) => foldText(label).folded === foldText(own).folded) : undefined;
+  const { value: givenValue, label: givenLabel } = given ?? {};
+  const offered = React.useMemo(() => {
+    if (givenValue !== undefined && givenLabel !== undefined)
+      return [...entries, { value: givenValue, label: givenLabel, disabled: true }];
+    return canCreate ? [...entries, { value: own, label: own }] : entries;
+  }, [canCreate, entries, own, givenValue, givenLabel]);
   // The same list as long as nothing changed. With a new one Base UI writes the label of the choice in the field again.
   const options = React.useMemo(() => flatOptions(offered), [offered]);
 
-  // Labels of what was chosen, for when a new answer of the server has it no longer.
-  const [seen, setSeen] = React.useState<Readonly<Record<string, ChoiceOption>>>({});
-  const optionOf = (value: string): ChoiceOption =>
-    flatOptions<ChoiceOption>(items ?? none).find((option) => option.value === value) ??
-    knownOptions?.find((option) => option.value === value) ??
-    seen[value] ??
-    options.find((option) => option.value === value) ?? { value, label: value };
-  const selected = chosen.map(optionOf);
+  // The same object as long as it says the same, also when the app makes its options again each time that it draws. With a
+  // new one Base UI writes the label over what people are typing.
+  const { value: oneValue, label: oneLabel } = selected[0] ?? {};
+  const one = React.useMemo(
+    () => (oneValue === undefined || oneLabel === undefined ? null : { value: oneValue, label: oneLabel }),
+    [oneValue, oneLabel],
+  );
   const choose = (next: readonly ChoiceOption[]): void => {
     setSeen((last) => ({ ...last, ...Object.fromEntries(next.map((option) => [option.value, option])) }));
     setChosen(next.map(({ value }) => value as Value));
@@ -191,7 +240,7 @@ export function Combobox<Value extends string = string>({
       items={options}
       filter={null}
       multiple={multiple ?? false}
-      value={multiple ? selected : (selected[0] ?? null)}
+      value={multiple ? selected : one}
       onValueChange={(next: ChoiceOption | ChoiceOption[] | null) =>
         choose(Array.isArray(next) ? next : next ? [next] : none)
       }
@@ -263,9 +312,10 @@ export function Combobox<Value extends string = string>({
               // Base UI empties a closed field with Escape, and all tags with it. That key closes things, and nobody
               // expects to lose something with it.
               if (event.key === 'Escape' && !open) event.preventBaseUIHandler();
-              // The options are still those of the last question, so nobody means the first one.
+              // The options are still those of the last question, so nobody means the first one. Or there is none, and a
+              // form would go out with another value than the words that people see.
               const chooses = event.key === 'Enter' || (event.key === ' ' && event.currentTarget.value === '');
-              if (chooses && open && isLoading) {
+              if (chooses && open && (isLoading || options.every((option) => option.disabled))) {
                 event.preventDefault();
                 event.preventBaseUIHandler();
               }
@@ -287,7 +337,7 @@ export function Combobox<Value extends string = string>({
       <BaseCombobox.Portal container={portal}>
         <BaseCombobox.Positioner
           data-slot="combobox-positioner"
-          anchor={() => input?.closest('[data-slot="field-frame"]') ?? null}
+          anchor={() => lineOf(input)}
           align="start"
           sideOffset={4}
           collisionPadding={8}
@@ -306,7 +356,7 @@ export function Combobox<Value extends string = string>({
                   <OptionContent
                     selectable
                     option={
-                      canCreate && option.value === own && option.label === own
+                      canCreate && !given && option.value === own && option.label === own
                         ? { label: fill(strings.createOption, { text: own }) }
                         : option
                     }

@@ -29,6 +29,11 @@
       min-block-size: 36px;
       padding: 3px 6px;
 
+      /* The block cuts off what a finger may hit outside of it. */
+      @media (pointer: coarse) {
+        min-block-size: var(--ui-target-size);
+      }
+
       &:has(> [data-slot='code-block-title']) {
         padding-inline-start: 14px;
         border-block-end: 1px solid var(--ui-color-separator);
@@ -54,6 +59,27 @@
         border-radius: 9px;
         outline: 2px solid var(--ui-color-focus);
         outline-offset: -2px;
+      }
+    }
+
+    /* As in the tabs, the lines fade where there are more. On paper nothing goes on. */
+    @media screen {
+      :is([data-slot='code-block-body'], [data-slot='prose'] :is(table, pre)):is(
+          [data-overflow-start],
+          [data-overflow-end]
+        ):not(:focus-visible, [data-look='focus']) {
+        --_left: 0px;
+        --_right: 0px;
+
+        mask: linear-gradient(to right, transparent, black var(--_left) calc(100% - var(--_right)), transparent);
+
+        &:is([data-overflow-start]:dir(ltr), [data-overflow-end]:dir(rtl)) {
+          --_left: 32px;
+        }
+
+        &:is([data-overflow-end]:dir(ltr), [data-overflow-start]:dir(rtl)) {
+          --_right: 32px;
+        }
       }
     }
   }

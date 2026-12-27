@@ -224,4 +224,27 @@ describe.each(designs)('Menu in $id', (design) => {
     await closed();
     expect(onAll).toHaveBeenCalledTimes(1);
   });
+
+  test('the keyboard goes on behind a row that its menu takes away', async () => {
+    function Ships(): React.ReactElement {
+      const [ships, setShips] = React.useState(['Tern', 'Gull', 'Eider']);
+      return (
+        <main>
+          {ships.map((ship) => (
+            <Menu key={ship} trigger={<Button>{ship}</Button>}>
+              <MenuItem onClick={() => setShips(ships.filter((one) => one !== ship))}>Delete</MenuItem>
+            </Menu>
+          ))}
+        </main>
+      );
+    }
+    await renderIn(design, <Ships />);
+    (page.getByRole('button', { name: 'Gull' }).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => slots('menu').length).toBe(1);
+    await expect.poll(() => slot('menu').contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => slots('menu').length).toBe(0);
+    await expect.element(page.getByRole('button', { name: 'Eider' })).toHaveFocus();
+  });
 });

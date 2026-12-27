@@ -347,7 +347,8 @@
         "card-description",
         "card-actions",
         "card-body",
-        "card-footer"
+        "card-footer",
+        "card-media"
       ],
       "axes": {
         "variant": [
@@ -440,7 +441,9 @@
         "focus"
       ],
       "attributes": {
-        "wrap": []
+        "wrap": [],
+        "overflow-start": [],
+        "overflow-end": []
       },
       "optional": [
         "wrap"
@@ -1721,6 +1724,7 @@
         "ol",
         "li",
         "blockquote",
+        "footer",
         "code",
         "pre",
         "kbd",
@@ -1730,6 +1734,7 @@
         "figure",
         "figcaption",
         "table",
+        "caption",
         "th",
         "td",
         "sup",
@@ -2013,6 +2018,7 @@
         "site-shell-bar",
         "site-shell-menu",
         "site-shell-body",
+        "site-shell-aside-trigger",
         "site-shell-footer-content"
       ],
       "slots": [
@@ -2028,11 +2034,15 @@
         "site-shell-menu",
         "site-shell-menu-list",
         "site-shell-body",
+        "site-shell-aside",
+        "site-shell-aside-title",
+        "site-shell-aside-trigger",
         "site-shell-contents",
         "site-shell-contents-title",
         "site-shell-contents-link",
         "site-shell-main",
         "site-shell-footer",
+        "site-shell-footer-brand",
         "site-shell-footer-content",
         "site-shell-note"
       ],
@@ -2405,7 +2415,8 @@
         "focus",
         "selected",
         "loading",
-        "struck"
+        "struck",
+        "open"
       ],
       "attributes": {
         "row-height": [
@@ -2440,7 +2451,8 @@
           "ascending",
           "descending"
         ],
-        "pressable": []
+        "pressable": [],
+        "popup-open": []
       },
       "optional": [
         "row-height",

@@ -44,7 +44,10 @@
     }
   }
 
-  :is(.bar, .kit) > nav a {
+  /* Children only: components have links in a `nav` too. */
+  .bar > nav a,
+  .kit > nav a,
+  .kit > main > nav a {
     color: var(--ui-color-text-secondary);
     text-decoration: none;
 
@@ -102,10 +105,22 @@
     & > nav {
       position: sticky;
       inset-block-start: 0;
-      display: grid;
       flex: none;
-      gap: var(--ui-space-xs);
+      /* A list of its own, or it makes every page as long as itself. */
+      box-sizing: border-box;
+      max-block-size: calc(100dvh - 48px);
+      overflow-y: auto;
       padding: var(--ui-space-xl) var(--ui-space-lg);
+    }
+
+    & > main > nav[data-overview] {
+      columns: 180px;
+    }
+
+    & > nav a,
+    & > main > nav a {
+      display: block;
+      line-height: 24px;
     }
 
     & > main {
@@ -139,6 +154,24 @@
   @media (width < 700px) {
     .kit > nav {
       display: none;
+    }
+  }
+
+  .kit-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2xs) var(--ui-space-lg);
+    /* Not the space between two components. */
+    margin-block-start: calc(-1 * var(--ui-space-lg));
+
+    & button {
+      border: 0;
+      background: none;
+      padding: 0;
+      color: var(--ui-color-link);
+      cursor: pointer;
+      font: inherit;
+      line-height: 24px;
     }
   }
 
@@ -280,7 +313,12 @@
     inline-size: 100%;
     margin: 0;
 
-    & iframe {
+    & > .small-window {
+      margin-block-start: var(--ui-space-xs);
+      inline-size: 800px;
+    }
+
+    & > iframe {
       display: block;
       inline-size: 100%;
       max-inline-size: 100%;
@@ -331,12 +369,6 @@
 
   /* ---- Compare ---- */
 
-  .compare {
-    display: flex;
-    flex-direction: column;
-    block-size: 100%;
-  }
-
   .compare-choice {
     display: flex;
     flex: none;
@@ -356,30 +388,32 @@
   }
 
   .compare-frames {
-    display: flex;
-    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
     gap: var(--ui-space-lg);
-    min-block-size: 0;
     padding: 0 var(--ui-space-lg) var(--ui-space-lg);
 
+    &[data-width='390'] {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    }
+
     & figure {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
       min-inline-size: 0;
       margin: 0;
     }
 
     & figcaption {
       padding-block-end: var(--ui-space-xs);
-      color: var(--ui-color-text-secondary);
+
+      & a {
+        color: var(--ui-color-text-secondary);
+      }
     }
   }
 
-  .compare-frame {
-    flex: 1;
+  .small-window {
     overflow: hidden;
-    min-block-size: 0;
+    max-inline-size: 100%;
     outline: 1px solid var(--ui-color-border);
 
     & iframe {

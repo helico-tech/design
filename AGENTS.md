@@ -52,7 +52,8 @@ Finish with `pnpm run ci`.
    - Something in a list that can be late or cancelled takes `StatusProps` from `core/status.ts`.
    - A part of a bar that gives up something when there is no room uses `useRoom`.
    - Keys are written as `Mod+P` and drawn by `KeyCaps`.
-   - A part that scrolls uses `ScrollPart` or `useScrollTabStop`, or the keyboard cannot scroll a long text in it.
+   - A part that scrolls uses `ScrollPart` or `useScrollTabStop`, or the keyboard cannot scroll a long text in it. One that
+     scrolls sideways also uses `useOverflowMarks`, and each design says at that end that there is more.
    - A component with a title renders its header or title first in the DOM, in a slot of its own. A design may put it
      elsewhere with CSS (`title-first.test.tsx`).
    - A text-like field draws `FieldFrame`. It has the edge, the ground, the focus ring and the sizes.
@@ -147,6 +148,8 @@ Fontsource in `apps/showcase` (`package.json` and `src/fonts.css`), a row in `TH
 
 ## Tests
 
+- Whole suites, `pnpm e2e` and `pnpm webkit` wait for each other on this Mac, also between worktrees, and use 4 workers
+  (`tools/one-at-a-time.sh`). Never go around it: other work runs here too. Run them in the background and wait.
 - `pnpm test components/button` runs one file. `pnpm test --project tools` runs only the Node tests.
 - `renderIn` switches on the CSS of only the designs in the page, as an app has it. A test that brings in another design later calls
   `wearAll()` first.
@@ -165,7 +168,8 @@ Fontsource in `apps/showcase` (`package.json` and `src/fonts.css`), a row in `TH
 - A new rule in `check` needs a test that breaks it: `tests/tools/check-designs.test.ts` or `check-source.test.ts`.
 - `tests/fixtures/third-design.ts` makes a design from the contract alone. If a change breaks it, the change also breaks
   the next real design.
-- Pictures for the owner go in `.shots/` (`pnpm shots`), which git ignores.
+- Pictures for the owner go in `.shots/` (`pnpm shots`), which git ignores. Each shows one window of at most 1680 × 1100, never a whole
+  long page.
 
 ## Other
 

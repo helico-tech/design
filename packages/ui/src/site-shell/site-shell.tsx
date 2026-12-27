@@ -3,6 +3,8 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import * as React from 'react';
+import { Button, type ButtonProps } from '../button/button';
+import { tabStops } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { useDesign } from '../design/provider';
 import { Drawer } from '../drawer/drawer';
@@ -33,6 +35,14 @@ export interface SiteHeading {
   level?: 2 | 3;
 }
 
+export interface SiteAside {
+  /** What stands there, for example "Filters". */
+  title: string;
+  children: React.ReactNode;
+  /** Buttons under it in the drawer, such as a `DrawerClose` with "Show 48 results". */
+  footer?: React.ReactNode;
+}
+
 export interface SiteShellProps extends Omit<React.ComponentProps<'div'>, 'title'> {
   /** The name of the site, and the way to its first page. */
   brand: SiteBrand;
@@ -40,6 +50,11 @@ export interface SiteShellProps extends Omit<React.ComponentProps<'div'>, 'title
   nav?: readonly SiteLink[];
   /** At the end of the header, such as a search or one `Button`. */
   actions?: React.ReactNode;
+  /**
+   * Controls for the page, such as filters. They stand before it when there is room, and else in a drawer. Then a
+   * `SiteAsideTrigger` in the page is the way to them.
+   */
+  aside?: SiteAside;
   /** The headings of a long page. They stand beside the text when there is room, and else not at all. */
   contents?: readonly SiteHeading[];
   /** Links and facts at the bottom of every page. */
@@ -80,6 +95,26 @@ function SiteLinks({ links, onFollow }: SiteLinksProps): React.ReactNode {
       />
     </li>
   ));
+}
+
+const AsideContext = React.createContext<((open: boolean) => void) | null>(null);
+
+/** A button that opens the `aside` of the `SiteShell`. It only shows when that has no room of its own. */
+export function SiteAsideTrigger(props: ButtonProps): React.ReactElement {
+  const open = React.use(AsideContext);
+  if (!open) throw new Error('SiteAsideTrigger only works in a SiteShell.');
+  return (
+    <div data-slot="site-shell-aside-trigger">
+      <Button
+        aria-haspopup="dialog"
+        {...props}
+        onClick={(event) => {
+          props.onClick?.(event);
+          if (!event.defaultPrevented) open(true);
+        }}
+      />
+    </div>
+  );
 }
 
 const noLinks: readonly SiteLink[] = [];
@@ -140,6 +175,25 @@ function useHeaderSize(header: HTMLElement | null, sticky: boolean): void {
 }
 
 /**
+ * A drawer has what stands in `part` when there is room for it. When the window becomes wider the part shows again, the
+ * button of the drawer is gone, and the drawer would lie on the page without a reason. It closes, and the focus goes to the
+ * same thing in the page. Returns `finalFocus` of the drawer.
+ */
+function useCloseWithRoom(part: HTMLElement | null, close: () => void): () => HTMLElement | true {
+  const closeNow = React.useEffectEvent(close);
+  const isShown = (): boolean => part !== null && part.getClientRects().length > 0;
+  React.useEffect(() => {
+    if (!part) return;
+    const sizes = new ResizeObserver(() => {
+      if (part.getClientRects().length > 0) closeNow();
+    });
+    sizes.observe(part);
+    return () => sizes.disconnect();
+  }, [part]);
+  return () => (isShown() ? (part?.querySelector<HTMLElement>(tabStops) ?? true) : true);
+}
+
+/**
  * The frame of a website: a header, the page and a footer. The document itself scrolls, so a link to a heading, the way
  * back and printing work as people know them. For an app with a sidebar and its own panes use `AppShell`.
  */
@@ -147,6 +201,7 @@ export function SiteShell({
   brand,
   nav = noLinks,
   actions,
+  aside,
   contents = noHeadings,
   footer,
   note,
@@ -161,6 +216,11 @@ export function SiteShell({
   const [header, setHeader] = React.useState<HTMLElement | null>(null);
   useHeaderSize(header, sticky);
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [asideOpen, setAsideOpen] = React.useState(false);
+  const [navigation, setNavigation] = React.useState<HTMLElement | null>(null);
+  const [asidePart, setAsidePart] = React.useState<HTMLElement | null>(null);
+  const afterMenu = useCloseWithRoom(navigation, () => setMenuOpen(false));
+  const afterAside = useCloseWithRoom(asidePart, () => setAsideOpen(false));
   return (
     <div {...props} data-slot="site-shell" data-sticky={sticky ? '' : undefined}>
       <a data-slot="site-shell-skip-link" href={`#${mainId}`}>
@@ -185,7 +245,7 @@ export function SiteShell({
             }}
           />
           {nav.length > 0 ? (
-            <nav data-slot="site-shell-nav" aria-label={strings.siteNavigation}>
+            <nav ref={setNavigation} data-slot="site-shell-nav" aria-label={strings.siteNavigation}>
               <ul role="list">
                 <SiteLinks links={nav} />
               </ul>
@@ -199,6 +259,7 @@ export function SiteShell({
                 size="sm"
                 open={menuOpen}
                 onOpenChange={setMenuOpen}
+                finalFocus={afterMenu}
                 trigger={<IconButton label={strings.siteMenu} icon={<Icon name="menu" />} tooltip={false} />}
               >
                 <nav aria-label={strings.siteNavigation}>
@@ -213,6 +274,14 @@ export function SiteShell({
         </div>
       </header>
       <div data-slot="site-shell-body">
+        {aside ? (
+          <aside ref={setAsidePart} data-slot="site-shell-aside" aria-label={aside.title}>
+            <div data-slot="site-shell-aside-title" aria-hidden="true">
+              {aside.title}
+            </div>
+            {aside.children}
+          </aside>
+        ) : null}
         {contents.length > 0 ? (
           <nav data-slot="site-shell-contents" aria-label={strings.contents}>
             <div data-slot="site-shell-contents-title" aria-hidden="true">
@@ -237,12 +306,33 @@ export function SiteShell({
         ) : null}
         {/* The skip link brings the focus here. */}
         <main id={mainId} tabIndex={-1} data-slot="site-shell-main">
-          {children}
+          <AsideContext value={setAsideOpen}>{children}</AsideContext>
         </main>
       </div>
+      {aside ? (
+        <Drawer
+          title={aside.title}
+          side="start"
+          open={asideOpen}
+          onOpenChange={setAsideOpen}
+          finalFocus={afterAside}
+          footer={aside.footer}
+        >
+          {aside.children}
+        </Drawer>
+      ) : null}
       {hasContent(footer) || hasContent(note) ? (
         <footer data-slot="site-shell-footer">
-          {hasContent(footer) ? <div data-slot="site-shell-footer-content">{footer}</div> : null}
+          {hasContent(footer) ? (
+            <div data-slot="site-shell-footer-content">
+              {/* The same as at the top, so nobody needs to hear it again. Only a design with a place for it shows it. */}
+              <div data-slot="site-shell-footer-brand" aria-hidden="true">
+                {hasContent(logo) ? <span data-slot="site-shell-logo">{logo}</span> : null}
+                {name}
+              </div>
+              {footer}
+            </div>
+          ) : null}
           {hasContent(note) ? <div data-slot="site-shell-note">{note}</div> : null}
         </footer>
       ) : null}

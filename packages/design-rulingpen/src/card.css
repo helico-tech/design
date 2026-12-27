@@ -84,7 +84,7 @@
       padding: var(--_down) var(--_across);
       padding-inline-start: var(--_start, var(--_across));
 
-      &:not(:last-child) {
+      &:has(+ :is([data-slot='card-body'], [data-slot='card-footer'])) {
         padding-block-end: calc(var(--_down) - 2px);
         border-block-end: 1px solid var(--ui-color-separator);
       }
@@ -144,6 +144,35 @@
       [data-padding='none'] > & {
         padding-block-start: var(--_down);
         border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      [data-slot='card-header'] + & {
+        padding-block-start: calc(var(--_down) - 2px);
+        border-block-start: 0;
+      }
+    }
+
+    [data-slot='card-media'] {
+      border-block-end: var(--rp-line-regular) solid var(--_line);
+    }
+
+    /* A card with a picture is read, and not used: its title is a headline. */
+    [data-slot='card']:has(> [data-slot='card-media']) {
+      > [data-slot='card-header'] {
+        row-gap: 6px;
+
+        > [data-slot='card-title'] {
+          font-size: var(--ui-text-ui-lg);
+          line-height: var(--ui-leading-ui-lg);
+          text-wrap-style: balance;
+        }
+
+        > [data-slot='card-description'] {
+          margin-block-start: 0;
+          font-size: var(--ui-text-ui-md);
+          line-height: var(--ui-leading-ui-md);
+          text-wrap-style: pretty;
+        }
       }
     }
 

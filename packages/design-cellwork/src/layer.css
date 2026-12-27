@@ -11,6 +11,11 @@
       outline: none;
     }
 
+    /* An empty cell around it, or its frame strikes through a line of the text under it. */
+    :where([data-layer='panel']) {
+      box-shadow: 0 0 0 calc(var(--cw-cell) / 2) var(--ui-color-overlay);
+    }
+
     :where([data-layer='modal']) {
       --_line: var(--ui-color-text);
 

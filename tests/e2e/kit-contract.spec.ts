@@ -62,6 +62,8 @@ for (const design of designs) {
       browserName,
     }) => {
       test.skip(browserName === 'webkit', 'only Chromium paints with these colours');
+      // Every design in every other one: 72 chosen buttons and two pictures of each, six times as many as elsewhere.
+      if (name === 'design-root') test.slow();
       await page.emulateMedia({ forcedColors: 'active' });
       await open(page, `/kit/${name}`, { design });
       const same: string[] = [];

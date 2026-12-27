@@ -102,7 +102,7 @@
         font-family: var(--ui-font-mono);
       }
 
-      @container ui-table (inline-size < 45rem) {
+      @container ui-table (inline-size < 49rem) {
         padding-inline: 8px;
       }
 
@@ -115,7 +115,7 @@
           min-inline-size: 10ch;
         }
 
-        @container ui-table (inline-size >= 45rem) {
+        @container ui-table (inline-size >= 49rem) {
           &:first-child {
             margin-inline-start: calc(var(--ui-icon-sm) + 6px);
           }
@@ -137,6 +137,13 @@
 
       &[data-pressable]:is(:has([data-slot='table-link']:active), [data-look='active']) {
         background: var(--ui-color-active);
+      }
+
+      /* The menu is about this row: a frame of one line. */
+      &[data-popup-open] {
+        outline: 1px solid var(--ui-color-border-control);
+        outline-offset: -1px;
+        background: var(--ui-color-hover);
       }
 
       /* One frame inside the row. On the open row it lies around the name, inside the thick frame. */

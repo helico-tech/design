@@ -86,6 +86,10 @@
     }
   },
   "cup": {
+    "tab-box-edge": {
+      "$type": "color",
+      "$value": "{cup.strong-line}"
+    },
     "card-row": {
       "$type": "color",
       "$value": "{cup.strong-line}"

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>A new propeller for a ship in dry dock</title>
+  <rect width="1600" height="900" fill="#e6ddcf"/>
+  <path d="M0 0h1600v110H0z" fill="#d3c6b2"/><g stroke="#c4b59d" stroke-width="6"><path d="M200 110v560M600 110v560M1000 110v560M1400 110v560"/></g>
+  <path d="M420 0h1180v430q-260 40-480 200H940Q880 330 420 200z" fill="#8c2f39"/><path d="M420 0h1180v90q-500 60-900 220Q600 240 420 200z" fill="#23415c"/><path d="M1180 600h70v160h-70z" fill="#6d1f29"/>
+  <path d="M0 740h1600v160H0z" fill="#8f867a"/><path d="M0 740h1600v18H0z" fill="#766d62"/>
+  <g transform="translate(800 470)"><g fill="#e0a458"><g transform="rotate(20)"><path d="M0-40C40-120 150-190 170-290 60-320-70-250-60-60z"/></g><g transform="rotate(110)"><path d="M0-40C40-120 150-190 170-290 60-320-70-250-60-60z"/></g><g transform="rotate(200)"><path d="M0-40C40-120 150-190 170-290 60-320-70-250-60-60z"/></g><g transform="rotate(290)"><path d="M0-40C40-120 150-190 170-290 60-320-70-250-60-60z"/></g></g><g fill="none" stroke="#b97f35" stroke-width="7"><path transform="rotate(20)" d="M10-70Q80-150 120-250"/><path transform="rotate(110)" d="M10-70Q80-150 120-250"/><path transform="rotate(200)" d="M10-70Q80-150 120-250"/><path transform="rotate(290)" d="M10-70Q80-150 120-250"/></g><circle r="66" fill="#c98b3c"/><circle r="30" fill="#8f5f25"/></g>
+  <g transform="translate(330 560)"><circle cx="0" cy="-20" r="24" fill="#d98f76"/><path d="M-30-24q0-34 30-34t30 34z" fill="#e8a33d"/><path d="M-34 10h68l10 100h-22l-4 70h-36l-4-70h-22z" fill="#4f7c6b"/><path d="M-34 14l-40 60 16 10 36-40zM34 14l66-36 8 16-66 50z" fill="#4f7c6b"/></g>
+</svg>

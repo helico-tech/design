@@ -73,7 +73,8 @@ export function Pagination({
   ...props
 }: PaginationProps): React.ReactElement {
   const { strings } = useDesign();
-  const hasNumbers = ownCount !== undefined || (total !== undefined && pageSize !== undefined);
+  const known = ownCount ?? (total !== undefined && pageSize ? Math.ceil(total / pageSize) : undefined);
+  const hasNumbers = known !== undefined;
   const locale = useLocale();
   const [root, setRoot] = React.useState<HTMLElement | null>(null);
   useRoom(root, {
@@ -84,7 +85,6 @@ export function Pagination({
       if (list && sticksOut(list)) nav.toggleAttribute('data-collapsed', true);
     },
   });
-  const known = ownCount ?? (total !== undefined && pageSize ? Math.ceil(total / pageSize) : undefined);
   // A list without anything in it still has the page that says so.
   const count = known === undefined ? undefined : Math.max(1, known);
   const write = (one: number): string => numberFormatter(locale).format(one);
@@ -105,8 +105,8 @@ export function Pagination({
   };
 
   const step = (direction: 'next' | 'previous'): React.ReactElement => {
-    // An old link can lead to a page that is no longer there. The way back goes to the last one that is.
-    const to = direction === 'next' ? page + 1 : Math.min(page - 1, count ?? page);
+    // An old link can lead to a page that is not there. The way back goes to the last one that is, and on to the first.
+    const to = direction === 'next' ? Math.max(1, page + 1) : Math.min(page - 1, count ?? page);
     const off = to < 1 || (count === undefined ? direction === 'next' && !hasNext : to > count);
     const own = {
       'data-slot': 'pagination-step',

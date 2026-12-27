@@ -18,7 +18,10 @@ export type { FieldAppearance, FieldOrientation } from './field-context';
 export interface FieldProps extends Omit<React.ComponentProps<typeof BaseField.Root>, 'children' | 'render'> {
   /** The name of the control. Always required, and always given to screen readers. */
   label: React.ReactNode;
-  /** One control: `TextField`, `Select` and so on. */
+  /**
+   * One control: `TextField`, `Select` and so on. A `Popover` or `Dialog` with controls of its own goes beside the field:
+   * Base UI gives everything inside it the name of this field, also through a portal.
+   */
   children: React.ReactNode;
   /** Help that stays visible. */
   description?: React.ReactNode;

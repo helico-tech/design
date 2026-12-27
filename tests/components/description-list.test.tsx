@@ -1,4 +1,4 @@
-import { Button, DescriptionList, RelativeTime } from '@helico-tech/ui';
+import { Button, DescriptionList, HoverCard, Link, RelativeTime } from '@helico-tech/ui';
 import * as React from 'react';
 import { describe, expect, test } from 'vitest';
 import { designs } from '../support/designs';
@@ -199,5 +199,26 @@ describe.each(designs)('DescriptionList in $id', (design) => {
     expect(slot('relative-time').getBoundingClientRect().right).toBeLessThanOrEqual(
       slot('description-list').getBoundingClientRect().right + 1,
     );
+  });
+
+  test('does not break a short name in a panel that is only as wide as its words', async () => {
+    await renderIn(
+      design,
+      <HoverCard trigger={<Link href="#sk112">SK 112</Link>} defaultOpen>
+        <DescriptionList
+          items={[
+            { label: 'Passengers', value: '318' },
+            { label: 'Ship', value: 'Tern' },
+          ]}
+        />
+      </HoverCard>,
+    );
+    await expect.poll(() => slots('description-list-label').length).toBe(2);
+    const [long, short] = slots('description-list-label').map((label) => {
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      return range.getBoundingClientRect().height;
+    });
+    expect(long).toBeCloseTo(short!, 0);
   });
 });

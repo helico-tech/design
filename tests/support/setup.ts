@@ -22,6 +22,13 @@ const faces = new Set(
 );
 await Promise.all([...faces].map((face) => document.fonts.load(face)));
 
+// Chromium without a window can draw no frames at all until something about its page changes. Base UI gives the focus in a
+// frame, so the first test of a file would wait for it forever.
+await commands.movePointerAway();
+await page.viewport(1200, 801);
+await page.viewport(1200, 800);
+await new Promise((drawn) => requestAnimationFrame(drawn));
+
 // A warning of React or Base UI is a bug in a component, so it fails the test that caused it.
 const messages: string[] = [];
 for (const method of ['error', 'warn'] as const) {

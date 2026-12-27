@@ -32,6 +32,8 @@ export default defineConfig({
   outputDir: 'test-results',
   fullyParallel: true,
   forbidOnly: Boolean(process.env['CI']),
+  // The owner works on the same Mac, and other projects test there too.
+  ...(process.env['CI'] ? {} : { workers: 4 }),
   // A test that only passes the second time has found something.
   retries: 0,
   reporter: process.env['CI'] ? [['github'], ['list']] : [['list']],

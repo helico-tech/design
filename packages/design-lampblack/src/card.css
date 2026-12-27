@@ -56,7 +56,7 @@
       column-gap: 8px;
       padding: var(--_pad);
 
-      &:not(:last-child) {
+      &:has(+ :is([data-slot='card-body'], [data-slot='card-footer'])) {
         padding-block-end: 0;
       }
     }
@@ -110,8 +110,34 @@
       padding: 0 var(--_pad) var(--_pad);
       color: var(--ui-color-text-secondary);
 
-      [data-padding='none'] > & {
+      [data-padding='none'] > &,
+      [data-slot='card-header'] + & {
         padding-block-start: var(--_pad);
+      }
+    }
+
+    [data-slot='card-media'] {
+      border-start-start-radius: calc(var(--ui-radius-lg) - 1px);
+      border-start-end-radius: calc(var(--ui-radius-lg) - 1px);
+    }
+
+    /* A card with a picture is read, and not used: its title is a headline. */
+    [data-slot='card']:has(> [data-slot='card-media']) {
+      > [data-slot='card-header'] {
+        row-gap: 6px;
+
+        > [data-slot='card-title'] {
+          font-size: var(--ui-text-ui-lg);
+          line-height: var(--ui-leading-ui-lg);
+          text-wrap-style: balance;
+        }
+
+        > [data-slot='card-description'] {
+          margin-block-start: 0;
+          font-size: var(--ui-text-ui-md);
+          line-height: var(--ui-leading-ui-md);
+          text-wrap-style: pretty;
+        }
       }
     }
   }

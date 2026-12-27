@@ -57,6 +57,12 @@
       gap: 1px;
     }
 
+    /* The rows are close together, so the dashes lie on the edge of the row. */
+    [data-slot='sidebar-list'] [data-slot='context-menu'] {
+      border-radius: var(--ui-radius-md);
+      outline-offset: -1px;
+    }
+
     [data-slot='sidebar-item'] {
       --_ground: transparent;
       --_veil: transparent;

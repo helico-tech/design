@@ -175,6 +175,13 @@
         }
       }
 
+      /* Who said it. */
+      &:is(blockquote > footer) {
+        color: var(--ui-color-text-secondary);
+        font-size: 0.8em;
+        letter-spacing: 0;
+      }
+
       &:is(code) {
         padding: 0.1em 0.35em;
         border: 1px solid var(--ui-color-separator);
@@ -289,6 +296,14 @@
           outline: 2px solid var(--ui-color-focus);
           outline-offset: 2px;
         }
+      }
+
+      &:is(caption) {
+        padding: 0.7em 1em;
+        border-block-end: 1px solid var(--ui-color-separator);
+        color: var(--ui-color-text-secondary);
+        font-weight: var(--ui-weight-medium);
+        text-align: start;
       }
 
       &:is(th, td) {

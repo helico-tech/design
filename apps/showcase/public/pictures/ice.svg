@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>A ferry in the ice in winter</title>
+  <rect width="1600" height="900" fill="#dbe7ef"/>
+  <circle cx="1250" cy="230" r="70" fill="#fff"/>
+  <path d="M0 470l190-150 150 90 210-170 240 190 220-120 250 140 340-110v170H0z" fill="#a8bfd0"/><path d="M190 320l70 42-60 20-50-24zM550 240l90 70-80 10-70-28zM1010 310l80 46-70 14-60-28z" fill="#fff"/>
+  <rect y="500" width="1600" height="400" fill="#4d7a92"/>
+  <g transform="translate(420 320)"><path d="M0 130h690l-46 92H70z" fill="#8c2f39"/><path d="M100 130V52h110V10h240l24 42h96l40 78z" fill="#f4efe6"/><path d="M150 66h26v18h-26zM196 66h26v18h-26zM242 66h26v18h-26zM288 66h26v18h-26zM334 66h26v18h-26zM380 66h26v18h-26zM426 66h26v18h-26zM472 66h26v18h-26zM518 66h26v18h-26z" fill="#7fa3bd"/><path d="M330 10v-66h62V10z" fill="#c8553d"/><path d="M330-34h62v16h-62z" fill="#8c2f39"/><path d="M0 176h668" stroke="#f4efe6" stroke-width="6"/></g>
+  <g fill="#f7fbfd"><path d="M0 560l230-16 90 40-70 44-250 6zM330 612l210-14 70 34-110 34-190-14zM700 568l250-10 60 40-140 30-190-20zM1080 600l240-20 130 36-90 40-250-6zM1400 548h200v60l-150-6zM60 690l260-20 130 50-120 60-330-10v-60zM560 690l300-16 110 50-160 60-270-30zM1060 710l290-26 250 40v80l-330 10zM300 830l330-20 160 90H240zM900 830l260-14 160 84H860z"/></g>
+  <g fill="#c3d8e4"><path d="M0 634l250-6 70-44v16l-66 42-254 6zM330 652l170 14 110-34v14l-108 32-172-12zM680 608l190 20 140-30v14l-140 28-190-18zM0 780l330 10 120-60v16l-118 58-332-10zM540 754l270 30 160-60v16l-160 58-270-30zM1110 650l250 6 90-40v14l-88 38-252-4z"/></g>
+</svg>

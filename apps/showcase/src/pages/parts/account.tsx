@@ -1,10 +1,13 @@
 import { Button, Menu, MenuItem, MenuSeparator } from '@helico-tech/ui';
-import { Anchor, LogOut, Settings, Ship, SquareCheckBig } from 'lucide-react';
+import { Anchor, Command, LogOut, Settings, Ship, SquareCheckBig } from 'lucide-react';
 import type * as React from 'react';
 import { addressOf, navigate } from '../../settings';
 
 /** What pages keep in the address. It means nothing on another one. */
-const pageState = 'crossing due home list panel q return ship show sort state status step task view'.split(' ');
+const pageState = (
+  'age captain crossing doc due home list open outcome page panel q return season ship show sort state status step story task to topic ' +
+  'type view weather year'
+).split(' ');
 const cleared = Object.fromEntries(pageState.map((name) => [name, null]));
 
 /** The address of another app of the company, with the same look. */
@@ -15,10 +18,24 @@ export function goToApp(id: string, change?: Readonly<Record<string, string | nu
   navigate(addressOfApp(id, change));
 }
 
+interface AccountMenuProps {
+  app: string;
+  /** Opens the palette of the app, for people without a keyboard and those who do not know its keys. */
+  onCommands?: () => void;
+}
+
 /** The person who is signed in, the other apps, and the way out. Signing in again leads back to `app`. */
-export function AccountMenu({ app }: { app: string }): React.ReactElement {
+export function AccountMenu({ app, onCommands }: AccountMenuProps): React.ReactElement {
   return (
     <Menu align="end" trigger={<Button variant="ghost">Ines Achterberg</Button>}>
+      {onCommands ? (
+        <>
+          <MenuItem icon={<Command />} shortcut="Mod+K" onClick={onCommands}>
+            Commands
+          </MenuItem>
+          <MenuSeparator />
+        </>
+      ) : null}
       <MenuItem icon={<Ship />} disabled={app === 'departures'} onClick={() => goToApp('departures')}>
         Departures
       </MenuItem>

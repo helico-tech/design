@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>A cup of coffee at the window of a ferry</title>
+  <rect width="1600" height="900" fill="#f1e3cd"/>
+  <rect x="150" y="70" width="1300" height="520" rx="90" fill="#c9b08c"/><rect x="186" y="106" width="1228" height="448" rx="62" fill="#a9cbd6"/>
+  <path d="M186 350q200-60 420-14t440-10 368 24v204H186z" fill="#7fa9b5"/><path d="M186 400h1228v92q0 62-62 62H248q-62 0-62-62z" fill="#43788b"/><path d="M200 450q50-16 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0M200 500q50-16 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0" fill="none" stroke="#b9dbe0" stroke-width="5" opacity=".6"/>
+  <path transform="translate(1080 220) scale(1)" d="M-60-14Q-30-40 0 0 30-40 60-14" fill="none" stroke="#fbfaf6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="translate(1210 280) scale(0.6)" d="M-60-14Q-30-40 0 0 30-40 60-14" fill="none" stroke="#fbfaf6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect y="690" width="1600" height="210" fill="#a8623f"/><rect y="690" width="1600" height="20" fill="#c07a52"/>
+  <ellipse cx="640" cy="780" rx="230" ry="34" fill="#f4efe6"/><path d="M480 510h320q0 190-90 256H570q-90-66-90-256z" fill="#f4efe6"/><path d="M800 550q100-10 90 80-10 80-120 70" fill="none" stroke="#f4efe6" stroke-width="28"/><ellipse cx="640" cy="510" rx="160" ry="26" fill="#5a3526"/><path d="M480 600h314l-8 40H488z" fill="#c8553d"/>
+  <path d="M590 440q-30-50 0-90t0-90M680 440q-30-50 0-90t0-90" fill="none" stroke="#fff" stroke-width="12" opacity=".7" stroke-linecap="round"/>
+  <g transform="translate(1010 730) rotate(-5)"><rect width="330" height="110" fill="#fbfaf6"/><path d="M24 30h180M24 56h240M24 82h130" stroke="#23415c" stroke-width="9"/><path d="M286 0v110" stroke="#c8553d" stroke-width="6" stroke-dasharray="10 8"/></g>
+</svg>

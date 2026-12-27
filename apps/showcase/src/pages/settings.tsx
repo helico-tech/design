@@ -4,11 +4,13 @@ import {
   Banner,
   Button,
   CheckboxGroup,
+  Combobox,
   ConfirmDialog,
   EmptyState,
   Field,
   Form,
   FormSection,
+  InfoTip,
   Item,
   ItemGroup,
   NumberField,
@@ -58,6 +60,7 @@ import {
 } from '../data/preferences';
 import { addressOf, navigate, useAddress, useQueryState, useShowcase } from '../settings';
 import { AccountMenu } from './parts/account';
+import { Palette as Commands } from './parts/palette';
 import { useSearchKey } from './parts/search-key';
 
 type Values = Readonly<Record<string, SettingValue>>;
@@ -113,6 +116,15 @@ function Control({ setting, value, onChange, onDone }: ControlProps): React.Reac
       return <Switch checked={value as boolean} onCheckedChange={onChange} />;
     case 'select':
       return <Select items={setting.options} value={value as string} onValueChange={onChange} />;
+    case 'search':
+      return (
+        <Combobox
+          items={setting.options}
+          value={value as string}
+          // Empty is no answer here: then the old one stays.
+          onValueChange={(next) => next !== null && onChange(next)}
+        />
+      );
     case 'segments':
       return <SegmentedControl items={setting.options} value={value as string} onValueChange={onChange} />;
     case 'cards':
@@ -190,7 +202,16 @@ function Row({
       name={setting.id}
       required={setting.kind === 'text' && setting.required}
       disabled={setting.locked !== undefined || waits}
-      description={setting.locked || setting.description}
+      description={
+        setting.tip ? (
+          <Stack direction="row" gap="xs" align="center">
+            <span>{setting.locked || setting.description}</span>
+            <InfoTip label={setting.label}>{setting.tip}</InfoTip>
+          </Stack>
+        ) : (
+          setting.locked || setting.description
+        )
+      }
       validate={(value) => mistakeIn(setting, value)}
       error={
         failure ? (
@@ -490,6 +511,7 @@ export default function Settings(): React.ReactElement {
   const [saving, setSaving] = React.useState<readonly string[]>([]);
   const [failures, setFailures] = useKept<Readonly<Record<string, string>>>('failures', {});
   const [tried, setTried] = useKept<readonly string[]>('tried', []);
+  const [searching, setSearching] = React.useState(false);
   const searchRef = React.useRef<HTMLInputElement>(null);
   useSearchKey(searchRef);
 
@@ -573,7 +595,7 @@ export default function Settings(): React.ReactElement {
           onValueChange={setQuery}
         />
       }
-      account={<AccountMenu app="settings" />}
+      account={<AccountMenu app="settings" onCommands={() => setSearching(true)} />}
       sidebar={
         <Sidebar label="Settings">
           {(['You', 'Company'] as const).map((group) => (
@@ -652,6 +674,24 @@ export default function Settings(): React.ReactElement {
           );
         })}
       </Stack>
+      <Commands
+        app="settings"
+        open={searching}
+        onOpenChange={setSearching}
+        commands={[
+          {
+            label: 'Settings',
+            options: panels.map(({ id, title, group, words: more, sections }) => ({
+              id: `panel-${id}`,
+              label: title,
+              description: group === 'You' ? 'For you' : 'For the company',
+              keywords: [more ?? '', ...sections.map((section) => section.title)],
+              icon: icons[id],
+              onSelect: () => open(id),
+            })),
+          },
+        ]}
+      />
     </AppShell>
   );
 }

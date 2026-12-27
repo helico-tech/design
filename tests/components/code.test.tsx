@@ -1,6 +1,6 @@
 import { Code, CodeBlock } from '@helico-tech/ui';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { designs } from '../support/designs';
+import { designs, packagedDesigns } from '../support/designs';
 import { renderIn, slot, slots } from '../support/render';
 
 afterEach(() => {
@@ -103,5 +103,25 @@ describe.each(designs)('Code in $id', (design) => {
     expect(body.scrollWidth).toBeLessThanOrEqual(body.clientWidth + 1);
     expect(slots('copy-button')).toHaveLength(0);
     expect(slots('code-block-header')).toHaveLength(0);
+  });
+
+  test('says where a long line goes on', async () => {
+    await renderIn(
+      design,
+      <div style={{ inlineSize: 300 }}>
+        <CodeBlock code={'tide '.repeat(100)} />
+        <CodeBlock code="tide" />
+      </div>,
+    );
+    const bodies = slots('code-block-body');
+    const ends = (): string[] =>
+      bodies.map((body) => ['start', 'end'].filter((end) => body.hasAttribute(`data-overflow-${end}`)).join(' '));
+    await expect.poll(ends).toEqual(['end', '']);
+    if (packagedDesigns.includes(design)) expect(getComputedStyle(bodies[0]!).maskImage).not.toBe('none');
+    expect(getComputedStyle(bodies[1]!).maskImage).toBe('none');
+    bodies[0]!.scrollLeft = 50;
+    await expect.poll(ends).toEqual(['start end', '']);
+    bodies[0]!.scrollLeft = 99_999;
+    await expect.poll(ends).toEqual(['start', '']);
   });
 });

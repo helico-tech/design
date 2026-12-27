@@ -40,7 +40,7 @@ export async function open(page: Page, path: string, view: View): Promise<void> 
       frame.fonts.status === 'loaded' &&
       frame.querySelector('main, .scene') !== null &&
       // These get their frame when they know their own size.
-      [...frame.querySelectorAll('.compare-frame')].every((place) => place.querySelector('iframe') !== null) &&
+      [...frame.querySelectorAll('.small-window')].every((place) => place.querySelector('iframe') !== null) &&
       [...frame.querySelectorAll('iframe')].every(
         (inner) =>
           // Far from the screen, and not asked for yet.

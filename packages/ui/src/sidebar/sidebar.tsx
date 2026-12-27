@@ -4,6 +4,7 @@ import { Collapsible } from '@base-ui/react/collapsible';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import * as React from 'react';
+import { ContextMenu } from '../context-menu/context-menu';
 import type { StatusProps } from '../core/status';
 import { Icon } from '../icons/icon';
 import { Tooltip } from '../tooltip/tooltip';
@@ -104,6 +105,11 @@ export interface SidebarItemProps extends Omit<useRender.ComponentProps<'a'>, 'c
   /** A count or a short status. */
   badge?: React.ReactNode;
   disabled?: boolean;
+  /**
+   * What people can do with it, as in a `Menu`. It opens with the other button, the menu key or a long press. Nothing on
+   * the screen says so, so the same actions must also stand elsewhere.
+   */
+  menu?: React.ReactNode;
   /** For routers: `render={<Link to="/plans" />}`. Without `href` and `render` it is a button. */
   render?: useRender.ComponentProps<'a'>['render'];
 }
@@ -116,6 +122,7 @@ export function SidebarItem({
   tone = 'neutral',
   struck,
   disabled = false,
+  menu,
   render,
   href,
   onClick,
@@ -165,8 +172,8 @@ export function SidebarItem({
     render,
     props: mergeProps<'a'>(ownProps, props),
   });
-  return (
-    <li>
+  const item = (
+    <>
       {rail ? (
         <Tooltip
           content={
@@ -184,6 +191,12 @@ export function SidebarItem({
       ) : (
         element
       )}
-    </li>
+    </>
+  );
+  if (!menu) return <li>{item}</li>;
+  return (
+    <ContextMenu items={menu} render={<li />}>
+      {item}
+    </ContextMenu>
   );
 }

@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox, Meter, Select, Switch, Table, Text, TextField } from '@helico-tech/ui';
+import { Button, Card, Checkbox, Grid, Image, Meter, Select, Switch, Table, Text, TextField } from '@helico-tech/ui';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
@@ -10,6 +10,30 @@ describe.each(designs)('Card in $id', (design) => {
     const screen = await renderIn(design, <Card title="Tij">In service</Card>);
     await expect.element(screen.getByRole('group', { name: 'Tij' })).toBeVisible();
     await expect.element(screen.getByRole('heading', { level: 2, name: 'Tij' })).toBeVisible();
+  });
+
+  test('its picture is on top for the eye and last for who listens, and the feet stand on one line', async () => {
+    const picture = <Image flush src={null} alt="A ferry" width={1600} height={900} />;
+    await renderIn(
+      design,
+      <div style={{ width: 700 }}>
+        <Grid columns={2}>
+          <Card title="Tij" footer="Today" media={picture} />
+          <Card title="Why eleven cars had to stay behind on the quay of Skarholm" footer="Today" media={picture} />
+        </Grid>
+      </div>,
+    );
+    for (const card of slots('card')) {
+      const parts = ['card-media', 'card-header', 'card-footer'].map((name) =>
+        card.querySelector(`[data-slot="${name}"]`)!,
+      );
+      const tops = parts.map((part) => part.getBoundingClientRect().top);
+      expect(tops).toEqual(tops.toSorted((a, b) => a - b));
+      expect(card.firstElementChild).toBe(parts[1]);
+      expect(card.lastElementChild).toBe(parts[0]);
+    }
+    const [short, long] = slots('card-footer').map((foot) => foot.getBoundingClientRect().bottom);
+    expect(short).toBeCloseTo(long!, 0);
   });
 
   test('is one button as a whole, and the controls in it keep working', async () => {

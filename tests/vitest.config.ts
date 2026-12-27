@@ -24,6 +24,8 @@ mkdirSync(firefoxHome, { recursive: true });
 
 export default defineConfig({
   test: {
+    // The owner works on the same Mac, and other projects test there too.
+    ...(process.env['CI'] ? {} : { maxWorkers: 4 }),
     projects: [
       {
         ssr: { resolve: { conditions: ['@helico-tech/source', ...defaultServerConditions] } },

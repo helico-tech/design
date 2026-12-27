@@ -2077,7 +2077,7 @@
     }
   }
 
-  @container ui-table (inline-size < 45rem) {
+  @container ui-table (inline-size < 49rem) {
     [data-slot='table-grid'] [data-hide-below='md'] {
       display: none;
     }
@@ -2105,6 +2105,7 @@
         display: grid;
         /* A long status takes no more than the name leaves. */
         grid-template-columns: minmax(40%, 1fr) auto;
+        column-gap: var(--ui-space-sm);
         align-items: center;
       }
 
@@ -2315,6 +2316,18 @@
     display: flex;
     justify-content: center;
     align-items: center;
+
+    /* In a row of cards of one height the feet stand on one line, also without a body between. */
+    &:not(:has(+ [data-slot='card-body'])) {
+      flex: 1 1 auto;
+      align-content: start;
+    }
+  }
+
+  [data-slot='card-media'] {
+    order: -1;
+    overflow: clip;
+    min-inline-size: 0;
   }
 
   :is([data-slot='data-table-menu'], [data-slot='data-table-toggle']) {
@@ -3017,6 +3030,15 @@
     &:has(> * > [data-slot='description-list-action']) {
       grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
     }
+
+    /* A small panel is only as wide as its words, and 40% of that can be less than one word of a label. */
+    [data-layer='panel'] &[data-layout='rows'] {
+      grid-template-columns: minmax(0, max-content) minmax(4em, 1fr);
+
+      &:has(> * > [data-slot='description-list-action']) {
+        grid-template-columns: minmax(0, max-content) minmax(4em, 1fr) auto;
+      }
+    }
   }
 
   /* The words for screen readers stay in their row, or they make a page that scrolls wider. */
@@ -3219,7 +3241,8 @@
 
   /* The browser hides what is in a closed panel by itself, and must be able to find words in it. */
   [data-slot='collapsible-panel'] {
-    overflow: hidden;
+    /* Not at the sides, where the ring around a field in it stands. */
+    overflow: visible clip;
   }
 
   [data-panel-open] > [data-slot='collapsible-icon'] {
@@ -3432,6 +3455,25 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
+  }
+
+  /* A window as low as a page at four times its size has no room for title, buttons and text. Then all of it scrolls. */
+  @media (height < 20rem) {
+    [data-slot='dialog'],
+    [data-slot='confirm-dialog'],
+    [data-slot='popover'],
+    [data-slot='drawer'] {
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    [data-slot='dialog-body'],
+    [data-slot='confirm-dialog-body'],
+    [data-slot='popover-body'],
+    [data-slot='drawer-body'] {
+      flex: none;
+      overflow: visible;
+    }
   }
 
   /*
@@ -3686,6 +3728,21 @@
     overflow: hidden;
     overflow-wrap: anywhere;
     text-align: center;
+    container-type: size;
+
+    /* In a small place the words are worth more than the sign, and they end with a whole line. */
+    @container (height < 7rem) {
+      > [data-slot='icon']:has(+ :not([data-visually-hidden])) {
+        display: none;
+      }
+
+      > span:not([data-visually-hidden]) {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+      }
+    }
   }
 
   [data-slot='code'] {
@@ -3733,6 +3790,17 @@
     [data-slot='code-block'][data-wrap] & {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+    }
+  }
+
+  /* As wide as its longest line, so that a change of the code changes its size. */
+  [data-slot='code-block-text'] {
+    display: block;
+    inline-size: max-content;
+    min-inline-size: 100%;
+
+    [data-slot='code-block'][data-wrap] & {
+      inline-size: auto;
     }
   }
 
@@ -3794,6 +3862,15 @@
       max-inline-size: 100%;
     }
 
+    /* The title is about all of the table, and stays when the table scrolls below it. */
+    &:is(caption) {
+      position: sticky;
+      inset-inline-start: 0;
+      display: block;
+      box-sizing: border-box;
+      inline-size: 100%;
+    }
+
     &:is(pre) {
       overflow-x: auto;
       text-align: left;
@@ -3805,8 +3882,13 @@
       unicode-bidi: isolate;
     }
 
-    &:is(img, video, svg, iframe, object) {
+    &:is(img, video, svg, iframe, object, canvas, input, select, textarea, button, kbd) {
       box-sizing: border-box;
+      max-inline-size: 100%;
+    }
+
+    &:is(math[display='block']) {
+      overflow-x: auto;
       max-inline-size: 100%;
     }
 
@@ -3927,6 +4009,10 @@
     list-style: none;
   }
 
+  [data-slot='site-shell-aside'] {
+    display: none;
+  }
+
   [data-slot='site-shell-contents'] {
     display: none;
 
@@ -3952,9 +4038,23 @@
     flex: none;
   }
 
+  [data-slot='site-shell-footer-brand'] {
+    display: none;
+  }
+
   [data-slot='site-shell-footer-content'] {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+
+    /* A link here stands alone, and not in a sentence: a finger must hit it. */
+    @media (pointer: coarse) {
+      > [data-slot='link'] {
+        align-content: center;
+        min-inline-size: var(--ui-target-size);
+        min-block-size: var(--ui-target-size);
+      }
+    }
   }
 
   @container ui-site (inline-size < 44rem) {
@@ -3988,10 +4088,26 @@
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
+    [data-slot='site-shell-body']:has(> [data-slot='site-shell-aside']) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    [data-slot='site-shell-body']:has(> [data-slot='site-shell-aside'] + [data-slot='site-shell-contents']) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    [data-slot='site-shell-aside-trigger'] {
+      display: none;
+    }
+
+    [data-slot='site-shell-contents'] {
+      grid-column: -2;
+    }
+
+    [data-slot='site-shell-aside'],
     [data-slot='site-shell-contents'] {
       position: sticky;
       display: block;
-      grid-column: 2;
       grid-row: 1;
       inset-block-start: var(--ui-site-header-size, 0px);
       max-block-size: calc(100dvh - var(--ui-site-header-size, 0px));
@@ -4028,10 +4144,22 @@
     min-inline-size: min(100%, 6em);
   }
 
+  /* Beside a tag it is as wide as what people type in it. An empty one has room there, and no line of its own. */
+  [data-slot='combobox-chip'] ~ [data-slot='combobox-input'] {
+    flex-basis: auto;
+    min-inline-size: 1px;
+    field-sizing: content;
+
+    @supports not (field-sizing: content) {
+      flex-basis: 5em;
+    }
+  }
+
   [data-slot='combobox-chip'] {
     display: inline-flex;
     align-items: center;
-    max-inline-size: 100%;
+    /* Beside the longest one there is still room for the cursor. */
+    max-inline-size: calc(100% - 14px);
   }
 
   [data-slot='combobox-chip-label'] {
@@ -4219,6 +4347,8 @@
     [data-slot='app-shell-resizer'],
     [data-slot='app-shell-skip-link'],
     [data-slot='site-shell-actions'],
+    [data-slot='site-shell-aside'],
+    [data-slot='site-shell-aside-trigger'],
     [data-slot='site-shell-contents'],
     [data-slot='site-shell-menu'],
     [data-slot='site-shell-nav'],
@@ -4259,6 +4389,10 @@
 
     :is([data-slot='list-space'], [data-slot='tree-space']) {
       display: none;
+    }
+
+    [data-slot='code-block-text'] {
+      inline-size: auto;
     }
 
     /* Paper does not scroll. */

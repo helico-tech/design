@@ -3,6 +3,7 @@ import {
   createToastQueue,
   DesignProvider,
   Dialog,
+  TextField,
   Toaster,
   type ToasterProps,
   type ToastQueue,
@@ -11,8 +12,9 @@ import * as React from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
-import { designs } from '../support/designs';
+import { designs, packagedDesigns } from '../support/designs';
 import { pressTab, renderIn, settle, slot, slots } from '../support/render';
+import { takeConsoleMessages } from '../support/setup';
 
 const titles = (): (string | null)[] => slots('toast-title').map((one) => one.textContent);
 const dismiss = (): Promise<void> => page.getByRole('button', { name: 'Dismiss' }).first().click();
@@ -337,5 +339,128 @@ describe.each(designs)('Toast in $id', (design) => {
     // The area around the messages takes no press.
     expect(getComputedStyle(slot('toast-viewport')).pointerEvents).toBe('none');
     expect(getComputedStyle(slot('toast')).pointerEvents).toBe('auto');
+  });
+
+  test('closes with Escape without the dialog under it, where people were typing', async () => {
+    const queue = await start(
+      {},
+      <Dialog title="Edit" defaultOpen>
+        <TextField aria-label="Name" />
+      </Dialog>,
+    );
+    const name = page.getByRole('textbox', { name: 'Name' });
+    await name.click();
+    await userEvent.keyboard('Meridiaan');
+    queue('Sent', { duration: 'stay' });
+    await expect.poll(titles).toEqual(['Sent']);
+    await userEvent.keyboard('{F6}');
+    await pressTab();
+    await expect.poll(() => document.activeElement?.closest('[data-slot="toast"]') !== null).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(titles).toEqual([]);
+    await settle();
+    expect(slots('dialog')).toHaveLength(1);
+    await expect.element(name).toHaveFocus();
+    await expect.element(name).toHaveValue('Meridiaan');
+  });
+
+  test('every message is seen for its own time, also when there is no room for it yet', async () => {
+    const queue = await start({ limit: 1 });
+    const was = new Set<string | null>();
+    const watch = setInterval(() => {
+      for (const title of seen()) was.add(title);
+    }, 20);
+    for (const title of ['One', 'Two', 'Three']) queue(title, { duration: 300 });
+    await expect.poll(() => slots('toast').length, { timeout: 8000 }).toBe(3);
+    await expect.poll(() => slots('toast').length, { timeout: 8000 }).toBe(0);
+    clearInterval(watch);
+    expect([...was]).toEqual(['Three', 'Two', 'One']);
+  });
+
+  test.each([Infinity, 2 ** 31, 1e12])('stays for a time that no clock has: %s', async (duration) => {
+    const queue = await start();
+    queue('Sent', { duration });
+    await expect.poll(titles).toEqual(['Sent']);
+    await settle(300);
+    expect(titles()).toEqual(['Sent']);
+  });
+
+  test('there is more time for more words, and for an action', async () => {
+    const queue = await start({ limit: 5 });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    try {
+      const description = 'word '.repeat(30);
+      queue('Short');
+      queue('Action', { action: { label: 'Undo', onClick: () => undefined } });
+      queue('Long', { description });
+      const after = async (time: number, left: string[]): Promise<void> => {
+        await vi.advanceTimersByTimeAsync(time);
+        await expect
+          .poll(() =>
+            titles()
+              .map(String)
+              .toSorted((a, b) => a.localeCompare(b)),
+          )
+          .toEqual(left);
+      };
+      await after(0, ['Action', 'Long', 'Short']);
+      await after(4500, ['Action', 'Long', 'Short']);
+      await after(1500, ['Action', 'Long']);
+      await after(3000, ['Long']);
+      await after(4000, []);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('says how a promise ended when its place went away and came back', async () => {
+    const queue = createToastQueue();
+    const place = <Toaster queue={queue} />;
+    const screen = await renderIn(design, place);
+    let finish = (): void => undefined;
+    const work = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    void queue.promise(work, { loading: 'Printing', success: 'Printed', error: 'No paper' });
+    await expect.poll(titles).toEqual(['Printing']);
+    await screen.unmount();
+    await renderIn(design, place);
+    finish();
+    await expect.poll(titles).toEqual(['Printed']);
+    expect(slot('toast').hasAttribute('data-loading')).toBe(false);
+  });
+
+  test('does not wait for ever when the words of the app break', async () => {
+    const queue = await start();
+    const mistakes: unknown[] = [];
+    const hear = (event: PromiseRejectionEvent): void => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      mistakes.push((event.reason as Error).message);
+    };
+    addEventListener('unhandledrejection', hear, { capture: true });
+    const success = (): never => {
+      throw new Error('No words');
+    };
+    await queue.promise(Promise.resolve(), { loading: 'Printing', success, error: 'No paper' });
+    await expect.poll(() => mistakes).toEqual(['No words']);
+    await expect.poll(titles).toEqual([]);
+    removeEventListener('unhandledrejection', hear, { capture: true });
+    // The tests also write it down.
+    takeConsoleMessages();
+  });
+
+  test('its words are not a narrow column beside a long action on a phone', async () => {
+    await page.viewport(320, 640);
+    const queue = await start();
+    queue('Überfahrt nicht gespeichert', {
+      description: 'Der Server hat nicht geantwortet. Ihre Angaben sind noch da.',
+      action: { label: 'Noch einmal versuchen', onClick: () => undefined },
+      tone: 'danger',
+    });
+    await expect.poll(() => slots('toast').length).toBe(1);
+    const [text, toast] = [slot('toast-text'), slot('toast')].map((part) => part.getBoundingClientRect());
+    if (packagedDesigns.includes(design)) expect(text!.width).toBeGreaterThan(160);
+    expect(toast!.height).toBeLessThan(220);
   });
 });

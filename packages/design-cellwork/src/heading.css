@@ -2,7 +2,8 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    /* There is one size of letters. A plate, two lines, one line or none say how much a title is above. */
+    /* There is one size of letters. A plate, two lines, one line or none say how much a title is above. Only the plate of a
+     * whole site has the letters to read, or the text below it would be larger. */
     [data-slot='heading'] {
       hyphenate-limit-chars: 14 5 5;
       hyphens: auto;
@@ -16,7 +17,9 @@
 
         &::after {
           flex: 1;
-          min-inline-size: calc(2 * var(--cw-cell));
+          /* A rule shorter than two cells is a stray dash behind the title, so it is cut away. */
+          min-inline-size: 0;
+          clip-path: inset(0 max(0px, (2 * var(--cw-cell) - 100%) * 99) 0 0);
           border-block-start: 1px solid var(--ui-color-border);
           content: '';
         }
@@ -43,10 +46,13 @@
 
       &[data-size='display'] {
         inline-size: fit-content;
-        padding: var(--cw-half) calc(2 * var(--cw-cell)) var(--cw-half) var(--cw-cell);
+        padding: 12px calc(2 * var(--cw-cell)) 12px var(--cw-cell);
         border-inline-start: var(--cw-cell) solid var(--ui-color-accent);
         background: var(--ui-color-selection-focused);
         color: var(--ui-color-on-selection-focused);
+        font-size: var(--ui-text-reading-md);
+        letter-spacing: var(--cw-reading-tracking);
+        line-height: 24px;
       }
     }
 

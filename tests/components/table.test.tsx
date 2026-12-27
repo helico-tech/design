@@ -6,6 +6,7 @@ import {
   EmptyState,
   FormattedNumber,
   Link,
+  MenuItem,
   Meter,
   StatusIcon,
   Switch,
@@ -17,7 +18,7 @@ import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { designs, packagedDesigns } from '../support/designs';
-import { pressTab, renderAgainIn, renderIn, settle, settleSize, slot, slots } from '../support/render';
+import { pressTab, renderAgainIn, renderIn, settle, settleSize, slot, slots, sayTouch } from '../support/render';
 
 interface Ship {
   name: string;
@@ -194,6 +195,56 @@ describe.each(designs)('Table in $id', (design) => {
     slot('dialog').querySelector('td')!.click();
     expect(inner).toHaveBeenCalledOnce();
     expect(outer).not.toHaveBeenCalled();
+  });
+
+  test('a row has a menu about itself, for the other button, a finger and the keyboard', async () => {
+    const [onSail, onRowPress] = [vi.fn(), vi.fn()];
+    const rowMenu = ({ name }: Ship): React.ReactElement => (
+      <MenuItem onClick={() => onSail(name)}>{`Sail with ${name}`}</MenuItem>
+    );
+    const screen = await renderIn(design, table({ rowMenu, onRowPress }));
+    const row = slots('table-row')[1]!;
+    await screen.getByText('Veldhaven').click({ button: 'right' });
+    const item = page.getByRole('menuitem', { name: 'Sail with Tij' });
+    await expect.element(item).toBeVisible();
+    // Which row it is about shows, and nothing else does.
+    expect(slots('table-row').map((one) => one.hasAttribute('data-popup-open'))).toEqual([false, true, false]);
+    if (packagedDesigns.includes(design)) expect(getComputedStyle(row).outlineStyle).not.toBe('none');
+    expect(slot('table-body').tagName).toBe('TBODY');
+    await item.click();
+    await expect.poll(() => slots('menu').length).toBe(0);
+    expect(onSail.mock.calls).toEqual([['Tij']]);
+    expect(onRowPress).not.toHaveBeenCalled();
+    expect(row.hasAttribute('data-popup-open')).toBe(false);
+
+    const button = screen.getByRole('button', { name: 'Meridiaan', exact: true });
+    (button.element() as HTMLElement).focus();
+    const { left, bottom } = button.element().getBoundingClientRect();
+    button
+      .element()
+      .dispatchEvent(
+        new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: left, clientY: bottom }),
+      );
+    await expect.element(page.getByRole('menuitem', { name: 'Sail with Meridiaan' })).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => slots('menu').length).toBe(0);
+    await expect.element(button).toHaveFocus();
+
+    // A long press sends no event of the other button in every browser.
+    const cell = screen.getByText('Kråkvik').element();
+    sayTouch('touchstart', cell, { x: left + 20, y: bottom });
+    await expect.element(page.getByRole('menuitem', { name: 'Sail with Zilvermeeuw' })).toBeVisible();
+  });
+
+  test('without rows the menu is that of the browser', async () => {
+    const rowMenu = vi.fn();
+    const screen = await renderIn(design, table({ rowMenu, rows: [], empty: 'No ships' }));
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    screen.getByText('No ships').element().dispatchEvent(event);
+    await settle();
+    expect(event.defaultPrevented).toBe(false);
+    expect(rowMenu).not.toHaveBeenCalled();
+    expect(slots('menu')).toHaveLength(0);
   });
 
   test('new rows alone can make it too wide', async () => {
@@ -618,6 +669,28 @@ describe.each(designs)('Table in $id', (design) => {
     const [title, value] = slots('table-cell').map((cell) => cell.getBoundingClientRect());
     expect(value!.top).toBeGreaterThanOrEqual(title!.bottom - 1);
     expect(getComputedStyle(slots('table-cell')[1]!, '::before').content).toContain('Seats');
+  });
+
+  test('the keyboard goes on in the next row when the menu of a row takes it away', async () => {
+    function Ships(): React.ReactElement {
+      const [gone, setGone] = React.useState<string[]>([]);
+      const rowMenu = ({ name }: Ship): React.ReactElement => (
+        <MenuItem onClick={() => setGone([...gone, name])}>Delete</MenuItem>
+      );
+      return table({ rowMenu, onRowPress: () => undefined, rows: fleet.filter(({ name }) => !gone.includes(name)) });
+    }
+    const screen = await renderIn(design, <Ships />);
+    const button = screen.getByRole('button', { name: 'Tij', exact: true }).element() as HTMLElement;
+    button.focus();
+    const { left, bottom } = button.getBoundingClientRect();
+    button.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: left, clientY: bottom }),
+    );
+    await expect.poll(() => slots('menu').length).toBe(1);
+    await expect.poll(() => slot('menu').contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect.poll(() => slots('menu').length).toBe(0);
+    await expect.element(screen.getByRole('button', { name: 'Meridiaan', exact: true })).toHaveFocus();
   });
 });
 

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>A rope around a bollard on the quay</title>
+  <rect width="1600" height="900" fill="#cfe0e2"/>
+  <path d="M0 330q260-50 520-10t520-20 560 30v90H0z" fill="#a5c2c6"/>
+  <rect y="390" width="1600" height="510" fill="#4d8290"/>
+  <path d="M0 440q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M-50 490q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M0 540q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0" fill="none" stroke="#c5e2e8" stroke-width="5" opacity="0.5"/>
+  <path d="M0 590h1600v310H0z" fill="#8d877c"/><path d="M0 590h1600v40H0z" fill="#aaa396"/><path d="M400 630v270M900 630v270M1330 630v270" stroke="#7c766b" stroke-width="8"/>
+  <ellipse cx="760" cy="770" rx="230" ry="36" fill="#6f695f"/><path d="M620 440h280l-30 90v230H650V530z" fill="#23415c"/><path d="M590 380h340q30 0 30 40t-30 40H590q-30 0-30-40t30-40z" fill="#2f5678"/>
+  <g fill="none" stroke="#e0a458" stroke-width="40"><path d="M640 560q120 50 240 0M640 612q120 50 240 0M640 664q120 50 240 0"/><path d="M880 560Q1200 520 1600 250"/><path d="M640 664Q430 740 380 800q-40 70 80 60t130-70"/></g>
+  <g stroke="#b97f35" stroke-width="6"><path d="M680 562l20 34M740 572l14 36M800 570l10 36M850 556l12 34M960 520l26 34M1080 476l28 32M1200 424l30 30M1320 360l32 28M1440 288l32 26"/></g>
+</svg>

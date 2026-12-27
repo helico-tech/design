@@ -79,6 +79,20 @@
       }
     }
 
+    /* The ring is as wide as the row that lights up, and not as the whole sidebar. */
+    [data-slot='sidebar-list'] [data-slot='context-menu'][data-popup-open] {
+      outline: none;
+
+      > [data-slot='sidebar-item'] {
+        outline: 2px solid var(--ui-color-selection-cell);
+        outline-offset: -2px;
+
+        @media (forced-colors: active) {
+          outline-color: Highlight;
+        }
+      }
+    }
+
     [data-slot='sidebar-item'] {
       gap: 5px;
       inline-size: calc(100% - 20px);

@@ -16,10 +16,12 @@ import type { drawerSpec } from './drawer.spec';
 
 export type DrawerSide = (typeof drawerSpec.axes.side)[number];
 
-export interface DrawerProps extends Omit<DialogProps, 'size'> {
+export interface DrawerProps extends Omit<DialogProps, 'finalFocus' | 'size'> {
   /** On a phone it is always a sheet at the bottom. */
   side?: DrawerSide;
   size?: (typeof drawerSpec.axes.size)[number];
+  /** As in a `Dialog`, or a function for what is only known when it closes. It returns `true` for the default. */
+  finalFocus?: DialogProps['finalFocus'] | (() => HTMLElement | true);
 }
 
 /**

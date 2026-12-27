@@ -10,6 +10,7 @@ import {
   IconButton,
   Item,
   ItemGroup,
+  MenuItem,
   Select,
   Sidebar,
   SidebarItem,
@@ -19,6 +20,7 @@ import {
   Text,
   TextArea,
   TextField,
+  toast,
   Toolbar,
   ToolbarButton,
   ToolbarGroup,
@@ -38,9 +40,12 @@ import {
   ListIndentDecrease,
   ListIndentIncrease,
   ListPlus,
+  ListX,
+  PencilLine,
   Plus,
   Redo2,
   Repeat2,
+  Search,
   Sun,
   Trash2,
   Undo2,
@@ -74,6 +79,7 @@ import {
 } from '../todo/outline';
 import { type TodoAction, useTodo } from '../todo/store';
 import { AccountMenu } from './parts/account';
+import { Palette } from './parts/palette';
 import { useSearchKey } from './parts/search-key';
 import { useNarrow } from './parts/use-narrow';
 
@@ -333,25 +339,30 @@ function Details({
   );
 }
 
-function NewList({
+/** Asks for the name of a list, of a new one or of one that is there. */
+function ListName({
   open,
+  list,
   names,
   finalFocus,
   onOpenChange,
-  onAdd,
+  onSave,
 }: {
   open: boolean;
+  /** The one that gets another name. */
+  list: TaskList | undefined;
   /** The lists that are there. */
   names: readonly string[];
   finalFocus: React.RefObject<HTMLElement | null> | undefined;
   onOpenChange: (open: boolean) => void;
-  onAdd: (name: string) => void;
+  onSave: (name: string) => void;
 }): React.ReactElement {
   const formId = React.useId();
+  const takenNames = new Set(names.filter((name) => name !== list?.name).map(plainWords));
   return (
     <Dialog
-      title="New list"
-      description="For everything that belongs together, such as one trip or one ship."
+      title={list ? 'Rename list' : 'New list'}
+      description={list ? undefined : 'For everything that belongs together, such as one trip or one ship.'}
       open={open}
       onOpenChange={onOpenChange}
       finalFocus={finalFocus}
@@ -361,7 +372,7 @@ function NewList({
         <>
           <DialogClose>Cancel</DialogClose>
           <Button variant="primary" type="submit" form={formId}>
-            Add list
+            {list ? 'Rename' : 'Add list'}
           </Button>
         </>
       }
@@ -369,7 +380,7 @@ function NewList({
       <Form
         id={formId}
         onFormSubmit={({ name }) => {
-          onAdd(String(name).trim());
+          onSave(String(name).trim());
           onOpenChange(false);
         }}
       >
@@ -380,10 +391,10 @@ function NewList({
           validate={(value) => {
             const name = String(value).trim();
             if (name === '') return 'Give the list a name.';
-            return names.some((one) => plainWords(one) === plainWords(name)) ? 'There is a list with this name.' : null;
+            return takenNames.has(plainWords(name)) ? 'There is a list with this name.' : null;
           }}
         >
-          <TextField autoComplete="off" />
+          <TextField autoComplete="off" defaultValue={list?.name} />
         </Field>
       </Form>
     </Dialog>
@@ -429,8 +440,11 @@ export default function Todo(): React.ReactElement {
   const [currentId, setCurrentId] = React.useState(linkedTask);
   const [detailsOpen, setDetailsOpen] = React.useState(linkedTask !== '');
   const [draft, setDraft] = React.useState('');
-  const [addingList, setAddingList] = React.useState(false);
+  // Which list gets a name, or none for a new one. It stays the same while the dialog moves away.
+  const [namedList, setNamedList] = React.useState<TaskList>();
+  const [namingList, setNamingList] = React.useState(false);
   const [listAdded, setListAdded] = React.useState(false);
+  const [searching, setSearching] = React.useState(false);
   const [shortcutsOpen, setShortcutsOpen] = React.useState(false);
   // What people changed stays in view until they look at something else, also when it does not belong there any more.
   const [kept, setKept] = React.useState<ReadonlySet<string>>(() => new Set([linkedTask]));
@@ -556,7 +570,8 @@ export default function Todo(): React.ReactElement {
     // Words that are not a part of a task yet: the browser undoes those.
     if (
       target === searchRef.current ||
-      addingList ||
+      namingList ||
+      searching ||
       shortcutsOpen ||
       (target === inputs.current.get(newRow) && draft !== '')
     )
@@ -593,12 +608,42 @@ export default function Todo(): React.ReactElement {
     setDraft('');
     dispatch({ type: 'add', tasks: added });
   };
+  /** The message about the last thing that was deleted. After another change its "Undo" would undo that one. */
+  const message = React.useRef<{ id: string; isNew: boolean }>(undefined);
+  React.useEffect(() => {
+    const { current: shownMessage } = message;
+    if (shownMessage?.isNew) shownMessage.isNew = false;
+    else if (shownMessage) {
+      toast.close(shownMessage.id);
+      message.current = undefined;
+    }
+  }, [lists, tasks]);
+  const sayDeleted = (title: string, onUndo: () => void): void => {
+    message.current = { id: toast(title, { action: { label: 'Undo', onClick: onUndo } }), isNew: true };
+  };
   const deleteTask = (task: Task): void => {
     const index = rows.indexOf(task);
     const gone = new Set(tasks.slice(indexOf(tasks, task.id), endOf(tasks, indexOf(tasks, task.id))));
     const next = rows.slice(index).find((one) => !gone.has(one)) ?? rows[index - 1];
     setCurrentId(next?.id ?? '');
     dispatch({ type: 'remove', id: task.id });
+    sayDeleted(`${task.title ? `“${task.title}”` : 'The task'} is deleted`, () => latest.current.travel('undo'));
+    // The message stands on the page, which people cannot reach behind the details.
+    if (narrow) setDetailsOpen(false);
+  };
+  const nameList = (one: TaskList | undefined): void => {
+    setListAdded(false);
+    setNamedList(one);
+    setNamingList(true);
+  };
+  const deleteList = ({ id, name }: TaskList): void => {
+    const count = tasks.filter((task) => task.list === id).length;
+    dispatch({ type: 'removeList', id });
+    if (list?.id === id) openView('today');
+    sayDeleted(`“${name}” is deleted${count > 0 ? `, with ${plural(count, 'task', 'tasks')}` : ''}`, () => {
+      latest.current.travel('undo');
+      latest.current.openView(id);
+    });
   };
   const tick = (id: string, done: boolean): void => {
     const nextId = makeId();
@@ -612,9 +657,9 @@ export default function Todo(): React.ReactElement {
   };
 
   // The rows are drawn again for each letter, so they get functions that stay the same.
-  const latest = React.useRef({ change, tick });
+  const latest = React.useRef({ change, openView, tick, travel });
   React.useLayoutEffect(() => {
-    latest.current = { change, tick };
+    latest.current = { change, openView, tick, travel };
   });
   const [rowActions] = React.useState((): RowActions => ({
     register: (id, input) => {
@@ -751,6 +796,12 @@ export default function Todo(): React.ReactElement {
     if (current) dispatch({ type: action, id: current.id, by, isSeen: isShown });
   };
 
+  const startTask = (): void => {
+    if (words) search('');
+    wanted.current = newRow;
+    if (!words) focusRow(newRow, 'end');
+  };
+
   /* ---- What people see ---- */
 
   const drawRows = (nodes: readonly Node[]): React.ReactElement[] =>
@@ -859,7 +910,7 @@ export default function Todo(): React.ReactElement {
           }}
         />
       }
-      account={<AccountMenu app="todo" />}
+      account={<AccountMenu app="todo" onCommands={() => setSearching(true)} />}
       actions={
         <>
           <ToolbarButton
@@ -902,15 +953,7 @@ export default function Todo(): React.ReactElement {
             Move down
           </ToolbarButton>
           <ToolbarSeparator />
-          <ToolbarButton
-            icon={<Plus />}
-            primary
-            onClick={() => {
-              if (words) search('');
-              wanted.current = newRow;
-              if (!words) focusRow(newRow, 'end');
-            }}
-          >
+          <ToolbarButton icon={<Plus />} primary onClick={startTask}>
             New task
           </ToolbarButton>
         </>
@@ -944,6 +987,16 @@ export default function Todo(): React.ReactElement {
               Sort by day
             </ToolbarButton>
           ) : null}
+          {list && !words && list !== lists[0] ? (
+            <>
+              <ToolbarButton icon={<PencilLine />} onClick={() => nameList(list)}>
+                Rename list
+              </ToolbarButton>
+              <ToolbarButton icon={<ListX />} tone="danger" onClick={() => deleteList(list)}>
+                Delete list
+              </ToolbarButton>
+            </>
+          ) : null}
           <ToolbarButton icon={<Keyboard />} onClick={() => setShortcutsOpen(true)}>
             Shortcuts
           </ToolbarButton>
@@ -965,24 +1018,34 @@ export default function Todo(): React.ReactElement {
             ))}
           </SidebarSection>
           <SidebarSection title="Lists">
-            {lists.map(({ id, name }, index) => (
-              <SidebarItem
-                key={id}
-                icon={index === 0 ? <Inbox /> : <List />}
-                selected={!words && list?.id === id}
-                badge={tasks.filter((task) => !task.done && task.list === id).length || undefined}
-                onClick={() => openView(id)}
-              >
-                {name}
-              </SidebarItem>
-            ))}
-            <SidebarItem
-              icon={<ListPlus />}
-              onClick={() => {
-                setListAdded(false);
-                setAddingList(true);
-              }}
-            >
+            {lists.map((one, index) => {
+              const { id, name } = one;
+              return (
+                <SidebarItem
+                  key={id}
+                  icon={index === 0 ? <Inbox /> : <List />}
+                  selected={!words && list?.id === id}
+                  badge={tasks.filter((task) => !task.done && task.list === id).length || undefined}
+                  // New tasks need a place, so the first list stays.
+                  menu={
+                    index === 0 ? undefined : (
+                      <>
+                        <MenuItem icon={<PencilLine />} onClick={() => nameList(one)}>
+                          Rename…
+                        </MenuItem>
+                        <MenuItem icon={<ListX />} tone="danger" onClick={() => deleteList(one)}>
+                          Delete list
+                        </MenuItem>
+                      </>
+                    )
+                  }
+                  onClick={() => openView(id)}
+                >
+                  {name}
+                </SidebarItem>
+              );
+            })}
+            <SidebarItem icon={<ListPlus />} onClick={() => nameList(undefined)}>
               New list
             </SidebarItem>
           </SidebarSection>
@@ -1039,13 +1102,18 @@ export default function Todo(): React.ReactElement {
           </ItemGroup>
         )}
       </Stack>
-      <NewList
-        open={addingList}
+      <ListName
+        open={namingList}
+        list={namedList}
         names={[...smartViews, ...lists].map(({ name }) => name)}
-        onOpenChange={setAddingList}
+        onOpenChange={setNamingList}
         // People made a list to write tasks in it.
         finalFocus={listAdded ? newRowRef : undefined}
-        onAdd={(name) => {
+        onSave={(name) => {
+          if (namedList) {
+            dispatch({ type: 'renameList', id: namedList.id, name });
+            return;
+          }
           const id = makeId();
           dispatch({ type: 'addList', list: { id, name } });
           openView(id);
@@ -1053,6 +1121,45 @@ export default function Todo(): React.ReactElement {
         }}
       />
       <Shortcuts open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <Palette
+        app="todo"
+        open={searching}
+        onOpenChange={setSearching}
+        commands={[
+          {
+            label: 'To-do',
+            options: [
+              { id: 'new-task', label: 'New task', icon: <Plus />, onSelect: startTask },
+              { id: 'new-list', label: 'New list', icon: <ListPlus />, onSelect: () => nameList(undefined) },
+              {
+                id: 'search',
+                label: 'Search tasks',
+                icon: <Search />,
+                keys: '/',
+                onSelect: () => searchRef.current?.focus(),
+              },
+              {
+                id: 'undo',
+                label: 'Undo',
+                icon: <Undo2 />,
+                keys: 'Mod+Z',
+                disabled: state.past.length === 0,
+                onSelect: () => travel('undo'),
+              },
+              { id: 'keys', label: 'Keyboard shortcuts', icon: <Keyboard />, onSelect: () => setShortcutsOpen(true) },
+            ],
+          },
+          {
+            label: 'Lists',
+            options: [...smartViews, ...lists].map(({ id, name }) => ({
+              id: `list-${id}`,
+              label: name,
+              icon: <List />,
+              onSelect: () => openView(id),
+            })),
+          },
+        ]}
+      />
     </AppShell>
   );
 }

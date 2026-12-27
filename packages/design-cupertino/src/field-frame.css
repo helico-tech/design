@@ -316,19 +316,21 @@
 
       block-size: var(--ui-control-md);
       padding-block-end: 0;
-      padding-inline: 7px 2px;
+      padding-inline: 10px 2px;
       border-radius: var(--_radius);
 
       &[data-size='xs'] {
         --_radius: calc(var(--ui-radius-sm) - 1px);
 
         block-size: var(--ui-control-xs);
+        padding-inline-start: 7px;
       }
 
       &[data-size='sm'] {
         --_radius: var(--ui-radius-sm);
 
         block-size: var(--ui-control-sm);
+        padding-inline-start: 8px;
       }
     }
 

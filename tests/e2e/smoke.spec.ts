@@ -60,6 +60,12 @@ for (const design of designs) {
             return { left: inner!.left - outer!.left, right: outer!.right - inner!.right };
           });
           expect(space.left).toBeGreaterThan(space.right + 40);
+        } else if (await page.locator('[data-slot="site-shell"]').isVisible()) {
+          // The website has a header in place of a sidebar: the name stands at the right and the buttons at the left.
+          const brand = await page.locator('[data-slot="site-shell-brand"]').boundingBox();
+          const actions = await page.locator('[data-slot="site-shell-actions"]').boundingBox();
+          expect(brand!.x).toBeGreaterThan(640);
+          expect(actions!.x + actions!.width).toBeLessThan(brand!.x);
         } else {
           const sidebar = await page.locator('[data-slot="sidebar"]').first().boundingBox();
           expect(sidebar?.x).toBeGreaterThan(640);
@@ -70,7 +76,7 @@ for (const design of designs) {
       test(`page ${id} cuts nothing off a table between a phone and a large screen`, async ({ page }) => {
         await open(page, `/${id}`, { design });
         /* oxlint-disable no-await-in-loop -- There is one window. */
-        for (const width of [768, 860, 1024, 1100]) {
+        for (const width of [768, 860, 1024, 1100, 1280]) {
           await page.setViewportSize({ width, height: 800 });
           // The bars and the panels find their places in a few steps.
           await expect
@@ -118,10 +124,27 @@ for (const design of designs) {
     });
 
     test('all components', async ({ page }) => {
-      // 20,000 elements: 4 to 7 seconds in WebKit on a computer that does nothing else.
-      test.slow();
       await open(page, '/kit', { design, embed: false });
-      await expect(page.locator('article')).toHaveCount(components.length);
+      await expect(page.getByRole('navigation', { name: 'Components' }).getByRole('link')).toHaveCount(
+        components.length,
+      );
+      await expectAccessible(page);
+    });
+
+    test('the page of a component is as long as what it shows, and goes to each part', async ({ page }) => {
+      await open(page, '/kit/separator', { design, embed: false });
+      const length = await page.evaluate(() => document.querySelector('.kit')?.scrollHeight ?? 0);
+      // The list of all components beside it is much longer than this.
+      expect(length).toBeLessThan(1400);
+      await open(page, '/kit/table', { design, embed: false });
+      const last = page.locator('.kit-panel > h3').last();
+      await expect(last).not.toBeInViewport();
+      await page
+        .getByRole('navigation', { name: 'On this page' })
+        .getByRole('button', { name: (await last.textContent()) ?? '', exact: true })
+        .click();
+      await expect(last).toBeInViewport();
+      await expectAccessible(page);
     });
 
     test('compare', async ({ page }) => {
@@ -138,7 +161,7 @@ test('an open list in a frame does not scroll the pages around it', async ({ pag
     await frame.locator('[data-slot="select-item"][data-selected]').waitFor();
   }
   const scrolled = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLIFrameElement>('.compare-frame iframe')].map(
+    [...document.querySelectorAll<HTMLIFrameElement>('.small-window iframe')].map(
       (frame) => frame.contentWindow?.scrollY,
     ),
   );

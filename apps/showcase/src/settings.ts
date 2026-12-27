@@ -58,10 +58,46 @@ export function addressOf(path: string, change: Readonly<Record<string, string |
 
 const changeEvent = 'showcase:address';
 
-export function navigate(address: string, { replace = false } = {}): void {
-  if (replace) history.replaceState(null, '', address);
-  else history.pushState(null, '', address);
+/** What scrolls when the switches stand above the page. Else it is the document, and the browser keeps the place itself. */
+const stage = (): Element | null => document.querySelector('.stage > [data-contained]');
+/** Of each step in the history, how far the stage was scrolled. */
+const places = new Map<number, number>();
+const stepNow = (): number => (history.state as { step?: number } | null)?.step ?? 0;
+let lastStep = 0;
+let arriving = false;
+
+export function navigate(address: string, { replace = false, arrive = false } = {}): void {
+  if (replace) history.replaceState(history.state, '', address);
+  else {
+    places.set(stepNow(), stage()?.scrollTop ?? 0);
+    lastStep += 1;
+    history.pushState({ step: lastStep }, '', address);
+  }
+  arriving = arrive;
   dispatchEvent(new Event(changeEvent));
+}
+
+/**
+ * Puts people where a browser puts them after a link: at the top of a new page, with the focus at its start. The way
+ * back leads to the place that they left.
+ */
+export function Arrival({ address }: { address: string }): null {
+  const known = React.useRef(address);
+  // A page that is still loading hides this too, and it runs again when the page is there.
+  React.useLayoutEffect(() => {
+    if (known.current === address && !arriving) return;
+    known.current = address;
+    const top = places.get(stepNow());
+    if (arriving) {
+      arriving = false;
+      (stage() ?? document.documentElement).scrollTop = 0;
+      document.querySelector('main')?.focus({ preventScroll: true });
+    } else if (top !== undefined) {
+      places.delete(stepNow());
+      stage()?.scrollTo(0, top);
+    }
+  });
+  return null;
 }
 
 function subscribe(onChange: () => void): () => void {
@@ -101,7 +137,7 @@ export function followLink(event: React.MouseEvent<HTMLAnchorElement>): void {
     return;
   }
   event.preventDefault();
-  navigate(event.currentTarget.pathname + event.currentTarget.search);
+  navigate(event.currentTarget.pathname + event.currentTarget.search, { arrive: true });
 }
 
 interface ShowcaseContextValue {

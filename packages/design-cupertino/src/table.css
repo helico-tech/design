@@ -120,6 +120,16 @@
         --_ground: var(--cup-row-stripe);
       }
 
+      /* The ring says which row the menu is about. */
+      &[data-popup-open] {
+        outline: 2px solid var(--ui-color-selection-cell);
+        outline-offset: -2px;
+
+        @media (forced-colors: active) {
+          outline-color: Highlight;
+        }
+      }
+
       &[data-tone='warning'] {
         --_name: var(--ui-color-warning-text);
       }

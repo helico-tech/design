@@ -156,4 +156,46 @@ describe.each(designs)('Pagination in $id', (design) => {
     expect(isShown(screen.getByText('Page 3'))).toBe(true);
     await expect.element(screen.getByRole('button', { name: 'Next page' })).toHaveAttribute('aria-disabled', 'true');
   });
+
+  test('leads on from a page before the first, and asks for no page without a size', async () => {
+    const onPageChange = vi.fn();
+    const screen = await renderIn(design, <Pagination page={-3} pageCount={3} onPageChange={onPageChange} />);
+    await expect
+      .element(screen.getByRole('button', { name: 'Previous page' }))
+      .toHaveAttribute('aria-disabled', 'true');
+    await screen.getByRole('button', { name: 'Next page' }).click();
+    expect(onPageChange.mock.calls).toEqual([[1]]);
+    await screen.unmount();
+    await renderIn(design, <Pagination page={2} total={40} pageSize={0} hasNext />);
+    expect(slot('pagination').textContent).not.toMatch(/NaN|Infinity|∞/);
+    expect(numbers()).toEqual([]);
+  });
+
+  test('keeps the focus when the link of the app is a component', async () => {
+    interface RouterLinkProps extends React.ComponentProps<'a'> {
+      to: number;
+      onGo: (to: number) => void;
+    }
+    function RouterLink({ to, onGo, onClick, children, ...props }: RouterLinkProps): React.ReactElement {
+      const go = (event: React.MouseEvent<HTMLAnchorElement>): void => {
+        onClick?.(event);
+        event.preventDefault();
+        onGo(to);
+      };
+      return (
+        <a {...props} href={`#p${to}`} onClick={go}>
+          {children}
+        </a>
+      );
+    }
+    function Routed(): React.ReactElement {
+      const [page, setPage] = React.useState(1);
+      return <Pagination page={page} pageCount={2} renderLink={(to) => <RouterLink to={to} onGo={setPage} />} />;
+    }
+    const screen = await renderIn(design, <Routed />);
+    await screen.getByRole('link', { name: 'Next page' }).click();
+    const next = screen.getByRole('link', { name: 'Next page' });
+    await expect.element(next).toHaveAttribute('aria-disabled', 'true');
+    await expect.element(next).toHaveFocus();
+  });
 });

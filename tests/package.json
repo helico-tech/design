@@ -5,9 +5,9 @@
   "description": "Contract, behaviour and page tests. Separate from ui because they need every design package.",
   "type": "module",
   "scripts": {
-    "test": "vitest run",
-    "e2e": "playwright test --grep-invert @shots",
-    "shots": "playwright test --grep @shots"
+    "test": "../tools/one-at-a-time.sh vitest run",
+    "e2e": "../tools/one-at-a-time.sh playwright test --grep-invert @shots",
+    "shots": "../tools/one-at-a-time.sh playwright test --grep @shots"
   },
   "dependencies": {
     "@helico-tech/design-build": "workspace:*",

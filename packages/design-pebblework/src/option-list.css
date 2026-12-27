@@ -92,6 +92,13 @@
       }
     }
 
+    /* All names start on one line, also the ones without a picture. */
+    [data-slot='option-list']:has([data-slot='option-icon'])
+      [data-slot='option']:not(:has(> [data-slot='option-icon']))
+      > [data-slot='option-text'] {
+      padding-inline-start: calc(var(--ui-icon-md) + 12px);
+    }
+
     [data-slot='option-label'] {
       text-wrap-style: pretty;
     }

@@ -30,6 +30,82 @@ async function paste(page: Page, text: string): Promise<void> {
 
 for (const design of designs) {
   test.describe(design, () => {
+    test('rename a list, delete it, and bring it back with its tasks', async ({ page }) => {
+      await open(page, '/todo', { design, list: 'today' });
+      const lists = page.getByRole('navigation', { name: 'Lists' });
+      const crew = lists.getByRole('button', { name: /^Crew/ });
+      await crew.click({ button: 'right' });
+      await page.getByRole('menuitem', { name: 'Rename' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Rename list' });
+      const name = dialog.getByRole('textbox', { name: 'Name' });
+      await expect(name).toHaveValue('Crew');
+      await name.fill('Orders');
+      await name.press('Enter');
+      await expect(dialog.getByText('There is a list with this name.')).toBeVisible();
+      await name.fill('People');
+      await name.press('Enter');
+      await expect(dialog).toBeHidden();
+      const people = lists.getByRole('button', { name: /^People/ });
+      await expect(people).toBeVisible();
+      await expect(crew).toHaveCount(0);
+
+      // The same without a second button of the mouse.
+      await people.click();
+      const tasks = await outline(page);
+      expect(tasks.length).toBeGreaterThan(5);
+      await page.getByRole('button', { name: 'Delete list' }).click();
+      await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
+      await expect(people).toHaveCount(0);
+      await page.getByRole('region', { name: 'Messages' }).getByRole('button', { name: 'Undo' }).click();
+      await expect(page.getByRole('heading', { level: 1, name: 'People' })).toBeVisible();
+      await seen(page).toEqual(tasks);
+
+      // New tasks need a place: the first list has no menu of its own.
+      await page.getByRole('button', { name: /^Inbox/ }).click();
+      await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Delete list' })).toHaveCount(0);
+    });
+
+    test('a deleted task comes back, and never something else', async ({ page }) => {
+      await open(page, '/todo', { design, list: 'orders' });
+      await page
+        .getByRole('button', { name: /^Details/ })
+        .first()
+        .click();
+      // With the words in the details.
+      const before = await outline(page);
+      const messages = page.getByRole('region', { name: 'Messages' });
+      await page.getByRole('button', { name: 'Delete task' }).click();
+      await messages.getByRole('button', { name: 'Undo' }).click();
+      await seen(page).toEqual(before);
+
+      // After another change that button would undo the change, so it goes away.
+      await page
+        .getByRole('button', { name: /^Details/ })
+        .first()
+        .click();
+      await page.getByRole('button', { name: 'Delete task' }).click();
+      await expect(messages.getByRole('button', { name: 'Undo' })).toBeVisible();
+      await page.getByRole('checkbox').last().click();
+      await expect(messages.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+    });
+
+    test('the palette knows the lists', async ({ page }) => {
+      await open(page, '/todo', { design, list: 'today' });
+      await page.getByRole('main').getByRole('textbox', { name: 'New task' }).focus();
+      await page.keyboard.press('ControlOrMeta+k');
+      const palette = page.getByRole('dialog');
+      await page.keyboard.type('krakvik');
+      await expect(palette.getByRole('option')).toHaveCount(1);
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('heading', { level: 1, name: 'Kråkvik' })).toBeVisible();
+      await expect(palette).toBeHidden();
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.keyboard.type('new list');
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('dialog', { name: 'New list' }).getByRole('textbox')).toBeFocused();
+    });
+
     test('write a list with the keyboard only', async ({ page }) => {
       await open(page, '/todo', { design, list: 'summer' });
       await expect(page.getByText(/^This list is empty/)).toBeVisible();

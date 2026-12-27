@@ -100,6 +100,8 @@ export interface UiStrings {
   resizeDetails: string;
   resizeSidebar: string;
   retry: string;
+  /** In the search field of a `CommandPalette`, when it shows the list of one command. */
+  search: string;
   /** In a list that a server fills. */
   searchFailed: string;
   /** The box above a `CheckboxGroup` that switches all of them. */
@@ -292,6 +294,7 @@ export const englishStrings: UiStrings = {
   resizeDetails: 'Resize details',
   resizeSidebar: 'Resize sidebar',
   retry: 'Try again',
+  search: 'Search',
   searchFailed: 'The search did not work',
   selectAll: 'Select all',
   columns: 'Columns',

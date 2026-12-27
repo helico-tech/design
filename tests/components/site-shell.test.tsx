@@ -1,4 +1,15 @@
-import { Button, Container, DesignProvider, Prose, SiteShell, type SiteShellProps, Text } from '@helico-tech/ui';
+import {
+  Button,
+  Checkbox,
+  Container,
+  DesignProvider,
+  DrawerClose,
+  Prose,
+  SiteAsideTrigger,
+  SiteShell,
+  type SiteShellProps,
+  Text,
+} from '@helico-tech/ui';
 import type * as React from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -40,6 +51,39 @@ describe.each(designs)('SiteShell in $id', (design) => {
     await expect.element(screen.getByRole('contentinfo').getByText('2026')).toBeVisible();
     await expect.element(screen.getByRole('link', { name: 'Stories' })).toHaveAttribute('aria-current', 'page');
     expect(slot('site-shell').getBoundingClientRect().height).toBeGreaterThanOrEqual(700);
+  });
+
+  test('has filters beside the page, and in a drawer when there is no room', async () => {
+    const aside = {
+      title: 'Filters',
+      children: <Checkbox label="Late" />,
+      footer: <DrawerClose>Show 48</DrawerClose>,
+    };
+    const children = (
+      <Container>
+        <SiteAsideTrigger>Filter</SiteAsideTrigger>
+        <Text>48 crossings</Text>
+      </Container>
+    );
+    await page.viewport(1300, 700);
+    const screen = await renderIn(design, site({ aside, children, sticky: true }));
+    const beside = slot('site-shell-aside');
+    await expect.element(screen.getByRole('complementary', { name: 'Filters' })).toBeVisible();
+    expect(beside.getBoundingClientRect().right).toBeLessThanOrEqual(
+      slot('site-shell-main').getBoundingClientRect().left + 0.5,
+    );
+    expect(getComputedStyle(slot('site-shell-aside-trigger')).display).toBe('none');
+
+    await page.viewport(390, 700);
+    await settle();
+    expect(getComputedStyle(beside).display).toBe('none');
+    const open = screen.getByRole('button', { name: 'Filter', exact: true });
+    await open.click();
+    const drawer = page.getByRole('dialog', { name: 'Filters' });
+    await expect.element(drawer.getByRole('checkbox', { name: 'Late' })).toBeVisible();
+    await drawer.getByRole('button', { name: 'Show 48' }).click();
+    await expect.poll(() => slots('drawer').length).toBe(0);
+    await expect.element(open).toHaveFocus();
   });
 
   test('leaves the lists of an article as they are', async () => {
@@ -249,5 +293,48 @@ describe.each(designs)('SiteShell in $id', (design) => {
     await expect.poll(() => slots('site-shell-contents-link')[0]!.getAttribute('aria-current')).toBe('location');
     await page.viewport(700, 700);
     await expect.poll(() => isShown(list)).toBe(false);
+  });
+
+  test('its drawers close when there is room for what is in them, and the keyboard goes on there', async () => {
+    const aside = { title: 'Filters', children: <Checkbox label="Late" /> };
+    const children = (
+      <Container>
+        <SiteAsideTrigger>Filter</SiteAsideTrigger>
+      </Container>
+    );
+    await page.viewport(360, 700);
+    const screen = await renderIn(design, site({ aside, children }));
+    await screen.getByRole('button', { name: 'Menu' }).click();
+    await expect.poll(() => slots('drawer').length).toBe(1);
+    await expect.poll(() => slot('drawer').contains(document.activeElement)).toBe(true);
+    await page.viewport(1300, 700);
+    await expect.poll(() => slots('drawer').length).toBe(0);
+    await expect.poll(() => slot('site-shell-nav').contains(document.activeElement)).toBe(true);
+    await page.viewport(360, 700);
+    await screen.getByRole('button', { name: 'Filter', exact: true }).click();
+    await expect.poll(() => slots('drawer').length).toBe(1);
+    await expect.poll(() => slot('drawer').contains(document.activeElement)).toBe(true);
+    await page.viewport(1300, 700);
+    await expect.poll(() => slots('drawer').length).toBe(0);
+    await expect.poll(() => slot('site-shell-aside').contains(document.activeElement)).toBe(true);
+  });
+
+  test('the button of the filters does what the app says first', async () => {
+    await page.viewport(390, 700);
+    const onClick = vi.fn((event: React.MouseEvent) => event.preventDefault());
+    const children = <SiteAsideTrigger onClick={onClick}>Filter</SiteAsideTrigger>;
+    const aside = { title: 'Filters', children: <Checkbox label="Late" /> };
+    const screen = await renderIn(design, site({ aside, children }));
+    await screen.getByRole('button', { name: 'Filter', exact: true }).click();
+    await settle();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(slots('drawer')).toHaveLength(0);
+  });
+
+  test('says its name once, also when a design writes it at the foot too', async () => {
+    const screen = await renderIn(design, site());
+    expect(slot('site-shell-footer-brand').textContent).toBe('Veldhaven');
+    await expect.element(screen.getByRole('contentinfo')).not.toHaveAccessibleDescription('Veldhaven');
+    expect(slot('site-shell-footer-brand').getAttribute('aria-hidden')).toBe('true');
   });
 });

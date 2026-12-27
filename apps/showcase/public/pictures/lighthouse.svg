@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>A lighthouse on a cliff</title>
+  <rect width="1600" height="900" fill="#f3d6b3"/>
+  <circle cx="420" cy="360" r="120" fill="#fbeedb"/>
+  <path d="M1060 200L0 40v230z" fill="#fff6e4" opacity=".6"/>
+  <path d="M0 520l240-60 210 40 260-70 330 70v60H0z" fill="#d99a7c" opacity=".7"/>
+  <rect y="540" width="1600" height="360" fill="#4b8291"/>
+  <path d="M0 610q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M-50 664q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M0 718q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M-50 772q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M0 826q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M-50 880q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0" fill="none" stroke="#b9dbe0" stroke-width="5" opacity="0.5"/>
+  <path d="M820 900q-10-140 60-210l60-160 120-50h330l210 90v330z" fill="#5c5046"/><path d="M880 690l60-160 120-50h330l210 90v60l-230-70h-280l-110 40-60 110z" fill="#6f8f63"/>
+  <path d="M1020 480l24-236h72l24 236z" fill="#f4efe6"/><path d="M1036 320h88l6 62h-100zM1026 424h108l6 56h-120z" fill="#c8553d"/>
+  <path d="M1030 226h100v18h-100z" fill="#23415c"/><path d="M1048 170h64v56h-64z" fill="#fbe3bd"/><path d="M1080 126l44 44h-88z" fill="#23415c"/>
+  <path d="M1180 480v-76l60-44 60 44v76z" fill="#f4efe6"/><path d="M1168 412l72-54 72 54-12 14-60-44-60 44z" fill="#c8553d"/><path d="M1224 432h32v48h-32z" fill="#23415c"/>
+  <path transform="translate(640 250) scale(0.9)" d="M-60-14Q-30-40 0 0 30-40 60-14" fill="none" stroke="#5c5046" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="translate(760 320) scale(0.6)" d="M-60-14Q-30-40 0 0 30-40 60-14" fill="none" stroke="#5c5046" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="translate(560 340) scale(0.5)" d="M-60-14Q-30-40 0 0 30-40 60-14" fill="none" stroke="#5c5046" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

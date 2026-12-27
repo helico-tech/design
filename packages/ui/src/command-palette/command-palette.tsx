@@ -7,7 +7,7 @@ import { LayerBoundary } from '../core/boundaries';
 import { hasContent } from '../core/has-content';
 import { usePlatform } from '../core/key-caps';
 import { matchesKeys } from '../core/keys';
-import { foldText, searchIn } from '../core/match';
+import { foldOnce, searchIn } from '../core/match';
 import { useControlled } from '../core/use-controlled';
 import { useDesign } from '../design/provider';
 import { Icon } from '../icons/icon';
@@ -80,7 +80,7 @@ function search(entries: readonly CommandEntry[], query: string): readonly Comma
   return searchIn(
     flatOptions(entries).map((item) => ({
       item,
-      texts: [item.label, item.description ?? '', ...(item.keywords ?? [])].map(foldText),
+      texts: foldOnce(item, ({ label, description = '', keywords = [] }) => [label, description, ...keywords]),
     })),
     query,
   );
@@ -101,10 +101,10 @@ export function CommandPalette({
   const { platform } = usePlatform();
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange);
   const toggle = React.useEffectEvent((event: KeyboardEvent) => {
-    if (!hotkey || event.defaultPrevented || event.repeat || !matchesKeys(event, hotkey, platform)) return;
-    // The browser has these keys too.
+    if (!hotkey || event.defaultPrevented || !matchesKeys(event, hotkey, platform)) return;
+    // The browser has these keys too, also while people hold them.
     event.preventDefault();
-    setOpen(!open);
+    if (!event.repeat) setOpen(!open);
   });
   React.useEffect(() => {
     document.addEventListener('keydown', toggle);
@@ -208,7 +208,7 @@ function Palette({
           ref={inputRef}
           data-slot="command-palette-input"
           aria-label={page?.label ?? strings.commandSearch}
-          placeholder={page ? undefined : (placeholder ?? strings.commandSearch)}
+          placeholder={page ? strings.search : (placeholder ?? strings.commandSearch)}
           onKeyDown={(event) => {
             // The commands are still those of the last question, so nobody means the first one.
             if (event.key === 'Enter' && state === 'loading') {

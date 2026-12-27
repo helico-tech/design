@@ -20,7 +20,14 @@
         z-index: -1;
         inset: 5px;
         border: var(--rp-line-thin) solid var(--ui-color-separator);
+        /* The heavy marks in the middle of each side, and the zones. */
+        --_m: linear-gradient(var(--ui-color-border-control) 0 0) no-repeat;
+
         background:
+          var(--_m) 50% 0 / 2px 20px,
+          var(--_m) 50% 100% / 2px 20px,
+          var(--_m) 0 50% / 20px 2px,
+          var(--_m) 100% 50% / 20px 2px,
           var(--_l) 12.5% 0 / 1px 100%,
           var(--_l) 25% 0 / 1px 100%,
           var(--_l) 37.5% 0 / 1px 100%,
@@ -262,6 +269,28 @@
       }
     }
 
+    /* A column of the sheet, up to its edge. */
+    [data-slot='site-shell-aside'] {
+      align-self: stretch;
+      box-sizing: border-box;
+      inline-size: 264px;
+      padding-block: 40px 32px;
+      padding-inline: var(--_side) var(--ui-space-lg);
+      border-inline-end: 1px solid var(--ui-color-border-control);
+      scrollbar-width: thin;
+    }
+
+    [data-slot='site-shell-aside-title'] {
+      padding-block-end: 6px;
+      color: var(--ui-color-text-secondary);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking-capitals);
+      line-height: 16px;
+      text-transform: uppercase;
+    }
+
     /* The list of parts beside the drawing. The part in view has the strip of what is chosen. */
     [data-slot='site-shell-contents'] {
       align-self: stretch;
@@ -347,10 +376,9 @@
     }
 
     [data-slot='site-shell-footer-content'] {
-      flex: 0 1 auto;
+      flex: 1 1 0;
       min-inline-size: 0;
       overflow: hidden;
-      border-inline-start: var(--rp-line-strong) solid var(--ui-color-border-control);
 
       > * {
         display: flex;
@@ -363,13 +391,30 @@
 
       @media (width < 44rem) {
         flex: 1 0 100%;
-        border-inline-start: 0;
 
         > * {
           flex: 1 0 auto;
           margin-block-start: -1px;
           border-block-start: 1px solid var(--ui-color-border-control);
         }
+      }
+    }
+
+    /* The name, in the letters of the title. It takes the room that the other cells leave. */
+    [data-slot='site-shell-footer-brand'] {
+      flex: 1 0 auto;
+      gap: 10px;
+      min-inline-size: 0;
+      color: var(--ui-color-brand-text);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+      line-height: var(--ui-leading-ui-lg);
+
+      @media (width < 44rem) {
+        flex: 1 0 100%;
+        box-sizing: border-box;
       }
     }
 
@@ -410,6 +455,10 @@
 
     /* Paper has a margin of its own. */
     @media print {
+      [data-slot='site-shell-footer-content'] > [data-slot='copy-button'] {
+        display: none;
+      }
+
       [data-slot='site-shell'] {
         padding: 0;
 

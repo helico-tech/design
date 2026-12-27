@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>A brass horn on the after deck</title>
+  <rect width="1600" height="900" fill="#35607a"/>
+  <circle cx="800" cy="450" r="400" fill="#3f7390"/><circle cx="800" cy="450" r="290" fill="#4a86a5"/>
+  <path d="M0 720h1600v180H0z" fill="#a8623f"/><path d="M0 780h1600M0 840h1600" stroke="#8a4d30" stroke-width="7"/>
+  <g fill="none" stroke="#e8a33d" stroke-width="42" stroke-linecap="round"><path d="M330 330h520q150 0 150 130t-150 130H600q-110 0-110-80t110-80h560"/><path d="M640 330v120M730 330v120M820 330v120" stroke-width="30"/></g>
+  <path d="M1120 410q150-20 240-150v340q-90-130-240-150z" fill="#f3c66b"/><ellipse cx="1360" cy="430" rx="38" ry="170" fill="#c98b3c"/><path d="M270 296h60v68h-60z" fill="#c98b3c"/>
+  <g fill="#f3c66b"><circle cx="640" cy="306" r="20"/><circle cx="730" cy="306" r="20"/><circle cx="820" cy="306" r="20"/></g>
+  <g fill="#fbe3bd"><path d="M1440 180v-90l60-16v84" fill="none" stroke="#fbe3bd" stroke-width="9"/><ellipse cx="1426" cy="182" rx="18" ry="13"/><ellipse cx="1486" cy="160" rx="18" ry="13"/><path d="M200 210v-90" stroke="#fbe3bd" stroke-width="9"/><ellipse cx="186" cy="212" rx="18" ry="13"/></g>
+</svg>

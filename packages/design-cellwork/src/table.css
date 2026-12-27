@@ -62,7 +62,7 @@
       }
     }
 
-    @container ui-table (inline-size >= 45rem) {
+    @container ui-table (inline-size >= 49rem) {
       [data-slot='table-grid'] [data-width='fill'] {
         inline-size: 26%;
       }
@@ -125,7 +125,7 @@
         text-align: end;
       }
 
-      @container ui-table (inline-size >= 45rem) {
+      @container ui-table (inline-size >= 49rem) {
         & [data-slot='meter-value'] > :first-child:not([data-slot='icon']) {
           margin-inline-start: calc(2 * var(--cw-cell));
         }
@@ -139,6 +139,13 @@
 
       &[data-pressable]:is(:has([data-slot='table-link']:active), [data-look='active']) {
         background: var(--ui-color-active);
+      }
+
+      /* The menu is about this row. */
+      &[data-popup-open] {
+        outline: 1px solid var(--ui-color-text);
+        outline-offset: -1px;
+        background: var(--ui-color-hover);
       }
 
       &[data-tone='warning'] {

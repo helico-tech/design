@@ -373,6 +373,39 @@
       "edge": 0.02
     }
   },
+  "dark/combobox.default.mini.normal": {
+    "ref": "0f80262f6a861997",
+    "score": 100,
+    "errors": {
+      "box": 0,
+      "radius": 0.06,
+      "fill": 0.02,
+      "detail": 0.1,
+      "edge": 0
+    }
+  },
+  "dark/combobox.default.regular.normal": {
+    "ref": "17bcdcb3d90c258a",
+    "score": 100,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0,
+      "detail": 0.09,
+      "edge": 0
+    }
+  },
+  "dark/combobox.default.small.normal": {
+    "ref": "765f7dfbd2d7dbf5",
+    "score": 99.88,
+    "errors": {
+      "box": 0,
+      "radius": 0.06,
+      "fill": 0.01,
+      "detail": 0.11,
+      "edge": 0
+    }
+  },
   "dark/label.body.regular.normal": {
     "ref": "fc3cc00320db5be6",
     "score": 100,
@@ -956,6 +989,17 @@
       "edge": 0.05
     }
   },
+  "dark/tabview.default.regular.normal": {
+    "ref": "5d8f8979d6a5ba97",
+    "score": 13.91,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0,
+      "detail": 1.04,
+      "edge": 0.71
+    }
+  },
   "dark/textfield.default.large.normal": {
     "ref": "d985c3cd3859e295",
     "score": 100,
@@ -1418,6 +1462,39 @@
       "edge": 0.04
     }
   },
+  "light/combobox.default.mini.normal": {
+    "ref": "a366dde1621a0766",
+    "score": 97.85,
+    "errors": {
+      "box": 0.07,
+      "radius": 0.16,
+      "fill": 0.04,
+      "detail": 0.19,
+      "edge": 0.01
+    }
+  },
+  "light/combobox.default.regular.normal": {
+    "ref": "03adf829ef56a242",
+    "score": 97.56,
+    "errors": {
+      "box": 0.06,
+      "radius": 0.13,
+      "fill": 0.05,
+      "detail": 0.21,
+      "edge": 0.01
+    }
+  },
+  "light/combobox.default.small.normal": {
+    "ref": "b3d1c61df561c6eb",
+    "score": 97.54,
+    "errors": {
+      "box": 0.07,
+      "radius": 0.18,
+      "fill": 0.05,
+      "detail": 0.21,
+      "edge": 0.01
+    }
+  },
   "light/label.body.regular.normal": {
     "ref": "fdcb30eb0a8cdf9a",
     "score": 100,
@@ -1860,7 +1937,7 @@
   },
   "light/spinner.determinate.small.normal": {
     "ref": "03829283b0abe7ca",
-    "score": 88.89,
+    "score": 88.9,
     "errors": {
       "box": 0,
       "radius": 0,
@@ -1999,6 +2076,17 @@
       "fill": 0.46,
       "detail": 0.84,
       "edge": 0.07
+    }
+  },
+  "light/tabview.default.regular.normal": {
+    "ref": "dd507a59fa4db4a7",
+    "score": 14.43,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0,
+      "detail": 1.2,
+      "edge": 0.7
     }
   },
   "light/textfield.default.large.normal": {

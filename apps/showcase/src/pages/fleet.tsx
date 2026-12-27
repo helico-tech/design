@@ -1,5 +1,4 @@
 import {
-  Accordion,
   AppShell,
   Avatar,
   AvatarGroup,
@@ -17,13 +16,12 @@ import {
   SidebarItem,
   SidebarSection,
   Stack,
-  type Status,
-  StatusIcon,
   type StatusProps,
   Table,
   type TableColumn,
   type TableSort,
   Tag,
+  Tabs,
   TagGroup,
   Text,
   TextField,
@@ -35,8 +33,11 @@ import {
   CircleSlash,
   Clock,
   Construction,
+  FilterX,
+  ListFilter,
   RefreshCw,
   Sailboat,
+  Search,
   Ship,
   TriangleAlert,
   Waves,
@@ -44,24 +45,16 @@ import {
 import * as React from 'react';
 import { flushSync } from 'react-dom';
 import { crew, ports, ships as ferries, today } from '../data/ferries';
-import { fleet, type FleetShip, isDue, needsHelp, type ShipState } from '../data/fleet';
+import { fleet, type FleetShip, isDue, needsHelp } from '../data/fleet';
 import { euros } from '../data/formats';
 import { pause } from '../data/pause';
 import { plainWords } from '../data/plain-words';
 import { followLink, useQueryState, useShowcase } from '../settings';
 import { AccountMenu, addressOfApp } from './parts/account';
+import { Palette } from './parts/palette';
 import { useSearchKey } from './parts/search-key';
+import { ShipStatus, states } from './parts/ship-link';
 
-/** The worst first: that is also the order when people sort by status. */
-const states: Record<ShipState, { sign: Status; text: string }> = {
-  broken: { sign: 'failed', text: 'Broken down' },
-  silent: { sign: 'failed', text: 'No signal' },
-  late: { sign: 'late', text: 'Late' },
-  sea: { sign: 'active', text: 'At sea' },
-  berth: { sign: 'ok', text: 'At berth' },
-  dock: { sign: 'off', text: 'Dry dock' },
-  retired: { sign: 'cancelled', text: 'Out of service' },
-};
 const ranks = Object.keys(states);
 
 /** The groups in the sidebar. The id is what the address says. */
@@ -87,11 +80,6 @@ const longDay: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', yea
 const sumOf = (ships: readonly FleetShip[], of: (ship: FleetShip) => number | null): number =>
   ships.reduce((sum, ship) => sum + (of(ship) ?? 0), 0);
 const idOf = ({ id }: FleetShip): string => id;
-
-function ShipStatus({ ship }: { ship: FleetShip }): React.ReactElement {
-  const { sign, text } = states[ship.state];
-  return <StatusIcon status={sign}>{ship.state === 'late' ? `${ship.delay} min late` : text}</StatusIcon>;
-}
 
 const columns: readonly TableColumn<FleetShip>[] = [
   {
@@ -199,46 +187,55 @@ function ShipDetails({ ship }: { ship: FleetShip | undefined }): React.ReactElem
           </Text>
         ) : null}
       </Stack>
-      {load ? (
-        <Meter
-          label={kind === 'Freighter' ? 'Cargo in tonnes' : 'Passengers'}
-          value={load.value}
-          max={load.max}
-          showValue="total"
-        />
-      ) : null}
-      {fuel === null ? null : (
-        <Meter
-          label="Fuel"
-          value={fuel * 100}
-          limits={{ warning: 30, danger: 15 }}
-          message={fuel <= 0.3 ? 'Take fuel before the next trip' : undefined}
-        />
-      )}
-      <DescriptionList
-        items={[
-          { label: 'Kind', value: <Badge appearance="outline">{kind}</Badge> },
-          { label: 'Position', value: ship.position },
-          { label: 'Home port', value: ship.home },
-          { label: 'Built', value: String(ship.built) },
-          { label: 'Cost in December', value: <FormattedNumber value={ship.cost} format={wholeEuros} /> },
-        ]}
-      />
-      <Accordion
+      <Tabs
         key={ship.id}
-        multiple
-        defaultValue={isDue(ship) ? ['service'] : []}
+        label={`About ${ship.name}`}
         items={[
           {
+            value: 'now',
+            label: 'Now',
+            panel: (
+              <Stack gap="lg">
+                {' '}
+                {load ? (
+                  <Meter
+                    label={kind === 'Freighter' ? 'Cargo in tonnes' : 'Passengers'}
+                    value={load.value}
+                    max={load.max}
+                    showValue="total"
+                  />
+                ) : null}
+                {fuel === null ? null : (
+                  <Meter
+                    label="Fuel"
+                    value={fuel * 100}
+                    limits={{ warning: 30, danger: 15 }}
+                    message={fuel <= 0.3 ? 'Take fuel before the next trip' : undefined}
+                  />
+                )}
+                <DescriptionList
+                  items={[
+                    { label: 'Kind', value: <Badge appearance="outline">{kind}</Badge> },
+                    { label: 'Position', value: ship.position },
+                    { label: 'Home port', value: ship.home },
+                    { label: 'Built', value: String(ship.built) },
+                    { label: 'Cost in December', value: <FormattedNumber value={ship.cost} format={wholeEuros} /> },
+                  ]}
+                />
+              </Stack>
+            ),
+          },
+          {
             value: 'crew',
-            title: 'Crew',
-            meta: `${ship.crew} on board`,
-            content: (
+            label: 'Crew',
+            count: ship.crew,
+            panel: (
               <Stack gap="md">
                 <AvatarGroup label="People on duty" people={[ship.captain, ...others].map((name) => ({ name }))} />
                 <DescriptionList
                   items={[
                     { label: 'Captain', value: <bdi>{ship.captain}</bdi> },
+                    { label: 'On board', value: <FormattedNumber value={ship.crew} /> },
                     { label: 'Needed', value: <FormattedNumber value={crewNeeded} /> },
                   ]}
                 />
@@ -247,9 +244,9 @@ function ShipDetails({ ship }: { ship: FleetShip | undefined }): React.ReactElem
           },
           {
             value: 'service',
-            title: 'Service',
-            meta: isDue(ship) ? <Badge tone="warning">Overdue</Badge> : undefined,
-            content: (
+            label: 'Service',
+            icon: isDue(ship) ? <CalendarClock aria-label="Overdue" /> : undefined,
+            panel: (
               <DescriptionList
                 items={[
                   {
@@ -257,6 +254,7 @@ function ShipDetails({ ship }: { ship: FleetShip | undefined }): React.ReactElem
                     value: <RelativeTime date={inspected} mode="date" format={longDay} timeZone="UTC" />,
                   },
                   { label: 'Every', value: '12 months' },
+                  { label: 'Now', value: isDue(ship) ? <Badge tone="warning">Overdue</Badge> : 'In order' },
                 ]}
               />
             ),
@@ -279,6 +277,7 @@ export default function Fleet(): React.ReactElement {
   const [state, setState] = useQueryState('state', '');
   const [busy, setBusy] = React.useState(false);
   const [detailsOpen, setDetailsOpen] = React.useState(shipId !== '');
+  const [searching, setSearching] = React.useState(false);
   const searchRef = React.useRef<HTMLInputElement>(null);
   useSearchKey(searchRef);
 
@@ -401,7 +400,7 @@ export default function Fleet(): React.ReactElement {
           onValueChange={setQuery}
         />
       }
-      account={<AccountMenu app="fleet" />}
+      account={<AccountMenu app="fleet" onCommands={() => setSearching(true)} />}
       actions={
         <ToolbarButton icon={<RefreshCw />} loading={isLoading} onClick={() => void load()}>
           Refresh
@@ -445,6 +444,56 @@ export default function Fleet(): React.ReactElement {
       windowState={settings.window}
     >
       <Stack gap="lg">{content}</Stack>
+      <Palette
+        app="fleet"
+        open={searching}
+        onOpenChange={setSearching}
+        commands={[
+          {
+            label: 'Fleet',
+            options: [
+              { id: 'refresh', label: 'Refresh', icon: <RefreshCw />, onSelect: () => void load() },
+              {
+                id: 'find',
+                label: 'Search ships',
+                icon: <Search />,
+                keys: '/',
+                onSelect: () => searchRef.current?.focus(),
+              },
+              {
+                id: 'show',
+                label: 'Show only',
+                icon: <ListFilter />,
+                keywords: ['filter', 'status'],
+                commands: groups.map(({ id, name, icon }) => ({
+                  id: `show-${id}`,
+                  label: name,
+                  icon,
+                  onSelect: () => setGroup(id),
+                })),
+              },
+              {
+                id: 'clear',
+                label: 'Clear all filters',
+                icon: <FilterX />,
+                disabled: filters.length === 0,
+                onSelect: clearAll,
+              },
+            ],
+          },
+          {
+            label: 'Ships',
+            options: all.map((one) => ({
+              id: `ship-${one.id}`,
+              label: one.name,
+              description: states[one.state].text,
+              keywords: [one.captain, one.home],
+              icon: <Ship />,
+              onSelect: () => open(one.id),
+            })),
+          },
+        ]}
+      />
     </AppShell>
   );
 }
