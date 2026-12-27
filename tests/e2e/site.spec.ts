@@ -35,8 +35,9 @@ for (const design of designs) {
       const last = stories.getByRole('heading', { level: 2 }).last().getByRole('link');
       const title = (await last.textContent())!;
       await last.focus();
+      // WebKit scrolls to it some time after it has the focus.
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
       const place = await page.evaluate(() => scrollY);
-      expect(place).toBeGreaterThan(0);
       await page.keyboard.press('Enter');
       await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
       await expect(page).toHaveTitle(`${title} - Veldhaven Ferries`);

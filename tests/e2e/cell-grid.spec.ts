@@ -79,23 +79,19 @@ for (const density of ['compact', 'regular', 'relaxed']) {
     await expect(async () => expect(await offTheLines(page)).toEqual([])).toPass({ timeout: 8000 });
   });
 
-  test(`cellwork, ${density}: letters are whole cells wide and controls whole half lines high`, async ({ page }) => {
-    // It opens every page, and other tests want the computer too.
-    test.slow();
-    let measured = 0;
-    for (const path of ['/departures', ...components.map(({ name }) => `/kit/${name}`)]) {
-      // oxlint-disable-next-line no-await-in-loop -- There is one page.
+  // A test for each page: all of them in one took longer than a small computer gives to a test.
+  for (const path of ['/departures', ...components.map(({ name }) => `/kit/${name}`)]) {
+    test(`cellwork, ${density}, ${path}: letters are whole cells wide and controls whole half lines high`, async ({
+      page,
+    }) => {
       await open(page, path, { design: 'cellwork', density });
-      let count = 0;
       // Until its font is there and in use, a page shows another one with other widths. On a busy computer that takes a while.
-      // oxlint-disable-next-line no-await-in-loop -- There is one page.
       await expect(async () => {
-        const found = await measure(page);
-        expect(found.wrong, path).toEqual([]);
-        ({ count } = found);
+        const { wrong, count } = await measure(page);
+        expect(wrong).toEqual([]);
+        // Some components have no words. The page of an app shows that the measuring works.
+        if (path === '/departures') expect(count).toBeGreaterThan(100);
       }).toPass({ timeout: 8000 });
-      measured += count;
-    }
-    expect(measured).toBeGreaterThan(500);
-  });
+    });
+  }
 }
