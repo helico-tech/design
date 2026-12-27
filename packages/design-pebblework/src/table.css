@@ -223,6 +223,26 @@
       }
     }
 
+    /* Room for the check of the chosen row, or the columns would move when people choose. */
+    [data-slot='table-row'][data-pressable] > [data-row-header] {
+      padding-inline-end: calc(var(--pb-cell-pad) + 18px);
+    }
+
+    /* The second sign of the chosen row. It takes no width of its own, so it never stands alone on a second line. */
+    [data-slot='table-link']::after {
+      display: inline-block;
+      inline-size: 12px;
+      block-size: 12px;
+      margin-inline: 6px -18px;
+      vertical-align: -1px;
+      clip-path: polygon(0 55%, 14% 41%, 36% 62%, 86% 12%, 100% 26%, 36% 90%);
+      content: '';
+    }
+
+    [data-slot='table-row'][data-selected] [data-slot='table-link']::after {
+      background: currentcolor;
+    }
+
     [data-slot='table-link'] {
       border-radius: var(--ui-radius-sm);
       cursor: pointer;
@@ -266,7 +286,7 @@
     }
 
     /* Rows as blocks: each is a stone. */
-    @container ui-table (inline-size < 30rem) {
+    @container ui-table (inline-size < 36rem) {
       [data-slot='table'][data-narrow='blocks'] > [data-slot='table-grid'] {
         > thead:has([data-slot='table-sort']) > tr {
           margin-block-end: var(--pb-gap);
@@ -350,7 +370,12 @@
       }
 
       [data-slot='table-body'] > :not(:last-child) > [data-slot='table-cell'] {
-        border-block-end: 1px solid GrayText;
+        border-block-end: 1px solid CanvasText;
+      }
+
+      [data-slot='table-row'][data-selected] [data-slot='table-link']::after {
+        background: CanvasText;
+        forced-color-adjust: none;
       }
 
       /* An outline of the row would lie below its cells. */

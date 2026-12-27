@@ -190,6 +190,7 @@
     --lb-nav-row: 26px;
     --ui-pane-padding: 12px;
     --ui-row: 36px;
+    --ui-row-sm: 24px;
   }
 
   [data-design='lampblack']:where([data-density='relaxed']) {

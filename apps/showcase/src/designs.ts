@@ -1,4 +1,5 @@
 import { createIcons, defineDesign, type DesignDefinition, type ShellLayout } from '@helico-tech/ui';
+import * as React from 'react';
 import { type DesignSource, designSources } from 'virtual:designs';
 
 export interface LoadedDesign {
@@ -54,24 +55,27 @@ function isDefinition(value: unknown): value is DesignDefinition {
   return typeof value === 'object' && value !== null && 'id' in value && 'icons' in value && 'options' in value;
 }
 
+async function load<Result>(
+  name: string,
+  part: (() => Promise<Result>) | undefined,
+  problems: string[],
+): Promise<Result | undefined> {
+  if (!part) {
+    problems.push(`${name} does not exist yet`);
+    return undefined;
+  }
+  try {
+    return await part();
+  } catch (error) {
+    problems.push(`${name}: ${error instanceof Error ? error.message : String(error)}`);
+    return undefined;
+  }
+}
+
+/** Without its styles: a page asks for those when it wears the design, or every page would load all of them. */
 async function loadDesign(source: DesignSource): Promise<LoadedDesign> {
   const problems: string[] = [];
-  const load = async <Result>(name: string, part?: () => Promise<Result>): Promise<Result | undefined> => {
-    if (!part) {
-      problems.push(`${name} does not exist yet`);
-      return undefined;
-    }
-    try {
-      return await part();
-    } catch (error) {
-      problems.push(`${name}: ${error instanceof Error ? error.message : String(error)}`);
-      return undefined;
-    }
-  };
-  // The styles contain the tokens. The token file alone is only needed while there are no styles.
-  const styles = await load('styles.css', source.styles);
-  if (styles === undefined) await load('tokens.gen.css', source.tokens);
-  const module = await load('index.ts', source.definition);
+  const module = await load('index.ts', source.definition, problems);
   // A package may export more than one definition. The one with the name of the package is the design.
   const definition = module?.[source.id];
   if (module && !isDefinition(definition)) problems.push(`index.ts has no export "${source.id}"`);
@@ -80,4 +84,29 @@ async function loadDesign(source: DesignSource): Promise<LoadedDesign> {
 
 export function loadDesigns(): Promise<LoadedDesign[]> {
   return Promise.all(designSources.map(loadDesign));
+}
+
+const styles = new Map<string, Promise<readonly string[]>>();
+
+/** Loads the styles of one design, once. The answer is what does not work yet. */
+export function loadStyles(id: string): Promise<readonly string[]> {
+  const source = designSources.find((one) => one.id === id);
+  const loadAll = async (): Promise<readonly string[]> => {
+    const problems: string[] = [];
+    // The styles contain the tokens. The token file alone is only needed while there are no styles.
+    const found = await load('styles.css', source?.styles, problems);
+    if (found === undefined) await load('tokens.gen.css', source?.tokens, problems);
+    return problems;
+  };
+  const loading = styles.get(id) ?? loadAll();
+  styles.set(id, loading);
+  return loading;
+}
+
+let allStyles: Promise<unknown> | undefined;
+
+/** For a page that shows designs inside each other. It waits until all of them have their styles. */
+export function useAllStyles(): void {
+  allStyles ??= Promise.all(designSources.map(({ id }) => loadStyles(id)));
+  React.use(allStyles);
 }

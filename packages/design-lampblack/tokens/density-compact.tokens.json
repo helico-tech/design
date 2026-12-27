@@ -1,5 +1,12 @@
 {
   "ui": {
+    "row-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
     "row": {
       "$type": "dimension",
       "$value": {

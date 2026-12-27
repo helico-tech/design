@@ -1,4 +1,4 @@
-import { Button, Collapsible } from '@helico-tech/ui';
+import { Accordion, Button, Collapsible } from '@helico-tech/ui';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
@@ -153,5 +153,33 @@ describe.each(designs)('Collapsible in $id', (design) => {
       [-1, 0],
       [0, 1],
     ]);
+  });
+
+  test.each([288, 256])('plain words without a space break in it at %d px', async (width) => {
+    const words = [
+      'Fahrgastinformationsanlagen'.repeat(4),
+      'https://harbour.example/logs/2026-12-26/veldhaven-sundholm?ship=zilvermeeuw',
+    ];
+    await renderIn(
+      design,
+      <div style={{ width }}>
+        {words.map((text) => (
+          <Collapsible key={text} title="Log" defaultOpen>
+            {text}
+          </Collapsible>
+        ))}
+        <Accordion
+          items={words.map((text) => ({ value: text, title: 'Log', content: text }))}
+          multiple
+          defaultValue={words}
+        />
+      </div>,
+    );
+    const range = document.createRange();
+    for (const content of slots('collapsible-content')) {
+      range.selectNodeContents(content);
+      expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(content.getBoundingClientRect().right + 0.5);
+    }
+    expect(slots('collapsible-panel').map((panel) => panel.scrollWidth - panel.clientWidth)).toEqual([0, 0, 0, 0]);
   });
 });

@@ -4,14 +4,14 @@
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     /* A bar of cells, as many as the value takes. */
     [data-slot='meter'] {
-      --_height: 16px;
+      --_height: 12px;
       --_fill: var(--ui-color-border);
       --_rest: var(--ui-color-border);
 
       column-gap: calc(2 * var(--cw-cell));
 
       &[data-size='sm'] {
-        --_height: 12px;
+        --_height: 8px;
       }
 
       &[data-tone='success'] {

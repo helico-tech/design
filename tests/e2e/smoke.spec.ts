@@ -67,6 +67,27 @@ for (const design of designs) {
         await expectAccessible(page);
       });
 
+      test(`page ${id} cuts nothing off a table between a phone and a large screen`, async ({ page }) => {
+        await open(page, `/${id}`, { design });
+        /* oxlint-disable no-await-in-loop -- There is one window. */
+        for (const width of [768, 860, 1024, 1100]) {
+          await page.setViewportSize({ width, height: 800 });
+          // The bars and the panels find their places in a few steps.
+          await expect
+            .poll(
+              () =>
+                page.evaluate(() =>
+                  [...document.querySelectorAll('[data-slot="table"], [data-slot="meter-value"]')]
+                    .filter((part) => part.scrollWidth > part.clientWidth + 1)
+                    .map((part) => part.getAttribute('data-slot')),
+                ),
+              { message: `${width} px` },
+            )
+            .toEqual([]);
+        }
+        /* oxlint-enable no-await-in-loop */
+      });
+
       for (const width of [320, 390, 860]) {
         test(`page ${id} fits in ${width} px`, async ({ page }) => {
           await page.setViewportSize({ width, height: 700 });
@@ -120,6 +141,41 @@ test('an open list in a frame does not scroll the pages around it', async ({ pag
     ),
   );
   expect(scrolled).toEqual(designs.map(() => 0));
+});
+
+test('a press with a key or the middle button anywhere in a row opens one tab', async ({ page, context }) => {
+  await open(page, '/kit/table', { design: designs[0] ?? '' });
+  const table = page.getByRole('table', { name: 'Überfahrten' });
+  const row = table.getByRole('row').filter({ hasText: '17:40' });
+  const words = row.getByRole('cell').first();
+  /* oxlint-disable no-await-in-loop -- One tab after the other. */
+  for (const how of [{ modifiers: ['ControlOrMeta' as const] }, { button: 'middle' as const }]) {
+    const opened = context.waitForEvent('page');
+    await words.click({ ...how, position: { x: 4, y: 4 } });
+    const tab = await opened;
+    await expect(tab).toHaveURL(/#1740-sundholm$/);
+    expect(context.pages()).toHaveLength(2);
+    await tab.close();
+  }
+  /* oxlint-enable no-await-in-loop */
+  await expect(page).not.toHaveURL(/#/);
+});
+
+test('a page loads the styles of one design', async ({ page }) => {
+  const [first = '', second = ''] = designs;
+  const loaded = async (): Promise<string[]> => {
+    const css = await page.evaluate(() =>
+      [...document.styleSheets].flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText)).join(''),
+    );
+    const names = css.matchAll(/@scope \(\[data-design=["'](\w+)["']\]\)/g);
+    return [...new Set(Array.from(names, ([, name = '']) => name))].toSorted();
+  };
+  await open(page, '/departures', { design: second });
+  expect(await loaded()).toEqual([second]);
+  // One that shows them inside each other has them all.
+  await open(page, '/kit/design-root', { design: first });
+  await expect(page.getByRole('heading', { level: 1, name: 'design-root' })).toBeVisible();
+  expect(await loaded()).toEqual([...designs].toSorted());
 });
 
 test('the switcher changes the design and keeps the page', async ({ page }) => {

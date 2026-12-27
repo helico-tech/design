@@ -82,6 +82,9 @@
     }
 
     [data-slot='meter-indicator'] {
+      /* Never less than a line when there is something, and nearly full is not full. */
+      min-inline-size: min(4px, var(--ui-part, 0) * 9999px);
+      max-inline-size: calc(100% - min(4px, (1 - var(--ui-part, 0)) * 9999px));
       border-radius: inherit;
       background: var(--_fill);
       transition: inline-size var(--ui-duration-base) var(--ui-ease-standard);

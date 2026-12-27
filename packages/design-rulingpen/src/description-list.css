@@ -2,6 +2,8 @@
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
     /* The parts list of a drawing: a small name, a value, and a thin line below each. */
     [data-slot='description-list'] {
+      column-gap: var(--ui-space-md);
+
       &[data-layout='columns'] {
         column-gap: var(--ui-space-xl);
       }

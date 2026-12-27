@@ -76,7 +76,12 @@ const groups: readonly { id: string; name: string; icon: React.ReactElement; has
 ];
 
 const wholeEuros: Intl.NumberFormatOptions = { ...euros, maximumFractionDigits: 0 };
-const shortDay: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+/** The year only when it is not the one of today, which leaves the columns their room. */
+const shortDay = (day: string): Intl.DateTimeFormatOptions => ({
+  day: 'numeric',
+  month: 'short',
+  year: day.startsWith('2026') ? undefined : 'numeric',
+});
 const longDay: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' };
 
 const sumOf = (ships: readonly FleetShip[], of: (ship: FleetShip) => number | null): number =>
@@ -111,6 +116,8 @@ const columns: readonly TableColumn<FleetShip>[] = [
     header: 'Position',
     cell: ({ position }) => position ?? <FormattedNumber value={null} />,
     sortBy: ({ position }) => position,
+    // The details say it too.
+    hideBelow: 'md',
   },
   {
     id: 'load',
@@ -131,7 +138,7 @@ const columns: readonly TableColumn<FleetShip>[] = [
   {
     id: 'inspected',
     header: 'Inspected',
-    cell: ({ inspected }) => <RelativeTime date={inspected} mode="date" format={shortDay} timeZone="UTC" />,
+    cell: ({ inspected }) => <RelativeTime date={inspected} mode="date" format={shortDay(inspected)} timeZone="UTC" />,
     sortBy: ({ inspected }) => inspected,
     align: 'end',
     hideBelow: 'lg',
@@ -142,7 +149,7 @@ const columns: readonly TableColumn<FleetShip>[] = [
     cell: ({ cost }) => <FormattedNumber value={cost} format={wholeEuros} />,
     sortBy: ({ cost }) => cost,
     align: 'end',
-    hideBelow: 'md',
+    hideBelow: 'lg',
     footer: (ships) => <FormattedNumber value={sumOf(ships, ({ cost }) => cost)} format={wholeEuros} />,
   },
 ];

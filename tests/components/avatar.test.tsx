@@ -87,4 +87,19 @@ describe.each(designs)('Avatar in $id', (design) => {
     expect(slots('avatar')).toHaveLength(0);
     expect(slot('avatar-more').textContent).toBe('+1.504nog 1.504');
   });
+
+  test('what an app knows more about people does not end up in the page', async () => {
+    const people = ['Ines', 'Tomasz'].map((name, place) => ({ name, id: `${place}`, role: 'captain', hidden: true }));
+    const screen = await renderIn(design, <AvatarGroup label="Crew" people={people} />);
+    await expect.element(screen.getByRole('img', { name: 'Ines' })).toBeVisible();
+    for (const one of slots('avatar')) expect(one.matches('[id], [hidden], [role="captain"]')).toBe(false);
+  });
+
+  test.each(['xs', 'sm', 'md', 'lg', 'xl'] as const)('a large number of others is not cut, %s', async (size) => {
+    const people = Array.from({ length: 10_003 }, (_, place) => ({ name: `Passenger ${place}` }));
+    await renderIn(design, <AvatarGroup label="On board" people={people} max={3} size={size} />, { locale: 'de-DE' });
+    const more = slot('avatar-more');
+    expect(more.textContent).toContain('+10.001');
+    expect(more.scrollWidth).toBeLessThanOrEqual(more.clientWidth);
+  });
 });

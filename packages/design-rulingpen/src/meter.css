@@ -91,6 +91,9 @@
     }
 
     [data-slot='meter-indicator'] {
+      /* Never less than a line when there is something, and nearly full is not full. */
+      min-inline-size: min(5px, var(--ui-part, 0) * 9999px);
+      max-inline-size: calc(100% - min(5px, (1 - var(--ui-part, 0)) * 9999px));
       block-size: 0;
       margin-block-start: calc((var(--_tick) - var(--_bar)) / 2);
       border-block-start: var(--_bar) solid var(--_ink);

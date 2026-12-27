@@ -105,10 +105,11 @@ interface BadgeProps extends React.ComponentProps<'span'> {
 ### 4.2 Tag, TagGroup
 
 A value that people give, filter by or take away. The words are a button only with `onClick`, and the cross is a button
-beside it, never inside it. Delete and Backspace do the same as the cross; a key that people hold removes one. In a group the
-focus goes to the same button of the next tag, else of the one before it, else to the group, also when the tag goes much later
-because a server had to answer. `selected` says `aria-pressed`, so it needs `onClick`. With `onClick`, `aria-*` goes to the
-button.
+beside it, never inside it. Delete and Backspace do the same as the cross; a key that people hold removes one. In a group
+the focus goes to the same button of the next tag, else of the one before it, else to the group, also when the tag goes much
+later because a server had to answer. When the whole group goes, the focus goes on to what comes next in the page
+(`core/focus.ts`, also in `Banner` and `EmptyState`). `selected` says `aria-pressed`, so it needs `onClick`. With `onClick`,
+`aria-*` goes to the button.
 
 ```ts
 interface TagProps extends Omit<React.ComponentProps<'span'>, 'children' | 'color' | 'onClick'> {
@@ -131,9 +132,10 @@ interface TagGroupProps extends Omit<React.ComponentProps<'div'>, 'aria-label'> 
 - States: hover, active, focus, disabled, selected
 - Attributes: `color`. A design may ignore them
 - The same everywhere: group wraps, with rows so far apart that no cross covers another (a design with higher tags can set a
-  smaller `row-gap`: height of the tag plus gap is at least `--ui-target-size`); the words are cut, the cross never. The box of `tag-remove` is as
-  large as `--ui-target-size` and adds nothing to the height of the tag, so it can be higher than the tag: draw hover and
-  focus on its icon, or on a `::before` of the size that you want. `tag-button::after` is the place that a finger can hit.
+  smaller `row-gap`: height of the tag plus gap is at least `--ui-target-size`); the words are cut, the cross never. The box
+  of `tag-remove` is as large as `--ui-target-size` and adds nothing to the height of the tag, so it can be higher than the
+  tag: draw hover and focus on its icon, or on a `::before` of the size that you want. `tag-button::after` is the place that
+  a finger can hit.
 - Designs: colour comes from `--ui-category-*` (part 2). Cup: rounded box of the control. Swi and Lam: pill with a dot. Peb:
   height of `control-xs`, corner 0.3 of it. Rul: box of 24 with a strip of 8 px in the colour. Cel: a square of one cell and
   the word. `selected` must also show without colour: a check, a border or a plate.
@@ -144,7 +146,8 @@ interface TagGroupProps extends Omit<React.ComponentProps<'div'>, 'aria-label'> 
 
 A shape, a colour and a word. Work: `backlog`, `todo`, `active`, `review`, `done`, `cancelled`. Level: `ok`, `late`,
 `failed`, `off`. The table in `core/status.ts` gives each its tone, icon and word. Without visible words the word is hidden
-text. `label` is what people hear, also in place of words that they see (`+35`). `status` is an attribute and not an axis, because the glyph tells one from the other.
+text. `label` is what people hear, also in place of words that they see (`+35`). `status` is an attribute and not an axis,
+because the glyph tells one from the other.
 
 ```ts
 interface StatusIconProps extends React.ComponentProps<'span'> {
@@ -163,7 +166,9 @@ interface StatusIconProps extends React.ComponentProps<'span'> {
 - The same everywhere: mark of `icon-md` (`sm`: `icon-sm`), the words on the baseline of the text around it.
 - Designs: Cup and Swi: a dot is not enough, keep the shapes. Lam: circle that fills. Peb: soft shapes of its own for the
   mark, `--pb-status-stone` where the mark stands on a stone. Rul: line icons. Cel: ● good, ▲ look, ✕ wrong, ◇ off, ◆
-  information (drawn in `icons.tsx`). Other shapes go in `icons` of the design, not in CSS.
+  information (drawn in `icons.tsx`). Cancelled is a circle with a line through it, because the cross is what failed. Rul: a
+  triangle is danger, a pencil is a warning, so nobody has to tell them apart by colour. Other shapes go in `icons` of the
+  design, not in CSS.
 - Tests that are there: every status has another word and another shape (six designs), own words, own tone.
 - Left out: a mark that shows a percentage (that is `Progress` with `shape="ring"`).
 
@@ -171,7 +176,8 @@ interface StatusIconProps extends React.ComponentProps<'span'> {
 
 An amount in a range. `limits` turns the tone; when `danger` is below `warning`, little is bad. A tone other than neutral
 always has a glyph beside the value, and its word or `message` is part of `aria-valuetext`. A percentage is rounded down, so
-639 of 640 is 99%. Without a visible label it needs `aria-label` (an app that forgets it gets an unnamed meter: axe finds
+639 of 640 is 99%. A value that is no number is empty, neutral and a dash, and people hear "No value"; a `max` that is no
+number is left out. Without a visible label it needs `aria-label` (an app that forgets it gets an unnamed meter: axe finds
 it).
 
 ```ts
@@ -202,19 +208,21 @@ interface MeterProps extends Omit<
 - Attributes: `labelled`. A design may ignore them
 - The same everywhere: label and value above the line, or the value after the line without a label (tables). With a label it
   is a flex box and not a grid: the value goes below a label whose longest word has no room beside it. Give the spaces with
-  `gap` on `meter`, never with margins on the parts. The line gets `--ui-part` from 0 to 1. The indicator has the width `--ui-part * 100%`.
-- Designs: **bar, blocks or a dimension line is CSS on `meter-track` and `meter-indicator` only.** Cup: bar 6 high (small 3),
-  `--cup-slider-rest` and `--cup-slider-fill`. Swi: 8 px. Lam: 4 px. Peb: two stones with 2 px between, 8 high. Rul:
-  dimension line, end marks on the track, a bar of 5 px. Cel: whole cells of 8 px, `round(up, calc(var(--ui-part) * 100%),
-  8px)`, the rest dots. In forced colours the indicator needs a border or `CanvasText`.
+  `gap` on `meter`, never with margins on the parts. The line gets `--ui-part` from 0 to 1. The indicator has the width
+  `--ui-part * 100%`.
+- Designs: **bar, blocks or a dimension line is CSS on `meter-track` and `meter-indicator` only.** Cup: bar 6 high (small 3)
+  with an edge, `--cup-slider-rest` and `--cup-slider-fill`. Swi: 8 px. Lam: 4 px. Peb: two stones with 2 px between, 8 high
+  (small 6). Rul: dimension line, end marks on the track, a bar of 5 px. Cel: whole cells of 8 px, 12 high (small 8),
+  `round(up, calc(var(--ui-part) * 100%), 8px)`, the rest dots. In a table all lines begin and end below each other, and as
+  blocks they are 12 rem at most. In forced colours the indicator needs a border or `CanvasText`.
 - Tests that are there: both texts are the same, language, range and no range, both directions of `limits`, message, label is
   visible.
 - Left out: marks on the line, several values in one meter (a chart).
 
 ### 4.5 Progress
 
-How far a task is; `null` when nobody knows, and so is something that is no number, such as 0 of 0. A ring is an SVG with `pathLength=1` and the attribute `stroke-dasharray`, so no
-content policy blocks it.
+How far a task is; `null` when nobody knows, and so is something that is no number, such as 0 of 0. A ring is an SVG with
+`pathLength=1` and the attribute `stroke-dasharray`, so no content policy blocks it.
 
 ```ts
 interface ProgressProps extends Omit<
@@ -237,8 +245,8 @@ interface ProgressProps extends Omit<
 - Axes: `shape` bar, ring; `size` md, sm, lg (the first is the default)
 - States: complete, indeterminate
 - Attributes: `labelled`, `progressing`. A design may ignore them
-- The same everywhere: a bar as `Meter`; a ring left of its words, `icon-md` large until a design says more. The ring starts at
-  the top.
+- The same everywhere: a bar as `Meter`; a ring left of its words, `icon-md` large until a design says more. The ring starts
+  at the top.
 - Designs: stroke, width and size of the ring, the way it moves without a value. Movement uses `--ui-duration-*`; without
   movement the design shows a still pattern (Cup and Rul: hatching). Cup: 6 high (3 small). Rul: box of 10 px, hatched. Cel:
   as `Meter`.
@@ -271,8 +279,9 @@ interface SpinnerProps extends React.ComponentProps<'span'> {
 
 ### 4.7 Skeleton
 
-The place of what comes. A line is `1lh` high, so it is as high as a line of text. With `children` it has exactly the size of
-the real thing, which is inert and invisible. A circle without `children` is as high as a line. It says nothing to a screen reader: the part that loads has `aria-busy`.
+The place of what comes. A line is `1lh` high, so it is as high as a line of text. With `children` it has exactly the size
+of the real thing, which is inert and invisible. A circle without `children` is as high as a line. It says nothing to a
+screen reader: the part that loads has `aria-busy`.
 
 ```ts
 interface SkeletonProps extends Omit<React.ComponentProps<'span'>, 'children'> {
@@ -297,7 +306,7 @@ interface SkeletonProps extends Omit<React.ComponentProps<'span'>, 'children'> {
 ### 4.8 Avatar, AvatarGroup
 
 Picture, else first letters of the first and last word (one letter in Arabic script). `color="auto"` gives a name always the
-same colour. `decorative` when the name stands beside it.
+same colour. `decorative` when the name stands beside it. What else an app knows about `people` stays out of the page.
 
 ```ts
 interface AvatarProps extends Omit<React.ComponentProps<typeof BaseAvatar.Root>, 'children' | 'render'> {
@@ -321,16 +330,18 @@ interface AvatarGroupProps extends Omit<React.ComponentProps<'ul'>, 'aria-label'
 - Axes: `size` md, xs, sm, lg, xl; `shape` circle, square (the first is the default)
 - States: none
 - Attributes: `color`. A design may ignore them
-- The same everywhere: centred, picture fills it.
+- The same everywhere: centred, picture fills it. `avatar-more` grows with its number: +9.999 is not cut.
 - Designs: the sizes xs to xl, about 16, 20, 28, 40 and 64; round and square (Cel: always square, `shape` changes the frame;
-  the axis must change something). The group: overlap and the ring between two. Rul: balloon of 28. Forced colours: a border.
+  the axis must change something). The group: a ring between two, and an overlap of 2 px at most, and none on small ones and
+  squares, or the next one lies on the letters. Rul: balloon of 28. Forced colours: a border.
 - Tests that are there: letters, name once, picture that fails, count in a group and never "1 more".
 - Left out: presence dot (put a `StatusIcon` beside it), editing a picture.
 
 ### 4.9 Banner
 
 A message about a page or a part, never about one field. Icon and a hidden word say the tone. `danger` is an `alert`, the
-others a `status`; `live={false}` when it is always there. A live region is only heard when it comes into a page that is
+others a `status`; `live={false}` when it is always there. When its cross or a button in it takes it away, the focus goes on
+to what comes next, unless the app put it elsewhere. A live region is only heard when it comes into a page that is
 already there.
 
 ```ts
@@ -346,12 +357,13 @@ interface BannerProps extends Omit<React.ComponentProps<'div'>, 'title'> {
 }
 ```
 
-- Slots: `banner`, `banner-icon`, `banner-body`, `banner-content`, `banner-title`, `banner-description`, `banner-actions`, `banner-dismiss`
+- Slots: `banner`, `banner-icon`, `banner-body`, `banner-content`, `banner-title`, `banner-description`, `banner-actions`,
+  `banner-dismiss`
 - Axes: `tone` info, success, warning, danger, neutral; `placement` section, page (the first is the default)
 - States: none
 - The same everywhere: icon, words, buttons, cross in one line; the buttons go below when the words would have less than
   about 14 em, and the icon and the cross stay beside the title. Give the space between the parts with `gap` on `banner`:
-  `banner-body` takes it over. Nothing sticks out at 200 px.
+  `banner-body` takes it over. Nothing sticks out at 200 px. A long button gets a second line and is not cut.
 - Designs: Cup: tint with a line. Swi: tint, corner 8. Lam: line and icon. Peb: a stone in the tint. Rul: frame with a
   hatched strip. Cel: one cell in the tone. `page` goes from edge to edge without corners.
 - Tests that are there: words, role, cross, narrow with long words.
@@ -359,8 +371,9 @@ interface BannerProps extends Omit<React.ComponentProps<'div'>, 'title'> {
 
 ### 4.10 EmptyState
 
-Why there is nothing and what to do. `kind` brings an icon, and `icon={null}` leaves it out; `error` is an `alert`; `onRetry` adds the button in front.
-`level` makes the title a heading.
+Why there is nothing and what to do. `kind` brings an icon, and `icon={null}` leaves it out; `error` is an `alert`;
+`onRetry` adds the button in front. `level` makes the title a heading. When its button takes it away, the focus goes to what
+came in its place. A finger does not land in a field that way, because the keys of a phone would open.
 
 ```ts
 interface EmptyStateProps extends Omit<React.ComponentProps<'div'>, 'title'> {
@@ -400,8 +413,11 @@ browser.
 
 **Behaviour.** Sort buttons in the head, `aria-sort` on the column that sorts, ascending first. Missing values last in both
 directions. `sortRows={false}` for a server. With `rowHref` or `onRowPress` the name of the row is a real link or button; a
-press elsewhere in the row is sent to it with the same keys (Command opens a new window). A press on anything that can have
-the focus, in a popup, or while text in that row is selected does nothing. A middle click works only on the link itself.
+press elsewhere in the row is sent to it with the same keys. On a row with `rowHref`, Command, Control, Shift and the middle
+button open a new tab with `window.open`, because Firefox does not open one for a click that code makes. `onRowPress` hears
+the first three and can stop them; it does not hear the middle button, as on a link. A press on anything that can have the
+focus, in a popup, or while text in that row is selected does nothing. `aria-*` of the app goes to the `table`, other props
+to the box around it.
 Choosing a row draws two rows again, also when the app gives a new `onRowPress` or `sort` each time.
 
 **Keyboard.** Tab goes through the head, then the link and the controls of each row. No arrow keys: that is a grid, for
@@ -413,11 +429,12 @@ so give the row a `StatusIcon` in a column with `aside`.
 **Loading.** Without rows: five rows of `Skeleton` with the right height. With rows: the old ones stay, `data-loading` on the
 table. **Empty**: `empty`, else an `EmptyState` with "Nothing here yet".
 
-**Phone.** `hideBelow` leaves columns out below 60, 45 and 30 rem of the table itself (container queries, so also from a
-server). Below 30 rem rows become blocks: name and `aside` in the first line, then a line per value with the name of its
-column; the head keeps only its sort buttons. A column with `hideBelow` stays away there too. `narrow="table"` keeps the
-columns. **No room.** Whenever the columns are wider than the table, it gets `data-wide` and scrolls sideways by itself, and
-the head then does not stay with the page. This needs React: the HTML of a server alone lets the page scroll.
+**Phone.** `hideBelow` leaves columns out below 60, 45 and 36 rem of the table itself (container queries, so also from a
+server). Below 36 rem rows become blocks, because between 30 and 36 rem the usual columns did not fit in any design: name
+and `aside` in the first line, then a line per value with the name of its column; the head keeps only its sort buttons. A
+column with `hideBelow` stays away there too. `narrow="table"` keeps the columns. **No room.** Whenever the columns are
+wider than the table, it gets `data-wide` and scrolls sideways by itself, and the head then does not stay with the page.
+This needs React: the HTML of a server alone lets the page scroll.
 
 ```ts
 interface TableSort {
@@ -463,8 +480,8 @@ interface TableProps<Row> extends Omit<React.ComponentProps<'div'>, 'aria-label'
   `table-cell`, `table-link`, `table-foot`, `table-empty`
 - Axes: `align` start, end; `tone` neutral, warning, danger (the first is the default)
 - States: hover, active, focus, selected, loading, struck
-- Attributes: `row-height`, `narrow`, `fill`, `sticky`, `wide`, `hide-below`, `width`, `row-header`, `aside`, `label`, `sorted`,
-  `pressable`. A design may ignore them
+- Attributes: `row-height`, `narrow`, `fill`, `sticky`, `wide`, `hide-below`, `width`, `row-header`, `aside`, `label`,
+  `sorted`, `pressable`. A design may ignore them
 - The same everywhere: all of the above, row height `--ui-table-row` from `rowHeight` (default `--ui-row`), sticky head at
   `--ui-sticky-offset`, alignment, 40% for a column with `fill`.
 - Designs: padding of cells, lines, head, foot, hover, selected, struck. The head must have an opaque ground, or rows show
@@ -482,7 +499,8 @@ interface TableProps<Row> extends Omit<React.ComponentProps<'div'>, 'aria-label'
 
 ### 5.2 DescriptionList
 
-Facts about one thing, as a `dl`. 0 is a value; nothing is a dash with a hidden "No value". `struck` says why.
+Facts about one thing, as a `dl`. 0 is a value; nothing is a dash with a hidden "No value". `struck` says why, also when
+there is no value.
 
 ```ts
 interface DescriptionListItem extends StatusProps {
@@ -501,8 +519,9 @@ interface DescriptionListProps extends Omit<React.ComponentProps<'dl'>, 'childre
   `description-list-action`
 - Axes: `layout` rows, stacked, columns; `tone` neutral, warning, danger (the first is the default)
 - States: empty, struck
-- The same everywhere: label 40%, value, button at the end; a button does not move the value. `stacked` and `columns` put the
-  value below.
+- The same everywhere: all rows share their columns (`subgrid`). The labels are as wide as the longest one, 40% at most, so
+  the values begin below each other. A button stands at the end and takes no room from rows without one. A long date goes on
+  below. `stacked` and `columns` put the value below.
 - Designs: space, colour of the label, lines (Rul: ruled rows of 32), numbers in mono (Rul).
 - Tests that are there: 0, empty, struck, long words at 240 px, straight values.
 - Left out: copying a value, editing in place (use a field).
@@ -510,13 +529,14 @@ interface DescriptionListProps extends Omit<React.ComponentProps<'dl'>, 'childre
 ### 5.3 FormattedNumber
 
 Any `Intl.NumberFormat` in the language of the page. `total` writes "512 of 640" with the string `ofTotal`, which may put the
-whole first.
+whole first. No value and `NaN` are a dash; without a `total` that is a number only the value shows. A loss that rounds to
+nothing is 0 and not -0.
 
 ```ts
 interface FormattedNumberProps extends Omit<React.ComponentProps<'span'>, 'children'> {
   value: number | null | undefined;
   format?: Intl.NumberFormatOptions;
-  total?: number;
+  total?: number | null;
   locale?: string;
 }
 ```
@@ -532,7 +552,8 @@ interface FormattedNumberProps extends Omit<React.ComponentProps<'span'>, 'child
 ### 5.4 RelativeTime
 
 One clock for the page, every 30 seconds and when the tab comes back. Under a minute is "now"; from 7 days on it is a date.
-`now` fixes the clock, for the showcase and pictures. The HTML of a server is put right before the first paint, without a
+`now` fixes the clock, for the showcase and pictures; one that is no time is ignored. A zone in `format` is that of the whole
+time, also of its `title`. The HTML of a server is put right before the first paint, without a
 warning. The exact time is the `title`, unless the app gives one: only a pointer finds it, so show the date itself where it
 matters. "Yesterday" and "tomorrow" are dates in the zone of the page: 42 hours ago can be "1 day ago".
 
@@ -559,7 +580,9 @@ interface RelativeTimeProps extends Omit<React.ComponentProps<'time'>, 'children
 ### 5.5 Card
 
 A frame around one subject. With `href` or `onClick` the title is the link and lies over the card; other controls stand above
-it. That needs a `title`. 0 is something to show, in every part.
+it. That needs a `title`. 0 is something to show, in every part. `selected` says `aria-current` without a link too, and an
+`aria-label` of the app wins from the title. What is inside keeps its own looks: a component starts its private `--_name`s
+again at its root.
 
 ```ts
 interface CardProps extends Omit<React.ComponentProps<'div'>, 'onClick' | 'title'> {
@@ -670,10 +693,11 @@ interface CollapsibleProps extends Omit<
 - Slots: `collapsible`, `collapsible-header`, `collapsible-trigger`, `collapsible-icon`, `collapsible-title`,
   `collapsible-meta`, `collapsible-actions`, `collapsible-panel`, `collapsible-content`
 - States: hover, active, focus, disabled, open
-- The same everywhere: icon, title, `meta`, actions in a line; the icon turns. `meta` takes half of the room at most, and 0
-  shows.
+- The same everywhere: long words break, in the title and in the panel; icon, title, `meta`, actions in a line; the icon
+  turns. `meta` takes half of the room at most, and 0 shows.
 - Designs: height of the row, the place of the icon (`order`), padding on `collapsible-content` and **never on the panel**,
-  height that moves: `--collapsible-panel-height` in a Collapsible, `--accordion-panel-height` in an Accordion.
+  the ground of a hovered row, which may reach out with a shadow and never with a box (a box makes the page wider), height
+  that moves: `--collapsible-panel-height` in a Collapsible, `--accordion-panel-height` in an Accordion.
 - Tests that are there: open, closed, action, name of the heading, closed is 0 high.
 - Left out: remembering it.
 
@@ -712,13 +736,16 @@ interface AccordionProps extends Omit<
 
 ### 5.11 ScrollArea
 
-Bars of the design. It takes the height of its parent, or less. The keyboard stops at it only when nothing in it can have the
-focus. Pages, panes and tables do not need it.
+Bars of the design. It takes the height of its parent, or less. The keyboard stops at it only when nothing in it can have
+the focus now: a disabled button is no stop. `ref` is the box, `viewportRef` the part that scrolls, and `onScroll` listens
+there. Pages, panes and tables do not need it.
 
 ```ts
-interface ScrollAreaProps extends Omit<React.ComponentProps<typeof BaseScrollArea.Root>, 'aria-label' | 'render'> {
+interface ScrollAreaProps extends Omit<React.ComponentProps<typeof BaseScrollArea.Root>, 'aria-label' | 'onScroll' | 'render'> {
   scrolls?: (typeof scrollAreaSpec.attributes.scrolls)[number];
   label?: string;
+  viewportRef?: React.Ref<HTMLDivElement>;
+  onScroll?: React.UIEventHandler<HTMLDivElement>;
   children: React.ReactNode;
 }
 ```
@@ -732,7 +759,7 @@ interface ScrollAreaProps extends Omit<React.ComponentProps<typeof BaseScrollAre
 - Designs: width and look of the bar and the thumb, whether it shows only on hover, fade at an edge (`data-overflow-y-start`
   and so on). Rul: square of 6. Finger: the bar only shows, so it needs no 44 px. Forced colours: a thumb of `CanvasText`.
 - Tests that are there: tab stop, height, bars per direction.
-- Left out: moving to a place by code (use the `ref` of the content).
+- Left out: a method that moves to a place (use `viewportRef`).
 
 ## 6. Join: pages and old places
 
@@ -746,25 +773,30 @@ interface ScrollAreaProps extends Omit<React.ComponentProps<typeof BaseScrollAre
 | Departures, local `Fact` and `Load` | `DescriptionList`, two `Meter`s and `StatusIcon` in `Collapsible`s |
 | "Nothing has happened yet" in the log | `EmptyState size="sm"` |
 
-**Departures** (built). The page keeps its address, its form and its dialogs. Above the form stands a `Table` "Crossings
-today" with the five crossings ahead and the three of this morning: Time (row header), Destination, Ship, Berth, Load
-(`Meter`, `total`), Status (`aside`). A press opens a crossing, on a phone with its details over the page. The search also
-filters the table. A crossing that has left can be read and not changed. A `Banner` says that the northern terminal is closed.
-The inspector has the status, a `Badge` with the berth, two `Meter`s and the facts.
+**Departures** (built). The page keeps its address, its form and its dialogs. Above the form stands a `Card` "Crossings
+today" with their number and a `Table` with the five crossings ahead and the three of this morning: Time (row header),
+Destination, Ship, Berth, Load (`Meter`, `total`), Status (`aside`). Berth goes below 45 rem. The times are `RelativeTime
+mode="date"`. A press opens a crossing, on a phone with its details over the page. The search also filters the table. A
+crossing that has left can be read and not changed. A `Banner` says that the northern terminal is closed. The inspector has
+the status, a `Badge` with the berth, two `Meter`s and the facts.
 
 **Fleet** (built: `pages/fleet.tsx`, `data/fleet.ts`), a dense page with 84 ships.
 
 - `content="page"` and not `flush` with `fill`: on a phone the bars of a page scroll away with it, and those of `flush` stay
   and leave half a screen for the ships. The heads of the columns stay in both.
-- Columns: Ship, Status, Position, Load, Crew, Inspected, Cost. The foot counts the ships and sums crew and cost of what
+- Columns: Ship, Status, Position, Load, Crew, Inspected, Cost. Crew, Inspected and Cost go below 60 rem of the table,
+  Position below 45. Inspected has no year when it is this one. The foot counts the ships and sums crew and cost of what
   shows. Home port, kind and fuel are in the inspector: with them the table was too wide beside it.
 - The sidebar has the groups with their numbers. `viewActions` has the port and "Overdue". A `TagGroup` shows every filter
   that is on. The address keeps `q`, `status`, `home`, `due`, `sort` (`-cost` for the highest first) and `ship`.
 - `?state=loading`, `?state=failed` and `?state=empty` show those cases. "Refresh" and "Try again" load for a moment.
 - `tests/e2e/fleet.spec.ts` finds a late ship, takes filters away, recovers from a failure, and uses a phone of 320 px.
 
-The sidebar still draws its own badge. Every design has a look for it that is right on a selected row, so the change to `Badge`
-waits for a reason.
+**The showcase loads the CSS of one design**, and of another one when somebody chooses it. Only the kit pages that put
+designs inside each other load all (`src/designs.ts`).
+
+The sidebar still draws its own badge. Every design has a look for it that is right on a selected row, so the change to
+`Badge` waits for a reason.
 
 ## 7. Who owns which file
 

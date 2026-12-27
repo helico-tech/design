@@ -10,6 +10,7 @@ import {
   TextField,
 } from '@helico-tech/ui';
 import { Bold } from 'lucide-react';
+import { useAllStyles } from '../../designs';
 import { Matrix, Panel, Specimen } from '../../kit/matrix';
 import { useShowcase } from '../../settings';
 
@@ -40,6 +41,7 @@ function Sample({ name }: { name: string }): React.ReactElement {
 }
 
 export default function DesignRootKit(): React.ReactElement {
+  useAllStyles();
   const { designs } = useShowcase();
   return (
     <>

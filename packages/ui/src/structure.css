@@ -1835,6 +1835,11 @@
     user-select: none;
   }
 
+  /* "+1,234" is wider than a circle: a design gives this one a smallest width, and no fixed one. */
+  [data-slot='avatar-more'] {
+    white-space: nowrap;
+  }
+
   [data-slot='avatar-image'] {
     inline-size: 100%;
     block-size: 100%;
@@ -1912,6 +1917,22 @@
     max-inline-size: 100%;
     justify-content: center;
     gap: var(--ui-space-sm);
+  }
+
+  /*
+   * A button that has a whole line and still no room for its words gets a second line, and nothing is cut. `min-content`
+   * wins from the height that a design gives it, and is less than that for one line.
+   */
+  :is([data-slot='banner-actions'], [data-slot='empty-state-actions']) > [data-slot='button'] {
+    min-block-size: min-content;
+    padding-block: calc(var(--ui-space-2xs) / 2);
+
+    & > [data-slot='button-label'] {
+      /* Not `anywhere`: the words must keep their room beside the text. */
+      overflow-wrap: break-word;
+      text-align: center;
+      white-space: normal;
+    }
   }
 
   /* ---- Tables and facts --------------------------------------------------------------------------------------- */
@@ -2047,7 +2068,7 @@
     }
   }
 
-  @container ui-table (inline-size < 30rem) {
+  @container ui-table (inline-size < 36rem) {
     [data-slot='table-grid'] [data-hide-below='sm'] {
       display: none;
     }
@@ -2147,26 +2168,44 @@
         }
       }
 
+      /* As long as there is room for, or nobody could compare them. The number keeps its place at the end. */
+      & [data-slot='table-cell'][data-label] > [data-slot='meter'] {
+        flex: 1 1 12rem;
+        max-inline-size: 12rem;
+      }
+
       & > tfoot [data-slot='table-cell']:empty {
         display: none;
       }
     }
   }
 
+  /* All rows share their columns: the labels take what the longest one needs, and the values stand below each other. */
   [data-slot='description-list'] {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
     min-inline-size: 0;
+
+    &:has(> * > [data-slot='description-list-action']) {
+      grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
+    }
   }
 
   /* The words for screen readers stay in their row, or they make a page that scrolls wider. */
   [data-slot='description-list-item'] {
     position: relative;
     display: grid;
-    /* A part of the row and not of what is left, or a button would move the value away from the ones above it. */
-    grid-template-columns: 40% minmax(0, 1fr) auto;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     /* Beside a higher one the value stays with its label. */
     align-content: start;
     align-items: baseline;
     min-inline-size: 0;
+
+    /* The room of a button in another row is not lost here. */
+    & > [data-slot='description-list-value']:last-child {
+      grid-column: 2 / -1;
+    }
   }
 
   [data-slot='description-list-label'],
@@ -2175,16 +2214,20 @@
     overflow-wrap: anywhere;
   }
 
+  [data-slot='description-list'][data-layout='stacked'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   [data-slot='description-list'][data-layout='columns'] {
-    display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(10em, 100%), 1fr));
   }
 
   [data-slot='description-list']:is([data-layout='stacked'], [data-layout='columns'])
     > [data-slot='description-list-item'] {
+    grid-column: auto;
     grid-template-columns: minmax(0, 1fr) auto;
 
-    & > [data-slot='description-list-label'] {
+    & > :is([data-slot='description-list-label'], [data-slot='description-list-value']:last-child) {
       grid-column: 1 / -1;
     }
   }
@@ -2205,6 +2248,11 @@
   [data-slot='relative-time'] {
     position: relative;
     white-space: nowrap;
+  }
+
+  /* A long date in a narrow panel goes on below, or its end would be gone. */
+  [data-slot='description-list-value'] > :is([data-slot='formatted-number'], [data-slot='relative-time']) {
+    white-space: normal;
   }
 
   [data-slot='card'] {
@@ -2332,6 +2380,12 @@
     flex: 0 1 auto;
     min-inline-size: 0;
     max-inline-size: 50%;
+    overflow-wrap: anywhere;
+  }
+
+  /* The panel cuts off what is wider, and nobody could scroll to the end of an address. */
+  [data-slot='collapsible-content'] {
+    min-inline-size: 0;
     overflow-wrap: anywhere;
   }
 

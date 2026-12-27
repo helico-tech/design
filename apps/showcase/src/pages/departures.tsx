@@ -3,6 +3,7 @@ import {
   Badge,
   Banner,
   Button,
+  Card,
   Collapsible,
   ConfirmDialog,
   DescriptionList,
@@ -13,6 +14,7 @@ import {
   FormattedNumber,
   FormSection,
   Meter,
+  RelativeTime,
   Select,
   Sidebar,
   SidebarItem,
@@ -87,8 +89,18 @@ const shipOf = ({ ship }: Crossing): { passengers: number; cars: number } =>
   ships.find(({ name }) => name === ship) ?? { passengers: 0, cars: 0 };
 const idOf = ({ id }: Crossing): string => id;
 
+/** All times are those of the harbour, so none of them is moved to the zone of the reader. */
+const clock: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
+
 const columns: readonly TableColumn<Crossing>[] = [
-  { id: 'time', header: 'Time', cell: ({ time }) => time, sortBy: ({ time }) => time, rowHeader: true, width: 'fit' },
+  {
+    id: 'time',
+    header: 'Time',
+    cell: ({ time }) => <RelativeTime date={`2026-12-26T${time}:00Z`} mode="date" format={clock} timeZone="UTC" />,
+    sortBy: ({ time }) => time,
+    rowHeader: true,
+    width: 'fit',
+  },
   {
     id: 'to',
     header: 'Destination',
@@ -98,7 +110,7 @@ const columns: readonly TableColumn<Crossing>[] = [
     footer: (rows) => (rows.length === 1 ? '1 crossing' : `${rows.length} crossings`),
   },
   { id: 'ship', header: 'Ship', cell: ({ ship }) => ship, sortBy: ({ ship }) => ship, hideBelow: 'md', width: 'fit' },
-  { id: 'berth', header: 'Berth', cell: ({ berth }) => berth, align: 'end', hideBelow: 'lg', width: 'fit' },
+  { id: 'berth', header: 'Berth', cell: ({ berth }) => berth, align: 'end', hideBelow: 'md', width: 'fit' },
   {
     id: 'load',
     header: 'Load',
@@ -289,7 +301,8 @@ function AddCrossing({
     setTried(true);
     if (error) return;
     onAdd({
-      id: `${time.replace(':', '')}-${to.toLowerCase().replaceAll(' ', '-')}`,
+      // Two ships may leave at the same time for the same place.
+      id: `extra-${Date.now()}`,
       time,
       from: 'Veldhaven',
       to,
@@ -495,27 +508,37 @@ export default function Departures(): React.ReactElement {
               Storm near Kråkvik. Crossings to the north do not sail before tomorrow morning.
             </Banner>
           )}
-          <Table
-            label="Crossings today"
-            columns={columns}
-            rows={found}
-            getRowId={idOf}
-            defaultSort={{ column: 'time', direction: 'ascending' }}
-            onRowPress={({ id }) => {
-              open(id);
-              if (narrow) showDetails();
-            }}
-            selected={crossing.id}
-            rowStatus={rowStatus}
-            empty={
-              <EmptyState
-                kind="no-results"
-                size="sm"
-                title={`No crossing with “${query.trim()}”`}
-                actions={<Button onClick={() => setQuery('')}>Clear the search</Button>}
-              />
+          <Card
+            title="Crossings today"
+            padding="none"
+            actions={
+              <Badge appearance="count" label={found.length === 1 ? '1 crossing' : `${found.length} crossings`}>
+                {found.length}
+              </Badge>
             }
-          />
+          >
+            <Table
+              label="Crossings today"
+              columns={columns}
+              rows={found}
+              getRowId={idOf}
+              defaultSort={{ column: 'time', direction: 'ascending' }}
+              onRowPress={({ id }) => {
+                open(id);
+                if (narrow) showDetails();
+              }}
+              selected={crossing.id}
+              rowStatus={rowStatus}
+              empty={
+                <EmptyState
+                  kind="no-results"
+                  size="sm"
+                  title={`No crossing with “${query.trim()}”`}
+                  actions={<Button onClick={() => setQuery('')}>Clear the search</Button>}
+                />
+              }
+            />
+          </Card>
           <CrossingForm key={JSON.stringify(crossing)} crossing={crossing} onSave={replace} />
         </Stack>
       )}

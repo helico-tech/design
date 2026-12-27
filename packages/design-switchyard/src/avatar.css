@@ -53,15 +53,10 @@
 
     /* A crew stands close: each lies on the edge of the one before it, but not on its letters. */
     [data-slot='avatar-group'] {
-      --_lap: -3px;
+      --_lap: -2px;
 
-      &[data-size='xs'],
-      &[data-size='sm'] {
-        --_lap: -1px;
-      }
-
-      &:is([data-size='lg'], [data-size='xl']) {
-        --_lap: -7px;
+      &:is([data-size='xs'], [data-size='sm'], [data-shape='square']) {
+        --_lap: 0px;
       }
 
       /* The room at the start is for the first one of every line. */
@@ -79,7 +74,9 @@
     [data-slot='avatar-more'] {
       background: var(--ui-color-raised);
       color: var(--ui-color-text-secondary);
-      font-variant-numeric: tabular-nums;
+      inline-size: auto;
+      min-inline-size: var(--_size);
+      padding-inline: 4px;
     }
 
     @media (forced-colors: active) {

@@ -1,4 +1,4 @@
-import { Button, DescriptionList } from '@helico-tech/ui';
+import { Button, DescriptionList, RelativeTime } from '@helico-tech/ui';
 import * as React from 'react';
 import { describe, expect, test } from 'vitest';
 import { designs } from '../support/designs';
@@ -152,5 +152,52 @@ describe.each(designs)('DescriptionList in $id', (design) => {
     );
     expect(slot('button-label').scrollWidth).toBeLessThanOrEqual(slot('button-label').clientWidth + 1);
     expect(slot('description-list-value').getBoundingClientRect().width).toBeGreaterThan(30);
+  });
+
+  test('says why there is nothing, when that is because it was struck', async () => {
+    await renderIn(design, <DescriptionList items={[{ label: 'Berth', struck: 'Cancelled' }]} />);
+    expect(slot('description-list-value').textContent).toMatch(/No value.*Cancelled/);
+  });
+
+  test('values begin below each other, and a button in one row takes no room from the others', async () => {
+    await renderIn(
+      design,
+      <div style={{ width: 260 }}>
+        <DescriptionList
+          items={[
+            { label: 'Ship', value: 'Noorderlicht' },
+            { label: 'Home port', value: '4', action: <Button size="sm">Change</Button> },
+            { label: 'Late', value: 'Waiting for the train from the south' },
+          ]}
+        />
+      </div>,
+    );
+    const boxes = slots('description-list-value').map((value) => value.getBoundingClientRect());
+    const [list] = slots('description-list').map((one) => one.getBoundingClientRect());
+    expect(new Set(boxes.map(({ left }) => Math.round(left))).size).toBe(1);
+    expect(boxes[0]!.right).toBeCloseTo(list!.right, 0);
+    expect(boxes[1]!.right).toBeLessThanOrEqual(slot('description-list-action').getBoundingClientRect().left);
+    // As wide as the longest name needs, and not a fixed part.
+    expect(boxes[0]!.left - list!.left).toBeLessThan(260 * 0.4);
+  });
+
+  test('a long date goes on below in a narrow panel', async () => {
+    await renderIn(
+      design,
+      <div style={{ width: 170 }}>
+        <DescriptionList
+          items={[
+            {
+              label: 'Last inspection',
+              value: <RelativeTime date="2026-09-17T00:00:00Z" mode="date" format={{ dateStyle: 'full' }} />,
+            },
+          ]}
+        />
+      </div>,
+      { locale: 'en-GB' },
+    );
+    expect(slot('relative-time').getBoundingClientRect().right).toBeLessThanOrEqual(
+      slot('description-list').getBoundingClientRect().right + 1,
+    );
   });
 });

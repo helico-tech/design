@@ -3,17 +3,17 @@
 import * as React from 'react';
 import { type ChoiceSize, useChoiceSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
+import { useFocusAfterRemoval } from '../core/focus';
 import { fill } from '../core/locale';
 import { useDesign } from '../design/provider';
 import type { CategoryName } from '../design/tokens';
 import { Icon } from '../icons/icon';
 
 /**
- * After a tag is gone the focus would be nowhere. It goes to the same button of the tag that takes its place, else of the
- * one before it, else to the group. Not when people press the cross but when React takes the tag away: that can be much
- * later, after a server has answered, or never. Returns a ref for a part of the tag that is always there.
+ * After a tag is gone the focus goes to the same button of the tag that takes its place, else of the one before it, else
+ * to the group. Returns a ref for a part of the tag that is always there.
  */
-function useFocusAfterRemoval(): React.RefObject<HTMLSpanElement | null> {
+function useNextTag(): React.RefObject<HTMLSpanElement | null> {
   const part = React.useRef<HTMLSpanElement>(null);
   React.useLayoutEffect(() => {
     const tag = part.current?.closest('[data-slot="tag"]');
@@ -27,7 +27,7 @@ function useFocusAfterRemoval(): React.RefObject<HTMLSpanElement | null> {
       const place = [...group.querySelectorAll('[data-slot="tag"]')].indexOf(tag);
       queueMicrotask(() => {
         // In development React also does this once at the start.
-        if (tag.isConnected) return;
+        if (tag.isConnected || !group.isConnected) return;
         const left = [...group.querySelectorAll<HTMLElement>('[data-slot="tag"]')];
         const stops = left[Math.min(place, left.length - 1)]?.querySelectorAll<HTMLElement>('button:not([disabled])');
         const next = [...(stops ?? [])];
@@ -66,12 +66,15 @@ export function Tag({
   disabled: ownDisabled,
   size,
   onKeyDown,
+  ref,
   ...props
 }: TagProps): React.ReactElement {
   const { strings } = useDesign();
   const choiceSize = useChoiceSize(size);
   const disabled = useDisabled(ownDisabled);
-  const label = useFocusAfterRemoval();
+  // The order matters: when a tag has taken the focus, there is nothing left to do.
+  const label = useNextTag();
+  const root = useFocusAfterRemoval(ref);
   // On the element around the button nobody would hear it.
   const [around, said]: Record<string, unknown>[] = [{}, {}];
   for (const [name, value] of Object.entries(props))
@@ -90,6 +93,7 @@ export function Tag({
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
     <span
       {...around}
+      ref={root}
       data-slot="tag"
       data-size={choiceSize}
       data-color={color}
@@ -143,8 +147,9 @@ export interface TagGroupProps extends Omit<React.ComponentProps<'div'>, 'aria-l
 }
 
 /** `Tag`s that belong together. They wrap, and the focus stays among them when one is removed. */
-export function TagGroup({ label, ...props }: TagGroupProps): React.ReactElement {
+export function TagGroup({ label, ref, ...props }: TagGroupProps): React.ReactElement {
+  const root = useFocusAfterRemoval(ref);
   // Not a stop for Tab. It only takes the focus when the last tag is gone.
   // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A fieldset is for a form.
-  return <div role="group" tabIndex={-1} {...props} aria-label={label} data-slot="tag-group" />;
+  return <div role="group" tabIndex={-1} {...props} ref={root} aria-label={label} data-slot="tag-group" />;
 }

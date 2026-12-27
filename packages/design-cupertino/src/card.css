@@ -6,7 +6,8 @@
     [data-slot='card'] {
       --_pad: 12px;
       --_ground: var(--cup-card);
-      --_edge: var(--ui-shadow-raised);
+      /* As around a table. Its ground alone is hardly to be seen on the page. */
+      --_edge: inset 0 0 0 0.5px var(--ui-color-border);
 
       border-radius: var(--ui-radius-lg);
       background: var(--_ground);
@@ -88,6 +89,13 @@
 
       [data-padding='none'] > & {
         padding: 0;
+      }
+
+      /* The edge of the card is the edge of the table, and its words begin below the title. */
+      [data-padding='none'] > & > [data-slot='table'] {
+        --_inset: 4px;
+
+        box-shadow: none;
       }
 
       /* A title and what it is about belong together. */

@@ -1,18 +1,22 @@
 'use client';
 
 import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area';
-import * as React from 'react';
+import type * as React from 'react';
+import { useOwnElement } from '../core/use-own-element';
 import { useScrollTabStop } from '../core/use-scroll-tab-stop';
 import type { scrollAreaSpec } from './scroll-area.spec';
 
 export interface ScrollAreaProps extends Omit<
   React.ComponentProps<typeof BaseScrollArea.Root>,
-  'aria-label' | 'render'
+  'aria-label' | 'onScroll' | 'render'
 > {
   /** Which way it goes. It never gets a bar for the other way. */
   scrolls?: (typeof scrollAreaSpec.attributes.scrolls)[number];
   /** What is in it. Give one when it holds only text: the keyboard then stops here, and people hear where they are. */
   label?: string;
+  /** What moves, and has `scrollTop` and `scrollTo()`. `ref` is the box around it. */
+  viewportRef?: React.Ref<HTMLDivElement>;
+  onScroll?: React.UIEventHandler<HTMLDivElement>;
   children: React.ReactNode;
 }
 
@@ -20,8 +24,15 @@ export interface ScrollAreaProps extends Omit<
  * A box of a fixed height with the scroll bars of the design. It takes the height of its parent, or no more than what is
  * in it. A page, a pane of the app and a `Table` scroll by themselves and need none.
  */
-export function ScrollArea({ scrolls = 'vertical', label, children, ...props }: ScrollAreaProps): React.ReactElement {
-  const [viewport, setViewport] = React.useState<HTMLDivElement | null>(null);
+export function ScrollArea({
+  scrolls = 'vertical',
+  label,
+  viewportRef,
+  onScroll,
+  children,
+  ...props
+}: ScrollAreaProps): React.ReactElement {
+  const [viewport, setViewport] = useOwnElement(viewportRef);
   const isStop = useScrollTabStop(viewport);
   return (
     <BaseScrollArea.Root {...props} data-slot="scroll-area" data-scrolls={scrolls}>
@@ -31,6 +42,7 @@ export function ScrollArea({ scrolls = 'vertical', label, children, ...props }: 
         tabIndex={isStop ? 0 : -1}
         role={label ? 'region' : undefined}
         aria-label={label}
+        onScroll={onScroll}
         data-slot="scroll-area-viewport"
       >
         <BaseScrollArea.Content

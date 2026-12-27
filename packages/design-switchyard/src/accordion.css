@@ -26,6 +26,9 @@
       }
 
       [data-slot='collapsible-trigger'] {
+        --_out: 0px;
+        --_ring: -2px;
+
         min-block-size: max(var(--ui-control-lg), var(--ui-target-size));
         padding-inline: 14px;
         border-radius: 0;

@@ -1,6 +1,7 @@
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='description-list'] {
+      column-gap: 12px;
       color: var(--ui-color-text);
       font-size: var(--ui-text-ui-md);
       line-height: var(--ui-leading-ui-md);
@@ -44,7 +45,6 @@
 
     [data-slot='description-list-value'] {
       color: var(--_value, inherit);
-      font-variant-numeric: tabular-nums;
       font-weight: var(--ui-weight-medium);
     }
 

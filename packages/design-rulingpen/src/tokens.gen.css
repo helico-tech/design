@@ -228,6 +228,7 @@
     --ui-control-md: 28px;
     --ui-pane-padding: 16px;
     --ui-row: 28px;
+    --ui-row-sm: 24px;
   }
 
   [data-design='rulingpen']:where([data-density='relaxed']) {

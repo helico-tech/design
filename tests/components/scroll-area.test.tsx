@@ -1,8 +1,8 @@
-import { Button, ScrollArea, Text } from '@helico-tech/ui';
+import { Button, ScrollArea, Select, Switch, Tag, Text, TextField } from '@helico-tech/ui';
 import * as React from 'react';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { designs } from '../support/designs';
+import { designs, packagedDesigns } from '../support/designs';
 import { pressTab, renderAgainIn, renderIn, settleSize, slot, slots } from '../support/render';
 
 const long = <div style={{ height: 600, width: 600 }}>Long</div>;
@@ -104,5 +104,95 @@ describe.each(designs)('ScrollArea in $id', (design) => {
     );
     await settleSize();
     expect(slot('scroll-area-viewport').scrollWidth).toBeLessThanOrEqual(161);
+  });
+
+  test.each<[name: string, control: React.ReactElement]>([
+    [
+      'a button',
+      <button key="button" type="button" disabled>
+        Send
+      </button>,
+    ],
+    ['a field', <TextField key="field" aria-label="Name" disabled />],
+    ['a switch', <Switch key="switch" aria-label="Follow" disabled />],
+    ['a select', <Select key="select" aria-label="Port" items={[{ value: 'tij', label: 'Tij' }]} disabled />],
+    [
+      'a tag',
+      <Tag key="tag" onRemove={() => undefined} disabled>
+        Late
+      </Tag>,
+    ],
+    ['a hidden field', <input key="hidden" type="hidden" name="ship" value="Tij" />],
+    [
+      'a button in a part that is inert',
+      <div key="inert" inert>
+        <button type="button">Send</button>
+      </div>,
+    ],
+  ])('%s that cannot have the focus is no stop, so the box is one', async (_, control) => {
+    await renderIn(
+      design,
+      <div style={{ height: 160, width: 300 }}>
+        <ScrollArea label="Log">
+          {long}
+          {control}
+        </ScrollArea>
+      </div>,
+    );
+    await settleSize();
+    await expect.poll(() => slot('scroll-area-viewport').tabIndex).toBe(0);
+  });
+
+  test('is a stop as soon as its only button is disabled, and no longer when it works again', async () => {
+    const box = (disabled: boolean): React.ReactElement => (
+      <div style={{ height: 160, width: 200 }}>
+        <ScrollArea label="Log">
+          {long}
+          <button type="button" disabled={disabled}>
+            Send
+          </button>
+        </ScrollArea>
+      </div>
+    );
+    const screen = await renderAgainIn(design, box(false));
+    await settleSize();
+    expect(slot('scroll-area-viewport').tabIndex).toBe(-1);
+    await screen.rerender(box(true));
+    await expect.poll(() => slot('scroll-area-viewport').tabIndex).toBe(0);
+    await screen.rerender(box(false));
+    await expect.poll(() => slot('scroll-area-viewport').tabIndex).toBe(-1);
+  });
+
+  test('an app hears that people scroll, and can scroll it itself', async () => {
+    const viewportRef = React.createRef<HTMLDivElement>();
+    const onScroll = vi.fn((event: React.UIEvent<HTMLDivElement>) => event.currentTarget.scrollTop);
+    await renderIn(
+      design,
+      <div style={{ height: 160, width: 200 }}>
+        <ScrollArea label="Log" viewportRef={viewportRef} onScroll={onScroll}>
+          {long}
+        </ScrollArea>
+      </div>,
+    );
+    viewportRef.current!.scrollTo({ top: 120 });
+    await expect.poll(() => onScroll.mock.results.at(-1)?.value).toBe(120);
+    // It had the element before the app looked at it for the first time.
+    expect(viewportRef.current).toBe(slot('scroll-area-viewport'));
+  });
+
+  test('the bar does not lie on the words', async () => {
+    await renderIn(
+      design,
+      <div style={{ height: 80, width: 200 }}>
+        <ScrollArea label="Log">
+          <Text>{'The train from the south is late. '.repeat(20)}</Text>
+        </ScrollArea>
+      </div>,
+    );
+    await settleSize();
+    if (!packagedDesigns.includes(design)) return;
+    expect(slot('text').getBoundingClientRect().right).toBeLessThanOrEqual(
+      slot('scroll-area-thumb').getBoundingClientRect().left + 0.5,
+    );
   });
 });

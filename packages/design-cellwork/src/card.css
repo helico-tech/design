@@ -124,11 +124,17 @@
       padding: var(--_air) calc(2 * var(--cw-cell) - 1px) calc(var(--cw-half) - 1px);
 
       [data-padding='none'] > & {
-        padding: 0 0 calc(var(--cw-half) / 2 - 1px);
+        padding: 0 0 calc(var(--cw-half) - 1px);
       }
 
       &:first-child {
         padding-block-start: calc(var(--cw-half) - 1px);
+      }
+
+      /* The line of the box is a part of the first cell of a row too, and no row lies over that line. */
+      [data-padding='none'] > & > [data-slot='table'] {
+        margin-inline: -1px;
+        clip-path: inset(0 1px);
       }
     }
 

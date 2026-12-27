@@ -10,12 +10,20 @@
 
     [data-slot='collapsible-trigger'] {
       --_face: transparent;
+      --_out: 8px;
+      --_ring: 2px;
 
       gap: 6px;
       min-block-size: max(var(--ui-control-md), var(--ui-target-size));
-      padding: 4px 8px;
+      padding-block: 4px;
       border-radius: var(--ui-radius-md);
+      outline: none;
       background: var(--_face);
+      /* It reaches out at both sides, so that the words stand below the other words of the page. A shadow makes nothing
+         wider, so no box around it begins to scroll. */
+      box-shadow:
+        calc(-1 * var(--_out)) 0 var(--_face),
+        var(--_out) 0 var(--_face);
       cursor: pointer;
 
       &:is(:hover, [data-look='hover']) {
@@ -29,7 +37,7 @@
 
       &:is(:focus-visible, [data-look='focus']) {
         outline: 2px solid var(--ui-color-focus);
-        outline-offset: -2px;
+        outline-offset: var(--_ring);
       }
 
       &[data-disabled] {
@@ -77,7 +85,7 @@
     /* Below the words of the title, not below the arrow. */
     [data-slot='collapsible-content'] {
       padding-block: 4px 12px;
-      padding-inline: calc(var(--ui-icon-sm) + 14px) 8px;
+      padding-inline-start: calc(var(--ui-icon-sm) + 6px);
     }
 
     @media (forced-colors: active) {

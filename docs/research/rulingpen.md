@@ -356,7 +356,7 @@ Not National Park: in this package its figures are 0.48 to 0.64 em wide, also wi
 | `icon-sm` | 14px |  |  |  |
 | `icon-md` | 18px |  |  |  |
 | `row-xs` | 24px |  |  |  |
-| `row-sm` | 28px |  |  |  |
+| `row-sm` | 28px | 24px |  |  |
 | `row-md` | 32px |  |  |  |
 | `row-lg` | 36px |  |  |  |
 | `row-xl` | 44px |  |  |  |
@@ -478,7 +478,8 @@ the only edge of a control. Disabled text is not checked by rule, and is 3.7:1 (
 - **Square ends, mitred corners.** `createIcons` writes round ones. CSS overrides that for all icons, also those that an
   app brings. Thin line icons work best (Tabler 3.62.0 is MIT, VERIFIED; Lucide is what the showcase uses).
 - **Sizes:** 18 px, in small controls 14 px.
-- Status icons: `check-circle`, `clock`, `ban`, triangle, `pencil`. Each stands next to a word.
+- Status icons: `check-circle`, `clock`, `ban`, triangle, `pencil`. The triangle is danger, the pencil a warning. Each
+  stands next to a word.
 
 ## 5. DesignOptions and layout
 

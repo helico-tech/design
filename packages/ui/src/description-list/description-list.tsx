@@ -48,12 +48,16 @@ export function DescriptionList({ items, layout = 'rows', ...props }: Descriptio
                   <span data-visually-hidden="">{strings.noValue}</span>
                 </>
               ) : struck ? (
-                <>
-                  <s>{value}</s> <span data-visually-hidden="">{struck}</span>
-                </>
+                <s>{value}</s>
               ) : (
                 value
               )}
+              {struck ? (
+                <>
+                  {' '}
+                  <span data-visually-hidden="">{struck}</span>
+                </>
+              ) : null}
             </dd>
             {hasContent(action) ? <dd data-slot="description-list-action">{action}</dd> : null}
           </div>

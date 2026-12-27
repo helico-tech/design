@@ -22,8 +22,13 @@
     [data-slot='table-grid'] {
       font-variant-numeric: tabular-nums;
 
-      & [data-slot='formatted-number'] {
+      & :is([data-slot='formatted-number'], [data-slot='relative-time']) {
         font-family: var(--ui-font-mono);
+      }
+
+      /* In a sentence, such as "2,374 booked", a number has the letters of its words. */
+      & [data-slot='table-foot'] [data-slot='table-cell']:not([data-align='end']) > [data-slot='formatted-number'] {
+        font-family: inherit;
       }
     }
 
@@ -119,7 +124,7 @@
     }
 
     /* A part of the table that leaves room for the names, or they would break in two. */
-    @container ui-table (inline-size >= 30rem) {
+    @container ui-table (inline-size >= 36rem) {
       [data-slot='table-grid'] [data-width='fill'] {
         inline-size: 26%;
       }
@@ -237,7 +242,7 @@
     }
 
     /* On a phone each row is a small parts list: its name, and below it a line for each fact. One line ends the list. */
-    @container ui-table (inline-size < 30rem) {
+    @container ui-table (inline-size < 36rem) {
       [data-slot='table'][data-narrow='blocks'] {
         [data-slot='table-head'] {
           padding-block-end: 2px;

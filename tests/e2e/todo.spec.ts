@@ -162,6 +162,8 @@ for (const design of designs) {
       const lists = page.getByRole('navigation', { name: 'Lists' });
       await lists.getByRole('button', { name: 'New list' }).click();
       const dialog = page.getByRole('dialog', { name: 'New list' });
+      // The field takes the focus by itself, about 50 ms after the click. This types faster than that.
+      await expect(dialog.getByRole('textbox')).toBeFocused();
       await page.keyboard.type('crew ');
       await page.keyboard.press('Enter');
       await expect(dialog.getByText('There is a list with this name.')).toBeVisible();

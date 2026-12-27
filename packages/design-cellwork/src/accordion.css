@@ -14,7 +14,7 @@
       &[data-open]::before {
         position: absolute;
         inset-block: calc(round(up, max(var(--ui-row), var(--ui-target-size)), var(--cw-half)) - 2px) var(--cw-half);
-        inset-inline-start: calc(1.5 * var(--cw-cell));
+        inset-inline-start: var(--cw-cell);
         border-inline-start: 1px solid var(--ui-color-border);
         content: '';
       }

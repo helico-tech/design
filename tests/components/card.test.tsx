@@ -1,8 +1,8 @@
-import { Button, Card, Checkbox, Switch, Text } from '@helico-tech/ui';
+import { Button, Card, Checkbox, Meter, Select, Switch, Table, Text, TextField } from '@helico-tech/ui';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { designs } from '../support/designs';
+import { designs, packagedDesigns } from '../support/designs';
 import { pressTab, renderAgainIn, renderIn, slot, slots } from '../support/render';
 
 describe.each(designs)('Card in $id', (design) => {
@@ -140,4 +140,46 @@ describe.each(designs)('Card in $id', (design) => {
     expect(button!.left).toBeGreaterThanOrEqual(frame!.left);
     expect(slot('button-label').scrollWidth).toBeLessThanOrEqual(slot('button-label').clientWidth + 1);
   });
+
+  test('the open one says so without a link too, and a name of the app wins', async () => {
+    const screen = await renderIn(
+      design,
+      <Card title="Zilvermeeuw" aria-label="Ship of today" selected>
+        In service
+      </Card>,
+    );
+    await expect.element(screen.getByRole('group', { name: 'Ship of today' })).toHaveAttribute('aria-current', 'true');
+  });
+});
+
+test.each(packagedDesigns)('a card gives none of its own colours to what is in it, in $id', async (design) => {
+  const inside = (
+    <>
+      <Meter aria-label="Load" value={40} />
+      <TextField aria-label="Name" />
+      <Select aria-label="Port" items={[{ value: 'tij', label: 'Tij' }]} />
+      <Table
+        label="Ships"
+        columns={[
+          { id: 'name', header: 'Ship', cell: (name) => name },
+          { id: 'port', header: 'Port', cell: () => 'Veldhaven' },
+        ]}
+        rows={['Tij', 'Meridiaan']}
+        getRowId={String}
+      />
+    </>
+  );
+  const looks = (): string[] =>
+    ['meter-track', 'field-frame', 'select-trigger', 'table-row', 'table-cell', 'table-head-cell'].flatMap((name) =>
+      slots(name).flatMap((part) =>
+        [undefined, '::before', '::after'].map((pseudo) => {
+          const { backgroundColor, backgroundImage, borderColor, boxShadow } = getComputedStyle(part, pseudo);
+          return [name, pseudo, backgroundColor, backgroundImage, borderColor, boxShadow].join(' ');
+        }),
+      ),
+    );
+  const screen = await renderAgainIn(design, inside);
+  const alone = looks();
+  await screen.rerender(<Card title="Fleet">{inside}</Card>);
+  expect(looks()).toEqual(alone);
 });

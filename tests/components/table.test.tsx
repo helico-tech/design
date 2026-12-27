@@ -2,6 +2,7 @@ import {
   Button,
   Card,
   Checkbox,
+  Dialog,
   EmptyState,
   FormattedNumber,
   Link,
@@ -96,19 +97,166 @@ describe.each(designs)('Table in $id', (design) => {
       .toHaveAttribute('aria-current', 'true');
   });
 
-  test('a row that is a link keeps the keys that open a new window', async () => {
-    const clicks: string[] = [];
-    const listen = (event: MouseEvent): void => {
-      const link = (event.target as Element).closest('a');
-      if (link) clicks.push(`${link.getAttribute('href')} ${event.metaKey}`);
-      event.preventDefault();
-    };
-    document.addEventListener('click', listen);
-    const screen = await renderIn(design, table({ rowHref: ({ name }) => `#${name}` }));
-    const cell = screen.getByRole('cell', { name: 'Kråkvik' }).element();
-    cell.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true }));
-    document.removeEventListener('click', listen);
-    expect(clicks).toEqual(['#Zilvermeeuw true']);
+  test('a press with a key or the middle button on a row that is a link opens a new tab', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const onRowPress = vi.fn();
+    const screen = await renderIn(design, table({ rowHref: ({ name }) => `#${name}`, onRowPress }));
+    const before = location.hash;
+    const press = (type: string, how: MouseEventInit): boolean =>
+      screen
+        .getByRole('cell', { name: 'Kråkvik' })
+        .element()
+        .dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...how }));
+    press('click', { metaKey: true });
+    press('click', { ctrlKey: true });
+    press('click', { shiftKey: true });
+    press('auxclick', { button: 1 });
+    const tab = [new URL('#Zilvermeeuw', document.baseURI).href, '_blank', 'noopener'];
+    expect(open.mock.calls).toEqual([tab, tab, tab, tab]);
+    // The middle button is no press, as on the link itself.
+    expect(onRowPress.mock.calls.map(([row]) => (row as Ship).name)).toEqual(Array(3).fill('Zilvermeeuw'));
+    // Or the browser begins to scroll with it, and the row hears nothing.
+    expect(press('mousedown', { button: 1 })).toBe(false);
+    expect(press('mousedown', { button: 0 })).toBe(true);
+    // The other button opens the menu of the browser.
+    press('auxclick', { button: 2 });
+    expect(open).toHaveBeenCalledTimes(4);
+    onRowPress.mockImplementation((_, event: React.MouseEvent) => event.preventDefault());
+    press('click', { metaKey: true });
+    expect(open).toHaveBeenCalledTimes(4);
+    expect(location.hash).toBe(before);
+    open.mockRestore();
+  });
+
+  test('the app hears which keys were down in a press anywhere in a row', async () => {
+    const onRowPress = vi.fn();
+    const screen = await renderIn(design, table({ onRowPress }));
+    for (const key of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey'] as const) {
+      screen
+        .getByRole('cell', { name: 'Kråkvik' })
+        .element()
+        .dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, [key]: true }));
+      expect((onRowPress.mock.lastCall![1] as React.MouseEvent)[key], key).toBe(true);
+    }
+  });
+
+  test('a press on words of a field, a fold or a text that people write is not a press on the row', async () => {
+    const onRowPress = vi.fn();
+    const own: readonly TableColumn<Ship>[] = [
+      columns[0]!,
+      {
+        id: 'own',
+        header: 'Own',
+        cell: () => (
+          <>
+            <label htmlFor="berth">Berth</label>
+            <input id="berth" />
+            <details>
+              <summary>More</summary>
+              Nothing
+            </details>
+            <div contentEditable suppressContentEditableWarning>
+              Notes
+            </div>
+            <span onClickCapture={(event) => event.preventDefault()}>Handled</span>
+          </>
+        ),
+      },
+    ];
+    const screen = await renderIn(design, table({ columns: own, rows: fleet.slice(0, 1), onRowPress }));
+    for (const words of ['Berth', 'More', 'Notes', 'Handled'])
+      (screen.getByText(words, { exact: true }).element() as HTMLElement).click();
+    expect(onRowPress).not.toHaveBeenCalled();
+  });
+
+  test('a press in a dialog that opened from a row is not a press on that row', async () => {
+    const [outer, inner] = [vi.fn(), vi.fn()];
+    const own: readonly TableColumn<Ship>[] = [
+      columns[0]!,
+      {
+        id: 'own',
+        header: 'Crossings',
+        cell: () => (
+          <Dialog title="Crossings" open>
+            <Table
+              label="Crossings"
+              columns={[columns[0]!, { id: 'port', header: 'Port', cell: ({ port }) => port }]}
+              rows={fleet.slice(1, 2)}
+              getRowId={idOf}
+              onRowPress={inner}
+            />
+          </Dialog>
+        ),
+      },
+    ];
+    const screen = await renderIn(design, table({ columns: own, rows: fleet.slice(0, 1), onRowPress: outer }));
+    await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
+    slot('dialog').querySelector('td')!.click();
+    expect(inner).toHaveBeenCalledOnce();
+    expect(outer).not.toHaveBeenCalled();
+  });
+
+  test('new rows alone can make it too wide', async () => {
+    const wide = (port: string): React.ReactElement =>
+      table(
+        {
+          columns: [
+            columns[0]!,
+            { id: 'port', header: 'Port', cell: () => <span style={{ whiteSpace: 'nowrap' }}>{port}</span> },
+          ],
+          narrow: 'table',
+        },
+        320,
+      );
+    const screen = await renderAgainIn(design, wide('Tij'));
+    await settleSize();
+    expect('wide' in slot('table').dataset).toBe(false);
+    await screen.rerender(wide('Veldhaven, Sundholm and Oosterbaai, and back again in the evening of the same day'));
+    await expect.poll(() => 'wide' in slot('table').dataset).toBe(true);
+  });
+
+  test('people hear every name once: of a column that shows none, and of a value on a phone', async () => {
+    const screen = await renderAgainIn(design, table());
+    await expect.element(screen.getByRole('columnheader', { name: 'Call', exact: true })).toBeInTheDocument();
+    await screen.rerender(table({}, 280));
+    const seats = slots('table-cell').find((cell) => cell.dataset['label'] === 'Seats')!;
+    // The words after the slash are what people hear: nothing.
+    if (navigator.userAgent.includes('Chrome'))
+      expect(getComputedStyle(seats, '::before').content).toBe('"Seats" / ""');
+    // A column without a sum has no line below the blocks.
+    const foot = [...slot('table-foot').querySelectorAll<HTMLElement>('[data-slot="table-cell"]')];
+    expect(foot.map((cell) => cell.offsetHeight > 0)).toEqual([false, true, false, false]);
+    // Rows that wait say nothing.
+    await screen.rerender(table({ rows: [], loading: true }));
+    expect(slots('table-row').map((row) => row.getAttribute('aria-hidden'))).toEqual(Array(5).fill('true'));
+  });
+
+  test('a third press sorts as the first one did', async () => {
+    const onSortChange = vi.fn();
+    const screen = await renderIn(design, table({ onSortChange }));
+    for (let press = 0; press < 3; press += 1)
+      // oxlint-disable-next-line no-await-in-loop -- One after the other.
+      await screen.getByRole('button', { name: 'Ship' }).click();
+    expect(onSortChange.mock.calls.map(([sort]) => (sort as TableSort).direction)).toEqual([
+      'ascending',
+      'descending',
+      'ascending',
+    ]);
+  });
+
+  test('a row that gets the focus does not stay behind the head', async () => {
+    const many = Array.from({ length: 40 }, (_, index) => ({ name: `Ship ${index}`, seats: index, port: 'Tij' }));
+    const screen = await renderIn(design, <div>{table({ rows: many, fill: true, onRowPress: vi.fn() })}</div>);
+    const box = slot('table');
+    box.parentElement!.style.height = '200px';
+    // The browser does this for a row that gets the focus. The row comes from below, and stops at the first place it can.
+    box.scrollTop = box.scrollHeight;
+    const link = screen.getByRole('button', { name: 'Ship 20', exact: true }).element() as HTMLElement;
+    link.scrollIntoView({ block: 'start' });
+    await settle();
+    expect(link.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      slots('table-head-cell')[0]!.getBoundingClientRect().bottom - 1,
+    );
   });
 
   test('adds up below the column, and says what is wrong with a row', async () => {
@@ -350,7 +498,7 @@ describe.each(designs)('Table in $id', (design) => {
         </Card>
       </div>
     );
-    const screen = await renderAgainIn(design, inCard(500, {}));
+    const screen = await renderAgainIn(design, inCard(600, {}));
     const check = async (): Promise<void> => {
       await settleSize();
       const box = slot('table');
@@ -404,8 +552,10 @@ describe.each(designs)('Table in $id', (design) => {
       </>,
     );
     expect(ref.current).toBe(slot('table'));
-    expect(slot('table').matches('#fleet.mine[aria-describedby="hint"]')).toBe(true);
+    expect(slot('table').matches('#fleet.mine:not([aria-describedby])')).toBe(true);
     expect(slot('table').style.opacity).toBe('0.9');
+    // On the box nobody would hear it.
+    await expect.element(screen.getByRole('table')).toHaveAttribute('aria-describedby', 'hint');
     await screen.rerender(table({ ref: refFunction }));
     expect(refFunction).toHaveBeenCalledWith(slot('table'));
   });
@@ -543,4 +693,6 @@ test('500 rows with a meter and a status are there in time', async () => {
   console.info(`500 rows: ${Math.round(first)} ms, sorted in ${Math.round(sorting)} ms`);
   expect(slots('table-row')).toHaveLength(500);
   expect(first).toBeLessThan(5000);
+  // The rows only change places, and nobody waits long for that.
+  expect(sorting).toBeLessThan(3000);
 });

@@ -4,6 +4,7 @@ import type * as React from 'react';
 import { type ChoiceSize, useChoiceSize } from '../core/control-size';
 import { numberFormatter, useLocale } from '../core/locale';
 import { toneSigns } from '../core/status';
+import { FormattedNumber } from '../formatted-number/formatted-number';
 import { Icon } from '../icons/icon';
 import type { badgeSpec } from './badge.spec';
 
@@ -48,6 +49,7 @@ export function Badge({
   if (typeof children === 'number') {
     const writer = numberFormatter(locale);
     words = max !== undefined && children > max ? `${writer.format(max)}+` : writer.format(children);
+    if (Number.isNaN(children)) words = <FormattedNumber value={null} />;
   }
   return (
     <span {...props} data-slot="badge" data-appearance={appearance} data-tone={tone} data-size={choiceSize}>

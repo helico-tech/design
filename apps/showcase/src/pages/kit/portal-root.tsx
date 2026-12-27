@@ -1,4 +1,5 @@
 import { Button, DesignProvider, Select, Stack, Tooltip } from '@helico-tech/ui';
+import { useAllStyles } from '../../designs';
 import { Panel, Specimen } from '../../kit/matrix';
 import { Scene } from '../../kit/scene';
 import { useShowcase } from '../../settings';
@@ -19,6 +20,7 @@ export default function PortalRootKit(): React.ReactElement {
 }
 
 function Nested(): React.ReactElement {
+  useAllStyles();
   const { designs } = useShowcase();
   return (
     <Stack gap="xl" align="start">

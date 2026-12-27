@@ -46,9 +46,7 @@
         }
       }
 
-      /* Behind the number, or the numbers in a column would not start below each other. */
       > [data-slot='icon'] {
-        order: 1;
         inline-size: var(--ui-icon-sm);
         block-size: var(--ui-icon-sm);
         color: var(--_words, currentcolor);

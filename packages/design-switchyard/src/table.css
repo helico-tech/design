@@ -206,7 +206,7 @@
     }
 
     /* Rows as blocks with a hairline between them. */
-    @container ui-table (inline-size < 30rem) {
+    @container ui-table (inline-size < 36rem) {
       [data-slot='table'][data-narrow='blocks'] > [data-slot='table-grid'] {
         > thead:has([data-slot='table-sort']) > tr {
           padding: 4px 14px;

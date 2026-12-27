@@ -12,11 +12,22 @@
 
       &:is(:focus-visible, [data-look='focus']) {
         outline: var(--cup-focus-outline);
-        outline-offset: calc(-1 * var(--cup-ring));
+        outline-offset: 1px;
       }
     }
 
-    /* It floats over the content. Below the pointer it gets a lane and a wider knob. */
+    /* The bar has a lane of its own, or it would lie on the last letters. */
+    [data-slot='scroll-area-content'] {
+      :not([data-scrolls='horizontal']) > * > & {
+        padding-inline-end: 12px;
+      }
+
+      :not([data-scrolls='vertical']) > * > & {
+        padding-block-end: 12px;
+      }
+    }
+
+    /* Below the pointer it gets a lane and a wider knob. */
     [data-slot='scroll-area-bar'] {
       --_wide: 6px;
 

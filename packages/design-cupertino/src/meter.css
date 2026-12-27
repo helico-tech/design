@@ -6,16 +6,18 @@
     [data-slot='meter'] {
       --_fill: var(--cup-slider-fill);
       --_sign: var(--ui-color-text-secondary);
+      /* Not that of a card around it. */
+      --_edge: initial;
 
       /* The values stand below each other, so the lines in a table end at one place and can be compared. */
-      grid-template-columns: minmax(4em, 1fr) minmax(4.4em, auto);
+      grid-template-columns: minmax(4em, 1fr) minmax(2.8em, auto);
       gap: 4px 8px;
       color: var(--ui-color-text);
       font-size: var(--ui-text-ui-md);
       line-height: var(--ui-leading-ui-md);
 
       &:has(> [data-slot='meter-value'] > [data-slot='formatted-number']) {
-        grid-template-columns: minmax(4em, 1fr) minmax(7em, auto);
+        grid-template-columns: minmax(4em, 1fr) minmax(5.5em, auto);
       }
 
       /* In a wide column a short bar is read faster than one across the page. */
@@ -50,12 +52,9 @@
 
     [data-slot='meter-value'] {
       gap: 4px;
-      justify-content: flex-start;
       font-variant-numeric: tabular-nums;
 
-      /* After the number, or the numbers would not stand below each other. */
       > [data-slot='icon'] {
-        order: 1;
         inline-size: 13px;
         block-size: 13px;
         color: var(--_sign);
@@ -99,6 +98,9 @@
     }
 
     [data-slot='meter-indicator'] {
+      /* Never less than a line when there is something, and nearly full is not full. */
+      min-inline-size: min(4px, var(--ui-part, 0) * 9999px);
+      max-inline-size: calc(100% - min(4px, (1 - var(--ui-part, 0)) * 9999px));
       background: var(--_fill);
       transition: inline-size var(--ui-duration-base) var(--ui-ease-standard);
 

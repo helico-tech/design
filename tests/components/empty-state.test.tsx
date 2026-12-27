@@ -1,4 +1,5 @@
 import { Button, EmptyState } from '@helico-tech/ui';
+import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
@@ -53,5 +54,27 @@ describe.each(designs)('EmptyState in $id', (design) => {
     await userEvent.keyboard('{Enter}');
     expect(onRetry).toHaveBeenCalledExactlyOnceWith();
     expect(slot('empty-state-actions').textContent).toBe('Erneut');
+  });
+
+  test('the focus goes to what comes in its place, but a finger does not open the keys of a phone', async () => {
+    function Page(): React.ReactElement {
+      const [works, setWorks] = React.useState(false);
+      return (
+        <main tabIndex={-1}>
+          {works ? (
+            <input aria-label="Search" />
+          ) : (
+            <EmptyState kind="error" title="No answer" onRetry={() => setWorks(true)} />
+          )}
+        </main>
+      );
+    }
+    const screen = await renderAgainIn(design, <Page />);
+    (screen.getByRole('button', { name: 'Try again' }).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.element(screen.getByRole('textbox', { name: 'Search' })).toHaveFocus();
+    await screen.rerender(<Page key="again" />);
+    await screen.getByRole('button', { name: 'Try again' }).click();
+    await expect.element(screen.getByRole('main')).toHaveFocus();
   });
 });

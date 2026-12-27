@@ -63,7 +63,9 @@ export function Card({
   }
   return (
     <div
-      {...(hasTitle ? { role: 'group', 'aria-labelledby': titleId } : {})}
+      {...(hasTitle ? { role: 'group', 'aria-labelledby': props['aria-label'] ? undefined : titleId } : {})}
+      // Else the link says it.
+      aria-current={pressable ? undefined : current}
       {...props}
       data-slot="card"
       data-variant={variant}

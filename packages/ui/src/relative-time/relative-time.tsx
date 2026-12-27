@@ -14,7 +14,7 @@ export interface RelativeTimeProps extends Omit<React.ComponentProps<'time'>, 'c
   length?: 'long' | 'narrow' | 'short';
   /** From how many days on the date says more than the distance. */
   threshold?: number;
-  /** For the date, as in `Intl.DateTimeFormat`. */
+  /** For the date, as in `Intl.DateTimeFormat`. A `timeZone` in it is that of the whole time. */
   format?: Intl.DateTimeFormatOptions;
   /** Leave it out to follow the clock. For a page about another day, and for pictures in tests. */
   now?: Date | number;
@@ -63,13 +63,15 @@ export function RelativeTime({
   ...props
 }: RelativeTimeProps): React.ReactElement {
   const { strings, timeZone: pageZone } = useDesign();
-  const timeZone = ownZone ?? pageZone;
+  const timeZone = ownZone ?? format.timeZone ?? pageZone;
   const locale = useLocale(ownLocale);
   const elementRef = React.useRef<HTMLTimeElement>(null);
   React.useImperativeHandle(ref, () => elementRef.current!, []);
   // Milliseconds are the same in every render, and a `Date` is not.
   const time = date === null || date === undefined ? Number.NaN : new Date(date).getTime();
-  const clock = useNow(now === undefined && mode === 'relative' ? undefined : Number(now ?? 0));
+  // A `now` that is no time is as good as none.
+  const fixed = now === undefined || Number.isNaN(Number(now)) ? undefined : Number(now);
+  const clock = useNow(mode === 'relative' ? fixed : (fixed ?? 0));
   const isEmpty = Number.isNaN(time);
 
   let text = '';

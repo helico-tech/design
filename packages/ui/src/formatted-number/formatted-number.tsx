@@ -12,11 +12,14 @@ export interface FormattedNumberProps extends Omit<React.ComponentProps<'span'>,
    * line up. A change shows its plus with `signDisplay: 'exceptZero'`.
    */
   format?: Intl.NumberFormatOptions;
-  /** Writes "512 of 640". The design makes the first number the one that people see first. */
-  total?: number;
+  /** Writes "512 of 640". The design makes the first number the one that people see first. Nothing leaves it out. */
+  total?: number | null;
   /** Leave it out to follow the `DesignProvider`. */
   locale?: string;
 }
+
+const isMissing = (value: number | null | undefined): value is null | undefined =>
+  value === null || value === undefined || Number.isNaN(value);
 
 /** A number, money, a percentage or a size in the language of the page, with digits of one width. */
 export function FormattedNumber({
@@ -28,7 +31,7 @@ export function FormattedNumber({
 }: FormattedNumberProps): React.ReactElement {
   const { strings } = useDesign();
   const writer = numberFormatter(useLocale(ownLocale), format);
-  if (value === null || value === undefined || Number.isNaN(value)) {
+  if (isMissing(value)) {
     return (
       <span {...props} data-slot="formatted-number" data-empty="">
         <span aria-hidden="true">–</span>
@@ -37,11 +40,11 @@ export function FormattedNumber({
     );
   }
   // A language may say the whole first.
-  const [before = '', after = ''] = total === undefined ? [] : strings.ofTotal.split('{value}');
+  const [before = '', after = ''] = isMissing(total) ? [] : strings.ofTotal.split('{value}');
   const words = (text: string): React.ReactNode =>
     text ? (
       <span data-slot="formatted-number-rest">
-        {fill(text, { total: total === undefined ? '' : writer.format(total) })}
+        {fill(text, { total: isMissing(total) ? '' : writer.format(total) })}
       </span>
     ) : null;
   return (

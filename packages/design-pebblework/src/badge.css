@@ -145,7 +145,7 @@
         forced-color-adjust: none;
       }
 
-      [data-slot='badge-dot'] {
+      [data-slot='badge'] > [data-slot='badge-dot'] {
         background: CanvasText;
         forced-color-adjust: none;
       }

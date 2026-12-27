@@ -273,4 +273,44 @@ describe.each(designs)('Tag in $id', (design) => {
     const [plain, both] = slots('tag').map((tag) => tag.getBoundingClientRect().height);
     expect(both).toBeCloseTo(plain!, 0);
   });
+
+  test('the focus goes on when the whole group is gone', async () => {
+    const ref = React.createRef<HTMLDivElement>();
+    function Filters(): React.ReactElement {
+      const [names, setNames] = React.useState(['Late', 'Tij']);
+      const clear = (
+        <button type="button" onClick={() => setNames([])}>
+          Clear all
+        </button>
+      );
+      return (
+        <main tabIndex={-1}>
+          {names.length > 0 ? (
+            <TagGroup ref={ref} label="Filters">
+              {names.map((name) => (
+                <Tag key={name} onRemove={() => setNames(names.filter((other) => other !== name))}>
+                  {name}
+                </Tag>
+              ))}
+              {clear}
+            </TagGroup>
+          ) : null}
+          <button type="button">First ship</button>
+        </main>
+      );
+    }
+    const screen = await renderAgainIn(design, <Filters />);
+    expect(ref.current).toBe(slot('tag-group'));
+    const press = async (name: string): Promise<void> => {
+      (screen.getByRole('button', { name }).element() as HTMLElement).focus();
+      await userEvent.keyboard('{Enter}');
+    };
+    await press('Remove Late');
+    await expect.element(screen.getByRole('button', { name: 'Remove Tij' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect.element(screen.getByRole('button', { name: 'First ship' })).toHaveFocus();
+    await screen.rerender(<Filters key="again" />);
+    await press('Clear all');
+    await expect.element(screen.getByRole('button', { name: 'First ship' })).toHaveFocus();
+  });
 });

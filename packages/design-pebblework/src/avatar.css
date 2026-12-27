@@ -53,7 +53,9 @@
     [data-slot='avatar-more'] {
       background: var(--ui-color-active);
       color: var(--ui-color-text);
-      font-variant-numeric: tabular-nums;
+      inline-size: auto;
+      min-inline-size: var(--_size);
+      padding-inline: 5px;
     }
 
     @media (forced-colors: active) {

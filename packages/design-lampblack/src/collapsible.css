@@ -5,31 +5,41 @@
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='collapsible-trigger'] {
+      --_face: transparent;
+      --_out: 8px;
+
       gap: 4px;
       min-block-size: max(var(--ui-row-sm), var(--ui-target-size));
-      padding: 4px 8px;
+      padding-block: 4px;
       border-radius: var(--ui-radius-md);
       color: var(--ui-color-text-secondary);
       cursor: pointer;
       outline: none;
 
+      background: var(--_face);
+      /* It reaches out at both sides, so that the words stand below the other words of the page. A shadow makes nothing
+         wider, so no box around it begins to scroll. */
+      box-shadow:
+        calc(-1 * var(--_out)) 0 var(--_face),
+        var(--_out) 0 var(--_face);
+
       &:is(:hover, [data-look='hover']) {
-        background: var(--ui-color-hover);
+        --_face: var(--ui-color-hover);
         color: var(--ui-color-text);
       }
 
       &:is(:active, [data-look='active']) {
-        background: var(--ui-color-active);
+        --_face: var(--ui-color-active);
         color: var(--ui-color-text);
       }
 
       &:is(:focus-visible, [data-look='focus']) {
         outline: 2px solid var(--ui-color-focus);
-        outline-offset: -2px;
+        outline-offset: 2px;
       }
 
       &[data-disabled] {
-        background: none;
+        --_face: transparent;
         color: var(--ui-color-text-disabled);
         cursor: default;
 
@@ -80,7 +90,7 @@
     }
 
     [data-slot='collapsible-content'] {
-      padding: 4px 8px 12px;
+      padding-block: 4px 12px;
     }
   }
 }

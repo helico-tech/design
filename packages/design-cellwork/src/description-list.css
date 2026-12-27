@@ -4,6 +4,8 @@
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     /* The name in grey at the start, the value at the end of the row, one line for each. */
     [data-slot='description-list'] {
+      column-gap: calc(2 * var(--cw-cell));
+
       /* Rows of a line and a half stand a quarter lower, so that their words are on the lines of the page. */
       &[data-layout='rows'] {
         padding-block: mod((var(--cw-line) - min(var(--ui-row), 3 * var(--cw-half))) / 2, var(--cw-half));

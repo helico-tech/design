@@ -94,6 +94,11 @@
         padding: 0;
       }
 
+      /* The words of a table begin below the title. */
+      [data-padding='none'] > & > [data-slot='table'] {
+        padding-inline: 8px;
+      }
+
       [data-slot='card-header'] + & {
         margin-block-start: 10px;
         padding-block-start: 0;

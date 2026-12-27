@@ -1,8 +1,8 @@
 import { FormattedNumber } from '@helico-tech/ui';
 import * as React from 'react';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { designs } from '../support/designs';
-import { renderIn, slot, slots } from '../support/render';
+import { renderAgainIn, renderIn, slot, slots } from '../support/render';
 
 describe.each(designs)('FormattedNumber in $id', (design) => {
   test('follows the language of the page, and its own first', async () => {
@@ -111,4 +111,57 @@ describe.each(designs)('FormattedNumber in $id', (design) => {
     expect(place('-')).toBeLessThan(place('1'));
     expect(place('1')).toBeLessThan(place('4'));
   });
+
+  test('what is missing is a dash, also as a total, and a small loss is not "-0"', async () => {
+    await renderIn(
+      design,
+      <>
+        <FormattedNumber value={Number.NaN} />
+        <FormattedNumber value={512} total={Number.NaN} />
+        <FormattedNumber value={512} total={null} />
+        <FormattedNumber value={-0.2} format={{ maximumFractionDigits: 0 }} />
+        <FormattedNumber value={-0} />
+        <FormattedNumber value={-5} />
+      </>,
+      { locale: 'en-US' },
+    );
+    expect(slots('formatted-number').map((number) => number.textContent)).toEqual([
+      '–No value',
+      '512',
+      '512',
+      '0',
+      '0',
+      '-5',
+    ]);
+  });
+});
+
+test('an app with a format for each value does not keep them all', async () => {
+  const made = vi.spyOn(Intl, 'NumberFormat');
+  const format = (place: number): Intl.NumberFormatOptions => ({
+    minimumIntegerDigits: 1 + (place % 20),
+    maximumFractionDigits: Math.floor(place / 20),
+  });
+  const show = (places: readonly number[]): React.ReactElement => (
+    <>
+      {places.map((place) => (
+        <FormattedNumber key={place} value={1} format={format(place)} />
+      ))}
+    </>
+  );
+  const madeFor = (place: number): number =>
+    made.mock.calls.filter(([, options]) => {
+      const { minimumIntegerDigits, maximumFractionDigits } = format(place);
+      return (
+        options?.minimumIntegerDigits === minimumIntegerDigits &&
+        options?.maximumFractionDigits === maximumFractionDigits
+      );
+    }).length;
+  // A locale that no other test uses, so that nothing is made yet.
+  const screen = await renderAgainIn(designs[0]!, show([7]), { locale: 'fr-CA' });
+  expect(madeFor(7)).toBe(1);
+  await screen.rerender(show(Array.from({ length: 260 }, (_, place) => place + 20)));
+  await screen.rerender(show([7]));
+  expect(madeFor(7)).toBe(2);
+  made.mockRestore();
 });

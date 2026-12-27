@@ -3,13 +3,13 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='meter'] {
-      --_line: 12px;
+      --_line: 8px;
       --_fill: var(--ui-color-blue-line);
 
       gap: 8px 12px;
 
       &[data-size='sm'] {
-        --_line: 8px;
+        --_line: 6px;
 
         gap: 6px 10px;
       }
@@ -63,9 +63,7 @@
         }
       }
 
-      /* Behind the number, or the numbers in a column would not start below each other. */
       > [data-slot='icon'] {
-        order: 1;
         inline-size: var(--ui-icon-sm);
         block-size: var(--ui-icon-sm);
         color: var(--_fill);

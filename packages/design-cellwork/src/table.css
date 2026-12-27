@@ -56,7 +56,7 @@
     }
 
     /* A part of the table that leaves room for the names, or they would break in two. */
-    @container ui-table (inline-size >= 30rem) {
+    @container ui-table (inline-size >= 36rem) {
       [data-slot='table-grid'] [data-width='fill'] {
         inline-size: 36%;
       }
@@ -224,7 +224,7 @@
     }
 
     /* On a phone each row is a short list: its name, and a line for each fact. A free half line is enough between two. */
-    @container ui-table (inline-size < 30rem) {
+    @container ui-table (inline-size < 36rem) {
       [data-slot='table'][data-narrow='blocks'] {
         [data-slot='table-head'] {
           border-block-end: 1px solid var(--ui-color-border);

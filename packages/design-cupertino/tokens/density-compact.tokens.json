@@ -1,5 +1,6 @@
 {
   "ui": {
+    "row-sm": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
     "row": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
     "pane-padding": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } }
   },

@@ -43,6 +43,9 @@
 
       /* The ground is the stone itself. */
       [data-slot='collapsible-trigger'] {
+        --_out: 0px;
+        --_ring: -3px;
+
         min-block-size: var(--pb-item-md);
         padding-inline: var(--pb-stone-pad);
         border-radius: inherit;

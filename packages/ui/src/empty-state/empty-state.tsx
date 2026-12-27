@@ -2,6 +2,7 @@
 
 import type * as React from 'react';
 import { Button } from '../button/button';
+import { useFocusAfterRemoval } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { useDesign } from '../design/provider';
 import type { IconName } from '../icons/icon-names';
@@ -45,15 +46,19 @@ export function EmptyState({
   onRetry,
   level,
   size = 'md',
+  ref,
   ...props
 }: EmptyStateProps): React.ReactElement {
   const { strings } = useDesign();
+  // Its buttons often bring back what was missing, and then it is gone itself.
+  const root = useFocusAfterRemoval(ref);
   const Title = level ? (`h${level}` as const) : 'div';
   return (
     // People must hear that something failed, also when they look elsewhere.
     <div
       role={kind === 'error' ? 'alert' : undefined}
       {...props}
+      ref={root}
       data-slot="empty-state"
       data-kind={kind}
       data-size={size}

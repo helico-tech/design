@@ -14,36 +14,41 @@
 
       min-block-size: var(--_row);
       margin-block: mod((var(--cw-line) - var(--_row)) / 2, var(--cw-half));
-      padding-inline: var(--cw-cell);
+      background: var(--_face, transparent);
+      /* One cell more at both sides, so that the words stand below the other words of the page. */
+      box-shadow:
+        calc(-1 * var(--cw-cell)) 0 var(--_face, transparent),
+        var(--cw-cell) 0 var(--_face, transparent);
       cursor: pointer;
       outline: none;
 
       &:is(:hover, [data-look='hover']) {
-        background: var(--ui-color-hover);
+        --_face: var(--ui-color-hover);
       }
 
       &:is(:active, [data-look='active']) {
-        background: var(--ui-color-active);
+        --_face: var(--ui-color-active);
       }
 
       &:is(:focus-visible, [data-look='focus']) {
         outline: 2px solid var(--ui-color-accent);
-        outline-offset: -2px;
-        box-shadow: 0 0 0 1px var(--ui-color-focus);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
       }
 
       &[data-disabled] {
         --ui-color-text-secondary: currentColor;
 
-        background: none;
+        --_face: transparent;
         color: var(--ui-color-text-disabled);
         cursor: default;
       }
     }
 
+    /* As large as the picture, or an arrow that has turned would stand out of the page. The words begin behind it. */
     [data-slot='collapsible-icon'] {
-      inline-size: var(--cw-cell);
-      block-size: var(--cw-line);
+      inline-size: calc(2 * var(--cw-cell));
+      margin-inline-end: calc(-1 * var(--cw-cell));
+      block-size: 16px;
 
       > [data-slot='icon'] {
         flex: none;
@@ -82,11 +87,8 @@
 
     /* Below the name, and not below the triangle. */
     [data-slot='collapsible-content'] {
-      padding: 0 var(--cw-cell) var(--cw-half) calc(3 * var(--cw-cell));
-
-      &:dir(rtl) {
-        padding-inline: calc(3 * var(--cw-cell)) var(--cw-cell);
-      }
+      padding-block-end: var(--cw-half);
+      padding-inline-start: calc(2 * var(--cw-cell));
     }
 
     @media (forced-colors: active) {

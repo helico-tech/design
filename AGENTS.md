@@ -54,6 +54,7 @@ Finish with `pnpm run ci`.
    - A text-like field draws `FieldFrame`. It has the edge, the ground, the focus ring and the sizes.
    - The content of a popup goes in `LayerBoundary`, or it inherits settings of the bar or field it opens from.
    - A container that handles events ignores those from outside its own element: React events pass through portals.
+   - A part that a button in it can take away uses `useFocusAfterRemoval`, or the keyboard starts again at the top.
    - A control that keeps its value in React uses `useFormValue` with `useFormReset`.
    - React does not repair `style` attributes that a content policy blocked in HTML of a server. Add the component to
      `server.test.tsx`.
@@ -87,7 +88,8 @@ Finish with `pnpm run ci`.
 - `@scope` keeps designs apart when one is inside the other. Leave it out and `pnpm check` fails.
 - `[data-look]` forces hover, active and focus in the kit. Always write it next to the real state.
 - Public tokens are `--ui-*` and mean the same in every design. Private ones have the prefix of the design (`--cup-*`,
-  `--sy-*`) and are made in its token files. `--_name` is for one component only.
+  `--sy-*`) and are made in its token files. `--_name` is for one component only, but it goes on to everything inside. A
+  table with a `--_edge` of its own says `--_edge: initial` on its root, or it takes the one of a card around it.
 - Every transition uses `var(--ui-duration-*)`, which is 0 for people who asked for less movement.
 - No `!important`, `url()`, `@font-face` or browser prefixes that the browsers in the tests do not need.
 - If a slot or state needs nothing in this design, say why: `/* @unstyled hover: a Mac shows only another pointer */`.

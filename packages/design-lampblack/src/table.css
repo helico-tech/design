@@ -3,6 +3,9 @@
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='table'] {
       --_pad: 8px;
+      /* Not those of a card around it. */
+      --_edge: initial;
+      --_ground: initial;
 
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-md);
@@ -105,7 +108,8 @@
       &[data-selected] {
         --_ground: var(--ui-color-accent-tint);
         --_edge: var(--lb-on-edge);
-        --_fade: 40px;
+        /* On this ground amber turns to mud. The mark of the status says it. */
+        --_tint: transparent;
         /* A little darker, or the mark of a status fades on this ground. */
         --ui-color-teal-line: var(--ui-color-teal-text);
       }
@@ -134,12 +138,12 @@
         border-start-start-radius: var(--ui-radius-md);
         border-end-start-radius: var(--ui-radius-md);
         background:
-          linear-gradient(90deg, var(--_tint, transparent), transparent var(--_fade, 100px)),
+          linear-gradient(90deg, var(--_tint, transparent), transparent min(var(--_fade, 100px), 100%)),
           var(--_ground, transparent);
 
         &:dir(rtl) {
           background:
-            linear-gradient(-90deg, var(--_tint, transparent), transparent var(--_fade, 100px)),
+            linear-gradient(-90deg, var(--_tint, transparent), transparent min(var(--_fade, 100px), 100%)),
             var(--_ground, transparent);
         }
       }
@@ -201,8 +205,12 @@
       opacity: 0.4;
     }
 
-    @container ui-table (inline-size < 30rem) {
+    @container ui-table (inline-size < 36rem) {
       [data-slot='table'][data-narrow='blocks'] {
+        [data-slot='table-cell'] > [data-slot='meter'] {
+          max-inline-size: 12rem;
+        }
+
         [data-slot='table-head'] > tr {
           padding: 2px var(--_pad) 6px;
         }
@@ -250,10 +258,6 @@
 
         [data-slot='table-foot'] [data-slot='table-cell'] {
           border: 0;
-        }
-
-        [data-slot='table-cell'] > [data-slot='meter'] {
-          flex: 0 1 12rem;
         }
 
         [data-slot='table-foot'] > tr {

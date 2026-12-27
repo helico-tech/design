@@ -3,6 +3,7 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='description-list'] {
+      column-gap: 8px;
       color: var(--ui-color-text);
       font-size: var(--ui-text-ui-md);
       line-height: var(--ui-leading-ui-md);

@@ -13,8 +13,12 @@ const choices = {
 } as const;
 
 /** Links to all pages and the switches for the look. Not part of any design: it wears the one that is open. */
-export function Bar(): React.ReactElement {
+export function Bar({ problems }: { /** Of the styles that show. */ problems: readonly string[] }): React.ReactElement {
   const { settings, designs } = useShowcase();
+  const unfinished = [
+    ...designs.flatMap((design) => design.problems.map((problem) => `${design.id} ${problem}`)),
+    ...problems.map((problem) => `${settings.design} ${problem}`),
+  ];
   const { path } = useAddress();
   const set = (name: keyof Settings, value: string | null): void =>
     navigate(addressOf(path, { [name]: value }), { replace: true });
@@ -55,10 +59,9 @@ export function Bar(): React.ReactElement {
           );
         })}
       </Stack>
-      {designs.some(({ problems }) => problems.length > 0) ? (
+      {unfinished.length > 0 ? (
         <Text variant="caption" tone="warning">
-          Not finished:{' '}
-          {designs.flatMap(({ id, problems }) => problems.map((problem) => `${id} ${problem}`)).join(', ')}
+          Not finished: {unfinished.join(', ')}
         </Text>
       ) : null}
     </DesignProvider>

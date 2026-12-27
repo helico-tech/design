@@ -12,7 +12,18 @@
 
       &:is(:focus-visible, [data-look='focus']) {
         outline: 3px solid var(--ui-color-focus);
-        outline-offset: -3px;
+        outline-offset: 2px;
+      }
+    }
+
+    /* The bar has a lane of its own, or it would lie on the last letters. */
+    [data-slot='scroll-area-content'] {
+      :not([data-scrolls='horizontal']) > * > & {
+        padding-inline-end: 20px;
+      }
+
+      :not([data-scrolls='vertical']) > * > & {
+        padding-block-end: 20px;
       }
     }
 

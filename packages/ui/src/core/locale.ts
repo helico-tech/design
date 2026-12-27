@@ -28,8 +28,9 @@ function remember<Options, Formatter>(
   };
 }
 
+/** `negative`: a small loss that is rounded is 0, and not -0. */
 export const numberFormatter: (locale: Intl.LocalesArgument, options?: Intl.NumberFormatOptions) => Intl.NumberFormat =
-  remember((locale, options) => new Intl.NumberFormat(locale, options));
+  remember((locale, options) => new Intl.NumberFormat(locale, { signDisplay: 'negative', ...options }));
 
 export const dateFormatter: (
   locale: Intl.LocalesArgument,

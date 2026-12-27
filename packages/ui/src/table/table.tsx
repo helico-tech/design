@@ -7,6 +7,7 @@ import * as React from 'react';
 import { collator, useLocale } from '../core/locale';
 import type { StatusProps } from '../core/status';
 import { useControlled } from '../core/use-controlled';
+import { useOwnElement } from '../core/use-own-element';
 import { useScrollTabStop } from '../core/use-scroll-tab-stop';
 import { useDesign } from '../design/provider';
 import { EmptyState } from '../empty-state/empty-state';
@@ -45,6 +46,7 @@ export interface TableColumn<Row> {
   aside?: boolean;
 }
 
+/** `aria-*` is about the table, and the other props go to the box around it. */
 export interface TableProps<Row> extends Omit<React.ComponentProps<'div'>, 'aria-label' | 'children'> {
   /** What the rows are, for example "Crossings today". */
   label: string;
@@ -56,7 +58,10 @@ export interface TableProps<Row> extends Omit<React.ComponentProps<'div'>, 'aria
   onSortChange?: (sort: TableSort) => void;
   /** `false` when the rows come in the right order from a server. */
   sortRows?: boolean;
-  /** Makes each row a link. The name of the row is the link, and a click elsewhere in the row does the same. */
+  /**
+   * Makes each row a link. The name of the row is the link, and a click elsewhere in the row does the same, also with a key
+   * or the middle button that open a new tab.
+   */
   rowHref?: (row: Row) => string | undefined;
   /** Makes each row a button. With `rowHref` it runs before the link, and can stop it with `preventDefault`. */
   onRowPress?: (row: Row, event: React.MouseEvent) => void;
@@ -84,8 +89,8 @@ export interface TableProps<Row> extends Omit<React.ComponentProps<'div'>, 'aria
 /** What does something itself, also when it is no control of the browser. A click on it is not a click on the row. */
 const controls = 'a, button, input, select, textarea, label, summary, [tabindex], [contenteditable]';
 
-/** The link in a row cannot lie over the whole row, because not every browser can place it there. */
-const pressRow = (event: React.MouseEvent<HTMLElement>): void => {
+/** The row that people press beside its link and its controls. */
+function pressedRow(event: React.MouseEvent<HTMLElement>): Element | undefined {
   const { target, currentTarget } = event;
   // Popups are elsewhere in the page, and React still sends their clicks here.
   if (!(target instanceof Element) || !currentTarget.contains(target)) return;
@@ -96,11 +101,8 @@ const pressRow = (event: React.MouseEvent<HTMLElement>): void => {
   // People also select text, to copy it.
   const selection = document.getSelection();
   if (selection?.isCollapsed === false && selection.containsNode(row, true)) return;
-  const { ctrlKey, metaKey, shiftKey, altKey } = event;
-  row
-    .querySelector('[data-slot="table-link"]')
-    ?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey, altKey }));
-};
+  return row;
+}
 
 /** Skeletons: enough to see that it is a list. */
 const loadingRows = [0, 1, 2, 3, 4];
@@ -303,27 +305,40 @@ export function Table<Row>({
     pressRef.current = onRowPress;
   });
   const press = React.useCallback((row: Row, event: React.MouseEvent) => pressRef.current?.(row, event), []);
-  const [element, setElement] = React.useState<HTMLDivElement | null>(null);
+  const [element, setRoot] = useOwnElement(ref);
   const isStop = useScrollTabStop(element);
   const isWide = useIsWide(element);
-  const setRoot = React.useCallback(
-    (root: HTMLDivElement | null) => {
-      setElement(root);
-      if (typeof ref === 'function') return ref(root);
-      if (ref) ref.current = root;
-    },
-    [ref],
-  );
+  /** The link in a row cannot lie over the whole row, because not every browser can place it there. */
+  const pressRow = (event: React.MouseEvent<HTMLElement>): void => {
+    const row = pressedRow(event);
+    const link = row?.querySelector<HTMLElement>('[data-slot="table-link"]');
+    if (!row || !link) return;
+    const { ctrlKey, metaKey, shiftKey, altKey } = event;
+    if (link instanceof HTMLAnchorElement && (ctrlKey || metaKey || shiftKey || event.type === 'auxclick')) {
+      // Firefox only opens a tab for a click of a person, and not for the one below. The middle button is no click, and
+      // `onRowPress` does not hear it on the link either.
+      const place = [...event.currentTarget.children].indexOf(row);
+      if (event.type === 'click') onRowPress?.(shown[place]!, event);
+      if (!event.defaultPrevented) window.open(link.href, '_blank', 'noopener');
+      return;
+    }
+    link.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey, altKey }),
+    );
+  };
   const headerId = (columns.find(({ rowHeader }) => rowHeader) ?? columns[0])?.id ?? '';
   const shown = sortRows ? sorted(rows, columns, sort, locale) : rows;
   const hasFooter = columns.some(({ footer }) => footer);
   const cell = (column: TableColumn<Row>): Record<string, string | undefined> => cellAttributes(column, sort);
+  // On the box around the table nobody would hear it.
+  const [around, said]: Record<string, unknown>[] = [{}, {}];
+  for (const [name, value] of Object.entries(props)) (name.startsWith('aria-') ? said : around)![name] = value;
 
   return (
     <div
       // A part that scrolls and has a stop needs a name.
       {...(isStop ? { role: 'region', 'aria-label': label, tabIndex: 0 } : {})}
-      {...props}
+      {...around}
       ref={setRoot}
       data-slot="table"
       data-narrow={narrow}
@@ -337,7 +352,7 @@ export function Table<Row>({
       <span role="status" data-visually-hidden="">
         {loading ? strings.loading : null}
       </span>
-      <table role="table" data-slot="table-grid" aria-label={label} aria-busy={loading || undefined}>
+      <table role="table" data-slot="table-grid" aria-label={label} {...said} aria-busy={loading || undefined}>
         <thead role="rowgroup" data-slot="table-head">
           <tr role="row">
             {columns.map((column) => {
@@ -388,7 +403,16 @@ export function Table<Row>({
         </thead>
         {/* The links and buttons in the rows do the same for a keyboard. */}
         {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
-        <tbody role="rowgroup" data-slot="table-body" onClick={rowHref || onRowPress ? pressRow : undefined}>
+        <tbody
+          role="rowgroup"
+          data-slot="table-body"
+          onClick={rowHref || onRowPress ? pressRow : undefined}
+          // Where the middle button scrolls, the browser would take the press before the row hears it. Not so on a link.
+          onMouseDown={
+            rowHref ? (event) => event.button === 1 && pressedRow(event) && event.preventDefault() : undefined
+          }
+          onAuxClick={rowHref ? (event) => event.button === 1 && pressRow(event) : undefined}
+        >
           {shown.map((row) => {
             const id = getRowId(row);
             const status = rowStatus?.(row);

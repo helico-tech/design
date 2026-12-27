@@ -67,6 +67,27 @@ for (const design of designs) {
       await expect(table(page)).not.toHaveAttribute('aria-busy');
     });
 
+    test('the focus goes on when a button takes itself away', async ({ page }) => {
+      const focused = page.locator(':focus');
+      const press = async (name: string): Promise<void> => {
+        await page.getByRole('main').getByRole('button', { name, exact: true }).press('Enter');
+        await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
+      };
+      await open(page, '/fleet', { design, due: 'yes' });
+      await press('Remove Inspection overdue');
+      await expect(focused).toHaveText('Ship');
+      await open(page, '/fleet', { design, due: 'yes', home: 'Sundholm' });
+      await press('Clear all');
+      await expect(focused).toHaveText('Ship');
+      await open(page, '/fleet', { design, state: 'failed' });
+      await press('Try again');
+      await expect(focused).toHaveText('Ship');
+      await open(page, '/fleet', { design, q: 'zzzz' });
+      await press('Show all ships');
+      // The table was there already, so the first ship is what comes in the place of the message.
+      await expect(focused).toHaveText('Aalscholver');
+    });
+
     for (const width of [320, 390]) {
       test(`works on a phone of ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 700 });

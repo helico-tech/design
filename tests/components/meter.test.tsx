@@ -1,6 +1,6 @@
-import { Meter } from '@helico-tech/ui';
+import { Meter, Table } from '@helico-tech/ui';
 import { describe, expect, test } from 'vitest';
-import { designs } from '../support/designs';
+import { designs, packagedDesigns } from '../support/designs';
 import { renderAgainIn, renderIn, slot, slots } from '../support/render';
 
 describe.each(designs)('Meter in $id', (design) => {
@@ -40,6 +40,8 @@ describe.each(designs)('Meter in $id', (design) => {
     [{ warning: 70, danger: 84 }, 84, 'danger'],
     [{ warning: 12, danger: 8 }, 20, 'neutral'],
     [{ warning: 12, danger: 8 }, 10, 'warning'],
+    [{ warning: 12, danger: 8 }, 12, 'warning'],
+    [{ warning: 12, danger: 8 }, 8, 'danger'],
     [{ warning: 12, danger: 8 }, 6, 'danger'],
   ])('with %o the value %i is %s', async (limits, value, tone) => {
     await renderIn(design, <Meter aria-label="Load" value={value} limits={limits} />);
@@ -135,5 +137,70 @@ describe.each(designs)('Meter in $id', (design) => {
     expect(value!.left).toBeGreaterThanOrEqual(track!.right);
     expect(value!.right).toBeCloseTo(slot('meter').getBoundingClientRect().right, 0);
     expect(track!.width).toBeGreaterThan(100);
+  });
+
+  test.each(['percent', 'value', 'total'] as const)(
+    'without a number it is empty and says so, as %s',
+    async (shown) => {
+      const screen = await renderAgainIn(
+        design,
+        <Meter label="Fuel" value={Number.NaN} limits={{ warning: 30, danger: 15 }} showValue={shown} />,
+      );
+      expect(slot('meter-value').textContent).toBe('–No value');
+      expect(slot('meter').ariaValueText).toBe('No value');
+      // Nothing is wrong: nobody knows.
+      expect(slot('meter').dataset['tone']).toBe('neutral');
+      expect(slot('meter-indicator').getBoundingClientRect().width).toBe(0);
+      await screen.rerender(<Meter label="Fuel" value={5} max={Number.NaN} showValue="total" />);
+      expect(slot('meter-value').textContent).toBe('5');
+    },
+  );
+
+  test('in a table the lines begin and end below each other, and so do the numbers', async () => {
+    const loads = [7, 96, 1204];
+    await renderIn(
+      design,
+      <div style={{ width: 800 }}>
+        <Table
+          label="Load"
+          rows={loads}
+          getRowId={String}
+          columns={[
+            { id: 'name', header: 'Ship', cell: (load) => `Ship ${load}` },
+            {
+              id: 'load',
+              header: 'Load',
+              cell: (load) => <Meter aria-label="Load" value={load} max={1500} showValue="total" />,
+            },
+          ]}
+        />
+      </div>,
+    );
+    for (const [name, side] of [
+      ['meter-track', 'left'],
+      ['formatted-number', 'right'],
+    ] as const) {
+      const places = slots(name).map((part) => Math.round(part.getBoundingClientRect()[side]));
+      expect(new Set(places).size, name).toBe(1);
+    }
+  });
+
+  test('almost nothing shows, and almost full is not full', async () => {
+    await renderIn(
+      design,
+      <div style={{ width: 160 }}>
+        {[0, 0.2, 99.8, 100].map((value) => (
+          <Meter key={value} aria-label="Load" value={value} />
+        ))}
+      </div>,
+    );
+    const free = slots('meter-indicator').map((line, place) => {
+      const { width } = line.getBoundingClientRect();
+      return [width, slots('meter-track')[place]!.getBoundingClientRect().width - width];
+    });
+    if (!packagedDesigns.includes(design)) return;
+    expect(free[0]![0]).toBe(0);
+    expect(free[1]![0]).toBeGreaterThanOrEqual(3);
+    expect(free[2]![1]).toBeGreaterThanOrEqual(3);
   });
 });

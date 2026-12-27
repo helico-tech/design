@@ -1,6 +1,7 @@
 'use client';
 
 import type * as React from 'react';
+import { useFocusAfterRemoval } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { toneSigns } from '../core/status';
 import { useDesign } from '../design/provider';
@@ -44,15 +45,17 @@ export function Banner({
   onDismiss,
   placement = 'section',
   live = true,
+  ref,
   ...props
 }: BannerProps): React.ReactElement {
   const { strings } = useDesign();
   const sign = tone === 'neutral' ? undefined : toneSigns[tone];
   const glyph = icon ?? (sign ? <Icon name={sign.icon} /> : null);
+  const root = useFocusAfterRemoval(ref);
   let role: 'alert' | 'status' | undefined;
   if (live) role = tone === 'danger' ? 'alert' : 'status';
   return (
-    <div role={role} {...props} data-slot="banner" data-tone={tone} data-placement={placement}>
+    <div role={role} {...props} ref={root} data-slot="banner" data-tone={tone} data-placement={placement}>
       {glyph ? (
         <span data-slot="banner-icon" aria-hidden="true">
           {glyph}

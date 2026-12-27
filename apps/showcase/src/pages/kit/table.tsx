@@ -81,7 +81,7 @@ const german: readonly TableColumn<Crossing>[] = [
 const few = columns.filter(({ id }) => ['cars', 'time', 'to'].includes(id));
 
 export default function TableKit(): React.ReactElement {
-  const [selected, setSelected] = React.useState('1740-sundholm');
+  const [selected, setSelected] = React.useState('2030-lisse');
   return (
     <>
       {([720, 480, 320] as const).map((width) => (

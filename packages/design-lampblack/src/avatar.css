@@ -8,7 +8,7 @@
 
       inline-size: var(--_size);
       block-size: var(--_size);
-      border-radius: 50%;
+      border-radius: calc(var(--_size) / 2);
       background: var(--ui-category-muted, var(--ui-color-gray-muted));
       color: var(--ui-category-text, var(--ui-color-gray-text));
       font-size: var(--_letters);
@@ -55,10 +55,17 @@
 
     [data-slot='avatar-group'] {
       row-gap: 4px;
-      padding-inline-start: 5px;
+      --_lap: 2px;
+
+      padding-inline-start: var(--_lap);
+
+      /* On a small one or a square the next one would lie on the letters. */
+      &:is([data-size='xs'], [data-size='sm'], [data-shape='square']) {
+        --_lap: 0px;
+      }
 
       > * {
-        margin-inline-start: -5px;
+        margin-inline-start: calc(-1 * var(--_lap));
       }
 
       :is([data-slot='avatar'], [data-slot='avatar-more']) {
@@ -69,7 +76,9 @@
     [data-slot='avatar-more'] {
       background: var(--ui-color-gray-muted);
       color: var(--ui-color-gray-text);
-      font-variant-numeric: tabular-nums;
+      inline-size: auto;
+      min-inline-size: var(--_size);
+      padding-inline: 4px;
     }
   }
 }

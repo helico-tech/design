@@ -13,7 +13,7 @@
 
       &[data-variant='raised'] {
         --_ground: var(--ui-color-raised);
-        box-shadow: var(--ui-shadow-raised);
+        box-shadow: var(--ui-shadow-overlay);
       }
 
       /* Its buttons would be lost on a darker ground, and on that of a card under the pointer. */

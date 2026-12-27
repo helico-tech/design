@@ -7,6 +7,8 @@
       --_corner: var(--ui-radius-lg);
       --_inset: 10px;
       --_pad: 8px;
+      /* Not that of a card around it. */
+      --_ground: initial;
 
       border-radius: var(--_corner);
       background: var(--ui-color-surface);
@@ -261,8 +263,12 @@
       opacity: 0.4;
     }
 
-    @container ui-table (inline-size < 30rem) {
+    @container ui-table (inline-size < 36rem) {
       [data-slot='table'][data-narrow='blocks'] {
+        [data-slot='table-cell'] > [data-slot='meter'] {
+          max-inline-size: 12rem;
+        }
+
         [data-slot='table-head'] > tr {
           padding: 2px calc(6px + var(--_pad));
           box-shadow: inset 0 -1px 0 0 var(--ui-color-separator);
@@ -310,14 +316,6 @@
         [data-slot='table-head-cell'] > [data-slot='table-sort'] {
           flex-direction: row;
           justify-content: flex-start;
-        }
-
-        [data-slot='table-cell'] > [data-slot='meter'] {
-          flex: 0 1 12rem;
-
-          > [data-slot='meter-value'] {
-            justify-content: flex-end;
-          }
         }
 
         [data-slot='table-foot'] > tr {

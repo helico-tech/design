@@ -95,12 +95,13 @@ export function AvatarGroup({
   const count = numberFormatter(locale).format(people.length - shown.length);
   return (
     // Safari forgets that a list without bullets is a list.
-    <ul role="list" {...props} aria-label={label} data-slot="avatar-group" data-size={size}>
-      {shown.map((person, place) => (
+    <ul role="list" {...props} aria-label={label} data-slot="avatar-group" data-size={size} data-shape={shape}>
+      {shown.map(({ name, src, color }, place) => (
         // Two people can have the same name.
         // oxlint-disable-next-line react/no-array-index-key
-        <li key={`${person.name} ${place}`}>
-          <Avatar {...person} size={size} shape={shape} />
+        <li key={`${name} ${place}`}>
+          {/* Not all that the app knows about a person: a `role` or an `id` would end up in the page. */}
+          <Avatar name={name} src={src} color={color} size={size} shape={shape} />
         </li>
       ))}
       {shown.length < people.length ? (

@@ -319,6 +319,7 @@
     --cup-sidebar-row: 24px;
     --ui-pane-padding: 12px;
     --ui-row: 20px;
+    --ui-row-sm: 20px;
   }
 
   [data-design='cupertino']:where([data-density='relaxed']) {

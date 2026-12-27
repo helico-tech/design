@@ -23,6 +23,7 @@ export interface MeterProps extends Omit<
   React.ComponentProps<typeof BaseMeter.Root>,
   'children' | 'getAriaValueText' | 'locale' | 'render'
 > {
+  /** Something that is no number becomes a dash, and people hear "No value". */
   value: number;
   min?: number;
   max?: number;
@@ -71,13 +72,15 @@ export function Meter({
   const choiceSize = useChoiceSize(size);
   const { part, text } = useValueText(value, min, max, showValue, format);
   const line = usePart(part);
-  const tone = ownTone ?? (limits ? toneFor(value, limits) : 'neutral');
+  const isEmpty = !Number.isFinite(value);
+  const tone = ownTone ?? (limits && !isEmpty ? toneFor(value, limits) : 'neutral');
   const sign = tone === 'neutral' ? undefined : toneSigns[tone];
   const meaning = message ?? (sign && strings[sign.word]);
   return (
     <BaseMeter.Root
       {...props}
-      value={value}
+      // A meter must say where it stands. What people hear is the text.
+      value={isEmpty ? min : value}
       min={min}
       max={max}
       getAriaValueText={() => (meaning ? `${text}, ${meaning}` : text)}
@@ -97,9 +100,11 @@ export function Meter({
       {showValue === 'none' && !sign ? null : (
         <span data-slot="meter-value">
           {sign ? <Icon name={sign.icon} /> : null}
-          {showValue === 'total' ? <FormattedNumber value={value} total={max} format={format} /> : null}
+          {showValue === 'total' || (isEmpty && showValue !== 'none') ? (
+            <FormattedNumber value={isEmpty ? null : value} total={max} format={format} />
+          ) : null}
           {/* `bdi`: or a page from right to left would show "km/h 12". */}
-          {showValue === 'value' || showValue === 'percent' ? <bdi>{text}</bdi> : null}
+          {!isEmpty && (showValue === 'value' || showValue === 'percent') ? <bdi>{text}</bdi> : null}
         </span>
       )}
       {message ? <span data-slot="meter-message">{message}</span> : null}

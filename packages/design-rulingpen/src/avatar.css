@@ -56,17 +56,22 @@
 
     /* They share a part of their edge, as balloons on one leader line. */
     [data-slot='avatar-group'] {
-      padding-inline-start: 5px;
+      --_lap: 2px;
+
+      padding-inline-start: var(--_lap);
 
       > li {
         display: flex;
-        margin-inline-start: -5px;
+        margin-inline-start: calc(-1 * var(--_lap));
       }
     }
 
     [data-slot='avatar-more'] {
       border-color: var(--rp-line-field);
       color: var(--ui-color-text-secondary);
+      inline-size: auto;
+      min-inline-size: var(--_size);
+      padding-inline: 4px;
       font-family: var(--ui-font-mono);
       font-size: calc(var(--_text) - 1px);
       font-weight: var(--ui-weight-medium);

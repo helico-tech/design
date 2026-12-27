@@ -85,4 +85,18 @@ describe.each(designs)('Badge in $id', (design) => {
     expect(slot('badge-icon').querySelector('[data-testid="own"]')).not.toBeNull();
     expect(slot('badge-icon').getAttribute('aria-hidden')).toBe('true');
   });
+
+  test('a count that is no number is a dash, and nothing is never "-0"', async () => {
+    await renderIn(
+      design,
+      <>
+        <Badge appearance="count">{Number.NaN}</Badge>
+        <Badge appearance="count" max={99}>
+          {-0}
+        </Badge>
+      </>,
+      { locale: 'en-US' },
+    );
+    expect(slots('badge').map((badge) => badge.textContent)).toEqual(['–No value', '0']);
+  });
 });

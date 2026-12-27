@@ -110,6 +110,20 @@ describe.each(designs)('RelativeTime in $id', (design) => {
     expect(slot('relative-time').textContent).toBe('5 minutes ago');
     expect(ref.current).toBe(slot('relative-time'));
   });
+
+  test('the zone in the format is that of the whole time, and a `now` that is none follows the clock', async () => {
+    await renderIn(
+      design,
+      <>
+        <RelativeTime date={now} mode="date" format={{ timeStyle: 'short', timeZone: 'Asia/Tokyo' }} />
+        <RelativeTime date={Date.now()} now={Number.NaN} />
+        <RelativeTime date={Date.now()} now={new Date('soon')} />
+      </>,
+      { locale: 'nl-NL', timeZone: 'Europe/Amsterdam' },
+    );
+    expect(slots('relative-time').map((time) => time.textContent)).toEqual(['00:40', 'nu', 'nu']);
+    expect(slots('relative-time')[0]!.title).toContain('27 december 2026');
+  });
 });
 
 const [first] = designs;
@@ -136,6 +150,43 @@ test('puts right what a server in another zone wrote, without a warning', async 
   const root = hydrateRoot(container, page('America/New_York'));
   await settle();
   expect(slot('relative-time').textContent).toContain('10:40');
+  root.unmount();
+  container.remove();
+});
+
+test('is right as soon as people come back to the page, and leaves nothing behind', async () => {
+  vi.useFakeTimers({ now, toFake: ['Date', 'setInterval', 'clearInterval'] });
+  const stopped = vi.spyOn(document, 'removeEventListener');
+  const screen = await renderAgainIn(design, <RelativeTime date={now} />, { locale: 'en-US' });
+  // A tab in the background got no ticks for an hour.
+  vi.setSystemTime(now + 60 * minute);
+  expect(slot('relative-time').textContent).toBe('now');
+  document.dispatchEvent(new Event('visibilitychange'));
+  await expect.poll(() => slot('relative-time').textContent).toBe('1 hour ago');
+  expect(vi.getTimerCount()).toBe(1);
+  await screen.unmount();
+  expect(vi.getTimerCount()).toBe(0);
+  expect(stopped).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
+  stopped.mockRestore();
+});
+
+test('the page of a server takes over without a warning, also when the clock moves meanwhile', async () => {
+  let time = now;
+  // React asks twice, and warns when the answers differ. A warning fails the test.
+  const clock = vi.spyOn(Date, 'now').mockImplementation(() => (time += 7));
+  const page = (
+    <DesignProvider design={design} locale="en-US">
+      <RelativeTime date={now - 5 * minute} />
+    </DesignProvider>
+  );
+  const container = document.createElement('div');
+  document.body.append(container);
+  container.innerHTML = renderToString(page);
+  expect(container.textContent).toContain('minutes ago');
+  const root = hydrateRoot(container, page);
+  await settle();
+  clock.mockRestore();
+  expect(container.textContent).toContain('minutes ago');
   root.unmount();
   container.remove();
 });
