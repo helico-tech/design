@@ -33,8 +33,29 @@ export interface SidePanelProps extends Omit<React.ComponentProps<'aside'>, 'tit
  */
 export function SidePanel({ open, ...props }: SidePanelProps): React.ReactElement | null {
   const isPhone = usePhone();
-  if (!isPhone) return open ? <PanelBeside {...props} /> : null;
-  const { onClose, title, description, actions, children, footer, side: _, size: __, ...rest } = props;
+  if (isPhone) return <PanelInDrawer open={open} {...props} />;
+  return open ? <PanelBeside {...props} /> : null;
+}
+
+function PanelInDrawer({
+  open,
+  onClose,
+  title,
+  description,
+  actions,
+  children,
+  footer,
+  side: _,
+  size: __,
+  ...props
+}: SidePanelProps): React.ReactElement {
+  /** The row that opened it. In a narrow `SplitView` the focus leaves that row before the drawer looks where it was. */
+  const cameFrom = React.useRef<Element | null>(null);
+  const wasOpen = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (open && !wasOpen.current) cameFrom.current = document.activeElement;
+    wasOpen.current = open;
+  }, [open]);
   return (
     <Drawer
       open={open}
@@ -44,9 +65,13 @@ export function SidePanel({ open, ...props }: SidePanelProps): React.ReactElemen
       title={title}
       description={description}
       footer={footer}
+      finalFocus={() => {
+        const back = cameFrom.current;
+        return back instanceof HTMLElement && back.isConnected && back !== document.body ? back : true;
+      }}
     >
       {/* What the app gives to the panel, such as a `ref`, an `id` or `onFocus`, belongs to its content here. */}
-      <section {...rest}>
+      <section {...props}>
         {hasContent(actions) ? <div data-slot="side-panel-actions">{actions}</div> : null}
         {children}
       </section>

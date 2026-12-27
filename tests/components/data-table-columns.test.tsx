@@ -236,7 +236,7 @@ describe.each(designs)('Columns of a DataTable in $id', (design) => {
     );
     expect(slots('table-link')).toHaveLength(3);
     for (const link of slots('table-link')) {
-      const [inner, outer] = [link, link.closest('td, th')!].map((one) => one!.getBoundingClientRect());
+      const [inner, outer] = [link, link.closest('td, th')!].map((one) => one.getBoundingClientRect());
       // It has the points in itself, because the browser takes all of a button away that does not fit in the cell.
       expect(link.scrollWidth).toBeGreaterThan(link.clientWidth);
       expect(link.clientWidth).toBeGreaterThan(30);

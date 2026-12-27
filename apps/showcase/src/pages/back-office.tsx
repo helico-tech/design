@@ -76,6 +76,9 @@ const better: Readonly<Record<string, Partial<DataTableColumn<Customer>>>> = {
   balance: { sortBy: ({ balance, currency }) => balance / perEuro[currency] },
   turnover: { sortBy: ({ turnover, currency }) => turnover / perEuro[currency] },
   limit: { sortBy: ({ limit, currency }) => limit / perEuro[currency] },
+  // On a phone an amount without its currency says nothing.
+  currency: { hideInBlocks: false },
+  city: { hideInBlocks: true },
   since: { cell: ({ since }) => <Day date={since} /> },
   lastCrossing: { cell: ({ lastCrossing }) => <Day date={lastCrossing} /> },
   manager: { cell: ({ manager }) => <bdi>{manager}</bdi> },
@@ -182,58 +185,68 @@ type Task = 'block' | 'delete';
 
 const plural = (count: number): string => `${count.toLocaleString('en-GB')} ${count === 1 ? 'customer' : 'customers'}`;
 
+interface Asked {
+  task: Task;
+  /** Those that change. */
+  about: readonly Customer[];
+  /** How many more people chose, that are blocked already. */
+  already: number;
+  /** How many of them people do not see now. */
+  hidden: number;
+  /** How many the company has. */
+  total: number;
+}
+const allNames = new Intl.ListFormat('en-GB');
+
+function wordsFor({ task, about, already, hidden, total }: Asked): { title: string; text: string; isAll: boolean } {
+  const verb = task === 'delete' ? 'Delete' : 'Block';
+  const count = about.length;
+  const chosen = count + already;
+  const isAll = chosen > 1 && chosen === total;
+  const parts: string[] = [];
+  if (isAll) parts.push('This is every customer of the company.');
+  else if (count > 1 && count <= 4) parts.push(`${allNames.format(about.map(({ name }) => name))}.`);
+  else if (count > 4) parts.push(`The other ${plural(total - chosen)} stay as they are.`);
+  if (hidden > 0) parts.push(`${plural(hidden)} of these ${hidden === 1 ? 'is' : 'are'} not in this view.`);
+  if (already > 0) parts.push(`${plural(already)} ${already === 1 ? 'is' : 'are'} blocked already.`);
+  parts.push(
+    task === 'delete'
+      ? 'Bookings and payments go with it. You can undo this until you close the page.'
+      : 'Nobody can book for them any more. Crossings that are booked already still leave.',
+  );
+  let title = `${verb} ${plural(count)}?`;
+  if (count === 1) title = `${verb} ${about[0]!.name}?`;
+  if (isAll) title = `${verb} all ${plural(total)}?`;
+  return { title, text: parts.join(' '), isAll };
+}
+
 /** Three different questions: about one by its name, about some by how many, and about all of them only after typing it. */
 function Question({
-  task,
-  chosen,
-  total,
-  hidden,
+  asked,
   onClose,
   onConfirm,
 }: {
-  task: Task | undefined;
-  chosen: readonly Customer[];
-  /** Of the whole company. */
-  total: number;
-  /** How many of the chosen ones people do not see now. */
-  hidden: number;
+  asked: Asked | undefined;
   onClose: () => void;
-  onConfirm: (task: Task) => void;
+  onConfirm: (asked: Asked) => void;
 }): React.ReactElement {
   // It keeps its words while it moves away.
-  const [last, setLast] = React.useState({ task, chosen, hidden, total });
-  if (task && (last.task !== task || last.chosen !== chosen)) setLast({ task, chosen, hidden, total });
-  const [first, second] = last.chosen;
-  const count = last.chosen.length;
-  const isAll = count > 1 && count === last.total;
-  const verb = last.task === 'delete' ? 'Delete' : 'Block';
-  let title = `${verb} ${plural(count)}?`;
-  if (count === 1) title = `${verb} ${first?.name}?`;
-  if (isAll) title = `${verb} all ${plural(count)}?`;
-  const what =
-    last.task === 'delete'
-      ? 'Bookings and payments go with it. You can undo this until you close the page.'
-      : 'Nobody can book for them any more. Crossings that are booked already still leave.';
-  const who =
-    isAll || count < 2
-      ? ''
-      : count === 2
-        ? `${first?.name} and ${second?.name}. `
-        : `${first?.name}, ${second?.name} and ${(count - 2).toLocaleString('en-GB')} more. `;
-  const unseen = last.hidden > 0 ? `${last.hidden.toLocaleString('en-GB')} of them are not in this view. ` : '';
+  const [last, setLast] = React.useState(asked);
+  if (asked && asked !== last) setLast(asked);
+  const { title, text, isAll } = last ? wordsFor(last) : { title: '', text: '', isAll: false };
   return (
     <ConfirmDialog
-      open={task !== undefined}
+      open={asked !== undefined}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
       tone="danger"
       title={title}
-      description={`${isAll ? 'This is every customer of the company. ' : ''}${who}${unseen}${what}`}
-      confirmText={verb}
-      {...(isAll ? { requireTyping: String(count) } : {})}
+      description={text}
+      confirmText={last?.task === 'delete' ? 'Delete' : 'Block'}
+      {...(isAll && last ? { requireTyping: String(last.total) } : {})}
       onConfirm={() => {
-        if (task) onConfirm(task);
+        if (asked) onConfirm(asked);
       }}
     />
   );
@@ -393,15 +406,14 @@ export default function BackOffice(): React.ReactElement {
     [selection, chosen, found],
   );
   const elsewhere = chosen.length - inView;
-  const [question, setQuestion] = React.useState<{ task: Task; about: readonly Customer[]; hidden: number }>();
+  const [asked, setAsked] = React.useState<Asked>();
 
   const allow = (some: readonly Customer[]): void => {
     const blocked = some.filter(isBlocked);
     act(`${nameOf(blocked)} can book again`, blocked.map(idOf), { status: 'active' });
     setSelection(nothing);
   };
-  const confirm = (task: Task): void => {
-    const about = question?.about ?? [];
+  const confirm = ({ task, about }: Asked): void => {
     const ids = about.map(idOf);
     if (task === 'delete') {
       if (ids.includes(customerId)) setCustomerId('');
@@ -411,7 +423,8 @@ export default function BackOffice(): React.ReactElement {
   };
   const askAbout = (task: Task, some: readonly Customer[], hidden = 0): void => {
     const about = task === 'block' ? some.filter((one) => !isBlocked(one)) : some;
-    if (about.length > 0) setQuestion({ task, about, hidden });
+    if (about.length === 0) return;
+    setAsked({ task, about, already: some.length - about.length, hidden, total: rows.length });
   };
 
   const changeContact = async (one: Customer, value: string): Promise<string | undefined> => {
@@ -700,14 +713,7 @@ export default function BackOffice(): React.ReactElement {
           },
         ]}
       />
-      <Question
-        task={question?.task}
-        chosen={question?.about ?? []}
-        hidden={question?.hidden ?? 0}
-        total={rows.length}
-        onClose={() => setQuestion(undefined)}
-        onConfirm={confirm}
-      />
+      <Question asked={asked} onClose={() => setAsked(undefined)} onConfirm={confirm} />
       <Palette
         app="back-office"
         open={searching}

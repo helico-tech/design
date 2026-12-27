@@ -3707,6 +3707,7 @@
 
   /* Panes that fill their place. Each scrolls by itself. */
   [data-slot='split-view'] {
+    position: relative;
     display: flex;
     container: ui-split / inline-size;
     inline-size: 100%;
@@ -3804,8 +3805,11 @@
       > [data-slot='split-pane'] {
         flex: 1 1 0;
 
+        /* It keeps its size out of view. Without one a list forgets where people were, and Back is about that. */
         &:not([data-shown]) {
-          display: none;
+          position: absolute;
+          visibility: hidden;
+          inset: 0;
         }
 
         &[data-shown] {

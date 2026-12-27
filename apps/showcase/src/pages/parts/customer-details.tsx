@@ -97,7 +97,8 @@ function PaymentDialog({
   const [busy, setBusy] = React.useState(false);
   const [askedFor, setAskedFor] = React.useState<string>();
   const digits = currencyDigits[customer.currency];
-  const left = shown ? rounded(shown.amount - shown.back, digits) : 0;
+  const about = payment ?? shown;
+  const left = about ? rounded(about.amount - about.back, digits) : 0;
   // Another payment is another question.
   if (payment && askedFor !== payment.id) {
     setAskedFor(payment.id);
@@ -182,8 +183,7 @@ function PaymentDialog({
                   onValueChange={setAmount}
                   min={0}
                   max={left}
-                  step={10}
-                  smallStep={1 / 10 ** digits}
+                  step="any"
                   format={{ minimumFractionDigits: digits, maximumFractionDigits: digits }}
                   unit={customer.currency}
                   disabled={busy}
