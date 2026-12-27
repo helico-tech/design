@@ -73,6 +73,9 @@ Good to know:
   | Rulingpen  | IBM Plex Sans, IBM Plex Mono (400, 500, 600), National Park |
   | Cellwork   | JetBrains Mono                                              |
 
+- What is heavy has an entry of its own, so that an app without it does not load it: `@helico-tech/ui/table` (`DataTable`),
+  `/list` (`List`), `/tree` (`Tree`, `SortableList`), `/split-view`, `/board` (`PanelGrid`) and `/chart` (all charts with axes). Everything
+  else is in `@helico-tech/ui`.
 - An app without Tailwind sets `body { margin: 0 }` itself.
 - It works under a strict content security policy (`style-src 'self'`).
 - With Tailwind 4 you can also import `@helico-tech/ui/tailwind.css`. Then classes such as `bg-background` use the
