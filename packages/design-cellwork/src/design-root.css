@@ -127,6 +127,47 @@
       font-weight: var(--ui-weight-strong);
     }
 
+    /*
+     * A letter of shade for each colour of the data, as a character set has them: holes in the ground of the page, in cells
+     * of 8 by 10. So two colours are also two grounds, for people who see no difference between them.
+     */
+    [data-color] {
+      --_hole: var(--cw-ground);
+      --cw-shade: linear-gradient(transparent 0 0);
+    }
+
+    [data-color='orange'] {
+      --cw-shade: conic-gradient(at 2px 2px, transparent 75%, var(--_hole) 0) left 3px bottom 3px / 8px 10px;
+    }
+
+    [data-color='teal'],
+    [data-color='success'] {
+      --cw-shade: linear-gradient(var(--_hole) 1px, transparent 0) left 0 bottom 4px / 8px 5px;
+    }
+
+    [data-color='yellow'],
+    [data-color='warning'] {
+      --cw-shade: linear-gradient(90deg, var(--_hole) 1px, transparent 0) 3px 0 / 4px 10px;
+    }
+
+    [data-color='purple'] {
+      --cw-shade: conic-gradient(var(--_hole) 25%, transparent 0 50%, var(--_hole) 0 75%, transparent 0) left 0 bottom 0 / 4px 4px;
+    }
+
+    [data-color='pink'],
+    [data-color='danger'] {
+      --cw-shade: conic-gradient(at 2px 2px, transparent 75%, var(--_hole) 0) left 1px bottom 1px / 4px 5px;
+    }
+
+    [data-color='green'] {
+      --cw-shade: linear-gradient(90deg, var(--_hole) 2px, transparent 0) 3px 0 / 8px 10px;
+    }
+
+    [data-color='gray'],
+    [data-color='info'] {
+      --cw-shade: conic-gradient(at 1px 1px, transparent 75%, var(--_hole) 0) left 1px bottom 2px / 4px 5px;
+    }
+
     /* Where something lands: a line with a head at its start. The line takes no room. Mirrored by its component. */
     [data-target] {
       --cw-drop-across: polygon(0 0, 8px calc(50% - 1px), 100% calc(50% - 1px), 100% calc(50% + 1px), 8px calc(50% + 1px), 0 100%);

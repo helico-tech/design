@@ -2,7 +2,152 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Windows of a terminal: each box has its name and its buttons in its top line. */
     [data-slot='panel-grid'] {
+      gap: var(--cw-line) calc(2 * var(--cw-cell));
+      padding-block-start: var(--cw-half);
+
+      /* Boxes that share their lines. The names stand below those. */
+      &[data-variant='flush'] {
+        gap: 1px;
+        padding: 1px;
+      }
+
+      /* A dot at each place where a panel can go. */
+      &[data-editable]:not([data-narrow]) {
+        background: conic-gradient(at 2px 2px, transparent 75%, var(--ui-color-border) 0) 0 0 /
+          calc((100% + 2 * var(--cw-cell)) / 12) var(--cw-line);
+      }
+    }
+
+    /* A name on a double line, as the title of a page has. */
+    [data-slot='panel-section-title'] {
+      display: flex;
+      gap: var(--cw-cell);
+      align-items: center;
+      font-weight: var(--ui-weight-strong);
+
+      &::after {
+        flex: 1;
+        block-size: 3px;
+        border: solid var(--ui-color-border);
+        border-width: 1px 0;
+        content: '';
+      }
+    }
+
+    [data-slot='panel'] {
+      --_line: var(--ui-color-border);
+
+      border: 1px solid var(--_line);
+      background: var(--ui-color-surface);
+
+      [data-variant='flush'] > & {
+        border: 0;
+        outline: 1px solid var(--_line);
+      }
+
+      &[data-dragging] {
+        --_line: var(--ui-color-text);
+
+        z-index: 1;
+        border-style: dotted;
+        box-shadow:
+          0 0 0 2px var(--cw-ground),
+          0 0 0 3px var(--_line);
+      }
+
+      &[data-loading] {
+        border-style: dotted;
+      }
+    }
+
+    [data-slot='panel-header'] {
+      gap: 0;
+      margin-block-start: calc(-1 * var(--cw-half) - 1px);
+      padding-inline: calc(var(--cw-cell) - 1px);
+      align-items: start;
+
+      [data-variant='flush'] > * > & {
+        margin-block-start: calc(var(--cw-half) - 1px);
+      }
+    }
+
+    :is([data-slot='panel-title'], [data-slot='panel-description']) {
+      inline-size: fit-content;
+      max-inline-size: 100%;
+      padding-inline: var(--cw-cell);
+      background: var(--ui-color-surface);
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+    }
+
+    [data-slot='panel-title'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='panel-description'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='panel-actions'] {
+      gap: var(--cw-cell);
+      margin-block: calc((var(--cw-line) - 24px) / 2);
+      background: var(--ui-color-surface);
+    }
+
+    :is([data-slot='panel-handle'], [data-slot='panel-resize']) {
+      color: var(--ui-color-text-secondary);
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='panel-handle'] {
+      margin-block: calc((var(--cw-line) - 24px) / 2);
+      background: var(--ui-color-surface);
+
+      > [data-slot='icon'] {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+    }
+
+    /* A solid corner to take hold of. */
+    [data-slot='panel-resize']::after {
+      position: absolute;
+      inset-block-end: 2px;
+      inset-inline-end: 2px;
+      border: solid transparent;
+      border-width: var(--cw-cell) 0 0 var(--cw-cell);
+      border-block-end: 0 solid;
+      border-inline-end: var(--cw-cell) solid;
+      border-inline-start-width: 0;
+      content: '';
+    }
+
+    [data-slot='panel-body'] {
+      padding: var(--cw-half) calc(2 * var(--cw-cell) - 1px);
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+
+      [data-loading] > & {
+        color: var(--ui-color-text-secondary);
+      }
     }
   }
 }

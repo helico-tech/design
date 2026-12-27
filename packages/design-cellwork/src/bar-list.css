@@ -2,7 +2,104 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A line of words on a bar: whole cells of a soft ground behind the letters, and a dark edge where it ends. */
     [data-slot='bar-list'] {
+      gap: var(--cw-half);
+    }
+
+    [data-slot='bar-list-rows'] {
+      row-gap: 0;
+    }
+
+    [data-slot='bar-list-item'] {
+      --_ink: var(--ui-category-line, var(--ui-color-border));
+      --_soft: var(--ui-category-muted, var(--ui-color-active));
+
+      min-block-size: max(var(--cw-line) + var(--cw-half), var(--ui-target-size));
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      /* The amber and the block of what people chose. */
+      &[data-selected] {
+        --_ink: var(--cw-accent-line);
+        --_soft: var(--ui-color-selection-range);
+
+        font-weight: var(--ui-weight-strong);
+
+        &::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          border-inline-start: calc(var(--cw-cell) / 2) solid var(--_ink);
+          content: '';
+        }
+      }
+
+      &:has([data-slot='bar-list-link']:focus-visible),
+      &[data-look='focus'] {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='bar-list-bar'] {
+      &::before {
+        position: absolute;
+        inset-block: 3px;
+        inset-inline-start: 0;
+        box-sizing: border-box;
+        /* The edge stands between two letters. */
+        inline-size: calc(round(up, 100%, var(--cw-cell)) + 1px);
+        border-inline-end: 2px solid var(--_ink);
+        background: var(--_soft);
+        content: '';
+      }
+    }
+
+    [data-slot='bar-list-label'] {
+      hyphens: auto;
+      padding: calc(var(--cw-half) / 2) var(--cw-cell);
+    }
+
+    [data-slot='bar-list-link'] {
+      cursor: pointer;
+      outline: none;
+
+      &:is(a):is(:hover, [data-look='hover']) {
+        text-decoration: underline;
+      }
+    }
+
+    [data-slot='bar-list-value'] {
+      padding-inline-end: var(--cw-cell);
+    }
+
+    [data-slot='bar-list-actions'] {
+      gap: var(--cw-cell);
+
+      @media (hover: hover) {
+        [data-slot='bar-list-item']:not(:hover, :focus-within, [data-look='hover']) > & > * {
+          opacity: 0;
+        }
+      }
+    }
+
+    /* A ground is not there, so the bar is a line below the words. */
+    @media (forced-colors: active) {
+      [data-slot='bar-list-bar']::before {
+        inset-block: auto 0;
+        block-size: 4px;
+        border: 0;
+        background: CanvasText;
+        forced-color-adjust: none;
+
+        [data-selected] > & {
+          block-size: 6px;
+          background: Highlight;
+        }
+      }
     }
   }
 }

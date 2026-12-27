@@ -2,7 +2,162 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /*
+     * A box with its name cut into the top edge. The number has the double letters of a terminal: two cells wide and two
+     * lines high, so it stands on the grid as all other letters do.
+     */
     [data-slot='stat'] {
+      --_line: var(--ui-color-border);
+      --_face: var(--ui-color-surface);
+      --_times: 2;
+
+      margin-block-start: var(--cw-half);
+      padding: 0 calc(2 * var(--cw-cell) - 1px) calc(var(--cw-half) - 1px);
+      border: 1px solid var(--_line);
+      background: var(--_face);
+
+      &[data-size='sm'] {
+        --_times: 1;
+      }
+
+      &[data-size='lg'] {
+        --_times: 3;
+      }
+
+      &[data-pressable] {
+        &:is(:hover, [data-look='hover']) {
+          --_line: var(--ui-color-text);
+          --_face: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_line: var(--ui-color-text);
+          --_face: var(--ui-color-active);
+        }
+      }
+
+      /* A thick line, and its name is a plate. */
+      &[data-selected] {
+        --_line: var(--ui-color-text);
+
+        z-index: 1;
+        box-shadow: inset 0 0 0 1px var(--_line);
+      }
+
+      &:has([data-slot='stat-press']:focus-visible),
+      &[data-look='focus'] {
+        z-index: 1;
+        box-shadow:
+          0 0 0 2px var(--ui-color-accent),
+          0 0 0 3px var(--ui-color-focus);
+      }
+
+      &[data-loading] {
+        border-style: dotted;
+      }
+    }
+
+    [data-slot='stat-label'] {
+      gap: var(--cw-cell);
+      inline-size: fit-content;
+      max-inline-size: calc(100% + 2 * var(--cw-cell));
+      margin-block-start: calc(-1 * var(--cw-half) - 1px);
+      margin-inline: calc(-1 * var(--cw-cell));
+      padding-inline: var(--cw-cell);
+      background: linear-gradient(var(--cw-ground) var(--cw-half), var(--_face) 0);
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+
+      [data-selected] > & {
+        --ui-color-focus: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--cw-rev-secondary);
+
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='stat-press'] {
+      cursor: pointer;
+      outline: none;
+    }
+
+    [data-slot='stat-value'] {
+      font-size: calc(var(--_times) * 1em);
+      font-weight: var(--ui-weight-strong);
+      letter-spacing: calc(var(--_times) * var(--cw-tracking));
+      line-height: calc(var(--_times) * var(--cw-line));
+
+      &:lang(ar, fa, he) {
+        letter-spacing: normal;
+      }
+    }
+
+    [data-slot='stat-change'] {
+      gap: 0 var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+
+      &[data-tone='success'] > :not([data-slot='stat-period']) {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='danger'] > :not([data-slot='stat-period']) {
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='stat-change-icon'] {
+      display: inline-flex;
+
+      > [data-slot='icon'] {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+    }
+
+    [data-slot='stat-period'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='stat-trend'] {
+      padding-block-start: var(--cw-half);
+
+      > [data-slot='sparkline'] {
+        inline-size: 100%;
+        block-size: calc(1.5 * var(--cw-line));
+      }
+    }
+
+    /* Boxes that share their lines. */
+    [data-slot='stat-group'] {
+      padding: 0 1px 1px 0;
+
+      > [data-slot='stat'] {
+        margin-block-end: -1px;
+        margin-inline-end: -1px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='stat'] {
+        &[data-selected] {
+          border: 3px solid Highlight;
+          padding: 0 calc(2 * var(--cw-cell) - 3px) calc(var(--cw-half) - 3px);
+        }
+      }
+
+      [data-slot='stat-label'] {
+        z-index: 1;
+        background: Canvas;
+
+        [data-selected] > & {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+      }
     }
   }
 }

@@ -2,7 +2,52 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Solid signs with an edge of ground, so that two on each other are two. The one that is meant stands in a box. */
     [data-slot='scatter-point'] {
+      color: var(--ui-category-line);
+
+      &[data-selected]::before {
+        position: absolute;
+        inset: -10px;
+        border: 2px solid var(--ui-color-text);
+        background: var(--ui-color-selection-range);
+        content: '';
+      }
+    }
+
+    [data-slot='scatter-point-shape'] {
+      z-index: 1;
+      overflow: visible;
+      fill: var(--ui-category-line);
+      stroke: var(--cw-ground);
+      stroke-width: 1px;
+
+      [data-selected] > & {
+        stroke: none;
+      }
+    }
+
+    [data-slot='scatter-cloud'] {
+      stroke: var(--ui-category-line);
+      stroke-width: 3px;
+      stroke-linecap: square;
+      opacity: 0.6;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='scatter-point-shape'] {
+        fill: CanvasText;
+        stroke: Canvas;
+      }
+
+      [data-slot='scatter-point'][data-selected]::before {
+        border-color: Highlight;
+      }
+
+      [data-slot='scatter-cloud'] {
+        stroke: CanvasText;
+        opacity: 1;
+      }
     }
   }
 }

@@ -2,7 +2,80 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A bar is a pile of blocks: half a line high, or a cell wide. Its last block is as large as what is left. */
     [data-slot='bar-chart-bar'] {
+      --_gap: linear-gradient(to top, transparent calc(var(--cw-half) - 1px), var(--cw-ground) 0) 0 100% / 100%
+        var(--cw-half);
+
+      background: var(--_gap), var(--cw-shade), var(--ui-category-line);
+
+      &[data-orientation='vertical'] {
+        &[data-negative] {
+          --_gap: linear-gradient(transparent calc(var(--cw-half) - 1px), var(--cw-ground) 0) 0 0 / 100% var(--cw-half);
+        }
+
+        &[data-end] {
+          border-block-start: 1px solid var(--ui-category-line);
+        }
+
+        &[data-end][data-negative] {
+          border-block: 0 solid var(--ui-category-line);
+          border-block-end-width: 1px;
+        }
+      }
+
+      &[data-orientation='horizontal'] {
+        --_gap: linear-gradient(to right, transparent calc(var(--cw-cell) - 1px), var(--cw-ground) 0) 0 0 / var(--cw-cell)
+          100%;
+
+        &:is([data-negative]:dir(ltr), :not([data-negative]):dir(rtl)) {
+          --_gap: linear-gradient(to left, transparent calc(var(--cw-cell) - 1px), var(--cw-ground) 0) 100% 0 /
+            var(--cw-cell) 100%;
+        }
+
+        &[data-end] {
+          border-inline-end: 1px solid var(--ui-category-line);
+        }
+
+        &[data-end][data-negative] {
+          border-inline: 0 solid var(--ui-category-line);
+          border-inline-start-width: 1px;
+        }
+      }
+
+      /* The one that is meant: one amber block in a dark box. */
+      &[data-selected][data-selected] {
+        border: 2px solid var(--ui-color-text);
+        background: var(--cw-shade), var(--ui-color-accent);
+      }
+    }
+
+    [data-slot='bar-chart-value'] {
+      padding-inline: var(--cw-cell);
+      color: var(--ui-color-text);
+
+      [data-selected] > & {
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='bar-chart-bar'] {
+        --_hole: Canvas;
+        --cw-ground: Canvas;
+        --ui-category-line: CanvasText;
+
+        forced-color-adjust: none;
+
+        &[data-selected][data-selected] {
+          border-color: CanvasText;
+          background: Highlight;
+        }
+      }
+
+      [data-slot='bar-chart-value'] {
+        color: CanvasText;
+      }
     }
   }
 }
