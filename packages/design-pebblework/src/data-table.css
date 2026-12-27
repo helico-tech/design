@@ -62,11 +62,6 @@
         border-block-end-width: 0;
       }
 
-      /* It is above the columns that go below it, so it keeps its place there too. */
-      [data-slot='table-row'][data-selected] > [data-frozen] {
-        position: sticky;
-      }
-
       /* Open beside the table: a darker stone with a mark at its start. What people chose is a lime pill, and has the mark too. */
       [data-slot='table-row'][data-current] {
         &:not([data-selected]) {
@@ -105,6 +100,23 @@
 
       [data-slot='table-row'][data-popup-open] {
         --_ring: var(--pb-lime);
+
+        &[data-selected] {
+          --_ring: var(--ui-color-selection-cell);
+        }
+      }
+    }
+
+    @container ui-table (inline-size >= 36rem) {
+      /* A chosen row places its pills on its cells. Those that stay in view keep their own place. */
+      [data-slot='data-table'] [data-slot='table-row'][data-selected] > [data-frozen] {
+        position: sticky;
+      }
+    }
+
+    @container ui-table (inline-size < 36rem) {
+      [data-slot='data-table'] > [data-narrow='blocks'] [data-slot='table-row'][data-selected] > [data-frozen] {
+        position: static;
       }
     }
 
@@ -311,7 +323,16 @@
         }
 
         [data-slot='table-row'][data-current] > :first-child {
-          border-inline-start: 5px solid CanvasText;
+          background: linear-gradient(CanvasText 0 0) left / 6px 100% no-repeat Canvas;
+          forced-color-adjust: none;
+
+          &:dir(rtl) {
+            background-position: right;
+          }
+
+          > * {
+            forced-color-adjust: auto;
+          }
         }
 
         [data-slot='table-row'] > *::before {

@@ -1,8 +1,73 @@
+/* A big round stone beside the page. */
 @layer theme, base, components, utilities;
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='side-panel'] {
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-surface);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-side='end'] {
+        margin-inline-start: 8px;
+      }
+
+      &[data-side='start'] {
+        margin-inline-end: 8px;
+      }
+
+      [data-slot='split-pane-body'] > & {
+        margin: 0;
+        border-radius: 0;
+        background: none;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='side-panel-header'] {
+      gap: 4px 8px;
+      padding: 16px 12px 12px 24px;
+
+      &:dir(rtl) {
+        padding-inline: 12px 24px;
+      }
+    }
+
+    [data-slot='side-panel-title'] {
+      margin: 0;
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xl);
+    }
+
+    [data-slot='side-panel-description'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* @unstyled side-panel-actions: the buttons in it have the looks */
+    [data-slot='side-panel-body'] {
+      padding: 8px 24px 24px;
+      scrollbar-width: thin;
+    }
+
+    [data-slot='side-panel-footer'] {
+      gap: 8px;
+      padding: 16px 24px;
+      border-block-start: var(--pb-gap) solid var(--ui-color-canvas);
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
     }
   }
 }

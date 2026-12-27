@@ -1,8 +1,104 @@
+/* Facts are words. What people can press is a small pill, so it is clear before the pointer comes. */
 @layer theme, base, components, utilities;
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='status-bar'] {
+      gap: 16px;
+      min-block-size: 40px;
+      padding-inline: 6px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    :is([data-slot='status-bar-start'], [data-slot='status-bar-end']) {
+      column-gap: 4px;
+    }
+
+    [data-slot='status-bar-item'] {
+      --_face: transparent;
+      --_veil: transparent;
+
+      gap: 6px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(var(--_veil) 0 0) var(--_face);
+      color: inherit;
+      font: inherit;
+      font-weight: var(--ui-weight-medium);
+
+      &[data-tone='warning'] {
+        --_face: var(--ui-color-warning-tint);
+
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_face: var(--ui-color-danger-tint);
+
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-pressable] {
+        cursor: pointer;
+        outline: none;
+        transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+        &[data-tone='neutral'] {
+          --_face: color-mix(in srgb, var(--ui-color-text) 7%, transparent);
+
+          color: var(--ui-color-text);
+        }
+
+        &:is(:hover, [data-look='hover']) {
+          --_veil: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-popup-open], [data-look='active']) {
+          --_veil: var(--ui-color-active);
+
+          border-radius: 6px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px solid var(--ui-color-focus);
+          outline-offset: -3px;
+        }
+      }
+
+      &[data-slot][data-disabled] {
+        --_veil: transparent;
+
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='status-bar-icon'] {
+      /* The stone of a status is as small as the words. */
+      --pb-status-stone: 18px;
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='status-bar-item'][data-pressable] {
+        border: 1px solid ButtonBorder;
+
+        &:is(:hover, [data-look='hover']) {
+          border-color: Highlight;
+        }
+      }
+
+      [data-slot='status-bar-item'][data-slot][data-disabled] {
+        color: GrayText;
+      }
     }
   }
 }

@@ -132,8 +132,16 @@
 
     /* @unstyled list-item-select: the box in it has the looks */
     /* @unstyled open: the arrow of its group says it */
-    [data-slot='list-item-content'] {
-      column-gap: 12px;
+    /* @unstyled list-item-content: its parts have the looks */
+
+    /* The room belongs to the parts: an item without a picture begins where the others begin. */
+    [data-slot='list-item-media'] {
+      margin-inline-end: 12px;
+    }
+
+    [data-slot='list-item-meta'],
+    [data-lines='1'] > * > * > * > [data-slot='list-item-description'] {
+      margin-inline-start: 12px;
     }
 
     [data-slot='list-item-media'] > :is(svg, [data-slot='icon']) {

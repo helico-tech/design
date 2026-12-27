@@ -207,6 +207,8 @@
 
     @media (forced-colors: active) {
       [data-slot='tree-item'] {
+        border-color: Canvas;
+
         &[data-selected] {
           border: 3px solid Highlight;
         }
