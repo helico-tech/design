@@ -2,7 +2,55 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A round section, cut in parts. The one that is meant is filled in. */
     [data-slot='pie-chart-disc'] {
+      --_hole: 0%;
+
+      [data-shape='donut'] > & {
+        --_hole: 62%;
+
+        mask: radial-gradient(closest-side, transparent var(--_hole), currentColor calc(var(--_hole) + 0.5px));
+      }
+
+      [data-shape='pie'] > & {
+        --_hole: 0%;
+      }
+    }
+
+    [data-slot='pie-chart-slice'] {
+      border: 2px solid var(--ui-category-line);
+      border-radius: var(--ui-radius-full);
+      background:
+        radial-gradient(
+          closest-side,
+          transparent var(--_hole),
+          var(--ui-category-line) 0 calc(var(--_hole) + min(1.5px, var(--_hole))),
+          transparent 0
+        )
+        border-box,
+        var(--ui-category-texture);
+      color: var(--ui-category-line);
+
+      &[data-selected] {
+        background: var(--ui-category-line);
+      }
+    }
+
+    [data-slot='pie-chart-center'] {
+      font-family: var(--rp-font-lettering);
+      font-weight: var(--rp-weight-lettering);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='pie-chart-slice'] {
+        --ui-category-line: CanvasText;
+
+        forced-color-adjust: none;
+
+        &[data-selected] {
+          --ui-category-line: Highlight;
+        }
+      }
     }
   }
 }

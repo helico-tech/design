@@ -2,7 +2,108 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Each line has the dash of its colour, as the kinds of lines on a drawing. */
+    [data-slot='time-series-line'] {
+      stroke: var(--ui-category-line);
+      stroke-width: 2px;
+      stroke-dasharray: var(--ui-category-dash);
+      stroke-linejoin: round;
+
+      /* Only pencilled in: thin, in short dashes. */
+      &[data-incomplete] {
+        stroke-width: 1px;
+        stroke-dasharray: 3 3;
+      }
+    }
+
     [data-slot='time-series-area'] {
+      background: var(--ui-category-texture);
+      opacity: 0.75;
+    }
+
+    [data-slot='time-series-bar'] {
+      border: 1px solid var(--ui-category-line);
+      border-block-end-width: 0;
+      background: var(--ui-category-texture);
+
+      &[data-end] {
+        border-block-start-width: 2px;
+      }
+
+      &[data-negative] {
+        border-block-width: 0 1px;
+
+        &[data-end] {
+          border-block-end-width: 2px;
+        }
+      }
+
+      &[data-incomplete] {
+        border-style: dashed;
+        background: none;
+      }
+    }
+
+    /* A measure alone, between two gaps. */
+    [data-slot='time-series-point'] {
+      margin: -3px;
+      border: 3px solid var(--ui-category-line);
+      border-radius: var(--ui-radius-full);
+    }
+
+    /* Outlined with paper, where two lines end in one place. */
+    [data-slot='time-series-end'] {
+      stroke-linejoin: round;
+    }
+
+    [data-slot='time-series-end-shape'] {
+      stroke-width: 3px;
+    }
+
+    /* An event: a leader line down to its moment. */
+    [data-slot='time-series-marker'] {
+      --_ink: var(--ui-color-border-control);
+
+      margin-left: -0.5px;
+      border-left: 1px solid var(--_ink);
+
+      &:is([data-tone='warning'], [data-tone='danger']) {
+        --_ink: var(--rp-pencil);
+      }
+
+      &::after {
+        position: absolute;
+        inset-block-end: -3px;
+        left: -3.5px;
+        border: 3px solid var(--_ink);
+        border-radius: var(--ui-radius-full);
+        content: '';
+      }
+    }
+
+    [data-slot='time-series-marker-label'] {
+      margin-inline: 3px;
+
+      [data-tone='danger'] > & {
+        color: var(--ui-color-danger-text);
+      }
+
+      [data-tone='success'] > & {
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='time-series-area'], [data-slot='time-series-bar'], [data-slot='time-series-point']) {
+        --ui-category-line: CanvasText;
+
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='time-series-line'] {
+        stroke: CanvasText;
+      }
     }
   }
 }

@@ -2,7 +2,107 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A tolerance: a dimension line, the part that is right between two ticks, and an arrow at the value. */
     [data-slot='range-indicator'] {
+      --_ink: var(--ui-color-border-control);
+      --_mark: var(--ui-color-border-control);
+      --_high: 20px;
+
+      column-gap: 10px;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-size='sm'] {
+        --_high: 16px;
+      }
+
+      &:is([data-flag='low'], [data-flag='high'], [data-flag='critical']) {
+        --_mark: var(--rp-pencil);
+      }
+
+      &[data-empty] {
+        --_ink: var(--rp-line-off);
+
+        > [data-slot='range-indicator-track']::before {
+          border-block-start-style: dashed;
+        }
+      }
+
+      &[data-flag='none'] > [data-slot='range-indicator-value'] {
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='range-indicator-label'] {
+      hyphens: auto;
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='range-indicator-track'] {
+      block-size: var(--_high);
+
+      &::before {
+        position: absolute;
+        inset: auto 0 3px;
+        border-block-start: 1px solid var(--_ink);
+        content: '';
+      }
+    }
+
+    [data-slot='range-indicator-band'] {
+      inset-block: auto 0;
+      block-size: 7px;
+      border: 0 solid var(--_ink);
+      border-inline-width: 1px;
+      background: var(--rp-hatch-dense);
+      color: var(--_ink);
+    }
+
+    /* The size that is meant: a broken line. */
+    [data-slot='range-indicator-target'] {
+      margin-inline-start: -0.5px;
+      border-inline-start: 1px dashed var(--_ink);
+    }
+
+    [data-slot='range-indicator-mark'] {
+      inline-size: 9px;
+      inset-block: 0 4px;
+      margin-inline-start: -4.5px;
+      background: var(--_mark);
+      clip-path: polygon(
+        calc(50% - 1px) 0,
+        calc(50% + 1px) 0,
+        calc(50% + 1px) calc(100% - 8px),
+        100% calc(100% - 8px),
+        50% 100%,
+        0 calc(100% - 8px),
+        calc(50% - 1px) calc(100% - 8px)
+      );
+    }
+
+    [data-slot='range-indicator-value'] {
+      font-family: var(--ui-font-mono);
+    }
+
+    [data-slot='range-indicator-flag'] {
+      text-decoration: underline 2px var(--rp-pencil);
+      text-underline-offset: 3px;
+
+      [data-flag='critical'] > & {
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='range-indicator'] {
+        --_ink: CanvasText;
+        --_mark: Highlight;
+      }
+
+      :is([data-slot='range-indicator-mark'], [data-slot='range-indicator-band']) {
+        forced-color-adjust: none;
+      }
     }
   }
 }

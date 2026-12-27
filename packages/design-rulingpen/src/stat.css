@@ -2,7 +2,160 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A cell of the title block: the name in small capitals, and the number in the letters of a title. */
     [data-slot='stat'] {
+      --_start: 14px;
+      --_value: var(--ui-text-ui-2xl);
+      --_lead: var(--ui-leading-ui-2xl);
+
+      gap: 2px;
+      padding: 10px 14px 11px var(--_start);
+      outline: 1px solid var(--rp-line-field);
+
+      &:dir(rtl) {
+        padding-inline: var(--_start) 14px;
+      }
+
+      &[data-size='sm'] {
+        --_value: var(--ui-text-ui-lg);
+        --_lead: var(--ui-leading-ui-lg);
+
+        padding-block: 7px 8px;
+      }
+
+      &[data-size='lg'] {
+        --_value: 38px;
+        --_lead: 44px;
+
+        padding-block: 14px 16px;
+      }
+
+      &[data-pressable] {
+        --_start: 24px;
+
+        &:is(:hover, [data-look='hover']) {
+          background: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          background: var(--ui-color-active);
+        }
+      }
+
+      /* Chosen: hatch in the margin that a tile to press always has, and the thick edge. */
+      &[data-selected] {
+        --_start: 24px;
+
+        z-index: 1;
+        outline: 2px solid var(--ui-color-border-control);
+        outline-offset: -1px;
+        background: var(--ui-color-selected);
+
+        &::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          inline-size: calc(var(--rp-strip) + 1px);
+          border-inline-end: 1px solid;
+          background: var(--rp-hatch);
+          color: var(--ui-color-border-control);
+          content: '';
+        }
+      }
+
+      &:has([data-slot='stat-press']:focus-visible),
+      &[data-look='focus'] {
+        z-index: 1;
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &[data-loading] {
+        outline-style: dashed;
+      }
+    }
+
+    [data-slot='stat-label'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='stat-press'] {
+      cursor: pointer;
+      outline: none;
+    }
+
+    [data-slot='stat-value'] {
+      font-family: var(--rp-font-lettering);
+      font-size: var(--_value);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--rp-weight-lettering);
+      line-height: var(--_lead);
+    }
+
+    [data-slot='stat-change'] {
+      margin-block-start: 3px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-tone='success'] > :not([data-slot='stat-period']) {
+        color: var(--ui-color-success-text);
+        font-weight: var(--ui-weight-medium);
+      }
+
+      /* The corrector has put a line under it. */
+      &[data-tone='danger'] > :not([data-slot='stat-period']) {
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-strong);
+
+        &:not([data-slot]) {
+          text-decoration: underline 2px var(--rp-pencil);
+          text-underline-offset: 3px;
+        }
+      }
+    }
+
+    [data-slot='stat-change-icon'] {
+      display: inline-flex;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    [data-slot='stat-period'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='stat-trend'] {
+      padding-block-start: 10px;
+
+      > [data-slot='sparkline'] {
+        inline-size: 100%;
+        block-size: 30px;
+      }
+    }
+
+    /* The cells share their lines. */
+    [data-slot='stat-group'] {
+      gap: 1px;
+      padding: 1px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='stat'][data-selected] {
+        outline-color: Highlight;
+
+        &::before {
+          border-inline-end: 6px solid Highlight;
+        }
+      }
     }
   }
 }
