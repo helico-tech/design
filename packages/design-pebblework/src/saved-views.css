@@ -79,7 +79,7 @@
       @media (forced-colors: active) {
         border-color: ButtonBorder;
 
-        &[data-selected] {
+        &[data-slot][data-selected] {
           background: Highlight;
           color: HighlightText;
           forced-color-adjust: none;

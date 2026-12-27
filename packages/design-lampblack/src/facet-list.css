@@ -81,9 +81,11 @@
       }
 
       @media (prefers-contrast: more), (forced-colors: active) {
-        block-size: 2px;
-        background: CanvasText;
-        forced-color-adjust: none;
+        &[data-slot][data-slot] {
+          block-size: 2px;
+          background: CanvasText;
+          forced-color-adjust: none;
+        }
       }
     }
 

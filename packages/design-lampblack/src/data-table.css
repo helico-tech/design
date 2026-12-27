@@ -358,7 +358,11 @@
     }
 
     @container ui-table (inline-size < 36rem) {
-      [data-slot='data-table'] > [data-slot='table'][data-narrow='blocks'] > [data-slot='table-grid'][data-slot] > * > tr {
+      [data-slot='data-table']
+        > [data-slot='table'][data-narrow='blocks']
+        > [data-slot='table-grid'][data-slot]
+        > *
+        > tr {
         > * {
           padding-inline: 0;
           border: 0;

@@ -112,8 +112,8 @@
 
     /* The names of rows stand before them. Numbers stand at the end, where the last value is. */
     [data-slot='chart-view']:not(
-        :has([data-slot='heatmap-cell'], [data-slot='funnel-chart-bar'], [data-orientation='horizontal'])
-      ) {
+      :has([data-slot='heatmap-cell'], [data-slot='funnel-chart-bar'], [data-orientation='horizontal'])
+    ) {
       grid-template: 'top top' auto 'plot y' minmax(0, 1fr) 'x .' auto 'below .' auto / minmax(0, 1fr) auto;
 
       > [data-slot='chart-axis-title'][data-axis='y'] {

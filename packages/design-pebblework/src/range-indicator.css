@@ -89,7 +89,7 @@
       }
 
       [data-slot='range-indicator-band'] {
-        background: GrayText;
+        background: repeating-linear-gradient(135deg, CanvasText 0 2px, Canvas 2px 4px);
       }
 
       [data-slot='range-indicator-target'] {

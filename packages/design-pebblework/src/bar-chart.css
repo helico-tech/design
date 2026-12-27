@@ -44,7 +44,7 @@
     }
 
     [data-slot='bar-chart-value'] {
-      margin: 4px 6px;
+      margin-inline: 6px;
       padding: 1px 8px;
       border-radius: 10px;
       font-size: var(--ui-text-ui-sm);

@@ -7,8 +7,10 @@
 
     /* A hairline of the ground around each slice, over the one beside it. */
     [data-slot='pie-chart-disc'] > [data-slot='chart-series'] {
-      filter: drop-shadow(0.75px 0 var(--lb-ground, var(--ui-color-surface))) drop-shadow(-0.75px 0 var(--lb-ground, var(--ui-color-surface)))
-        drop-shadow(0 0.75px var(--lb-ground, var(--ui-color-surface))) drop-shadow(0 -0.75px var(--lb-ground, var(--ui-color-surface)));
+      filter: drop-shadow(0.75px 0 var(--lb-ground, var(--ui-color-surface)))
+        drop-shadow(-0.75px 0 var(--lb-ground, var(--ui-color-surface)))
+        drop-shadow(0 0.75px var(--lb-ground, var(--ui-color-surface)))
+        drop-shadow(0 -0.75px var(--lb-ground, var(--ui-color-surface)));
     }
 
     /* The others step back, so that the chosen one also shows without its colour. */

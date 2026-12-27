@@ -121,10 +121,10 @@
       }
 
       :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']):is(
-          :hover,
-          [data-popup-open],
-          [data-look='hover']
-        ) {
+        :hover,
+        [data-popup-open],
+        [data-look='hover']
+      ) {
         border-color: Highlight;
         outline: 1px solid Highlight;
       }

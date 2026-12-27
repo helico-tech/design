@@ -26,7 +26,9 @@
       /* The gap is a part of the row, because the rows stand on places that a script counts. */
       border-block-end: var(--pb-gap) solid transparent;
       border-radius: var(--ui-radius-md);
-      background: linear-gradient(var(--_veil) 0 0) padding-box, var(--_ground) padding-box;
+      background:
+        linear-gradient(var(--_veil) 0 0) padding-box,
+        var(--_ground) padding-box;
       outline: none;
       transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
 

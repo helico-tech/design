@@ -102,10 +102,10 @@
 
     @media (forced-colors: active) {
       :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']):is(
-          :hover,
-          [data-popup-open],
-          [data-look='hover']
-        ) {
+        :hover,
+        [data-popup-open],
+        [data-look='hover']
+      ) {
         outline: 1px solid Highlight;
         outline-offset: -2px;
       }
