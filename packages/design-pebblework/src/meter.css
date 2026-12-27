@@ -3,6 +3,120 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='meter'] {
+      --_line: 12px;
+      --_fill: var(--ui-color-blue-line);
+
+      gap: 8px 12px;
+
+      &[data-size='sm'] {
+        --_line: 8px;
+
+        gap: 6px 10px;
+      }
+
+      &[data-labelled]:not([data-shape='ring']) {
+        row-gap: 6px;
+      }
+
+      &[data-tone='success'] {
+        --_fill: var(--ui-color-success);
+      }
+
+      &[data-tone='warning'] {
+        --_fill: var(--ui-color-yellow-line);
+        --_words: var(--ui-color-warning-text);
+      }
+
+      [data-selected] &[data-tone='warning'] {
+        --_fill: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_fill: var(--ui-color-danger);
+        --_words: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='meter-label'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* The number is what people came for. */
+    [data-slot='meter-value'] {
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+
+      [data-labelled][data-size='md'] > & {
+        font-size: var(--ui-text-ui-xl);
+        line-height: var(--ui-leading-ui-xl);
+      }
+
+      /* As wide as most of them, so that the bars below each other have one length and can be compared. */
+      [data-slot='meter']:not([data-labelled]) > & {
+        min-inline-size: 4.5ch;
+
+        &:has([data-slot='formatted-number-rest']) {
+          min-inline-size: 9ch;
+        }
+      }
+
+      /* Behind the number, or the numbers in a column would not start below each other. */
+      > [data-slot='icon'] {
+        order: 1;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        color: var(--_fill);
+      }
+    }
+
+    [data-slot='meter-message'] {
+      color: var(--_words, var(--ui-color-text-secondary));
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /*
+     * Two stones with 2 px between them: what is taken and what is free. The smallest part of either is still a pebble, so
+     * nearly full is not full, and a little is not nothing.
+     */
+    [data-slot='meter-track'] {
+      display: flex;
+      overflow: visible;
+      block-size: var(--_line);
+
+      &::after {
+        flex: 1;
+        margin-inline-start: min(2px, var(--ui-part, 0) * 9999px, (1 - var(--ui-part, 0)) * 9999px);
+        border-radius: var(--ui-radius-full);
+        background: var(--pb-track);
+        content: '';
+      }
+    }
+
+    [data-slot='meter-indicator'] {
+      flex: none;
+      min-inline-size: min(var(--_line), var(--ui-part, 0) * 9999px);
+      max-inline-size: calc(100% - min(var(--_line) + 2px, (1 - var(--ui-part, 0)) * 9999px));
+      border-radius: var(--ui-radius-full);
+      background: var(--_fill);
+    }
+
+    @media (forced-colors: active) {
+      /* No border: that would leave a line where there is nothing. */
+      [data-slot='meter-track']::after {
+        background: Canvas;
+        box-shadow: inset 0 0 0 1px CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='meter-indicator'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

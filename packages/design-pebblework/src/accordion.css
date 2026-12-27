@@ -2,7 +2,79 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A block of stones. The open one is whole again and takes some room. */
     [data-slot='accordion'] {
+      display: grid;
+      gap: var(--pb-gap);
+    }
+
+    [data-slot='accordion-item'] {
+      border-radius: var(--pb-radius-inner);
+      background: var(--ui-color-surface);
+      transition:
+        border-radius var(--ui-duration-base) var(--ui-ease-emphasized),
+        margin var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:first-child {
+        border-start-start-radius: var(--ui-radius-lg);
+        border-start-end-radius: var(--ui-radius-lg);
+      }
+
+      &:last-child {
+        border-end-start-radius: var(--ui-radius-lg);
+        border-end-end-radius: var(--ui-radius-lg);
+      }
+
+      &[data-open] {
+        border-radius: var(--ui-radius-lg);
+
+        &:not(:first-child) {
+          margin-block-start: 8px;
+        }
+
+        &:not(:last-child) {
+          margin-block-end: 8px;
+        }
+      }
+
+      &[data-disabled] {
+        background: color-mix(in srgb, var(--ui-color-surface) 55%, var(--ui-color-canvas));
+      }
+
+      /* The ground is the stone itself. */
+      [data-slot='collapsible-trigger'] {
+        min-block-size: var(--pb-item-md);
+        padding-inline: var(--pb-stone-pad);
+        border-radius: inherit;
+      }
+
+      [data-slot='collapsible-header'],
+      [data-slot='collapsible-header'] > * {
+        border-radius: inherit;
+      }
+
+      [data-slot='collapsible-icon'] {
+        order: 1;
+      }
+
+      [data-slot='collapsible-content'] {
+        padding: 0 var(--pb-stone-pad) var(--pb-stone-pad);
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      [data-slot='accordion-item'] {
+        outline: 1px solid var(--ui-color-border);
+        outline-offset: -1px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='accordion-item'] {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
     }
   }
 }

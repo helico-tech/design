@@ -3,6 +3,91 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='meter'] {
+      --_line: 8px;
+      --_fill: var(--ui-color-blue-line);
+
+      gap: 6px 10px;
+
+      &[data-size='sm'] {
+        --_line: 6px;
+
+        gap: 4px 8px;
+      }
+
+      &[data-tone='success'] {
+        --_fill: var(--ui-color-green-line);
+      }
+
+      &[data-tone='warning'] {
+        --_fill: var(--ui-color-yellow-line);
+        --_words: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_fill: var(--sy-danger-line);
+        --_words: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='meter-label'] {
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='meter-value'] {
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+
+      /* As wide as most of them, so that the bars below each other have one length and can be compared. */
+      [data-slot='meter']:not([data-labelled]) > & {
+        min-inline-size: 4.5ch;
+
+        &:has([data-slot='formatted-number-rest']) {
+          min-inline-size: 9ch;
+        }
+      }
+
+      /* Behind the number, or the numbers in a column would not start below each other. */
+      > [data-slot='icon'] {
+        order: 1;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        color: var(--_words, currentcolor);
+      }
+    }
+
+    [data-slot='meter-message'] {
+      color: var(--_words, var(--ui-color-text-secondary));
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* One rail with an edge, and the load lies in it. */
+    [data-slot='meter-track'] {
+      block-size: var(--_line);
+      border-radius: var(--ui-radius-full);
+      background: var(--ui-color-gray-muted);
+      box-shadow: inset 0 0 0 1px var(--ui-color-border);
+    }
+
+    [data-slot='meter-indicator'] {
+      /* Never less than a dot, when there is something. */
+      min-inline-size: min(var(--_line), var(--ui-part, 0) * 9999px);
+      /* And nearly full is not full. */
+      max-inline-size: calc(100% - min(4px, (1 - var(--ui-part, 0)) * 9999px));
+      border-radius: var(--ui-radius-full);
+      background: var(--_fill);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='meter-track'] {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+
+      [data-slot='meter-indicator'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

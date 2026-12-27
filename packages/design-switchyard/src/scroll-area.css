@@ -3,6 +3,64 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='scroll-area'] {
+      border-radius: var(--ui-radius-md);
+    }
+
+    [data-slot='scroll-area-viewport'] {
+      border-radius: inherit;
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* A thin line at the edge, that gets its whole width under the pointer. */
+    [data-slot='scroll-area-bar'] {
+      --_thick: 4px;
+
+      &[data-orientation='vertical'] {
+        inline-size: 12px;
+        padding-block: 3px;
+      }
+
+      &[data-orientation='horizontal'] {
+        block-size: 12px;
+        padding-inline: 3px;
+      }
+
+      &:is(:hover, [data-look='hover'], :active, [data-look='active']) {
+        --_thick: 8px;
+      }
+    }
+
+    [data-slot='scroll-area-thumb'] {
+      border-radius: var(--ui-radius-full);
+      background: var(--ui-color-border-control);
+
+      &[data-orientation='vertical'] {
+        inline-size: var(--_thick);
+      }
+
+      &[data-orientation='horizontal'] {
+        block-size: var(--_thick);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-text-secondary);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-text);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='scroll-area-thumb'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

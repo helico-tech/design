@@ -3,6 +3,47 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='heading'] {
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xl);
+
+      &[data-size='sm'] {
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+      }
+
+      &:is([data-size='lg'], [data-size='xl'], [data-size='display']) {
+        letter-spacing: -0.011em;
+      }
+
+      &[data-size='lg'] {
+        font-size: var(--ui-text-reading-2xl);
+        line-height: var(--ui-leading-reading-2xl);
+      }
+
+      &[data-size='xl'] {
+        font-size: var(--ui-text-reading-3xl);
+        line-height: var(--ui-leading-reading-3xl);
+      }
+
+      &[data-size='display'] {
+        font-size: calc(var(--ui-text-reading-3xl) * 1.4);
+        line-height: 1.1;
+      }
+    }
+
+    [data-slot='heading-anchor'] {
+      border-radius: var(--ui-radius-sm);
+
+      &:is(:hover, [data-look='hover']) {
+        text-decoration: underline 2px;
+        text-underline-offset: 0.2em;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
     }
   }
 }

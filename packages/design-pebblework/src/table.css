@@ -2,7 +2,388 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* One block of stones: the head, the rows and the sums, 2 px apart. No lines. */
     [data-slot='table'] {
+      --_edge: var(--pb-stone-pad);
+      --_corner: var(--pb-table-corner, var(--ui-radius-lg));
+      --_head: color-mix(in srgb, var(--ui-color-text) 6%, var(--ui-color-surface));
+
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      /* What scrolls by itself cuts its own corners. */
+      &:is([data-fill], [data-wide]) {
+        border-radius: var(--_corner);
+        scrollbar-width: thin;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      /* The old rows stay, and step back. */
+      &[data-loading] [data-slot='table-body'] {
+        opacity: 0.65;
+      }
+    }
+
+    [data-slot='table-head-cell'],
+    [data-slot='table-cell'] {
+      padding: 4px var(--pb-cell-pad);
+
+      &:first-child {
+        padding-inline-start: var(--_edge);
+      }
+
+      &:last-child {
+        padding-inline-end: var(--_edge);
+      }
+
+      &:is(:first-child, [data-align='end']) {
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    /* The gap is a part of the cell, so it stays below a head that stays. */
+    [data-slot='table-head-cell'],
+    [data-slot='table-foot'] > * > [data-slot='table-cell'] {
+      background: var(--_head);
+      background-clip: padding-box;
+    }
+
+    [data-slot='table-head-cell'] {
+      block-size: calc(var(--ui-control-md) + var(--pb-gap));
+      padding-block: 0;
+      border-block-end: var(--pb-gap) solid transparent;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-sorted] {
+        color: var(--ui-color-text);
+      }
+
+      &:first-child {
+        border-start-start-radius: var(--_corner);
+        border-end-start-radius: var(--pb-radius-inner);
+      }
+
+      &:last-child {
+        border-start-end-radius: var(--_corner);
+        border-end-end-radius: var(--pb-radius-inner);
+      }
+    }
+
+    /* @unstyled table-head: the head is its cells, because they can stay while the page scrolls */
+
+    [data-slot='table-sort'] {
+      position: relative;
+      gap: 4px;
+      cursor: pointer;
+      outline: none;
+
+      /* A pill around the words, and the words stay above those in the column. */
+      &::after {
+        position: absolute;
+        inset: calc((100% - max(24px, 1lh)) / 2) -8px;
+        border-radius: 12px;
+        background: var(--_face, transparent);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+
+        &::after {
+          border-radius: 5px;
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::after {
+        outline: 3px solid var(--ui-color-focus);
+      }
+    }
+
+    /* An arrow in every column says nothing. It comes with the pointer, and stays where it sorts. */
+    [data-slot='table-sort-icon'] {
+      --pb-line: 2.6;
+
+      inline-size: 14px;
+      block-size: 14px;
+
+      @media (hover: hover) {
+        [data-slot='table-sort']:not(:hover, :focus-visible, [data-look], [data-sorted] > *) > & {
+          opacity: 0;
+        }
+      }
+    }
+
+    [data-slot='table-row'] {
+      --_ground: var(--ui-color-surface);
+      --_veil: transparent;
+
+      &[data-pressable] {
+        cursor: pointer;
+      }
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &[data-pressable]:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-active);
+      }
+
+      /* A stone of another colour in the mosaic. The name has the colour too, also when the row is chosen. */
+      &[data-tone='warning'] {
+        --_name: var(--ui-color-warning-text);
+        --_ground: color-mix(in srgb, var(--ui-color-warning-tint) 36%, var(--ui-color-surface));
+      }
+
+      &[data-tone='danger'] {
+        --_name: var(--ui-color-danger-text);
+        --_ground: color-mix(in srgb, var(--ui-color-danger-tint) 36%, var(--ui-color-surface));
+      }
+
+      &[data-struck] {
+        color: var(--ui-color-text-secondary);
+
+        s {
+          text-decoration-thickness: 1px;
+        }
+      }
+    }
+
+    [data-slot='table-cell'],
+    [data-slot='table-empty'] {
+      background: linear-gradient(var(--_veil, transparent) 0 0) var(--_ground, var(--ui-color-surface));
+    }
+
+    [data-slot='table-cell'][data-row-header] {
+      color: var(--_name, inherit);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /* The last one has the round corners of the block. */
+    [data-slot='table-body']:last-child > :last-child > :first-child,
+    [data-slot='table-foot'] > * > :first-child {
+      border-end-start-radius: var(--_corner);
+    }
+
+    [data-slot='table-body']:last-child > :last-child > :last-child,
+    [data-slot='table-foot'] > * > :last-child {
+      border-end-end-radius: var(--_corner);
+    }
+
+    /* Chosen: a pill of its own on the ground of the table, 4 px from both sides. */
+    [data-slot='table-row'][data-selected] {
+      --ui-color-text: var(--ui-color-on-selection-focused);
+      --ui-color-text-secondary: var(--ui-color-on-selection-focused);
+      --ui-color-text-placeholder: var(--ui-color-on-selection-focused);
+      --ui-color-border-control: var(--ui-color-on-selection-focused);
+      --ui-color-accent-text: var(--ui-color-on-selection-focused);
+      --ui-color-link: var(--ui-color-on-selection-focused);
+      --pb-track: var(--ui-color-canvas);
+      --_ground: var(--ui-color-surface);
+      --_pill: linear-gradient(var(--_veil) 0 0) var(--ui-color-selection-focused);
+
+      color: var(--ui-color-text);
+
+      > [data-slot='table-cell'] {
+        position: relative;
+        isolation: isolate;
+        background: var(--_ground);
+
+        &::after {
+          position: absolute;
+          z-index: -1;
+          inset: 0;
+          background: var(--_pill);
+          content: '';
+        }
+
+        &:first-child::after {
+          inset-inline-start: 4px;
+          border-start-start-radius: calc(var(--ui-table-row) / 2);
+          border-end-start-radius: calc(var(--ui-table-row) / 2);
+        }
+
+        &:last-child::after {
+          inset-inline-end: 4px;
+          border-start-end-radius: calc(var(--ui-table-row) / 2);
+          border-end-end-radius: calc(var(--ui-table-row) / 2);
+        }
+      }
+    }
+
+    [data-slot='table-link'] {
+      border-radius: var(--ui-radius-sm);
+      cursor: pointer;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='table-foot'] > * > [data-slot='table-cell'] {
+      border-block-start: var(--pb-gap) solid transparent;
+      font-weight: var(--ui-weight-strong);
+
+      &:first-child {
+        border-start-start-radius: var(--pb-radius-inner);
+      }
+
+      &:last-child {
+        border-start-end-radius: var(--pb-radius-inner);
+      }
+    }
+
+    [data-slot='table-empty'] {
+      padding: 16px var(--_edge);
+    }
+
+    /* Less room around the words, before the table has to scroll. */
+    @container ui-table (inline-size < 45rem) {
+      :is([data-slot='table-head-cell'], [data-slot='table-cell']) {
+        padding-inline: 6px;
+
+        &:first-child {
+          padding-inline-start: 14px;
+        }
+
+        &:last-child {
+          padding-inline-end: 14px;
+        }
+      }
+    }
+
+    /* Rows as blocks: each is a stone. */
+    @container ui-table (inline-size < 30rem) {
+      [data-slot='table'][data-narrow='blocks'] > [data-slot='table-grid'] {
+        > thead:has([data-slot='table-sort']) > tr {
+          margin-block-end: var(--pb-gap);
+          padding: 6px 14px;
+          border-radius: var(--_corner) var(--_corner) var(--pb-radius-inner) var(--pb-radius-inner);
+          background: var(--_head);
+          column-gap: 20px;
+        }
+
+        > :is(tbody, tfoot) > tr {
+          row-gap: 4px;
+          padding: 12px 14px;
+          border-radius: var(--pb-radius-inner);
+          background: linear-gradient(var(--_veil, transparent) 0 0) var(--_ground, var(--ui-color-surface));
+        }
+
+        > tbody > tr {
+          margin-block-end: var(--pb-gap);
+
+          &[data-selected] {
+            border-radius: var(--ui-radius-lg);
+            background: var(--_pill);
+          }
+        }
+
+        > :last-child > tr:last-child {
+          margin-block-end: 0;
+          border-end-start-radius: var(--_corner);
+          border-end-end-radius: var(--_corner);
+        }
+
+        /* One cell as wide as the table. It has room of its own. */
+        > tbody > tr:has(> [data-slot='table-empty']) {
+          padding: 0;
+        }
+
+        > tfoot > tr {
+          background: var(--_head);
+        }
+
+        [data-slot='table-head-cell'],
+        [data-slot='table-cell'] {
+          block-size: auto;
+          padding: 0;
+          border: 0;
+          background: none;
+        }
+
+        [data-slot='table-cell'] {
+          &::after {
+            content: none;
+          }
+
+          &[data-label]::before {
+            color: var(--ui-color-text-secondary);
+            font-size: var(--ui-text-ui-sm);
+            font-weight: var(--ui-weight-regular);
+            line-height: var(--ui-leading-ui-sm);
+          }
+
+          &[data-row-header] {
+            font-size: var(--ui-text-ui-lg);
+            line-height: var(--ui-leading-ui-lg);
+          }
+        }
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      /* The grounds are too close to each other, so there are lines. */
+      [data-slot='table-row']:not([data-selected]) > [data-slot='table-cell'] {
+        box-shadow: inset 0 -1px 0 0 var(--ui-color-separator);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='table'] {
+        box-sizing: border-box;
+        border: 1px solid CanvasText;
+        border-radius: var(--_corner);
+      }
+
+      [data-slot='table-body'] > :not(:last-child) > [data-slot='table-cell'] {
+        border-block-end: 1px solid GrayText;
+      }
+
+      /* An outline of the row would lie below its cells. */
+      [data-slot='table-row'][data-selected] > [data-slot='table-cell']::after {
+        border: 0 solid Highlight;
+        border-block-width: 2px;
+      }
+
+      [data-slot='table-row'][data-selected] > :first-child::after {
+        border-inline-start-width: 2px;
+      }
+
+      [data-slot='table-row'][data-selected] > :last-child::after {
+        border-inline-end-width: 2px;
+      }
+
+      [data-slot='table-head-cell'] {
+        border-block-end: 2px solid CanvasText;
+      }
+
+      [data-slot='table-foot'] > * > [data-slot='table-cell'] {
+        border-block-start: 1px solid CanvasText;
+      }
+
+      [data-slot='table-row'][data-selected] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+
+      [data-slot='table-row'][data-pressable]:is(:hover, [data-look='hover']):not([data-selected]) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
     }
   }
 }

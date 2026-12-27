@@ -3,6 +3,152 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='badge'] {
+      --_ground: var(--ui-color-active);
+      --_text: var(--ui-color-text);
+      --_solid: var(--ui-color-gray-fill);
+      --_on-solid: var(--ui-color-gray-on-fill);
+
+      gap: 4px;
+      padding: 2px 8px;
+      /* Only seen with forced colours, where grounds disappear. */
+      outline: 1px solid transparent;
+      outline-offset: -1px;
+      border-radius: var(--ui-radius-full);
+      background: var(--_ground);
+      color: var(--_text);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xs);
+
+      &[data-size='sm'] {
+        gap: 3px;
+        padding: 1px 6px;
+        font-size: 11px;
+        line-height: 14px;
+      }
+
+      &[data-tone='info'] {
+        --_ground: var(--ui-color-info-tint);
+        --_text: var(--ui-color-info-text);
+        --_solid: var(--ui-color-info);
+        --_on-solid: var(--ui-color-on-info);
+      }
+
+      &[data-tone='success'] {
+        --_ground: var(--ui-color-success-tint);
+        --_text: var(--ui-color-success-text);
+        --_solid: var(--ui-color-success);
+        --_on-solid: var(--ui-color-on-success);
+      }
+
+      &[data-tone='warning'] {
+        --_ground: var(--ui-color-warning-tint);
+        --_text: var(--ui-color-warning-text);
+        --_solid: var(--pb-badge);
+        --_on-solid: var(--pb-on-badge);
+      }
+
+      &[data-tone='danger'] {
+        --_ground: var(--ui-color-danger-tint);
+        --_text: var(--ui-color-danger-text);
+        --_solid: var(--ui-color-danger);
+        --_on-solid: var(--ui-color-on-danger);
+      }
+
+      &[data-appearance='outline'] {
+        background: none;
+        outline-color: var(--ui-color-border-control);
+
+        &:not([data-tone='neutral']) {
+          outline-color: currentcolor;
+        }
+      }
+
+      &[data-appearance='dot'] {
+        gap: 6px;
+        padding-inline: 0;
+        outline: none;
+        background: none;
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-medium);
+      }
+
+      &[data-appearance='count'] {
+        justify-content: center;
+        min-inline-size: 24px;
+        padding-inline: 7px;
+
+        &[data-size='sm'] {
+          min-inline-size: 20px;
+          padding-inline: 5px;
+        }
+      }
+
+      /* A count with a tone asks for attention. */
+      &[data-appearance='solid'],
+      &[data-appearance='count']:not([data-tone='neutral']) {
+        background: var(--_solid);
+        color: var(--_on-solid);
+      }
+    }
+
+    /* The shapes of the status stones, small. */
+    [data-slot='badge-dot'] {
+      inline-size: 10px;
+      block-size: 10px;
+      border-radius: var(--ui-radius-full);
+      background: var(--_solid);
+
+      [data-tone='info'] > & {
+        clip-path: var(--pb-stone-six);
+      }
+
+      [data-tone='warning'] > & {
+        background: var(--ui-color-yellow-line);
+        clip-path: var(--pb-stone-three);
+      }
+
+      [data-tone='danger'] > & {
+        border-radius: 3px;
+      }
+
+      [data-size='sm'] > & {
+        inline-size: 8px;
+        block-size: 8px;
+      }
+    }
+
+    [data-slot='badge-icon'] {
+      --pb-line: 2.8;
+
+      inline-size: 14px;
+      block-size: 14px;
+      margin-inline-start: -2px;
+
+      [data-slot='badge'][data-size='sm'] > & {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+    }
+
+    /* @unstyled badge-label: the badge gives it its letters */
+
+    @media (forced-colors: active) {
+      [data-slot='badge']:not([data-appearance='dot']) {
+        outline-color: CanvasText;
+      }
+
+      [data-slot='badge']:is([data-appearance='solid'], [data-appearance='count']:not([data-tone='neutral'])) {
+        background: CanvasText;
+        color: Canvas;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='badge-dot'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

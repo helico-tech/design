@@ -2,7 +2,170 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Stones around one subject: the head with the body, and the foot 2 px below them. */
     [data-slot='card'] {
+      --_ground: var(--ui-color-surface);
+      --_veil: transparent;
+      --_pad: var(--pb-stone-pad);
+      --_round: var(--ui-radius-lg);
+
+      border-radius: var(--_round);
+
+      &[data-variant='raised'] {
+        --_ground: var(--ui-color-raised);
+        box-shadow: var(--ui-shadow-raised);
+      }
+
+      /* Its buttons would be lost on a darker ground, and on that of a card under the pointer. */
+      &[data-pressable],
+      &[data-variant='sunken'] {
+        --pb-tonal: color-mix(in srgb, var(--pb-on-tonal) 20%, var(--ui-color-surface));
+      }
+
+      &[data-variant='sunken'] {
+        --_ground: var(--ui-color-sunken);
+      }
+
+      &[data-padding='sm'] {
+        --_pad: calc(var(--pb-stone-pad) * 0.6);
+      }
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &[data-pressable]:is(:has([data-slot='card-link']:active), [data-look='active']) {
+        --_veil: var(--ui-color-active);
+        --_round: var(--ui-radius-sm);
+      }
+
+      &[data-selected] {
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--ui-color-on-selection-focused);
+        --ui-color-text-placeholder: var(--ui-color-on-selection-focused);
+        --ui-color-border-control: var(--ui-color-on-selection-focused);
+        --ui-color-accent-text: var(--ui-color-on-selection-focused);
+        --ui-color-link: var(--ui-color-on-selection-focused);
+        --pb-track: var(--ui-color-canvas);
+        --pb-tonal: color-mix(in srgb, var(--ui-color-canvas) 60%, var(--ui-color-selection-focused));
+        --pb-on-tonal: var(--ui-color-on-selection-focused);
+        --_ground: var(--ui-color-selection-focused);
+
+        color: var(--ui-color-text);
+      }
+
+      > * {
+        padding: var(--_pad);
+        background: linear-gradient(var(--_veil) 0 0) var(--_ground);
+        transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+        &:first-child {
+          border-start-start-radius: var(--_round);
+          border-start-end-radius: var(--_round);
+        }
+
+        &:last-child {
+          border-end-start-radius: var(--_round);
+          border-end-end-radius: var(--_round);
+        }
+      }
+    }
+
+    [data-slot='card-header'] {
+      column-gap: 12px;
+
+      + [data-slot='card-body'] {
+        padding-block-start: 0;
+      }
+    }
+
+    /* What goes to the edge has corners of its own. */
+    [data-padding='none'] > [data-slot='card-header']:not(:last-child) {
+      margin-block-end: var(--pb-gap);
+      border-end-start-radius: var(--pb-radius-inner);
+      border-end-end-radius: var(--pb-radius-inner);
+    }
+
+    [data-slot='card-title'] {
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='card-link'] {
+      cursor: pointer;
+      outline: none;
+
+      &::after {
+        border-radius: var(--_round);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::after {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='card-description'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='card-actions'] {
+      display: flex;
+      gap: 4px;
+      /* It makes the line of the title no higher. */
+      margin-block: calc((var(--ui-leading-ui-lg) - var(--ui-control-sm)) / 2);
+    }
+
+    [data-slot='card-body'] {
+      [data-padding='none'] > & {
+        padding: 0;
+      }
+
+      /* A table has stones of its own, and only the inner corners of the block. */
+      [data-padding='none'] > &:has(> [data-slot='table']) {
+        --_ground: transparent;
+        --_veil: transparent;
+        --pb-table-corner: var(--pb-radius-inner);
+      }
+    }
+
+    [data-slot='card-footer'] {
+      margin-block-start: var(--pb-gap);
+      padding-block: calc(var(--_pad) * 0.7);
+      color: var(--ui-color-text-secondary);
+
+      &:not(:first-child) {
+        border-start-start-radius: var(--pb-radius-inner);
+        border-start-end-radius: var(--pb-radius-inner);
+      }
+    }
+
+    [data-slot='card'] > [data-slot]:has(+ [data-slot='card-footer']) {
+      border-end-start-radius: var(--pb-radius-inner);
+      border-end-end-radius: var(--pb-radius-inner);
+    }
+
+    @media (prefers-contrast: more) {
+      [data-slot='card'] {
+        outline: 1px solid var(--ui-color-border);
+        outline-offset: -1px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='card'] {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+
+        &[data-pressable]:is(:hover, [data-look='hover']) {
+          outline-color: Highlight;
+        }
+
+        &[data-selected] {
+          outline: 3px solid Highlight;
+        }
+      }
     }
   }
 }

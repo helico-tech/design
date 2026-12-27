@@ -2,7 +2,38 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* The shape of what comes, in the colour of a shadow on the sand. Nothing glows. */
     [data-slot='skeleton'] {
+      --_ground: var(--ui-color-active);
+    }
+
+    [data-slot='skeleton-line'] {
+      border: 1px solid transparent;
+      border-block-width: calc((1lh - 0.8em) / 2);
+      border-radius: calc(1lh / 2) / calc(1lh / 2);
+      background: var(--_ground) padding-box;
+    }
+
+    [data-slot='skeleton'][data-shape='block'] {
+      border-radius: var(--ui-radius-lg);
+      background: var(--_ground);
+    }
+
+    [data-slot='skeleton'][data-shape='circle'] {
+      border-radius: var(--ui-radius-full);
+      background: var(--_ground);
+    }
+
+    [data-slot='skeleton']:not([data-shape='text']) > [data-slot='skeleton-line'] {
+      background: none;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='skeleton']:not([data-shape='text']),
+      [data-slot='skeleton'][data-shape='text'] > [data-slot='skeleton-line'] {
+        background-color: GrayText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

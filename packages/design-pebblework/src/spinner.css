@@ -3,6 +3,45 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='spinner'] {
+      gap: 8px;
+      color: var(--ui-color-text-secondary);
+
+      /* The arc goes where an icon goes. */
+      > [data-slot='icon'] {
+        --pb-line: 2.8;
+
+        color: var(--ui-color-brand-text);
+      }
+
+      &[data-size='sm'] {
+        gap: 6px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+
+        > [data-slot='icon'] {
+          inline-size: var(--ui-icon-sm);
+          block-size: var(--ui-icon-sm);
+        }
+      }
+
+      /* On an empty page: a stone with six lobes that turns. */
+      &[data-size='lg'] {
+        gap: 16px;
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+
+        > [data-slot='icon'] {
+          inline-size: 48px;
+          block-size: 48px;
+          padding: 13px;
+          background: var(--ui-color-brand-tint);
+          clip-path: var(--pb-stone-six);
+        }
+      }
+    }
+
+    [data-slot='spinner-label'] {
+      color: var(--ui-color-text-secondary);
     }
   }
 }
