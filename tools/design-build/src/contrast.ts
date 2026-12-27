@@ -2,13 +2,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { TokenNormalizedSet } from '@terrazzo/parser';
 import { categoryNames } from '../../../packages/ui/src/design/tokens.ts';
+import { checkDataColors } from './data-colors.ts';
 import type { DesignPackage } from './paths.ts';
 import { accentDarkening, loadTokens, modifierBlocks } from './tokens.ts';
 
 /**
  * Contrast of every pair of tokens that components may put on each other, in every design, scheme and modifier, and in
  * every two modifiers together.
- * 4.5:1 for text and 3:1 for focus rings and chart lines (WCAG 2.2 AA).
+ * 4.5:1 for text and 3:1 for focus rings and chart lines (WCAG 2.2 AA). `data-colors.ts` looks at the colours of data next
+ * to each other.
  */
 
 interface Pair {
@@ -63,6 +65,16 @@ function publicPairs(): Pair[] {
         darken,
         minimum: 4.5,
       });
+    }
+  }
+  // A number may stand on every step of a scale, and each step must be seen on the page.
+  for (const [scale, steps] of [
+    ['sequential', 6],
+    ['diverging', 7],
+  ] as const) {
+    for (let step = 1; step <= steps; step += 1) {
+      add(`on-${scale}-${step}`, [`${scale}-${step}`]);
+      add(`${scale}-${step}`, ['surface'], 1.1);
     }
   }
   return pairs;
@@ -166,6 +178,10 @@ export async function checkContrast({ id, dir }: DesignPackage): Promise<{ probl
         for (const token of changes) values[token] = changed[token]!;
       }
       const where = [scheme, ...situation.map(({ name }) => name)];
+      for (const problem of checkDataColors((name) => paintOf(values, `ui.color.${name}`).rgb)) {
+        if (!reported.has(scheme + problem)) problems.push(`${where.join(', ')}: ${problem}`);
+        reported.add(scheme + problem);
+      }
       for (const { text, grounds, minimum, darken = 0 } of pairs) {
         checked += 1;
         const [back, ...rest] = grounds.map((ground) => paintOf(values, ground));

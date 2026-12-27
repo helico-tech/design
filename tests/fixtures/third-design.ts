@@ -21,6 +21,33 @@ const isGround = (name: string): boolean =>
   /-(?:tint|muted|on-fill)$/.test(name) ||
   /^color-on-(?!selection-unfocused)/.test(name);
 
+/** Data needs more than black on white: colours that people can tell apart, and steps from light to dark. */
+const lines: Record<string, readonly number[]> = {
+  blue: [0.2, 0.4, 0.85],
+  orange: [0.8, 0.35, 0],
+  teal: [0, 0.55, 0.5],
+  yellow: [0.65, 0.5, 0],
+  purple: [0.5, 0.25, 0.75],
+  pink: [0.85, 0.2, 0.45],
+};
+/** The colour of a line, a step of a scale or the text on it. `undefined` for all others. */
+function dataColor(name: string, scheme: 'dark' | 'light'): object | undefined {
+  const srgb = (components: readonly number[]): object => ({ colorSpace: 'srgb', components });
+  const [, line = ''] = /^color-(\w+)-line$/.exec(name) ?? [];
+  if (lines[line]) return srgb(lines[line]);
+  const [, on, scale, step = ''] = /^color-(on-)?(sequential|diverging)-(\d)$/.exec(name) ?? [];
+  if (!scale) return undefined;
+  const heights = scale === 'sequential' ? [0.92, 0.8, 0.66, 0.52, 0.36, 0.15] : [0.92, 0.78, 0.55, 0.36];
+  if (scheme === 'dark') heights.reverse();
+  const index = Number(step) - 1;
+  const height = heights[scale === 'sequential' ? index : Math.abs(index - 3)]!;
+  let tint = [1, 1, 1];
+  if (scale === 'diverging' && index !== 3) tint = index < 3 ? [0.6, 0.8, 1] : [1, 0.8, 0.4];
+  if (!on) return srgb(tint.map((part) => part * height));
+  const [red = 0, green = 0, blue = 0] = tint.map((part) => (part * height) ** 2.2);
+  return 0.21 * red + 0.72 * green + 0.07 * blue > 0.18 ? black : white;
+}
+
 const px = (value: number): object => ({ value, unit: 'px' });
 const values: Record<Exclude<TokenType, 'color'>, unknown> = {
   cubicBezier: [0, 0, 1, 1],
@@ -131,11 +158,11 @@ export function writeThirdDesign(repo: RepoCopy, specs: readonly ComponentSpec[]
   );
   repo.write(
     `${folder}/tokens/light.tokens.json`,
-    tokenFile(colors, (name) => (isGround(name) ? white : black)),
+    tokenFile(colors, (name) => dataColor(name, 'light') ?? (isGround(name) ? white : black)),
   );
   repo.write(
     `${folder}/tokens/dark.tokens.json`,
-    tokenFile(colors, (name) => (isGround(name) ? black : white)),
+    tokenFile(colors, (name) => dataColor(name, 'dark') ?? (isGround(name) ? black : white)),
   );
 
   const styled = specs.filter(({ structural }) => structural !== true);

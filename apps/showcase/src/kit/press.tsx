@@ -38,3 +38,28 @@ export function PressOther({ slot, children }: { slot: string; children: React.R
   }, [slot]);
   return children;
 }
+
+/** Presses keys in the first part with this slot, for a scene that shows where they go. The focus stays: a page has only one. */
+export function KeysOnce({
+  slot,
+  keys,
+  shift = false,
+  children,
+}: {
+  slot: string;
+  keys: string;
+  shift?: boolean;
+  children: React.ReactNode;
+}): React.ReactNode {
+  React.useEffect(() => {
+    // Nobody can press before the page has been measured and painted.
+    const timer = setTimeout(() => {
+      const part = document.querySelector(`[data-slot='${slot}']`);
+      for (const key of keys.split(' ')) {
+        part?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey: shift, bubbles: true }));
+      }
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [slot, keys, shift]);
+  return children;
+}

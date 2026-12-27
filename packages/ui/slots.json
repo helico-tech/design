@@ -221,6 +221,63 @@
       "states": []
     },
     {
+      "name": "bar-chart",
+      "slots": [
+        "bar-chart-bar",
+        "bar-chart-value"
+      ],
+      "axes": {
+        "orientation": [
+          "vertical",
+          "horizontal"
+        ]
+      },
+      "states": [
+        "selected"
+      ],
+      "attributes": {
+        "end": [],
+        "negative": []
+      },
+      "optional": [
+        "end",
+        "negative"
+      ]
+    },
+    {
+      "name": "bar-list",
+      "structural": [
+        "bar-list-more"
+      ],
+      "slots": [
+        "bar-list",
+        "bar-list-rows",
+        "bar-list-item",
+        "bar-list-bar",
+        "bar-list-label",
+        "bar-list-link",
+        "bar-list-value",
+        "bar-list-actions",
+        "bar-list-more"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "focus",
+        "selected"
+      ],
+      "attributes": {
+        "color": [
+          "*"
+        ],
+        "pressable": []
+      },
+      "optional": [
+        "color",
+        "pressable"
+      ]
+    },
+    {
       "name": "breadcrumbs",
       "structural": [
         "breadcrumbs-text"
@@ -373,6 +430,120 @@
       },
       "optional": [
         "pressable"
+      ]
+    },
+    {
+      "name": "chart-frame",
+      "structural": [
+        "chart-size",
+        "chart-view",
+        "chart-marks",
+        "chart-grid",
+        "chart-tools",
+        "chart-body",
+        "chart-dot",
+        "chart-table",
+        "chart-state"
+      ],
+      "slots": [
+        "chart",
+        "chart-header",
+        "chart-description",
+        "chart-legend",
+        "chart-legend-item",
+        "chart-legend-label",
+        "chart-legend-value",
+        "chart-key",
+        "chart-key-shape",
+        "chart-tools",
+        "chart-body",
+        "chart-size",
+        "chart-view",
+        "chart-axis",
+        "chart-axis-label",
+        "chart-axis-title",
+        "chart-plot",
+        "chart-grid",
+        "chart-grid-line",
+        "chart-marks",
+        "chart-series",
+        "chart-threshold",
+        "chart-threshold-label",
+        "chart-range",
+        "chart-crosshair",
+        "chart-dot",
+        "chart-dot-shape",
+        "chart-tooltip",
+        "chart-tooltip-title",
+        "chart-tooltip-row",
+        "chart-tooltip-label",
+        "chart-tooltip-value",
+        "chart-table",
+        "chart-state"
+      ],
+      "axes": {
+        "mark": [
+          "line",
+          "area",
+          "bar",
+          "point"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "loading",
+        "struck",
+        "dragging"
+      ],
+      "attributes": {
+        "axis": [
+          "x",
+          "y"
+        ],
+        "zero": [],
+        "band": [],
+        "edge": [
+          "start",
+          "end"
+        ],
+        "dimmed": [],
+        "color": [
+          "*"
+        ],
+        "legend": [
+          "top",
+          "bottom",
+          "none"
+        ],
+        "status": [
+          "ready",
+          "loading",
+          "empty",
+          "error"
+        ],
+        "fill": [],
+        "mirrored": [],
+        "tone": [
+          "neutral",
+          "success",
+          "warning",
+          "danger"
+        ]
+      },
+      "optional": [
+        "axis",
+        "zero",
+        "band",
+        "edge",
+        "dimmed",
+        "legend",
+        "status",
+        "fill",
+        "color",
+        "mirrored",
+        "tone"
       ]
     },
     {
@@ -1125,6 +1296,17 @@
       ]
     },
     {
+      "name": "funnel-chart",
+      "slots": [
+        "funnel-chart-bar",
+        "funnel-chart-compare",
+        "funnel-chart-value",
+        "funnel-chart-loss"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "grid",
       "structural": true,
       "slots": [
@@ -1182,6 +1364,44 @@
       ]
     },
     {
+      "name": "heatmap",
+      "slots": [
+        "heatmap-cell",
+        "heatmap-value",
+        "heatmap-cursor",
+        "heatmap-scale",
+        "heatmap-scale-step",
+        "heatmap-scale-label"
+      ],
+      "axes": {
+        "scale": [
+          "sequential",
+          "diverging"
+        ]
+      },
+      "states": [
+        "empty",
+        "selected"
+      ],
+      "attributes": {
+        "step": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ]
+      },
+      "optional": [
+        "step"
+      ],
+      "everywhere": [
+        "scale"
+      ]
+    },
+    {
       "name": "highlight",
       "structural": [
         "highlight"
@@ -1192,6 +1412,22 @@
       ],
       "axes": {},
       "states": []
+    },
+    {
+      "name": "histogram",
+      "slots": [
+        "histogram-bar"
+      ],
+      "axes": {},
+      "states": [
+        "selected"
+      ],
+      "attributes": {
+        "end": []
+      },
+      "optional": [
+        "end"
+      ]
     },
     {
       "name": "hover-card",
@@ -1628,6 +1864,66 @@
       ]
     },
     {
+      "name": "panel-grid",
+      "structural": [
+        "panel-section"
+      ],
+      "slots": [
+        "panel-grid",
+        "panel-section",
+        "panel-section-title",
+        "panel",
+        "panel-header",
+        "panel-title",
+        "panel-description",
+        "panel-actions",
+        "panel-handle",
+        "panel-body",
+        "panel-resize"
+      ],
+      "axes": {
+        "variant": [
+          "card",
+          "flush"
+        ]
+      },
+      "states": [
+        "hover",
+        "focus",
+        "dragging",
+        "loading"
+      ],
+      "attributes": {
+        "editable": [],
+        "narrow": []
+      },
+      "optional": [
+        "editable",
+        "narrow"
+      ]
+    },
+    {
+      "name": "pie-chart",
+      "structural": [
+        "pie-chart"
+      ],
+      "slots": [
+        "pie-chart",
+        "pie-chart-disc",
+        "pie-chart-slice",
+        "pie-chart-center"
+      ],
+      "axes": {
+        "shape": [
+          "pie",
+          "donut"
+        ]
+      },
+      "states": [
+        "selected"
+      ]
+    },
+    {
       "name": "popover",
       "structural": [
         "popover-positioner"
@@ -1779,6 +2075,34 @@
       ]
     },
     {
+      "name": "range-indicator",
+      "slots": [
+        "range-indicator",
+        "range-indicator-label",
+        "range-indicator-track",
+        "range-indicator-band",
+        "range-indicator-target",
+        "range-indicator-mark",
+        "range-indicator-value",
+        "range-indicator-flag"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "sm"
+        ],
+        "flag": [
+          "none",
+          "low",
+          "high",
+          "critical"
+        ]
+      },
+      "states": [
+        "empty"
+      ]
+    },
+    {
       "name": "relative-time",
       "slots": [
         "relative-time"
@@ -1802,6 +2126,18 @@
         "hover",
         "active",
         "focus",
+        "selected"
+      ]
+    },
+    {
+      "name": "scatter-chart",
+      "slots": [
+        "scatter-point",
+        "scatter-point-shape",
+        "scatter-cloud"
+      ],
+      "axes": {},
+      "states": [
         "selected"
       ]
     },
@@ -2163,6 +2499,33 @@
       }
     },
     {
+      "name": "sparkline",
+      "slots": [
+        "sparkline",
+        "sparkline-line",
+        "sparkline-area",
+        "sparkline-bar",
+        "sparkline-end"
+      ],
+      "axes": {
+        "type": [
+          "line",
+          "area",
+          "bar"
+        ]
+      },
+      "states": [],
+      "attributes": {
+        "color": [
+          "*"
+        ],
+        "incomplete": []
+      },
+      "optional": [
+        "color"
+      ]
+    },
+    {
       "name": "spinner",
       "slots": [
         "spinner",
@@ -2294,6 +2657,58 @@
       }
     },
     {
+      "name": "stat",
+      "structural": [
+        "stat-press",
+        "stat-body"
+      ],
+      "slots": [
+        "stat",
+        "stat-label",
+        "stat-press",
+        "stat-body",
+        "stat-value",
+        "stat-change",
+        "stat-change-icon",
+        "stat-period",
+        "stat-trend",
+        "stat-group"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "sm",
+          "lg"
+        ],
+        "tone": [
+          "neutral",
+          "success",
+          "danger"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected",
+        "loading"
+      ],
+      "attributes": {
+        "direction": [
+          "flat",
+          "up",
+          "down"
+        ],
+        "pressable": [],
+        "short": []
+      },
+      "optional": [
+        "direction",
+        "pressable",
+        "short"
+      ]
+    },
+    {
       "name": "status-bar",
       "slots": [
         "status-bar",
@@ -2317,6 +2732,51 @@
           "danger"
         ]
       }
+    },
+    {
+      "name": "status-grid",
+      "structural": [
+        "status-grid-foot",
+        "status-grid-summary"
+      ],
+      "slots": [
+        "status-grid",
+        "status-grid-group",
+        "status-grid-title",
+        "status-grid-cells",
+        "status-grid-cell",
+        "status-grid-sign",
+        "status-grid-foot",
+        "status-grid-summary",
+        "status-grid-detail"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "sm",
+          "lg"
+        ],
+        "tone": [
+          "neutral",
+          "success",
+          "warning",
+          "danger",
+          "info"
+        ]
+      },
+      "states": [
+        "hover",
+        "focus",
+        "selected"
+      ],
+      "attributes": {
+        "status": [
+          "*"
+        ]
+      },
+      "optional": [
+        "status"
+      ]
     },
     {
       "name": "status-icon",
@@ -2601,6 +3061,42 @@
       ],
       "axes": {},
       "states": []
+    },
+    {
+      "name": "time-series-chart",
+      "slots": [
+        "time-series-area",
+        "time-series-bar",
+        "time-series-line",
+        "time-series-point",
+        "time-series-end",
+        "time-series-end-shape",
+        "time-series-marker",
+        "time-series-marker-label"
+      ],
+      "axes": {},
+      "states": [],
+      "attributes": {
+        "incomplete": [],
+        "end": [],
+        "negative": [],
+        "edge": [
+          "start",
+          "end"
+        ],
+        "tone": [
+          "neutral",
+          "success",
+          "warning",
+          "danger"
+        ]
+      },
+      "optional": [
+        "end",
+        "negative",
+        "edge",
+        "tone"
+      ]
     },
     {
       "name": "toast",

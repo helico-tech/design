@@ -9,6 +9,10 @@ type Shape =
 const lucide: Record<IconName, readonly Shape[]> = {
   back: [['path', 'm15 18-6-6 6-6']],
   breadcrumbSeparator: [['path', 'm9 18 6-6-6-6']],
+  chart: [
+    ['path', 'M3 3v16a2 2 0 0 0 2 2h16'],
+    ['path', 'm19 9-5 5-4-4-3 3'],
+  ],
   check: [['path', 'M20 6 9 17l-5-5']],
   checkMixed: [['path', 'M5 12h14']],
   clear: [
@@ -76,6 +80,18 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['path', 'M9 19h6'],
   ],
   forward: [['path', 'm9 18 6-6-6-6']],
+  grip: [
+    ['circle', { cx: 9, cy: 5, r: 1 }],
+    ['circle', { cx: 9, cy: 12, r: 1 }],
+    ['circle', { cx: 9, cy: 19, r: 1 }],
+    ['circle', { cx: 15, cy: 5, r: 1 }],
+    ['circle', { cx: 15, cy: 12, r: 1 }],
+    ['circle', { cx: 15, cy: 19, r: 1 }],
+  ],
+  include: [
+    ['path', 'M5 12h14'],
+    ['path', 'M12 5v14'],
+  ],
   increase: [
     ['path', 'M5 12h14'],
     ['path', 'M12 5v14'],
@@ -188,6 +204,20 @@ const lucide: Record<IconName, readonly Shape[]> = {
   success: [
     ['circle', { cx: 12, cy: 12, r: 10 }],
     ['path', 'm16 9-5.5 5.5L8 12'],
+  ],
+  table: [
+    ['path', 'M12 3v18'],
+    ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 2 }],
+    ['path', 'M3 9h18'],
+    ['path', 'M3 15h18'],
+  ],
+  trendDown: [
+    ['path', 'M16 17h6v-6'],
+    ['path', 'm22 17-8.5-8.5-5 5L2 7'],
+  ],
+  trendUp: [
+    ['path', 'M16 7h6v6'],
+    ['path', 'm22 7-8.5 8.5-5-5L2 17'],
   ],
   warning: [
     ['path', 'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'],

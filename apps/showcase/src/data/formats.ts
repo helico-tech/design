@@ -6,3 +6,5 @@ export const percent: Intl.NumberFormatOptions = { style: 'percent' };
 
 /** What is left in a tank. */
 export const liters: Intl.NumberFormatOptions = { style: 'unit', unit: 'liter' };
+
+export const celsius: Intl.NumberFormatOptions = { style: 'unit', unit: 'celsius' };

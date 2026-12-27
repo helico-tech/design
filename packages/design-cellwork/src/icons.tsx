@@ -31,6 +31,7 @@ const icons: Record<IconName, React.ReactNode> = {
   danger: fill('M2 2h12v12H2zM7.1 4v5h1.8V4zm0 6.2V12h1.8v-1.8z'),
   decrease: line('M4.5 8h7'),
   increase: line('M4.5 8h7M8 4.5v7'),
+  include: line('M4.5 8h7M8 4.5v7'),
   disclosure: fill('M5 3.5v9L12 8z'),
   /* Marks of one cell, so that nobody needs the colour: a disc is good, a triangle wants a look, a cross is wrong. */
   success: fill('M8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3'),
@@ -59,6 +60,11 @@ const icons: Record<IconName, React.ReactNode> = {
   scrollDown: fill('M3.5 5h9L8 12z'),
   scrollUp: fill('M3.5 11h9L8 4z'),
   selectArrow: fill('M3.5 5h9L8 12z'),
+  chart: line('M2.75 2.5v10.75H13.5M5 10.5V9h2.5V6.5H10V4.25h3'),
+  table: line('M2.75 3.25h10.5v9.5H2.75zM3 6.5h10M3 9.5h10M7.5 6.5v6'),
+  grip: fill('M5 2.5h2v2H5zM9 2.5h2v2H9zM5 7h2v2H5zM9 7h2v2H9zM5 11.5h2v2H5zM9 11.5h2v2H9z'),
+  trendDown: line('m3 4.5 4 4 1.75-1.75L13 11M13 7v4H9'),
+  trendUp: line('m3 11.5 4-4 1.75 1.75L13 5M13 9V5H9'),
   menu: line('M3 4h10M3 8h10M3 12h10'),
   search: line('M7 3.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5M10 10l3 3'),
   sidebar: (

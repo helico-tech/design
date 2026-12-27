@@ -105,7 +105,7 @@ npx shadcn add ../design/tools/registry/dist/r/switchyard-dialog.json
 | `pnpm test`                   | Tests of the components in Chromium, a few in Firefox, and on GitHub all in WebKit, the engine of Safari |
 | `pnpm webkit`                 | The same in WebKit, in Docker, because WebKit can stop the window system of a Mac                        |
 | `pnpm e2e`                    | Tests of the built showcase. Run `pnpm build` first.                                                     |
-| `pnpm gen:component <name>`   | Creates all files for a new component                                                                    |
+| `pnpm gen:component <name>`   | Creates all files for a new component, in an entry of the package if you add its name                    |
 | `pnpm registry`               | Writes the files to copy into apps, in `tools/registry/dist`                                             |
 | `pnpm shots`                  | Saves pictures of all pages and components in `.shots/`. Run `pnpm build` first.                         |
 

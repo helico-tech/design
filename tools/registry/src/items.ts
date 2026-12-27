@@ -30,6 +30,8 @@ export interface RegistryItem {
   title: string;
   description: string;
   dependencies: string[];
+  /** The types of packages that come without them. */
+  devDependencies?: string[];
   files: RegistryFile[];
   /** Imports for the main CSS file of an app that has a `components.json`. */
   css: Record<string, object>;
@@ -150,9 +152,9 @@ function buildDesign({ id, dir }: DesignPackage, specs: readonly ComponentSpec[]
   const imported = [...readFileSync(path.join(designSrc, 'styles.css'), 'utf8').matchAll(/^@import '\.\/([^']+)'/gm)];
   const designSheets = imported.map(([, name = '']) => readStylesheet(path.join(designSrc, name)));
   const structure = readStylesheet(structureCss);
-  const { dependencies, peerDependencies } = JSON.parse(
+  const { dependencies, devDependencies, peerDependencies } = JSON.parse(
     readFileSync(path.join(uiDir, 'package.json'), 'utf8'),
-  ) as Record<'dependencies' | 'peerDependencies', Record<string, string>>;
+  ) as Record<'dependencies' | 'devDependencies' | 'peerDependencies', Record<string, string>>;
   // An app that gets React components has React.
   const versions = { ...peerDependencies, ...dependencies };
   const inEveryApp = new Set(['react', 'react-dom']);
@@ -187,6 +189,7 @@ function buildDesign({ id, dir }: DesignPackage, specs: readonly ComponentSpec[]
     const packages = [...new Set(modules.flatMap((module) => module.packages))].filter(
       (found) => !inEveryApp.has(found),
     );
+    const types = packages.map((found) => `@types/${found}`).filter((found) => found in devDependencies);
     const cssImports = sheets.map(({ file }) => `@import "./components/${placeOf(file)}";`);
     const title = component ? `${pascal(component)}, ${pascal(id)}` : pascal(id);
     return {
@@ -202,6 +205,7 @@ function buildDesign({ id, dir }: DesignPackage, specs: readonly ComponentSpec[]
         if (!version) throw new Error(`packages/ui/package.json does not name ${found}.`);
         return `${found}@${version}`;
       }),
+      ...(types.length > 0 ? { devDependencies: types.toSorted() } : {}),
       files: [
         ...modules.map(({ file }) => ({ file, content: copyText(file, placeOf) })),
         ...sheets.map(({ file, source }) => ({ file, content: fence(source) })),

@@ -43,6 +43,8 @@ export default defineConfig({
           include: [
             ...baseUiParts,
             '@helico-tech/ui > @base-ui/react > use-sync-external-store/shim',
+            '@helico-tech/ui > d3-scale',
+            '@helico-tech/ui > d3-shape',
             'axe-core',
             'react-dom/client',
             'react-dom/server',

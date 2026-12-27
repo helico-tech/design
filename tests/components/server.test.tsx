@@ -1,5 +1,6 @@
 import {
   Avatar,
+  BarList,
   Checkbox,
   CheckboxGroup,
   Collapsible,
@@ -11,13 +12,20 @@ import {
   NumberField,
   Progress,
   RadioGroup,
+  RangeIndicator,
   ScrollArea,
   Skeleton,
   Slider,
+  Sparkline,
+  Stat,
+  StatGroup,
+  StatusGrid,
   Switch,
   Table,
   TextArea,
 } from '@helico-tech/ui';
+import { Panel, PanelGrid } from '@helico-tech/ui/board';
+import { BarChart, FunnelChart, Heatmap, PieChart, TimeSeriesChart } from '@helico-tech/ui/chart';
 import * as React from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -65,6 +73,59 @@ const facts = (
       rows={ports}
       getRowId={({ value }) => value}
     />
+  </div>
+);
+const names = ['Norvik', 'Skarholm', 'Tarnby'];
+const sold = [{ id: 'sold', label: 'Sold', values: [4, 9, 2] }];
+const charts = (
+  <div style={{ width: 400 }}>
+    <TimeSeriesChart label="Hours" height={120} times={[0, 3_600_000, 7_200_000]} series={sold} />
+    <BarChart label="Routes" height={120} title="Route" names={names} series={sold} />
+    <PieChart
+      label="Shares"
+      height={120}
+      title="Route"
+      valueLabel="Sold"
+      slices={names.map((label, index) => ({ id: label, label, value: index + 1 }))}
+    />
+    <Heatmap
+      label="Weeks"
+      height={120}
+      title="Week"
+      columns={names}
+      rows={['1', '2']}
+      values={[
+        [1, 2, 3],
+        [4, 5, 6],
+      ]}
+    />
+    <Sparkline label="Rising" points={[1, 2, 3]} />
+    <FunnelChart
+      label="Tickets"
+      height={160}
+      title="Step"
+      valueLabel="People"
+      compareLabel="Last month"
+      steps={names.map((label, index) => ({ id: label, label, value: 90 - 30 * index, compare: 80 - 30 * index }))}
+    />
+    <Stat label="Sold" value={15} change={0.2} period="last week" />
+    <StatGroup label="Today">
+      <Stat label="Passengers" value={987_654_321_012_345} format={{ minimumFractionDigits: 15 }} />
+      <Stat label="Late" value={3} trend={<Sparkline label={null} type="bar" points={[1, 2, 3]} />} />
+    </StatGroup>
+    <BarList label="Routes" items={names.map((label, index) => ({ id: label, label, value: 3 - index }))} />
+    <StatusGrid label="Engines" groups={[{ id: 'all', cells: [{ id: '1', label: 'Engine 1', status: 'late' }] }]} />
+    <RangeIndicator label="Oil" value={5} min={0} max={10} low={4} high={6} target={5} />
+    <PanelGrid
+      label="Notes"
+      layout={[
+        { id: 'b', column: 0, row: 2, width: 12, height: 1 },
+        { id: 'a', column: 0, row: 0, width: 12, height: 2 },
+      ]}
+    >
+      <Panel id="b" title="Second" />
+      <Panel id="a" title="First" />
+    </PanelGrid>
   </div>
 );
 const page = (design: DesignDefinition, children: React.ReactNode = controls): React.ReactElement => (
@@ -141,6 +202,37 @@ test.each(packagedDesigns)('facts look the same after a server and a strict cont
   for (const letter of letters) expect(getComputedStyle(letter).clipPath).toBe('inset(50%)');
 
   const root = hydrateRoot(container, page(design, facts));
+  await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);
+  for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
+  root.unmount();
+});
+
+test.each(packagedDesigns)('charts keep their place and look the same after a server in $id', async (design) => {
+  const screen = await renderIn(design, charts, { timeZone: 'UTC' });
+  await settle();
+  const wanted = placesIn(screen.container);
+  expect(wanted.some((place) => place.startsWith('time-series-line'))).toBe(true);
+  expect(screen.container.querySelector('[data-slot="stat-value"][data-short]')).not.toBeNull();
+  const heights = (container: Element): number[] =>
+    [...container.querySelectorAll<HTMLElement>('[data-slot="chart"]')].map((chart) => chart.offsetHeight);
+  const known = heights(screen.container);
+  await screen.unmount();
+
+  const app = (
+    <DesignProvider design={design} timeZone="UTC">
+      {charts}
+    </DesignProvider>
+  );
+  const container = document.createElement('div');
+  document.body.prepend(container);
+  added.push(container);
+  container.innerHTML = renderToString(app);
+  for (const element of container.querySelectorAll('[style]')) element.removeAttribute('style');
+  container.querySelector<HTMLElement>('[data-slot="design-root"] > div, [data-design] > div')!.style.width = '400px';
+  // Before any script has run, so that nothing below them moves.
+  expect(heights(container)).toEqual(known);
+
+  const root = hydrateRoot(container, app);
   await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);
   for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
   root.unmount();
