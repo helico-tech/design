@@ -3391,8 +3391,8 @@
     rotate: 90deg;
   }
 
-  [data-slot='data-table-toggle']:not([data-open]):dir(rtl) > * {
-    rotate: 180deg;
+  [data-slot='data-table-toggle'][data-open]:dir(rtl) > * {
+    rotate: -90deg;
   }
 
   /* As wide as the button that opens a row, so that names of one level stand below each other. */
@@ -3601,8 +3601,9 @@
       rotate: 90deg;
     }
 
-    &:not([data-open]):dir(rtl) > * {
-      rotate: 180deg;
+    /* The sign itself is mirrored already. */
+    &[data-open]:dir(rtl) > * {
+      rotate: -90deg;
     }
   }
 

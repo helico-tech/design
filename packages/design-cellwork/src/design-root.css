@@ -76,5 +76,104 @@
     [data-icon='spinner'] {
       animation-timing-function: steps(8);
     }
+
+    /*
+     * In a table, a list and a tree. What people chose, one or many: amber, and a block in the first cell. The one that is
+     * open beside it: a plate. A row that is both is a plate with an amber block.
+     */
+    :is([data-slot='list-item'], [data-slot='tree-item'], [data-slot='data-table'] [data-slot='table-row'])[data-selected] {
+      position: relative;
+
+      &:not([data-current]) {
+        --cw-rev-accent: var(--ui-color-border);
+        --cw-rev-ground: var(--ui-color-surface);
+        --_block: var(--cw-accent-line);
+
+        background: var(--ui-color-selection-range);
+      }
+
+      /* Not in a row of a table: there it would be a cell. */
+      &:not([data-slot='table-row'])::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        border-inline-start: calc(var(--cw-cell) / 2) solid var(--_block, var(--cw-rev-accent));
+        content: '';
+      }
+    }
+
+    :is([data-slot='list-item'], [data-slot='tree-item'])[data-current] {
+      --cw-accent-line: var(--ui-color-on-selection-focused);
+      --cw-ground: var(--ui-color-selection-focused);
+      --ui-color-text: var(--ui-color-on-selection-focused);
+      --ui-color-text-secondary: var(--cw-rev-secondary);
+      --ui-color-text-tertiary: var(--cw-rev-line);
+      --ui-color-border: var(--cw-rev-line);
+      --ui-color-border-control: var(--cw-rev-line);
+      --ui-color-separator: var(--cw-rev-line);
+      --ui-color-focus: var(--ui-color-on-selection-focused);
+      --ui-color-link: var(--cw-rev-info);
+      --ui-color-accent-text: var(--cw-rev-accent);
+      --ui-color-success-text: var(--cw-rev-success);
+      --ui-color-warning-text: var(--cw-rev-warning);
+      --ui-color-danger-text: var(--cw-rev-danger);
+      --ui-color-info-text: var(--cw-rev-info);
+      --ui-color-sunken: var(--cw-rev-ground);
+      --ui-color-hover: var(--cw-rev-ground);
+      --ui-color-active: var(--cw-rev-ground);
+
+      background: var(--ui-color-selection-focused);
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /* Where something lands: a line with a head at its start. The line takes no room. Mirrored by its component. */
+    [data-target] {
+      --cw-drop-across: polygon(0 0, 8px calc(50% - 1px), 100% calc(50% - 1px), 100% calc(50% + 1px), 8px calc(50% + 1px), 0 100%);
+      --cw-drop-down: polygon(0 0, 100% 0, calc(50% + 1px) 8px, calc(50% + 1px) 100%, calc(50% - 1px) 100%, calc(50% - 1px) 8px);
+
+      &:dir(rtl) {
+        --cw-drop-across: polygon(
+          100% 0,
+          calc(100% - 8px) calc(50% - 1px),
+          0 calc(50% - 1px),
+          0 calc(50% + 1px),
+          calc(100% - 8px) calc(50% + 1px),
+          100% 100%
+        );
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='list-item'], [data-slot='tree-item'], [data-slot='data-table'] [data-slot='table-row'])[data-selected] {
+        --_block: Highlight;
+
+        &[data-current] {
+          --_block: HighlightText;
+        }
+      }
+
+      :is([data-slot='list-item'], [data-slot='tree-item'])[data-selected] {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+
+      :is([data-slot='list-item'], [data-slot='tree-item'])[data-current] {
+        --cw-accent-line: HighlightText;
+        --cw-rev-ground: Highlight;
+        --ui-color-border: HighlightText;
+        --ui-color-border-control: HighlightText;
+        --ui-color-danger-text: HighlightText;
+        --ui-color-focus: HighlightText;
+        --ui-color-accent: Highlight;
+        --ui-color-success-text: HighlightText;
+        --ui-color-text: HighlightText;
+        --ui-color-text-secondary: HighlightText;
+        --ui-color-warning-text: HighlightText;
+
+        background: Highlight;
+        forced-color-adjust: none;
+      }
+    }
   }
 }

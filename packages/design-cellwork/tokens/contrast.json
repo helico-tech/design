@@ -274,6 +274,41 @@
       "text": "ui.color.border",
       "grounds": ["ui.color.surface", "ui.color.danger-tint"],
       "minimum": 3
+    },
+    {
+      "text": "ui.color.success-text",
+      "grounds": ["ui.color.selection-range"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.warning-text",
+      "grounds": ["ui.color.selection-range"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.danger-text",
+      "grounds": ["ui.color.selection-range"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.info-text",
+      "grounds": ["ui.color.selection-range"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.border",
+      "grounds": ["ui.color.selection-range"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.link",
+      "grounds": ["ui.color.selection-range"],
+      "minimum": 4.5
+    },
+    {
+      "text": "cw.accent-line",
+      "grounds": ["ui.color.selection-range"],
+      "minimum": 3
     }
   ]
 }
