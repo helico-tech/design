@@ -115,7 +115,7 @@ const columns: readonly DataTableColumn<LogLine>[] = [
     cell: ({ time }) => <RelativeTime date={time} mode="date" format={exact} timeZone="UTC" />,
     sortBy: ({ time }) => time,
     rowHeader: true,
-    size: 124,
+    size: 148,
   },
   { id: 'level', header: 'Level', cell: (line) => <Level line={line} />, size: 104, aside: true },
   { id: 'service', header: 'Service', cell: ({ service }) => services[service]!.name, size: 150 },
@@ -219,6 +219,14 @@ export function Log({
     [wanted, filters, range, until, calm],
   );
   const answer = React.useMemo(() => askLog(question), [question]);
+  // The service with the most lines first, as it was when people asked: the list does not move for each new line.
+  const asked = React.useMemo(() => ({ words: wanted, filters, range }), [wanted, filters, range]);
+  const byLines = (): readonly number[] =>
+    answer.counts.service
+      .map((_, index) => index)
+      .toSorted((one, other) => answer.counts.service[other]! - answer.counts.service[one]!);
+  const [order, setOrder] = React.useState(() => ({ asked, places: byLines() }));
+  if (order.asked !== asked) setOrder({ asked, places: byLines() });
   const fresh = React.useMemo(
     () => (wait > until ? askLog({ ...question, range: [until, wait], until: wait }).lines.length : 0),
     [question, until, wait],
@@ -234,7 +242,7 @@ export function Log({
       id: field,
       label,
       searchable: field === 'service',
-      values: field === 'service' ? values.toSorted((one, other) => (other.count ?? 0) - (one.count ?? 0)) : values,
+      values: field === 'service' ? order.places.map((index) => values[index]!) : values,
     };
   });
   // The row of filters has a button of its own that takes away the filters.

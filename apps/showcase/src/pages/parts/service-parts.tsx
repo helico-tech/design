@@ -417,10 +417,11 @@ const columns: readonly TableColumn<ServiceRow>[] = [
   {
     id: 'health',
     header: 'State',
-    cell: ({ health }) => <HealthSign health={health} />,
-    // Among those that are well the one that is closest to its limit comes first.
-    sortBy: ({ health, answer, service }) =>
-      healthOrder.indexOf(health) - Math.min(0.99, (answer ?? 0) / service.limit / 10),
+    // Nearly all are well, and 36 signs of that would hide the four that are not.
+    cell: ({ health }) =>
+      health === 'well' ? <Text tone="secondary">{signs[health].words}</Text> : <HealthSign health={health} />,
+    // And nothing else: with a number that changes all the time the rows would never stand still.
+    sortBy: ({ health }) => healthOrder.indexOf(health),
     aside: true,
     width: 'fit',
   },
