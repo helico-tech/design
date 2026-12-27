@@ -2,7 +2,32 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* It takes eight steps and does not turn: a sign that changes in its cell. */
     [data-slot='spinner'] {
+      gap: var(--cw-cell);
+
+      > [data-slot='icon'] {
+        inline-size: calc(2 * var(--cw-cell));
+        block-size: calc(2 * var(--cw-cell));
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-size='sm'] > [data-slot='icon'] {
+        padding: 2px;
+      }
+
+      &[data-size='lg'] {
+        gap: calc(2 * var(--cw-cell));
+
+        > [data-slot='icon'] {
+          inline-size: calc(4 * var(--cw-cell));
+          block-size: calc(4 * var(--cw-cell));
+        }
+      }
+    }
+
+    [data-slot='spinner-label'] {
+      color: var(--ui-color-text-secondary);
     }
   }
 }

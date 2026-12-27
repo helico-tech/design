@@ -1,8 +1,347 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Ruled rows: the head stands on a thick line, each row on a thin one. No other lines, and no ground. */
     [data-slot='table'] {
+      --_line: var(--ui-color-separator);
+
+      /* Dashed is what cannot be used now. The old numbers can still be read. */
+      &[data-loading] {
+        --_style: dashed;
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        color: var(--ui-color-text-secondary);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    /* Numbers stand below each other, digit by digit. */
+    [data-slot='table-grid'] {
+      font-variant-numeric: tabular-nums;
+
+      & [data-slot='formatted-number'] {
+        font-family: var(--ui-font-mono);
+      }
+    }
+
+    [data-slot='table-head'] {
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking-capitals);
+      line-height: 16px;
+      text-transform: uppercase;
+    }
+
+    [data-slot='table-head-cell'] {
+      block-size: 32px;
+      padding: 0 10px;
+      border-block-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+      background: var(--rp-ground);
+
+      [data-loading] & {
+        border-block-end-style: dashed;
+      }
+    }
+
+    /* Every row keeps room for the strip of the chosen one. */
+    :is([data-slot='table-head-cell'], [data-slot='table-cell']):first-child {
+      padding-inline-start: 22px;
+    }
+
+    [data-slot='table-sort'] {
+      gap: 4px;
+      min-block-size: max(var(--ui-target-size), 28px);
+      cursor: pointer;
+      letter-spacing: inherit;
+      outline: none;
+      text-transform: inherit;
+
+      &:is(:hover, [data-look='hover']) {
+        text-decoration: underline 1px;
+        text-underline-offset: 4px;
+      }
+
+      &:is(:active, [data-look='active']) {
+        text-decoration: underline 2px;
+        text-underline-offset: 4px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='table-sort-icon'] {
+      color: var(--ui-color-text-tertiary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      [data-sorted] > * > & {
+        color: var(--ui-color-border-control);
+      }
+    }
+
+    [data-slot='table-cell'] {
+      padding: 3px 10px;
+      border-block-end: var(--rp-line-thin) var(--_style, solid) var(--_line);
+
+      &[data-align='end'] {
+        font-family: var(--ui-font-mono);
+      }
+
+      @container ui-table (inline-size < 45rem) {
+        padding-inline: 8px;
+      }
+
+      /* Measures below each other have one length, whatever stands behind them, or nobody can compare them. */
+      & [data-slot='meter-value'] > :not([data-slot='icon']) {
+        min-inline-size: 4ch;
+        text-align: end;
+
+        &[data-slot='formatted-number'] {
+          min-inline-size: 10ch;
+        }
+
+        @container ui-table (inline-size >= 45rem) {
+          &:first-child {
+            margin-inline-start: calc(var(--ui-icon-sm) + 6px);
+          }
+        }
+      }
+    }
+
+    /* A part of the table that leaves room for the names, or they would break in two. */
+    @container ui-table (inline-size >= 30rem) {
+      [data-slot='table-grid'] [data-width='fill'] {
+        inline-size: 26%;
+      }
+    }
+
+    [data-slot='table-row'] {
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &[data-pressable]:is(:has([data-slot='table-link']:active), [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      /* One frame inside the row. On the open row it lies around the name, inside the thick frame. */
+      &:not([data-selected]):has([data-slot='table-link']:is(:focus-visible, [data-look='focus'])) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      /* The cut surface of a section: a thick outline over the lines of the row, and hatch in the margin. */
+      &[data-selected] {
+        outline: var(--rp-line-strong) solid var(--ui-color-border-control);
+        outline-offset: -1px;
+        font-weight: var(--ui-weight-strong);
+
+        > [data-slot='table-cell'] {
+          border-block-end-color: var(--ui-color-border-control);
+        }
+
+        > :first-child {
+          position: relative;
+
+          &::after {
+            position: absolute;
+            inset-block: 0;
+            inset-inline-start: 0;
+            inline-size: calc(var(--rp-strip) + 1px);
+            border-inline-end: var(--_strip, 1px solid);
+            background: var(--rp-hatch);
+            color: var(--_hatch, var(--ui-color-border-control));
+            content: '';
+          }
+        }
+      }
+
+      /* The corrector marks the margin: once for what is late, twice for what is wrong. */
+      &:is([data-tone='warning'], [data-tone='danger']):not([data-selected]) > :first-child {
+        --_x: 7px;
+        --_x2: 11px;
+        --_bar: linear-gradient(var(--rp-pencil) 0 0);
+
+        background: var(--_bar) var(--_x) 50% / 2px 16px no-repeat;
+
+        &:dir(rtl) {
+          --_x: calc(100% - 7px);
+          --_x2: calc(100% - 11px);
+        }
+      }
+
+      &[data-tone='danger']:not([data-selected]) > :first-child {
+        background:
+          var(--_bar) var(--_x) 50% / 2px 16px no-repeat,
+          var(--_bar) var(--_x2) 50% / 2px 16px no-repeat;
+      }
+
+      /* On the open row the strip is there, so its own line is red, and for what is wrong the hatch as well. */
+      &[data-selected]:is([data-tone='warning'], [data-tone='danger']) {
+        --_strip: 2px solid var(--rp-pencil);
+      }
+
+      &[data-selected][data-tone='danger'] {
+        --_hatch: var(--rp-pencil);
+      }
+
+      /* Cancelled: a thin red line through the name, which can still be read. */
+      &[data-struck] s {
+        color: var(--ui-color-text-secondary);
+        text-decoration: line-through 1px var(--rp-pencil);
+      }
+    }
+
+    [data-slot='table-link'] {
+      outline: none;
+      cursor: pointer;
+
+      [data-selected] &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 3px;
+      }
+    }
+
+    [data-slot='table-row']:not([data-tone='neutral'], [data-struck], [data-selected]) [data-row-header] {
+      font-weight: var(--ui-weight-medium);
+    }
+
+    /* Sums: a thin line above and a thick one below. */
+    [data-slot='table-foot'] [data-slot='table-cell'] {
+      border-block-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='table-body']:not(:last-child) > :last-child > [data-slot='table-cell'] {
+      border-block-end-color: var(--ui-color-border-control);
+    }
+
+    [data-slot='table-empty'] {
+      padding: 10px 0;
+      border-block-end: var(--rp-line-thin) solid var(--_line);
+    }
+
+    /* A part that scrolls cuts off what lies outside it. */
+    [data-slot='table']:is([data-fill], [data-wide]) [data-slot='table-row'][data-selected] {
+      outline-offset: -2px;
+    }
+
+    /* On a phone each row is a small parts list: its name, and below it a line for each fact. One line ends the list. */
+    @container ui-table (inline-size < 30rem) {
+      [data-slot='table'][data-narrow='blocks'] {
+        [data-slot='table-head'] {
+          padding-block-end: 2px;
+          border-block-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+        }
+
+        [data-slot='table-head-cell'] {
+          block-size: auto;
+          padding-inline: 0;
+          border: 0;
+
+          &:first-child {
+            padding-inline-start: 22px;
+          }
+        }
+
+        :is([data-slot='table-row'], [data-slot='table-foot'] > tr) {
+          position: relative;
+          padding-block: 5px;
+          border-block-end: var(--rp-line-thin) var(--_style, solid) var(--_line);
+        }
+
+        [data-slot='table-row'] > [data-slot='table-cell'] {
+          padding-block: 2px;
+          padding-inline: 22px 10px;
+          border: 0;
+
+          &[data-aside] {
+            padding-inline-start: 10px;
+          }
+
+          &[data-row-header] {
+            font-weight: var(--ui-weight-medium);
+          }
+
+          &::before {
+            font: var(--ui-weight-regular) var(--ui-text-ui-sm) / var(--ui-leading-ui-sm) var(--ui-font-ui);
+            color: var(--ui-color-text-secondary);
+          }
+        }
+
+        /* The frame is around the whole list, so the hatch is as high as that. */
+        [data-slot='table-row'][data-selected] {
+          > [data-slot='table-cell']::after {
+            content: none;
+          }
+
+          > [data-row-header] {
+            font-weight: var(--ui-weight-strong);
+          }
+
+          &::after {
+            position: absolute;
+            inset-block: 0 -1px;
+            inset-inline-start: 0;
+            inline-size: calc(var(--rp-strip) + 1px);
+            border-inline-end: var(--_strip, 1px solid);
+            background: var(--rp-hatch);
+            color: var(--_hatch, var(--ui-color-border-control));
+            content: '';
+          }
+        }
+
+        [data-slot='table-foot'] {
+          border-block-start: 1px solid var(--ui-color-border-control);
+
+          > tr {
+            border-block-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+
+            > [data-slot='table-cell'] {
+              padding-block: 2px;
+              padding-inline: 22px 10px;
+              border: 0;
+
+              &::before {
+                font-family: var(--ui-font-ui);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      /* On the colour of a selection every line and word has the one colour that belongs on it. */
+      [data-slot='table-row'][data-selected] {
+        --_hatch: HighlightText;
+        --_strip: 1px solid HighlightText;
+        --rp-pencil: HighlightText;
+        --ui-color-border-control: HighlightText;
+        --ui-color-danger-text: HighlightText;
+        --ui-color-focus: HighlightText;
+        --ui-color-info-text: HighlightText;
+        --ui-color-text: HighlightText;
+        --ui-color-text-secondary: HighlightText;
+
+        &[data-slot][data-slot][data-slot] {
+          background: Highlight;
+        }
+
+        outline-color: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

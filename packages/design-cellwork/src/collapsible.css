@@ -2,7 +2,94 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    [data-slot='collapsible'] {
+    /* @unstyled collapsible: its head has the line, and it has no frame */
+    [data-slot='collapsible-header'] {
+      gap: var(--cw-cell);
+    }
+
+    /* The triangle of the sidebar, a name in bold, and a line that runs to the edge. */
+    [data-slot='collapsible-trigger'] {
+      gap: var(--cw-cell);
+      min-block-size: round(up, max(var(--ui-row), var(--ui-target-size)), var(--cw-half));
+      padding-inline: var(--cw-cell);
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -2px;
+        box-shadow: 0 0 0 1px var(--ui-color-focus);
+      }
+
+      &[data-disabled] {
+        --ui-color-text-secondary: currentColor;
+
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='collapsible-icon'] {
+      inline-size: var(--cw-cell);
+      block-size: var(--cw-line);
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: 16px;
+        block-size: 16px;
+      }
+    }
+
+    [data-slot='collapsible-title'] {
+      display: flex;
+      gap: var(--cw-cell);
+      align-items: center;
+      font-weight: var(--ui-weight-strong);
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+
+      &::after {
+        flex: 1;
+        border-block-start: 1px solid var(--ui-color-separator);
+        content: '';
+      }
+
+      [data-panel-open] > &::after {
+        border-color: var(--ui-color-border);
+      }
+
+      [data-disabled] > &::after {
+        border-block-start-style: dotted;
+      }
+    }
+
+    [data-slot='collapsible-meta'] {
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Below the name, and not below the triangle. */
+    [data-slot='collapsible-content'] {
+      padding: 0 var(--cw-cell) var(--cw-half) calc(3 * var(--cw-cell));
+
+      &:dir(rtl) {
+        padding-inline: calc(3 * var(--cw-cell)) var(--cw-cell);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='collapsible-trigger'][data-disabled] {
+        color: GrayText;
+      }
     }
   }
 }

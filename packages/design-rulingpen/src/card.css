@@ -1,8 +1,156 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A drawing in its frame: the title stands above a line, as at the top of a detail. */
     [data-slot='card'] {
+      --_line: var(--ui-color-border-control);
+      --_across: 16px;
+      --_down: 12px;
+
+      border: var(--rp-line-regular) solid var(--_line);
+      color: var(--ui-color-text);
+
+      &[data-padding='sm'] {
+        --_across: 10px;
+        --_down: 7px;
+      }
+
+      /* A second line outside the first, as around the sheet itself. */
+      &[data-variant='raised'] {
+        --rp-ground: var(--ui-color-raised);
+
+        outline: 1px solid var(--rp-line-field);
+        outline-offset: 2px;
+        background: var(--ui-color-raised);
+      }
+
+      &[data-variant='sunken'] {
+        --rp-ground: var(--ui-color-sunken);
+        --_line: var(--rp-line-field);
+
+        background: var(--ui-color-sunken);
+      }
+
+      /* A card in a card has a thin line only. */
+      & & {
+        --_line: var(--rp-line-field);
+      }
+
+      /* It keeps room for the strip, so that the words stay where they are when it is chosen. */
+      &[data-pressable] {
+        --_start: 22px;
+      }
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        background: linear-gradient(var(--ui-color-hover) 0 0) var(--rp-ground);
+      }
+
+      &[data-pressable]:is(:has([data-slot='card-link']:active), [data-look='active']) {
+        background: linear-gradient(var(--ui-color-active) 0 0) var(--rp-ground);
+      }
+
+      &[data-selected] {
+        --_line: var(--ui-color-border-control);
+        --_start: 22px;
+
+        &::before {
+          position: absolute;
+          inset: 0;
+          inset-inline-end: auto;
+          inline-size: calc(var(--rp-strip) + 1px);
+          border-inline-end: 1px solid;
+          background: var(--rp-hatch);
+          color: var(--_line);
+          content: '';
+          pointer-events: none;
+        }
+
+        &::after {
+          position: absolute;
+          inset: -1px;
+          border: var(--rp-line-strong) solid var(--_line);
+          content: '';
+          pointer-events: none;
+        }
+      }
+
+      &:has([data-slot='card-link']:is(:focus-visible, [data-look='focus'])) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 3px;
+      }
+    }
+
+    [data-slot='card-header'] {
+      column-gap: var(--ui-space-md);
+      padding: var(--_down) var(--_across);
+      padding-inline-start: var(--_start, var(--_across));
+
+      &:not(:last-child) {
+        padding-block-end: calc(var(--_down) - 2px);
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+    }
+
+    [data-slot='card-title'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+      line-height: var(--ui-leading-ui-lg);
+
+      [data-padding='sm'] > * > & {
+        font-size: 16px;
+        line-height: 22px;
+      }
+    }
+
+    [data-slot='card-link'] {
+      cursor: pointer;
+      letter-spacing: inherit;
+      outline: none;
+    }
+
+    [data-slot='card-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='card-actions'] {
+      display: flex;
+      gap: var(--ui-space-sm);
+      align-items: center;
+    }
+
+    [data-slot='card-body'] {
+      padding: var(--_down) var(--_across);
+      padding-inline-start: var(--_start, var(--_across));
+
+      [data-padding='none'] > & {
+        padding: 0;
+      }
+    }
+
+    [data-slot='card-footer'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ui-space-sm) var(--ui-space-md);
+      align-items: center;
+      padding: 0 var(--_across) var(--_down);
+      padding-inline-start: var(--_start, var(--_across));
+
+      [data-padding='none'] > & {
+        padding-block-start: var(--_down);
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='card'][data-selected]::after {
+        border-color: Highlight;
+      }
     }
   }
 }

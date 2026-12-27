@@ -119,6 +119,26 @@
       "text": "rp.pencil",
       "grounds": ["ui.color.sidebar", "ui.color.selected"],
       "minimum": 3.0
+    },
+    {
+      "text": "rp.pencil",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 3
+    },
+    {
+      "text": "rp.line-field",
+      "grounds": ["ui.color.surface", "ui.color.hover"],
+      "minimum": 3
+    },
+    {
+      "text": "rp.pencil",
+      "grounds": ["ui.color.surface", "ui.color.active"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.surface", "ui.color.active"],
+      "minimum": 4.5
     }
   ]
 }

@@ -2,7 +2,26 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The parts are one tree: a trunk below the triangle joins what belongs to a name. */
     [data-slot='accordion'] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    [data-slot='accordion-item'] {
+      position: relative;
+
+      &[data-open]::before {
+        position: absolute;
+        inset-block: calc(round(up, max(var(--ui-row), var(--ui-target-size)), var(--cw-half)) - 2px) var(--cw-half);
+        inset-inline-start: calc(1.5 * var(--cw-cell));
+        border-inline-start: 1px solid var(--ui-color-border);
+        content: '';
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
     }
   }
 }

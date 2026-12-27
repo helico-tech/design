@@ -2,7 +2,123 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A bar of cells, as many as the value takes. */
     [data-slot='meter'] {
+      --_height: 16px;
+      --_fill: var(--ui-color-border);
+      --_rest: var(--ui-color-border);
+
+      column-gap: calc(2 * var(--cw-cell));
+
+      &[data-size='sm'] {
+        --_height: 12px;
+      }
+
+      &[data-tone='success'] {
+        --_fill: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_fill: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_fill: var(--ui-color-danger-text);
+      }
+
+      /* On a plate the bar is what the eye looks for. */
+      [data-selected] &[data-tone='neutral'] {
+        --_fill: var(--cw-rev-accent);
+      }
+    }
+
+    [data-slot='meter-label'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+    }
+
+    [data-slot='meter-value'] {
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+        margin-inline: -3px calc(2 * var(--cw-cell) - var(--ui-icon-md) + 3px);
+      }
+
+      /* Below each other the bars stay as long as each other. */
+      > bdi {
+        min-inline-size: calc(4 * var(--cw-cell));
+        text-align: end;
+      }
+
+      [data-tone='success'] > & {
+        color: var(--ui-color-success-text);
+      }
+
+      [data-tone='warning'] > & {
+        color: var(--ui-color-warning-text);
+      }
+
+      [data-tone='danger'] > & {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    /* Whole cells and a pixel between them. What is not used is a dot in the middle of each cell. */
+    [data-slot='meter-track'] {
+      block-size: var(--_height);
+      margin-block: calc((var(--cw-line) - var(--_height)) / 2);
+
+      &::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: round(down, 100%, var(--cw-cell));
+        background: linear-gradient(
+            to right,
+            transparent calc(50% - 1.5px),
+            var(--_rest) calc(50% - 1.5px) calc(50% + 0.5px),
+            transparent calc(50% + 0.5px)
+          )
+          0 50% / var(--cw-cell) 2px repeat-x;
+        content: '';
+      }
+    }
+
+    [data-slot='meter-indicator'] {
+      position: relative;
+      --_whole: round(down, 100%, var(--cw-cell));
+      --_part: calc(var(--ui-part, 0) * var(--_whole));
+
+      /* Rounded, but never full when it is not, and never empty when there is something. */
+      inline-size: clamp(
+        min(var(--cw-cell), round(up, var(--_part), var(--cw-cell))),
+        round(var(--_part), var(--cw-cell)),
+        max(var(--_whole) - var(--cw-cell), round(down, var(--_part), var(--cw-cell)))
+      );
+      background: linear-gradient(to right, var(--_fill) calc(100% - 1px), transparent 0) 0 0 / var(--cw-cell) 100%;
+    }
+
+    [data-slot='meter-message'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-tone='danger'] > & {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    @media (forced-colors: active) {
+      /* This mode takes the cells away. */
+      [data-slot='meter-track'] {
+        --_fill: CanvasText;
+        --_rest: CanvasText;
+
+        forced-color-adjust: none;
+
+        [data-selected] & {
+          --_fill: HighlightText;
+          --_rest: HighlightText;
+        }
+      }
     }
   }
 }

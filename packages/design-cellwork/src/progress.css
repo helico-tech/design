@@ -2,7 +2,130 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The same cells as a meter, in the colour of the text: this is work, and it ends. */
     [data-slot='progress'] {
+      --_height: 12px;
+      --_fill: var(--ui-color-text);
+      --_rest: var(--ui-color-border);
+
+      column-gap: calc(2 * var(--cw-cell));
+
+      &[data-size='sm'] {
+        --_height: 8px;
+      }
+
+      &[data-size='lg'] {
+        --_height: 20px;
+      }
+
+      &[data-complete] {
+        --_fill: var(--ui-color-success-text);
+      }
+    }
+
+    [data-slot='progress-label'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+    }
+
+    [data-slot='progress-value'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-complete] > & {
+        color: var(--ui-color-success-text);
+      }
+    }
+
+    /* Whole cells and a pixel between them. What is not used is a dot in the middle of each cell. */
+    [data-slot='progress-track'] {
+      block-size: var(--_height);
+      margin-block: calc((var(--cw-line) - var(--_height)) / 2);
+
+      &::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: round(down, 100%, var(--cw-cell));
+        background: linear-gradient(
+            to right,
+            transparent calc(50% - 1.5px),
+            var(--_rest) calc(50% - 1.5px) calc(50% + 0.5px),
+            transparent calc(50% + 0.5px)
+          )
+          0 50% / var(--cw-cell) 2px repeat-x;
+        content: '';
+      }
+    }
+
+    [data-slot='progress-indicator'] {
+      position: relative;
+      --_whole: round(down, 100%, var(--cw-cell));
+      --_part: calc(var(--ui-part, 0) * var(--_whole));
+
+      /* Rounded, but never full when it is not, and never empty when there is something. */
+      inline-size: clamp(
+        min(var(--cw-cell), round(up, var(--_part), var(--cw-cell))),
+        round(var(--_part), var(--cw-cell)),
+        max(var(--_whole) - var(--cw-cell), round(down, var(--_part), var(--cw-cell)))
+      );
+      background: linear-gradient(to right, var(--_fill) calc(100% - 1px), transparent 0) 0 0 / var(--cw-cell) 100%;
+
+      &[data-complete] {
+        --_part: var(--_whole);
+      }
+
+      /* Nobody knows how long: one cell in four, all along the bar. It stands still. */
+      &[data-indeterminate] {
+        --_part: var(--_whole);
+
+        background: linear-gradient(to right, var(--_fill) calc(25% - 1px), transparent 0) 0 0 /
+          calc(4 * var(--cw-cell)) 100%;
+      }
+    }
+
+    [data-slot='progress'][data-shape='ring'] {
+      --_ring: 24px;
+
+      column-gap: var(--cw-cell);
+
+      &[data-size='sm'] {
+        --_ring: 16px;
+      }
+
+      &[data-size='lg'] {
+        --_ring: 40px;
+      }
+    }
+
+    /* A ring of eight blocks. The cuts are in the mask, so the value still ends where it is. */
+    [data-slot='progress-ring'] {
+      inline-size: var(--_ring);
+      block-size: var(--_ring);
+      mask: repeating-conic-gradient(#000 0 39deg, transparent 0 45deg);
+
+      [data-indeterminate] > & {
+        animation: ui-spin calc(var(--ui-duration-slow) * 10) steps(8) infinite;
+      }
+    }
+
+    [data-slot='progress-ring-rest'] {
+      stroke: var(--_rest);
+      stroke-width: 1.5;
+    }
+
+    [data-slot='progress-ring-value'] {
+      stroke: var(--_fill);
+      stroke-width: 6;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='progress-track'],
+      [data-slot='progress-ring'] {
+        --_fill: CanvasText;
+        --_rest: CanvasText;
+
+        forced-color-adjust: none;
+      }
     }
   }
 }

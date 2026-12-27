@@ -1,8 +1,90 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* An empty field of a drawing is crossed out from corner to corner. The words stand on paper of their own. */
     [data-slot='empty-state'] {
+      --_room: 40px;
+      --_cross: var(--ui-color-separator);
+
+      padding: var(--_room) 16px;
+      border: 1px solid var(--_cross);
+      background:
+        linear-gradient(
+          to top right,
+          transparent calc(50% - 0.6px),
+          var(--_cross) calc(50% - 0.4px) calc(50% + 0.4px),
+          transparent calc(50% + 0.6px)
+        ),
+        linear-gradient(
+          to bottom right,
+          transparent calc(50% - 0.6px),
+          var(--_cross) calc(50% - 0.4px) calc(50% + 0.4px),
+          transparent calc(50% + 0.6px)
+        );
+
+      &[data-size='sm'] {
+        --_room: 20px;
+      }
+
+      &[data-size='lg'] {
+        --_room: 72px;
+      }
+
+      /* One piece of paper under all of them. */
+      > * {
+        padding-inline: 14px;
+        background: var(--rp-ground);
+      }
+
+      > :first-child {
+        padding-block-start: 8px;
+      }
+
+      > :last-child {
+        padding-block-end: 8px;
+      }
+    }
+
+    [data-slot='empty-state-icon'] {
+      inline-size: auto;
+      block-size: auto;
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: 24px;
+        block-size: 24px;
+      }
+
+      [data-size='lg'] > & > :is(svg, [data-slot='icon']) {
+        inline-size: 32px;
+        block-size: 32px;
+      }
+    }
+
+    [data-slot='empty-state-title'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      padding-block-start: 6px;
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+      line-height: var(--ui-leading-ui-lg);
+
+      [data-size='sm'] > & {
+        font-size: 16px;
+        line-height: 22px;
+      }
+    }
+
+    [data-slot='empty-state-description'] {
+      max-inline-size: min(100%, 46ch);
+      padding-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='empty-state-actions'] {
+      gap: var(--ui-space-md);
+      padding-block-start: 12px;
     }
   }
 }
