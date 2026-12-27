@@ -141,6 +141,7 @@ export function ServiceDetails({ id, calm, heldAt, onReadLog }: ServiceDetailsPr
   return (
     <Stack gap="lg">
       <Stack gap="xs">
+        {/* oxlint-disable-next-line jsx-a11y/heading-has-content -- Text puts its children in it. */}
         <Text variant="heading" render={<h2 />}>
           {service.name}
         </Text>

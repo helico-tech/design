@@ -15,6 +15,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 import { designs, packagedDesigns } from '../support/designs';
+import { cutWords } from '../support/fit';
 import { isShown, pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
@@ -347,6 +348,29 @@ describe('ChartFrame', () => {
       expect(plot().clientHeight).toBeGreaterThan(380);
     },
   );
+
+  test('a small chart does not cut its numbers off', async () => {
+    await renderIn(
+      one,
+      <div style={{ inlineSize: 140, display: 'grid' }}>
+        <style>{'div:has(> [data-slot="chart"]) { inline-size: 140px !important; }'}</style>
+        <Chart
+          y={{
+            type: 'number',
+            min: 0,
+            max: 2000,
+            format: { style: 'unit', unit: 'millisecond' },
+          }}
+        />
+      </div>,
+      { locale: 'en-GB' },
+    );
+    expect(slot('chart').offsetWidth).toBe(140);
+    const labels = document.querySelector('[data-slot="chart-axis"][data-axis="y"]')!;
+    await vi.waitFor(() => expect(labels.textContent).toContain('2,000 ms'));
+    expect(cutWords(labels)).toEqual([]);
+    expect(plot().clientWidth).toBeGreaterThan(50);
+  });
 
   test('a low chart makes room for its table', async () => {
     const screen = await renderIn(one, <Chart height={64} />);

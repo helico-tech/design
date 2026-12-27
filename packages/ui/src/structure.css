@@ -1921,7 +1921,8 @@
       display: grid;
       grid-template: 100% / minmax(0, auto);
       grid-area: y;
-      max-inline-size: 40cqi;
+      /* Names of any length take less than half. A number with its unit is whole also in a chart of a few letters wide. */
+      max-inline-size: max(40cqi, min(5rem, 60cqi));
     }
   }
 
