@@ -33,7 +33,6 @@
         &:is(:hover, [data-look='hover']):not([data-tone='warning'], [data-tone='danger']) {
           --_plate: var(--ui-color-active);
         }
-
       }
 
       &[data-tone='warning'] {

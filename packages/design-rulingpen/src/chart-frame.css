@@ -193,6 +193,9 @@
 
     /* Long, short, long: a limit, and no measure. */
     [data-slot='chart-threshold'] {
+      /* Its words are above the marks, or a point would cover a letter. */
+      z-index: 1;
+
       --_ink: var(--ui-color-border-control);
 
       color: var(--ui-color-text);

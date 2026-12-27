@@ -153,6 +153,7 @@
         background: Canvas;
 
         [data-selected] > & {
+          margin-block-start: calc(-1 * var(--cw-half) - 3px);
           background: Highlight;
           color: HighlightText;
           forced-color-adjust: none;

@@ -22,12 +22,12 @@
       border-radius: var(--ui-radius-full);
       background:
         radial-gradient(
-          closest-side,
-          transparent var(--_hole),
-          var(--ui-category-line) 0 calc(var(--_hole) + min(1.5px, var(--_hole))),
-          transparent 0
-        )
-        border-box,
+            closest-side,
+            transparent var(--_hole),
+            var(--ui-category-line) 0 calc(var(--_hole) + min(1.5px, var(--_hole))),
+            transparent 0
+          )
+          border-box,
         var(--ui-category-texture);
       color: var(--ui-category-line);
 

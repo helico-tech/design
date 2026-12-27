@@ -6,6 +6,11 @@
     [data-slot='scatter-point'] {
       color: var(--ui-category-line);
 
+      /* Also above the name of a limit. */
+      &[data-selected] {
+        z-index: 2;
+      }
+
       &[data-selected]::before {
         position: absolute;
         inset: -10px;

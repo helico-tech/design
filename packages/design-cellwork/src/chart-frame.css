@@ -89,9 +89,7 @@
       block-size: 10px;
 
       &:is([data-mark='area'], [data-mark='bar']) {
-        background:
-          var(--cw-shade),
-          var(--ui-category-line);
+        background: var(--cw-shade), var(--ui-category-line);
       }
 
       &[data-mark='line'] {

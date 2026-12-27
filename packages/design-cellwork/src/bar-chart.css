@@ -25,8 +25,8 @@
       }
 
       &[data-orientation='horizontal'] {
-        --_gap: linear-gradient(to right, transparent calc(var(--cw-cell) - 1px), var(--cw-ground) 0) 0 0 / var(--cw-cell)
-          100%;
+        --_gap: linear-gradient(to right, transparent calc(var(--cw-cell) - 1px), var(--cw-ground) 0) 0 0 /
+          var(--cw-cell) 100%;
 
         &:is([data-negative]:dir(ltr), :not([data-negative]):dir(rtl)) {
           --_gap: linear-gradient(to left, transparent calc(var(--cw-cell) - 1px), var(--cw-ground) 0) 100% 0 /

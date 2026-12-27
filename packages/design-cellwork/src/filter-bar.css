@@ -129,10 +129,10 @@
       }
 
       :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']):is(
-          :active,
-          [data-look='active'],
-          [data-popup-open]
-        ) {
+        :active,
+        [data-look='active'],
+        [data-popup-open]
+      ) {
         background: Highlight;
         color: HighlightText;
         forced-color-adjust: none;

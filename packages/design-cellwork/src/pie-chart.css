@@ -19,8 +19,7 @@
 
       &[data-selected] {
         background:
-          radial-gradient(closest-side, transparent calc(100% - 4px), var(--ui-color-text) 0),
-          var(--cw-shade),
+          radial-gradient(closest-side, transparent calc(100% - 4px), var(--ui-color-text) 0), var(--cw-shade),
           var(--ui-color-accent);
       }
     }

@@ -89,7 +89,7 @@
     }
 
     @media (forced-colors: active) {
-      [data-slot='range-indicator'] {
+      [data-slot='range-indicator'][data-flag][data-flag] {
         --_ink: CanvasText;
         --_mark: Highlight;
       }

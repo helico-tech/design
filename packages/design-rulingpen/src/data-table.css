@@ -200,14 +200,13 @@
         block-size: var(--ui-icon-sm);
       }
 
-      &:is(:hover, [data-look='hover']) {
+      &:is(:hover, [data-look='hover'], [data-look='active'], [data-popup-open]) {
         background: var(--ui-color-hover);
         color: var(--ui-color-text);
       }
 
       &:is(:active, [data-look='active'], [data-popup-open]) {
         background: var(--ui-color-active);
-        color: var(--ui-color-text);
       }
 
       &:is(:focus-visible, [data-look='focus']) {
@@ -294,12 +293,9 @@
     /* A leader line goes from the row to what is said about it. */
     [data-slot='data-table-detail'] {
       position: relative;
-      padding: 10px 16px 10px 62px;
+      padding: 10px;
+      padding-inline: 62px 16px;
       border-block-end: 1px solid var(--_line);
-
-      &:dir(rtl) {
-        padding-inline: 62px 16px;
-      }
 
       &::before {
         position: absolute;
@@ -307,9 +303,8 @@
         inset-inline-start: 33px;
         inline-size: 20px;
         block-size: 20px;
-        border: solid var(--ui-color-border-control);
-        border-width: 0 0 1px;
-        border-inline-start-width: 1px;
+        border-block-end: 1px solid var(--ui-color-border-control);
+        border-inline-start: 1px solid var(--ui-color-border-control);
         content: '';
       }
 
@@ -317,8 +312,7 @@
         position: absolute;
         inset-block-start: 17px;
         inset-inline-start: 51px;
-        border: solid var(--ui-color-border-control);
-        border-width: 3px;
+        border: 3px solid var(--ui-color-border-control);
         border-radius: var(--ui-radius-full);
         content: '';
       }
@@ -338,10 +332,14 @@
       &[data-invalid] {
         color: var(--ui-color-danger-text);
       }
+    }
 
-      &[data-loading] {
-        color: var(--ui-color-text-secondary);
-      }
+    [data-slot='data-table-editor'][data-loading] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='data-table-more'][data-loading] {
+      color: var(--ui-color-text-secondary);
     }
 
     /* The remark of the corrector, on paper of its own. */
@@ -366,10 +364,6 @@
         margin-inline-end: 12px;
         color: var(--ui-color-danger-text);
       }
-
-      &[data-loading] {
-        color: var(--ui-color-text-secondary);
-      }
     }
 
     @container ui-table (inline-size < 36rem) {
@@ -380,6 +374,11 @@
 
         [data-slot='table-head-cell'][data-target] {
           position: relative;
+        }
+
+        /* Above the ground of a cell that stays in view elsewhere. */
+        [data-slot='table-row'][data-selected]::before {
+          z-index: 1;
         }
 
         [data-slot='table-cell']:has(> [data-slot='data-table-select']) {

@@ -7,6 +7,10 @@
       color: var(--ui-category-line);
 
       /* The one that is meant stands in the cross of two hair lines. */
+      &[data-selected] {
+        z-index: 2;
+      }
+
       &[data-selected]::before,
       &[data-selected]::after {
         position: absolute;

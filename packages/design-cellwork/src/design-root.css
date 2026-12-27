@@ -81,7 +81,11 @@
      * In a table, a list and a tree. What people chose, one or many: amber, and a block in the first cell. The one that is
      * open beside it: a plate. A row that is both is a plate with an amber block.
      */
-    :is([data-slot='list-item'], [data-slot='tree-item'], [data-slot='data-table'] [data-slot='table-row'])[data-selected] {
+    :is(
+      [data-slot='list-item'],
+      [data-slot='tree-item'],
+      [data-slot='data-table'] [data-slot='table-row']
+    )[data-selected] {
       position: relative;
 
       &:not([data-current]) {
@@ -151,7 +155,8 @@
     }
 
     [data-color='purple'] {
-      --cw-shade: conic-gradient(var(--_hole) 25%, transparent 0 50%, var(--_hole) 0 75%, transparent 0) left 0 bottom 0 / 4px 4px;
+      --cw-shade: conic-gradient(var(--_hole) 25%, transparent 0 50%, var(--_hole) 0 75%, transparent 0) left 0 bottom
+        0 / 4px 4px;
     }
 
     [data-color='pink'],
@@ -170,8 +175,22 @@
 
     /* Where something lands: a line with a head at its start. The line takes no room. Mirrored by its component. */
     [data-target] {
-      --cw-drop-across: polygon(0 0, 8px calc(50% - 1px), 100% calc(50% - 1px), 100% calc(50% + 1px), 8px calc(50% + 1px), 0 100%);
-      --cw-drop-down: polygon(0 0, 100% 0, calc(50% + 1px) 8px, calc(50% + 1px) 100%, calc(50% - 1px) 100%, calc(50% - 1px) 8px);
+      --cw-drop-across: polygon(
+        0 0,
+        8px calc(50% - 1px),
+        100% calc(50% - 1px),
+        100% calc(50% + 1px),
+        8px calc(50% + 1px),
+        0 100%
+      );
+      --cw-drop-down: polygon(
+        0 0,
+        100% 0,
+        calc(50% + 1px) 8px,
+        calc(50% + 1px) 100%,
+        calc(50% - 1px) 100%,
+        calc(50% - 1px) 8px
+      );
 
       &:dir(rtl) {
         --cw-drop-across: polygon(
@@ -186,7 +205,11 @@
     }
 
     @media (forced-colors: active) {
-      :is([data-slot='list-item'], [data-slot='tree-item'], [data-slot='data-table'] [data-slot='table-row'])[data-selected] {
+      :is(
+        [data-slot='list-item'],
+        [data-slot='tree-item'],
+        [data-slot='data-table'] [data-slot='table-row']
+      )[data-selected] {
         --_block: Highlight;
 
         &[data-current] {
