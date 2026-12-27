@@ -13,8 +13,12 @@
     }
 
     [data-slot='saved-views-item'] {
-      gap: var(--cw-cell);
+      /* On a phone the number and the word go below the name, so that all of the open one is in sight. */
+      flex-wrap: wrap;
+      gap: 0 var(--cw-cell);
+      max-inline-size: calc(100% - 4 * var(--cw-cell));
       min-block-size: max(var(--cw-nav-row), var(--ui-target-size));
+      white-space: normal;
       padding-inline: calc(2 * var(--cw-cell));
       cursor: pointer;
       outline: none;

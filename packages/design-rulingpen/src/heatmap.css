@@ -38,18 +38,22 @@
     [data-slot='heatmap-cursor'] {
       --_c: linear-gradient(var(--ui-color-border-control) 0 0) no-repeat;
 
-      margin: -4px;
-      background:
-        var(--_c) 0 0 / 8px 2px,
-        var(--_c) 0 0 / 2px 8px,
-        var(--_c) 100% 0 / 8px 2px,
-        var(--_c) 100% 0 / 2px 8px,
-        var(--_c) 0 100% / 8px 2px,
-        var(--_c) 0 100% / 2px 8px,
-        var(--_c) 100% 100% / 8px 2px,
-        var(--_c) 100% 100% / 2px 8px;
       outline: 2px solid var(--rp-ground);
-      outline-offset: -4px;
+
+      &::before {
+        position: absolute;
+        inset: -4px;
+        background:
+          var(--_c) 0 0 / 8px 2px,
+          var(--_c) 0 0 / 2px 8px,
+          var(--_c) 100% 0 / 8px 2px,
+          var(--_c) 100% 0 / 2px 8px,
+          var(--_c) 0 100% / 8px 2px,
+          var(--_c) 0 100% / 2px 8px,
+          var(--_c) 100% 100% / 8px 2px,
+          var(--_c) 100% 100% / 2px 8px;
+        content: '';
+      }
     }
 
     [data-slot='heatmap-scale'] {

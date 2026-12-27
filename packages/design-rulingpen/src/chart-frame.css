@@ -45,29 +45,36 @@
     }
 
     [data-slot='chart-legend'] {
-      margin-inline-start: -5px;
+      column-gap: 18px;
     }
 
     [data-slot='chart-legend-item'] {
       gap: 7px;
-      padding-inline: 5px;
       outline: none;
 
+      /* The ground goes a little further on both sides, so that the words start where the chart does. */
       button& {
         cursor: pointer;
 
         &:is(:hover, [data-look='hover']) {
-          background: var(--ui-color-hover);
+          --_under: var(--ui-color-hover);
         }
 
         &:is(:active, [data-look='active']) {
-          background: var(--ui-color-active);
+          --_under: var(--ui-color-active);
+        }
+
+        &:is(:hover, :active, [data-look='hover'], [data-look='active']) {
+          background: var(--_under);
+          box-shadow:
+            -5px 0 var(--_under),
+            5px 0 var(--_under);
         }
       }
 
       &:is(:focus-visible, [data-look='focus']) {
         outline: 2px solid var(--ui-color-focus);
-        outline-offset: 0;
+        outline-offset: 3px;
       }
 
       /* Crossed out of the drawing. */

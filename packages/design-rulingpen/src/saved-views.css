@@ -14,8 +14,12 @@
     }
 
     [data-slot='saved-views-item'] {
-      gap: 7px;
+      /* On a phone the number and the word go below the name, so that all of the open one is in sight. */
+      flex-wrap: wrap;
+      gap: 0 7px;
+      max-inline-size: calc(100% - 32px);
       min-block-size: max(var(--ui-control-sm), var(--ui-target-size));
+      white-space: normal;
       padding-inline: 12px;
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-sm);

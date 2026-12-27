@@ -48,9 +48,18 @@
     }
 
     [data-slot='bar-chart-value'] {
-      padding: 1px 6px;
+      padding-block: 1px;
       color: var(--ui-color-text);
       font-family: var(--ui-font-mono);
+
+      /* Only on the side of the bar: the chart makes room for two of these, and on a phone that is not much. */
+      [data-orientation='horizontal'] > & {
+        padding-inline: 5px 0;
+      }
+
+      [data-orientation='horizontal'][data-negative] > & {
+        padding-inline: 0 5px;
+      }
     }
 
     @media (forced-colors: active) {

@@ -26,10 +26,15 @@
 
     /* The cursor of the page: amber with a dark line. */
     [data-slot='heatmap-cursor'] {
-      margin: -1px;
-      border: 2px solid var(--ui-color-accent);
-      outline: 1px solid var(--ui-color-focus);
-      box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      --_ring: var(--ui-color-accent);
+      --_edge: var(--ui-color-focus);
+
+      outline: 1px solid var(--_edge);
+      outline-offset: 1px;
+      box-shadow:
+        0 0 0 1px var(--_ring),
+        inset 0 0 0 1px var(--_ring),
+        inset 0 0 0 2px var(--_edge);
     }
 
     [data-slot='heatmap-scale'] {
@@ -76,9 +81,9 @@
       }
 
       [data-slot='heatmap-cursor'] {
-        border-color: Highlight;
-        outline-color: Canvas;
-        box-shadow: inset 0 0 0 1px Canvas;
+        --_ring: Highlight;
+        --_edge: Canvas;
+
         forced-color-adjust: none;
       }
     }

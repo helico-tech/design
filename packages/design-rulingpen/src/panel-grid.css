@@ -61,18 +61,22 @@
     }
 
     [data-slot='panel-header'] {
-      gap: 0 6px;
       min-block-size: 38px;
-      padding: 6px 8px 5px 14px;
+      padding: 6px 4px 5px 10px;
       border-block-end: 1px solid var(--ui-color-separator);
 
       &:dir(rtl) {
-        padding-inline: 14px 8px;
+        padding-inline: 10px 4px;
       }
 
       &:has(> [data-slot='panel-handle']) {
-        padding-inline-start: 6px;
+        padding-inline-start: 4px;
       }
+    }
+
+    /* Room beside the words, and none beside the buttons: in a narrow panel those need all there is. */
+    :is([data-slot='panel-title'], [data-slot='panel-description']) {
+      padding-inline: 4px;
     }
 
     [data-slot='panel-title'] {
@@ -92,7 +96,7 @@
     }
 
     [data-slot='panel-actions'] {
-      margin-inline-start: 4px;
+      gap: 4px;
     }
 
     :is([data-slot='panel-handle'], [data-slot='panel-resize']) {

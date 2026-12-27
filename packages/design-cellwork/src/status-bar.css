@@ -9,18 +9,20 @@
       padding-inline: var(--cw-cell);
     }
 
+    /* As high as the bar, or a part of the next line shows below it. */
     [data-slot='status-bar-start'] {
-      min-block-size: max(var(--cw-line), var(--ui-target-size));
+      min-block-size: var(--cw-nav-row);
     }
 
     [data-slot='status-bar-end'] {
-      min-block-size: max(var(--cw-line), var(--ui-target-size));
+      min-block-size: var(--cw-nav-row);
     }
 
     [data-slot='status-bar-item'] {
       --_plate: transparent;
 
       gap: var(--cw-cell);
+      min-block-size: max(var(--cw-nav-row), var(--ui-target-size));
       padding-inline: var(--cw-cell);
       background: linear-gradient(var(--_plate) 0 0) 50% / 100% var(--cw-line) no-repeat;
       color: var(--ui-color-text-secondary);

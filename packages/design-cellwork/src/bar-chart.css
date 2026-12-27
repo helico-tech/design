@@ -51,8 +51,16 @@
     }
 
     [data-slot='bar-chart-value'] {
-      padding-inline: var(--cw-cell);
       color: var(--ui-color-text);
+
+      /* Only on the side of the bar: the chart makes room for two of these, and on a phone that is not much. */
+      [data-orientation='horizontal'] > & {
+        padding-inline: calc(var(--cw-cell) / 2) 0;
+      }
+
+      [data-orientation='horizontal'][data-negative] > & {
+        padding-inline: 0 calc(var(--cw-cell) / 2);
+      }
 
       [data-selected] > & {
         font-weight: var(--ui-weight-strong);

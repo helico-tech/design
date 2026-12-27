@@ -72,6 +72,11 @@
       }
     }
 
+    /* Room for the first letters. */
+    :is([data-slot='filter-bar-field'], [data-slot='filter-bar-value']) {
+      min-inline-size: calc(6 * var(--cw-cell));
+    }
+
     [data-slot='filter-bar-value'] {
       font-weight: var(--ui-weight-strong);
 

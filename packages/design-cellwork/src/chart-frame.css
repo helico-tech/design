@@ -39,31 +39,39 @@
     }
 
     [data-slot='chart-legend'] {
-      gap: 0 var(--cw-cell);
-      margin-inline-start: calc(-1 * var(--cw-cell));
+      gap: 0 calc(3 * var(--cw-cell));
     }
 
     [data-slot='chart-legend-item'] {
       gap: var(--cw-cell);
-      padding-inline: var(--cw-cell);
       outline: none;
 
+      /* The ground goes a cell further on both sides, so that the words start where the chart does. */
       button& {
         cursor: pointer;
 
         &:is(:hover, [data-look='hover']) {
-          background: var(--ui-color-hover);
+          --_ground: var(--ui-color-hover);
         }
 
         &:is(:active, [data-look='active']) {
-          background: var(--ui-color-active);
+          --_ground: var(--ui-color-active);
+        }
+
+        &:is(:hover, :active, [data-look='hover'], [data-look='active']) {
+          background: var(--_ground);
+          box-shadow:
+            calc(-1 * var(--cw-cell)) 0 var(--_ground),
+            var(--cw-cell) 0 var(--_ground);
         }
       }
 
       &:is(:focus-visible, [data-look='focus']) {
         outline: 2px solid var(--ui-color-accent);
-        outline-offset: -3px;
-        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+        outline-offset: 2px;
+        box-shadow:
+          0 0 0 2px var(--cw-ground),
+          0 0 0 5px var(--ui-color-focus);
       }
 
       &[data-struck] {
@@ -92,10 +100,12 @@
         background: var(--cw-shade), var(--ui-category-line);
       }
 
-      /* Its line, and the lightest shade below it. */
+      /* Its line, and the shade below it. */
       &[data-mark='area'] {
         border-block-start: 2px solid var(--ui-category-line);
-        background: var(--ui-category-muted);
+        padding-block-start: 2px;
+        background: var(--cw-shade), var(--ui-category-line);
+        background-clip: content-box;
       }
 
       &[data-mark='line'] {
@@ -126,6 +136,8 @@
     }
 
     [data-slot='chart-axis-label'] {
+      hyphenate-limit-chars: 12 5 4;
+      hyphens: auto;
       line-height: var(--cw-line);
 
       [data-axis='y'] > & {
