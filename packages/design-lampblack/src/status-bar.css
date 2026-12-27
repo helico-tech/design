@@ -12,7 +12,8 @@
     }
 
     :is([data-slot='status-bar-start'], [data-slot='status-bar-end']) {
-      column-gap: 2px;
+      /* The next line begins below the bar. */
+      gap: 6px 2px;
     }
 
     [data-slot='status-bar-item'] {

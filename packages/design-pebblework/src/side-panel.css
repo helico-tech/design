@@ -13,16 +13,19 @@
       line-height: var(--ui-leading-ui-md);
 
       &[data-side='end'] {
+        max-inline-size: calc(100% - 8px);
         margin-inline-start: 8px;
       }
 
       &[data-side='start'] {
+        max-inline-size: calc(100% - 8px);
         margin-inline-end: 8px;
       }
 
       [data-slot='split-pane-body'] > & {
         --pb-ground: initial;
 
+        max-inline-size: 100%;
         margin: 0;
         border-radius: 0;
         background: none;

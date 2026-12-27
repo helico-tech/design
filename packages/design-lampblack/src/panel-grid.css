@@ -53,10 +53,10 @@
 
     [data-slot='panel-header'] {
       min-block-size: 40px;
-      padding: 6px 8px 6px 16px;
+      padding: 6px 6px 6px 16px;
 
       &:dir(rtl) {
-        padding-inline: 16px 8px;
+        padding-inline: 16px 6px;
       }
 
       [data-variant='flush'] > * > & {
@@ -64,7 +64,7 @@
       }
 
       &:has(> [data-slot='panel-handle']) {
-        padding-inline-start: 6px;
+        padding-inline-start: 2px;
       }
     }
 
@@ -83,7 +83,7 @@
 
     [data-slot='panel-actions'] {
       gap: 2px;
-      margin-inline-start: var(--ui-space-sm);
+      margin-inline-start: 2px;
     }
 
     [data-slot='panel-body'] {
@@ -117,7 +117,7 @@
     }
 
     [data-slot='panel-handle'] {
-      margin-inline-end: var(--ui-space-sm);
+      margin-inline-end: 4px;
     }
 
     [data-slot='panel-handle'] > * {

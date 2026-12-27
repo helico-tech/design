@@ -54,10 +54,10 @@
 
     [data-slot='panel-header'] {
       min-block-size: 52px;
-      padding: 10px 12px 6px 20px;
+      padding: 10px 6px 6px 20px;
 
       &:dir(rtl) {
-        padding-inline: 20px 12px;
+        padding-inline: 20px 6px;
       }
 
       [data-variant='flush'] > * > & {
@@ -65,7 +65,7 @@
       }
 
       &:has(> [data-slot='panel-handle']) {
-        padding-inline-start: 8px;
+        padding-inline-start: 4px;
       }
     }
 
@@ -84,7 +84,12 @@
 
     [data-slot='panel-actions'] {
       gap: 4px;
-      margin-inline-start: 8px;
+      margin-inline-start: 2px;
+
+      /* A panel of three columns still has room for a long German word. */
+      > [data-slot='button'] {
+        padding-inline: 10px;
+      }
     }
 
     [data-slot='panel-body'] {
@@ -123,7 +128,7 @@
     }
 
     [data-slot='panel-handle'] {
-      margin-inline-end: 8px;
+      margin-inline-end: 2px;
 
       > * {
         inline-size: var(--ui-icon-md);

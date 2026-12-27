@@ -11,14 +11,17 @@
 
       /* It lies up against the page, with a breath between the two. */
       &[data-side='end'] {
+        max-inline-size: calc(100% - var(--ui-space-xs));
         margin-inline-start: var(--ui-space-xs);
       }
 
       &[data-side='start'] {
+        max-inline-size: calc(100% - var(--ui-space-xs));
         margin-inline-end: var(--ui-space-xs);
       }
 
       [data-slot='split-pane-body'] > & {
+        max-inline-size: 100%;
         margin: 0;
         border: 0;
         border-radius: 0;
