@@ -40,6 +40,13 @@
         block-size: 18px;
       }
 
+      /* A long German name with its number and "changed" is then still whole on a phone. */
+      @media (width < 40rem) {
+        gap: 6px;
+        padding-inline: 10px;
+        font-size: var(--ui-text-ui-xs);
+      }
+
       &:first-child {
         border-start-start-radius: var(--_round);
         border-end-start-radius: var(--_round);

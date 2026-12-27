@@ -88,7 +88,7 @@
 
       /* A panel of three columns still has room for a long German word. */
       > [data-slot='button'] {
-        padding-inline: 10px;
+        padding-inline: 8px;
       }
     }
 
@@ -128,7 +128,7 @@
     }
 
     [data-slot='panel-handle'] {
-      margin-inline-end: 2px;
+      margin-inline-end: 0;
 
       > * {
         inline-size: var(--ui-icon-md);

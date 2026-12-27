@@ -91,10 +91,11 @@
     }
 
     [data-slot='time-series-marker-label'] {
-      margin-inline: 4px;
       padding: 2px 8px;
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--_tint) 88%, transparent);
+      border: 0 solid transparent;
+      border-inline-width: 4px;
+      border-radius: 14px / 10px;
+      background: color-mix(in srgb, var(--_tint) 88%, transparent) padding-box;
       font-size: var(--ui-text-ui-xs);
       font-weight: var(--ui-weight-strong);
       line-height: var(--ui-leading-ui-xs);

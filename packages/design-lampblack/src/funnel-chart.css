@@ -1,7 +1,6 @@
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='funnel-chart-bar'] {
-      min-inline-size: 2px;
       border-radius: 2px;
       background: var(--ui-category-line);
     }

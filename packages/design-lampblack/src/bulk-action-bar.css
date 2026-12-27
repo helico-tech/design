@@ -9,12 +9,14 @@
       /* The one thing that floats over the rows: a surface as a menu has it, in the shape of a button. */
       &[data-placement='floating'] {
         inset-block-end: var(--ui-space-lg);
-        inline-size: fit-content;
         min-block-size: 44px;
         border: 1px solid var(--ui-color-border);
         border-radius: 22px;
         background: var(--lb-overlay-high) padding-box;
         box-shadow: var(--ui-shadow-overlay);
+
+        /* Not as wide as its content: the actions look how much room they have, and may not make that room themselves. */
+        inline-size: min(100%, 40rem);
       }
 
       &[data-placement='inline'] {

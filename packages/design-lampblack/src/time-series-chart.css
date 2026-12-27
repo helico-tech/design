@@ -87,10 +87,11 @@
     }
 
     [data-slot='time-series-marker-label'] {
-      margin-inline: 4px;
       padding: 0 4px;
-      border-radius: var(--ui-radius-sm);
-      background: color-mix(in srgb, var(--lb-ground, var(--ui-color-surface)) 80%, transparent);
+      border: 0 solid transparent;
+      border-inline-width: 4px;
+      border-radius: calc(var(--ui-radius-sm) + 4px) / var(--ui-radius-sm);
+      background: color-mix(in srgb, var(--lb-ground, var(--ui-color-surface)) 80%, transparent) padding-box;
       font-size: var(--ui-text-ui-xs);
       font-weight: var(--ui-weight-medium);
       line-height: var(--ui-leading-ui-xs);

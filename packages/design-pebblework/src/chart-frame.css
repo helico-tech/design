@@ -209,10 +209,11 @@
 
     /* A pebble on the line. */
     [data-slot='chart-threshold-label'] {
-      margin: 4px;
       padding: 2px 8px;
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--_tint) 88%, transparent);
+      /* The air around it is a part of it, or it would not fit in a small plot. */
+      border: 4px solid transparent;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--_tint) 88%, transparent) padding-box;
       font-size: var(--ui-text-ui-xs);
       font-weight: var(--ui-weight-strong);
       line-height: var(--ui-leading-ui-xs);

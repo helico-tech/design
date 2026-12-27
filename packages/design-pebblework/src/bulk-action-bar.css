@@ -11,12 +11,14 @@
 
       &[data-placement='floating'] {
         inset-block-end: 20px;
-        inline-size: fit-content;
         min-block-size: var(--ui-toolbar-height);
         padding: 12px;
         border-radius: var(--ui-radius-xl);
         background: var(--ui-color-overlay);
         box-shadow: var(--ui-shadow-overlay);
+
+        /* Not as wide as its content: the actions look how much room they have, and may not make that room themselves. */
+        inline-size: min(100%, 40rem);
       }
 
       &[data-placement='inline'] {

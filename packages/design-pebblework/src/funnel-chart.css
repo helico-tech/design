@@ -3,7 +3,6 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='funnel-chart-bar'] {
-      min-inline-size: 6px;
       border-radius: 12px;
       background: var(--ui-category-line);
     }

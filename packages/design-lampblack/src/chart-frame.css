@@ -24,45 +24,48 @@
     }
 
     [data-slot='chart-legend'] {
-      gap: 2px var(--ui-space-xs);
+      gap: 2px 20px;
       margin: 0;
       padding: 0;
       list-style: none;
-
-      /* The first sign stands below the first letter of the title, and the ground of the button before it. */
-      &:has(> li > button) {
-        margin-inline-start: -8px;
-      }
     }
 
     [data-slot='chart-legend-item'] {
       gap: 6px;
-      padding: 0 8px 0 0;
+      padding: 0;
       border: 0;
-      border-radius: var(--ui-radius-full);
       background: none;
       color: var(--ui-color-text-secondary);
       font: inherit;
       outline: none;
 
-      &:dir(rtl) {
-        padding-inline: 0 8px;
-      }
-
+      /* The pill is wider than the words, so the first sign stands below the first letter of the title. */
       button& {
-        padding-inline: 8px;
+        position: relative;
+        isolation: isolate;
         cursor: pointer;
 
-        &:is(:hover, [data-look='hover']) {
-          background: var(--ui-color-hover);
-          color: var(--ui-color-text);
+        &::before {
+          position: absolute;
+          z-index: -1;
+          inset: 0 -8px;
+          border-radius: var(--ui-radius-full);
+          content: '';
         }
 
-        &:is(:active, [data-look='active']) {
+        &:is(:hover, [data-look='hover']) {
+          color: var(--ui-color-text);
+
+          &::before {
+            background: var(--ui-color-hover);
+          }
+        }
+
+        &:is(:active, [data-look='active'])::before {
           background: var(--ui-color-active);
         }
 
-        &:is(:focus-visible, [data-look='focus']) {
+        &:is(:focus-visible, [data-look='focus'])::before {
           outline: 2px solid var(--ui-color-focus);
           outline-offset: -1px;
         }
@@ -212,10 +215,11 @@
     }
 
     [data-slot='chart-threshold-label'] {
-      margin: 2px;
       padding: 0 4px;
-      border-radius: var(--ui-radius-sm);
-      background: color-mix(in srgb, var(--lb-ground, var(--ui-color-surface)) 80%, transparent);
+      /* The air around it is a part of it, or it would not fit in a small plot. */
+      border: 2px solid transparent;
+      border-radius: calc(var(--ui-radius-sm) + 2px);
+      background: color-mix(in srgb, var(--lb-ground, var(--ui-color-surface)) 80%, transparent) padding-box;
       font-size: var(--ui-text-ui-xs);
       font-weight: var(--ui-weight-medium);
       line-height: var(--ui-leading-ui-xs);
