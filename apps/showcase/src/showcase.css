@@ -385,7 +385,8 @@
 
   .compare-frames {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+    /* Three beside each other on a large screen too: six designs fill two rows. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(400px, 30%)), 1fr));
     gap: var(--ui-space-lg);
     padding: 0 var(--ui-space-lg) var(--ui-space-lg);
 
