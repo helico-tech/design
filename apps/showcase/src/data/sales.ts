@@ -79,11 +79,7 @@ const facts: readonly RouteFacts[] = [
 ];
 
 const idOf = (name: string): string =>
-  name
-    .toLowerCase()
-    .replaceAll('å', 'a')
-    .replaceAll('ø', 'o')
-    .replaceAll(' ', '-');
+  name.toLowerCase().replaceAll('å', 'a').replaceAll('ø', 'o').replaceAll(' ', '-');
 
 export const salesRoutes: readonly Route[] = facts.map(([name, land, cars, perDay, seats, fill, fare, late]) => ({
   id: idOf(name),
@@ -129,9 +125,7 @@ export interface SailedCrossing {
 }
 
 /** Of 24 hours, how the tickets of a day are spread. The ticket offices are closed at night. */
-const online = [
-  1, 0.5, 0.3, 0.2, 0.4, 1.4, 4, 7.5, 8, 6, 5, 5.2, 6, 5, 4.4, 4.8, 6.4, 8.6, 8.8, 7.6, 6.2, 4.8, 3.4, 2,
-];
+const online = [1, 0.5, 0.3, 0.2, 0.4, 1.4, 4, 7.5, 8, 6, 5, 5.2, 6, 5, 4.4, 4.8, 6.4, 8.6, 8.8, 7.6, 6.2, 4.8, 3.4, 2];
 const counter = [0, 0, 0, 0, 0, 1, 7, 11, 10, 7, 6, 6.5, 7, 6, 6, 7, 9, 10, 7, 4, 2, 0.5, 0, 0];
 const shareOf = (list: readonly number[]): readonly number[] => {
   const sum = list.reduce((all, one) => all + one, 0);
@@ -420,7 +414,8 @@ function rollingDelays({ from, to, routes }: SalesQuestion): (number | null)[][]
 const months = 'January February March April May June July August September October November'.split(' ');
 
 function comingBack(routes: readonly number[]): (number | null)[][] {
-  const loyalty = routes.reduce((sum, route) => sum + 1.25 - salesRoutes[route]!.fare / 90, 0) / Math.max(1, routes.length);
+  const loyalty =
+    routes.reduce((sum, route) => sum + 1.25 - salesRoutes[route]!.fare / 90, 0) / Math.max(1, routes.length);
   const next = numbersFrom(routes.reduce((sum, route) => sum * 3 + route + 1, 41) % 100_000);
   return months.map((_, first) =>
     months.map((__, later) => {
@@ -444,7 +439,10 @@ export const weeksBack = ({ from, to }: SalesQuestion): number => Math.ceil((to 
 function smooth(parts: readonly Tally[], size: number): (number | null)[] {
   return parts.map((_, index) => {
     const near = parts.slice(Math.max(0, index - size + 1), index + 1);
-    const [onTime, all] = [near.reduce((sum, one) => sum + one.onTime, 0), near.reduce((sum, one) => sum + one.reported, 0)];
+    const [onTime, all] = [
+      near.reduce((sum, one) => sum + one.onTime, 0),
+      near.reduce((sum, one) => sum + one.reported, 0),
+    ];
     return parts[index]!.reported === 0 && size === 7 ? null : all === 0 ? null : onTime / all;
   });
 }
@@ -555,7 +553,10 @@ export function askSales(question: SalesQuestion): SalesAnswer {
     const paid = routes.reduce((sum, route) => sum + tallyTickets(route, digital, start, end), 0) / 2.3;
     return [paid / 0.1335, paid / 0.401, paid / 0.783, paid].map(Math.round);
   };
-  const [steps, stepsBefore] = [funnelOf(first, last), partsBefore && funnelOf(hourOf(earlier.from), hourOf(earlier.to))];
+  const [steps, stepsBefore] = [
+    funnelOf(first, last),
+    partsBefore && funnelOf(hourOf(earlier.from), hourOf(earlier.to)),
+  ];
   const isOpen = to > salesNow;
 
   return {
@@ -599,7 +600,7 @@ export function askSales(question: SalesQuestion): SalesAnswer {
       .map(({ id, label, values }) => ({ id, label, value: values.reduce((sum, one) => sum + one, 0) }))
       .toSorted((one, other) => other.value - one.value),
     rush: rushSum!.map((row, weekday) =>
-      row.map((sum, clock) => (rushCount![weekday]![clock] ? Math.round(sum / rushCount![weekday]![clock]!) : null)),
+      row.map((sum, clock) => (rushCount![weekday]![clock] ? Math.round(sum / rushCount![weekday]![clock]) : null)),
     ),
     kinds: [
       kindOf('adult', 'Adult', ({ cars }) => (cars ? 0.47 : 0.63)),

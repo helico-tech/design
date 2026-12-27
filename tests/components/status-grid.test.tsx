@@ -97,6 +97,33 @@ describe.each(designs)('StatusGrid in $id', (design) => {
     expect(focused()).toContain('Engine 0,');
   });
 
+  test('small groups stand beside each other, and the counts go below all of them', async () => {
+    const groups = ['Halvard', 'Ines', 'Runa'].map((title, index) => ({
+      id: title,
+      title,
+      cells: cells.slice(index * 4, index * 4 + 4),
+    }));
+    const grid = (width: number): React.ReactElement => (
+      <div style={{ width }}>
+        <style>{'[data-slot="status-grid-cell"] { inline-size: 24px; block-size: 24px; }'}</style>
+        <StatusGrid label="Engines" groups={groups} />
+      </div>
+    );
+    const screen = await renderAgainIn(design, grid(900));
+    const tops = (): number[] => slots('status-grid-group').map((group) => group.getBoundingClientRect().top);
+    expect(new Set(tops()).size).toBe(1);
+    const lowest = Math.max(...slots('status-grid-group').map((group) => group.getBoundingClientRect().bottom));
+    expect(slot('status-grid-foot').getBoundingClientRect().top).toBeGreaterThanOrEqual(lowest);
+    expect(slot('status-grid-foot').offsetWidth).toBe(900);
+    // To the right goes on in the next group, as people see them.
+    slots('status-grid-cell')[3]!.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(focused()).toContain('Engine 4,');
+    await screen.unmount();
+    await renderIn(design, grid(150));
+    expect(new Set(tops()).size).toBe(3);
+  });
+
   test('the pointer reads a block and presses it, and then the line is free again', async () => {
     const choose = vi.fn();
     await renderIn(

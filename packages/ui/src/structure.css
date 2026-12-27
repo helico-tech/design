@@ -2431,12 +2431,23 @@
   [data-slot='status-grid'],
   [data-slot='status-grid-group'] {
     display: flex;
-    flex-direction: column;
     min-inline-size: 0;
   }
 
+  /* Small groups stand beside each other when there is room, and a large one has a line of its own. */
   [data-slot='status-grid'] {
-    gap: var(--ui-space-sm);
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--ui-space-sm) var(--ui-space-xl);
+
+    > :not([data-slot='status-grid-group']) {
+      flex: 1 1 100%;
+    }
+  }
+
+  [data-slot='status-grid-group'] {
+    flex-direction: column;
+    max-inline-size: 100%;
   }
 
   [data-slot='status-grid-title'] {

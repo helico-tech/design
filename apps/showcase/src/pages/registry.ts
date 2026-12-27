@@ -50,6 +50,13 @@ export const pages: readonly PageEntry[] = [
     Component: React.lazy(() => import('./analytics')),
   },
   {
+    id: 'observability',
+    title: 'Services',
+    description:
+      'The night shift watches 40 services: 24 charts that go on live, a release that made things slow, and a log of 100,000 lines.',
+    Component: React.lazy(() => import('./observability')),
+  },
+  {
     id: 'sign-in',
     title: 'Sign in',
     description:

@@ -44,6 +44,23 @@ describe.each(designs)('Stat in $id', (design) => {
     expect(slots('stat-value')[2]!.textContent).toContain('No value');
   });
 
+  test('a change that is written as 0 goes neither up nor down', async () => {
+    await renderIn(
+      design,
+      <StatGroup label="Tonight">
+        <Stat label="Errors" value={12} change={0.0004} better="down" />
+        <Stat label="Lost" value={12} change={-0.0004} better="up" />
+        <Stat label="Late" value={12} change={-0.0006} better="down" />
+      </StatGroup>,
+      { locale: 'en-GB' },
+    );
+    expect(slots('stat-change').map(({ dataset }) => [dataset['tone'], dataset['direction']])).toEqual([
+      ['neutral', 'flat'],
+      ['neutral', 'flat'],
+      ['success', 'down'],
+    ]);
+  });
+
   test('the whole tile is a button, and the explanation in it another one', async () => {
     const press = vi.fn();
     const screen = await renderIn(

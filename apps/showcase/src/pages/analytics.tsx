@@ -352,6 +352,9 @@ interface BoardProps {
   editable: boolean;
 }
 
+const setFilters = (next: readonly Filter[]): void => ask({ filter: filtersToText(next) || null, page: null });
+const setRange = (id: string): void => ask({ range: id === '90d' ? null : id, from: null, to: null, page: null });
+
 function Board({ answer, waits, measure, before, filters, failed, onRetry, editable }: BoardProps): React.ReactElement {
   const [layout, setLayout] = useKept<readonly PanelPlace[]>('analytics:board', startLayout);
   const status = waits || !answer ? 'loading' : 'ready';
@@ -363,10 +366,14 @@ function Board({ answer, waits, measure, before, filters, failed, onRetry, edita
     if (!part) return;
     const start = every === day ? part[0] - day / 2 : part[0];
     const end = every === day ? part[1] + day / 2 : part[1] + hour;
-    ask({ from: writeHour(Math.max(salesStart, start)), to: writeHour(Math.min(salesEnd, end)), range: null, page: null });
+    ask({
+      from: writeHour(Math.max(salesStart, start)),
+      to: writeHour(Math.min(salesEnd, end)),
+      range: null,
+      page: null,
+    });
   };
   const shared = { height: 'fill', status, from, to, times: answer?.times ?? [], interval: step } as const;
-  const setFilters = (next: readonly Filter[]): void => ask({ filter: filtersToText(next) || null, page: null });
   const isPartOfSales = filters.some(({ field }) => field === 'channel');
   // The ships do not know where a ticket was bought.
   const allTickets = isPartOfSales ? 'Of all tickets, wherever they were bought' : undefined;
@@ -437,7 +444,13 @@ function Board({ answer, waits, measure, before, filters, failed, onRetry, edita
               {...shared}
               legend="none"
               label={route ? `${route.label}, crossings on time` : 'Crossings on time'}
-              series={[{ id: 'onTime', label: step === day ? 'On time in 7 days' : 'On time in 24 hours', values: route?.values ?? [] }]}
+              series={[
+                {
+                  id: 'onTime',
+                  label: step === day ? 'On time in 7 days' : 'On time in 24 hours',
+                  values: route?.values ?? [],
+                },
+              ]}
               format={percent}
               min={0}
               max={1}
@@ -445,7 +458,12 @@ function Board({ answer, waits, measure, before, filters, failed, onRetry, edita
             />
           </Panel>
         ))}
-        <Panel id="reasons" level={2} title="Why crossings were late" description={allTickets ?? 'Minutes, all together'}>
+        <Panel
+          id="reasons"
+          level={2}
+          title="Why crossings were late"
+          description={allTickets ?? 'Minutes, all together'}
+        >
           <BarChart
             label="Why crossings were late"
             height="fill"
@@ -473,11 +491,12 @@ function Board({ answer, waits, measure, before, filters, failed, onRetry, edita
           <TimeSeriesChart
             {...shared}
             label={`Crossings ${per}`}
-            series={(answer?.punctual ?? []).map((one) => ({
-              ...one,
-              type: 'bar' as const,
-              color: ({ onTime: 'gray', late: 'warning', cancelled: 'danger' } as const)[one.id],
-            }))}
+            series={(answer?.punctual ?? []).map((one) =>
+              Object.assign({}, one, {
+                type: 'bar' as const,
+                color: ({ onTime: 'gray', late: 'warning', cancelled: 'danger' } as const)[one.id],
+              }),
+            )}
             incompleteAfter={answer?.incompleteAfter}
             onRangeChange={zoom(step)}
           />
@@ -497,7 +516,9 @@ function Board({ answer, waits, measure, before, filters, failed, onRetry, edita
             {...shared}
             stacked
             label={`Where tickets were bought, ${per}`}
-            series={(answer?.byChannel ?? []).map((one) => ({ ...one, type: 'area' as const, color: channelColors[one.id] }))}
+            series={(answer?.byChannel ?? []).map((one) =>
+              Object.assign({}, one, { type: 'area' as const, color: channelColors[one.id] }),
+            )}
             format={wholeEuros}
             incompleteAfter={answer?.incompleteAfter}
             onRangeChange={zoom(step)}
@@ -506,7 +527,7 @@ function Board({ answer, waits, measure, before, filters, failed, onRetry, edita
         <Panel id="offices" level={2} title="Sales by place" loading={status === 'loading'}>
           <BarList
             label="Sales by place"
-            items={(answer?.channels ?? []).map((one) => ({ ...one, color: channelColors[one.id] }))}
+            items={(answer?.channels ?? []).map((one) => Object.assign({}, one, { color: channelColors[one.id] }))}
             format={wholeEuros}
             onInclude={(id) => setFilters(onlyValue(filters, 'channel', id))}
             onExclude={(id) => setFilters(withoutValue(filters, 'channel', id))}
@@ -715,6 +736,15 @@ function Troubles({ crossings, waits }: { crossings: readonly SailedCrossing[]; 
 
 // ---- The page ----------------------------------------------------------------------------------------------------------
 
+async function copyLink(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(new URL(addressOf('/analytics'), location.origin).href);
+    toast('The link is copied', { description: 'It has the period and the filters that you see now.' });
+  } catch {
+    toast('The browser does not allow it', { description: 'Copy the address of this page instead.' });
+  }
+}
+
 export default function Analytics(): React.ReactElement {
   const { settings } = useShowcase();
   const { search } = useAddress();
@@ -735,21 +765,11 @@ export default function Analytics(): React.ReactElement {
   const query = new URLSearchParams(search);
   const look = looks.find((one) => questionNames.every((name) => (query.get(name) ?? null) === one[name]));
 
-  const setRange = (id: string): void =>
-    ask({ range: id === '90d' ? null : id, from: null, to: null, page: null });
   const retry = async (): Promise<void> => {
     setBusy(true);
     await pause(700);
     setBusy(false);
     setState('');
-  };
-  const copyLink = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(new URL(addressOf('/analytics'), location.origin).href);
-      toast('The link is copied', { description: 'It has the period and the filters that you see now.' });
-    } catch {
-      toast('The browser does not allow it', { description: 'Copy the address of this page instead.' });
-    }
   };
 
   return (
@@ -793,7 +813,9 @@ export default function Analytics(): React.ReactElement {
                 key={id}
                 icon={icon}
                 selected={id === look?.id}
-                onClick={() => ask({ range: address.range, from: address.from, to: address.to, filter: address.filter, page: null })}
+                onClick={() =>
+                  ask({ range: address.range, from: address.from, to: address.to, filter: address.filter, page: null })
+                }
               >
                 {label}
               </SidebarItem>

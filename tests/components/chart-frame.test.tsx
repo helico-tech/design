@@ -333,17 +333,20 @@ describe('ChartFrame', () => {
     expect(slot('chart-header').textContent).toBe('Low to high');
   });
 
-  test.each(['top', 'bottom'] as const)('takes the height of what is around it, with the names at the %s', async (at) => {
-    await renderIn(
-      one,
-      <div style={{ height: 500, display: 'flex' }}>
-        <Chart height="fill" legend={at} />
-      </div>,
-    );
-    slot('chart').parentElement!.style.display = 'flex';
-    await vi.waitFor(() => expect(slot('chart').offsetHeight).toBe(500));
-    expect(plot().clientHeight).toBeGreaterThan(380);
-  });
+  test.each(['top', 'bottom'] as const)(
+    'takes the height of what is around it, with the names at the %s',
+    async (at) => {
+      await renderIn(
+        one,
+        <div style={{ height: 500, display: 'flex' }}>
+          <Chart height="fill" legend={at} />
+        </div>,
+      );
+      slot('chart').parentElement!.style.display = 'flex';
+      await vi.waitFor(() => expect(slot('chart').offsetHeight).toBe(500));
+      expect(plot().clientHeight).toBeGreaterThan(380);
+    },
+  );
 
   test('the app may own which series are hidden, and the view', async () => {
     const [hide, look] = [vi.fn(), vi.fn()];
