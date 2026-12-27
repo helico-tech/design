@@ -1,4 +1,4 @@
-import { DesignProvider } from '@helico-tech/ui';
+import { DesignProvider, Field } from '@helico-tech/ui';
 import { SortableList, type SortableListProps } from '@helico-tech/ui/tree';
 import * as React from 'react';
 import { renderToString } from 'react-dom/server';
@@ -33,6 +33,17 @@ describe.each(designs)('SortableList in $id', (design) => {
     expect(order()).toEqual(['Sundholm', 'Marsk', 'Veldhaven']);
     await expect.element(screen.getByText('Veldhaven: place 3 of 3')).toBeInTheDocument();
     expect(document.activeElement).toBe(handle.element());
+  });
+
+  test('has the name of its field, and goes off with it', async () => {
+    const screen = await renderIn(
+      design,
+      <Field label="Order of the stops" disabled>
+        <Stops aria-label={undefined} />
+      </Field>,
+    );
+    await expect.element(screen.getByRole('list', { name: 'Order of the stops' })).toBeVisible();
+    await expect.element(screen.getByRole('button', { name: 'Move Veldhaven' })).toBeDisabled();
   });
 
   test('goes the other way from right to left', async () => {

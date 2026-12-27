@@ -37,18 +37,8 @@ export function SidePanel({ open, ...props }: SidePanelProps): React.ReactElemen
   return open ? <PanelBeside {...props} /> : null;
 }
 
-function PanelInDrawer({
-  open,
-  onClose,
-  title,
-  description,
-  actions,
-  children,
-  footer,
-  side: _,
-  size: __,
-  ...props
-}: SidePanelProps): React.ReactElement {
+function PanelInDrawer({ open, ...props }: SidePanelProps): React.ReactElement {
+  const { onClose, title, description, actions, children, footer, side: _, size: __, ...rest } = props;
   /** The row that opened it. In a narrow `SplitView` the focus leaves that row before the drawer looks where it was. */
   const cameFrom = React.useRef<Element | null>(null);
   const wasOpen = React.useRef(false);
@@ -71,7 +61,7 @@ function PanelInDrawer({
       }}
     >
       {/* What the app gives to the panel, such as a `ref`, an `id` or `onFocus`, belongs to its content here. */}
-      <section {...props}>
+      <section {...rest}>
         {hasContent(actions) ? <div data-slot="side-panel-actions">{actions}</div> : null}
         {children}
       </section>

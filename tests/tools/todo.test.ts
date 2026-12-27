@@ -92,6 +92,9 @@ test('a list goes with its tasks, and one undo brings both back', () => {
   const renamed = reduce(start, { type: 'renameList', id: 'two', name: 'Three' });
   expect(renamed.lists.map(({ name }) => name)).toEqual(['One', 'Three']);
   expect(renamed.tasks).toEqual(start.tasks);
+  const sorted = reduce(renamed, { type: 'sortLists', lists: renamed.lists.toReversed() });
+  expect(sorted.lists.map(({ id }) => id)).toEqual(['two', 'one']);
+  expect(reduce(sorted, { type: 'undo' }).lists).toEqual(renamed.lists);
   const removed = reduce(renamed, { type: 'removeList', id: 'one' });
   expect(removed.lists.map(({ id }) => id)).toEqual(['two']);
   expect(show(removed.tasks)).toBe('x');

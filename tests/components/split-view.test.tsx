@@ -96,16 +96,16 @@ describe.each(designs)('SplitView in $id', (design) => {
   });
 
   test('keeps the place in a pane that people come back to', async () => {
-    const panes = [
+    const long = [
       { id: 'folders', label: 'Folders', size: 'sm' as const, children: <p style={{ height: 4000 }}>Many</p> },
       { id: 'mail', label: 'Mail', children: 'One' },
     ];
-    const screen = await renderAgainIn(design, view({ panes, shown: 'folders' }, 360));
+    const screen = await renderAgainIn(design, view({ panes: long, shown: 'folders' }, 360));
     const body = slots('split-pane-body')[0]!;
     body.scrollTop = 900;
-    await screen.rerender(view({ panes, shown: 'mail' }, 360));
+    await screen.rerender(view({ panes: long, shown: 'mail' }, 360));
     await expect.element(screen.getByText('Many')).not.toBeVisible();
-    await screen.rerender(view({ panes, shown: 'folders' }, 360));
+    await screen.rerender(view({ panes: long, shown: 'folders' }, 360));
     expect(body.scrollTop).toBe(900);
   });
 

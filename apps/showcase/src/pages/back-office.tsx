@@ -317,7 +317,11 @@ export default function BackOffice(): React.ReactElement {
     openView(next);
   };
 
-  const filters = React.useMemo(() => textToFilters(now.filter), [now.filter]);
+  const filters = React.useMemo(
+    // An old link can have a filter that is not there any more.
+    () => textToFilters(now.filter).filter(({ field }) => fields.some(({ id }) => id === field)),
+    [now.filter, fields],
+  );
   const setFilters = (next: readonly Filter[]): void => ask(textOf({ filter: filtersToText(next) }, base));
   const group = groupings.find(({ value }) => value === now.group)?.value;
   const sort = {

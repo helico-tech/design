@@ -31,6 +31,8 @@ export type Setting = Base &
     | { kind: 'select'; value: string; options: readonly { value: string; label: string; description?: string }[] }
     | { kind: 'search'; value: string; options: readonly { value: string; label: string }[] }
     | { kind: 'slider'; value: number; min: number; max: number; step?: number; unit?: string }
+    // The value is all of them, in the order that people gave them.
+    | { kind: 'order'; value: readonly string[] }
     | { kind: 'switch'; value: boolean }
     | { kind: 'area'; value: string; max: number }
     | {
@@ -514,6 +516,21 @@ const crossingsPanel: Panel = {
             { value: '3h', label: '3 hours' },
             { value: '6h', label: '6 hours' },
           ],
+        },
+      ],
+    },
+    {
+      id: 'harbours',
+      title: 'Harbours',
+      settings: [
+        {
+          id: 'port-order',
+          label: 'Order of the harbours',
+          description:
+            'On the board, in the app and in every list to choose from. The busiest one first saves the most time.',
+          kind: 'order',
+          value: ports,
+          words: 'ports sort list board',
         },
       ],
     },

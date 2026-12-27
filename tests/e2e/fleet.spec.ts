@@ -23,18 +23,23 @@ for (const design of designs) {
       expect(await names(page)).toEqual(['Kokmeeuw', 'Noorderlicht', 'Bruinvis', 'Westenwind', 'Eider']);
 
       // With the keyboard, and with a click beside the name.
-      const details = page.getByRole('complementary', { name: 'Details of Kokmeeuw' });
+      const details = page.getByRole('complementary', { name: 'Kokmeeuw' });
       await table(page).getByRole('button', { name: 'Kokmeeuw' }).press('Enter');
       await expect(details.getByText('Went back for a passenger who was ill. She is well again.')).toBeVisible();
       await expect(details.getByRole('meter', { name: 'Fuel' })).toBeVisible();
       await table(page).getByText('35 min late').click();
-      await expect(page.getByRole('complementary', { name: 'Details of Noorderlicht' })).toBeVisible();
+      await expect(page.getByRole('complementary', { name: 'Noorderlicht' })).toBeVisible();
 
       // All of it is in the address.
       await page.reload();
-      await expect(page.getByRole('complementary', { name: 'Details of Noorderlicht' })).toBeVisible();
+      await expect(page.getByRole('complementary', { name: 'Noorderlicht' })).toBeVisible();
       expect(await names(page)).toEqual(['Kokmeeuw', 'Noorderlicht', 'Bruinvis', 'Westenwind', 'Eider']);
       await expect(table(page).getByRole('columnheader', { name: 'Status' })).toHaveAttribute('aria-sort', 'ascending');
+      // It closes with a key, and is only there when a ship is open.
+      await page.getByRole('tab', { name: /^Now/ }).press('Escape');
+      await expect(page.getByRole('complementary', { name: 'Noorderlicht' })).toHaveCount(0);
+      expect([...new URL(page.url()).searchParams.keys()]).not.toContain('ship');
+      await table(page).getByRole('button', { name: 'Noorderlicht' }).click();
 
       await page.getByRole('link', { name: 'Crossings of today' }).click();
       await expect(page.getByRole('heading', { level: 1, name: '17:40 Sundholm' })).toBeVisible();
@@ -43,7 +48,7 @@ for (const design of designs) {
     });
 
     test('search, take filters away, and the sums follow', async ({ page }) => {
-      await open(page, '/fleet', { design, home: 'Sundholm' });
+      await open(page, '/fleet', { design, filter: 'home.is.Sundholm' });
       const foot = table(page).getByRole('rowgroup').last();
       const [all] = await foot.getByRole('cell').allTextContents();
       expect(all).toMatch(/^\d+ ships$/);
@@ -51,11 +56,24 @@ for (const design of designs) {
       await page.keyboard.type('eide');
       expect(await names(page)).toEqual([]);
       await expect(page.getByText('No ship fits all of this')).toBeVisible();
-      await page.getByRole('button', { name: 'Remove Home: Sundholm' }).click();
+      await page.getByRole('button', { name: 'Remove Home port' }).click();
       expect(await names(page)).toEqual(['Eider']);
       await expect(foot).toContainText('1 ship');
-      await page.getByRole('button', { name: 'Clear all' }).click();
+      await page.getByRole('searchbox', { name: 'Search ships' }).fill('');
       await expect(page.getByText('84 ships, Saturday 26 December')).toBeVisible();
+    });
+
+    test('filter by what a ship needs, and give somebody the link', async ({ page }) => {
+      await open(page, '/fleet', { design });
+      await page.getByRole('button', { name: 'Filter', exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Inspection' }).click();
+      await page.getByRole('option', { name: 'Overdue' }).click();
+      await page.keyboard.press('Escape');
+      const overdue = await names(page);
+      expect(overdue.length).toBeGreaterThan(0);
+      expect(overdue.length).toBeLessThan(84);
+      await page.reload();
+      await expect.poll(() => names(page)).toEqual(overdue);
     });
 
     test('the harbour office does not answer, and then it does', async ({ page }) => {
@@ -73,12 +91,12 @@ for (const design of designs) {
         await page.getByRole('main').getByRole('button', { name, exact: true }).press('Enter');
         await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
       };
-      await open(page, '/fleet', { design, due: 'yes' });
-      await press('Remove Inspection overdue');
-      await expect(focused).toHaveText('Ship');
-      await open(page, '/fleet', { design, due: 'yes', home: 'Sundholm' });
-      await press('Clear all');
-      await expect(focused).toHaveText('Ship');
+      // One of two filters goes, and the keys go on at the other one. After the last one they are at the button for a new one.
+      await open(page, '/fleet', { design, filter: 'inspection.is.overdue~home.is.Sundholm' });
+      await press('Remove Inspection');
+      await expect(focused).toHaveAccessibleName(/Home port/);
+      await press('Clear filters');
+      await expect(focused).toHaveText('Filter');
       await open(page, '/fleet', { design, state: 'failed' });
       await press('Try again');
       await expect(focused).toHaveText('Ship');
@@ -93,7 +111,7 @@ for (const design of designs) {
       await page.keyboard.press('ControlOrMeta+k');
       await page.keyboard.type('eider');
       await page.keyboard.press('Enter');
-      const details = page.getByRole('complementary', { name: 'Details of Eider' });
+      const details = page.getByRole('complementary', { name: 'Eider' });
       await expect(details.getByRole('meter', { name: 'Fuel' })).toBeVisible();
       await details.getByRole('tab', { name: /^Now/ }).focus();
       await page.keyboard.press('ArrowRight');
@@ -133,7 +151,7 @@ for (const design of designs) {
         expect(cut).toEqual({ page: 0, table: 0, words: [] });
 
         // The details lie over the page, and open again for the same ship.
-        const details = page.getByRole('dialog', { name: 'Details of Deining' });
+        const details = page.getByRole('dialog', { name: 'Deining' });
         const openAndClose = async (): Promise<void> => {
           await table(page).getByRole('button', { name: 'Deining' }).click();
           await expect(details.getByText('The port engine stopped.')).toBeVisible();
