@@ -34,6 +34,14 @@
           outline: none;
         }
 
+        /* The name of a group is one cell, so its row can have the ring itself. */
+        &[data-slot='data-table-group']:focus-visible {
+          --lb-ring: initial;
+
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+
         &[data-popup-open] {
           --lb-ring: var(--ui-color-border-control);
         }
@@ -268,6 +276,12 @@
     /* @unstyled data-table-select: the box in it has the looks */
 
     /* ---- Cells that people change ---- */
+
+    /* A row of dots under the words says that people can change them, also to a finger. */
+    [data-slot='data-table'] [data-editable] {
+      text-decoration: underline dotted 1px var(--ui-color-border);
+      text-underline-offset: 4px;
+    }
 
     [data-slot='data-table'] [data-editable]:hover {
       cursor: text;

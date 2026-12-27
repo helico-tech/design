@@ -187,9 +187,8 @@
     }
 
     [data-slot='tree-empty'] {
-      padding: 48px var(--pb-stone-pad);
-
-      [data-empty] > & {
+      [data-empty] > * > & {
+        padding: 48px var(--pb-stone-pad);
         color: var(--ui-color-text-secondary);
       }
     }

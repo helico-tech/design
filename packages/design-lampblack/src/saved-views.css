@@ -43,7 +43,7 @@
       }
 
       &:is(:active, [data-look='active']) {
-        background: color-mix(in srgb, currentColor 20%, transparent);
+        background: color-mix(in srgb, currentColor 17%, transparent);
         color: var(--ui-color-text);
       }
 

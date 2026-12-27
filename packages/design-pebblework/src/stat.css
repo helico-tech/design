@@ -38,19 +38,6 @@
           --_veil: var(--ui-color-hover);
         }
 
-        /* Lime, and rounder than the others. */
-        &[data-selected] {
-          --ui-color-text: var(--ui-color-on-selection-focused);
-          --ui-color-text-secondary: var(--ui-color-on-selection-focused);
-          --ui-color-text-tertiary: var(--ui-color-on-selection-focused);
-          --ui-color-accent: var(--ui-color-on-selection-focused);
-          --_ground: var(--ui-color-selection-focused);
-          --_round: 32px;
-
-          border-radius: var(--_round);
-          color: var(--ui-color-text);
-        }
-
         &:is(:active, [data-look='active']) {
           --_veil: var(--ui-color-active);
 
@@ -64,6 +51,22 @@
         }
       }
 
+      /* Lime, and rounder than the others. Also when it is only shown and cannot be pressed. */
+      &[data-selected] {
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--ui-color-on-selection-focused);
+        --ui-color-text-tertiary: var(--ui-color-on-selection-focused);
+        --ui-color-accent: var(--ui-color-on-selection-focused);
+        --_ground: var(--ui-color-selection-focused);
+        --_round: 32px;
+
+        border-radius: var(--_round);
+        background: linear-gradient(var(--_veil, transparent) 0 0) var(--_ground);
+        color: var(--ui-color-text);
+      }
+
+      /* @unstyled stat-press hover: the tile around it has the ground */
+      /* @unstyled stat-press active: the tile around it has the ground */
       &[data-loading] > [data-slot='stat-body'] {
         --ui-color-text: var(--ui-color-text-secondary);
 

@@ -85,7 +85,7 @@
       color: var(--ui-color-text-tertiary);
 
       > :focus-visible,
-      &[data-look='focus'] > * {
+      [data-look='focus'] > & > * {
         outline: 2px solid var(--ui-color-focus);
         outline-offset: -1px;
       }

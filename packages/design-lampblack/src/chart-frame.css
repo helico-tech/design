@@ -102,6 +102,17 @@
         border-radius: 2px;
         background: var(--ui-category-line);
       }
+
+      /* As in the chart: a line with a paler ground below it, and points that show each other. */
+      &[data-mark='area'] {
+        background:
+          linear-gradient(var(--ui-category-line) 0 0) top / 100% 3px no-repeat,
+          color-mix(in srgb, var(--ui-category-line) 40%, transparent);
+      }
+
+      &[data-mark='point'] {
+        fill-opacity: 0.8;
+      }
     }
 
     [data-slot='chart-key-shape'],

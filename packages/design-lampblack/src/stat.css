@@ -32,12 +32,6 @@
           background: var(--ui-color-hover);
         }
 
-        /* A line in ink below it, as well as the ground. */
-        &[data-selected] {
-          background: var(--ui-color-selected);
-          box-shadow: inset 0 -2px 0 var(--ui-color-text);
-        }
-
         &:is(:active, [data-look='active']) {
           background: var(--ui-color-active);
         }
@@ -48,6 +42,17 @@
         }
       }
 
+      /* A line in ink below it, as well as the ground. Also when it is only shown and cannot be pressed. */
+      &[data-selected] {
+        box-shadow: inset 0 -2px 0 var(--ui-color-text);
+
+        &:not(:active, [data-look='active']) {
+          background: var(--ui-color-selected);
+        }
+      }
+
+      /* @unstyled stat-press hover: the tile around it has the ground */
+      /* @unstyled stat-press active: the tile around it has the ground */
       &[data-loading] > [data-slot='stat-body'] {
         --ui-color-text: var(--ui-color-text-secondary);
 
@@ -147,10 +152,10 @@
     @media (forced-colors: active) {
       [data-slot='stat'][data-pressable] {
         border-color: CanvasText;
+      }
 
-        &[data-slot][data-selected] {
-          border-block-end: 4px solid Highlight;
-        }
+      [data-slot='stat'][data-slot][data-selected] {
+        border-block-end: 4px solid Highlight;
       }
     }
   }

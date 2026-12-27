@@ -110,7 +110,7 @@
       color: var(--ui-color-text-secondary);
 
       > :focus-visible,
-      &[data-look='focus'] > * {
+      [data-look='focus'] > & > * {
         outline: 3px solid var(--ui-color-focus);
         outline-offset: -1px;
       }

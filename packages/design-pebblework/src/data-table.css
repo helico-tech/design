@@ -229,6 +229,11 @@
 
     /* ---- Groups, levels and details ---- */
 
+    [data-slot='data-table-group']:focus-visible {
+      outline: 3px solid var(--ui-color-focus);
+      outline-offset: -3px;
+    }
+
     [data-slot='data-table-group'] > td {
       block-size: var(--ui-row-lg);
       padding: 0 var(--pb-stone-pad);
@@ -269,6 +274,12 @@
     }
 
     /* ---- Cells that people change ---- */
+
+    /* A row of dots under the words says that people can change them, also to a finger. */
+    [data-slot='data-table'] [data-editable] {
+      text-decoration: underline dotted 2px var(--ui-color-border);
+      text-underline-offset: 4px;
+    }
 
     [data-slot='data-table'] [data-editable]:hover {
       cursor: text;

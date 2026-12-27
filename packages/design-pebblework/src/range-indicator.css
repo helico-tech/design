@@ -76,6 +76,15 @@
       font-weight: var(--ui-weight-medium);
       line-height: var(--ui-leading-ui-sm);
 
+      /* Which side of the band, also for who does not know the word. */
+      [data-flag='low'] > &::before {
+        content: '\2193\a0' / '';
+      }
+
+      [data-flag='high'] > &::before {
+        content: '\2191\a0' / '';
+      }
+
       [data-flag='critical'] > & {
         font-weight: 700;
       }

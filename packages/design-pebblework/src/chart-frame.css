@@ -104,6 +104,17 @@
         background: var(--ui-category-line);
       }
 
+      /* As in the chart: a thick line with a paler ground below it, and points that show each other. */
+      &[data-mark='area'] {
+        background:
+          linear-gradient(var(--ui-category-line) 0 0) top / 100% 5px no-repeat,
+          color-mix(in srgb, var(--ui-category-line) 40%, transparent);
+      }
+
+      &[data-mark='point'] {
+        fill-opacity: 0.85;
+      }
+
       &:is([data-mark='line'], [data-mark='point']) {
         color: var(--ui-category-line);
       }

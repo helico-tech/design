@@ -3524,6 +3524,11 @@
     min-inline-size: 0;
   }
 
+  /* The first time it loads. In the column of the picture it would have no width. */
+  [data-slot='list-item-content'] > [data-slot='skeleton'] {
+    grid-column: 1 / -1;
+  }
+
   [data-slot='list-item-media'] {
     display: inline-flex;
     grid-row: 1 / span 2;
