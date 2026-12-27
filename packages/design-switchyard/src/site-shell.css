@@ -2,7 +2,366 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
-    [data-slot='site-shell'] {
+    /* A sheet with two rails, one on each side of what there is to read. The bar and the footer cross them, and a diamond
+       marks each crossing. */
+    [data-slot='site-shell-skip-link'] {
+      padding: 8px 14px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--sy-inverse);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--sy-on-inverse);
+      font-weight: var(--ui-weight-medium);
+
+      &:is(:focus, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='site-shell-header'] {
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-chrome);
+    }
+
+    [data-slot='site-shell']:not([data-sticky]) > [data-slot='site-shell-header'] {
+      position: relative;
+    }
+
+    [data-slot='site-shell-bar'] {
+      gap: 8px 16px;
+      min-block-size: 56px;
+      max-inline-size: 1232px;
+      margin-inline: auto;
+      padding: 8px 24px;
+    }
+
+    [data-slot='site-shell-brand'] {
+      gap: 10px;
+      margin-inline-end: 8px;
+      border-radius: var(--ui-radius-sm);
+      color: var(--sy-text-strong);
+      font-size: 15px;
+      font-weight: var(--ui-weight-strong);
+      letter-spacing: -0.01em;
+      line-height: 20px;
+      text-decoration: none;
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &:is(:active, [data-look='active']) {
+        color: var(--ui-color-brand-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 4px;
+      }
+    }
+
+    [data-slot='site-shell-logo'] {
+      color: var(--ui-color-brand);
+
+      > svg {
+        inline-size: 22px;
+        block-size: 22px;
+      }
+    }
+
+    /* A lamp on the line of the bar for the open page, as the tabs have it. */
+    [data-slot='site-shell-link'] {
+      --_face: transparent;
+
+      position: relative;
+      isolation: isolate;
+      min-block-size: max(40px, var(--ui-target-size));
+      padding-inline: 10px;
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-medium);
+      text-decoration: none;
+      outline: none;
+
+      &::before {
+        position: absolute;
+        z-index: -1;
+        inset: 4px 0;
+        border-radius: var(--ui-radius-md);
+        background: var(--_face);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        color: var(--sy-text-strong);
+
+        &::after {
+          position: absolute;
+          inset-inline: 10px;
+          /* The bar has 8 px below its links. */
+          inset-block-end: -9px;
+          block-size: 2px;
+          background: var(--ui-color-brand);
+          content: '';
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::before {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='site-shell-nav'] > ul {
+      row-gap: 8px;
+    }
+
+    [data-slot='site-shell-actions'] {
+      gap: var(--ui-space-sm);
+    }
+
+    /* The menu on a phone: the rows of the sidebar, with the lamp at the side. */
+    [data-slot='site-shell-menu-list'] {
+      gap: 2px;
+      margin: -8px;
+
+      [data-slot='site-shell-link'] {
+        min-block-size: max(40px, var(--ui-target-size));
+        padding: 8px 12px;
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+
+        &::before {
+          inset: 0;
+        }
+
+        &[data-selected] {
+          --_face: var(--ui-color-selected);
+
+          &::after {
+            inset-block: 10px;
+            inset-inline: 0 auto;
+            inline-size: 2px;
+            block-size: auto;
+          }
+        }
+      }
+    }
+
+    [data-slot='site-shell-main'] {
+      padding-block: 56px 72px;
+
+      /* A page of a website speaks louder than a screen of an app. */
+      [data-slot='heading']:is([data-size='lg'], [data-size='xl'], [data-size='display']) {
+        color: var(--sy-text-strong);
+        letter-spacing: -0.035em;
+        /* The larger the title, the more air between it and what follows. */
+        margin-block-end: 0.2em;
+        line-height: 1.1;
+        text-wrap-style: balance;
+      }
+
+      [data-slot='heading'][data-size='lg'] {
+        font-size: clamp(28px, 8.5cqi, 32px);
+      }
+
+      [data-slot='heading'][data-size='xl'] {
+        font-size: clamp(30px, 9.5cqi, 36px);
+      }
+
+      [data-slot='heading'][data-size='display'] {
+        font-size: clamp(34px, 11cqi, 42px);
+      }
+    }
+
+    /* What is on this page. The hairline beside it is the page, and the lamp is where you are. */
+    [data-slot='site-shell-contents'] {
+      inline-size: 248px;
+      padding: 60px 24px 24px;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      scrollbar-width: thin;
+    }
+
+    [data-slot='site-shell-contents-title'] {
+      padding-block-end: 10px;
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='site-shell-contents-link'] {
+      position: relative;
+      min-block-size: max(28px, var(--ui-target-size));
+      padding: 4px 8px 4px 13px;
+      border-inline-start: 1px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+      text-decoration: none;
+
+      &[data-level='3'] {
+        padding-inline-start: 27px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        color: var(--sy-text-strong);
+        font-weight: var(--ui-weight-medium);
+
+        &::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: -1px;
+          inline-size: 2px;
+          background: var(--ui-color-brand);
+          content: '';
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        border-radius: var(--ui-radius-sm);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='site-shell-footer'] {
+      position: relative;
+      border-block-start: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-chrome);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > * {
+        max-inline-size: 1232px;
+        margin-inline: auto;
+        padding: 28px 24px;
+      }
+
+      > [data-slot='site-shell-note'] {
+        padding-block: 14px;
+      }
+
+      > [data-slot='site-shell-footer-content'] + [data-slot='site-shell-note'] {
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+    }
+
+    [data-slot='site-shell-footer-content'] {
+      gap: 10px 24px;
+    }
+
+    @container ui-site (inline-size < 44rem) {
+      :is([data-slot='site-shell-bar'], [data-slot='site-shell-footer'] > *) {
+        padding-inline: 16px;
+      }
+
+      [data-slot='site-shell-brand'] {
+        margin-inline-end: 0;
+      }
+
+      [data-slot='site-shell-main'] {
+        padding-block: 32px 48px;
+      }
+    }
+
+    @container ui-site (inline-size >= 48rem) {
+      [data-slot='site-shell-main'] {
+        [data-slot='heading'][data-size='lg'] {
+          font-size: 40px;
+        }
+
+        [data-slot='heading'][data-size='xl'] {
+          font-size: 48px;
+        }
+
+        [data-slot='heading'][data-size='display'] {
+          font-size: 60px;
+        }
+      }
+    }
+
+    @container ui-site (inline-size >= 64rem) {
+      [data-slot='site-shell-body']:has(> [data-slot='site-shell-contents']) {
+        padding-inline: max(0px, (100cqi - 1232px) / 2);
+      }
+    }
+
+    /* Room for the rails. */
+    @container ui-site (inline-size >= 80rem) {
+      [data-slot='site-shell-body'] {
+        background:
+          linear-gradient(var(--ui-color-separator) 0 0) calc(50% - 616px) / 1px 100% no-repeat,
+          linear-gradient(var(--ui-color-separator) 0 0) calc(50% + 616px) / 1px 100% no-repeat;
+      }
+
+      :is([data-slot='site-shell-header'], [data-slot='site-shell-footer']) {
+        &::before,
+        &::after {
+          position: absolute;
+          z-index: 1;
+          inset-inline-start: calc(50% - 620px);
+          box-sizing: border-box;
+          inline-size: 9px;
+          block-size: 9px;
+          border: 1px solid var(--ui-color-border);
+          background: var(--ui-color-canvas);
+          rotate: 45deg;
+          content: '';
+        }
+
+        &::after {
+          inset-inline-start: calc(50% + 611px);
+        }
+      }
+
+      [data-slot='site-shell-header']::before,
+      [data-slot='site-shell-header']::after {
+        inset-block-end: -5px;
+      }
+
+      [data-slot='site-shell-footer']::before,
+      [data-slot='site-shell-footer']::after {
+        inset-block-start: -5px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='site-shell-link'][data-selected]::after,
+      [data-slot='site-shell-contents-link'][data-selected]::before {
+        background: Highlight;
+        forced-color-adjust: none;
+      }
+
+      /* Right below the words, because here nobody sees the edge of the bar as a part of it. */
+      [data-slot='site-shell-link'][data-selected]::after {
+        inset-block-end: 0;
+        block-size: 4px;
+      }
+
+      [data-slot='site-shell-contents-link'][data-selected]::before {
+        inline-size: 4px;
+      }
+
+      [data-slot='site-shell-skip-link'] {
+        outline: 2px solid Highlight;
+      }
     }
   }
 }

@@ -2,7 +2,23 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
-    [data-slot='highlight'] {
+    /* A tint and bold, so that nobody needs the colour. */
+    [data-slot='highlight-mark'] {
+      border-radius: 4px;
+      background: var(--ui-color-accent-tint);
+      color: inherit;
+      font-weight: var(--ui-weight-strong);
+
+      /* On a row in lime the tint would be gone. */
+      :is([data-selected], [data-highlighted]) & {
+        background: color-mix(in srgb, currentcolor 16%, transparent);
+      }
+
+      @media (forced-colors: active) {
+        background: Mark;
+        color: MarkText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

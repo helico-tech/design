@@ -23,7 +23,8 @@
         color: var(--ui-color-danger-text);
       }
 
-      &[data-highlighted] {
+      /* The row of a menu that is open beside it stays marked. */
+      &:is([data-highlighted], [data-popup-open]) {
         background: var(--ui-color-selected);
       }
 
@@ -71,6 +72,21 @@
       }
     }
 
+    [data-slot='menu-item-arrow'] {
+      display: inline-flex;
+      margin-inline: auto -2px;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
     [data-slot='menu-separator'] {
       block-size: 1px;
       margin-block: 3px;
@@ -94,7 +110,7 @@
         background: CanvasText;
       }
 
-      [data-slot='menu-item'][data-highlighted] {
+      [data-slot='menu-item']:is([data-highlighted], [data-popup-open]) {
         background: Highlight;
         color: HighlightText;
         forced-color-adjust: none;

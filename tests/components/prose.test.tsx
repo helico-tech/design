@@ -63,7 +63,8 @@ describe.each(designs)('Prose in $id', (design) => {
     const html = `${cells(30)}${cells(1)}${cells(30, '<a href="#ship">Ship</a>')}<pre>${'tide '.repeat(100)}</pre>`;
     const around = (inlineSize: number): React.ReactElement => (
       <div style={{ inlineSize }}>
-        <Prose dangerouslySetInnerHTML={{ __html: html }} />
+        {/* With a measure of its design the text would never be as wide as these tables. */}
+        <Prose measure="none" dangerouslySetInnerHTML={{ __html: html }} />
         <Card>
           <pre style={{ overflow: 'auto' }}>{'tide '.repeat(100)}</pre>
         </Card>

@@ -2,7 +2,100 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Round stones, and the open page is a soft square: on, and not waiting for you. */
     [data-slot='pagination'] {
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+
+      > [data-slot='pagination-list'] {
+        gap: 4px;
+      }
+    }
+
+    :is([data-slot='pagination-page'], [data-slot='pagination-step']) {
+      --_h: var(--ui-control-md);
+      --_r: 0.5;
+      --_face: transparent;
+      --_text: var(--ui-color-text);
+      --_veil: 0%;
+
+      min-inline-size: max(var(--_h), var(--ui-target-size));
+      block-size: var(--_h);
+      padding-inline: 8px;
+      border: 1px solid transparent;
+      border-radius: calc(var(--_h) * var(--_r));
+      background: color-mix(in srgb, var(--_text) var(--_veil), var(--_face)) border-box;
+      color: var(--_text);
+      cursor: pointer;
+      user-select: none;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--pb-veil-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: var(--pb-veil-active);
+        --_r: 0.2;
+
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='pagination-page'][data-selected] {
+      --_face: var(--pb-tonal-on);
+      --_text: var(--pb-on-tonal-on);
+      --_r: 0.3;
+    }
+
+    [data-slot='pagination-step'] {
+      --_face: var(--pb-tonal);
+      --_text: var(--pb-on-tonal);
+
+      &[data-disabled] {
+        --_face: var(--ui-color-selected);
+        --_text: var(--ui-color-text-disabled);
+        --_veil: 0%;
+        --_r: 0.5;
+        cursor: default;
+      }
+    }
+
+    [data-slot='pagination-gap'] {
+      min-inline-size: var(--ui-control-md);
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='pagination-summary'] {
+      padding-inline: 6px;
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='pagination-page'][data-selected] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+        }
+      }
+
+      [data-slot='pagination-step'] {
+        border-color: ButtonBorder;
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
     }
   }
 }

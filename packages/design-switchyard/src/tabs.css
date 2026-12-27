@@ -2,7 +2,150 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* Words on a hairline. The open one has a lamp below it, as the open page in the sidebar has at its side. */
     [data-slot='tabs'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ui-space-lg);
+    }
+
+    [data-slot='tabs-list'] {
+      gap: 2px;
+      scroll-padding-inline: 32px;
+      box-shadow: inset 0 -1px 0 0 var(--ui-color-separator);
+
+      &[data-overflow-start] {
+        --_from: 32px;
+      }
+
+      &[data-overflow-end] {
+        --_to: 32px;
+      }
+
+      &:is([data-overflow-start], [data-overflow-end]) {
+        mask: linear-gradient(to right, transparent, black var(--_from, 0px) calc(100% - var(--_to, 0px)), transparent);
+
+        &:dir(rtl) {
+          mask: linear-gradient(
+            to left,
+            transparent,
+            black var(--_from, 0px) calc(100% - var(--_to, 0px)),
+            transparent
+          );
+        }
+      }
+    }
+
+    [data-slot='tab'] {
+      --_face: transparent;
+
+      position: relative;
+      isolation: isolate;
+      gap: 6px;
+      min-block-size: max(var(--ui-row-lg), var(--ui-target-size));
+      padding-inline: 10px;
+      /* Only seen with forced colours. */
+      border: 1px solid transparent;
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-medium);
+      cursor: pointer;
+      outline: none;
+
+      /* The ground keeps clear of the line. */
+      &::before {
+        position: absolute;
+        z-index: -1;
+        inset: 4px 0 6px;
+        border-radius: var(--ui-radius-md);
+        background: var(--_face);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        color: var(--sy-text-strong);
+
+        &::after {
+          position: absolute;
+          inset-inline: 9px;
+          inset-block-end: -1px;
+          block-size: 2px;
+          background: var(--ui-color-brand);
+          content: '';
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::before {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      &[data-disabled] {
+        --_face: transparent;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='tab-icon'] {
+      display: inline-flex;
+      margin-inline-start: -1px;
+
+      > svg {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+        stroke-width: 1.75;
+      }
+    }
+
+    /* @unstyled tab-label: the tab gives it its letters */
+
+    [data-slot='tab-count'] {
+      padding-inline: 5px;
+      border-radius: var(--ui-radius-sm);
+      background: var(--ui-color-sunken);
+      box-shadow: var(--ui-shadow-raised);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='tabs-panel']:focus-visible {
+      border-radius: var(--ui-radius-sm);
+      outline: 2px solid var(--ui-color-focus);
+      outline-offset: 4px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='tabs-list'] {
+        border-block-end: 1px solid CanvasText;
+      }
+
+      [data-slot='tab'] {
+        &[data-selected]::after {
+          block-size: 4px;
+          background: Highlight;
+          forced-color-adjust: none;
+        }
+
+        &:is(:focus-visible, [data-look='focus'])::before {
+          outline-color: CanvasText;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
     }
   }
 }

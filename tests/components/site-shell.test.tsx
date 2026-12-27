@@ -1,4 +1,4 @@
-import { Button, Container, DesignProvider, SiteShell, type SiteShellProps, Text } from '@helico-tech/ui';
+import { Button, Container, DesignProvider, Prose, SiteShell, type SiteShellProps, Text } from '@helico-tech/ui';
 import type * as React from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -40,6 +40,32 @@ describe.each(designs)('SiteShell in $id', (design) => {
     await expect.element(screen.getByRole('contentinfo').getByText('2026')).toBeVisible();
     await expect.element(screen.getByRole('link', { name: 'Stories' })).toHaveAttribute('aria-current', 'page');
     expect(slot('site-shell').getBoundingClientRect().height).toBeGreaterThanOrEqual(700);
+  });
+
+  test('leaves the lists of an article as they are', async () => {
+    const list = (
+      <ul>
+        <li>Eleven cars</li>
+        <li>One truck</li>
+      </ul>
+    );
+    const screen = await renderIn(design, site({ children: <Prose>{list}</Prose> }));
+    const [first, second] = ['Eleven cars', 'One truck'].map((name) =>
+      screen.getByText(name).element().getBoundingClientRect(),
+    );
+    expect(second!.top).toBeGreaterThanOrEqual(first!.bottom);
+    expect(second!.left).toBe(first!.left);
+  });
+
+  test('keeps room for a long name on a phone', async () => {
+    await page.viewport(320, 700);
+    const brand = { name: 'Donaudampfschifffahrtsgesellschaft Veldhaven', href: '#home' };
+    await renderIn(design, site({ brand, actions: <Button>Jetzt buchen</Button> }));
+    const box = (name: string): DOMRect => slot(name).getBoundingClientRect();
+    expect(box('site-shell-brand').width).toBeGreaterThanOrEqual(144);
+    expect(box('site-shell-menu').right).toBeGreaterThan(box('site-shell-bar').right - 32);
+    for (const name of ['brand', 'actions', 'menu'])
+      expect(box(`site-shell-${name}`).right, name).toBeLessThanOrEqual(320);
   });
 
   test('has a link to the content as the first stop', async () => {

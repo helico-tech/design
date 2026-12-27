@@ -2,7 +2,74 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* One button with a line in it. */
     [data-slot='split-button'] {
+      gap: 1px;
+
+      > :is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+      }
+
+      > [data-slot='button'] {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+      }
+
+      > [data-slot='icon-button'] {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+      }
+
+      /* The pointer targets meet on the line. */
+      > :is([data-slot='button'], [data-slot='icon-button'])::after {
+        inset-inline: -1px;
+      }
+
+      > [data-slot='icon-button'][data-popup-open] {
+        --_veil: var(--ui-color-active);
+        --_text: var(--ui-color-text);
+      }
+
+      &[data-variant='primary'] > [data-slot='icon-button'] {
+        &:not([data-disabled]) {
+          border-inline-start-color: color-mix(in srgb, var(--ui-color-on-accent) 40%, transparent);
+        }
+
+        &[data-popup-open] {
+          --_face: var(--ui-color-accent-active);
+          --_veil: transparent;
+          --_text: var(--ui-color-on-accent);
+        }
+      }
+
+      &[data-variant='primary'][data-tone='danger'] > [data-slot='icon-button'][data-popup-open] {
+        --_face: var(--sy-danger-active);
+      }
+    }
+
+    /* The arrow says little, so it takes little room. A finger needs all of it. */
+    @media (pointer: fine) {
+      [data-slot='split-button'] > [data-slot='icon-button'] {
+        inline-size: 30px;
+
+        &[data-size='xs'] {
+          inline-size: 24px;
+        }
+
+        &[data-size='sm'] {
+          inline-size: 26px;
+        }
+
+        &[data-size='lg'] {
+          inline-size: 32px;
+        }
+      }
+    }
+
+    @media (pointer: coarse) {
+      [data-slot='split-button'] > [data-slot='icon-button'] {
+        min-inline-size: calc(var(--ui-target-size) - 1px);
+      }
     }
   }
 }

@@ -2,7 +2,133 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* Small sheets in the corner. The ring has the colour of the news, and the words are as quiet as everywhere. */
+    [data-slot='toast-viewport'] {
+      inset-block-end: max(var(--ui-space-lg), env(safe-area-inset-bottom));
+      inset-inline-end: var(--ui-space-lg);
+      flex-direction: column-reverse;
+      gap: var(--ui-space-sm);
+      inline-size: min(380px, 100% - 2 * var(--ui-space-lg));
+      outline: none;
+    }
+
     [data-slot='toast'] {
+      --_news: var(--ui-color-border);
+
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      align-items: flex-start;
+      padding: 13px 11px 13px 15px;
+      border-radius: var(--ui-radius-xl);
+      /* On the ring of the shadow, so that there is one line. */
+      outline: 1px solid var(--_news);
+
+      &[data-tone='info'] {
+        --_news: color-mix(in oklab, var(--ui-color-info) 60%, var(--ui-color-overlay));
+      }
+
+      &[data-tone='success'] {
+        --_news: color-mix(in oklab, var(--ui-color-success) 60%, var(--ui-color-overlay));
+      }
+
+      &[data-tone='warning'] {
+        --_news: color-mix(in oklab, var(--ui-color-warning) 80%, var(--ui-color-overlay));
+      }
+
+      &[data-tone='danger'] {
+        --_news: color-mix(in oklab, var(--sy-danger-line) 70%, var(--ui-color-overlay));
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='toast-icon'] {
+      display: inline-flex;
+      flex: none;
+      block-size: var(--ui-leading-ui-md);
+      align-items: center;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+
+      [data-tone='info'] > & {
+        color: var(--ui-color-info-text);
+      }
+
+      [data-tone='success'] > & {
+        color: var(--ui-color-success-text);
+      }
+
+      [data-tone='warning'] > & {
+        color: var(--ui-color-warning-text);
+      }
+
+      [data-tone='danger'] > & {
+        color: var(--ui-color-danger-text);
+      }
+
+      /* Still at work: no news yet. */
+      [data-loading] > & {
+        color: var(--ui-color-text-tertiary);
+      }
+    }
+
+    [data-slot='toast-title'] {
+      color: var(--sy-text-strong);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='toast-description'] {
+      margin-block-start: 1px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    /* Both make the line of the title no higher. */
+    [data-slot='toast-action'],
+    [data-slot='toast-close'] {
+      margin-block: calc((var(--ui-leading-ui-md) - var(--ui-control-sm)) / 2);
+    }
+
+    [data-slot='toast-close'] [data-slot='icon-button-icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+    }
+
+    /* A long text on a phone: the action takes a line of its own, below the words. */
+    @media (width < 480px) {
+      [data-slot='toast']:has(> [data-slot='toast-action']) {
+        > [data-slot='toast-text'] {
+          flex-basis: calc(100% - 100px);
+        }
+
+        > [data-slot='toast-action'] {
+          order: 1;
+          margin-block: 4px 0;
+        }
+
+        > [data-slot='toast-icon'] ~ [data-slot='toast-action'] {
+          margin-inline-start: 26px;
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='toast'] {
+        outline-color: transparent;
+
+        &:focus-visible {
+          outline-color: Highlight;
+        }
+      }
     }
   }
 }

@@ -2,7 +2,84 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
-    [data-slot='image'] {
+    [data-slot='image-frame'] {
+      border-radius: var(--ui-radius-lg);
+
+      /* A hairline in the picture, so that a white sky does not run into the page. */
+      &::after {
+        position: absolute;
+        inset: 0;
+        border: 1px solid color-mix(in srgb, var(--ui-color-text) 10%, transparent);
+        border-radius: inherit;
+        pointer-events: none;
+        content: '';
+      }
+
+      [data-flush] > & {
+        border-radius: 0;
+
+        &::after {
+          content: none;
+        }
+      }
+
+      [data-loading] > &,
+      [data-empty] > &,
+      [data-fit='contain'] > & {
+        background: var(--ui-color-sunken);
+      }
+    }
+
+    [data-slot='image-picture'] {
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      [data-loading] > [data-slot='image-frame'] & {
+        opacity: 0;
+      }
+
+      /* All of it shows, and not up to the edge. */
+      [data-fit='contain'] > [data-slot='image-frame'] & {
+        padding: 8px;
+      }
+    }
+
+    /* An empty place in the yard: only its dots. */
+    [data-slot='image-fallback'] {
+      gap: 6px;
+      padding: 8px 12px;
+      background:
+        radial-gradient(closest-side, var(--ui-color-sunken) 40%, transparent),
+        radial-gradient(circle, var(--sy-dot) 1px, transparent 1.5px) center / 16px 16px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: balance;
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: 20px;
+        block-size: 20px;
+        stroke-width: 1.75;
+      }
+    }
+
+    [data-slot='image-caption'] {
+      margin-block-start: var(--ui-space-sm);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      [data-flush] > & {
+        padding-inline: var(--ui-space-lg);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='image']:is([data-empty], [data-loading]) > [data-slot='image-frame'] {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
     }
   }
 }

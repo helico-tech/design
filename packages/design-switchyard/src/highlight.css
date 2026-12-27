@@ -2,7 +2,22 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
-    [data-slot='highlight'] {
+    /* A tint and bold, so that nobody needs the colour. */
+    [data-slot='highlight-mark'] {
+      border-radius: 2px;
+      background: var(--ui-color-accent-tint);
+      color: inherit;
+      font-weight: var(--ui-weight-strong);
+
+      [data-highlighted] & {
+        background: color-mix(in oklab, var(--ui-color-accent) 20%, transparent);
+      }
+
+      @media (forced-colors: active) {
+        background: Mark;
+        color: MarkText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

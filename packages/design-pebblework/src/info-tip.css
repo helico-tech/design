@@ -2,7 +2,57 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* As quiet as a word in brackets. Open it is a soft square, as everything that is on. */
     [data-slot='info-tip'] {
+      --_face: transparent;
+
+      inline-size: 22px;
+      block-size: 22px;
+      margin-block: -3px;
+      border-radius: 11px;
+      background: var(--_face);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      > [data-slot='icon'] {
+        --pb-line: 2.4;
+
+        inline-size: 16px;
+        block-size: 16px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+
+        border-radius: 5px;
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      &[data-popup-open] {
+        --_face: var(--pb-tonal-on);
+
+        border-radius: 7px;
+        color: var(--pb-on-tonal-on);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='info-tip'][data-popup-open] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
     }
   }
 }
