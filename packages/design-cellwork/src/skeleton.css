@@ -2,7 +2,39 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A dot for each letter that will come. It stands still. */
     [data-slot='skeleton'] {
+      --_dots: radial-gradient(circle, var(--ui-color-border) 1px, transparent 1.4px) 0 0 / var(--cw-cell);
+
+      /* A picture is a field of dots in a frame. */
+      &:not([data-shape='text']) {
+        background: var(--_dots) var(--cw-half);
+        outline: 1px solid var(--ui-color-separator);
+        outline-offset: -1px;
+      }
+
+      &[data-shape='block'] {
+        color: var(--ui-color-border);
+      }
+
+      &[data-shape='circle'] {
+        outline-style: dotted;
+        outline-color: var(--ui-color-border);
+      }
+    }
+
+    [data-slot='skeleton-line'] {
+      [data-shape='text'] > & {
+        background: var(--_dots) 100% space no-repeat;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='skeleton'] {
+        --_dots: radial-gradient(circle, CanvasText 1px, transparent 1.4px) 0 0 / var(--cw-cell);
+
+        forced-color-adjust: none;
+      }
     }
   }
 }

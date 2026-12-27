@@ -2,7 +2,81 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A box whose first cell has the colour of the message, and a mark that says the same without it. */
     [data-slot='banner'] {
+      --_mark: var(--ui-color-info-text);
+      --_tint: var(--ui-color-info-tint);
+
+      gap: var(--cw-half) var(--cw-cell);
+      padding: calc(var(--cw-half) - 1px);
+      padding-inline: var(--cw-cell) calc(var(--cw-cell) - 1px);
+      border: 1px solid var(--ui-color-border);
+      border-inline-start: var(--cw-cell) solid var(--_mark);
+      background: var(--ui-color-surface);
+      color: var(--ui-color-text);
+
+      &[data-tone='success'] {
+        --_mark: var(--ui-color-success-text);
+        --_tint: var(--ui-color-success-tint);
+      }
+
+      &[data-tone='warning'] {
+        --_mark: var(--ui-color-warning-text);
+        --_tint: var(--ui-color-warning-tint);
+      }
+
+      &[data-tone='danger'] {
+        --_mark: var(--ui-color-danger-text);
+        --_tint: var(--ui-color-danger-tint);
+      }
+
+      &[data-tone='neutral'] {
+        --_mark: var(--ui-color-border);
+        --_tint: var(--ui-color-sunken);
+      }
+
+      /* A line of the page, from edge to edge. */
+      &[data-placement='page'] {
+        padding-block: var(--cw-half);
+        border-block: 0;
+        border-inline-end: 0;
+        background: var(--_tint);
+      }
+    }
+
+    [data-slot='banner-icon'] {
+      block-size: var(--cw-line);
+      inline-size: var(--ui-icon-md);
+      margin-inline-end: calc(2 * var(--cw-cell) - var(--ui-icon-md));
+      color: var(--_mark);
+    }
+
+    [data-slot='banner-title'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='banner-description'] {
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='banner-actions'] {
+      gap: var(--cw-half) var(--cw-cell);
+      margin-block: calc((var(--cw-line) - max(var(--ui-control-sm), var(--ui-target-size))) / 2);
+
+      @media (pointer: coarse) {
+        margin-block: 0;
+      }
+
+      [data-slot='banner-content']:has(> [data-slot='banner-description']) + & {
+        align-self: center;
+      }
+    }
+
+    [data-slot='banner-dismiss'] {
+      margin-block: calc((var(--cw-line) - var(--ui-target-size)) / 2);
     }
   }
 }

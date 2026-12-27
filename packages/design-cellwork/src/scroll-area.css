@@ -2,7 +2,87 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A bar of one cell. Where there is more, a line closes the edge. */
     [data-slot='scroll-area'] {
+      &::before,
+      &::after {
+        position: absolute;
+        z-index: 1;
+        inset-inline: 0;
+        pointer-events: none;
+        content: '';
+      }
+
+      &[data-overflow-y-start]::before {
+        inset-block-start: 0;
+        border-block-start: 1px solid var(--ui-color-border);
+      }
+
+      &[data-overflow-y-end]::after {
+        inset-block-end: 0;
+        border-block-end: 1px solid var(--ui-color-border);
+      }
+    }
+
+    [data-slot='scroll-area-viewport'] {
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -2px;
+        box-shadow: 0 0 0 1px var(--ui-color-focus);
+      }
+    }
+
+    /* The bar is always there, so the words end before it. */
+    [data-slot='scroll-area-content'] {
+      :not([data-scrolls='horizontal']) > * > & {
+        padding-inline-end: calc(2 * var(--cw-cell));
+      }
+
+      :not([data-scrolls='vertical']) > * > & {
+        padding-block-end: calc(2 * var(--cw-cell));
+      }
+    }
+
+    [data-slot='scroll-area-bar'] {
+      inline-size: var(--cw-cell);
+      background: var(--ui-color-sunken);
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &[data-orientation='horizontal'] {
+        inline-size: auto;
+        block-size: var(--cw-cell);
+      }
+    }
+
+    [data-slot='scroll-area-thumb'] {
+      inline-size: 100%;
+      background: var(--ui-color-border);
+
+      [data-orientation='horizontal'] > & {
+        block-size: 100%;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-text-secondary);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-text);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='scroll-area-thumb'][data-slot] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

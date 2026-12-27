@@ -1,8 +1,87 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
-    [data-slot='collapsible'] {
+    /* @unstyled collapsible: it has no frame, its head is the line */
+    /* A ruled row with a name. Open, it stands on a line of ink, as the head of what is below it. */
+    [data-slot='collapsible-header'] {
+      min-block-size: var(--ui-row);
+      border-block-end: var(--rp-line-thin) solid var(--ui-color-separator);
+
+      &:has([data-panel-open]) {
+        border-block-end-color: var(--ui-color-border-control);
+      }
+
+      &:has([data-slot='collapsible-trigger'][data-disabled]) {
+        border-block-end: 1px dashed var(--rp-line-off);
+      }
+    }
+
+    [data-slot='collapsible-trigger'] {
+      gap: 10px;
+      min-block-size: max(var(--ui-row) - 1px, var(--ui-target-size));
+      padding: 4px;
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='collapsible-title'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='collapsible-meta'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    /* At the end, as beside the names of the lists in the sidebar. */
+    [data-slot='collapsible-icon'] {
+      order: 1;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='collapsible-content'] {
+      padding: 10px 4px 18px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='collapsible-trigger'][data-disabled] {
+        color: GrayText;
+      }
     }
   }
 }

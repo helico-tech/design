@@ -2,7 +2,54 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A mark of one cell, a space, and a word in the same colour: ● On time, ▲ Late, × Cancelled. */
     [data-slot='status-icon'] {
+      &[data-tone='neutral'] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-tone='info'] {
+        color: var(--ui-color-info-text);
+      }
+
+      &[data-tone='success'] {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      /* In a row that is lost also what has no tone of its own: "Cancelled". */
+      &:is([data-tone='danger'], [data-tone='danger'] > [data-aside] > *) {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='status-icon-mark'] {
+      --_mark: calc(var(--ui-icon-md) - 2px);
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: var(--_mark);
+        block-size: var(--_mark);
+      }
+
+      /* Text has one size here, so the smaller one is a smaller mark. */
+      [data-size='sm'] > & {
+        --_mark: calc(var(--ui-icon-md) - 4px);
+      }
+
+      /* Before words the mark stands in the first cell, and they begin in the third. */
+      &:not(:has(+ [data-visually-hidden])) {
+        justify-content: flex-start;
+        margin-inline: -1px calc(2 * var(--cw-cell) - var(--ui-icon-md) + 1px);
+      }
+    }
+
+    [data-slot='status-icon-label'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
     }
   }
 }

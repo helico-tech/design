@@ -2,7 +2,75 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    [data-slot='avatar'] {
+    /* Two letters in a block of whole cells. A person is a plate, a thing has only a line around it. */
+    [data-slot='avatar'],
+    [data-slot='avatar-more'] {
+      --_line: var(--ui-category-text, var(--ui-color-border-control));
+
+      inline-size: calc(4 * var(--cw-cell));
+      block-size: calc(3 * var(--cw-half));
+      background: var(--ui-category-fill, var(--ui-color-selection-focused));
+      color: var(--ui-category-on-fill, var(--ui-color-on-selection-focused));
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--cw-line);
+
+      &[data-size='xs'] {
+        inline-size: calc(2 * var(--cw-cell));
+        block-size: var(--cw-line);
+      }
+
+      &[data-size='sm'] {
+        inline-size: calc(4 * var(--cw-cell));
+        block-size: var(--cw-line);
+      }
+
+      &[data-size='lg'] {
+        inline-size: calc(6 * var(--cw-cell));
+        block-size: calc(2 * var(--cw-line));
+      }
+
+      &[data-size='xl'] {
+        inline-size: calc(8 * var(--cw-cell));
+        block-size: calc(3 * var(--cw-line));
+      }
+
+      &[data-shape='square'] {
+        background: none;
+        box-shadow: inset 0 0 0 1px var(--_line);
+        color: var(--ui-category-text, var(--ui-color-text));
+      }
+    }
+
+    /* In a block as narrow as its letters a line would touch them. */
+    [data-slot='avatar'][data-size='xs'][data-shape='square'] {
+      box-shadow: inset 0 -2px var(--_line);
+    }
+
+    [data-slot='avatar-initials'] {
+      white-space: pre;
+    }
+
+    [data-slot='avatar-image'] {
+      background: var(--ui-color-sunken);
+    }
+
+    [data-slot='avatar-group'] {
+      gap: calc(var(--cw-half) / 2) var(--cw-cell);
+    }
+
+    [data-slot='avatar-more'][data-slot] {
+      inline-size: auto;
+      background: none;
+      box-shadow: none;
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='avatar'] {
+        outline: 1px solid;
+        outline-offset: -1px;
+      }
     }
   }
 }

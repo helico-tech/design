@@ -2,7 +2,299 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* @unstyled table-body: the rows need no line around them */
+    /* Letters in rows, one line below the names of the columns, and nothing else. Two cells stand between two columns. */
     [data-slot='table'] {
+      /* Dots are what is not here yet. The old numbers can still be read. */
+      &[data-loading] {
+        --ui-color-danger-text: var(--ui-color-text-secondary);
+        --ui-color-info-text: var(--ui-color-text-secondary);
+        --ui-color-success-text: var(--ui-color-text-secondary);
+        --ui-color-text: var(--ui-color-text-secondary);
+        --ui-color-warning-text: var(--ui-color-text-secondary);
+
+        color: var(--ui-color-text-secondary);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='table-grid'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='table-head'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='table-head-cell'] {
+      block-size: var(--ui-row);
+      padding: 0 var(--cw-cell);
+      border-block-end: 1px solid var(--ui-color-border);
+      background: var(--cw-ground);
+
+      [data-loading] & {
+        border-block-end-style: dotted;
+      }
+
+      &[data-sorted] {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* The words start at once, but beside these cells that is where the bar of a row stands. */
+      @media (pointer: coarse) {
+        block-size: calc(2 * var(--cw-line));
+      }
+    }
+
+    /* A part of the table that leaves room for the names, or they would break in two. */
+    @container ui-table (inline-size >= 30rem) {
+      [data-slot='table-grid'] [data-width='fill'] {
+        inline-size: 36%;
+      }
+    }
+
+    @container ui-table (inline-size >= 45rem) {
+      [data-slot='table-grid'] [data-width='fill'] {
+        inline-size: 26%;
+      }
+    }
+
+    /* As high as a line, also when the place to press is higher. */
+    [data-slot='table-sort'] {
+      gap: var(--cw-cell);
+      margin-block: calc((var(--cw-line) - var(--ui-target-size)) / 2);
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text);
+        text-decoration: underline;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -2px;
+        box-shadow: 0 0 0 1px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='table-sort-icon'] {
+      inline-size: var(--cw-cell);
+      color: var(--ui-color-border);
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: 12px;
+        block-size: 12px;
+      }
+
+      [data-sorted] > * > & {
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='table-cell'] {
+      padding: 0 var(--cw-cell);
+
+      &[data-align='end'] {
+        font-variant-numeric: tabular-nums;
+      }
+
+      &:has(> [data-slot='meter']) {
+        min-inline-size: calc(24 * var(--cw-cell));
+      }
+
+      /* Measures below each other have one length, whatever stands behind them, or nobody can compare them. */
+      & [data-slot='meter-value'] > [data-slot='formatted-number'] {
+        min-inline-size: calc(10 * var(--cw-cell));
+        text-align: end;
+      }
+
+      @container ui-table (inline-size >= 45rem) {
+        & [data-slot='meter-value'] > :first-child:not([data-slot='icon']) {
+          margin-inline-start: calc(2 * var(--cw-cell));
+        }
+      }
+    }
+
+    [data-slot='table-row'] {
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &[data-pressable]:is(:has([data-slot='table-link']:active), [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &[data-tone='warning'] {
+        --_name: var(--ui-color-warning-text);
+      }
+
+      /* A lost row has its colour as a ground, as the line of an error in a log. */
+      &[data-tone='danger'] {
+        --_name: var(--ui-color-danger-text);
+
+        background: linear-gradient(var(--ui-color-danger-tint) 0 0) var(--cw-ground);
+      }
+
+      &[data-pressable][data-tone='danger']:is(:hover, [data-look='hover'], [data-look='active']) {
+        background: var(--ui-color-hover);
+      }
+
+      /* The row that is open: reverse video. What stands on it gets the colours of the other side. */
+      &[data-selected] {
+        --cw-accent-line: var(--ui-color-on-selection-focused);
+        --cw-ground: var(--ui-color-selection-focused);
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--cw-rev-secondary);
+        --ui-color-text-tertiary: var(--cw-rev-line);
+        --ui-color-border: var(--cw-rev-line);
+        --ui-color-border-control: var(--cw-rev-line);
+        --ui-color-separator: var(--cw-rev-line);
+        --ui-color-focus: var(--ui-color-on-selection-focused);
+        --ui-color-link: var(--cw-rev-info);
+        --ui-color-accent-text: var(--cw-rev-accent);
+        --ui-color-success-text: var(--cw-rev-success);
+        --ui-color-warning-text: var(--cw-rev-warning);
+        --ui-color-danger-text: var(--cw-rev-danger);
+        --ui-color-info-text: var(--cw-rev-info);
+        --ui-color-sunken: var(--cw-rev-ground);
+        --ui-color-hover: var(--cw-rev-ground);
+        --ui-color-active: var(--cw-rev-ground);
+
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+
+        &[data-pressable]:is(:hover, [data-look='hover'], [data-look='active']) {
+          background: var(--cw-rev-ground);
+        }
+
+        &[data-pressable]:is(:has([data-slot='table-link']:active), [data-look='active']) {
+          outline: 1px solid var(--ui-color-text);
+          outline-offset: -3px;
+        }
+      }
+
+      /* Cancelled: a line through the name, which can still be read. */
+      &[data-struck] s {
+        color: var(--ui-color-text-secondary);
+        text-decoration: line-through 1px var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='table-row']:not([data-tone='neutral']) > [data-row-header] {
+      color: var(--_name);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='table-link'] {
+      cursor: pointer;
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='table-foot'] [data-slot='table-cell'] {
+      border-block-start: 1px solid var(--ui-color-border);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='table-empty'] {
+      padding: var(--cw-half) 0 0;
+    }
+
+    /* On a phone each row is a short list: its name, and a line for each fact. A free half line is enough between two. */
+    @container ui-table (inline-size < 30rem) {
+      [data-slot='table'][data-narrow='blocks'] {
+        [data-slot='table-head'] {
+          border-block-end: 1px solid var(--ui-color-border);
+        }
+
+        [data-slot='table-head'] > tr {
+          column-gap: 0;
+        }
+
+        [data-slot='table-head-cell'] {
+          display: flex;
+          align-items: center;
+          border: 0;
+        }
+
+        :is([data-slot='table-row'], [data-slot='table-foot'] > tr) {
+          padding-block: calc(var(--cw-half) / 2);
+        }
+
+        [data-slot='table-cell'] {
+          gap: 0 calc(2 * var(--cw-cell));
+          border: 0;
+          hyphenate-limit-chars: 14 5 5;
+          hyphens: auto;
+
+          /* A fact that has no room beside its name goes below it, and no word of it breaks. */
+          &[data-label]:not([data-aside]) {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+          }
+
+          &::before {
+            color: var(--ui-color-text-secondary);
+            font-weight: var(--ui-weight-regular);
+          }
+
+          &[data-row-header] {
+            font-weight: var(--ui-weight-strong);
+          }
+
+          > [data-slot='meter'] {
+            min-inline-size: 0;
+          }
+
+          &:has(> [data-slot='meter']) {
+            min-inline-size: 0;
+          }
+        }
+
+        [data-slot='table-foot'] {
+          border-block-start: 1px solid var(--ui-color-border);
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='table-row'][data-selected] {
+        --cw-rev-ground: Highlight;
+        --cw-rev-line: HighlightText;
+        --ui-color-border: HighlightText;
+        --ui-color-danger-text: HighlightText;
+        --ui-color-focus: HighlightText;
+        --ui-color-accent: Highlight;
+        --ui-color-info-text: HighlightText;
+        --ui-color-selection-focused: Highlight;
+        --ui-color-success-text: HighlightText;
+        --ui-color-text: HighlightText;
+        --ui-color-text-secondary: HighlightText;
+        --ui-color-warning-text: HighlightText;
+
+        forced-color-adjust: none;
+      }
+
+      [data-slot='table-link']:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid;
+      }
     }
   }
 }

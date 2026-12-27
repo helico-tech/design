@@ -1,8 +1,20 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
     [data-slot='formatted-number'] {
+      font-variant-numeric: tabular-nums;
+
+      &[data-empty] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* The whole is the size of the paper, the part is what is drawn on it. */
+    [data-slot='formatted-number-rest'] {
+      color: var(--ui-color-text-secondary);
+
+      :is([data-slot='meter'][data-tone='danger'], [data-selected]) & {
+        color: inherit;
+      }
     }
   }
 }

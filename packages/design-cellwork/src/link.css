@@ -3,6 +3,42 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='link'] {
+      color: var(--ui-color-link);
+      text-decoration: underline 1px;
+      text-underline-offset: 3px;
+
+      /* In a list of links the line would be on every row. */
+      &[data-appearance='quiet'] {
+        color: inherit;
+        text-decoration-line: none;
+      }
+
+      /* As a link in a text terminal: the words get a ground. */
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        text-decoration-line: underline;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        text-decoration-line: underline;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    /* Two cells, so that the words after it stay on the grid. */
+    [data-slot='link-icon'] {
+      inline-size: calc(2 * var(--cw-cell));
+      block-size: 12px;
+      vertical-align: -1px;
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: 12px;
+      }
     }
   }
 }
