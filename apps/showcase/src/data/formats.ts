@@ -15,3 +15,27 @@ export const moneyIn = (currency: string): Intl.NumberFormatOptions => ({
   currency,
   currencyDisplay: 'code',
 });
+
+export const wholeEuros: Intl.NumberFormatOptions = { ...euros, maximumFractionDigits: 0 };
+
+export const minutes: Intl.NumberFormatOptions = {
+  style: 'unit',
+  unit: 'minute',
+  maximumFractionDigits: 1,
+};
+
+/** For the difference between two parts: from 81% to 73% is 8 points. */
+export const points: Intl.NumberFormatOptions = { maximumFractionDigits: 1, minimumFractionDigits: 1 };
+
+export const milliseconds: Intl.NumberFormatOptions = {
+  style: 'unit',
+  unit: 'millisecond',
+  maximumFractionDigits: 0,
+};
+
+/** A part that is small, such as the errors of a service. */
+export const finePercent: Intl.NumberFormatOptions = {
+  style: 'percent',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+};

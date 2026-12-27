@@ -116,7 +116,11 @@ export function Stat({
   const { strings } = useDesign();
   const locale = useLocale();
   const hasChange = change !== undefined && change !== null && Number.isFinite(change);
-  const direction = !hasChange || change === 0 ? 'flat' : change > 0 ? 'up' : 'down';
+  // As people read it: a change that is written as 0 goes neither up nor down.
+  const sign = numberFormatter(locale, { ...changeFormat, signDisplay: 'exceptZero' })
+    .formatToParts(hasChange ? change : 0)
+    .find(({ type }) => type === 'plusSign' || type === 'minusSign')?.type;
+  const direction = sign === 'plusSign' ? 'up' : sign === 'minusSign' ? 'down' : 'flat';
   const tone = direction === 'flat' || better === 'neutral' ? 'neutral' : direction === better ? 'success' : 'danger';
   const isNumber = value === null || value === undefined || typeof value === 'number';
   const written = hasChange

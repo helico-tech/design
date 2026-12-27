@@ -97,21 +97,6 @@
       }
     }
 
-    /* What somebody fills in for a filter, or the name of a view. */
-    [data-slot='popover-body'] > form {
-      display: grid;
-      gap: var(--cw-half);
-
-      > [data-slot='field'] {
-        margin-inline: calc(-1 * var(--cw-cell));
-      }
-
-      > [data-slot='button'] {
-        justify-self: end;
-        margin-inline-end: calc(-1 * var(--cw-cell));
-      }
-    }
-
     [data-slot='filter-bar-end'] {
       display: flex;
       gap: calc(2 * var(--cw-cell));

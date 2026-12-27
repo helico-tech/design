@@ -15,6 +15,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 import { designs, packagedDesigns } from '../support/designs';
+import { cutWords } from '../support/fit';
 import { isShown, pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
@@ -333,16 +334,51 @@ describe('ChartFrame', () => {
     expect(slot('chart-header').textContent).toBe('Low to high');
   });
 
-  test('takes the height of what is around it', async () => {
+  test.each(['top', 'bottom'] as const)(
+    'takes the height of what is around it, with the names at the %s',
+    async (at) => {
+      await renderIn(
+        one,
+        <div style={{ height: 500, display: 'flex' }}>
+          <Chart height="fill" legend={at} />
+        </div>,
+      );
+      slot('chart').parentElement!.style.display = 'flex';
+      await vi.waitFor(() => expect(slot('chart').offsetHeight).toBe(500));
+      expect(plot().clientHeight).toBeGreaterThan(380);
+    },
+  );
+
+  test('a small chart does not cut its numbers off', async () => {
     await renderIn(
       one,
-      <div style={{ height: 500, display: 'flex' }}>
-        <Chart height="fill" />
+      <div style={{ inlineSize: 140, display: 'grid' }}>
+        <style>{'div:has(> [data-slot="chart"]) { inline-size: 140px !important; }'}</style>
+        <Chart
+          y={{
+            type: 'number',
+            min: 0,
+            max: 2000,
+            format: { style: 'unit', unit: 'millisecond' },
+          }}
+        />
       </div>,
+      { locale: 'en-GB' },
     );
-    slot('chart').parentElement!.style.display = 'flex';
-    await vi.waitFor(() => expect(slot('chart').offsetHeight).toBe(500));
-    expect(plot().clientHeight).toBeGreaterThan(380);
+    expect(slot('chart').offsetWidth).toBe(140);
+    const labels = document.querySelector('[data-slot="chart-axis"][data-axis="y"]')!;
+    await vi.waitFor(() => expect(labels.textContent).toContain('2,000 ms'));
+    expect(cutWords(labels)).toEqual([]);
+    expect(plot().clientWidth).toBeGreaterThan(50);
+  });
+
+  test('a low chart makes room for its table', async () => {
+    const screen = await renderIn(one, <Chart height={64} />);
+    expect(slot('chart-body').offsetHeight).toBe(64);
+    await screen.getByRole('button', { name: 'View as table' }).click();
+    expect(slot('chart-body').offsetHeight).toBe(240);
+    await screen.getByRole('button', { name: 'View as chart' }).click();
+    expect(slot('chart-body').offsetHeight).toBe(64);
   });
 
   test('the app may own which series are hidden, and the view', async () => {

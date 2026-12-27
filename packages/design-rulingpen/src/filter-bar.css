@@ -88,16 +88,6 @@
       }
     }
 
-    /* What somebody fills in for a filter, or the name of a view. */
-    [data-slot='popover-body'] > form {
-      display: grid;
-      gap: 12px;
-
-      > [data-slot='button'] {
-        justify-self: end;
-      }
-    }
-
     [data-slot='filter-bar-end'] {
       display: flex;
       gap: var(--ui-space-sm);
