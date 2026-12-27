@@ -104,20 +104,10 @@
       }
     }
 
-    /* A row with a ground needs no line above or below it. */
-    [data-slot='item']:nth-child(n)
-      > [data-slot='item-row']:is(
-        [data-selected],
-        :has([data-slot='item-link']):is(:hover, [data-look='hover'])
-      )::before,
-    [data-slot='item']:is(
-        [data-row-selected],
-        :has([data-slot='item-link']):hover,
-        :has(> [data-slot='item-row'][data-look='hover'] [data-slot='item-link'])
-      ):not(:has(> [data-slot='item-children']))
-      + [data-slot='item']
-      > [data-slot='item-row']::before,
-    [data-slot='item-row']:is([data-selected], :has([data-slot='item-link']):is(:hover, [data-look='hover']))
+    /* The ground of a chosen row needs no line above or below it. Below the pointer both lines stay. */
+    [data-slot='item']:nth-child(n) > [data-slot='item-row'][data-selected]::before,
+    [data-slot='item'][data-row-selected] + [data-slot='item'] > [data-slot='item-row']::before,
+    [data-slot='item-row'][data-selected]
       + [data-slot='item-children']
       > [data-slot='item-group']
       > [data-slot='item-group-list']

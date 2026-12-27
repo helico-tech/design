@@ -19,11 +19,12 @@
     }
 
     [data-slot='breadcrumbs-link'] {
-      min-inline-size: calc(3 * var(--cw-cell));
+      min-inline-size: round(up, var(--ui-target-size), var(--cw-cell));
       padding-block: calc((var(--ui-target-size) - var(--cw-line)) / 2);
 
-      /* A mouse can hit 24 px, but the path takes the room of its line. For a finger the target is whole lines already. */
+      /* A mouse can hit 24 px, but the path takes the room of its line. For a finger the target is whole lines and cells. */
       @media (pointer: fine) {
+        min-inline-size: calc(3 * var(--cw-cell));
         margin-block: calc((var(--cw-line) - var(--ui-target-size)) / 2);
       }
 

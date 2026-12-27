@@ -1129,6 +1129,14 @@
     white-space: nowrap;
   }
 
+  /* A name of four letters is smaller than a finger. */
+  @media (pointer: coarse) {
+    [data-slot='breadcrumbs-link'] {
+      min-inline-size: var(--ui-target-size);
+      text-align: center;
+    }
+  }
+
   /* The whole path, or only the way back: a row of cut names tells nobody where they are. */
   [data-slot='breadcrumbs']:not([data-collapsed]) [data-slot='breadcrumbs-item'] {
     flex: none;

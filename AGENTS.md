@@ -113,7 +113,8 @@ Finish with `pnpm run ci`.
   rows in sight counts with it.
 - Never `:has()` without a slot in front of it, as in `:is(:has(...))`: the browser then asks every element of the page.
 - Before a `+` or `~` stands something with a slot, never only `*`, `:not(...)` or the name of an element. Or the browser looks
-  at all cells of a table again for each row that comes.
+  at all cells of a table again for each row that comes. And no `:has()` in front of a `+` or `~` in what can be there
+  hundreds of times: one arrow key then costs a look at the whole list.
 - Never `::placeholder`, because Firefox does not paint it in `@scope`. For another colour, set
   `--ui-color-text-placeholder` on the input.
 - `text-wrap-style`, never `text-wrap`: that also ends the `nowrap` of a text that is cut off.

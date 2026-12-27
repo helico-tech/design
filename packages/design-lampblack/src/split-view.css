@@ -74,7 +74,8 @@
     }
 
     [data-slot='split-pane-back'] {
-      padding: 6px 4px 0;
+      /* A finger reaches 2 px beyond the button, and what is below would lie over that. */
+      padding: 6px 4px 2px;
     }
   }
 }
