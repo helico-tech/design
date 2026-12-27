@@ -78,7 +78,7 @@ describe.each(designs)('List in $id', (design) => {
 
   test('goes on after several rows that go at once, also when others came above them', async () => {
     const some = customers.slice(0, 9);
-    const screen = await renderIn(design, list({ items: some, selectionMode: 'multiple', holdPlace: true }));
+    const screen = await renderAgainIn(design, list({ items: some, selectionMode: 'multiple', holdPlace: true }));
     await pressTab();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{Shift>}{ArrowDown}{ArrowDown}{/Shift}');
     expect(focused()).toContain(some[4]!.name);

@@ -66,6 +66,15 @@ for (const design of designs) {
           const actions = await page.locator('[data-slot="site-shell-actions"]').boundingBox();
           expect(brand!.x).toBeGreaterThan(640);
           expect(actions!.x + actions!.width).toBeLessThan(brand!.x);
+        } else if ((await page.locator('[data-slot="sidebar"]').count()) === 0) {
+          // A page that is only panes: the first column of its table, or the first line of its tree, starts at the right.
+          const first = await page
+            .locator('[data-slot="split-pane"]')
+            .first()
+            .locator(':is([role="columnheader"], [data-slot="tree-item"])')
+            .first()
+            .boundingBox();
+          expect(first!.x + first!.width).toBeGreaterThan(1200);
         } else {
           const sidebar = await page.locator('[data-slot="sidebar"]').first().boundingBox();
           expect(sidebar?.x).toBeGreaterThan(640);

@@ -3303,6 +3303,36 @@
       }
     }
 
+    /* A button is one box, and where it does not fit the browser writes only "...". So it is cut off inside. */
+    [data-slot='table-link'] {
+      display: inline-block;
+      overflow: hidden;
+      max-inline-size: calc(100% - var(--_before, 0) * var(--ui-target-size));
+      vertical-align: bottom;
+      text-overflow: ellipsis;
+    }
+
+    /* In a branch, the arrow and the room in front of it stand on the same line. */
+    :is([data-slot='data-table-indent'], [data-slot='data-table-toggle']) {
+      & ~ [data-slot='table-link'] {
+        --_before: 1;
+
+        vertical-align: middle;
+      }
+
+      & ~ & ~ [data-slot='table-link'] {
+        --_before: 2;
+      }
+
+      & ~ & ~ & ~ [data-slot='table-link'] {
+        --_before: 3;
+      }
+
+      & ~ & ~ & ~ & ~ [data-slot='table-link'] {
+        --_before: 4;
+      }
+    }
+
     /* The name of a column gives up its room first. Its menu and its edge always show. */
     [data-slot='table-head-cell'] {
       overflow: hidden;

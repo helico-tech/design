@@ -376,6 +376,7 @@ export default function BackOffice(): React.ReactElement {
       group === 'status' ? String(statuses.indexOf(one.status)) : groupName(group, one[group]);
     return fits.toSorted((a, b) => collator.compare(rank(a), rank(b)));
   }, [rows, isThere, wanted, index, filters, group]);
+  const isMixed = found.some(({ status }) => status !== found[0]!.status);
   const customer = rows.find(({ id }) => id === customerId);
 
   /* ---- What people chose ---- */
@@ -610,7 +611,8 @@ export default function BackOffice(): React.ReactElement {
                   onSelectionChange={setSelection}
                   onRowPress={openCustomer}
                   current={customerId || null}
-                  rowStatus={rowStatus}
+                  // Where all are late, a mark on each says nothing.
+                  {...(isMixed ? { rowStatus } : {})}
                   rowMenu={drawMenu}
                   onCellEdit={(one, _, value) => changeContact(one, value)}
                   loading={busy}

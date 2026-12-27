@@ -20,7 +20,8 @@ const usual = 'name.status.balance.currency.open.contact.city.lastCrossing.manag
 
 /** Those of the app itself. Nobody can change them. */
 export const fixedViews: readonly [CustomerView, ...CustomerView[]] = [
-  { id: 'all', label: 'All customers', filter: '', sort: 'name', group: '', columns: usual },
+  // Who sailed last is who calls. By name, the first page would be one family from one town.
+  { id: 'all', label: 'All customers', filter: '', sort: '-lastCrossing', group: '', columns: usual },
   {
     id: 'late',
     label: 'Pay late',

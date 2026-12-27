@@ -85,7 +85,7 @@ function When({ time, long = false }: { time: number; long?: boolean }): React.R
 
 const drawMessage = ({ from, subject, start, time, unread, flagged }: Message): ListItemContent => ({
   title: from,
-  description: `${subject}. ${start}`,
+  description: `${subject}${/[.?!]$/.test(subject) ? '' : '.'} ${start}`,
   meta: (
     <>
       {flagged ? (
