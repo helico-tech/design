@@ -1,11 +1,13 @@
-import { SortableList } from '@helico-tech/ui/tree';
+import { DesignProvider } from '@helico-tech/ui';
+import { SortableList, type SortableListProps } from '@helico-tech/ui/tree';
 import * as React from 'react';
-import { describe, expect, test } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { renderIn, slots } from '../support/render';
+import { pressTab, renderIn, slot, slots } from '../support/render';
 
-function Stops({ orientation }: { orientation?: 'horizontal' | 'vertical' }): React.ReactElement {
+function Stops(props: Partial<SortableListProps<string>>): React.ReactElement {
   const [stops, setStops] = React.useState(['Veldhaven', 'Sundholm', 'Marsk']);
   return (
     <SortableList
@@ -16,7 +18,7 @@ function Stops({ orientation }: { orientation?: 'horizontal' | 'vertical' }): Re
       renderItem={(stop) => stop}
       onReorder={setStops}
       canMove={(stop) => stop !== 'Marsk'}
-      {...(orientation ? { orientation } : {})}
+      {...props}
     />
   );
 }
@@ -50,5 +52,120 @@ describe.each(designs)('SortableList in $id', (design) => {
       targetPosition: { x: 120, y: 2 },
     });
     expect(order()).toEqual(['Veldhaven', 'Sundholm', 'Marsk']);
+  });
+
+  test('has room for the handle and for long German words in 320 pixels', async () => {
+    const words = [
+      'Geschwindigkeitsbegrenzungsaufhebungsschilder',
+      'Rechtsschutzversicherungsgesellschaften und Anlegestellen',
+    ];
+    await renderIn(
+      design,
+      <div style={{ width: 320 }}>
+        <Stops items={words} />
+        <Stops items={words} orientation="horizontal" />
+      </div>,
+    );
+    for (const item of slots('sortable-list-item')) {
+      expect(item.getBoundingClientRect().right).toBeLessThanOrEqual(321);
+      const content = item.querySelector<HTMLElement>('[data-slot="sortable-list-content"]')!;
+      expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth + 1);
+      // What a press reaches. Cupertino draws a smaller button.
+      const handle = item.querySelector('button')!;
+      const { left, top, width, height } = handle.getBoundingClientRect();
+      const [x, y] = [left + width / 2, top + height / 2];
+      for (const step of [-11, 11]) {
+        expect(handle.contains(document.elementFromPoint(x, y + step))).toBe(true);
+        expect(handle.contains(document.elementFromPoint(Math.max(1, x + step), y))).toBe(true);
+      }
+    }
+  });
+});
+
+describe('SortableList', () => {
+  const plain = designs.at(-1)!;
+
+  test('moves nothing until the app does, and tells it the whole new order', async () => {
+    const onReorder = vi.fn();
+    await renderIn(plain, <Stops items={['A', 'B', 'C']} onReorder={onReorder} />);
+    await pressTab();
+    await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
+    expect(onReorder).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(onReorder).toHaveBeenCalledWith(['B', 'A', 'C']);
+    expect(order()).toEqual(['A', 'B', 'C']);
+  });
+
+  test('says up and down, or to the start and to the end, and what cannot be done now', async () => {
+    const screen = await renderIn(plain, <Stops orientation="horizontal" />);
+    await screen.getByRole('button', { name: 'Move Veldhaven' }).click();
+    const items = screen.getByRole('menuitem');
+    await expect.poll(() => items.elements().map((item) => item.textContent)).toHaveLength(4);
+    expect(items.elements().map((item) => item.textContent)).toEqual([
+      'Move back',
+      'Move forward',
+      'Move to the start',
+      'Move to the end',
+    ]);
+    expect(items.elements().map((item) => item.getAttribute('aria-disabled'))).toEqual(['true', null, 'true', null]);
+    expect(slot('sortable-list').dataset['orientation']).toBe('horizontal');
+    await screen.getByRole('menuitem', { name: 'Move forward' }).click();
+    expect(order()).toEqual(['Sundholm', 'Veldhaven', 'Marsk']);
+    // The menu gives the focus back to the handle, in its new place.
+    await expect
+      .poll(() => document.activeElement)
+      .toBe(screen.getByRole('button', { name: 'Move Veldhaven' }).element());
+  });
+
+  test('is off as a whole', async () => {
+    const onReorder = vi.fn();
+    const screen = await renderIn(plain, <Stops disabled onReorder={onReorder} canMove={() => true} />);
+    expect(slots('sortable-list-item').map((item) => item.dataset['disabled'])).toEqual(['', '', '']);
+    const handle = screen.getByRole('button', { name: 'Move Veldhaven' });
+    await expect.element(handle).toHaveAttribute('aria-disabled', 'true');
+    (handle.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}{Enter}');
+    await handle.click({ force: true });
+    expect(screen.getByRole('menuitem').elements()).toHaveLength(0);
+    await handle.dropTo(screen.getByText('Marsk'), { force: true });
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
+  test('goes on at the next item when a button in an item takes it away', async () => {
+    function Route(): React.ReactElement {
+      const [stops, setStops] = React.useState(['A', 'B', 'C']);
+      return (
+        <SortableList
+          aria-label="Stops"
+          items={stops}
+          getKey={(stop) => stop}
+          getName={(stop) => stop}
+          onReorder={setStops}
+          renderItem={(stop, index) => (
+            <button type="button" onClick={() => setStops(stops.filter((one) => one !== stop))}>
+              {`Remove ${index + 1} ${stop}`}
+            </button>
+          )}
+        />
+      );
+    }
+    const screen = await renderIn(plain, <Route />);
+    await screen.getByRole('button', { name: 'Remove 2 B' }).click();
+    await expect.poll(() => document.activeElement?.getAttribute('aria-label')).toBe('Move C');
+  });
+
+  test('passes on what the app gives, and is a list with a name, also from a server', async () => {
+    const ref = vi.fn();
+    const screen = await renderIn(plain, <Stops ref={ref} id="stops" className="mine" />);
+    const list = screen.getByRole('list', { name: 'Stops' }).element();
+    expect(ref).toHaveBeenCalledWith(list);
+    expect(list).toMatchObject({ id: 'stops', className: 'mine' });
+    const html = renderToString(
+      <DesignProvider design={plain}>
+        <Stops />
+      </DesignProvider>,
+    );
+    expect(html).toContain('Sundholm');
+    expect(html).not.toMatch(/data-slot="sortable[^>]*style=/);
   });
 });

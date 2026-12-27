@@ -1,12 +1,11 @@
 # Build plan for batch 4: tables, lists and panes
 
 2026-12-27. For the agents that build it. Read this file, `AGENTS.md`, `docs/plans/faster-css.md` and your own group in part 8.
-You need no other agent.
+**You make looks: start with part 10**, and then read the parts in 5 and 6 about your components. You need no other agent.
 
-**The base is done.** All 13 components are in the repo with their behaviour, their contract, a complete kit page and first
+**The behaviour is done.** All 13 components are in the repo with their behaviour, their contract, a complete kit page and
 tests. What is missing is the look in each of the six designs (the files `packages/design-*/src/<name>.css` are there and
-empty), and what part 5 and 6 list under "Still to make by the group". The code is the truth: where this file and the code
-differ, trust the code and correct this file. The types below come from the source, without its comments.
+empty). The code is the truth: where this file and the code differ, trust the code and correct this file. The types below come from the source, without its comments.
 
 **No WebKit on this Mac**, also not for one test. Use Chromium, and Firefox for a second opinion.
 
@@ -26,7 +25,8 @@ What is said about looks below is ASSUMED.
 An app that has no table does not load the code of one: the main entry has neither of the two new packages. `pnpm gen:component <name> table` puts a component in an entry, and
 makes the entry when it is new. Build, check, registry and kit find entries by themselves.
 
-**Order.** A and B at the same time, then Join. A starts with `data-table.css`, because `./list` and the bars stand beside it.
+**Order.** The behaviour (A and B) and its join are done. Next: the looks, `data-table.css` first, because `./list` and the bars
+stand beside it. Then the pages of part 7.
 
 ## 2. Decisions
 
@@ -83,7 +83,7 @@ makes the entry when it is new. Build, check, registry and kit find entries by t
 
 | What | For |
 |---|---|
-| `core/id-set.ts`, `use-choice.ts`, `selection-status.tsx` | what is chosen or open; presses, Shift, Mod+A; says how many |
+| `core/id-set.ts`, `use-choice.ts`, `selection-status.tsx` | what is chosen or open; presses, Shift, Mod+A; says how many. A range that starts where nobody can choose (the name of a group, a row that is off or gone) starts at the first row after it. "All" is never about a row that nobody can choose |
 | `core/lines.ts` | rows, groups, children and details as one flat list of lines with levels |
 | `core/sort-rows.ts` | a stable sort: numbers, dates, words in the language of the page, empty values last. `Table` uses it too |
 | `core/line-keys.ts`, `use-line-focus.ts` | one tab stop, arrows, pages, typing to find, cells, controls in a row, focus that is not lost |
@@ -93,10 +93,13 @@ makes the entry when it is new. Build, check, registry and kit find entries by t
 | `core/divider.tsx` | the line between panes. `AppShell` uses it |
 | `core/use-phone.ts` | taken out of `Drawer` |
 | `FormattedNumber decimalRoom` | keeps the room of digits that are not there, so that points stand below each other with 0, 2 and 3 digits (VERIFIED) |
-| Words and icons | 67 words in one block of `strings.ts`; the icons `columns`, `display`, `drag`, `filter`, `pin` in all six |
+| `core/pressed-line.ts` | whether a press is on a row or on something in it. Not when people mark words to copy them. `Table`, `DataTable`, `List` and `Tree` use it |
+| `core/more-button.tsx` | "Load more" and "Try again" below a list. When it goes away the keys go on at the last row |
+| `core/show-chosen.ts`, `use-printing.ts` | brings the chosen tab or view into sight; all lines on paper |
+| Words and icons | 69 words in one block of `strings.ts`; the icons `columns`, `display`, `drag`, `exclude`, `filter`, `pin` in all six |
 | `structure.css` | the section "Tables, lists and panes for work" |
 | Tools | entries of the package from `package.json`; `gen:component <name> <entry>`; the marks in `fence.ts`; a name such as `data-table` is no longer read as an attribute by `check` |
-| Four rules in designs | the only edits of looks, for speed and with the same result: `segmented-control.css` of Cupertino and Cellwork, `toolbar.css` and `prose.css` of Cellwork. Something named now stands before their `+` |
+| Rules in designs | four for speed, with the same result: `segmented-control.css` of Cupertino and Cellwork, `toolbar.css` and `prose.css` of Cellwork. Something named now stands before their `+`. And two in `table.css` of Lampblack: its sort button is wider than its words, and would lie below the menu of the column |
 | Showcase | `data/customers.ts` (5,000 customers, 24 columns, 8 currencies), `data/places.ts`, `parts/customer-columns.tsx`, `ForceLook` with `before`, `after` and `inside`, a `Specimen` of 420 px high |
 
 **No private token was added.** A new one needs a pair in `tokens/contrast.json` when text or a line lies on it.
@@ -117,6 +120,10 @@ is there, with one design. Ideas in order: fewer elements in a cell, no `:has()`
 A sort of 100,000 rows by a word is slow in the browser: sort on the server.
 
 ## 5. Group A: tables and what stands above them
+
+**The behaviour is done.** What is left is the look in each design. Two tests ask for it and fail until it is there:
+`forced-tables.test.tsx` (chosen, `current`, where something lands, a filter without a value, the edge of a floating bar)
+and "What stays in view" in `data-table-columns.test.tsx` (opaque grounds).
 
 ### 5.1 DataTable
 
@@ -209,8 +216,11 @@ interface ColumnState {
   (`grow`) takes the room that is left. Frozen columns take at most half of the width. `columnState`, `sort`, `open` and
   `selection` are plain data, controlled or not. Rows are closed at the start (`open`), and groups are open
   (`groups.open`, by name): they are two values. An edit that is saving can fail, and then the field stays with the
-  reason; an answer that comes after people began another edit is ignored. An error is `empty` with `EmptyState
-  kind="error"`. More rows are asked for near the end, and by a button after a failure.
+  reason; an answer that comes after people began another edit is ignored, so an app also says a failure in a `Toast`. The text
+  in an open field stays when rows come in above it. An error is `empty` with `EmptyState kind="error"`. More rows are asked
+  for near the end, and by a button after a failure. People drag a column by its name. A press beside the name opens the row,
+  but not in a cell that people can change: there a press gives the focus, and a double press or Enter opens the field. On
+  paper all rows are drawn, up to 1,000: for more an app offers a file.
 - Keyboard and screen reader: two stops for Tab: the names of the columns and the rows. Up, Down, PageUp, PageDown, Home
   and End go over the rows, Mod+Home and Mod+End to the first and the last one from any cell. Right goes into the cells,
   Left back to the row; in a tree or with groups they first open and close. All of this mirrors from right to left.
@@ -218,7 +228,8 @@ interface ColumnState {
   or changes the cell; F2 does the same in a cell. Letters go to the row whose name starts with them. The menu of a
   column sorts, moves, makes wider and narrower, freezes and hides, so nothing needs a pointer. How many are chosen is
   said, also when that is everything. It is a `grid`, and a `treegrid` with groups, children or details. `aria-rowcount`
-  has all rows, also those on the server.
+  has all rows, also those on the server, and is -1 when groups or details make that unknown. An app hears a key first, with
+  `onKeyDown`, and `preventDefault` keeps it from the table. When the button for more goes away, the keys go on at the last row.
 - The same everywhere: scrolling, sizes, what stays in view, the least size of targets, the blocks of a phone.
 - A design decides: opaque grounds for what stays in view (`[data-frozen]`, the head and the foot: rows go below them),
   a line or a shadow at `frozen="edge"` when `shifted`, the lines of `lines`, `current` beside `selected`, the button
@@ -227,21 +238,6 @@ interface ColumnState {
   write `[data-slot="table-grid"] > tbody`. No sibling rule between rows or cells.
 - Kit page: complete: many rows, each `lines`, groups, rows in rows, a detail, each state, loading, empty, error, more
   rows, and scenes for a cell in change, a refused value and the menu of a column.
-- Tests that are there: has only the rows on the screen in the page, and says how many there are; keeps the focus on a
-  row that people scroll away from; goes to the first, the last and the next page of rows, and into the cells; goes the
-  other way into the cells when the page reads from right to left; is two stops for the Tab key: the names of the
-  columns and the rows; gives the focus to the row that takes the place of a row that is gone; chooses with the space
-  bar and Shift, and keeps the choice and the keys when it sorts; opens a row with Enter, and changes a cell; puts the
-  points of numbers with 0, 2 and 3 digits below each other; says how many are chosen, also when that is everything on
-  the server; draws its rows in parts without a slot, or Chromium looks at every cell for each row that comes; has
-  groups, rows in rows and details, which the arrows open and close; asks for more rows near the end, and with a button
-  when they did not come.
-- Still to make by the group: (1) dragging a column by its name to another place: the contract (`dragging`, `target`,
-  `edge`) and the kit are there, the behaviour is not; use `useDragLines` with `orientation="horizontal"`, and the menu
-  of the column already does the same. (2) `foot` and frozen columns in forced colours. (3) the text in an open editor
-  is lost if rows come in above it so that its row gets another part; keep the draft in `useEdit`. (4) printing: only
-  the rows in the page are printed. Say in the page that people should export, or raise `minimum` for print. (5) tests
-  for freezing, sizes, hiding and `rowMenu`, and groups and `more` in every design: now they are tested in one.
 - Left out: choosing a range of cells, copying cells, sorting by more columns, groups in groups, a foot for each group,
   virtual columns (24 are fine, above 30 hide some).
 
@@ -271,7 +267,6 @@ interface ColumnPickerProps<Row> {
 - A design decides: a row with its handle, the line where a dragged one lands (`target` with `edge`), the one that is
   dragged.
 - Kit page: complete, each state in a scene, because the list is in a layer.
-- Tests that are there: hides and orders columns, and gives everything back.
 - Left out: search in the columns: 24 can be read. Freezing is in the menu of a column.
 
 ### 5.3 BulkActionBar
@@ -294,14 +289,14 @@ interface BulkActionBarProps extends Omit<React.ComponentProps<'div'>, 'children
 - Slots: `bulk-action-bar`, `bulk-action-bar-count`, `bulk-action-bar-actions`.
 - Axes: `placement` floating, inline (the first is the default). States: none.
 - Behaviour: `elsewhere` says how many of the chosen ones the filter hides now. What has no room goes into a menu, as in
-  `Toolbar`. When the bar goes away while the focus is in it, the focus does not fall to the page.
+  `Toolbar`. When the bar goes away while the focus is in it, the focus does not fall to the page, and neither when "Select
+  all" goes away. On a phone the actions go below the number.
 - Keyboard and screen reader: a `group` with the number as its name, and the actions in a `Toolbar`. The list itself
   says the number when it changes, so it is not heard twice.
 - The same everywhere: floating: it sticks to the end of the list, in the middle, above the rows.
 - A design decides: the ground, edge and shadow of `floating` against `inline`, and enough contrast for a danger action
   on it. A floating bar lies on rows: it needs an opaque ground.
 - Kit page: complete.
-- Tests that are there: says how many, chooses all, and leaves the focus somewhere when it goes.
 - Left out: the actions themselves, and a dialog that asks: the app writes these.
 
 ### 5.4 FilterBar
@@ -351,15 +346,16 @@ interface Filter {
 - Behaviour: the app only hears whole filters: while people choose a value, nothing changes in the list. A field that an
   app does not have any more is left out. `filtersToText` and `textToFilters` make it short for the address
   (`status.is.late,failed~mass.more.500`), and `passesFilters` applies it to rows in the browser. These three have no
-  React in them, so a server can use them.
+  React in them, so a server can use them. They do not know the fields: an app leaves out the filters of a field that is gone
+  before it asks for rows. A filter without a value says "choose a value". A number is written in the language of the page and
+  kept as data. What `loadItems` found keeps its name in the chip; a value from an address has only its id until then, so
+  give `format`.
 - Keyboard and screen reader: each chip is a `group` with the name of its field. Each part is a button. After a chip
   goes away the focus goes to what stands beside it.
-- The same everywhere: the bar wraps, a long value is cut off, every part is at least as large as a target.
+- The same everywhere: the bar wraps, a long value is cut off first and then a long name, every part is at least as large as a target.
 - A design decides: a chip of four parts that reads as one thing, `open` while its popover is open, `invalid` without
   colour alone, room between the buttons (see part 9).
 - Kit page: complete.
-- Tests that are there: adds a filter, and tells the app only when it is whole; changes how a filter compares, and takes
-  it away.
 - Left out: "or" between filters, groups of filters, dates (there is no `DateField` yet: `editor` takes one).
 
 ### 5.5 SavedViews
@@ -397,12 +393,11 @@ interface SavedView {
 - Behaviour: save, save as a new one, back to what was saved, rename, share, move and delete are in one menu, and only
   those that the app has a function for. A `fixed` view cannot be changed.
 - Keyboard and screen reader: a `group` of buttons, the one that is on has `aria-current`. The name is asked in a
-  popover with a form.
-- The same everywhere: the views scroll sideways on a phone, and the menu stays in view.
+  popover with a form, at the button of the menu, and that button has the focus afterwards. Where a view went is said.
+- The same everywhere: the view that is on is scrolled into sight. The views scroll sideways on a phone, and the menu stays in view.
 - A design decides: the view that is on, also in forced colours, the number, and the mark that it has changes: a dot
   alone is not enough.
 - Kit page: complete.
-- Tests that are there: chooses a view, and saves what people see under a new name.
 - Left out: dragging a view: the menu moves it, and this keeps the package for dragging out of the main entry.
   `TabLinks` are for pages, not for views.
 
@@ -437,12 +432,15 @@ interface DisplayValue {
 - Slots: `display-options`, `display-options-row`, `display-options-label`, `display-options-properties`.
 - No axes. States: none.
 - Keyboard and screen reader: a `dialog` with a name for each row. All controls in it are components that exist.
+- The same everywhere: a control stands beside its label, and below it when there is no room.
 - A design decides: the rows, their labels, and the properties as small `Tag`s.
 - Kit page: complete.
-- Tests that are there: changes the layout, the groups, the order and what shows.
 - Left out: free fields of the app: it is a `Popover`, so an app can write its own.
 
 ## 6. Group B: lists, trees and panes
+
+**The behaviour is done.** What is left is the look in each design. `forced-panes.test.tsx` asks for it with pixels: chosen,
+`current`, `unread`, where something lands, the bar of a count and the line between panes. It fails until the looks are there.
 
 ### 6.1 List
 
@@ -504,9 +502,11 @@ interface ListGroups<Item> {
 - Behaviour: groups can close (`open` has their names). `renderItem` gives data and not elements, so that every list has
   the same lines and a design can place them. Without boxes the keys choose (as in mail beside a message), with `boxes`
   they only move and a press opens. `holdPlace` keeps what people read in its place when items come above it. `follow`
-  stays at the end, for a conversation.
+  starts at the end and stays there, for a conversation; the keys start at the last row too. With one of these two only the
+  rows on the screen are in the page, also of a short list. When the button "Load more" goes away, the keys go on at the
+  last row. A press does not open a row when people mark its words to copy them.
 - Keyboard and screen reader: one stop for Tab. Up, Down, PageUp, PageDown, Home, End. Shift chooses a range, Ctrl or
-  Command with a press one more, Mod+A all, Space one, Enter opens. How many are chosen is said, from two on where the
+  Command with a press one more, Mod+A all (also from the name of a group), Space one, Enter opens. With boxes Escape gives the choice up. How many are chosen is said, from two on where the
   keys choose. Typing goes to an item only with `getText`: in mail a letter is a command. It is a `grid` with one cell
   in a row, because rows have buttons, which a `listbox` may not have; a `treegrid` when groups can close. "Unread" is
   said as a word.
@@ -514,12 +514,8 @@ interface ListGroups<Item> {
 - A design decides: the mark of `unread`, which must not be only a colour or only a weight; `current` beside `selected`;
   actions that show on hover must also show with the focus and with a finger.
 - Kit page: complete.
-- Tests that are there: has only the rows on the screen, and keeps the focus when people scroll away; chooses what the
-  keys go to, and more with Shift; gives the focus to the row that takes the place of a row that is gone; closes a
-  group, and says which rows nobody can choose; is a tree of rows when groups can close, because only there a row can
-  say that it is open.
-- Still to make by the group: tests for `holdPlace`, `follow`, `more` and actions in a row. Rows of the same height need
-  no measuring; a list of 50,000 with three lines is not measured yet.
+- Speed: a list of 50,000 with three lines and `holdPlace`: 8 ms for a step of scrolling and 3 ms for a key (VERIFIED in
+  Chromium, React for development, no looks yet, on a busy computer, so upper limits).
 - Left out: swiping (the actions are buttons), names of groups that stay in view.
 
 ### 6.2 Tree
@@ -575,19 +571,17 @@ interface TreeMove<Item> {
   design may ignore: `index`, `fill`, `pressable`.
 - Behaviour: children can come later (`loadChildren`): asked once, with a signal, and when it fails the row says so and
   people can ask again. People move things in three ways that do the same: dragging, the menu of the handle, and Alt
-  with the arrows. Nothing can go into itself. A closed branch opens when something is moved into it with the menu.
+  with the arrows. Nothing can go into itself. A closed branch opens when something is moved into it with the menu,
+  and when people hold something over it for 0.7 seconds. The menu has only branches where `canMove` lets it go.
 - Keyboard and screen reader: one stop for Tab. Right opens or goes to the first child, Left closes or goes to the
-  parent, both mirrored. Letters go to a name. Alt+Up and Alt+Down move, also out of a branch. It is a `treegrid` with
+  parent, both mirrored. Letters go to a name. Alt+Up and Alt+Down move, and at the first
+  and the last place of a branch out of it. It is a `treegrid` with
   levels. "Gate A: place 2 of 3" is said after each move.
 - The same everywhere: one step in for each level, the button that opens, the handle.
-- A design decides: a line in `tree-indent` if the design has one, where a dragged one lands (`edge` before, after,
+- A design decides: a line in `tree-indent` if the design has one (there is one for each level above, and none in
+  the room that a row without a button has), where a dragged one lands (`edge` before, after,
   inside), `nav` as in a `Sidebar`.
 - Kit page: complete.
-- Tests that are there: opens and closes with the arrows, also from right to left; moves with Alt and the arrows, says
-  where, and keeps the focus; has a menu that does the same as dragging; drags into another branch, and never into
-  itself; asks once for children, and again when they did not come.
-- Still to make by the group: opening a closed branch after a moment while something is dragged over it, and tests for
-  that.
 - Left out: changing a name in place, dragging several at once, dragging between two trees.
 
 ### 6.3 SortableList
@@ -612,13 +606,11 @@ interface SortableListProps<Item> extends Omit<React.ComponentProps<'ul'>, 'chil
 - Axes: `orientation` vertical, horizontal (the first is the default). States: hover, focus, dragging, target, disabled.
   Attributes that need a look: `edge` before, after.
 - Behaviour: nothing moves until the app gives the items back in their new order. An item that cannot move has no
-  handle, and others can go around it.
+  handle, and others can go around it. A button in an item may take the item away: the focus goes on to the next one.
 - Keyboard and screen reader: it stays a `list`. The handle is a button: a press opens a menu with up, down, first and
   last; Alt with the arrows moves it. The focus stays on the handle, and the new place is said.
 - A design decides: the item that is dragged, the line where it lands, the handle at rest and under the pointer.
 - Kit page: complete.
-- Tests that are there: moves with Alt and an arrow, says where, and keeps the focus; goes the other way from right to
-  left; moves with the menu, and by dragging the handle.
 - Left out: dragging between lists: that is a board.
 
 ### 6.4 SplitView
@@ -663,21 +655,17 @@ interface SplitLayout {
 - Axes: `orientation` horizontal, vertical (the first is the default). States: hover, active, focus, dragging.
   Attributes that a design may ignore: `size`, `shown`, `folded`, `side`.
 - Behaviour: exactly one pane has no `size`, and takes the room that is left. `storageKey` remembers the sizes in the
-  browser; what it finds there is checked. Below 640 px of its own width one pane shows at a time, with a way back;
+  browser; what it finds there is checked. The pane without a `size` keeps its `min` (160, or 80 below each other), so
+  nobody can push it away, and in a small window the others become smaller. Below 640 px of its own width one pane shows at a time, with a way back;
   `shown` is for the address. The size is set through the CSSOM, so a strict content policy does not block it and the
   HTML of a server has no `style`.
 - Keyboard and screen reader: each pane is a region with a name. The line is a `separator` with a value in pixels:
   arrows, Home, End, Enter folds a `collapsible` pane, a double press gives the size of the design back. When the pane
-  with the focus goes away on a phone, the next one gets it.
+  with the focus goes away, on a phone or because the app folds it, another one gets it.
 - The same everywhere: all of the layout, one pane on a phone, and room on both sides of the line to take hold of it: 4
   px, and 12 px for a finger.
 - A design decides: the line in all its states, also in forced colours; the room in a pane that is not `flush`.
 - Kit page: complete.
-- Tests that are there: changes a size with the keys, within its limits, and folds with Enter; remembers the sizes, and
-  does not fail on something else under that name; shows one pane at a time where there is little room, with a way back;
-  has no style in the HTML of a server, which a strict content policy blocks.
-- Still to make by the group: the limits of a pane do not look at the window: a large one can push the pane that is left
-  to nothing. Tests with a pointer and for `flush` panes.
 - Left out: panes in panes as one value (put a `SplitView` in a pane), sizes in percent.
 
 ### 6.5 SidePanel
@@ -703,13 +691,13 @@ interface SidePanelProps extends Omit<React.ComponentProps<'aside'>, 'title'> {
   `side-panel-body`, `side-panel-footer`.
 - Axes: `side` end, start (the first is the default). States: none. Attributes that a design may ignore: `size`.
 - Behaviour: it takes no focus when it opens: people go on in the list. When they close it from inside, the focus goes
-  back. It has no line to change its size: in a pane of a `SplitView` it takes the size of the pane.
+  back to where they were last, which can be another row than the one that opened it. On a phone `ref`, `id` and the like
+  go to the content of the drawer. It has no line to change its size: in a pane of a `SplitView` it takes the size of the pane.
 - Keyboard and screen reader: an `aside` with its title as the name. Escape in it closes.
 - The same everywhere: only the body scrolls. The title is first in the DOM, then the actions and the cross.
 - A design decides: the edge on the side of the page (`side`), the room, the header. Room between the actions and the
   cross (see part 9).
 - Kit page: complete, with a scene on a phone.
-- Tests that are there: stands beside the page, and gives the focus back when people close it; is a drawer on a phone.
 - Left out: several panels on top of each other, a panel over the page on a middle width.
 
 ### 6.6 StatusBar
@@ -733,11 +721,11 @@ interface StatusBarItemProps extends Omit<React.ComponentProps<typeof BaseButton
 - No axes. States: hover, active, focus, disabled. Attributes that need a look: `pressable`; `tone` neutral, warning,
   danger.
 - Behaviour: an item with `onClick`, or as the trigger of a `Menu`, is a small button; the others are words. What has no
-  room is left out as a whole, the last ones of `start` first.
+  room is left out as a whole, the last ones of each side first, and a button that is left out shows when the keys come to
+  it. One fact that is wider than the bar ends with dots.
 - Keyboard and screen reader: a `group` with a name. It says no changes by itself: news is a `Toast` or a `Banner`.
 - A design decides: the height, the line above it, items that are buttons under the pointer and off, the two tones.
 - Kit page: complete.
-- Tests that are there: has facts that are no buttons, and items that are.
 - Left out: a place of its own in `AppShell`: see decision 9.
 
 ### 6.7 FacetList
@@ -777,15 +765,14 @@ interface FacetChoice {
 - Slots: `facet-list`, `facet-list-group`, `facet-list-title`, `facet-list-values`, `facet-list-value`,
   `facet-list-label`, `facet-list-count`, `facet-list-bar`, `facet-list-exclude`, `facet-list-empty`.
 - No axes. States: hover, focus, selected, struck, loading, disabled.
-- Behaviour: the first `shown` values show, and always those that are on. While counts are on their way the old ones
+- Behaviour: the first `shown` values show, and always those that are on or that people pressed. While counts are on their way the old ones
   stay (`loading`). A value with 0 can still be chosen, and looks as if it is off.
 - Keyboard and screen reader: each facet is a `group` with a heading. A box keeps a value, the button after it leaves it
-  out, and so do = and - on a value. What is left out is struck through, and its button is pressed.
+  out, and so do = and - on a value. What is left out is struck through, and its button is pressed. The button has the icon
+  `exclude`.
 - A design decides: the bar of a count (an element of its own: in forced colours it needs an edge or
   `forced-color-adjust`), a value that is left out, which must not be only a colour.
 - Kit page: complete.
-- Tests that are there: keeps some and leaves some out, with a press and with = and -; shows the first ones, and always
-  those that are on.
 - Left out: two ends of a number: use a `Slider` beside it. Folding a facet: put it in a `Collapsible`.
 
 ## 7. Join: pages that use this
@@ -854,11 +841,95 @@ is an `IconButton`.
    `check-source.test.ts`, and `third-design.test.ts`.
 2. `kit-contract.spec.ts` and `smoke.spec.ts` pass for the 13 kit pages. "Shows every slot, variant and state" and "does not make a
    phone scroll sideways" do already in all six (VERIFIED). What needs a look: visible variants, chosen in forced colours, and
-   room between small buttons ("target-size") in `display-options`, `filter-bar`, `saved-views` and `side-panel`.
+   room between small buttons ("target-size"): 14 tests of `smoke.spec.ts`, `display-options` and `filter-bar` in Cellwork and
+   Cupertino, `facet-list`, `saved-views` and `side-panel` in Cupertino.
 3. Forced colours, with pixels: the chosen row, `current`, the frozen edge, unread, the bar of a count, the line of a `SplitView`.
 4. 320 px and German words for each. Right to left for the table (frozen columns), the tree and the panes.
 5. A finger: open a row, drag a line, a long press for `rowMenu`, a handle. Dragging with a finger is not tested at all yet.
 6. Scrolling and an arrow key in `DataTable` measured again in one design with its looks. Not slower than part 4.
 7. The weight of CSS: 2.4 kB for one component after compression. `table.css` of Pebblework is already close to its own limit.
-8. The coordinator runs WebKit. Look there first at: the focus in virtual rows, `position: sticky` in the foot and in frozen cells
-   of a table with `border-collapse`, dragging, `inert` panes, the room of a scroll bar.
+8. The coordinator runs WebKit. Look there first at: the focus in virtual rows, `position: sticky` in the foot and in frozen cells,
+   dragging, folded panes, the room of a scroll bar.
+
+## 10. What the makers of the looks must know
+
+**State now** (VERIFIED, without looks). `pnpm check` says 177 problems in each design (176 in Lampblack), all "no rule for". Because
+of them these fail, and nothing else does:
+
+| Test | How many | What it asks for |
+|---|---|---|
+| `forced-tables.test.tsx` | 48, 8 in each design | chosen, `current`, the view that is on, `invalid`, where something lands, the edge of a floating bar |
+| `forced-panes.test.tsx` | 72, 12 in each design | chosen, `current`, `unread`, where something lands, the bar of a count, the line between panes |
+| `data-table-columns.test.tsx`, "What stays in view" | 4: only two designs pass now | an opaque ground for `[data-frozen]` and the foot |
+| Tools: "is complete", `check-source`, `third-design` | 8 | that `check` passes |
+
+Do not change these tests to fit a look. The two files with forced colours only run in Chromium.
+
+**What is there already.** `structure.css` has where things stand, what scrolls, what is cut off and the least size of targets. A
+design adds colour, room (`padding`, `gap`), type, lines and motion. Do not set again: `position`, `z-index`, `overflow`, `display` or a
+size where it is set there. If one of them is wrong, say so, because it is wrong for six designs.
+
+**Rules for rows** (`DataTable`, `List`, `Tree`), which are not all in the page:
+
+1. **No `margin` on a row or a group, and no `gap` between rows.** The script measures the box of a row, and does not count a margin: the
+   list would jump while people scroll. Use `padding`, or a border in the row.
+2. **No rule about the neighbour of a row** (`+`, `~`, `:first-child`, `:last-child`): rows stand in parts of four, so it is wrong at
+   each part, and slow. A line between rows is a border of each row. Stripes with `:nth-child(2n)` are right.
+3. **No transition of a height**, and no `:has()` in a cell or a row: rows come and go at each step of scrolling.
+4. A row may have any height. The list measures it.
+
+**The focus: nine places, and `check` asks for only one of them.** Look at each with the keyboard:
+
+| Where | What has the focus |
+|---|---|
+| `DataTable`, a row | `[data-slot='table-row']`. In a `Table` a row never has it, so no design has a look for it yet |
+| a cell | `[data-slot='table-cell']`, also in the head of a row |
+| the name of a group | `[data-slot='data-table-group']` |
+| a row with details | **a `tr` without a slot**: `[data-slot='data-table-detail']` is the cell in it. Write `[data-slot='data-table'] tr:focus-visible` once for all rows |
+| in the head | `table-sort`, `data-table-menu`, `data-table-resizer` |
+| `List`, `Tree` | `list-item`, `list-group`, `tree-item`, and their toggles |
+| `FilterBar`, `SavedViews` | each part of a chip, each view |
+| `SplitView` | `split-view-divider` |
+| `StatusBar` | an item with `pressable` |
+
+**A ring must lie inside.** Cells, names of columns, lists, trees, the row of views and the status bar cut off what is outside them:
+`outline-offset` below zero, or an inset shadow. A shadow is gone in forced colours, so there an `outline` is needed.
+
+**Grounds in a `DataTable`.** `[data-frozen]`, the head and the foot lie on rows. Each needs an opaque ground, and it must be the ground
+of the row that it is in: at rest, `hover`, `data-selected`, `data-current`, `data-popup-open`, `struck`, and each with another. A colour
+that lets the ground through goes on top of an opaque one, as a `background-image` or with `color-mix`. `frozen="edge"` shows a line
+only when the table is `shifted`.
+
+**Several states on one row.** These come together in the pages of part 7, and people must see each of them: `selected` with `current`,
+`unread` with `selected`, `current` with the focus, and `target` on a chosen row. In forced colours too: the tests look at one state at
+a time, so nobody tests them together. `selected` gives new values to the public text, status and border tokens, as in `table.css`.
+
+**Small things that are easy to miss.**
+
+- The sort button and the menu share the head of a column, and the menu always shows. If a design gives `table-sort` a negative margin
+  or a wider box, its `max-inline-size` must leave `--ui-target-size` for the menu. `table.css` of Lampblack does this.
+- `data-table-problem` hangs below its cell, over other rows: it is a layer and needs a ground, an edge and a shadow.
+- `tree-indent` stands once for each level above. The room of a row without a button is a `span` without a slot, so no line is drawn there.
+- `list-item-actions` and `tree-actions` that show with the pointer must also show with the focus in the row, while a menu of them is open,
+  and on `(hover: none)`. Hide the buttons in them (`> *`) and not the slot: the button itself has `data-popup-open`, so no `:has()` is
+  needed. With `opacity`, never with `display`: the keyboard must find them, and the words beside them must not jump.
+- `facet-list-bar` has only its width. The design gives its height and colour. It is an element, so give it a border or
+  `forced-color-adjust: none` in forced colours.
+- `split-view-divider` has no size: without one it is not there. Its `::after` is the place to take hold of, 4 px wider on each side, and
+  12 px for a finger. Draw with `::before`.
+- A chip of a filter: its parts stand against each other. The room between two chips, and between small buttons in `display-options`,
+  `facet-list`, `saved-views` and `side-panel`, comes from the design. `smoke.spec.ts` asks for it ("target-size").
+- `decrease` is the half of a stepper in Cupertino, and `noAccess` is a lock. For "leave out" use `exclude`.
+- The words of these states are there for people who hear the page: "Unread", the reason of a struck row, "Show more". A design never
+  brings them into sight.
+
+**The weight.** `budget.ts` gives a component 2,400 bytes alone after compression, and 525 for each one in the whole. `data-table.css`
+does not repeat `table.css`. `pnpm build` says when it is too much.
+
+**In this order for each design:** `data-table`, `list`, `tree` with `sortable-list` and `column-picker` (one line where things land, for
+all of them), `filter-bar` with `saved-views`, `split-view` with `side-panel` and `status-bar`, `facet-list`, `bulk-action-bar`,
+`display-options`. After each one: `pnpm check <id>`, its kit page in `/compare?page=kit/<name>` in light and dark, forced
+colours, 320 px, right to left. At the end `kit-contract` and `smoke` for the 13 kit pages.
+
+**Known, and not repaired:** in a small window where panes are squeezed, dragging one gives a few pixels back to another. The
+limits of a pane do not look at the window. An app that refuses a move still hears "place 2 of 3" said.

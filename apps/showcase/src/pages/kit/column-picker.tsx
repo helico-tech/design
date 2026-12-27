@@ -45,6 +45,17 @@ function InLayer({ look }: { look: string }): React.ReactElement | null {
 
 export const scenes = {
   open: () => <Picker defaultOpen />,
+  german: () => (
+    <ColumnPicker
+      defaultOpen
+      columns={[
+        { id: 'name', header: 'Rechnungsempfänger', cell: () => null },
+        { id: 'tax', header: 'Umsatzsteueridentifikationsnummer der Gesellschaft', cell: () => null },
+      ]}
+      value={{}}
+      onValueChange={() => undefined}
+    />
+  ),
   hover: () => <InLayer look="hover" />,
   dragging: () => <InLayer look="dragging" />,
   before: () => <InLayer look="before" />,

@@ -3,19 +3,23 @@
 // The roles look as if they say nothing new. On a phone the rows are blocks, and for a browser a block is no row any more.
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */
 
+import { mergeProps } from '@base-ui/react/merge-props';
 import * as React from 'react';
-import { Button } from '../button/button';
 import { Checkbox } from '../checkbox/checkbox';
 import { ContextMenu } from '../context-menu/context-menu';
 import { everything, hasId, type IdSet, nothing, withIds } from '../core/id-set';
 import { type DetailLine, type GroupLine, type Line, makeLines } from '../core/lines';
 import { numberFormatter, useLocale } from '../core/locale';
+import { useMoved } from '../core/drag-handle';
+import { MoreButton } from '../core/more-button';
 import { useOneTabStop } from '../core/one-tab-stop';
+import { type DropPlace, moveBeside } from '../core/order';
 import { sortedBy } from '../core/sort-rows';
 import type { StatusProps } from '../core/status';
 import { SelectionStatus } from '../core/selection-status';
 import { useChoice } from '../core/use-choice';
 import { useControlled } from '../core/use-controlled';
+import { useDragLines } from '../core/use-drag-lines';
 import { useElementWidth } from '../core/use-element-width';
 import { useHydrated } from '../core/use-hydrated';
 import { type LinePlace, useLineFocus } from '../core/use-line-focus';
@@ -27,10 +31,12 @@ import { EmptyState } from '../empty-state/empty-state';
 import { Icon } from '../icons/icon';
 import { Skeleton } from '../skeleton/skeleton';
 import { pressedRow, type TableSort } from '../table/table';
+import { cellFields } from './cell-editor';
 import { type ColumnActions, ColumnHead } from './column-head';
 import {
   type ColumnState,
   type DataTableColumn,
+  lastFrozen,
   moveColumn,
   nameColumnOf,
   orderColumns,
@@ -66,6 +72,7 @@ export interface DataTableProps<Row> extends Omit<React.ComponentProps<'div'>, '
   label: string;
   /** The same array between renders, or every row is drawn again. */
   columns: readonly DataTableColumn<Row>[];
+  /** On paper all of them come out up to 1,000, and of more only those on the screen: then offer a file too. */
   rows: readonly Row[];
   getRowId: (row: Row) => string;
 
@@ -110,7 +117,10 @@ export interface DataTableProps<Row> extends Omit<React.ComponentProps<'div'>, '
   /** For rows that are late, wrong or cancelled. */
   rowStatus?: (row: Row) => StatusProps | undefined;
 
-  /** A cell of a column with `edit` got another value. Return why it cannot be saved, or nothing when it is. */
+  /**
+   * A cell of a column with `edit` got another value. Return why it cannot be saved, or nothing when it is. While a promise is
+   * on its way people can change another cell, and then the reason is not shown here: tell it in a `Toast` too.
+   */
   onCellEdit?: (row: Row, column: string, value: string) => Promise<string | void> | string | void;
 
   /** Leave it out for the row of the density. */
@@ -140,13 +150,13 @@ const boxColumn = 44;
 const nearEnd = 20;
 
 /** The first render of a server and of the browser must be the same, so nothing here reads the window. */
-function useIsBlocks(grid: HTMLElement | null, width: number | null): boolean {
+function useIsBlocks(grid: HTMLElement | null, width: number | null, narrow: string): boolean {
   const [isBlocks, setIsBlocks] = React.useState(false);
   React.useLayoutEffect(() => {
     // `structure.css` decides at which width, in one place.
     // oxlint-disable-next-line react/set-state-in-effect
     if (grid && width !== null) setIsBlocks(getComputedStyle(grid).display === 'block');
-  }, [grid, width]);
+  }, [grid, width, narrow]);
   return isBlocks;
 }
 
@@ -156,6 +166,8 @@ function useFrozenColumns(root: HTMLElement | null, scroller: HTMLElement | null
     if (!root) return;
     const list = offsets.split(' ');
     for (const [index, offset] of list.entries()) root.style.setProperty(`--ui-frozen-${index}`, `${offset}px`);
+    // The last one is where the columns begin that do not stay.
+    root.style.setProperty('--ui-frozen-room', `${list.at(-1)}px`);
   }, [root, offsets]);
   React.useLayoutEffect(() => {
     if (!root || !scroller) return;
@@ -250,9 +262,10 @@ function useEdit<Row>(
   onCellEdit: DataTableProps<Row>['onCellEdit'],
 ): { edit: OpenEdit | null; start: (row: Row, column: DataTableColumn<Row>) => void } & Pick<
   RowActions<Row>,
-  'cancelEdit' | 'save'
+  'cancelEdit' | 'keepDraft' | 'lastDraft' | 'save'
 > {
   const [edit, setEdit] = React.useState<OpenEdit | null>(null);
+  const draft = React.useRef<string | null>(null);
   const asked = React.useRef(0);
   const finish = (number: number, key: string, column: string, value: string, problem: string | void): void => {
     if (number !== asked.current) return;
@@ -260,8 +273,14 @@ function useEdit<Row>(
   };
   return {
     edit,
+    keepDraft: (value) => {
+      draft.current = value;
+    },
+    lastDraft: () => draft.current,
     start: (row, column) => {
+      if (edit?.key === getRowId(row) && edit.column === column.id) return;
       asked.current += 1;
+      draft.current = null;
       const value = column.edit?.value(row) ?? '';
       setEdit({ key: getRowId(row), column: column.id, value, problem: undefined, isSaving: false });
     },
@@ -290,18 +309,6 @@ function useEdit<Row>(
       );
     },
   };
-}
-
-function pressRow(event: React.MouseEvent<HTMLElement>): void {
-  const row = pressedRow(event);
-  const link = row?.querySelector<HTMLElement>('[data-slot="table-link"]');
-  if (!row || !link) return;
-  const { ctrlKey, metaKey, shiftKey, altKey } = event;
-  if (link instanceof HTMLAnchorElement && (ctrlKey || metaKey || shiftKey || event.type === 'auxclick')) {
-    window.open(link.href, '_blank', 'noopener');
-    return;
-  }
-  link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey, altKey }));
 }
 
 /**
@@ -353,6 +360,7 @@ export function DataTable<Row>({
   const { direction, strings } = useDesign();
   const locale = useLocale();
   const hydrated = useHydrated();
+  const selectId = React.useId();
   const [root, setRoot] = useOwnElement(ref);
   const [scroller, setScroller] = React.useState<HTMLElement | null>(null);
   const [grid, setGrid] = React.useState<HTMLElement | null>(null);
@@ -370,8 +378,8 @@ export function DataTable<Row>({
 
   const [state, setState] = useControlled(columnStateProp, defaultColumnState ?? asGiven, onColumnStateChange);
   const width = useElementWidth(scroller);
-  const isBlocks = useIsBlocks(grid, width);
-  const { order, hidden, sizes, frozen: frozenTo } = state;
+  const isBlocks = useIsBlocks(grid, width, narrow);
+  const { order, hidden, sizes } = state;
   const nameColumn = nameColumnOf(columns);
   // Not from the sizes, or every row would be drawn again while people drag an edge.
   const shown = React.useMemo(
@@ -383,9 +391,10 @@ export function DataTable<Row>({
   );
   const hasBoxes = selectable !== false;
   const boxes = hasBoxes ? 1 : 0;
+  const keepsTo = lastFrozen(columns, shown, state);
   const sized = sizeColumns(
     shown,
-    { ...(sizes && { sizes }), ...(frozenTo !== undefined && { frozen: frozenTo }) },
+    { ...(sizes && { sizes }), ...(keepsTo !== undefined && { frozen: keepsTo }) },
     width === null ? null : width - boxes * boxColumn,
   );
   const frozen = sized.frozen === 0 ? 0 : sized.frozen + boxes;
@@ -487,14 +496,15 @@ export function DataTable<Row>({
     }
     if (key !== 'Enter' && key !== 'F2') return false;
     const column = cell === null ? undefined : shown[cell - boxes];
-    if (column?.edit) {
+    const isEdited = editing.edit?.key === line.key && editing.edit.column === column?.id;
+    if (column?.edit && !isEdited) {
       editing.start(line.row, column);
       return true;
     }
     if (cell !== null) {
       const control = event.currentTarget
         .querySelector(`[data-index="${index}"] > [aria-colindex="${cell + 1}"]`)
-        ?.querySelector<HTMLElement>('a[href], button, input, select, textarea, [role="checkbox"]');
+        ?.querySelector<HTMLElement>(`a[href], [role="checkbox"], ${cellFields}`);
       if (control) {
         control.focus();
         return true;
@@ -524,7 +534,7 @@ export function DataTable<Row>({
     onMove: (index, { extend }) => {
       const line = lines[index];
       if (!hasBoxes || line?.kind !== 'row') return;
-      if (extend) choice.choose(line.key, 'range');
+      if (extend) choice.choose(line.key, 'range', keyAt(place.index));
       else choice.startAt(line.key);
     },
   });
@@ -558,6 +568,8 @@ export function DataTable<Row>({
     press: (row: Row, event: React.MouseEvent) => onRowPress?.(row, event),
     save: editing.save,
     cancelEdit: editing.cancelEdit,
+    keepDraft: editing.keepDraft,
+    lastDraft: editing.lastDraft,
   };
   const latestRef = React.useRef(latest);
   React.useLayoutEffect(() => {
@@ -573,12 +585,36 @@ export function DataTable<Row>({
       press: (...given) => latestRef.current.press(...given),
       save: (...given) => latestRef.current.save(...given),
       cancelEdit: () => latestRef.current.cancelEdit(),
+      keepDraft: (...given) => latestRef.current.keepDraft(...given),
+      lastDraft: () => latestRef.current.lastDraft(),
     }),
     [register, measure],
   );
 
   const headKeys = useOneTabStop(head, direction);
   const allIds = orderColumns(columns, order).map(({ id }) => id);
+  const moved = useMoved();
+  const reorder = (id: string, next: readonly string[]): void => {
+    if (next.every((one, index) => one === allIds[index])) return;
+    setState({ ...state, order: next });
+    const ids = next.filter((one) => shown.some((column) => column.id === one));
+    moved.say(columns.find((column) => column.id === id)?.header ?? id, ids.indexOf(id) + 1, ids.length);
+  };
+  const dragging = useDragLines({
+    root: head,
+    orientation: 'horizontal',
+    direction,
+    onDrop: (id: string, to: DropPlace) => reorder(id, moveBeside(allIds, id, to)),
+  });
+  /** The menu that people pressed goes away with its column. */
+  const hiddenAt = React.useRef<number | null>(null);
+  React.useLayoutEffect(() => {
+    const index = hiddenAt.current;
+    hiddenAt.current = null;
+    if (index === null || !head) return;
+    const menus = head.querySelectorAll<HTMLElement>('[data-slot="data-table-menu"]');
+    menus[Math.min(index, menus.length - 1)]?.focus();
+  });
   const columnActions: ColumnActions = {
     sort: setSort,
     resize: (id, size) => {
@@ -587,8 +623,11 @@ export function DataTable<Row>({
       else next[id] = size;
       setState({ ...state, sizes: next });
     },
-    move: (id, step) => setState({ ...state, order: moveColumn(allIds, id, step, hidden) }),
-    hide: (id) => setState({ ...state, hidden: [...(hidden ?? []), id] }),
+    move: (id, step) => reorder(id, moveColumn(allIds, id, step, hidden)),
+    hide: (id) => {
+      hiddenAt.current = shown.findIndex((column) => column.id === id);
+      setState({ ...state, hidden: [...(hidden ?? []), id] });
+    },
     freeze: (id) => setState({ ...state, frozen: id }),
   };
 
@@ -628,6 +667,7 @@ export function DataTable<Row>({
       );
     }
     const status = rowStatus?.(line.row);
+    const canBeChosen = hasBoxes && canChoose(line.row);
     return (
       <MemoDataTableRow
         key={line.key}
@@ -637,8 +677,10 @@ export function DataTable<Row>({
         frozen={frozen}
         isTree={isTree}
         hasBoxes={hasBoxes}
-        canChoose={hasBoxes && canChoose(line.row)}
-        isChosen={hasBoxes && hasId(selection, line.key)}
+        selectId={selectId}
+        canChoose={canBeChosen}
+        // "All" is not about a row that nobody can choose.
+        isChosen={canBeChosen && hasId(selection, line.key)}
         isCurrent={line.key === current}
         isMenuOpen={menu?.open === true && menu.key === line.key}
         activeCell={isActive ? place.cell : undefined}
@@ -690,10 +732,7 @@ export function DataTable<Row>({
             data-slot="data-table-more"
             data-loading={more === 'loading' ? '' : undefined}
           >
-            {more === 'failed' ? <span role="alert">{strings.loadFailed}</span> : null}
-            <Button size="sm" loading={more === 'loading'} onClick={() => onMore?.()}>
-              {more === 'failed' ? strings.retry : strings.loadMore}
-            </Button>
+            <MoreButton state={more} onMore={onMore} onFocusLost={() => moveTo(lines.length - 1)} />
           </td>
         </tr>
       ) : null}
@@ -723,14 +762,35 @@ export function DataTable<Row>({
       {otherRows}
     </tbody>
   );
+  /** A press beside the name is a press on the name. */
+  const pressRow = (event: React.MouseEvent<HTMLElement>): void => {
+    // A press on a cell that people can change is the first half of a double press.
+    if (event.target instanceof Element && event.target.closest('[data-editable]')) return;
+    const element = pressedRow(event);
+    const link = element?.querySelector<HTMLElement>('[data-slot="table-link"]');
+    const line = lines[Number(element?.getAttribute('data-index') ?? -1)];
+    if (!link || line?.kind !== 'row') return;
+    const { ctrlKey, metaKey, shiftKey, altKey } = event;
+    if (link instanceof HTMLAnchorElement && (ctrlKey || metaKey || shiftKey || event.type === 'auxclick')) {
+      // As in a `Table`: Firefox only opens a tab for a click of a person, and not for the one below.
+      if (event.type === 'click') onRowPress?.(line.row, event);
+      if (!event.defaultPrevented) window.open(link.href, '_blank', 'noopener');
+      return;
+    }
+    link.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey, metaKey, shiftKey, altKey }),
+    );
+  };
   // On the table and not on its body, because that is in parts. All of them look for the row themselves.
   const rowProps: React.ComponentProps<'table'> = {
-    ...handlers,
     onClick: rowHref || onRowPress ? pressRow : undefined,
     onMouseDown: rowHref ? (event) => event.button === 1 && pressedRow(event) && event.preventDefault() : undefined,
     onAuxClick: rowHref ? (event) => event.button === 1 && pressRow(event) : undefined,
     onDoubleClick: (event) => {
-      const cell = event.target instanceof Element ? event.target.closest('[data-editable]') : null;
+      const { target } = event;
+      // In the field this chooses a word.
+      if (!(target instanceof Element) || target.closest('[data-slot="data-table-editor"]')) return;
+      const cell = target.closest('[data-editable]');
       const line = lines[Number(cell?.parentElement?.getAttribute('data-index') ?? -1)];
       const column = shown[Number(cell?.getAttribute('aria-colindex') ?? 0) - 1 - boxes];
       if (line?.kind === 'row' && column?.edit) editing.start(line.row, column);
@@ -746,6 +806,7 @@ export function DataTable<Row>({
     ) : (
       table
     );
+  const hasAll = total === undefined || total === rows.length;
   const hasFooter = shown.some(({ footer }) => footer) && lines.length > 0;
 
   // On the box around the table nobody would hear it.
@@ -754,7 +815,7 @@ export function DataTable<Row>({
 
   return (
     <div
-      {...around}
+      {...mergeProps<'div'>(handlers, around)}
       ref={setRoot}
       data-slot="data-table"
       data-lines={linesLook}
@@ -763,6 +824,12 @@ export function DataTable<Row>({
       data-empty={lines.length === 0 && !loading ? '' : undefined}
     >
       <SelectionStatus selection={hasBoxes ? selection : nothing} total={total ?? choosable.length} loading={loading} />
+      {moved.region}
+      {hasBoxes ? (
+        <span id={selectId} hidden>
+          {strings.selectRow}
+        </span>
+      ) : null}
       <div
         ref={setScroller}
         // Gets the focus when the last row goes away.
@@ -784,7 +851,8 @@ export function DataTable<Row>({
             aria-label={label}
             {...said}
             aria-busy={loading || undefined}
-            aria-rowcount={(total ?? lines.length) + 1}
+            // Groups and details are rows too. Nobody knows how many the rest will have, and -1 says so.
+            aria-rowcount={hasAll ? lines.length + 1 : isTree ? -1 : total + 1}
             aria-colcount={span}
             aria-multiselectable={hasBoxes || undefined}
           >
@@ -827,6 +895,7 @@ export function DataTable<Row>({
                     isName={column === nameColumn}
                     sort={sort}
                     actions={columnActions}
+                    dragging={isBlocks ? null : dragging}
                   />
                 ))}
               </tr>

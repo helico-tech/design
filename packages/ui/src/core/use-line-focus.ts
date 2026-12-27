@@ -17,6 +17,8 @@ export interface LineFocusOptions {
   direction: 'ltr' | 'rtl';
   /** Around the lines. */
   scroller: HTMLElement | null;
+  /** The first tab stop is the last line, for a list that is read from its end. */
+  startsAtEnd?: boolean;
   /**
    * What people type to go to a line. Leave it out when single letters do something else, such as E for archive. Without a
    * choice of the app nobody expects both.
@@ -57,13 +59,14 @@ export function useLineFocus({
   cells = 0,
   direction,
   scroller,
+  startsAtEnd = false,
   textAt,
   onKey,
   onMove,
 }: LineFocusOptions): LineFocus {
   const [active, setActive] = React.useState<{ key: string | undefined } & LinePlace>({
     key: undefined,
-    index: 0,
+    index: startsAtEnd ? Infinity : 0,
     cell: null,
   });
   const elements = React.useRef(new Map<string, HTMLElement>());
@@ -87,7 +90,8 @@ export function useLineFocus({
 
   /** Whether the focus was in here. React takes a line away without a word about it. */
   const hadFocus = React.useRef(false);
-  const wanted = React.useRef(false);
+  /** The line that must get the focus. It is there only in the next render. */
+  const wanted = React.useRef<string | null>(null);
   const arrival = React.useRef({ time: -Infinity, top: 0 });
   const focusOf = (line: HTMLElement): HTMLElement =>
     (cell === null ? null : line.querySelector<HTMLElement>(`:scope > [aria-colindex="${cell + 1}"]`)) ?? line;
@@ -96,7 +100,7 @@ export function useLineFocus({
     const line = activeKey === undefined ? undefined : elements.current.get(activeKey);
     const focused = document.activeElement;
     const isLost = hadFocus.current && (focused === null || focused === document.body);
-    if ((wanted.current || isLost) && line) {
+    if (line && (wanted.current === null ? isLost : wanted.current === activeKey)) {
       const target = focusOf(line);
       // Not `focus()` alone: it puts the line in the middle, and that makes every step a jump.
       target.focus({ preventScroll: true });
@@ -114,7 +118,7 @@ export function useLineFocus({
     } else if (isLost && count === 0) {
       scroller?.focus({ preventScroll: true });
     }
-    wanted.current = false;
+    if (wanted.current === active.key) wanted.current = null;
     for (const [key, element] of elements.current) {
       if (key === activeKey) giveTabStops(element);
       else takeTabStops(element);
@@ -122,7 +126,7 @@ export function useLineFocus({
   });
 
   const moveTo = (next: number, nextCell: number | null = cell): void => {
-    wanted.current = true;
+    wanted.current = keyAt(next);
     setActive({ key: keyAt(next), index: next, cell: nextCell });
   };
   const typing = React.useRef({ text: '', time: -Infinity });
@@ -203,7 +207,8 @@ export function useLineFocus({
           // A control in the line does not change where the keys are in it.
           const isInside = target !== element && own === null && key === activeKey;
           const inCell = isInside ? cell : own === null ? null : Number(own) - 1;
-          if (key === activeKey && inCell === cell) return;
+          // By its name, or the keys go to another line when one comes above it.
+          if (key === active.key && inCell === cell) return;
           let place = index;
           while (place < count && keyAt(place) !== key) place += 1;
           if (place === count) place = 0;

@@ -34,6 +34,21 @@ export default function StatusBarKit(): React.ReactElement {
       <Panel title="Too narrow for all of it">
         <Specimen width={320}>{bar}</Specimen>
       </Panel>
+      <Panel title="German, in 320 pixels" note="Go through it with Tab: what has no room shows then.">
+        <Specimen width={320} lang="de">
+          <StatusBar
+            start={
+              <>
+                <StatusBarItem icon={<StatusIcon status="ok" />}>Verbunden</StatusBarItem>
+                <StatusBarItem onClick={nothing}>Zweihundertvierzehn Kundinnen</StatusBarItem>
+                <StatusBarItem tone="warning" onClick={nothing}>
+                  Drei Überfahrten verspätet
+                </StatusBarItem>
+              </>
+            }
+          />
+        </Specimen>
+      </Panel>
       <Matrix title="States of a control" rows={['neutral', 'warning', 'danger'] as const} columns={looks}>
         {(tone, look) => (
           <StatusBar

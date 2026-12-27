@@ -1,4 +1,4 @@
-import { Button, IconButton, SidePanel, Text } from '@helico-tech/ui';
+import { Button, DescriptionList, IconButton, SidePanel, Text } from '@helico-tech/ui';
 import { Copy } from 'lucide-react';
 import { Panel, Specimen } from '../../kit/matrix';
 import { Scene } from '../../kit/scene';
@@ -11,7 +11,16 @@ const shared = {
   description: 'In the harbour of Veldhaven',
   actions: <IconButton label="Copy the name" icon={<Copy />} size="sm" />,
   footer: <Button variant="primary">Save</Button>,
-  children: <Text>Built in 2014, for 640 people and 120 cars.</Text>,
+  children: (
+    <DescriptionList
+      items={[
+        { label: 'Built', value: '2014' },
+        { label: 'People', value: '640' },
+        { label: 'Cars', value: '120' },
+        { label: 'Captain', value: 'Ines Achterberg' },
+      ]}
+    />
+  ),
 } as const;
 
 export default function SidePanelKit(): React.ReactElement {
@@ -31,6 +40,30 @@ export default function SidePanelKit(): React.ReactElement {
           </Specimen>
         </Panel>
       ))}
+      <Panel title="Only a title and words">
+        <Specimen width={320}>
+          <SidePanel open onClose={nothing} title="South quay" size="lg">
+            <Text>Closed until Thursday: the crane is broken.</Text>
+          </SidePanel>
+        </Specimen>
+      </Panel>
+      <Panel title="German, in 320 pixels">
+        <Specimen width={320} height={420} lang="de">
+          <SidePanel
+            {...shared}
+            size="lg"
+            title="Rettungswestenaufbewahrungsraum"
+            description="Zuletzt überprüft von der Schifffahrtssicherheitsbehörde"
+            actions={<IconButton label="Namen kopieren" icon={<Copy />} size="sm" />}
+            footer={
+              <>
+                <Button>Zurücksetzen und verwerfen</Button>
+                <Button variant="primary">Änderungen speichern</Button>
+              </>
+            }
+          />
+        </Specimen>
+      </Panel>
       <Panel title="On a phone it is a drawer">
         <Scene id="side-panel/phone" height={640} width={390} />
       </Panel>

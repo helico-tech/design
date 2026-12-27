@@ -1,4 +1,4 @@
-import { EmptyState, IconButton, only } from '@helico-tech/ui';
+import { EmptyState, everything, IconButton, only } from '@helico-tech/ui';
 import { Tree, type TreeProps } from '@helico-tech/ui/tree';
 import { Copy, Folder, MapPin } from 'lucide-react';
 import * as React from 'react';
@@ -26,6 +26,29 @@ function Places(props: Partial<Omit<TreeProps<Place>, 'ref'>>): React.ReactEleme
     />
   );
 }
+
+/** Deep, and with words that do not break. */
+const deep: readonly Place[] = [
+  {
+    id: 'hafen',
+    name: 'Hafenbetriebsgesellschaft',
+    children: [
+      {
+        id: 'anlage',
+        name: 'Containerverladeanlage Nord',
+        children: [
+          {
+            id: 'halle',
+            name: 'Instandhaltungshalle',
+            children: [
+              { id: 'raum', name: 'Rettungswestenaufbewahrungsraum', children: [{ id: 'fach', name: 'Fach 12' }] },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
 
 /** Branches that come later: one never comes, one cannot come. */
 const later: readonly Place[] = [
@@ -74,6 +97,11 @@ export default function TreeKit(): React.ReactElement {
             }
             defaultOpen={only('slow', 'broken')}
           />
+        </Specimen>
+      </Panel>
+      <Panel title="German and five levels deep, in 320 pixels">
+        <Specimen width={320} lang="de">
+          <Places items={deep} defaultOpen={everything} />
         </Specimen>
       </Panel>
       <Panel title="Many rows">

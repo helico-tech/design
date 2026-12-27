@@ -5,6 +5,7 @@
 import * as React from 'react';
 import { Divider } from '../core/divider';
 import { fill } from '../core/locale';
+import { dragProps, type DragLines } from '../core/use-drag-lines';
 import { useHydrated } from '../core/use-hydrated';
 import { useDesign } from '../design/provider';
 import { Icon } from '../icons/icon';
@@ -34,6 +35,8 @@ interface ColumnHeadProps<Row> {
   isName: boolean;
   sort: TableSort | null;
   actions: ColumnActions;
+  /** `null` where the columns do not stand beside each other. */
+  dragging: DragLines | null;
 }
 
 const step = 32;
@@ -49,15 +52,35 @@ export function ColumnHead<Row>({
   isName,
   sort,
   actions,
+  dragging,
 }: ColumnHeadProps<Row>): React.ReactElement {
   const { strings } = useDesign();
   const hydrated = useHydrated();
   const { id, header, minSize = defaultMinColumnSize } = column;
   const direction = sort?.column === id ? sort.direction : undefined;
-  const words = column.headerHidden ? <span data-visually-hidden="">{header}</span> : header;
+  const canSort = column.sortBy !== undefined;
+  const cellRef = React.useRef<HTMLTableCellElement>(null);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const wordsRef = React.useRef<HTMLSpanElement>(null);
   const isLastFrozen = cell === frozen - 1;
+  const { addLine, makeDraggable, drag = null } = dragging ?? {};
+  // By the name alone, because the edge has a drag of its own.
+  React.useEffect(() => {
+    const handle = canSort ? buttonRef.current : wordsRef.current;
+    if (!cellRef.current || !addLine || !makeDraggable) return;
+    const ends = [addLine(id, cellRef.current), makeDraggable(id, cellRef.current, handle)];
+    return () => {
+      for (const end of ends) end();
+    };
+  }, [id, canSort, addLine, makeDraggable]);
+  const words = (
+    <span ref={wordsRef} data-visually-hidden={column.headerHidden ? '' : undefined}>
+      {header}
+    </span>
+  );
   return (
     <th
+      ref={cellRef}
       role="columnheader"
       scope="col"
       aria-sort={direction}
@@ -65,10 +88,12 @@ export function ColumnHead<Row>({
       data-slot="table-head-cell"
       data-align={column.align ?? 'start'}
       data-sorted={direction}
+      {...dragProps(drag, id)}
       {...frozenProps(cell, frozen, hydrated)}
     >
-      {column.sortBy ? (
+      {canSort ? (
         <button
+          ref={buttonRef}
           type="button"
           data-slot="table-sort"
           onClick={() =>
@@ -93,7 +118,7 @@ export function ColumnHead<Row>({
           </button>
         }
       >
-        {column.sortBy ? (
+        {canSort ? (
           <>
             <MenuItem onClick={() => actions.sort({ column: id, direction: 'ascending' })}>{strings.sortUp}</MenuItem>
             <MenuItem onClick={() => actions.sort({ column: id, direction: 'descending' })}>
@@ -108,7 +133,12 @@ export function ColumnHead<Row>({
         <MenuItem disabled={isLast} onClick={() => actions.move(id, 1)}>
           {strings.moveEnd}
         </MenuItem>
-        <MenuItem onClick={() => actions.resize(id, width + step)}>{strings.columnLarger}</MenuItem>
+        <MenuItem
+          disabled={width >= maxColumnSize}
+          onClick={() => actions.resize(id, Math.min(maxColumnSize, width + step))}
+        >
+          {strings.columnLarger}
+        </MenuItem>
         <MenuItem disabled={width <= minSize} onClick={() => actions.resize(id, Math.max(minSize, width - step))}>
           {strings.columnSmaller}
         </MenuItem>

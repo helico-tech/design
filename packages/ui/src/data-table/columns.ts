@@ -89,6 +89,21 @@ export function shownColumns<Column extends ColumnPlace>(
   return orderColumns(columns, order).filter((column) => column === name || !hidden.includes(column.id));
 }
 
+/**
+ * The last column that stays in view, of those that show. A hidden one gives its place to the one before it, or hiding it would
+ * also set the name of the row free. One that the app does not have any more says nothing.
+ */
+export function lastFrozen<Column extends ColumnPlace>(
+  columns: readonly Column[],
+  shown: readonly Column[],
+  { order, frozen }: ColumnState,
+): string | null | undefined {
+  if (frozen === undefined || frozen === null || shown.some(({ id }) => id === frozen)) return frozen;
+  const ids = orderColumns(columns, order).map(({ id }) => id);
+  const place = ids.indexOf(frozen);
+  return place === -1 ? undefined : (shown.findLast(({ id }) => ids.indexOf(id) < place)?.id ?? null);
+}
+
 export interface ColumnSizes {
   /** In pixels, in the order of the columns. */
   widths: readonly number[];
@@ -97,8 +112,9 @@ export interface ColumnSizes {
 }
 
 /**
- * How wide the columns are in a place of `room` pixels. The one that grows takes what is left. Columns that stay take at most
- * half of the place, or on a phone there would be no room for the others: then only the name of the row stays, if it is first.
+ * How wide the columns are in a place of `room` pixels. The one that grows takes what is left, and when people gave that one a
+ * size, the last one without a size does: their size counts. Columns that stay take at most half of the place, or on a phone
+ * there would be no room for the others: then only the name of the row stays, if it is first.
  */
 export function sizeColumns(
   columns: readonly ColumnPlace[],
@@ -111,7 +127,11 @@ export function sizeColumns(
   const total = widths.reduce((sum, width) => sum + width, 0);
   const name = nameColumnOf(columns);
   const growing = columns.findIndex(({ grow }) => grow);
-  const wide = growing === -1 ? columns.findIndex((column) => column === name) : growing;
+  let wide = growing === -1 ? columns.findIndex((column) => column === name) : growing;
+  if (wide !== -1 && sizes[columns[wide]!.id] !== undefined) {
+    wide = columns.findLastIndex(({ id }) => sizes[id] === undefined);
+    if (wide === -1) wide = columns.length - 1;
+  }
   if (room !== null && room > total && wide !== -1) widths[wide]! += room - total;
   let count = columns.findIndex(({ id }) => id === (frozen === undefined ? name?.id : frozen)) + 1;
   const isTooWide = (number: number): boolean =>

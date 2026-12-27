@@ -19,8 +19,9 @@ export interface SplitPane {
   label: string;
   /** Its size until people change it. Leave it out for the pane that takes the room that is left: exactly one. */
   size?: (typeof splitViewSpec.attributes.size)[number];
-  /** In pixels. */
+  /** In pixels. Without it 160, or 80 for panes below each other. The pane without a size keeps so much room too. */
   min?: number;
+  /** In pixels, and never more than the room that there is. */
   max?: number;
   /** Enter on the line beside it folds it away, and opens it again. */
   collapsible?: boolean;
@@ -58,7 +59,7 @@ export interface SplitViewProps extends Omit<React.ComponentProps<'div'>, 'child
   onShownChange?: (id: string) => void;
 }
 
-const defaultMin = 160;
+const defaultMin = { horizontal: 160, vertical: 80 } as const;
 const defaultMax = 960;
 
 /** Storage can be off, full, or have something else under this name. */
@@ -127,49 +128,88 @@ export function SplitView({
   const folded = layout.folded ?? [];
   const elements = React.useRef(new Map<string, HTMLElement>());
 
-  // The pane with the focus can go away on a phone. Then the next key would start at the top of the page.
-  const before = React.useRef(shown);
-  React.useLayoutEffect(() => {
-    if (before.current === shown) return;
-    before.current = shown;
-    const focused = document.activeElement;
-    const isLost = focused === document.body || (root?.contains(focused) && focused?.getClientRects().length === 0);
-    if (isLost && shown !== undefined) elements.current.get(shown)?.focus({ preventScroll: true });
-  }, [root, shown]);
-
   const growing = panes.findIndex(({ size }) => size === undefined);
+  const wide = panes[growing]?.id;
+  // The pane with the focus can go away: on a phone, or when the app folds it. Then the next key would start at the top.
+  const before = React.useRef({ shown, folded: '' });
+  const nowFolded = folded.join(' ');
+  React.useLayoutEffect(() => {
+    const last = before.current;
+    before.current = { shown, folded: nowFolded };
+    if (last.shown === shown && last.folded === nowFolded) return;
+    const isGone = (element: Element | null | undefined): boolean => element?.getClientRects().length === 0;
+    const focused = document.activeElement;
+    // Safari gives no focus to a button that people press, so there "Back" leaves none.
+    const isLost =
+      focused === document.body
+        ? last.shown !== undefined && last.shown !== shown && isGone(elements.current.get(last.shown))
+        : root?.contains(focused) && isGone(focused);
+    if (!isLost) return;
+    const next = [shown, wide]
+      .map((id) => elements.current.get(id ?? ''))
+      .find((element) => element && !isGone(element));
+    next?.focus({ preventScroll: true });
+  }, [root, shown, nowFolded, wide]);
+
+  // What the browser made of the sizes: the design gives the first ones, and a small window makes panes smaller.
+  const [seen, setSeen] = React.useState<Readonly<Record<string, number>>>({});
+  const ids = panes.map(({ id }) => id).join(' ');
+  const measure = React.useEffectEvent(() => {
+    const next: Record<string, number> = {};
+    for (const [id, element] of elements.current) {
+      const { width, height } = element.getBoundingClientRect();
+      next[id] = Math.round(orientation === 'horizontal' ? width : height);
+    }
+    if (panes.some(({ id }) => next[id] !== seen[id])) setSeen(next);
+  });
+  React.useLayoutEffect(() => {
+    // Now, and not when the observer says it: the next key can come first.
+    // oxlint-disable-next-line react/set-state-in-effect -- Only the browser knows it.
+    measure();
+  }, [layout, orientation, ids]);
+  React.useLayoutEffect(() => {
+    const observer = new ResizeObserver(() => measure());
+    for (const element of elements.current.values()) observer.observe(element);
+    return () => observer.disconnect();
+  }, [ids]);
+  /** How much larger a pane can become before the one that takes the rest is too small. */
+  const room = wide === undefined ? Infinity : (seen[wide] ?? 0) - (panes[growing]?.min ?? defaultMin[orientation]);
+
   return (
     <div {...props} ref={setRoot} data-slot="split-view" data-orientation={orientation}>
       {panes.map((pane, index) => {
-        const { id, label, size, min = defaultMin, max = defaultMax, collapsible } = pane;
+        const { id, label, size, min = defaultMin[orientation], max = defaultMax, collapsible } = pane;
         // The line stands on the side of the pane that takes what is left.
         const isBefore = growing === -1 || index < growing;
         const isFolded = folded.includes(id);
+        const now = seen[id] ?? 0;
         const divider =
           size === undefined ? null : (
-            <PaneDivider
+            <Divider
+              slot="split-view-divider"
               label={fill(strings.resizePane, { name: label })}
-              orientation={orientation}
+              // The line of panes beside each other stands upright.
+              orientation={orientation === 'horizontal' ? 'vertical' : 'horizontal'}
               side={isBefore ? 'start' : 'end'}
-              pane={() => elements.current.get(id)}
-              own={layout.sizes?.[id]}
-              range={[min, max]}
-              isFolded={isFolded}
+              size={isFolded ? 0 : now}
+              range={[min, Math.max(min, Math.min(max, now + Math.max(0, room)))]}
+              {...(isFolded ? { 'aria-valuemin': 0 } : {})}
               onResize={(next) => {
+                if (!isFolded && next !== null && next === layout.sizes?.[id]) return;
                 const sizes = { ...layout.sizes };
                 if (next === null) delete sizes[id];
                 else sizes[id] = next;
                 setLayout({ ...layout, sizes, folded: folded.filter((one) => one !== id) });
               }}
-              onFold={
-                collapsible
-                  ? () =>
+              {...(collapsible
+                ? {
+                    onFold: () =>
                       setLayout({
                         ...layout,
                         folded: isFolded ? folded.filter((one) => one !== id) : [...folded, id],
-                      })
-                  : undefined
-              }
+                      }),
+                  }
+                : {})}
             />
           );
         const previous = panes[index - 1];
@@ -179,7 +219,6 @@ export function SplitView({
             <Pane
               pane={pane}
               own={layout.sizes?.[id]}
-              orientation={orientation}
               isShown={id === shown}
               isFolded={isFolded}
               onElement={(element) => {
@@ -206,9 +245,8 @@ export function SplitView({
 }
 
 function Pane({
-  pane: { id, label, size, header, children, footer, flush = false },
+  pane: { id, label, size, min, header, children, footer, flush = false },
   own,
-  orientation,
   isShown,
   isFolded,
   onElement,
@@ -216,7 +254,6 @@ function Pane({
 }: {
   pane: SplitPane;
   own: number | undefined;
-  orientation: 'horizontal' | 'vertical';
   isShown: boolean;
   isFolded: boolean;
   onElement: (element: HTMLElement | null) => void;
@@ -232,7 +269,12 @@ function Pane({
   React.useLayoutEffect(() => {
     if (own === undefined) ref.current?.style.removeProperty('--_pane');
     else ref.current?.style.setProperty('--_pane', `${own}px`);
-  }, [own, orientation]);
+  }, [own]);
+  const least = size === undefined ? min : undefined;
+  React.useLayoutEffect(() => {
+    if (least === undefined) ref.current?.style.removeProperty('--_least');
+    else ref.current?.style.setProperty('--_least', `${least}px`);
+  }, [least]);
   return (
     <section
       ref={ref}
@@ -242,7 +284,6 @@ function Pane({
       data-size={size}
       data-shown={isShown ? '' : undefined}
       data-folded={isFolded ? '' : undefined}
-      inert={isFolded || undefined}
     >
       {back ? <div data-slot="split-pane-back">{back}</div> : null}
       {hasContent(header) ? <div data-slot="split-pane-header">{header}</div> : null}
@@ -253,50 +294,5 @@ function Pane({
       )}
       {hasContent(footer) ? <div data-slot="split-pane-footer">{footer}</div> : null}
     </section>
-  );
-}
-
-function PaneDivider({
-  pane,
-  own,
-  isFolded,
-  orientation,
-  onFold,
-  ...props
-}: {
-  label: string;
-  orientation: 'horizontal' | 'vertical';
-  side: 'end' | 'start';
-  pane: () => HTMLElement | undefined;
-  own: number | undefined;
-  range: readonly [number, number];
-  isFolded: boolean;
-  onResize: (size: number | null) => void;
-  onFold: (() => void) | undefined;
-}): React.ReactElement {
-  // The size of the design is known only in the page.
-  const [measured, setMeasured] = React.useState(0);
-  const find = React.useEffectEvent(pane);
-  React.useLayoutEffect(() => {
-    const element = find();
-    if (!element) return;
-    const measure = (): void => {
-      const { width, height } = element.getBoundingClientRect();
-      setMeasured(Math.round(orientation === 'horizontal' ? width : height));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [orientation]);
-  return (
-    <Divider
-      {...props}
-      slot="split-view-divider"
-      // The line of panes beside each other stands upright.
-      orientation={orientation === 'horizontal' ? 'vertical' : 'horizontal'}
-      size={isFolded ? 0 : (own ?? measured)}
-      {...(onFold ? { onFold } : {})}
-    />
   );
 }

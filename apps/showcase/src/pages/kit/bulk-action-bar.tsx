@@ -4,7 +4,6 @@ import { Panel, Specimen } from '../../kit/matrix';
 const nothing = (): void => undefined;
 const placements = ['floating', 'inline'] as const;
 
-/** Group A shows every slot, axis and state here. */
 export default function BulkActionBarKit(): React.ReactElement {
   return (
     <>
@@ -25,6 +24,26 @@ export default function BulkActionBarKit(): React.ReactElement {
           </Specimen>
         </Panel>
       ))}
+      <Panel title="A danger, and actions without room" note="What does not fit is in the menu.">
+        <Specimen width={480}>
+          <BulkActionBar selection={only('1')} total={5000} onClear={nothing} onSelectAll={nothing}>
+            <ToolbarButton onClick={nothing}>Send invoice</ToolbarButton>
+            <ToolbarButton onClick={nothing}>Change terms</ToolbarButton>
+            <ToolbarButton onClick={nothing}>Move to another terminal</ToolbarButton>
+            <ToolbarButton tone="danger" onClick={nothing}>
+              Delete
+            </ToolbarButton>
+          </BulkActionBar>
+        </Specimen>
+      </Panel>
+      <Panel title="On a phone">
+        <Specimen width={320}>
+          <BulkActionBar selection={only('1', '2')} total={5000} elsewhere={2} onClear={nothing} onSelectAll={nothing}>
+            <ToolbarButton onClick={nothing}>Send invoice</ToolbarButton>
+            <ToolbarButton onClick={nothing}>Block</ToolbarButton>
+          </BulkActionBar>
+        </Specimen>
+      </Panel>
     </>
   );
 }

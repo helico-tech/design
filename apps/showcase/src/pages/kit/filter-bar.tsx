@@ -59,6 +59,14 @@ export default function FilterBarKit(): React.ReactElement {
           />
         </Specimen>
       </Panel>
+      <Panel title="A long name in a narrow pane">
+        <Specimen width={320} lang="de">
+          <FilterBar
+            fields={[{ id: 'tax', label: 'Umsatzsteueridentifikationsnummer', kind: 'text' }, ...fields]}
+            defaultValue={[{ field: 'tax', test: 'notContains', values: ['Donaudampfschifffahrtsgesellschaft'] }, late]}
+          />
+        </Specimen>
+      </Panel>
       <Matrix title="States of the parts" rows={parts} columns={looks}>
         {(slot, look) => (
           <ForceLook look={look} slot={slot}>
@@ -77,12 +85,22 @@ export default function FilterBarKit(): React.ReactElement {
 
 export const scenes = {
   choice: () => (
-    <PressOnce name="Pays late, Blocked">
+    <PressOnce name="Change the filter Status: Pays late, Blocked">
+      <Filters start={[late]} />
+    </PressOnce>
+  ),
+  text: () => (
+    <PressOnce name="Change the filter Name: Duinzicht">
+      <Filters start={[{ field: 'name', test: 'contains', values: ['Duinzicht'] }]} />
+    </PressOnce>
+  ),
+  tests: () => (
+    <PressOnce name="is any of">
       <Filters start={[late]} />
     </PressOnce>
   ),
   number: () => (
-    <PressOnce name="500">
+    <PressOnce name="Change the filter Balance: 500">
       <Filters start={[{ field: 'balance', test: 'more', values: ['500'] }]} />
     </PressOnce>
   ),

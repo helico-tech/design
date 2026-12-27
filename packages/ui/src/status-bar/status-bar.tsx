@@ -23,10 +23,23 @@ export function StatusBar({ label, start, end, ...props }: StatusBarProps): Reac
   return (
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A `fieldset` is for a form.
     <div role="group" aria-label={label ?? strings.statusBar} {...props} data-slot="status-bar">
-      {hasContent(start) ? <div data-slot="status-bar-start">{start}</div> : null}
-      {hasContent(end) ? <div data-slot="status-bar-end">{end}</div> : null}
+      {hasContent(start) ? (
+        <div data-slot="status-bar-start" onBlur={backToFirstLine}>
+          {start}
+        </div>
+      ) : null}
+      {hasContent(end) ? (
+        <div data-slot="status-bar-end" onBlur={backToFirstLine}>
+          {end}
+        </div>
+      ) : null}
     </div>
   );
+}
+
+/** What has no room is on a line below, and the browser shows that line when the keys come to a button on it. */
+function backToFirstLine({ currentTarget }: React.FocusEvent<HTMLElement>): void {
+  currentTarget.scrollTop = 0;
 }
 
 export interface StatusBarItemProps extends Omit<React.ComponentProps<typeof BaseButton>, 'nativeButton' | 'render'> {
@@ -50,7 +63,8 @@ export function StatusBarItem({
           {icon}
         </span>
       ) : null}
-      {children}
+      {/* An element, because words directly in the item cannot end with dots. */}
+      <span>{children}</span>
     </>
   );
   const isPressable = props.onClick !== undefined || props['aria-haspopup'] !== undefined;

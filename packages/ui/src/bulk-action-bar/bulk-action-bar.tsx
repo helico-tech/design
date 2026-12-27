@@ -1,7 +1,7 @@
 'use client';
 
-import type * as React from 'react';
-import { Button } from '../button/button';
+import * as React from 'react';
+import { Button, type ButtonProps } from '../button/button';
 import { useSelectionWords } from '../core/selection-status';
 import { useFocusAfterRemoval } from '../core/focus';
 import type { IdSet } from '../core/id-set';
@@ -50,18 +50,24 @@ function Bar({
   const bar = useFocusAfterRemoval(ref);
   const format = (value: number): string => numberFormatter(locale).format(value);
   const isAll = count >= total;
+  const countId = React.useId();
   return (
-    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A `fieldset` is for a form.
-    <div role="group" aria-label={words} {...props} ref={bar} data-slot="bulk-action-bar" data-placement={placement}>
+    <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A `fieldset` is for a form.
+      role="group"
+      aria-labelledby={countId}
+      {...props}
+      ref={bar}
+      data-slot="bulk-action-bar"
+      data-placement={placement}
+    >
       {/* The list says the number to screen readers, or they would hear it twice. */}
-      <span data-slot="bulk-action-bar-count">
+      <span id={countId} data-slot="bulk-action-bar-count">
         {words}
         {elsewhere > 0 ? `. ${fill(strings.selectedElsewhere, { count: format(elsewhere) })}` : null}
       </span>
       {onSelectAll && !isAll ? (
-        <Button size="sm" variant="ghost" onClick={onSelectAll}>
-          {fill(strings.selectEverything, { count: format(total) })}
-        </Button>
+        <AllButton onClick={onSelectAll}>{fill(strings.selectEverything, { count: format(total) })}</AllButton>
       ) : null}
       <div data-slot="bulk-action-bar-actions">
         <Toolbar label={words} size="sm">
@@ -71,4 +77,10 @@ function Bar({
       <IconButton size="sm" label={strings.clearSelection} icon={<Icon name="close" />} onClick={onClear} />
     </div>
   );
+}
+
+/** It goes away when people press it, because then everything is chosen. */
+function AllButton(props: Pick<ButtonProps, 'children' | 'onClick'>): React.ReactElement {
+  const button = useFocusAfterRemoval<HTMLButtonElement>(undefined);
+  return <Button {...props} ref={button} size="sm" variant="ghost" />;
 }

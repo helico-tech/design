@@ -1,10 +1,10 @@
 import * as React from 'react';
 
-/** Presses a button or an option once, right after it appears, for a scene that shows what happens next. */
+/** Presses a button, an option or an item of a menu once, right after it appears, for a scene that shows what happens next. */
 export function PressOnce({ name, children }: { name: string; children: React.ReactNode }): React.ReactNode {
   React.useEffect(() => {
     const press = (): boolean => {
-      const button = [...document.querySelectorAll<HTMLElement>('button, [role="option"]')].find(
+      const button = [...document.querySelectorAll<HTMLElement>('button, [role="menuitem"], [role="option"]')].find(
         (element) => element.textContent === name || element.getAttribute('aria-label') === name,
       );
       button?.click();

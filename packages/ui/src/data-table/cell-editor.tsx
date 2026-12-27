@@ -5,27 +5,51 @@ import { fill } from '../core/locale';
 import { useDesign } from '../design/provider';
 import { TextField } from '../text-field/text-field';
 import type { DataTableColumn } from './columns';
-import type { OpenEdit } from './data-table-row';
+import type { OpenEdit, RowActions } from './data-table-row';
 
 interface CellEditorProps<Row> {
   edit: OpenEdit;
   row: Row;
   column: DataTableColumn<Row>;
+  draft: Pick<RowActions<Row>, 'keepDraft' | 'lastDraft'>;
   onSave: (value: string) => void;
   onCancel: () => void;
 }
 
+/** What a cell can hold that takes keys. */
+export const cellFields = 'input, textarea, select, button, [tabindex="0"]';
+
 /** The field in a cell. Enter saves, Escape does not, and who goes elsewhere saves too. */
-export function CellEditor<Row>({ edit, row, column, onSave, onCancel }: CellEditorProps<Row>): React.ReactElement {
+export function CellEditor<Row>({
+  edit,
+  row,
+  column,
+  draft,
+  onSave,
+  onCancel,
+}: CellEditorProps<Row>): React.ReactElement {
   const { strings } = useDesign();
-  const [value, setValue] = React.useState(edit.value);
+  // Rows that come in above make this field again, in the middle of a word.
+  const [value, setValue] = React.useState(() => draft.lastDraft() ?? edit.value);
   const root = React.useRef<HTMLDivElement>(null);
+  const problem = React.useRef<HTMLSpanElement>(null);
   const problemId = React.useId();
+  const { lastDraft, keepDraft } = draft;
   React.useLayoutEffect(() => {
-    const field = root.current?.querySelector<HTMLElement>('input, textarea, select, button, [tabindex="0"]');
+    const isBack = lastDraft() !== null;
+    // Since then people can have gone elsewhere.
+    if (isBack && document.activeElement !== null && document.activeElement !== document.body) return;
+    const field = root.current?.querySelector<HTMLElement>(cellFields);
     field?.focus({ preventScroll: true });
-    if (field instanceof HTMLInputElement) field.select();
-  }, []);
+    if (!(field instanceof HTMLInputElement)) return;
+    if (isBack) field.setSelectionRange(field.value.length, field.value.length);
+    else field.select();
+  }, [lastDraft]);
+  React.useLayoutEffect(() => {
+    // Below the last row nobody would see why.
+    if (root.current?.contains(document.activeElement))
+      problem.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [edit.problem]);
   const shared = { label: column.header, problem: edit.problem };
   return (
     <div
@@ -35,7 +59,7 @@ export function CellEditor<Row>({ edit, row, column, onSave, onCancel }: CellEdi
       data-loading={edit.isSaving ? '' : undefined}
     >
       {column.edit?.field ? (
-        column.edit.field({ ...shared, row, value, save: onSave, cancel: onCancel })
+        column.edit.field({ ...shared, row, value: edit.value, save: onSave, cancel: onCancel })
       ) : (
         <TextField
           size="xs"
@@ -44,7 +68,10 @@ export function CellEditor<Row>({ edit, row, column, onSave, onCancel }: CellEdi
           invalid={edit.problem !== undefined}
           readOnly={edit.isSaving}
           value={value}
-          onValueChange={setValue}
+          onValueChange={(next) => {
+            setValue(next);
+            keepDraft(next);
+          }}
           onKeyDown={(event) => {
             // While people choose a character with an input method, Enter belongs to that.
             if (event.nativeEvent.isComposing) return;
@@ -55,12 +82,13 @@ export function CellEditor<Row>({ edit, row, column, onSave, onCancel }: CellEdi
             else onCancel();
           }}
           onBlur={() => {
-            if (!edit.isSaving) onSave(value);
+            // What was refused is not asked again each time that people look elsewhere.
+            if (!edit.isSaving && !(edit.problem !== undefined && value === edit.value)) onSave(value);
           }}
         />
       )}
       {edit.problem === undefined ? null : (
-        <span id={problemId} role="alert" data-slot="data-table-problem">
+        <span ref={problem} id={problemId} role="alert" data-slot="data-table-problem">
           {fill(strings.notSaved, { reason: edit.problem })}
         </span>
       )}

@@ -81,34 +81,38 @@ export function DisplayOptions({
         {layouts ? (
           <Row label={strings.displayLayout}>
             {(id) => (
-              <SegmentedControl
-                size="sm"
-                showLabels
-                aria-labelledby={id}
-                items={layouts}
-                value={value.layout ?? layouts[0]?.value ?? ''}
-                onValueChange={(layout) => change({ layout })}
-              />
+              <div>
+                <SegmentedControl
+                  size="sm"
+                  showLabels
+                  aria-labelledby={id}
+                  items={layouts}
+                  value={value.layout ?? layouts[0]?.value ?? ''}
+                  onValueChange={(layout) => change({ layout })}
+                />
+              </div>
             )}
           </Row>
         ) : null}
         {groupings ? (
           <Row label={strings.displayGroup}>
             {(id) => (
-              <Select
-                size="sm"
-                aria-labelledby={id}
-                items={[{ value: noGroup, label: strings.displayNone }, ...groupings]}
-                value={value.group ?? noGroup}
-                onValueChange={(group) => change({ group: group === noGroup ? null : group })}
-              />
+              <div>
+                <Select
+                  size="sm"
+                  aria-labelledby={id}
+                  items={[{ value: noGroup, label: strings.displayNone }, ...groupings]}
+                  value={value.group ?? noGroup}
+                  onValueChange={(group) => change({ group: group === noGroup ? null : group })}
+                />
+              </div>
             )}
           </Row>
         ) : null}
         {orders ? (
           <Row label={strings.displayOrder}>
             {(id) => (
-              <>
+              <div>
                 <Select
                   size="sm"
                   aria-labelledby={id}
@@ -126,7 +130,7 @@ export function DisplayOptions({
                     })
                   }
                 />
-              </>
+              </div>
             )}
           </Row>
         ) : null}

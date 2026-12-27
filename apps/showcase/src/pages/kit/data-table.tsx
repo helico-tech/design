@@ -1,4 +1,4 @@
-import { EmptyState, Select, Text } from '@helico-tech/ui';
+import { EmptyState, MenuItem, only, Select, Text } from '@helico-tech/ui';
 import { type CellFieldProps, DataTable, type DataTableColumn } from '@helico-tech/ui/table';
 import * as React from 'react';
 import { type Customer, makeCustomers } from '../../data/customers';
@@ -14,6 +14,8 @@ const pick = (...ids: readonly string[]): readonly DataTableColumn<Customer>[] =
   ids.flatMap((id) => customerColumns.find((column) => column.id === id) ?? []);
 const facts = pick('name', 'status', 'currency', 'balance', 'contact');
 const short = pick('name', 'status', 'contact');
+const menuOf = (): React.ReactElement => <MenuItem>Send invoice</MenuItem>;
+const withFoot: typeof facts = [{ ...facts[0]!, footer: (rows) => `${rows.length} customers` }, ...facts.slice(1)];
 const shared = { label: 'Customers', columns: facts, rows: few, getRowId: idOf };
 
 /** What the pointer and the keys do to a part, and what people do for only a moment. */
@@ -30,6 +32,7 @@ const parts = [
   ['dragging', 'data-table-resizer'],
   ['before', 'table-head-cell'],
   ['after', 'table-head-cell'],
+  ['dragging', 'table-head-cell'],
 ] as const;
 
 export default function DataTableKit(): React.ReactElement {
@@ -67,6 +70,41 @@ export default function DataTableKit(): React.ReactElement {
           </Specimen>
         </Panel>
       ))}
+      {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((rowHeight) => (
+        <Panel key={rowHeight} title={`Rows: ${rowHeight}`}>
+          <Specimen width={720}>
+            <DataTable {...shared} rows={few.slice(0, 3)} rowHeight={rowHeight} />
+          </Specimen>
+        </Panel>
+      ))}
+      <Panel title="A foot, and a menu for a row">
+        <Specimen width={720}>
+          <DataTable {...shared} columns={withFoot} rowMenu={menuOf} />
+        </Specimen>
+      </Panel>
+      <Panel title="Changed columns" note="In another order, one is hidden, and two stay in view.">
+        <Specimen width={480}>
+          <DataTable
+            {...shared}
+            defaultColumnState={{
+              order: ['name', 'contact', 'status', 'currency', 'balance'],
+              hidden: ['currency'],
+              frozen: 'contact',
+              sizes: { contact: 140 },
+            }}
+          />
+        </Specimen>
+      </Panel>
+      <Panel title="On a phone">
+        <Specimen width={320}>
+          <DataTable {...shared} rows={few.slice(0, 2)} selectable defaultSelection={only(few[1]!.id)} />
+        </Specimen>
+      </Panel>
+      <Panel title="On a phone, with columns">
+        <Specimen width={320}>
+          <DataTable {...shared} rows={few.slice(0, 3)} narrow="table" />
+        </Specimen>
+      </Panel>
       <Panel title="Groups">
         <Specimen width={720}>
           <DataTable {...shared} columns={short} groups={{ of: ({ country }) => country }} />

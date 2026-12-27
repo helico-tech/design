@@ -1,4 +1,4 @@
-import { SidePanel, StatusBar, StatusBarItem, Text } from '@helico-tech/ui';
+import { SidePanel, Stack, StatusBar, StatusBarItem, Text } from '@helico-tech/ui';
 import { SplitView, type SplitViewProps } from '@helico-tech/ui/split-view';
 import type * as React from 'react';
 import { ForceLook, Matrix, Panel, Specimen } from '../../kit/matrix';
@@ -12,7 +12,13 @@ const mail: SplitViewProps['panes'] = [
     size: 'sm',
     collapsible: true,
     header: <Text>Bram Dekker</Text>,
-    children: <Text>Inbox</Text>,
+    children: (
+      <Stack>
+        <Text>Inbox</Text>
+        <Text>Harbour office</Text>
+        <Text>Archive</Text>
+      </Stack>
+    ),
   },
   {
     id: 'message',

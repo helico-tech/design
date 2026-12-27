@@ -49,6 +49,11 @@
       outline: none;
       cursor: pointer;
 
+      /* The menu of the column stands behind it. */
+      [data-slot='data-table'] & {
+        max-inline-size: calc(100% + 12px - var(--ui-target-size));
+      }
+
       &:is(:hover, [data-look='hover']) {
         background: var(--ui-color-hover);
         color: var(--ui-color-text);
@@ -219,6 +224,10 @@
           block-size: auto;
           padding: 0;
           box-shadow: none;
+        }
+
+        [data-slot='table-sort'] {
+          max-inline-size: calc(100% + 12px);
         }
 
         [data-slot='table-sort-icon'] {

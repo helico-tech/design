@@ -6,9 +6,10 @@ import { keysBetween } from './line-keys';
 export type ChoiceGesture = 'range' | 'replace' | 'toggle';
 
 export interface Choice {
-  choose: (key: string, gesture: ChoiceGesture) => void;
-  /** The next range starts here. For a list where the keys move without a choice. */
-  startAt: (key: string) => void;
+  /** `from` is where a range starts when nothing says so yet: the line that had the focus. */
+  choose: (key: string, gesture: ChoiceGesture, from?: string) => void;
+  /** The next range starts here. For a list where the keys move without a choice. With `keep` only when nothing says so yet. */
+  startAt: (key: string, keep?: boolean) => void;
   /** Everything that people can see here, or nothing when that is chosen already. For the box above the lines. */
   chooseShown: () => void;
   /** Also what the browser does not have. */
@@ -17,6 +18,10 @@ export interface Choice {
   /** Of what people can see here. */
   share: 'all' | 'none' | 'some';
 }
+
+/** "All" is not about a line that nobody can choose. One that the app names is chosen, also when it is off. */
+export const isInChoice = (value: IdSet, key: string, disabled: boolean): boolean =>
+  hasId(value, key) && !(disabled && value.mode === 'exclude');
 
 /**
  * What presses and keys do to a choice of many. Shift goes from the last line that was chosen without it, and a smaller
@@ -35,8 +40,13 @@ export function useChoice(
   };
   const share = shareOf(value, keys);
   return {
-    choose: (key, gesture) => {
+    choose: (key, gesture, from) => {
+      if (from !== undefined) anchor.current ??= { key: from, base: value };
       if (gesture === 'range' && mode === 'multiple' && anchor.current) {
+        // The range goes on behind a line that nobody can choose.
+        if (!keys.includes(key)) return;
+        // It cannot start at the name of a group, at a line that nobody can choose or at one that is gone: then it does here.
+        if (!keys.includes(anchor.current.key)) anchor.current = { key, base: anchor.current.base };
         change(withIds(anchor.current.base, keysBetween(keys, anchor.current.key, key), true));
         return;
       }
@@ -52,8 +62,8 @@ export function useChoice(
       anchor.current = { key, base: next };
       change(next);
     },
-    startAt: (key) => {
-      anchor.current = { key, base: value };
+    startAt: (key, keep = false) => {
+      if (!keep || !anchor.current) anchor.current = { key, base: value };
     },
     chooseShown: () => {
       anchor.current = null;

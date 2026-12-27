@@ -1,12 +1,15 @@
-import type { IdSet } from '@helico-tech/ui';
-import { DataTable, type DataTableProps } from '@helico-tech/ui/table';
-import type * as React from 'react';
-import { describe, expect, test, vi } from 'vitest';
+import { DesignProvider, type IdSet, MenuItem, only } from '@helico-tech/ui';
+import { DataTable, type CellFieldProps, type DataTableColumn, type DataTableProps } from '@helico-tech/ui/table';
+import * as React from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { type Customer, makeCustomers } from '../../apps/showcase/src/data/customers';
 import { customerColumns } from '../../apps/showcase/src/pages/parts/customer-columns';
-import { designs } from '../support/designs';
-import { isInSight, pressTab, pressTabBack, renderAgainIn, renderIn, slot, slots } from '../support/render';
+import { designs, packagedDesigns } from '../support/designs';
+import { isInSight, pressTab, pressTabBack, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import { takeConsoleMessages } from '../support/setup';
 
 const idOf = ({ id }: Customer): string => id;
 const customers = makeCustomers(5000);
@@ -23,6 +26,8 @@ function isInView(element: Element): boolean {
   const [box, own] = [scroller().getBoundingClientRect(), element.getBoundingClientRect()];
   return own.top >= box.top && own.bottom <= box.bottom;
 }
+/** Two parts of the table say something: what is chosen, and where a column went. */
+const said = (): string => [...document.querySelectorAll('[role="status"]')].map((one) => one.textContent).join('');
 /** Until the rows of that place are there. */
 const scrollTo = async (top: number): Promise<void> => {
   scroller().scrollTop = top;
@@ -140,7 +145,7 @@ describe.each(designs)('DataTable in $id', (design) => {
     expect(onSelectionChange).toHaveBeenCalledTimes(calls);
     await pressTab();
     expect(document.activeElement?.textContent).toContain(customers[2]!.name);
-    await expect.element(screen.getByRole('status')).toHaveTextContent('Selected: 3');
+    await expect.poll(said).toBe('Selected: 3');
   });
 
   test('opens a row with Enter, and changes a cell', async () => {
@@ -184,8 +189,8 @@ describe.each(designs)('DataTable in $id', (design) => {
 
 test('says how many are chosen, also when that is everything on the server', async () => {
   const everyone: IdSet = { mode: 'exclude', ids: new Set() };
-  const screen = await renderIn(designs[0]!, table({ selectable: true, selection: everyone, total: 90_000 }));
-  await expect.element(screen.getByRole('status')).toHaveTextContent('Selected: all 90,000');
+  await renderIn(designs[0]!, table({ selectable: true, selection: everyone, total: 90_000 }));
+  await expect.poll(said).toBe('Selected: all 90,000');
 });
 
 test('draws its rows in parts without a slot, or Chromium looks at every cell for each row that comes', async () => {
@@ -197,11 +202,11 @@ test('draws its rows in parts without a slot, or Chromium looks at every cell fo
   for (const part of parts) expect(part.querySelectorAll('[data-index]').length).toBeLessThanOrEqual(4);
 });
 
-test('has groups, rows in rows and details, which the arrows open and close', async () => {
+test.each(designs)('has groups, rows in rows and details in $id, which the arrows open and close', async (design) => {
   const [first, second, third] = customers as [Customer, Customer, Customer];
   const few = { rows: [first, second], columns: customerColumns.slice(0, 2) };
   const screen = await renderAgainIn(
-    designs[0]!,
+    design,
     table({ ...few, groups: { of: ({ id }) => (id === first.id ? 'North' : 'South') } }),
   );
   await expect.element(screen.getByRole('treegrid')).toBeVisible();
@@ -232,17 +237,421 @@ test('has groups, rows in rows and details, which the arrows open and close', as
   expect(slot('data-table-detail').textContent).toBe(`Goes ${first.route}`);
 });
 
-test('asks for more rows near the end, and with a button when they did not come', async () => {
-  const onMore = vi.fn<() => void>();
-  const few = { rows: customers.slice(0, 200), onMore };
-  const screen = await renderAgainIn(designs[0]!, table({ ...few, more: 'ready' }));
-  await scrollTo(1000);
-  expect(onMore).not.toHaveBeenCalled();
-  await scrollTo(100_000);
-  await expect.poll(() => onMore.mock.calls.length).toBe(1);
-  await screen.rerender(table({ ...few, more: 'failed' }));
-  await scrollTo(100_000);
-  expect(onMore).toHaveBeenCalledTimes(1);
+test.each(designs)(
+  'asks for more rows near the end in $id, and with a button when they did not come',
+  async (design) => {
+    const onMore = vi.fn<() => void>();
+    const few = { rows: customers.slice(0, 200), onMore };
+    const screen = await renderAgainIn(design, table({ ...few, more: 'ready' }));
+    await scrollTo(1000);
+    expect(onMore).not.toHaveBeenCalled();
+    await scrollTo(100_000);
+    await expect.poll(() => onMore.mock.calls.length).toBe(1);
+    await screen.rerender(table({ ...few, more: 'failed' }));
+    await scrollTo(100_000);
+    expect(onMore).toHaveBeenCalledTimes(1);
+    await screen.getByRole('button', { name: 'Try again' }).click();
+    expect(onMore).toHaveBeenCalledTimes(2);
+  },
+);
+
+test('keeps the keys when the button for more goes away, and says how many there are', async () => {
+  const onMore = vi.fn();
+  const part = { rows: customers.slice(0, 4), total: 7, onMore };
+  const rows = (): string | null => slot('table-grid').getAttribute('aria-rowcount');
+  const screen = await renderAgainIn(designs[0]!, table({ ...part, more: 'failed' }));
   await screen.getByRole('button', { name: 'Try again' }).click();
-  expect(onMore).toHaveBeenCalledTimes(2);
+  expect(onMore).toHaveBeenCalledOnce();
+  expect(rows()).toBe('8');
+  await screen.rerender(table({ ...part, more: 'loading' }));
+  expect(slot('data-table-more').dataset['loading']).toBe('');
+  await screen.rerender(table({ ...part, rows: customers.slice(0, 7) }));
+  expect(focusedRow()).toBe('5');
+  await userEvent.keyboard('{ArrowDown}');
+  expect(focusedRow()).toBe('6');
+  // The names of groups are rows too, and nobody knows how many the rest has.
+  const groups = { of: ({ country }: Customer) => country };
+  await screen.rerender(table({ ...part, groups }));
+  expect(rows()).toBe('-1');
+  await screen.rerender(table({ ...part, rows: customers.slice(0, 7), groups }));
+  expect(rows()).toBe(String(document.querySelectorAll('[data-index]').length + 1));
+});
+
+test('hears a key only when the app leaves it', async () => {
+  const onKeyDown = vi.fn((event: React.KeyboardEvent) => {
+    if (event.key === 'ArrowUp') event.preventDefault();
+  });
+  await renderIn(designs[0]!, table({ rows: customers.slice(0, 4), onKeyDown }));
+  await pressTab();
+  await pressTab();
+  onKeyDown.mockClear();
+  await userEvent.keyboard('{ArrowDown}{ArrowUp}');
+  expect(focusedRow()).toBe('3');
+  expect(onKeyDown).toHaveBeenCalledTimes(2);
+});
+
+/** A few people in three columns, of which one can be changed. */
+const few = customers.slice(0, 4);
+const editable = customerColumns.filter(({ id }) => ['name', 'contact', 'city'].includes(id));
+const box = (index: number): HTMLElement => row(index)!.querySelector('[role="checkbox"]')!;
+const contact = (index: number): HTMLElement => row(index)!.querySelector('[data-editable]')!;
+const field = (): HTMLInputElement | null => document.querySelector('[data-slot="data-table-editor"] input');
+const lastIds = (spy: { mock: { lastCall?: [IdSet] | undefined } }): string[] => [...spy.mock.lastCall![0].ids];
+
+describe.each(designs)('Choosing in a DataTable in $id', (design) => {
+  test('starts a range at the row with the focus, and goes on behind a row that nobody can choose', async () => {
+    const onSelectionChange = vi.fn<(selection: IdSet) => void>();
+    const selectable = (one: Customer): boolean => one !== few[1];
+    await renderIn(design, table({ rows: few, selectable, onSelectionChange }));
+    await pressTab();
+    await pressTab();
+    await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
+    expect(lastIds(onSelectionChange)).toEqual([few[0]!.id, few[2]!.id]);
+    await userEvent.keyboard('{Shift>}{ArrowUp}{/Shift}');
+    expect(lastIds(onSelectionChange)).toEqual([few[0]!.id, few[2]!.id]);
+    expect(row(1)!.querySelector('[role="checkbox"]')).toBeNull();
+    expect(row(1)).not.toHaveAttribute('aria-selected');
+  });
+
+  test('keeps the whole range when it starts where nobody can choose: the name of a group', async () => {
+    const onSelectionChange = vi.fn<(selection: IdSet) => void>();
+    await renderIn(design, table({ rows: few, selectable: true, groups: { of: () => 'All' }, onSelectionChange }));
+    await pressTab();
+    await pressTab();
+    expect(focusedRow()).toBe('2');
+    await userEvent.keyboard('{Shift>}{ArrowDown}{ArrowDown}{ArrowDown}{/Shift}');
+    expect(lastIds(onSelectionChange)).toEqual(few.slice(0, 3).map(idOf));
+  });
+
+  test('has all that show with Mod+A and the box above, and gives it up with Escape', async () => {
+    const onSelectionChange = vi.fn<(selection: IdSet) => void>();
+    const screen = await renderIn(design, table({ rows: few, selectable: true, onSelectionChange }));
+    await pressTab();
+    await pressTab();
+    await userEvent.keyboard('{Control>}a{/Control}');
+    expect(lastIds(onSelectionChange)).toEqual(few.map(idOf));
+    const all = screen.getByRole('checkbox', { name: 'Select all' });
+    await expect.element(all).toBeChecked();
+    await userEvent.keyboard('{Escape}');
+    expect(lastIds(onSelectionChange)).toEqual([]);
+    await all.click();
+    expect(lastIds(onSelectionChange)).toEqual(few.map(idOf));
+    box(0).click();
+    await expect.element(all).toBePartiallyChecked();
+  });
+
+  test('presses on boxes: one, a range with Shift, and never the row', async () => {
+    const onSelectionChange = vi.fn<(selection: IdSet) => void>();
+    const onRowPress = vi.fn();
+    const screen = await renderIn(design, table({ rows: few, selectable: true, onSelectionChange, onRowPress }));
+    await screen.getByRole('checkbox', { name: `Select ${few[0]!.name}` }).click();
+    await userEvent.click(box(3), { modifiers: ['Shift'] });
+    expect(lastIds(onSelectionChange)).toEqual(few.map(idOf));
+    expect(row(3)).toHaveAttribute('aria-selected', 'true');
+    expect(row(3)).toHaveAttribute('data-selected');
+    expect(onRowPress).not.toHaveBeenCalled();
+    await userEvent.click(row(3)!.querySelector('[data-label="City"]')!);
+    expect(onRowPress).toHaveBeenCalledTimes(1);
+  });
+
+  test('has a menu for the row under the pointer and for the one with the focus', async () => {
+    const onBlock = vi.fn();
+    const rowMenu = (one: Customer): React.ReactNode => <MenuItem onClick={() => onBlock(one.id)}>Block</MenuItem>;
+    await renderIn(design, table({ rows: few, rowMenu, onRowPress: () => undefined }));
+    await userEvent.click(row(2)!.querySelector('[data-label="City"]')!, { button: 'right' });
+    const item = page.getByRole('menuitem', { name: 'Block' });
+    await expect.element(item).toBeVisible();
+    expect(row(2)).toHaveAttribute('data-popup-open');
+    // It is still a table, for the looks and for who hears it.
+    expect(slot('table-grid')).toHaveAttribute('role', 'grid');
+    await item.click();
+    expect(onBlock).toHaveBeenLastCalledWith(few[2]!.id);
+    await expect.poll(() => row(2)!.hasAttribute('data-popup-open')).toBe(false);
+    // The key for a menu gives the same event, on what has the focus.
+    row(1)!.focus();
+    const { left, top } = row(1)!.getBoundingClientRect();
+    const event = { bubbles: true, cancelable: true, button: 2, clientX: left + 9, clientY: top + 9 };
+    row(1)!.dispatchEvent(new MouseEvent('contextmenu', event));
+    await item.click();
+    expect(onBlock).toHaveBeenLastCalledWith(few[1]!.id);
+    await expect.poll(() => document.activeElement).toBe(row(1));
+    // Above the rows the browser has its own menu.
+    expect(slot('table-head').dispatchEvent(new MouseEvent('contextmenu', event))).toBe(true);
+  });
+});
+
+describe.each(designs)('Changing a cell of a DataTable in $id', (design) => {
+  test('saves once with Enter, and not at all with Escape or without a change', async () => {
+    const onCellEdit = vi.fn();
+    await renderIn(design, table({ rows: few, columns: editable, onCellEdit, onRowPress: () => undefined }));
+    await userEvent.dblClick(contact(0));
+    expect(field()!.value).toBe(few[0]!.contact);
+    // All of it is chosen, so that people can type at once.
+    await userEvent.keyboard('Nobody{Enter}');
+    expect(onCellEdit.mock.calls).toEqual([[few[0], 'contact', 'Nobody']]);
+    expect(field()).toBeNull();
+    expect(document.activeElement).toBe(contact(0));
+    await userEvent.keyboard('{F2}Someone{Escape}');
+    expect(field()).toBeNull();
+    await userEvent.keyboard('{F2}{Enter}');
+    expect(field()).toBeNull();
+    expect(onCellEdit).toHaveBeenCalledTimes(1);
+  });
+
+  test('saves when people go elsewhere, and does not ask again for a value that was refused', async () => {
+    const onCellEdit = vi.fn(() => 'Not a person');
+    await renderIn(design, table({ rows: few, columns: editable, onCellEdit }));
+    await userEvent.dblClick(contact(0));
+    await userEvent.keyboard('Nobody');
+    row(2)!.focus();
+    await expect.element(page.getByRole('alert')).toHaveTextContent('Not saved: Not a person');
+    expect(document.activeElement).toBe(row(2));
+    expect(field()).toHaveAttribute('aria-invalid', 'true');
+    expect(field()).toHaveAccessibleDescription('Not saved: Not a person');
+    field()!.focus();
+    row(2)!.focus();
+    expect(onCellEdit).toHaveBeenCalledTimes(1);
+    // Two presses in the field choose a word, and are no new start.
+    await userEvent.dblClick(field()!);
+    expect(field()!.value).toBe('Nobody');
+    await expect.element(page.getByRole('alert')).toBeInTheDocument();
+    // On the cell Enter goes into the field that is open.
+    contact(0).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(field());
+    expect(field()!.value).toBe('Nobody');
+  });
+
+  test('keeps what people type when rows come in above', async () => {
+    const onCellEdit = vi.fn();
+    const props = { columns: editable, onCellEdit };
+    const screen = await renderAgainIn(design, table({ ...props, rows: customers.slice(100, 300) }));
+    await userEvent.dblClick(contact(2));
+    await userEvent.keyboard('Nob');
+    const before = field();
+    await screen.rerender(table({ ...props, rows: customers.slice(97, 300) }));
+    // It is another field, or this test says nothing.
+    expect(field()).not.toBe(before);
+    expect(field()!.value).toBe('Nob');
+    expect(document.activeElement).toBe(field());
+    await userEvent.keyboard('ody{Enter}');
+    expect(onCellEdit.mock.calls).toEqual([[customers[102], 'contact', 'Nobody']]);
+  });
+});
+
+test('waits for a server, and an answer about another cell changes nothing', async () => {
+  const answers: ((problem: string | undefined) => void)[] = [];
+  const onCellEdit = vi.fn(
+    () => new Promise<string | undefined>((resolve) => answers.push(resolve)) as Promise<string>,
+  );
+  await renderIn(designs[0]!, table({ rows: few, columns: editable, onCellEdit }));
+  await userEvent.dblClick(contact(0));
+  await userEvent.keyboard('Nobody{Enter}');
+  expect(slot('data-table-editor')).toHaveAttribute('data-loading');
+  expect(field()!.readOnly).toBe(true);
+  await userEvent.dblClick(contact(1));
+  await userEvent.keyboard('Som');
+  answers[0]!('Too late');
+  await settle();
+  expect(page.getByRole('alert').elements()).toHaveLength(0);
+  expect(field()!.value).toBe('Som');
+  await userEvent.keyboard('{Enter}');
+  answers[1]!('Not a person');
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Not saved: Not a person');
+  expect(field()!.value).toBe('Som');
+  expect(onCellEdit).toHaveBeenCalledTimes(2);
+});
+
+test('looks at a value first, and takes a field of the app with all that it needs', async () => {
+  const onCellEdit = vi.fn();
+  const seen: CellFieldProps<Customer>[] = [];
+  const own: readonly DataTableColumn<Customer>[] = editable.map((column) => ({
+    ...column,
+    ...(column.id === 'contact' && {
+      edit: {
+        value: ({ contact: name }: Customer) => name,
+        check: (value: string) => (value === 'x' ? 'Too short' : undefined),
+        field: (props: CellFieldProps<Customer>) => {
+          seen.push(props);
+          return (
+            <>
+              <button type="button" onClick={() => props.save('x')}>
+                {props.value}
+              </button>
+              <button type="button" onClick={() => props.save('Xavier')}>
+                Good
+              </button>
+              <button type="button" onClick={props.cancel}>
+                Stop
+              </button>
+            </>
+          );
+        },
+      },
+    }),
+  }));
+  const screen = await renderIn(designs[0]!, table({ rows: few, columns: own, onCellEdit }));
+  await userEvent.dblClick(contact(0));
+  await screen.getByRole('button', { name: few[0]!.contact }).click();
+  expect(onCellEdit).not.toHaveBeenCalled();
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Not saved: Too short');
+  expect(seen.at(-1)).toMatchObject({ row: few[0], label: 'Contact', value: 'x', problem: 'Too short' });
+  await screen.getByRole('button', { name: 'Good' }).click();
+  expect(onCellEdit).toHaveBeenLastCalledWith(few[0], 'contact', 'Xavier');
+  await userEvent.dblClick(contact(0));
+  await screen.getByRole('button', { name: 'Stop' }).click();
+  expect(slots('data-table-editor')).toHaveLength(0);
+});
+
+test('passes on what the app gives, to the part that it is about', async () => {
+  const ref = React.createRef<HTMLDivElement>();
+  await renderIn(
+    designs[0]!,
+    table({
+      rows: few,
+      fill: false,
+      ref,
+      id: 'customers',
+      className: 'mine',
+      style: { opacity: 0.5 },
+      'aria-describedby': 'help',
+      sort: { column: 'name', direction: 'descending' },
+      sortRows: false,
+      current: few[1]!.id,
+      rowHeight: 'xl',
+      lines: 'grid',
+      narrow: 'table',
+      total: 900,
+      loading: true,
+      rowHref: ({ id }) => `/customers/${id}`,
+      rowStatus: ({ id }) => (id === few[2]!.id ? { tone: 'danger', struck: 'Has left' } : undefined),
+    }),
+  );
+  const root = slot('data-table');
+  expect(ref.current).toBe(root);
+  expect(root).toHaveAttribute('id', 'customers');
+  expect(root).toHaveClass('mine');
+  expect(root.style.opacity).toBe('0.5');
+  expect(root.dataset).toMatchObject({ lines: 'grid', loading: '' });
+  expect(root).not.toHaveAttribute('data-fill');
+  expect(root).not.toHaveAttribute('aria-describedby');
+  expect(scroller().dataset).toMatchObject({ rowHeight: 'xl', narrow: 'table' });
+  const grid = slot('table-grid');
+  expect(grid).toHaveAttribute('aria-describedby', 'help');
+  expect(grid).toHaveAttribute('aria-rowcount', '901');
+  expect(grid).toHaveAttribute('aria-busy', 'true');
+  // The server has put them in order.
+  expect(slots('table-link').map((link) => link.getAttribute('href'))).toEqual(few.map(({ id }) => `/customers/${id}`));
+  expect(slots('table-head-cell')[0]).toHaveAttribute('aria-sort', 'descending');
+  expect(row(1)).toHaveAttribute('aria-current', 'true');
+  expect(row(2)!.dataset).toMatchObject({ tone: 'danger', struck: '' });
+  expect(row(2)!.querySelector('th')!.textContent).toContain('Has left');
+  expect(said()).toBe('Loading');
+});
+
+test('is a link everywhere in a row, also with Ctrl, and the app can stop it', async () => {
+  const open = vi.spyOn(window, 'open').mockReturnValue(null);
+  onTestFinished(() => open.mockRestore());
+  const onRowPress = vi.fn((_: Customer, event: React.MouseEvent) => event.preventDefault());
+  const props = { rows: few, rowHref: ({ id }: Customer) => `#${id}` };
+  const screen = await renderAgainIn(designs[0]!, table({ ...props, onRowPress }));
+  const city = (): Element => row(1)!.querySelector('[data-label="City"]')!;
+  await userEvent.click(city());
+  await userEvent.click(city(), { modifiers: ['ControlOrMeta'] });
+  expect(onRowPress.mock.calls.map(([one]) => one)).toEqual([few[1], few[1]]);
+  expect(open).not.toHaveBeenCalled();
+  expect(location.hash).toBe('');
+  await screen.rerender(table(props));
+  await userEvent.click(city(), { modifiers: ['ControlOrMeta'] });
+  await userEvent.click(city(), { button: 'middle' });
+  expect(open.mock.calls.map(([address]) => new URL(String(address)).hash)).toEqual([
+    `#${few[1]!.id}`,
+    `#${few[1]!.id}`,
+  ]);
+});
+
+test('opens a row from the cell with the focus, and not from a cell that people can change', async () => {
+  const onRowPress = vi.fn();
+  await renderIn(designs[0]!, table({ rows: few, onRowPress, onCellEdit: vi.fn() }));
+  const cell = (selector: string): HTMLElement => row(1)!.querySelector<HTMLElement>(selector)!;
+  const target = cell('[data-editable]');
+  await userEvent.click(target);
+  expect(onRowPress).not.toHaveBeenCalled();
+  await expect.poll(() => document.activeElement).toBe(target);
+  // The keys go to the cell before or behind it, and then it takes the focus too.
+  await userEvent.keyboard('{ArrowLeft}');
+  const other = document.activeElement as HTMLElement;
+  expect(other).toHaveAttribute('data-slot', 'table-cell');
+  expect(other).not.toBe(target);
+  await userEvent.click(other, { position: { x: 2, y: 2 } });
+  expect(onRowPress).toHaveBeenCalledTimes(1);
+});
+
+test('says why there are no rows, and has their place while they come', async () => {
+  const screen = await renderAgainIn(designs[0]!, table({ rows: [], loading: true, selectable: true }));
+  expect(slots('skeleton').length).toBeGreaterThan(8);
+  await screen.rerender(table({ rows: [], empty: 'Nobody has these filters', selectable: true }));
+  expect(slot('table-empty').textContent).toBe('Nobody has these filters');
+  expect(slot('data-table')).toHaveAttribute('data-empty');
+  await expect.element(screen.getByRole('checkbox', { name: 'Select all' })).not.toBeChecked();
+});
+
+test('has open rows and groups as the app says, and tells what people want', async () => {
+  const onOpenChange = vi.fn<(open: IdSet) => void>();
+  const onGroups = vi.fn<(open: IdSet) => void>();
+  const groups = {
+    of: ({ id }: Customer) => (id === few[0]!.id ? 'north' : 'south'),
+    label: (group: string, rows: readonly Customer[]) => `${group} has ${rows.length}`,
+    open: only('south'),
+    onOpenChange: onGroups,
+  };
+  await renderIn(
+    designs[0]!,
+    table({ rows: few, columns: editable, groups, open: only(few[1]!.id), onOpenChange, renderDetail: () => 'Facts' }),
+  );
+  expect(slots('data-table-group-name').map((name) => name.textContent)).toEqual(['north has 1', 'south has 3']);
+  expect(slots('data-table-detail')).toHaveLength(1);
+  await page.getByRole('button', { name: 'Show more north has 1' }).click();
+  expect([...onGroups.mock.lastCall![0].ids].toSorted()).toEqual(['north', 'south']);
+  await page.getByRole('button', { name: `Show more ${few[1]!.name}` }).click();
+  expect([...onOpenChange.mock.lastCall![0].ids]).toEqual([]);
+  // The app did not listen.
+  expect(slots('data-table-detail')).toHaveLength(1);
+});
+
+test('has all rows on paper, up to what a browser can draw', async () => {
+  const some = customers.slice(0, 300);
+  const screen = await renderAgainIn(designs[0]!, table({ rows: some }));
+  expect(slots('table-row').length).toBeLessThan(60);
+  window.dispatchEvent(new Event('beforeprint'));
+  // At once: the browser does not wait.
+  expect(slots('table-row')).toHaveLength(300);
+  window.dispatchEvent(new Event('afterprint'));
+  await expect.poll(() => slots('table-row').length).toBeLessThan(60);
+  await screen.rerender(table());
+  window.dispatchEvent(new Event('beforeprint'));
+  expect(slots('table-row').length).toBeLessThan(60);
+  window.dispatchEvent(new Event('afterprint'));
+});
+
+test.each(packagedDesigns)('comes from a server without a style that a strict policy blocks in $id', async (design) => {
+  const app = <DesignProvider design={design}>{table({ selectable: true, rowHeight: 'md' })}</DesignProvider>;
+  const container = document.createElement('div');
+  document.body.prepend(container);
+  onTestFinished(() => container.remove());
+  container.innerHTML = renderToString(app);
+  // An `input` is the hidden one of a box, which `structure.css` hides too.
+  const made = container.querySelector('[data-slot="data-table"]')!;
+  expect(made).not.toHaveAttribute('style');
+  expect(made.querySelectorAll('[style]:not(input)')).toHaveLength(0);
+  expect(slots('table-row')).toHaveLength(24);
+  const first = row(0);
+  const root = hydrateRoot(container, app);
+  await expect.poll(() => slot('data-table').style.getPropertyValue('--ui-frozen-1')).toBe('44px');
+  // The same row, not a new one.
+  expect(row(0)).toBe(first);
+  expect(takeConsoleMessages()).toEqual([]);
+  root.unmount();
 });

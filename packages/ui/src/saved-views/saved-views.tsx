@@ -2,8 +2,11 @@
 
 import * as React from 'react';
 import { Button } from '../button/button';
+import { useMoved } from '../core/drag-handle';
 import { fill, numberFormatter, useLocale } from '../core/locale';
 import { moveBeside, placeAfterStep } from '../core/order';
+import { showChosen } from '../core/show-chosen';
+import { useOwnElement } from '../core/use-own-element';
 import { useDesign } from '../design/provider';
 import { Field } from '../field/field';
 import { IconButton } from '../icon-button/icon-button';
@@ -59,6 +62,7 @@ export function SavedViews({
   onDelete,
   onShare,
   onReorder,
+  ref,
   ...props
 }: SavedViewsProps): React.ReactElement {
   const { strings } = useDesign();
@@ -66,9 +70,13 @@ export function SavedViews({
   const current = views.find(({ id }) => id === value);
   const [naming, setNaming] = React.useState<'new' | 'rename' | null>(null);
   const ids = views.map(({ id }) => id);
+  const moved = useMoved();
   const move = (step: 'down' | 'up'): void => {
     const place = current && placeAfterStep(ids, current.id, step);
-    if (place) onReorder?.(moveBeside(ids, current.id, place));
+    if (!current || !place) return;
+    const next = moveBeside(ids, current.id, place);
+    onReorder?.(next);
+    moved.say(current.label, next.indexOf(current.id) + 1, next.length);
   };
   const isOwn = current !== undefined && !current.fixed;
   const items = [
@@ -116,10 +124,39 @@ export function SavedViews({
       </React.Fragment>
     ),
   ].filter(Boolean);
+  const hasMenu = items.length > 0;
+
+  const [root, setRoot] = useOwnElement(ref);
+  const list = React.useRef<HTMLDivElement>(null);
+  const order = ids.join('\u0000');
+  React.useLayoutEffect(() => {
+    if (list.current) showChosen(list.current);
+  }, [value, order]);
+  // The button of the menu is another one while people type a name, and it goes away when there is nothing more to do.
+  const before = React.useRef({ naming, hasMenu });
+  React.useLayoutEffect(() => {
+    const was = before.current;
+    before.current = { naming, hasMenu };
+    const isGone = (was.naming !== null && naming === null) || (was.hasMenu && !hasMenu);
+    if (!isGone || !root) return;
+    queueMicrotask(() => {
+      if ((document.activeElement ?? document.body) !== document.body) return;
+      const next = hasMenu ? ':scope > button' : '[aria-current]';
+      (root.querySelector<HTMLElement>(next) ?? root.querySelector('button'))?.focus();
+    });
+  });
+
+  const options = (
+    <IconButton
+      size="sm"
+      label={fill(strings.viewMenu, { name: current?.label ?? strings.views })}
+      icon={<Icon name="more" />}
+    />
+  );
   return (
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A `fieldset` is for a form.
-    <div role="group" {...props} aria-label={label ?? strings.views} data-slot="saved-views">
-      <div data-slot="saved-views-list">
+    <div role="group" {...props} aria-label={label ?? strings.views} ref={setRoot} data-slot="saved-views">
+      <div ref={list} data-slot="saved-views-list">
         {views.map((view) => {
           const isOn = view.id === value;
           return (
@@ -141,61 +178,51 @@ export function SavedViews({
           );
         })}
       </div>
-      {items.length > 0 ? (
-        <Menu
-          align="end"
-          trigger={
-            <IconButton
-              size="sm"
-              label={fill(strings.viewMenu, { name: current?.label ?? strings.views })}
-              icon={<Icon name="more" />}
-            />
-          }
-        >
+      {hasMenu && naming === null ? (
+        <Menu align="end" trigger={options}>
           {items}
         </Menu>
       ) : null}
-      <NameForm
-        key={naming}
-        open={naming !== null}
-        name={naming === 'rename' ? (current?.label ?? '') : ''}
-        onClose={() => setNaming(null)}
-        onName={(name) => {
-          if (naming === 'new') onSaveNew?.(name);
-          else if (current) onRename?.(current.id, name);
-        }}
-      />
+      {naming === null ? null : (
+        <NameForm
+          trigger={options}
+          name={naming === 'rename' ? (current?.label ?? '') : ''}
+          onClose={() => setNaming(null)}
+          onName={(name) => {
+            if (naming === 'new') onSaveNew?.(name);
+            else if (current) onRename?.(current.id, name);
+          }}
+        />
+      )}
+      {moved.region}
     </div>
   );
 }
 
+/** In the place of the menu, at the same button. */
 function NameForm({
-  open,
+  trigger,
   name,
   onClose,
   onName,
 }: {
-  open: boolean;
+  trigger: React.ReactElement;
   name: string;
   onClose: () => void;
   onName: (name: string) => void;
-}): React.ReactElement | null {
+}): React.ReactElement {
   const { strings } = useDesign();
   const [text, setText] = React.useState(name);
-  if (!open) return null;
   return (
     <Popover
       defaultOpen
       size="sm"
+      align="end"
       aria-label={strings.viewName}
       onOpenChange={(next) => {
         if (!next) onClose();
       }}
-      trigger={
-        <Button size="sm" variant="ghost">
-          {strings.viewName}
-        </Button>
-      }
+      trigger={trigger}
     >
       <form
         onSubmit={(event) => {

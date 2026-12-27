@@ -20,7 +20,13 @@ import {
   treeTargetAfterStep,
 } from '../../packages/ui/src/core/order.ts';
 import { sortedBy } from '../../packages/ui/src/core/sort-rows.ts';
-import { moveColumn, orderColumns, shownColumns, sizeColumns } from '../../packages/ui/src/data-table/columns.ts';
+import {
+  lastFrozen,
+  moveColumn,
+  orderColumns,
+  shownColumns,
+  sizeColumns,
+} from '../../packages/ui/src/data-table/columns.ts';
 
 /** The rules that `DataTable`, `List` and `Tree` share, without a page. */
 
@@ -222,5 +228,23 @@ describe('columns', () => {
 
   test('give the room that is left to the name', () => {
     expect(sizeColumns([{ id: 'name' }, { id: 'city', size: 100 }], {}, 500).widths).toEqual([400, 100]);
+  });
+
+  test('give it to the last one without a size, when people gave the name one', () => {
+    const own = [{ id: 'name' }, { id: 'city', size: 100 }, { id: 'plan', size: 100 }];
+    expect(sizeColumns(own, { sizes: { name: 150 } }, 500).widths).toEqual([150, 100, 250]);
+    expect(sizeColumns(own, { sizes: { name: 150, plan: 80 } }, 500).widths).toEqual([150, 270, 80]);
+    // Of all three, and there is still no empty place behind them.
+    expect(sizeColumns(own, { sizes: { name: 150, city: 90, plan: 80 } }, 500).widths).toEqual([150, 90, 260]);
+  });
+
+  test('stay up to the one before, when the last one that stays is hidden', () => {
+    const own = ['name', 'city', 'plan'].map((id) => ({ id }));
+    const last = (state: Parameters<typeof lastFrozen>[2]) => lastFrozen(own, shownColumns(own, state), state);
+    expect(last({ frozen: 'plan' })).toBe('plan');
+    expect(last({ frozen: 'plan', hidden: ['plan'] })).toBe('city');
+    expect(last({ frozen: 'plan', hidden: ['plan', 'city'] })).toBe('name');
+    expect(last({ frozen: 'city', hidden: ['city'], order: ['city', 'name', 'plan'] })).toBe(null);
+    expect([last({ frozen: null }), last({}), last({ frozen: 'gone' })]).toEqual([null, undefined, undefined]);
   });
 });

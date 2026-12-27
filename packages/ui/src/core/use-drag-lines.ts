@@ -49,12 +49,17 @@ export function useDragLines(options: DragLinesOptions): DragLines {
       const { orientation = 'vertical', direction = 'ltr', canGoInside, canDrop } = latest.current;
       const { clientX, clientY } = location.current.input;
       const moved = String(source.data['key']);
+      // Beside each other, one that stays in view can lie on another one. Something of the package itself can lie on both.
+      const under =
+        orientation === 'horizontal'
+          ? (document
+              .elementsFromPoint(clientX, clientY)
+              .find((one) => [...list.lines.values()].some((line) => line.contains(one))) ?? null)
+          : null;
       for (const [key, element] of list.lines) {
         const box = element.getBoundingClientRect();
         const isOver =
-          orientation === 'vertical'
-            ? clientY >= box.top && clientY < box.bottom
-            : clientX >= box.left && clientX < box.right && clientY >= box.top && clientY < box.bottom;
+          orientation === 'vertical' ? clientY >= box.top && clientY < box.bottom : element.contains(under);
         if (!isOver) continue;
         const across = (clientX - box.left) / box.width;
         const at =

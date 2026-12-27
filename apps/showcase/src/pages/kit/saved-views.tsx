@@ -1,4 +1,5 @@
 import { SavedViews, type SavedViewsProps } from '@helico-tech/ui';
+import { Snowflake } from 'lucide-react';
 import * as React from 'react';
 import { ForceLook, looks, Matrix, Panel, Specimen } from '../../kit/matrix';
 import { PressOnce } from '../../kit/press';
@@ -44,9 +45,15 @@ export default function SavedViewsKit(): React.ReactElement {
           <Views changed />
         </Specimen>
       </Panel>
-      <Panel title="On a phone">
+      <Panel title="On a phone" note="The view that is on stays in view, also when it is the last one.">
         <Specimen width={320}>
           <Views changed />
+        </Specimen>
+        <Specimen width={320}>
+          <Views
+            views={[...views, { id: 'cold', label: 'Kühlkettenüberwachung', count: 38, icon: <Snowflake /> }]}
+            value="cold"
+          />
         </Specimen>
       </Panel>
       <Matrix title="States" rows={['chosen', 'other'] as const} columns={looks}>
@@ -59,6 +66,9 @@ export default function SavedViewsKit(): React.ReactElement {
       <Panel title="Menu of a view">
         <Scene id="saved-views/menu" height={480} />
       </Panel>
+      <Panel title="A name for a new view">
+        <Scene id="saved-views/name" height={320} />
+      </Panel>
     </>
   );
 }
@@ -67,6 +77,13 @@ export const scenes = {
   menu: () => (
     <PressOnce name="Options for Pay late">
       <Views changed />
+    </PressOnce>
+  ),
+  name: () => (
+    <PressOnce name="Save as a new view">
+      <PressOnce name="Options for Pay late">
+        <Views changed />
+      </PressOnce>
     </PressOnce>
   ),
 };

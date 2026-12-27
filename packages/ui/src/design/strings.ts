@@ -162,6 +162,8 @@ export interface UiStrings {
   filterLess: string;
   filterEmpty: string;
   filterNotEmpty: string;
+  /** In place of the value of a filter that has none yet. */
+  filterNoValue: string;
   /** Of a `FacetList`. */
   exclude: string;
   views: string;
@@ -336,6 +338,7 @@ export const englishStrings: UiStrings = {
   filterLess: 'is less than',
   filterEmpty: 'is empty',
   filterNotEmpty: 'is not empty',
+  filterNoValue: 'choose a value',
   exclude: 'Not {name}',
   views: 'Views',
   viewSave: 'Save view',

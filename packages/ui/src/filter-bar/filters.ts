@@ -39,7 +39,10 @@ export const filtersToText = (filters: readonly Filter[]): string =>
     .map(({ field, test, values }) => `${escape(field)}.${test}.${values.map(escape).join(',')}`)
     .join('~');
 
-/** Leaves out what it cannot read. */
+/**
+ * Leaves out what it cannot read. It does not know the fields of the app: leave out the filters of one that is gone, or the
+ * list is empty and no chip says why.
+ */
 export function textToFilters(text: string): Filter[] {
   return text.split('~').flatMap((one) => {
     const [field = '', test = '', values = ''] = one.split('.');

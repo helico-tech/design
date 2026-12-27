@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useFocusAfterRemoval } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { ScrollPart } from '../core/scroll-part';
 import { usePhone } from '../core/use-phone';
@@ -33,7 +34,7 @@ export interface SidePanelProps extends Omit<React.ComponentProps<'aside'>, 'tit
 export function SidePanel({ open, ...props }: SidePanelProps): React.ReactElement | null {
   const isPhone = usePhone();
   if (!isPhone) return open ? <PanelBeside {...props} /> : null;
-  const { onClose, title, description, actions, children, footer } = props;
+  const { onClose, title, description, actions, children, footer, side: _, size: __, ...rest } = props;
   return (
     <Drawer
       open={open}
@@ -44,8 +45,11 @@ export function SidePanel({ open, ...props }: SidePanelProps): React.ReactElemen
       description={description}
       footer={footer}
     >
-      {hasContent(actions) ? <div data-slot="side-panel-actions">{actions}</div> : null}
-      {children}
+      {/* What the app gives to the panel, such as a `ref`, an `id` or `onFocus`, belongs to its content here. */}
+      <section {...rest}>
+        {hasContent(actions) ? <div data-slot="side-panel-actions">{actions}</div> : null}
+        {children}
+      </section>
     </Drawer>
   );
 }
@@ -60,37 +64,50 @@ function PanelBeside({
   side = 'end',
   size = 'md',
   onKeyDown,
+  onFocus,
   ref,
   ...props
 }: Omit<SidePanelProps, 'open'>): React.ReactElement {
   const { strings } = useDesign();
   const titleId = React.useId();
-  const panel = React.useRef<HTMLElement>(null);
-  React.useImperativeHandle(ref, () => panel.current!, []);
+  const panelRef = React.useRef<HTMLElement>(null);
+  /** Where people were before they came in here: the panel can stay open while they go to another row. */
+  const cameFrom = React.useRef<Element | null>(null);
 
   // It takes no focus when it opens: people go on in the list. When they close it from inside, they are back there.
   React.useLayoutEffect(() => {
-    const opener = document.activeElement;
-    const element = panel.current;
+    cameFrom.current = document.activeElement;
+    const element = panelRef.current;
     return () => {
       // It is still in the page here.
       if (!element?.contains(document.activeElement)) return;
       queueMicrotask(() => {
         if (element.isConnected || document.activeElement !== document.body) return;
-        if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+        const back = cameFrom.current;
+        if (back instanceof HTMLElement && back.isConnected) back.focus();
       });
     };
   }, []);
+  // When that is gone too. After the effect above, which goes first.
+  const lastRef = useFocusAfterRemoval(ref);
 
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape works from everything in it.
     <aside
       aria-labelledby={titleId}
       {...props}
-      ref={panel}
+      ref={(element) => {
+        panelRef.current = element;
+        lastRef.current = element;
+      }}
       data-slot="side-panel"
       data-side={side}
       data-size={size}
+      onFocus={(event) => {
+        onFocus?.(event);
+        const { relatedTarget, currentTarget } = event;
+        if (relatedTarget && !currentTarget.contains(relatedTarget)) cameFrom.current = relatedTarget;
+      }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         const { target, currentTarget } = event;

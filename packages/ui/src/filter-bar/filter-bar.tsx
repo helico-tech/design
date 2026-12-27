@@ -6,8 +6,9 @@ import { Combobox } from '../combobox/combobox';
 import type { ChoiceOption } from '../core/choice-option';
 import { useFocusAfterRemoval } from '../core/focus';
 import { hasContent } from '../core/has-content';
-import { fill } from '../core/locale';
+import { fill, numberFormatter, useLocale } from '../core/locale';
 import { useControlled } from '../core/use-controlled';
+import { useOwnElement } from '../core/use-own-element';
 import { useDesign } from '../design/provider';
 import type { UiStrings } from '../design/strings';
 import { Icon } from '../icons/icon';
@@ -31,9 +32,9 @@ export interface FilterField {
   kind: FilterKind;
   /** For `choice`. */
   items?: readonly ChoiceOption[];
-  /** For `choice` with more options than an app can send. */
+  /** For `choice` with more options than an app can send. A value from an address has no label yet: say it with `format`. */
   loadItems?: (query: string, signal: AbortSignal) => Promise<readonly ChoiceOption[]>;
-  /** The words of a value in the chip. Without it the label of the option, or the value. */
+  /** The words of a value in the chip. Without it the label of the option, the number as people write it, or the value. */
   format?: (value: string) => string;
   /** Leave it out for all that go with `kind`. */
   tests?: readonly FilterTest[];
@@ -80,7 +81,24 @@ export function FilterBar({
   // The one that has no value yet. Its place is the end.
   const [draft, setDraft] = React.useState<Filter | null>(null);
   const all = draft ? [...value, draft] : value;
+  // The names of values that a server gave, for the chip after the list is closed.
+  const [labels] = React.useState(() => new Map<string, string>());
+  const [root, setRoot] = useOwnElement(ref);
+  const add = React.useRef<HTMLButtonElement>(null);
+  /** The place of a chip that goes away from its own popover, or 0 for all. The focus was in what goes away. */
+  const lost = React.useRef<number | null>(null);
+  React.useLayoutEffect(() => {
+    const index = lost.current;
+    lost.current = null;
+    if (index === null || !root) return;
+    queueMicrotask(() => {
+      if ((document.activeElement ?? document.body) !== document.body) return;
+      const next = root.querySelectorAll('[data-slot="filter-bar-chip"]')[index]?.querySelector('button');
+      (next ?? add.current)?.focus();
+    });
+  });
   const change = (index: number, next: Filter | null): void => {
+    if (next === null) lost.current = index;
     const isDraft = index === value.length;
     if (isDraft) {
       if (next && !isWholeFilter(next)) setDraft(next);
@@ -92,7 +110,7 @@ export function FilterBar({
   };
   return (
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A `fieldset` is for a form.
-    <div role="group" aria-label={strings.filterAdd} {...props} ref={ref} data-slot="filter-bar">
+    <div role="group" aria-label={strings.filterAdd} {...props} ref={setRoot} data-slot="filter-bar">
       {all.map((filter, index) => {
         const field = fields.find(({ id }) => id === filter.field);
         // An address can name a field that the app does not have any more.
@@ -104,13 +122,14 @@ export function FilterBar({
             field={field}
             filter={filter}
             isNew={index === value.length}
+            labels={labels}
             onChange={(next) => change(index, next)}
           />
         ) : null;
       })}
       <Menu
         trigger={
-          <Button size="sm" variant="ghost" icon={<Icon name="filter" />}>
+          <Button ref={add} size="sm" variant="ghost" icon={<Icon name="filter" />}>
             {strings.filterAdd}
           </Button>
         }
@@ -130,6 +149,7 @@ export function FilterBar({
           size="sm"
           variant="ghost"
           onClick={() => {
+            lost.current = 0;
             setDraft(null);
             setValue(noFilters);
           }}
@@ -146,21 +166,42 @@ function Chip({
   field,
   filter,
   isNew,
+  labels,
   onChange,
 }: {
   field: FilterField;
   filter: Filter;
   isNew: boolean;
+  labels: Map<string, string>;
   /** `null` takes it away. */
   onChange: (filter: Filter | null) => void;
 }): React.ReactElement {
   const { strings } = useDesign();
+  const locale = useLocale();
   const chip = useFocusAfterRemoval<HTMLSpanElement>(undefined);
   const [isOpen, setOpen] = React.useState(isNew);
+  /** Whether the press that closes the popover is on this chip: then people want to change another part of it. */
+  const isPressed = React.useRef(false);
+  const isDraftOpen = isNew && isOpen;
+  React.useEffect(() => {
+    if (!isDraftOpen) return;
+    isPressed.current = false;
+    const press = ({ target }: PointerEvent): void => {
+      isPressed.current = target instanceof Node && Boolean(chip.current?.contains(target));
+    };
+    window.addEventListener('pointerdown', press, true);
+    return () => window.removeEventListener('pointerdown', press, true);
+  }, [isDraftOpen, chip]);
   const { label, icon, kind, items, format } = field;
   const tests = field.tests ?? filterTests[kind];
   const wordOf = (test: FilterTest): string => strings[words[test][filter.values.length > 1 ? 1 : 0]];
-  const nameOf = (one: string): string => format?.(one) ?? items?.find(({ value }) => value === one)?.label ?? one;
+  const nameOf = (one: string): string => {
+    if (format) return format(one);
+    const known = items?.find(({ value }) => value === one)?.label ?? labels.get(`${field.id} ${one}`);
+    if (known !== undefined || kind !== 'number' || Number.isNaN(Number(one))) return known ?? one;
+    return numberFormatter(locale, { maximumFractionDigits: 20 }).format(Number(one));
+  };
+  const valueWords = filter.values.length === 0 ? strings.filterNoValue : filter.values.map(nameOf).join(', ');
   const hasValue = filter.test !== 'empty' && filter.test !== 'notEmpty';
   const isInvalid = !isWholeFilter(filter) && !isOpen;
   return (
@@ -175,7 +216,7 @@ function Chip({
     >
       <span data-slot="filter-bar-field">
         {icon}
-        {label}
+        <span>{label}</span>
       </span>
       <Menu
         trigger={
@@ -207,21 +248,23 @@ function Chip({
           onOpenChange={(next) => {
             setOpen(next);
             // People went away without a value, so there is nothing to ask.
-            if (!next && isNew) onChange(null);
+            if (!next && isNew && !isPressed.current) onChange(null);
           }}
           trigger={
             <button
               type="button"
-              aria-label={`${fill(strings.filterEdit, { name: label })}: ${filter.values.map(nameOf).join(', ')}`}
+              aria-label={`${fill(strings.filterEdit, { name: label })}: ${valueWords}`}
               data-slot="filter-bar-value"
             >
-              {filter.values.length === 0 ? '…' : filter.values.map(nameOf).join(', ')}
+              {valueWords}
             </button>
           }
         >
           <ValueEditor
             field={field}
             values={filter.values}
+            labels={labels}
+            nameOf={nameOf}
             onDone={(values) => {
               setOpen(false);
               onChange(values.length === 0 ? null : { ...filter, values });
@@ -243,23 +286,34 @@ function Chip({
 
 /** The list asks again only when people are done, not for each letter. */
 function ValueEditor({
-  field: { label, kind, items, loadItems, editor },
+  field: { id, label, kind, items, loadItems, editor },
   values,
+  labels,
+  nameOf,
   onDone,
 }: {
   field: FilterField;
   values: readonly string[];
+  labels: Map<string, string>;
+  nameOf: (value: string) => string;
   onDone: (values: readonly string[]) => void;
 }): React.ReactElement {
   const { strings } = useDesign();
   const [draft, setDraft] = React.useState(values);
   const [first = ''] = draft;
+  const load =
+    loadItems &&
+    (async (query: string, signal: AbortSignal): Promise<readonly ChoiceOption[]> => {
+      const found = await loadItems(query, signal);
+      for (const option of found) labels.set(`${id} ${option.value}`, option.label);
+      return found;
+    });
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        onDone(draft.filter((one) => one !== ''));
+        onDone(draft.filter((one) => one.trim() !== ''));
       }}
     >
       {editor ? (
@@ -269,7 +323,8 @@ function ValueEditor({
           multiple
           aria-label={label}
           {...(items ? { items } : {})}
-          {...(loadItems ? { loadItems } : {})}
+          // The names of what is chosen: the server only gives what fits the words.
+          {...(load ? { loadItems: load, knownOptions: values.map((value) => ({ value, label: nameOf(value) })) } : {})}
           value={draft}
           onValueChange={setDraft}
         />

@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { DragHandle, useMoved } from '../core/drag-handle';
+import { useFocusAfterRemoval } from '../core/focus';
 import { type DropPlace, moveBeside, type MoveStep, placeAfterStep } from '../core/order';
 import { dragProps, type DragLines, useDragLines } from '../core/use-drag-lines';
 import { useOwnElement } from '../core/use-own-element';
@@ -128,13 +129,14 @@ function SortableItem({
   onMove,
   children,
 }: SortableItemProps): React.ReactElement {
-  const ref = React.useRef<HTMLLIElement>(null);
+  // Its content can have a button that takes it away.
+  const ref = useFocusAfterRemoval<HTMLLIElement>(undefined);
   const handleRef = React.useRef<HTMLSpanElement>(null);
   const hasHandle = name !== undefined;
-  React.useEffect(() => (ref.current ? addLine(id, ref.current) : undefined), [addLine, id]);
+  React.useEffect(() => (ref.current ? addLine(id, ref.current) : undefined), [addLine, id, ref]);
   React.useEffect(
     () => (ref.current && hasHandle ? makeDraggable?.(id, ref.current, handleRef.current) : undefined),
-    [makeDraggable, id, hasHandle],
+    [makeDraggable, id, hasHandle, ref],
   );
   return (
     <li ref={ref} data-slot="sortable-list-item" data-disabled={disabled ? '' : undefined} {...dragProps(drag, id)}>

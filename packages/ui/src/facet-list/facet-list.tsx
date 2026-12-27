@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Button } from '../button/button';
 import { Checkbox } from '../checkbox/checkbox';
+import { useFocusAfterRemoval } from '../core/focus';
 import { fill, numberFormatter, useLocale } from '../core/locale';
 import { foldText } from '../core/match';
 import { useControlled } from '../core/use-controlled';
@@ -22,7 +23,10 @@ export interface FacetValue {
 export interface Facet {
   id: string;
   label: string;
-  /** In the order in which they show. The most frequent first is what people expect. */
+  /**
+   * In the order in which they show. The most frequent first is what people expect. Also those that people chose and that
+   * nothing has now, with 0, or they cannot take their choice back here.
+   */
   values: readonly FacetValue[];
   /** A field that looks in the labels. For more than about 20 values. */
   searchable?: boolean;
@@ -42,7 +46,7 @@ export interface FacetListProps extends Omit<React.ComponentProps<'div'>, 'child
   value?: FacetChoices;
   defaultValue?: FacetChoices;
   onValueChange?: (value: FacetChoices) => void;
-  /** So many values show before "Show more". Chosen ones always show. */
+  /** So many values show before "Show more". Those that people chose or pressed always show. */
   shown?: number;
 }
 
@@ -110,17 +114,23 @@ function FacetGroup({
   onWish: (value: string, wish: Wish) => void;
 }): React.ReactElement {
   const { strings } = useDesign();
-  const locale = useLocale();
-  const hydrated = useHydrated();
   const id = React.useId();
   const [query, setQuery] = React.useState('');
   const [isLong, setLong] = React.useState(false);
+  // A value does not go away under the pointer, or from the focus, when people take their choice back.
+  const [pressed, setPressed] = React.useState<ReadonlySet<string>>(new Set());
+  const wish = (value: string, how: Wish): void => {
+    setPressed((before) => (before.has(value) ? before : new Set([...before, value])));
+    onWish(value, how);
+  };
   const words = foldText(query.trim()).folded;
   const found = words ? values.filter((one) => foldText(one.label).folded.includes(words)) : values;
   const visible = isLong
     ? found
-    : found.filter(({ value }, index) => index < shown || include.includes(value) || exclude.includes(value));
-  const largest = Math.max(1, ...values.map(({ count }) => count ?? 0));
+    : found.filter(
+        ({ value }, index) => index < shown || include.includes(value) || exclude.includes(value) || pressed.has(value),
+      );
+  const largest = values.reduce((most, { count }) => Math.max(most, count ?? 0), 1);
   return (
     <div
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A `fieldset` is for a form.
@@ -138,60 +148,92 @@ function FacetGroup({
       ) : null}
       {/* Safari forgets that a list without bullets is a list. */}
       <ul role="list" data-slot="facet-list-values">
-        {visible.map(({ value, label: name, count }) => {
-          const isOut = exclude.includes(value);
-          const isIn = include.includes(value);
-          const isGone = count === 0 && !isIn && !isOut;
-          return (
-            // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The controls in it have the focus.
-            <li
-              key={value}
-              data-slot="facet-list-value"
-              data-selected={isIn ? '' : undefined}
-              data-struck={isOut ? '' : undefined}
-              data-disabled={isGone ? '' : undefined}
-              onKeyDown={(event) => {
-                if (event.ctrlKey || event.metaKey || event.altKey || (event.key !== '=' && event.key !== '-')) return;
-                event.preventDefault();
-                onWish(value, event.key === '=' ? 'include' : 'exclude');
-              }}
-            >
-              <Checkbox
-                size="sm"
-                checked={isIn}
-                onCheckedChange={() => onWish(value, 'include')}
-                label={<span data-slot="facet-list-label">{isOut ? <s>{name}</s> : name}</span>}
-              />
-              {count === undefined ? null : (
-                <span data-slot="facet-list-count">{count === null ? '–' : numberFormatter(locale).format(count)}</span>
-              )}
-              {typeof count === 'number' ? (
-                <span
-                  data-slot="facet-list-bar"
-                  aria-hidden="true"
-                  // Not in the HTML of a server: a strict content policy blocks it there, and React does not repair that.
-                  style={hydrated ? { inlineSize: `${(count / largest) * 100}%` } : undefined}
-                />
-              ) : null}
-              <span data-slot="facet-list-exclude">
-                <IconButton
-                  size="xs"
-                  label={fill(strings.exclude, { name })}
-                  icon={<Icon name="noAccess" />}
-                  pressed={isOut}
-                  onClick={() => onWish(value, 'exclude')}
-                />
-              </span>
-            </li>
-          );
-        })}
+        {visible.map((one) => (
+          <FacetValueRow
+            key={one.value}
+            value={one}
+            wish={exclude.includes(one.value) ? 'exclude' : include.includes(one.value) ? 'include' : undefined}
+            largest={largest}
+            onWish={(how) => wish(one.value, how)}
+          />
+        ))}
       </ul>
-      {found.length === 0 ? <div data-slot="facet-list-empty">{strings.noMatches}</div> : null}
-      {found.length > shown ? (
+      {found.length === 0 ? (
+        <div data-slot="facet-list-empty">
+          {words ? fill(strings.noMatches, { text: query.trim() }) : strings.noRows}
+        </div>
+      ) : null}
+      {found.length > (isLong ? shown : visible.length) ? (
         <Button size="sm" variant="ghost" aria-expanded={isLong} onClick={() => setLong(!isLong)}>
           {isLong ? strings.showLess : strings.expand}
         </Button>
       ) : null}
     </div>
+  );
+}
+
+function FacetValueRow({
+  value: { label, count },
+  wish,
+  largest,
+  onWish,
+}: {
+  value: FacetValue;
+  wish: Wish | undefined;
+  /** The largest count of the group. */
+  largest: number;
+  onWish: (wish: Wish) => void;
+}): React.ReactElement {
+  const { strings } = useDesign();
+  const locale = useLocale();
+  const hydrated = useHydrated();
+  const countId = React.useId();
+  // The app can take a value away when it has the new counts, and people have just pressed it.
+  const ref = useFocusAfterRemoval<HTMLLIElement>(undefined);
+  const isOut = wish === 'exclude';
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The controls in it have the focus.
+    <li
+      ref={ref}
+      data-slot="facet-list-value"
+      data-selected={wish === 'include' ? '' : undefined}
+      data-struck={isOut ? '' : undefined}
+      data-disabled={count === 0 && !wish ? '' : undefined}
+      onKeyDown={(event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey || (event.key !== '=' && event.key !== '-')) return;
+        event.preventDefault();
+        onWish(event.key === '=' ? 'include' : 'exclude');
+      }}
+    >
+      <Checkbox
+        size="sm"
+        aria-describedby={typeof count === 'number' ? countId : undefined}
+        checked={wish === 'include'}
+        onCheckedChange={() => onWish('include')}
+        label={<span data-slot="facet-list-label">{isOut ? <s>{label}</s> : label}</span>}
+      />
+      {count === undefined ? null : (
+        <span id={countId} data-slot="facet-list-count">
+          {count === null ? '–' : numberFormatter(locale).format(count)}
+        </span>
+      )}
+      {typeof count === 'number' ? (
+        <span
+          data-slot="facet-list-bar"
+          aria-hidden="true"
+          // Not in the HTML of a server: a strict content policy blocks it there, and React does not repair that.
+          style={hydrated ? { inlineSize: `${(count / largest) * 100}%` } : undefined}
+        />
+      ) : null}
+      <span data-slot="facet-list-exclude">
+        <IconButton
+          size="xs"
+          label={fill(strings.exclude, { name: label })}
+          icon={<Icon name="exclude" />}
+          pressed={isOut}
+          onClick={() => onWish('exclude')}
+        />
+      </span>
+    </li>
   );
 }

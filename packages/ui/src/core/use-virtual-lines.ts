@@ -1,6 +1,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import * as React from 'react';
 import { useHydrated } from './use-hydrated';
+import { usePrinting } from './use-printing';
 
 /** What stands in the page: a few lines, or empty room as high as the lines that are left out there. */
 export type LinePart =
@@ -19,7 +20,7 @@ export interface VirtualLinesOptions {
   keep?: readonly number[];
   /** With fewer lines all of them are in the page, and the browser can find words in them and print them. */
   minimum?: number;
-  /** Stays at the end when lines come below it, if people are there. For a conversation. */
+  /** Starts at the end, and stays there when lines come below it, if people are there. For a conversation. */
   follow?: boolean;
   /** Lines that come above what people read do not move it. */
   holdPlace?: boolean;
@@ -35,6 +36,8 @@ export interface VirtualLines {
 
 /** Enough to fill a window before anything is measured, and what is in the HTML of a server. */
 const first = 24;
+/** On paper nobody can scroll. More than this takes a browser too long. */
+const mostPrinted = 1000;
 /** Even, so that `:nth-child` in a design gives the same lines another ground wherever people are. */
 const linesInPart = 4;
 
@@ -61,7 +64,8 @@ export function useVirtualLines({
   // The package gives the same object each time and changes what is in it, which the compiler cannot see.
   'use no memo';
   const hydrated = useHydrated();
-  const isVirtual = count > minimum;
+  const isPrinting = usePrinting();
+  const isVirtual = count > (isPrinting ? Math.max(minimum, mostPrinted) : minimum);
   const [average, setAverage] = React.useState<{ of: number; size: number }>();
   const size = average?.of === estimate ? average.size : estimate;
   // oxlint-disable-next-line react/incompatible-library -- That is why this hook is not compiled.
@@ -100,10 +104,19 @@ export function useVirtualLines({
     // oxlint-disable-next-line react/set-state-in-effect
     setAverage({ of: estimate, size: measured.reduce((sum, one) => sum + one, 0) / measured.length });
   });
+  // Not before the average is known, because that moves the end.
+  const isAtStart = React.useRef(true);
+  React.useLayoutEffect(() => {
+    if (!follow || !isVirtual || !average || !isAtStart.current) return;
+    isAtStart.current = false;
+    virtualizer.scrollToEnd();
+  }, [follow, isVirtual, average, virtualizer]);
 
   const { measureElement: measure } = virtualizer;
   if (!isVirtual) return { parts: [{ kind: 'lines', id: 'all', indexes: indexesUpTo(count) }], measure, isVirtual };
-  if (!hydrated || !scroller) {
+  const items = virtualizer.getVirtualItems();
+  // It gives none before it knows the height of the place, and then all lines would go away and come back.
+  if (!hydrated || !scroller || items.length === 0) {
     // The same parts as later, or every line is made again after the HTML of the server.
     const parts = indexesUpTo(first / linesInPart).map((part) => ({
       kind: 'lines' as const,
@@ -118,7 +131,7 @@ export function useVirtualLines({
     if (parts.length === 1) parts[0] = { kind: 'space', id: 'start', size: room };
     else parts.push({ kind: 'space', id, size: room });
   };
-  for (const { index, start, end: itsEnd } of virtualizer.getVirtualItems()) {
+  for (const { index, start, end: itsEnd } of items) {
     if (index !== next) leaveRoom(start - end, `before-${partOf(index)}`);
     const id = `part-${partOf(index)}`;
     const before = parts.at(-1);

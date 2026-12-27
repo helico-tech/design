@@ -24,6 +24,7 @@ const icons: Record<IconName, React.ReactNode> = {
   columns: line('M2.75 3.75h10.5v8.5H2.75zM6.25 4v8M9.75 4v8'),
   display: line('M3 5h5M12 5h1M10 3.5v3M3 11h1M8 11h5M6 9.5v3'),
   drag: fill('M5 3h2v2H5zM9 3h2v2H9zM5 7h2v2H5zM9 7h2v2H9zM5 11h2v2H5zM9 11h2v2H9z'),
+  exclude: line('M8 2.9a5.1 5.1 0 1 0 0 10.2A5.1 5.1 0 0 0 8 2.9M4.6 4.6l6.8 6.8'),
   filter: line('M2.75 4.5h10.5M5 8h6M7 11.5h2'),
   pin: fill('M5 2h6v2h-1v4l2 2v1H8.75v3h-1.5v-3H4v-1l2-2V4H5z'),
   copy: line('M5.75 5.75h7.5v7.5h-7.5zM3.5 10.25H2.75v-7.5h7.5v.75'),

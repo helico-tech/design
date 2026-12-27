@@ -38,6 +38,10 @@ const words: Record<'horizontal' | 'vertical', Record<MoveStep, keyof UiStrings>
   },
 };
 
+/** The menu is elsewhere in the page, and React still sends its events here. */
+const isOnHandle = ({ target, currentTarget }: React.SyntheticEvent): boolean =>
+  target instanceof Node && currentTarget.contains(target);
+
 /** What people drag something by. A press opens a menu that does the same, for a keyboard, a voice and a hand that shakes. */
 export function DragHandle({
   slot,
@@ -59,10 +63,11 @@ export function DragHandle({
     <span
       ref={ref}
       data-slot={slot}
-      onPointerDownCapture={() => {
-        press.current = { wasOpen: open };
+      onPointerDownCapture={(event) => {
+        if (isOnHandle(event)) press.current = { wasOpen: open };
       }}
-      onClickCapture={() => {
+      onClickCapture={(event) => {
+        if (!isOnHandle(event)) return;
         if (press.current && !disabled) setOpen(!press.current.wasOpen);
         press.current = null;
       }}
@@ -90,15 +95,26 @@ export function DragHandle({
           />
         }
       >
-        {steps.map((step) => (
-          <MenuItem key={step} disabled={!canMove(step)} onClick={() => onMove(step)}>
-            {strings[words[orientation][step]]}
-          </MenuItem>
-        ))}
+        <Steps orientation={orientation} steps={steps} canMove={canMove} onMove={onMove} />
         {children}
       </Menu>
     </span>
   );
+}
+
+/** Drawn only when the menu is open: to know whether each row of a long tree can move takes time. */
+function Steps({
+  orientation,
+  steps,
+  canMove,
+  onMove,
+}: Required<Pick<DragHandleProps, 'canMove' | 'onMove' | 'orientation' | 'steps'>>): React.ReactNode {
+  const { strings } = useDesign();
+  return steps.map((step) => (
+    <MenuItem key={step} disabled={!canMove(step)} onClick={() => onMove(step)}>
+      {strings[words[orientation][step]]}
+    </MenuItem>
+  ));
 }
 
 /** The step of Alt with an arrow key. These are the keys of editors and of lists in other apps. */

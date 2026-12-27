@@ -5,6 +5,7 @@
 
 import * as React from 'react';
 import { useLocale } from '../core/locale';
+import { isPressOn } from '../core/pressed-line';
 import { sortedBy, type SortValue } from '../core/sort-rows';
 import type { StatusProps } from '../core/status';
 import { useControlled } from '../core/use-controlled';
@@ -87,21 +88,11 @@ export interface TableProps<Row> extends Omit<React.ComponentProps<'div'>, 'aria
   narrow?: Attributes['narrow'][number];
 }
 
-/** What does something itself, also when it is no control of the browser. A click on it is not a click on the row. */
-const controls = 'a, button, input, select, textarea, label, summary, [tabindex], [contenteditable]';
-
 /** The row that people press beside its link and its controls. Not for apps. */
 export function pressedRow(event: React.MouseEvent<HTMLElement>): Element | undefined {
   const { target, currentTarget } = event;
-  // Popups are elsewhere in the page, and React still sends their clicks here.
-  if (!(target instanceof Element) || !currentTarget.contains(target)) return;
-  const row = target.closest('[data-slot="table-row"]');
-  const control = target.closest(controls);
-  // Around the table there can also be one, such as a dialog that takes the focus.
-  if (event.defaultPrevented || !row || (control && row.contains(control))) return;
-  // People also select text, to copy it.
-  const selection = document.getSelection();
-  if (selection?.isCollapsed === false && selection.containsNode(row, true)) return;
+  const row = target instanceof Element ? target.closest('[data-slot="table-row"]') : null;
+  if (!row || !currentTarget.contains(row) || !isPressOn(row, event)) return;
   return row;
 }
 

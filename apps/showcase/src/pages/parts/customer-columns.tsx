@@ -23,7 +23,7 @@ const text = (id: TextKey, header: string, size = 140): DataTableColumn<Customer
 const number = (id: NumberKey, header: string): DataTableColumn<Customer> => ({
   id,
   header,
-  size: 110,
+  size: 120,
   align: 'end',
   cell: (customer) => <FormattedNumber value={customer[id]} />,
   sortBy: (customer) => customer[id],
@@ -58,7 +58,7 @@ export const customerColumns: readonly DataTableColumn<Customer>[] = [
     cell: ({ status }) => states[status],
     sortBy: ({ status }) => status,
   },
-  { ...text('currency', 'Currency', 100), hideInBlocks: true },
+  { ...text('currency', 'Currency', 120), hideInBlocks: true },
   money('balance', 'Balance'),
   { ...text('contact', 'Contact'), edit: { value: ({ contact }) => contact } },
   text('city', 'City'),
@@ -74,7 +74,7 @@ export const customerColumns: readonly DataTableColumn<Customer>[] = [
     {
       id: 'discount',
       header: 'Discount',
-      size: 110,
+      size: 120,
       align: 'end' as const,
       cell: ({ discount }: Customer) => <FormattedNumber value={discount} format={percent} />,
       sortBy: ({ discount }: Customer) => discount,

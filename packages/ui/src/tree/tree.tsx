@@ -2,15 +2,17 @@
 
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- Rows of a table cannot have the layout that these have. */
 
+import { mergeProps } from '@base-ui/react/merge-props';
 import * as React from 'react';
 import { Button } from '../button/button';
 import { DragHandle, stepOfKey, useMoved } from '../core/drag-handle';
 import { hasContent } from '../core/has-content';
 import { hasId, type IdSet, nothing, withIds } from '../core/id-set';
 import { makeLines, type RowLine } from '../core/lines';
-import { isWithin, type MoveStep, treeTarget, type TreeTarget, treeTargetAfterStep } from '../core/order';
+import { type MoveStep, treeTarget, type TreeTarget, treeTargetAfterStep } from '../core/order';
+import { isPressOn } from '../core/pressed-line';
 import { SelectionStatus } from '../core/selection-status';
-import { useChoice } from '../core/use-choice';
+import { isInChoice, useChoice } from '../core/use-choice';
 import { useControlled } from '../core/use-controlled';
 import { dragProps, useDragLines } from '../core/use-drag-lines';
 import { useLineFocus } from '../core/use-line-focus';
@@ -83,6 +85,8 @@ export interface TreeProps<Item> extends Omit<React.ComponentProps<'div'>, 'aria
 const steps: readonly MoveStep[] = ['up', 'down', 'out'];
 /** More branches than this in a menu are no help. Then people drag, or go step by step. */
 const mostBranches = 50;
+/** So long people hold something over a closed branch before it opens, in milliseconds. */
+const holdToOpen = 700;
 
 /**
  * Things in things: files in folders, pages below pages. Right opens a branch and Left closes it. For two levels that stay
@@ -151,24 +155,28 @@ export function Tree<Item>({
     const line = byKey.get(key);
     return line !== undefined && (line.canOpen || (canOpen?.(line.row) ?? false));
   };
-  const moveTo = (key: string, target: TreeTarget | undefined): TreeMove<Item> | undefined => {
+  /** The move, and how many others are there. `undefined` when it cannot go there. */
+  const moveTo = (
+    key: string,
+    target: TreeTarget | undefined,
+  ): { move: TreeMove<Item>; others: number } | undefined => {
     const item = byKey.get(key)?.row;
     if (!target || item === undefined || isOff(item)) return undefined;
     const branch = target.parent === undefined ? undefined : byKey.get(target.parent);
     // What is in a closed branch has no lines, and the item goes behind it.
     const hidden = branch && !branch.isOpen ? (childrenOf(branch.row) ?? []) : [];
-    const index = target.index + hidden.filter((one) => getKey(one) !== key).length;
-    const move = { item, parent: branch?.row ?? null, index };
-    return (canMove?.(move) ?? true) ? move : undefined;
+    const behind = hidden.filter((one) => getKey(one) !== key).length;
+    const move = { item, parent: branch?.row ?? null, index: target.index + behind };
+    if (!(canMove?.(move) ?? true)) return undefined;
+    return { move, others: behind + lines.filter((one) => one.parent === target.parent && one.key !== key).length };
   };
   const move = (key: string, target: TreeTarget | undefined): void => {
     const wanted = moveTo(key, target);
     if (!wanted || !target) return;
     // Or it would seem to be gone.
     if (target.parent !== undefined && !hasId(open, target.parent)) setOpen(withIds(open, [target.parent], true));
-    const others = lines.filter((line) => line.parent === target.parent && line.key !== key).length;
-    onMove?.(wanted);
-    moved.say(getName(wanted.item), wanted.index + 1, others + 1);
+    onMove?.(wanted.move);
+    moved.say(getName(wanted.move.item), wanted.move.index + 1, wanted.others + 1);
   };
   const { drag, makeDraggable, addLine } = useDragLines({
     root,
@@ -177,6 +185,22 @@ export function Tree<Item>({
     canDrop: (key, place) => moveTo(key, treeTarget(lines, key, place)) !== undefined,
     onDrop: (key, place) => move(key, treeTarget(lines, key, place)),
   });
+  /** At the end of a branch the keys go on beside it. */
+  const targetOfKeys = (line: RowLine<Item>, step: MoveStep): TreeTarget | undefined => {
+    const target = treeTargetAfterStep(lines, line.key, step, isBranch);
+    if (target || line.parent === undefined) return target;
+    return treeTarget(lines, line.key, { key: line.parent, side: step === 'up' ? 'before' : 'after' });
+  };
+
+  const held = drag?.place?.side === 'inside' ? drag.place.key : undefined;
+  const openHeld = React.useEffectEvent((key: string) => {
+    if (byKey.get(key)?.canOpen && !hasId(open, key)) toggleOpen(key);
+  });
+  React.useEffect(() => {
+    if (held === undefined) return;
+    const timer = setTimeout(() => openHeld(held), holdToOpen);
+    return () => clearTimeout(timer);
+  }, [held]);
 
   const press = (line: RowLine<Item>): void => {
     if (isOff(line.row)) return;
@@ -202,7 +226,7 @@ export function Tree<Item>({
       if (!line) return false;
       const step = onMove ? stepOfKey(event, 'vertical', direction) : undefined;
       if (step) {
-        move(line.key, treeTargetAfterStep(lines, line.key, step, isBranch));
+        move(line.key, targetOfKeys(line, step));
         return true;
       }
       const { key } = event;
@@ -235,7 +259,10 @@ export function Tree<Item>({
     },
     onMove: (index, { extend }) => {
       const line = lines[index];
-      if (canChoose && line && !isOff(line.row)) choice.choose(line.key, extend ? 'range' : 'replace');
+      if (!canChoose || !line) return;
+      if (!isOff(line.row)) choice.choose(line.key, extend ? 'range' : 'replace', keyAt(place.index));
+      // The range goes over it.
+      else if (extend) choice.startAt(keyAt(place.index), true);
     },
   });
 
@@ -263,7 +290,7 @@ export function Tree<Item>({
         isActive={place.index === index}
         content={renderItem(line.row)}
         state={branches.stateOf(key)}
-        isChosen={canChoose ? hasId(selection, key) : undefined}
+        isChosen={canChoose ? isInChoice(selection, key, isOff(line.row)) : undefined}
         isCurrent={key === current}
         isPressable={canChoose || onItemPress !== undefined || line.canOpen}
         disabled={isOff(line.row)}
@@ -279,7 +306,7 @@ export function Tree<Item>({
           if (isOff(line.row)) return;
           const extend = event.shiftKey;
           const toggle = event.ctrlKey || event.metaKey;
-          if (canChoose) choice.choose(key, extend ? 'range' : toggle ? 'toggle' : 'replace');
+          if (canChoose) choice.choose(key, extend ? 'range' : toggle ? 'toggle' : 'replace', keyAt(place.index));
           if (!extend && !toggle) press(line);
         }}
         handle={
@@ -291,19 +318,20 @@ export function Tree<Item>({
               canMove={(step) => moveTo(key, treeTargetAfterStep(lines, key, step, isBranch)) !== undefined}
               onMove={(step) => move(key, treeTargetAfterStep(lines, key, step, isBranch))}
             >
-              <MenuSub label={strings.moveInside}>
-                {lines
-                  .filter((one) => isBranch(one.key) && !isWithin(lines, one.key, key) && one.key !== line.parent)
-                  .slice(0, mostBranches)
-                  .map((one) => (
-                    <MenuItem
-                      key={one.key}
-                      onClick={() => move(key, treeTarget(lines, key, { key: one.key, side: 'inside' }))}
-                    >
-                      {getName(one.row)}
-                    </MenuItem>
-                  ))}
-              </MenuSub>
+              <BranchMenu
+                find={() =>
+                  lines
+                    .filter((one) => isBranch(one.key) && one.key !== line.parent)
+                    .map((one) => ({ one, target: treeTarget(lines, key, { key: one.key, side: 'inside' }) }))
+                    .filter(({ target }) => moveTo(key, target) !== undefined)
+                    .slice(0, mostBranches)
+                    .map(({ one, target }) => ({
+                      key: one.key,
+                      name: getName(one.row),
+                      onMove: () => move(key, target),
+                    }))
+                }
+              />
             </DragHandle>
           ) : null
         }
@@ -314,10 +342,11 @@ export function Tree<Item>({
   return (
     <>
       <div
-        {...props}
+        {...mergeProps<'div'>(handlers, props)}
         ref={setRoot}
         role="treegrid"
         aria-label={label}
+        aria-rowcount={lines.length}
         aria-multiselectable={selectionMode === 'multiple' || undefined}
         // Gets the focus when the last row goes away.
         tabIndex={-1}
@@ -325,7 +354,6 @@ export function Tree<Item>({
         data-variant={variant}
         data-fill={fill ? '' : undefined}
         data-empty={lines.length === 0 ? '' : undefined}
-        {...handlers}
       >
         {parts.map((part) =>
           part.kind === 'space' ? (
@@ -354,8 +382,25 @@ export function Tree<Item>({
   );
 }
 
-/** What does something itself. A press on it is not a press on the row. */
-const controls = 'a, button, input, select, textarea, label, [contenteditable]';
+/** The branches that something can go into. A part of its own, because it is only drawn when the menu is open. */
+function BranchMenu({
+  find,
+}: {
+  find: () => readonly { key: string; name: string; onMove: () => void }[];
+}): React.ReactElement | null {
+  const { strings } = useDesign();
+  const branches = find();
+  if (branches.length === 0) return null;
+  return (
+    <MenuSub label={strings.moveInside}>
+      {branches.map(({ key, name, onMove }) => (
+        <MenuItem key={key} onClick={onMove}>
+          {name}
+        </MenuItem>
+      ))}
+    </MenuSub>
+  );
+}
 
 interface TreeLineProps<Item> {
   line: RowLine<Item>;
@@ -414,6 +459,7 @@ function TreeLine<Item>({
       ref={ref}
       role="row"
       tabIndex={isActive ? 0 : -1}
+      aria-rowindex={index + 1}
       aria-level={level}
       aria-posinset={place}
       aria-setsize={setSize}
@@ -432,12 +478,7 @@ function TreeLine<Item>({
       data-pressable={isPressable && !disabled ? '' : undefined}
       {...drag}
       onMouseDown={(event) => event.shiftKey && event.preventDefault()}
-      onClick={(event) => {
-        const { target, currentTarget } = event;
-        // Popups are elsewhere in the page, and React still sends their clicks here.
-        if (!(target instanceof Element) || !currentTarget.contains(target)) return;
-        if (!event.defaultPrevented && !target.closest(controls)) onPress(event);
-      }}
+      onClick={(event) => isPressOn(event.currentTarget, event) && onPress(event)}
     >
       <div role="gridcell">
         {Array.from({ length: depth }, (_, step) => (
@@ -457,7 +498,8 @@ function TreeLine<Item>({
             <Icon name={state === 'loading' ? 'spinner' : 'disclosure'} />
           </button>
         ) : (
-          <span data-slot="tree-indent" aria-hidden="true" />
+          // Room as wide as the button. It is no level, so a design draws no line in it.
+          <span aria-hidden="true" />
         )}
         {icon ? (
           <span data-slot="tree-icon" aria-hidden="true">

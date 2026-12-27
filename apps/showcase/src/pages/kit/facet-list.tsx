@@ -31,6 +31,24 @@ export default function FacetListKit(): React.ReactElement {
           <FacetList facets={[status, city]} defaultValue={chosen} />
         </Specimen>
       </Panel>
+      <Panel title="German, in 240 pixels">
+        <Specimen width={240} lang="de">
+          <FacetList
+            facets={[
+              {
+                id: 'grund',
+                label: 'Grund der Verspätung',
+                values: [
+                  { value: 'tempo', label: 'Geschwindigkeitsbegrenzung', count: 1204318 },
+                  { value: 'technik', label: 'Instandhaltungsarbeiten am Hauptantrieb', count: 604118 },
+                  { value: 'wetter', label: 'Nebel', count: 12 },
+                ],
+              },
+            ]}
+            defaultValue={{ grund: { exclude: ['technik'] } }}
+          />
+        </Specimen>
+      </Panel>
       <Panel title="New counts on their way">
         <Specimen width={240}>
           <FacetList facets={[{ ...status, loading: true }]} defaultValue={chosen} />

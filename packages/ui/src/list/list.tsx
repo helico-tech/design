@@ -2,15 +2,18 @@
 
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- Rows of a table cannot have the layout that these have. */
 
+import { mergeProps } from '@base-ui/react/merge-props';
 import * as React from 'react';
-import { Button } from '../button/button';
 import { Checkbox } from '../checkbox/checkbox';
 import { hasContent } from '../core/has-content';
 import { hasId, type IdSet, everything, nothing, withIds } from '../core/id-set';
 import { type Line, makeLines, type RowLine } from '../core/lines';
+import { numberFormatter, useLocale } from '../core/locale';
+import { MoreButton } from '../core/more-button';
+import { isPressOn } from '../core/pressed-line';
 import type { StatusProps } from '../core/status';
 import { SelectionStatus } from '../core/selection-status';
-import { useChoice } from '../core/use-choice';
+import { isInChoice, useChoice } from '../core/use-choice';
 import { useControlled } from '../core/use-controlled';
 import { useLineFocus } from '../core/use-line-focus';
 import { useOwnElement } from '../core/use-own-element';
@@ -76,9 +79,9 @@ export interface ListProps<Item> extends Omit<React.ComponentProps<'div'>, 'aria
   lines?: (typeof listSpec.axes.lines)[number];
   /** The list takes the height of its place. Without it, it is as high as its rows, up to the height of the window. */
   fill?: boolean;
-  /** Items that come above what people read do not move it. */
+  /** Items that come above what people read do not move it. With this or `follow` only the rows on the screen are there. */
   holdPlace?: boolean;
-  /** Stays at the end when items come there, if people are at the end. */
+  /** Starts at the end, and stays there when items come, if people are at the end. For a conversation. */
   follow?: boolean;
   loading?: boolean;
   /** An `EmptyState` that says why there is nothing. */
@@ -118,8 +121,8 @@ export function List<Item>({
   getText,
   lines: linesLook = '2',
   fill = false,
-  holdPlace,
-  follow,
+  holdPlace = false,
+  follow = false,
   loading = false,
   empty,
   total,
@@ -129,6 +132,7 @@ export function List<Item>({
   ...props
 }: ListProps<Item>): React.ReactElement {
   const { direction, strings } = useDesign();
+  const selectId = React.useId();
   const [root, setRoot] = useOwnElement(ref);
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange);
   const groupOf = groups?.of;
@@ -156,6 +160,7 @@ export function List<Item>({
     keyAt,
     direction,
     scroller: root,
+    startsAtEnd: follow,
     textAt: getText
       ? (index) => {
           const line = lines[index];
@@ -167,16 +172,6 @@ export function List<Item>({
       if (!line) return false;
       const { key } = event;
       const isJump = event.ctrlKey || event.metaKey;
-      if (line.kind === 'group') {
-        if (!groups?.collapsible || isJump) return false;
-        const opens = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-        const closes = direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
-        const does =
-          key === 'Enter' || key === ' ' || (key === opens && !line.isOpen) || (key === closes && line.isOpen);
-        if (does) toggleOpen(line.group);
-        return does;
-      }
-      if (line.kind !== 'row') return false;
       if (selectionMode === 'multiple' && isJump && key.toLowerCase() === 'a') {
         if (choice.share !== 'all') choice.chooseShown();
         return true;
@@ -187,6 +182,16 @@ export function List<Item>({
         choice.clear();
         return true;
       }
+      if (line.kind === 'group') {
+        if (!canClose) return false;
+        const opens = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+        const closes = direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+        const does =
+          key === 'Enter' || key === ' ' || (key === opens && !line.isOpen) || (key === closes && line.isOpen);
+        if (does) toggleOpen(line.group);
+        return does;
+      }
+      if (line.kind !== 'row') return false;
       if (key === ' ') {
         if (canChoose && !isDisabled?.(line.row)) choice.choose(line.key, event.shiftKey ? 'range' : 'toggle');
         else if (!canChoose) press(line);
@@ -198,8 +203,13 @@ export function List<Item>({
     },
     onMove: (index, { extend }) => {
       const line = lines[index];
-      if (!canChoose || line?.kind !== 'row' || isDisabled?.(line.row)) return;
-      if (extend) choice.choose(line.key, 'range');
+      if (!canChoose) return;
+      if (line?.kind !== 'row' || isDisabled?.(line.row)) {
+        // The range goes over it.
+        if (extend) choice.startAt(keyAt(place.index), true);
+        return;
+      }
+      if (extend) choice.choose(line.key, 'range', keyAt(place.index));
       else if (hasBoxes) choice.startAt(line.key);
       else choice.choose(line.key, 'replace');
     },
@@ -212,9 +222,12 @@ export function List<Item>({
     scroller: root,
     estimate: linesLook === '1' ? row : row + 20 * (Number(linesLook) - 1),
     keep: [place.index],
-    ...(holdPlace === undefined ? {} : { holdPlace }),
-    ...(follow === undefined ? {} : { follow }),
+    holdPlace,
+    follow,
+    // The script must know the place of each row to keep one where it is.
+    ...(holdPlace || follow ? { minimum: 0 } : {}),
   });
+  const hasAll = total === undefined || total === items.length;
   const last = parts.findLast((part) => part.kind === 'lines')?.indexes.at(-1) ?? 0;
   const wantsMore = more === 'ready' && lines.length > 0 && !loading && last >= lines.length - nearEnd;
   const askMore = React.useEffectEvent(() => onMore?.());
@@ -247,18 +260,20 @@ export function List<Item>({
         content={renderItem(line.row)}
         level={canClose ? line.level : undefined}
         disabled={isOff}
-        isChosen={canChoose ? hasId(selection, line.key) : undefined}
+        selectId={selectId}
+        isChosen={canChoose ? isInChoice(selection, line.key, isOff) : undefined}
         isCurrent={line.key === current}
         isPressable={canChoose || onItemPress !== undefined}
         onToggleChosen={hasBoxes ? (extend) => choice.choose(line.key, extend ? 'range' : 'toggle') : undefined}
         onPress={(event) => {
           moveTo(index);
           if (isOff) return;
+          const before = keyAt(place.index);
           const extend = event.shiftKey;
           const toggle = event.ctrlKey || event.metaKey;
-          if (canChoose && !hasBoxes) choice.choose(line.key, extend ? 'range' : toggle ? 'toggle' : 'replace');
+          if (canChoose && !hasBoxes) choice.choose(line.key, extend ? 'range' : toggle ? 'toggle' : 'replace', before);
           else if (hasBoxes && (extend || toggle)) {
-            choice.choose(line.key, extend ? 'range' : 'toggle');
+            choice.choose(line.key, extend ? 'range' : 'toggle', before);
             return;
           }
           if (!extend && !toggle) press(line);
@@ -270,12 +285,13 @@ export function List<Item>({
   return (
     <>
       <div
-        {...props}
+        {...mergeProps<'div'>(handlers, props)}
         ref={setRoot}
         // Only rows of a tree can say that they are open.
         role={canClose ? 'treegrid' : 'grid'}
         aria-label={label}
-        aria-rowcount={groups ? undefined : (total ?? lines.length)}
+        // With groups nobody knows how many rows the rest will have, and -1 says so.
+        aria-rowcount={hasAll ? lines.length : groups ? -1 : total}
         aria-multiselectable={selectionMode === 'multiple' || undefined}
         aria-busy={loading || undefined}
         // Gets the focus when the last row goes away.
@@ -285,7 +301,6 @@ export function List<Item>({
         data-fill={fill ? '' : undefined}
         data-loading={loading ? '' : undefined}
         data-empty={lines.length === 0 && !loading ? '' : undefined}
-        {...handlers}
       >
         {parts.map((part) =>
           part.kind === 'space' ? (
@@ -317,17 +332,22 @@ export function List<Item>({
         {more && lines.length > 0 ? (
           <div role="row">
             <div role="gridcell" data-slot="list-more" data-loading={more === 'loading' ? '' : undefined}>
-              {more === 'failed' ? <span role="alert">{strings.loadFailed}</span> : null}
-              <Button size="sm" loading={more === 'loading'} onClick={() => onMore?.()}>
-                {more === 'failed' ? strings.retry : strings.loadMore}
-              </Button>
+              <MoreButton state={more} onMore={onMore} onFocusLost={() => moveTo(lines.length - 1)} />
             </div>
           </div>
         ) : null}
       </div>
-      {selectionMode === 'multiple' ? (
-        <SelectionStatus quiet={!hasBoxes} selection={selection} total={total ?? keys.length} loading={loading} />
+      {hasBoxes ? (
+        <span id={selectId} hidden>
+          {strings.selectRow}
+        </span>
       ) : null}
+      <SelectionStatus
+        quiet={!hasBoxes}
+        selection={canChoose ? selection : nothing}
+        total={total ?? keys.length}
+        loading={loading}
+      />
     </>
   );
 }
@@ -360,6 +380,7 @@ function GroupLineView<Item>({
   children: React.ReactNode;
 }): React.ReactElement {
   const { strings } = useDesign();
+  const locale = useLocale();
   const ref = useLine(line.key, view);
   const id = React.useId();
   return (
@@ -367,6 +388,7 @@ function GroupLineView<Item>({
       ref={ref}
       role="row"
       tabIndex={view.isActive ? 0 : -1}
+      aria-rowindex={view.index + 1}
       aria-level={onToggle ? 1 : undefined}
       aria-expanded={onToggle ? line.isOpen : undefined}
       aria-labelledby={id}
@@ -378,8 +400,9 @@ function GroupLineView<Item>({
         {onToggle ? (
           <button
             type="button"
+            id={`${id}-toggle`}
             aria-label={strings.expand}
-            aria-describedby={id}
+            aria-labelledby={`${id}-toggle ${id}`}
             aria-expanded={line.isOpen}
             data-slot="list-group-toggle"
             data-open={line.isOpen ? '' : undefined}
@@ -391,20 +414,18 @@ function GroupLineView<Item>({
         <span id={id} data-slot="list-group-name">
           {children}
         </span>
-        <span data-slot="list-group-count">{line.rows.length}</span>
+        <span data-slot="list-group-count">{numberFormatter(locale).format(line.rows.length)}</span>
       </div>
     </div>
   );
 }
-
-/** What does something itself. A press on it is not a press on the row. */
-const controls = 'a, button, input, select, textarea, label, [tabindex="0"]:not([role="row"]), [contenteditable]';
 
 function ItemLineView<Item>({
   line,
   content: { media, title, description, meta, actions, unread, tone = 'neutral', struck },
   level,
   disabled,
+  selectId,
   isChosen,
   isCurrent,
   isPressable,
@@ -416,6 +437,8 @@ function ItemLineView<Item>({
   content: ListItemContent;
   level: number | undefined;
   disabled: boolean;
+  /** Of the word "Select", which is in the page once. */
+  selectId: string;
   isChosen: boolean | undefined;
   isCurrent: boolean;
   isPressable: boolean;
@@ -448,21 +471,13 @@ function ItemLineView<Item>({
       data-pressable={isPressable && !disabled ? '' : undefined}
       // A press with Shift would also mark the text between two rows.
       onMouseDown={(event) => event.shiftKey && event.preventDefault()}
-      onClick={(event) => {
-        const { target, currentTarget } = event;
-        // Popups are elsewhere in the page, and React still sends their clicks here.
-        if (!(target instanceof Element) || !currentTarget.contains(target)) return;
-        if (event.defaultPrevented || target.closest(controls)) return;
-        onPress(event);
-      }}
+      onClick={(event) => isPressOn(event.currentTarget, event) && onPress(event)}
     >
       {onToggleChosen ? (
         <div role="gridcell" data-slot="list-item-select">
           <Checkbox
-            id={`${id}-box`}
             size="sm"
-            aria-label={strings.selectRow}
-            aria-labelledby={`${id}-box ${id}-title`}
+            aria-labelledby={`${selectId} ${id}-title`}
             disabled={disabled}
             checked={isChosen}
             onClickCapture={(event) => {

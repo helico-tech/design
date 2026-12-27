@@ -25,6 +25,10 @@ export interface RowActions<Row> {
   press: (row: Row, event: React.MouseEvent) => void;
   save: (row: Row, column: string, value: string) => void;
   cancelEdit: () => void;
+  /** What people type now. Not in the state of the table, or each letter would draw it again. */
+  keepDraft: (value: string) => void;
+  /** `null` when they did not type yet. */
+  lastDraft: () => string | null;
 }
 
 /** A cell that people change now, or whose value was not saved. */
@@ -75,6 +79,8 @@ export interface DataTableRowProps<Row> {
   frozen: number;
   isTree: boolean;
   hasBoxes: boolean;
+  /** Of the word "Select", which is in the page once. */
+  selectId: string;
   canChoose: boolean;
   isChosen: boolean;
   isCurrent: boolean;
@@ -97,6 +103,7 @@ function DataTableRow<Row>({
   frozen,
   isTree,
   hasBoxes,
+  selectId,
   canChoose,
   isChosen,
   isCurrent,
@@ -194,10 +201,8 @@ function DataTableRow<Row>({
           <span data-slot="data-table-select">
             {canChoose ? (
               <Checkbox
-                id={`${id}-box`}
                 size="sm"
-                aria-label={strings.selectRow}
-                aria-labelledby={`${id}-box ${id}-name`}
+                aria-labelledby={`${selectId} ${id}-name`}
                 checked={isChosen}
                 // A press with Shift would also mark the text between two rows.
                 onMouseDown={(event) => event.shiftKey && event.preventDefault()}
@@ -215,6 +220,8 @@ function DataTableRow<Row>({
         const cell = cellPlace(order, hasBoxes) - 1;
         const isName = column === nameColumn;
         const shared = {
+          // A press on a cell that can be changed goes to that cell, and then Enter changes it.
+          ...(column.edit ? { tabIndex: -1 } : {}),
           ...cellProps(cell),
           'data-slot': 'table-cell',
           'data-align': column.align ?? 'start',
@@ -228,6 +235,7 @@ function DataTableRow<Row>({
               edit={ownEdit}
               row={row}
               column={column}
+              draft={actions}
               onSave={(value) => actions.save(row, column.id, value)}
               onCancel={actions.cancelEdit}
             />

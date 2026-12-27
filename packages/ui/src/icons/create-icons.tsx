@@ -62,6 +62,10 @@ const lucide: Record<IconName, readonly Shape[]> = {
       'M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11',
     ],
   ],
+  exclude: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['path', 'M4.929 4.929 19.07 19.071'],
+  ],
   external: [
     ['path', 'M7 7h10v10'],
     ['path', 'M7 17 17 7'],
