@@ -100,6 +100,7 @@ for (const design of designs) {
       // Another page takes the messages of this one away.
       await expect(page.getByText('16:15 Oosterbaai is cancelled')).toBeVisible();
       await page.keyboard.press('ControlOrMeta+k');
+      await expect(palette.getByRole('combobox')).toBeFocused();
       await page.keyboard.type('fleet');
       await page.keyboard.press('Enter');
       await expect(page.getByRole('heading', { level: 1, name: 'Fleet' })).toBeVisible();
