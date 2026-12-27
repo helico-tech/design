@@ -14,7 +14,7 @@
     "check": "node tools/design-build/src/check.ts",
     "test": "pnpm --filter @helico-tech/tests test",
     "e2e": "pnpm --filter @helico-tech/tests e2e",
-    "webkit": "tools/webkit/run.sh",
+    "webkit": "tools/one-at-a-time.sh ./tools/webkit/run.sh",
     "fidelity": "node tools/fidelity/src/fidelity.ts",
     "registry": "node tools/registry/src/build.ts",
     "shots": "pnpm --filter @helico-tech/tests shots",

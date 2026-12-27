@@ -142,6 +142,8 @@ Fontsource in `apps/showcase` (`package.json` and `src/fonts.css`), a row in `TH
 
 ## Tests
 
+- Whole suites, `pnpm e2e` and `pnpm webkit` wait for each other on this Mac, also between worktrees, and use 4 workers
+  (`tools/one-at-a-time.sh`). Never go around it: other work runs here too. Run them in the background and wait.
 - `pnpm test components/button` runs one file. `pnpm test --project tools` runs only the Node tests.
 - `renderIn` switches on the CSS of only the designs in the page, as an app has it. A test that brings in another design later calls
   `wearAll()` first.
