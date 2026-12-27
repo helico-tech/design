@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import react from '@vitejs/plugin-react';
 import { type Browser, type Page, webkit } from 'playwright';
 import { PNG } from 'pngjs';
@@ -82,6 +83,21 @@ const at = (stage: Stage, x: number, y: number): Stage => ({ ...stage, x, y });
 /** The way between two places in CSS pixels, by whole device pixels. */
 const move = (from: number, to: number): number => Math.round(to - from) / scale;
 
+/** On a Mac, WebKit sometimes never opens its first page, and Playwright waits for that without a limit. */
+async function openPage(tries = 3): Promise<{ browser: Browser; page: Page }> {
+  const browser = await webkit.launch();
+  const opened = browser.newPage({
+    deviceScaleFactor: scale,
+    reducedMotion: 'reduce',
+    viewport: { width: pageWidth, height: 1000 },
+  });
+  const page = await Promise.race([opened.catch(() => undefined), setTimeout(10_000, undefined, { ref: false })]);
+  if (page) return { browser, page };
+  await browser.close();
+  if (tries <= 1) throw new Error('WebKit did not open a page.');
+  return openPage(tries - 1);
+}
+
 export class Camera {
   readonly cases: readonly PageCase[];
   readonly page: Page;
@@ -111,13 +127,7 @@ export class Camera {
     await server.listen();
     const address = server.httpServer?.address();
     if (!address || typeof address === 'string') throw new Error('The page server gave no port.');
-    const browser = await webkit.launch();
-    const context = await browser.newContext({
-      deviceScaleFactor: scale,
-      reducedMotion: 'reduce',
-      viewport: { width: pageWidth, height: 1000 },
-    });
-    const page = await context.newPage();
+    const { browser, page } = await openPage();
     page.on('pageerror', (error) => console.error(`The page: ${error.message}`));
     await page.goto(`http://127.0.0.1:${address.port}/`);
     await page.waitForFunction(() => 'fidelity' in globalThis);

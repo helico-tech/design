@@ -43,6 +43,11 @@
         -webkit-text-fill-color: currentColor;
       }
 
+      /* The words stand a little above the middle, and the cap does not. */
+      [data-appearance='form']:not([data-kind='tags'], [data-size='xs'], [data-size='sm']) & {
+        padding-block-end: 2px;
+      }
+
       [data-kind='tags'] & {
         max-inline-size: 100%;
         block-size: var(--_chip);
@@ -199,10 +204,25 @@
         }
       }
 
-      :is([data-size='xs'], [data-size='sm']) > & > [data-slot='icon'] {
-        inline-size: 12px;
-        block-size: 12px;
-        border-radius: 3px;
+      /* In every size the cap stands 2 px from the edge. */
+      [data-size='sm'] > & {
+        margin-inline-end: -6px;
+
+        > [data-slot='icon'] {
+          inline-size: 12px;
+          block-size: 12px;
+          border-radius: 3px;
+        }
+      }
+
+      [data-size='xs'] > & {
+        margin-inline-end: -7.5px;
+
+        > [data-slot='icon'] {
+          inline-size: 9px;
+          block-size: 9px;
+          border-radius: 2.5px;
+        }
       }
 
       @media (forced-colors: active) {

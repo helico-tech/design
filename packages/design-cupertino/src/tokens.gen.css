@@ -110,6 +110,8 @@
     --cup-switch-on-inactive: light-dark(#b0b0b0, #656565);
     --cup-switch-on-off: light-dark(#80b9f6, #245385);
     --cup-switch-on-to: light-dark(#0f70f0, #1768e6);
+    --cup-tab-box: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.03));
+    --cup-tab-box-edge: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.12));
     --cup-tick: light-dark(#c9c9c9, #5b5b5b);
     --cup-tile: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     --cup-title: light-dark(rgb(0 0 0 / 0.7), rgb(255 255 255 / 0.8));
@@ -368,6 +370,7 @@
       --cup-popover-line: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.6));
       --cup-popover-shade: rgb(0 0 0 / 0);
       --cup-site-bar: light-dark(#ffffff, #1e1e1e);
+      --cup-tab-box-edge: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.6));
       --cup-title: light-dark(#000000, #ffffff);
       --cup-toolbar-field-line: light-dark(rgb(0 0 0 / 0.757), rgb(255 255 255 / 0.8));
       --cup-toolbar-icon: light-dark(#3b3b3b, #d7d7d7);

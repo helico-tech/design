@@ -1,6 +1,7 @@
 import {
   Button,
   Checkbox,
+  Combobox,
   type ControlSize,
   IconButton,
   Link,
@@ -12,6 +13,7 @@ import {
   Separator,
   Slider,
   Switch,
+  Tabs,
   Text,
   TextField,
   ToggleGroup,
@@ -346,6 +348,23 @@ export const cases: readonly FidelityCase[] = [
       mask: icon,
     })),
 
+  ...sizes
+    .filter(([name]) => name !== 'large')
+    .map(([name, size]) => ({
+      native: `combobox.default.${name}.normal`,
+      component: 'combobox',
+      element: (
+        <Combobox
+          aria-label="Number"
+          items={[{ value: 'one', label: 'One' }]}
+          defaultValue="one"
+          size={size}
+          style={fieldStyle(name === 'small' ? 157 : 156)}
+        />
+      ),
+      mask: icon,
+    })),
+
   ...sizes.map(([name, size]) => ({
     native: `textfield.default.${name}.normal`,
     component: 'text-field',
@@ -410,6 +429,22 @@ export const cases: readonly FidelityCase[] = [
   ...segments(),
   ...steppers,
   ...progress,
+  {
+    native: 'tabview.default.regular.normal',
+    component: 'tabs',
+    element: (
+      <Tabs
+        label="Pages"
+        items={['General', 'Advanced', 'About'].map((label) => ({
+          value: label,
+          label,
+          panel: <div style={{ blockSize: 90 }} />,
+        }))}
+        style={{ inlineSize: 306 }}
+      />
+    ),
+    origin: { x: 27, y: 26 },
+  },
   {
     native: 'box.separator.regular.normal',
     component: 'separator',
