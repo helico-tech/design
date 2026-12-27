@@ -2,7 +2,73 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: the pointer changes at the line, and that is all a Mac shows */
     [data-slot='split-view'] {
+      background: var(--ui-color-surface);
+      color: var(--ui-color-text);
+    }
+
+    /* The strip above a pane stands on the material of the window. */
+    [data-slot='split-pane-header'] {
+      padding: 9px 12px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-chrome);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='split-pane']:not([data-flush]) > [data-slot='split-pane-body'] {
+      padding: 12px;
+    }
+
+    [data-slot='split-pane-footer'] {
+      border-block-start: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-chrome);
+
+      /* A status bar has a line of its own. */
+      > [data-slot='status-bar'] {
+        margin-block-start: -1px;
+      }
+    }
+
+    [data-slot='split-pane-back'] {
+      padding: 4px 6px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-chrome);
+    }
+
+    [data-slot='split-view-divider'] {
+      --_line: var(--cup-sidebar-line);
+
+      background: var(--_line);
+      outline: none;
+
+      [data-orientation='horizontal'] > & {
+        inline-size: 1px;
+      }
+
+      [data-orientation='vertical'] > & {
+        block-size: 1px;
+      }
+
+      &:is(:active, [data-look='active'], [data-dragging]) {
+        --_line: var(--ui-color-border-control);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        --_line: var(--ui-color-focus);
+
+        box-shadow: 0 0 0 1px var(--_line);
+      }
+
+      @media (forced-colors: active) {
+        --_line: CanvasText;
+
+        forced-color-adjust: none;
+
+        &:is(:focus-visible, [data-look='focus'], :active, [data-look='active'], [data-dragging]) {
+          --_line: Highlight;
+        }
+      }
     }
   }
 }

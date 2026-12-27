@@ -18,9 +18,11 @@ export const splitViewSpec = {
     // The one that shows where there is room for only one.
     shown: [],
     folded: [],
+    // Its content scrolls and pads itself. Any other pane needs room around what is in it.
+    flush: [],
     // On which side of the divider the pane stands that it makes larger.
     side: ['start', 'end'],
   },
-  optional: ['size', 'shown', 'folded', 'side'],
+  optional: ['size', 'shown', 'folded', 'flush', 'side'],
   structural: ['split-pane', 'split-pane-body'],
 } as const;

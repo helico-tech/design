@@ -29,7 +29,7 @@
       }
     }
 
-    /* @unstyled table-grid: the box around it and the cells in it have the looks */
+    /* The grid has nothing: the box around it and the cells in it have the looks. */
     [data-slot='table-head'] {
       color: var(--ui-color-text);
       font-size: var(--ui-text-ui-sm);
@@ -147,31 +147,10 @@
         --_ground: var(--cup-tile);
       }
 
-      /* One colour for all that stands on the accent: the marks and the bars tell more than their colour. */
+      /* What stands in the row gets its colours in `selection.css`. */
       &[data-selected] {
         --_ground: var(--ui-color-selection-focused);
         --_name: var(--ui-color-on-selection-focused);
-        --ui-color-text: var(--_name);
-        --ui-color-text-secondary: var(--_name);
-        --ui-color-link: var(--_name);
-        --ui-color-accent-text: var(--_name);
-        --ui-color-info-text: var(--_name);
-        --ui-color-success-text: var(--_name);
-        --ui-color-warning-text: var(--_name);
-        --ui-color-danger-text: var(--_name);
-        --ui-color-blue-line: var(--_name);
-        --ui-color-green-line: var(--_name);
-        --ui-color-orange-line: var(--_name);
-        --ui-color-gray-line: var(--_name);
-        --ui-color-focus: var(--_name);
-        --ui-color-separator: color-mix(in srgb, var(--_name) 40%, transparent);
-        --cup-slider-fill: var(--_name);
-        --cup-slider-rest: color-mix(in srgb, var(--_name) 30%, transparent);
-        --cup-tile: color-mix(in srgb, var(--_name) 20%, transparent);
-        --ui-color-info-tint: var(--cup-tile);
-        --ui-color-success-tint: var(--cup-tile);
-        --ui-color-warning-tint: var(--cup-tile);
-        --ui-color-danger-tint: var(--cup-tile);
 
         color: var(--_name);
       }

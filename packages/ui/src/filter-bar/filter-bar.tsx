@@ -15,6 +15,7 @@ import { Icon } from '../icons/icon';
 import { Menu, MenuItem, MenuRadioGroup, MenuRadioItem } from '../menu/menu';
 import { NumberField } from '../number-field/number-field';
 import { Popover } from '../popover/popover';
+import { Stack } from '../stack/stack';
 import { TextField } from '../text-field/text-field';
 import { type Filter, type FilterKind, type FilterTest, filterTests, isWholeFilter } from './filters';
 
@@ -316,30 +317,34 @@ function ValueEditor({
         onDone(draft.filter((one) => one.trim() !== ''));
       }}
     >
-      {editor ? (
-        editor({ values: draft, onValuesChange: setDraft, label })
-      ) : kind === 'choice' ? (
-        <Combobox
-          multiple
-          aria-label={label}
-          {...(items ? { items } : {})}
-          // The names of what is chosen: the server only gives what fits the words.
-          {...(load ? { loadItems: load, knownOptions: values.map((value) => ({ value, label: nameOf(value) })) } : {})}
-          value={draft}
-          onValueChange={setDraft}
-        />
-      ) : kind === 'number' ? (
-        <NumberField
-          aria-label={label}
-          value={first === '' ? null : Number(first)}
-          onValueChange={(next) => setDraft(next === null ? [] : [String(next)])}
-        />
-      ) : (
-        <TextField aria-label={label} value={first} onValueChange={(next) => setDraft([next])} />
-      )}
-      <Button type="submit" size="sm" variant="primary">
-        {strings.filterApply}
-      </Button>
+      <Stack gap="md">
+        {editor ? (
+          editor({ values: draft, onValuesChange: setDraft, label })
+        ) : kind === 'choice' ? (
+          <Combobox
+            multiple
+            aria-label={label}
+            {...(items ? { items } : {})}
+            // The names of what is chosen: the server only gives what fits the words.
+            {...(load ? { loadItems: load, knownOptions: values.map((value) => ({ value, label: nameOf(value) })) } : {})}
+            value={draft}
+            onValueChange={setDraft}
+          />
+        ) : kind === 'number' ? (
+          <NumberField
+            aria-label={label}
+            value={first === '' ? null : Number(first)}
+            onValueChange={(next) => setDraft(next === null ? [] : [String(next)])}
+          />
+        ) : (
+          <TextField aria-label={label} value={first} onValueChange={(next) => setDraft([next])} />
+        )}
+        <Stack direction="row" justify="end">
+          <Button type="submit" size="sm" variant="primary">
+            {strings.filterApply}
+          </Button>
+        </Stack>
+      </Stack>
     </form>
   );
 }

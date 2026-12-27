@@ -1,0 +1,37 @@
+@layer theme, base, components, utilities;
+
+/*
+ * What lies on the accent in a chosen row of a table, a list or a tree. One colour for all of it: the marks and the bars
+ * tell more than their colour. A list or tree without the focus has grey rows, and there each keeps its own.
+ */
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='table-row'][data-selected],
+    [data-slot='list']:focus-within [data-slot='list-item'][data-selected],
+    [data-slot='list-item'][data-selected][data-look='focus'],
+    [data-slot='tree']:focus-within [data-slot='tree-item'][data-selected],
+    [data-slot='tree-item'][data-selected][data-look='focus'] {
+      --ui-color-text: var(--ui-color-on-selection-focused);
+      --ui-color-text-secondary: var(--ui-color-on-selection-focused);
+      --ui-color-link: var(--ui-color-on-selection-focused);
+      --ui-color-accent-text: var(--ui-color-on-selection-focused);
+      --ui-color-info-text: var(--ui-color-on-selection-focused);
+      --ui-color-success-text: var(--ui-color-on-selection-focused);
+      --ui-color-warning-text: var(--ui-color-on-selection-focused);
+      --ui-color-danger-text: var(--ui-color-on-selection-focused);
+      --ui-color-blue-line: var(--ui-color-on-selection-focused);
+      --ui-color-green-line: var(--ui-color-on-selection-focused);
+      --ui-color-orange-line: var(--ui-color-on-selection-focused);
+      --ui-color-gray-line: var(--ui-color-on-selection-focused);
+      --ui-color-focus: var(--ui-color-on-selection-focused);
+      --ui-color-separator: color-mix(in srgb, var(--ui-color-on-selection-focused) 40%, transparent);
+      --cup-slider-fill: var(--ui-color-on-selection-focused);
+      --cup-slider-rest: color-mix(in srgb, var(--ui-color-on-selection-focused) 30%, transparent);
+      --cup-tile: color-mix(in srgb, var(--ui-color-on-selection-focused) 20%, transparent);
+      --ui-color-info-tint: var(--cup-tile);
+      --ui-color-success-tint: var(--cup-tile);
+      --ui-color-warning-tint: var(--cup-tile);
+      --ui-color-danger-tint: var(--cup-tile);
+    }
+  }
+}

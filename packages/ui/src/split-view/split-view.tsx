@@ -284,6 +284,7 @@ function Pane({
       data-size={size}
       data-shown={isShown ? '' : undefined}
       data-folded={isFolded ? '' : undefined}
+      data-flush={flush ? '' : undefined}
     >
       {back ? <div data-slot="split-pane-back">{back}</div> : null}
       {hasContent(header) ? <div data-slot="split-pane-header">{header}</div> : null}

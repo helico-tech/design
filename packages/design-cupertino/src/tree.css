@@ -2,7 +2,274 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a row of a Mac does not react to the pointer, only to a press */
+    /* @unstyled tree-indent: an outline of a Mac has no lines, only room */
+    /* @unstyled open: the arrow turns, in every design */
+    /* @unstyled empty: the words that say it have the looks */
     [data-slot='tree'] {
+      --_ground: initial;
+      --_name: initial;
+
+      padding-block: 5px;
+      color: var(--ui-color-text);
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* A list of things has the ground of a list. One that is about where people are lies on the sidebar. */
+      &:not([data-variant='nav']) {
+        border-radius: var(--ui-radius-lg);
+        background: var(--ui-color-surface);
+        box-shadow: 0 0 0 0.5px var(--ui-color-border);
+
+        @media (forced-colors: active) {
+          border: 1px solid CanvasText;
+        }
+      }
+
+      &[data-fill] {
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* The space at the start of a row is a border, on which the mark of the open one lies. */
+    [data-slot='tree-item'] {
+      position: relative;
+      margin-inline: 1px 10px;
+      border-inline-start: 9px solid transparent;
+      border-radius: 5px;
+      border-start-start-radius: 14px 5px;
+      border-end-start-radius: 14px 5px;
+      background: var(--_ground, transparent) padding-box;
+      color: var(--_name, var(--ui-color-text));
+      outline: none;
+
+      > [role='gridcell'] {
+        padding-inline: 2px 6px;
+      }
+
+      &[data-pressable]:not([data-selected]):is(:active, [data-look='active']) {
+        --_ground: var(--cup-tile);
+      }
+
+      /* Grey while the focus is somewhere else, and in the accent with it. */
+      &[data-selected] {
+        --_ground: var(--ui-color-selection-unfocused);
+        --_name: var(--ui-color-on-selection-unfocused);
+        --ui-color-text-secondary: var(--_name);
+      }
+
+      [data-variant='nav'] &[data-current],
+      &[data-variant='nav'][data-current] {
+        --_ground: var(--ui-color-selected);
+      }
+
+      &[data-selected],
+      [data-variant='nav'] &[data-current] {
+        [data-slot='tree']:focus-within &,
+        &[data-look='focus'] {
+          --_ground: var(--ui-color-selection-focused);
+          --_name: var(--ui-color-on-selection-focused);
+          --ui-color-text-secondary: var(--_name);
+          --cup-sidebar-icon: var(--_name);
+        }
+      }
+
+      [data-variant='plain'] &[data-current] {
+        background:
+          linear-gradient(var(--ui-color-accent), var(--ui-color-accent)) 2px center / 3px calc(100% - 6px) no-repeat
+            border-box,
+          linear-gradient(var(--_ground), var(--_ground)) padding-box;
+
+        &:dir(rtl) {
+          background-position:
+            calc(100% - 2px) center,
+            0 0;
+        }
+
+        &:not([data-selected]) {
+          --_ground: var(--ui-color-selected);
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        &:not([data-selected]),
+        [aria-multiselectable] & {
+          box-shadow: inset 0 0 0 2px var(--ui-color-focus);
+        }
+      }
+
+      &[data-dragging] {
+        opacity: 0.4;
+      }
+
+      /* Where it lands: a line with a small ring at its start, or the whole branch. */
+      &[data-target] {
+        z-index: 1;
+
+        &::before,
+        &::after {
+          position: absolute;
+          inset-block-start: -1px;
+          inset-inline: 7px 0;
+          block-size: 2px;
+          background: var(--ui-color-accent);
+          content: '';
+          pointer-events: none;
+
+          @media (forced-colors: active) {
+            forced-color-adjust: none;
+            background: Highlight;
+          }
+        }
+
+        &::before {
+          inset-block-start: -3px;
+          inset-inline: 0 auto;
+          box-sizing: border-box;
+          inline-size: 7px;
+          block-size: 7px;
+          border: 2px solid var(--ui-color-accent);
+          border-radius: 50%;
+          background: none;
+
+          @media (forced-colors: active) {
+            border-color: Highlight;
+            background: none;
+          }
+        }
+
+        &[data-edge='after']::before {
+          inset-block: auto -4px;
+        }
+
+        &[data-edge='after']::after {
+          inset-block: auto -1px;
+        }
+
+        &[data-edge='inside'] {
+          background: var(--ui-color-selection-range) padding-box;
+          box-shadow: inset 0 0 0 2px var(--ui-color-accent);
+
+          &::before,
+          &::after {
+            content: none;
+          }
+
+          @media (forced-colors: active) {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+          }
+        }
+      }
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-disabled] {
+        --_name: var(--ui-color-text-disabled);
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+        --cup-sidebar-icon: var(--ui-color-text-disabled);
+      }
+
+      @media (forced-colors: active) {
+        border-color: Canvas;
+        border-radius: 5px;
+
+        &[data-disabled] * {
+          color: GrayText;
+        }
+
+        &[data-selected] {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+
+        &[data-current] {
+          outline: 2px dashed Highlight;
+          outline-offset: -2px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px double CanvasText;
+          outline-offset: -3px;
+        }
+      }
+    }
+
+    [data-slot='tree'][data-variant='nav'] [role='gridcell'] {
+      min-block-size: var(--cup-sidebar-row);
+    }
+
+    [data-slot='tree-toggle'] {
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: 10px;
+        block-size: 10px;
+        transition: rotate var(--ui-duration-fast) var(--ui-ease-standard);
+      }
+
+      /* The wheel that turns is a picture of its own size. */
+      [data-loading] > * > & > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      &:is(:active, [data-look='active']) {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='tree-icon'] {
+      margin-inline-end: 5px;
+      color: var(--cup-sidebar-icon);
+    }
+
+    /* @unstyled tree-title: it is as the row. Not bold where people are: that is a later macOS */
+
+    [data-slot='tree-meta'] {
+      margin-inline-start: 8px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='tree-problem'] {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-inline-start: 8px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* They come with the pointer or the focus, and stay for a finger. */
+    :is([data-slot='tree-actions'], [data-slot='tree-handle']) {
+      margin-inline-start: 4px;
+
+      @media (hover: hover) {
+        [data-slot='tree-item']:not(:hover, :focus-within, [data-look]) > * > & > :not([data-popup-open]) {
+          opacity: 0;
+        }
+      }
+    }
+
+    [data-slot='tree-handle'] > button {
+      min-inline-size: 18px;
+    }
+
+    [data-slot='tree-empty'] {
+      padding: 16px;
     }
   }
 }

@@ -13,6 +13,7 @@ import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
 import { Menu, MenuItem, MenuSeparator } from '../menu/menu';
 import { Popover } from '../popover/popover';
+import { Stack } from '../stack/stack';
 import { TextField } from '../text-field/text-field';
 
 export interface SavedView {
@@ -233,12 +234,16 @@ function NameForm({
           onClose();
         }}
       >
-        <Field label={strings.viewName}>
-          <TextField value={text} onValueChange={setText} />
-        </Field>
-        <Button type="submit" size="sm" variant="primary" disabled={text.trim() === ''}>
-          {strings.viewSave}
-        </Button>
+        <Stack gap="md">
+          <Field label={strings.viewName}>
+            <TextField value={text} onValueChange={setText} />
+          </Field>
+          <Stack direction="row" justify="end">
+            <Button type="submit" size="sm" variant="primary" disabled={text.trim() === ''}>
+              {strings.viewSave}
+            </Button>
+          </Stack>
+        </Stack>
       </form>
     </Popover>
   );

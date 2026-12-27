@@ -3547,6 +3547,11 @@
     white-space: nowrap;
   }
 
+  /* The bones of a row that is on its way. The column for a picture has no width of its own. */
+  [data-slot='list-item-content'] > [data-slot='skeleton'] {
+    grid-column: 2;
+  }
+
   [data-slot='list'][data-lines='3'] [data-slot='list-item-description'] {
     display: -webkit-box;
     white-space: normal;

@@ -2605,6 +2605,7 @@
         ],
         "shown": [],
         "folded": [],
+        "flush": [],
         "side": [
           "start",
           "end"
@@ -2614,6 +2615,7 @@
         "size",
         "shown",
         "folded",
+        "flush",
         "side"
       ]
     },

@@ -2,7 +2,42 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* It floats over the end of a list, as the controls over a page or a film. */
     [data-slot='bulk-action-bar'] {
+      gap: 4px 10px;
+      padding: 7px 8px 7px 14px;
+      color: var(--ui-color-text);
+
+      &:dir(rtl) {
+        padding-inline: 14px 8px;
+      }
+
+      &[data-placement='floating'] {
+        margin-block-end: 12px;
+        border-radius: var(--ui-radius-xl);
+        background: var(--ui-color-overlay);
+        box-shadow: var(--ui-shadow-overlay);
+
+        @media (forced-colors: active) {
+          outline: 1px solid CanvasText;
+        }
+      }
+
+      &[data-placement='inline'] {
+        border-radius: var(--ui-radius-lg);
+        background: var(--ui-color-selection-range);
+
+        @media (forced-colors: active) {
+          outline: 1px solid CanvasText;
+        }
+      }
     }
+
+    [data-slot='bulk-action-bar-count'] {
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /* @unstyled bulk-action-bar-actions: the buttons in it have the looks, and a line before it would stand alone on a phone */
   }
 }
