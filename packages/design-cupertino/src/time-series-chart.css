@@ -131,6 +131,11 @@
       border-radius: 3px;
       backdrop-filter: blur(5px);
       font-weight: var(--ui-weight-medium);
+
+      @media (forced-colors: active) {
+        background: Canvas;
+        backdrop-filter: none;
+      }
     }
   }
 }

@@ -73,12 +73,8 @@
     }
 
     [data-slot='panel-header'] {
-      column-gap: 6px;
-      padding: 8px 10px 6px 12px;
-
-      &:dir(rtl) {
-        padding-inline: 12px 10px;
-      }
+      padding-block: 8px 6px;
+      padding-inline: 12px 10px;
     }
 
     [data-slot='panel-title'] {
@@ -96,6 +92,7 @@
     /* The buttons make the line of the title no higher. */
     [data-slot='panel-actions'] {
       margin-block: -4px;
+      margin-inline-start: 6px;
     }
 
     [data-slot='panel-body'] {
@@ -115,7 +112,7 @@
 
     [data-slot='panel-handle'] {
       margin-block: -4px;
-      margin-inline-start: -6px;
+      margin-inline: -6px 4px;
 
       > [data-slot='icon'] {
         inline-size: 12px;

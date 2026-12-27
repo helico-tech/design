@@ -23,12 +23,14 @@
         color: CanvasText;
       }
 
-      /* In the part that people chose, with a line below it. */
-      &[data-selected] {
-        border-block-end: 3px solid var(--ui-color-text);
+      /* The bars outside the chosen part step back. */
+      [data-slot='chart-plot']:has([data-slot='histogram-bar'][data-selected]) &:not([data-selected]) {
+        opacity: 0.45;
+      }
 
+      &[data-selected] {
         @media (forced-colors: active) {
-          border-block-end: 4px solid Highlight;
+          border: 2px solid Highlight;
         }
       }
     }

@@ -10,9 +10,8 @@
     }
 
     [data-slot='chart-header'] {
-      &:not(:has(> [data-slot='chart-legend'])) {
-        margin-block-end: -4px;
-      }
+      /* Half of the highest number on the axis stands above the plot. */
+      margin-block-end: 3px;
     }
 
     [data-slot='chart-description'] {
@@ -87,6 +86,8 @@
         }
 
         @media (forced-colors: active) {
+          inline-size: 13px;
+          block-size: 13px;
           forced-color-adjust: none;
           border: 1px solid CanvasText;
           background: var(--ui-category-texture), Canvas;
@@ -114,7 +115,7 @@
       grid-template: 'top top' auto 'plot y' minmax(0, 1fr) 'x .' auto 'below .' auto / minmax(0, 1fr) auto;
 
       > [data-slot='chart-axis'][data-axis='y'] {
-        padding-inline: 6px 0;
+        padding-inline: 10px 0;
 
         > [data-slot='chart-axis-label'] {
           justify-self: start;
@@ -221,6 +222,11 @@
       /* On every ground: a chart can lie on the window, on a card and on the white of a page. */
       backdrop-filter: blur(5px);
       font-weight: var(--ui-weight-medium);
+
+      @media (forced-colors: active) {
+        background: Canvas;
+        backdrop-filter: none;
+      }
     }
 
     [data-slot='chart-crosshair'] {

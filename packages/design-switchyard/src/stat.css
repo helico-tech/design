@@ -118,6 +118,7 @@
       padding-block-start: 10px;
 
       > [data-slot='sparkline'] {
+        inline-size: 100%;
         block-size: 32px;
 
         [data-size='sm'] > * > & {

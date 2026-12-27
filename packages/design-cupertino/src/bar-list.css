@@ -27,7 +27,7 @@
         }
       }
 
-      &:is(:has(> * > [data-slot='bar-list-link']:focus-visible), [data-look='focus']) {
+      &:is(:has(> * > [data-slot='bar-list-link']:is(:focus-visible, [data-look='focus'])), [data-look='focus']) {
         outline: 2px solid var(--ui-color-focus);
         outline-offset: 1px;
       }

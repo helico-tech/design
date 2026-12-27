@@ -48,7 +48,7 @@
     }
 
     [data-slot='bar-chart-value'] {
-      padding: 3px 7px;
+      padding: 5px 7px;
       color: var(--ui-color-text);
       font-weight: var(--ui-weight-medium);
     }

@@ -19,18 +19,21 @@
 
       &[data-pressable]:is(:hover, [data-look='hover']) {
         background: var(--ui-color-hover);
+        box-shadow: 0 0 0 1px var(--ui-color-border-control);
       }
 
+      /* The lamp of what is chosen, before the words and above the band. */
       &[data-selected] {
-        background:
-          linear-gradient(var(--ui-color-brand) 0 0) 0 50% / 3px 100% no-repeat,
-          var(--ui-color-selected);
+        background: var(--ui-color-selected);
         font-weight: var(--ui-weight-strong);
 
-        &:dir(rtl) {
-          background-position:
-            100% 50%,
-            0 0;
+        &::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          inline-size: 3px;
+          background: var(--ui-color-brand);
+          content: '';
         }
 
         @media (forced-colors: active) {
@@ -39,7 +42,7 @@
         }
       }
 
-      &:is(:has(> * > [data-slot='bar-list-link']:focus-visible), [data-look='focus']) {
+      &:is(:has(> * > [data-slot='bar-list-link']:is(:focus-visible, [data-look='focus'])), [data-look='focus']) {
         outline: 2px solid var(--ui-color-focus);
         outline-offset: 0;
       }

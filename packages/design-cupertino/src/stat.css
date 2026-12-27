@@ -24,7 +24,7 @@
       }
 
       &[data-selected] {
-        background: var(--ui-color-accent-tint);
+        background: linear-gradient(var(--ui-color-accent-tint), var(--ui-color-accent-tint)), var(--ui-color-surface);
         box-shadow: inset 0 0 0 2px var(--ui-color-accent);
 
         @media (forced-colors: active) {
@@ -112,6 +112,7 @@
       padding-block-start: 8px;
 
       > [data-slot='sparkline'] {
+        inline-size: 100%;
         block-size: 28px;
 
         [data-size='sm'] > * > & {

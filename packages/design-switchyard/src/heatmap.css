@@ -22,15 +22,15 @@
 
       @media (forced-colors: active) {
         forced-color-adjust: none;
-        border: 1px solid CanvasText;
-        background: linear-gradient(to top, CanvasText calc(var(--ui-step-part) * 100%), Canvas 0);
+        border-color: Canvas;
+        background: linear-gradient(to top, CanvasText calc(var(--ui-step-part) * 100%), Canvas 0) padding-box;
+        box-shadow: inset 0 0 0 1px CanvasText;
         color: CanvasText;
-      }
 
-      @media (forced-colors: active) {
         &[data-empty] {
-          border-style: dotted;
+          border: 2px dotted GrayText;
           background: Canvas;
+          box-shadow: none;
         }
 
         &[data-selected] {
@@ -70,12 +70,14 @@
       inline-size: 20px;
       block-size: 6px;
       background: var(--ui-step-fill);
+      box-shadow: inset 0 0 0 1px var(--ui-color-border);
 
       [data-scale='diverging'] & {
         inline-size: 18px;
       }
 
       @media (forced-colors: active) {
+        block-size: 12px;
         forced-color-adjust: none;
         border: 1px solid CanvasText;
         background: linear-gradient(to top, CanvasText calc(var(--ui-step-part) * 100%), Canvas 0);
