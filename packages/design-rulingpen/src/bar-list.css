@@ -2,7 +2,100 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The name and the number stand on their bar, and not in it: hatch lies behind no words. */
     [data-slot='bar-list'] {
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='bar-list-rows'] {
+      row-gap: 4px;
+    }
+
+    [data-slot='bar-list-item'] {
+      --_ink: var(--ui-category-line, var(--ui-color-border-control));
+
+      min-block-size: max(36px, var(--ui-target-size));
+      padding-block: 3px 11px;
+      color: var(--ui-color-text);
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      /* Filled in with ink, as the chosen bar of a chart. */
+      &[data-selected] {
+        background: var(--ui-color-selected);
+        font-weight: var(--ui-weight-strong);
+
+        > [data-slot='bar-list-bar'] {
+          background: var(--_ink);
+        }
+      }
+
+      &:has([data-slot='bar-list-link']:is(:focus-visible, [data-look='focus'])),
+      &[data-look='focus'] {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+    }
+
+    [data-slot='bar-list-bar'] {
+      inset-block: auto 0;
+      box-sizing: border-box;
+      block-size: 8px;
+      min-inline-size: 2px;
+      border: 1px solid var(--_ink);
+      border-inline-start-width: 0;
+      border-inline-end-width: 2px;
+      background: var(--ui-category-texture, var(--rp-hatch-dense));
+      color: var(--_ink);
+    }
+
+    [data-slot='bar-list-label'] {
+      hyphens: auto;
+
+      [data-pressable] > & {
+        padding-inline-start: 4px;
+      }
+    }
+
+    [data-slot='bar-list-link'] {
+      cursor: pointer;
+      outline: none;
+
+      &:is(a):is(:hover, [data-look='hover']) {
+        text-decoration: underline 1px;
+        text-underline-offset: 3px;
+      }
+    }
+
+    [data-slot='bar-list-value'] {
+      padding-inline-end: 4px;
+      font-family: var(--ui-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='bar-list-actions'] {
+      @media (hover: hover) {
+        [data-slot='bar-list-item']:not(:hover, :focus-within, [data-look='hover']) > & > * {
+          opacity: 0;
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='bar-list-item'] {
+        --_ink: CanvasText;
+
+        &[data-selected] {
+          --_ink: Highlight;
+        }
+      }
+
+      [data-slot='bar-list-bar'] {
+        forced-color-adjust: none;
+      }
     }
   }
 }

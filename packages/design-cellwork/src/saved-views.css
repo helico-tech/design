@@ -2,7 +2,99 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Words beside each other. The open one is a plate, as the open row of a list. */
     [data-slot='saved-views'] {
+      gap: var(--cw-cell);
+    }
+
+    [data-slot='saved-views-list'] {
+      scrollbar-width: none;
+      scroll-padding-inline: calc(2 * var(--cw-cell));
+    }
+
+    [data-slot='saved-views-item'] {
+      /* On a phone the number and the word go below the name, so that all of the open one is in sight. */
+      flex-wrap: wrap;
+      gap: 0 var(--cw-cell);
+      max-inline-size: calc(100% - 4 * var(--cw-cell));
+      min-block-size: max(var(--cw-nav-row), var(--ui-target-size));
+      white-space: normal;
+      padding-inline: calc(2 * var(--cw-cell));
+      cursor: pointer;
+      outline: none;
+
+      > svg {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &[data-selected] {
+        --ui-color-text-secondary: var(--cw-rev-secondary);
+        --cw-accent-line: var(--cw-rev-accent);
+
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+        font-weight: var(--ui-weight-strong);
+
+        &:is(:hover, [data-look='hover'], :active, [data-look='active']) {
+          background: var(--cw-rev-ground);
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+
+        &[data-selected] {
+          box-shadow: none;
+        }
+      }
+    }
+
+    [data-slot='saved-views-count'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+    }
+
+    /* The amber cell of what nobody has dealt with yet, and the word. */
+    [data-slot='saved-views-changed'] {
+      font-weight: var(--ui-weight-regular);
+
+      &::before {
+        display: inline-block;
+        box-sizing: border-box;
+        inline-size: var(--cw-cell);
+        block-size: 10px;
+        margin-inline-end: var(--cw-cell);
+        border: 1px solid var(--cw-accent-line);
+        background: var(--ui-color-accent);
+        content: '';
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='saved-views-item'][data-selected] {
+        --cw-accent-line: HighlightText;
+        --cw-rev-ground: Highlight;
+        --ui-color-text-secondary: HighlightText;
+
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: HighlightText;
+        }
+      }
     }
   }
 }

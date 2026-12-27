@@ -27,7 +27,7 @@
       }
 
       /* On a plate the bar is what the eye looks for. */
-      [data-selected] &[data-tone='neutral'] {
+      :is([data-selected], [data-current]) &[data-tone='neutral'] {
         --_fill: var(--cw-rev-accent);
       }
     }

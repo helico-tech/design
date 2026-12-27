@@ -2,7 +2,358 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /*
+     * A chart of characters. The ground has a dot in each cell, what is measured is made of blocks, and what people read is
+     * a plate: the limit and the name of the moment.
+     */
     [data-slot='chart'] {
+      gap: var(--cw-half);
+
+      /* The old one, while the new one is made. */
+      &[data-loading] [data-slot='chart-marks'] {
+        opacity: 0.4;
+      }
+
+      &[data-status='error'] [data-slot='chart-state'] {
+        border: 1px dotted var(--ui-color-border);
+      }
+    }
+
+    :is([data-slot='chart-description'], [data-slot='chart-axis'], [data-slot='chart-axis-title']) {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='chart-axis-title'] {
+      &[data-axis='y'] {
+        padding-block-end: var(--cw-half);
+      }
+
+      &[data-axis='x'] {
+        padding: 0;
+      }
+    }
+
+    [data-slot='chart-header'] {
+      align-items: center;
+      gap: calc(var(--cw-half) / 2) calc(2 * var(--cw-cell));
+    }
+
+    [data-slot='chart-legend'] {
+      gap: 0 calc(3 * var(--cw-cell));
+    }
+
+    [data-slot='chart-legend-item'] {
+      gap: var(--cw-cell);
+      outline: none;
+
+      /* The ground goes a cell further on both sides, so that the words start where the chart does. */
+      button& {
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']) {
+          --_ground: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_ground: var(--ui-color-active);
+        }
+
+        &:is(:hover, :active, [data-look='hover'], [data-look='active']) {
+          background: var(--_ground);
+          box-shadow:
+            calc(-1 * var(--cw-cell)) 0 var(--_ground),
+            var(--cw-cell) 0 var(--_ground);
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: 2px;
+        box-shadow:
+          0 0 0 2px var(--cw-ground),
+          0 0 0 5px var(--ui-color-focus);
+      }
+
+      &[data-struck] {
+        color: var(--ui-color-text-secondary);
+
+        > [data-slot='chart-legend-label'] {
+          text-decoration: line-through;
+        }
+
+        > [data-slot='chart-key'] {
+          opacity: 0.35;
+        }
+      }
+    }
+
+    [data-slot='chart-legend-value'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* Two blocks of the bar, or two cells of the line. */
+    [data-slot='chart-key'] {
+      inline-size: calc(2 * var(--cw-cell));
+      block-size: 10px;
+
+      &[data-mark='bar'] {
+        background: var(--cw-shade), var(--ui-category-line);
+      }
+
+      /* Its line, and the shade below it. */
+      &[data-mark='area'] {
+        border-block-start: 2px solid var(--ui-category-line);
+        padding-block-start: 2px;
+        background: var(--cw-shade), var(--ui-category-line);
+        background-clip: content-box;
+      }
+
+      &[data-mark='line'] {
+        inline-size: calc(3 * var(--cw-cell));
+        padding-inline: var(--cw-cell);
+        background: linear-gradient(var(--ui-category-line) 0 0) 50% / 100% 2px no-repeat;
+      }
+
+      &[data-mark='point'] {
+        inline-size: var(--cw-cell);
+      }
+    }
+
+    :is([data-slot='chart-key-shape'], [data-slot='chart-dot-shape'], [data-slot='time-series-end-shape']) {
+      overflow: visible;
+      fill: var(--ui-category-line);
+      stroke: var(--cw-ground);
+      stroke-width: 2px;
+      paint-order: stroke;
+    }
+
+    [data-slot='chart-key-shape'] {
+      margin: auto;
+    }
+
+    [data-slot='chart-axis'][data-axis='x'] {
+      min-block-size: calc(var(--cw-line) + var(--cw-half) / 2);
+    }
+
+    [data-slot='chart-axis-label'] {
+      hyphenate-limit-chars: 12 5 4;
+      hyphens: auto;
+      line-height: var(--cw-line);
+
+      [data-axis='y'] > & {
+        padding-inline-end: var(--cw-cell);
+      }
+    }
+
+    [data-slot='chart-plot'] {
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 5px var(--ui-color-focus);
+      }
+    }
+
+    /* One dot in each cell. The line of zero is a line. */
+    [data-slot='chart-grid-line'] {
+      stroke: var(--ui-color-border);
+      stroke-width: 1px;
+      stroke-dasharray: 1 7;
+      shape-rendering: crispedges;
+
+      &[data-zero] {
+        stroke-dasharray: none;
+      }
+    }
+
+    [data-slot='chart-series'] {
+      --_fill: var(--ui-category-line);
+
+      &[data-dimmed] {
+        opacity: 0.25;
+      }
+
+      &:is([data-mark='line'], [data-mark='area'], [data-mark='bar'], [data-mark='point']) {
+        color: var(--_fill);
+      }
+    }
+
+    /* A line of dashes, one in each cell, and its name on a plate. */
+    [data-slot='chart-threshold'] {
+      --_plate: var(--ui-color-selection-focused);
+      --_on: var(--ui-color-on-selection-focused);
+      --_ink: var(--ui-color-text);
+
+      /* Its words are above the marks, or a point would cover a letter. */
+      z-index: 1;
+
+      &[data-tone='success'] {
+        --_ink: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_plate: var(--ui-color-accent);
+        --_on: var(--ui-color-on-accent);
+        --_ink: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_plate: var(--ui-color-danger);
+        --_on: var(--ui-color-on-danger);
+        --_ink: var(--ui-color-danger-text);
+      }
+
+      &::before {
+        position: absolute;
+        background: repeating-linear-gradient(var(--_way, 90deg), var(--_ink) 0 6px, transparent 0 8px);
+        content: '';
+      }
+
+      &[data-axis='y']::before {
+        inset: -1px 0 auto;
+        block-size: 2px;
+      }
+
+      &[data-axis='x'] {
+        --_way: 180deg;
+
+        &::before {
+          inset-block: 0;
+          left: -1px;
+          inline-size: 2px;
+        }
+      }
+    }
+
+    :is([data-slot='chart-threshold-label'], [data-slot='time-series-marker-label']) {
+      padding-inline: var(--cw-cell);
+      background: var(--_plate);
+      color: var(--_on);
+    }
+
+    /* On the line that it is about. */
+    [data-slot='chart-threshold-label'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='chart-range'] {
+      border: 0 solid var(--cw-accent-line);
+      background: color-mix(in srgb, var(--ui-color-accent) 25%, transparent);
+
+      &[data-axis='x'] {
+        border-inline-width: 1px;
+      }
+
+      &[data-axis='y'] {
+        border-block-width: 1px;
+      }
+
+      &[data-dragging] {
+        border-style: dotted;
+      }
+    }
+
+    /* The cursor of the chart: a line, or the whole column. */
+    [data-slot='chart-crosshair'] {
+      --_ink: var(--ui-color-text);
+
+      &[data-axis='x'] {
+        margin-left: -0.5px;
+        border-left: 1px solid var(--_ink);
+      }
+
+      &[data-axis='y'] {
+        margin-block-start: -0.5px;
+        border-block-start: 1px solid var(--_ink);
+      }
+
+      &[data-band] {
+        margin: 0;
+        border: 0;
+        background: var(--ui-color-hover);
+      }
+    }
+
+    /* A box with its moment on a plate. */
+    [data-slot='chart-tooltip'] {
+      min-inline-size: calc(18 * var(--cw-cell));
+      padding-block-end: calc(var(--cw-half) / 2);
+    }
+
+    [data-slot='chart-tooltip-title'] {
+      margin-block-end: calc(var(--cw-half) / 2);
+      padding-inline: calc(var(--cw-cell) - 1px);
+      background: var(--ui-color-selection-focused);
+      color: var(--ui-color-on-selection-focused);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='chart-tooltip-row'] {
+      gap: var(--cw-cell);
+      padding-inline: calc(var(--cw-cell) - 1px);
+
+      &[data-dimmed] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='chart-tooltip-label'] {
+      padding-inline-end: var(--cw-cell);
+    }
+
+    [data-slot='chart-tooltip-value'] {
+      font-weight: var(--ui-weight-strong);
+
+      [data-dimmed] > & {
+        font-weight: var(--ui-weight-regular);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='chart-key'],
+      [data-slot='chart-threshold']::before,
+      [data-slot='chart-crosshair'] {
+        --_hole: Canvas;
+        --ui-category-line: CanvasText;
+        --_ink: CanvasText;
+
+        forced-color-adjust: none;
+      }
+
+      :is([data-slot='chart-key-shape'], [data-slot='chart-dot-shape'], [data-slot='time-series-end-shape']) {
+        fill: CanvasText;
+        stroke: Canvas;
+      }
+
+      [data-slot='chart-grid-line'] {
+        stroke: CanvasText;
+      }
+
+      :is([data-slot='chart-threshold-label'], [data-slot='time-series-marker-label']) {
+        outline: 1px solid CanvasText;
+      }
+
+      [data-slot='chart-tooltip-title'] {
+        border-block-end: 1px solid CanvasText;
+      }
+
+      [data-slot='chart-crosshair'][data-band] {
+        background: none;
+        outline: 1px dashed CanvasText;
+      }
+
+      [data-slot='chart-range'] {
+        border-color: Highlight;
+
+        &[data-axis='x'] {
+          border-inline-width: 2px;
+        }
+
+        &[data-axis='y'] {
+          border-block-width: 2px;
+        }
+      }
     }
   }
 }

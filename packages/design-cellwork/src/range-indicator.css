@@ -2,7 +2,118 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A row of dots with brackets around what is right, and a block at the value: `. . [ . # . ] . .` */
     [data-slot='range-indicator'] {
+      --_ink: var(--ui-color-border);
+      --_mark: var(--ui-color-text);
+
+      column-gap: calc(2 * var(--cw-cell));
+
+      &[data-size='sm'] {
+        column-gap: var(--cw-cell);
+      }
+
+      &:is([data-flag='low'], [data-flag='high']) {
+        --_mark: var(--ui-color-warning-text);
+      }
+
+      &[data-flag='critical'] {
+        --_mark: var(--ui-color-danger-text);
+      }
+
+      &[data-empty] {
+        --_ink: var(--ui-color-text-disabled);
+      }
+
+      &[data-flag='none'] > [data-slot='range-indicator-value'] {
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='range-indicator-label'] {
+      hyphens: auto;
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='range-indicator-track'] {
+      block-size: var(--cw-line);
+
+      &::before {
+        position: absolute;
+        inset: calc(50% - 1px) 0 auto;
+        block-size: 2px;
+        background: linear-gradient(90deg, transparent 3px, var(--_ink) 0 5px, transparent 0) 0 0 / var(--cw-cell) 100%;
+        content: '';
+      }
+    }
+
+    [data-slot='range-indicator-band'] {
+      inset-block: 3px;
+      margin-inline: -1px;
+      border: 1px solid var(--_ink);
+      background:
+        linear-gradient(90deg, transparent 3px, var(--_ink) 0 5px, transparent 0) 0 50% / var(--cw-cell) 2px repeat-x,
+        var(--ui-color-active);
+      /* Only the corners: brackets. */
+      border-image: linear-gradient(90deg, var(--_ink) 5px, transparent 0 calc(100% - 5px), var(--_ink) 0) 1;
+    }
+
+    [data-slot='range-indicator-target'] {
+      inset-block: 0;
+      margin-inline-start: -1px;
+      border-inline-start: 2px dotted var(--ui-color-text);
+    }
+
+    [data-slot='range-indicator-mark'] {
+      inset-block: 2px;
+      box-sizing: border-box;
+      inline-size: var(--cw-cell);
+      margin-inline-start: calc(var(--cw-cell) / -2);
+      background: var(--_mark);
+      box-shadow: 0 0 0 1px var(--cw-ground);
+    }
+
+    [data-slot='range-indicator-value'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /* Above the right part is a line above the word, and below it a line below. */
+    [data-slot='range-indicator-flag'] {
+      color: var(--ui-color-warning-text);
+      text-decoration: underline;
+
+      [data-flag='high'] > & {
+        text-decoration-line: overline;
+      }
+
+      [data-flag='critical'] > & {
+        padding-inline: var(--cw-cell);
+        background: var(--ui-color-danger);
+        text-decoration: none;
+        color: var(--ui-color-on-danger);
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='range-indicator'][data-flag][data-flag] {
+        --_ink: CanvasText;
+        --_mark: Highlight;
+      }
+
+      [data-slot='range-indicator-track']::before,
+      [data-slot='range-indicator-mark'] {
+        forced-color-adjust: none;
+      }
+
+      [data-slot='range-indicator-band'] {
+        border: 1px solid CanvasText;
+        border-image: none;
+      }
+
+      [data-flag='critical'] > [data-slot='range-indicator-flag'] {
+        outline: 1px solid;
+      }
     }
   }
 }

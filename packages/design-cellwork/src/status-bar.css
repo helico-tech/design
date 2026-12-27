@@ -2,7 +2,118 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The status line of a terminal: one ground from edge to edge, and what needs care is a plate in its colour. */
     [data-slot='status-bar'] {
+      min-block-size: var(--cw-nav-row);
+      background: var(--ui-color-chrome);
+      padding-inline: var(--cw-cell);
+    }
+
+    /* As high as the bar, or a part of the next line shows below it. */
+    [data-slot='status-bar-start'] {
+      min-block-size: var(--cw-nav-row);
+    }
+
+    [data-slot='status-bar-end'] {
+      min-block-size: var(--cw-nav-row);
+    }
+
+    [data-slot='status-bar-item'] {
+      --_plate: transparent;
+
+      gap: var(--cw-cell);
+      min-block-size: max(var(--cw-nav-row), var(--ui-target-size));
+      padding-inline: var(--cw-cell);
+      background: linear-gradient(var(--_plate) 0 0) 50% / 100% var(--cw-line) no-repeat;
+      color: var(--ui-color-text-secondary);
+      outline: none;
+
+      &[data-pressable] {
+        color: var(--ui-color-text);
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']):not([data-tone='warning'], [data-tone='danger']) {
+          --_plate: var(--ui-color-active);
+        }
+      }
+
+      &[data-tone='warning'] {
+        --_plate: var(--ui-color-accent);
+
+        color: var(--ui-color-on-accent);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-tone='danger'] {
+        --_plate: var(--ui-color-danger);
+
+        color: var(--ui-color-on-danger);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* Two plates never touch. */
+      &:is([data-tone='warning'], [data-tone='danger']) {
+        margin-inline-start: var(--cw-cell);
+      }
+
+      &[data-pressable]:is(:active, [data-look='active'], [data-popup-open]) {
+        --_plate: var(--ui-color-selection-focused);
+
+        color: var(--ui-color-on-selection-focused);
+      }
+
+      &:is([data-tone='warning'], [data-tone='danger'])[data-pressable]:is(:hover, [data-look='hover']) {
+        text-decoration: underline;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+
+        &:is([data-tone='warning'], [data-tone='danger']) {
+          outline-color: var(--ui-color-surface);
+        }
+      }
+
+      &[data-disabled] {
+        --_plate: transparent;
+
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='status-bar-icon'] > :is(svg, [data-slot='icon']) {
+      inline-size: 16px;
+      block-size: 16px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='status-bar'] {
+        border-block-start: 1px solid;
+      }
+
+      [data-slot='status-bar-item'] {
+        &:is([data-tone='warning'], [data-tone='danger']) {
+          outline: 1px solid;
+          outline-offset: -3px;
+        }
+
+        &[data-tone='danger'],
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-width: 2px;
+        }
+
+        &[data-pressable]:is(:hover, [data-look='hover'], [data-look='active'], [data-popup-open]) {
+          text-decoration: underline;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+          outline: none;
+        }
+      }
     }
   }
 }

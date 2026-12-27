@@ -2,7 +2,149 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A sheet with details. Each has its frame and its name on a ruled line. */
     [data-slot='panel-grid'] {
+      gap: 14px;
+
+      /* Joined cells, that share their lines. */
+      &[data-variant='flush'] {
+        gap: 1px;
+        padding: 1px;
+      }
+
+      /* The zones at the edge of a sheet: the places where a panel can go. */
+      &[data-editable]:not([data-narrow]) {
+        background: repeating-linear-gradient(
+          90deg,
+          var(--ui-color-separator) 0 1px,
+          transparent 0 calc((100% + 14px) / 12 - 14px),
+          var(--ui-color-separator) 0 calc((100% + 14px) / 12 - 13px),
+          transparent 0 calc((100% + 14px) / 12)
+        );
+
+        &[data-variant='flush'] {
+          background: none;
+        }
+      }
+    }
+
+    [data-slot='panel-section-title'] {
+      padding-block-end: 4px;
+      border-block-end: 1px solid var(--ui-color-border-control);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--rp-weight-lettering);
+      line-height: var(--ui-leading-ui-xl);
+      letter-spacing: var(--rp-tracking);
+    }
+
+    [data-slot='panel'] {
+      border: 1px solid var(--ui-color-border-control);
+      background: var(--rp-ground);
+
+      [data-variant='flush'] > & {
+        border: 0;
+        outline: 1px solid var(--rp-line-field);
+      }
+
+      /* In people's hands: a broken edge, above the others. */
+      &[data-dragging] {
+        z-index: 1;
+        border-style: dashed;
+        outline: 2px solid var(--ui-color-border-control);
+        outline-offset: 3px;
+      }
+
+      &[data-loading] {
+        border-style: dashed;
+      }
+    }
+
+    [data-slot='panel-header'] {
+      min-block-size: 38px;
+      padding: 6px 4px 5px 10px;
+      border-block-end: 1px solid var(--ui-color-separator);
+
+      &:dir(rtl) {
+        padding-inline: 10px 4px;
+      }
+
+      &:has(> [data-slot='panel-handle']) {
+        padding-inline-start: 4px;
+      }
+    }
+
+    /* Room beside the words, and none beside the buttons: in a narrow panel those need all there is. */
+    :is([data-slot='panel-title'], [data-slot='panel-description']) {
+      padding-inline: 4px;
+    }
+
+    [data-slot='panel-title'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      font-family: var(--rp-font-lettering);
+      font-size: 16px;
+      font-weight: var(--rp-weight-lettering);
+      line-height: 22px;
+      letter-spacing: var(--rp-tracking);
+    }
+
+    [data-slot='panel-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='panel-actions'] {
+      gap: 4px;
+    }
+
+    :is([data-slot='panel-handle'], [data-slot='panel-resize']) {
+      color: var(--ui-color-text-secondary);
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='panel-handle'] > [data-slot='icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+    }
+
+    /* The corner that one takes hold of. */
+    [data-slot='panel-resize']::after {
+      position: absolute;
+      inset-block-end: 4px;
+      inset-inline-end: 4px;
+      inline-size: 9px;
+      block-size: 9px;
+      border: solid;
+      border-width: 0;
+      border-block-end-width: 2px;
+      border-inline-end-width: 2px;
+      content: '';
+    }
+
+    [data-slot='panel-body'] {
+      padding: 12px 14px;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      [data-loading] > & {
+        color: var(--ui-color-text-secondary);
+      }
     }
   }
 }

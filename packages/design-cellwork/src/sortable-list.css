@@ -2,7 +2,110 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Boxes that share their lines. The dots to take hold of have the first cells. */
     [data-slot='sortable-list'] {
+      &[data-orientation='horizontal'] {
+        gap: var(--cw-half) calc(2 * var(--cw-cell));
+      }
+    }
+
+    [data-slot='sortable-list-item'] {
+      min-block-size: calc(max(var(--cw-field), var(--ui-target-size)) + 1px);
+      border: 1px solid var(--ui-color-border);
+
+      [data-orientation='vertical'] > &:not(:last-child) {
+        margin-block-end: -1px;
+      }
+
+      &:is(:hover, [data-look='hover']):not([data-disabled]) {
+        z-index: 1;
+        border-color: var(--ui-color-text);
+        background: var(--ui-color-hover);
+      }
+
+      &:has(:focus-visible),
+      &[data-look='focus'] {
+        z-index: 1;
+        border-color: var(--ui-color-text);
+      }
+
+      /* One that cannot move can still be read. */
+      &:is([data-dragging], [data-disabled]) {
+        border-style: dotted;
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-target] {
+        z-index: 2;
+      }
+
+      /* Where it lands. */
+      &[data-target]::after {
+        position: absolute;
+        inset-inline: -1px;
+        block-size: var(--cw-cell);
+        background: var(--cw-accent-line);
+        clip-path: var(--cw-drop-across);
+        content: '';
+        pointer-events: none;
+        forced-color-adjust: none;
+      }
+
+      &[data-edge='before']::after {
+        inset-block-start: calc(var(--cw-cell) / -2 - 0.5px);
+      }
+
+      &[data-edge='after']::after {
+        inset-block-end: calc(var(--cw-cell) / -2 - 0.5px);
+      }
+
+      [data-orientation='horizontal'] > &[data-target]::after {
+        inset-block: -1px;
+        inline-size: var(--cw-cell);
+        block-size: auto;
+        clip-path: var(--cw-drop-down);
+      }
+
+      [data-orientation='horizontal'] > &[data-edge='before']::after {
+        inset-inline: calc(-1.5 * var(--cw-cell) - 1px) auto;
+      }
+
+      [data-orientation='horizontal'] > &[data-edge='after']::after {
+        inset-inline: auto calc(-1.5 * var(--cw-cell) - 1px);
+      }
+    }
+
+    [data-slot='sortable-list-handle'] {
+      flex: none;
+      margin-inline-start: calc(var(--cw-cell) - 1px);
+    }
+
+    [data-slot='sortable-list-content'] {
+      padding: calc((var(--cw-field) - var(--cw-line)) / 2 - 1px) calc(2 * var(--cw-cell) - 1px)
+        calc((var(--cw-field) - var(--cw-line)) / 2) var(--cw-cell);
+
+      &:dir(rtl) {
+        padding-inline: var(--cw-cell) calc(2 * var(--cw-cell) - 1px);
+      }
+
+      /* One that has a fixed place has no dots, and its words stand below the others. */
+      [data-orientation='vertical'] > * > &:first-child {
+        padding-inline-start: calc(
+          max(3 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell))) + 2 * var(--cw-cell) - 1px
+        );
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='sortable-list-item'] {
+        &[data-target]::after {
+          background: Highlight;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
     }
   }
 }

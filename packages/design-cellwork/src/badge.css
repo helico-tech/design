@@ -49,7 +49,7 @@
       }
 
       /* A plate brings its own colours. A tint has none for it, so there it is the ground of the plate. */
-      [data-selected] &:not([data-appearance='solid']) {
+      :is([data-selected], [data-current]) &:not([data-appearance='solid']) {
         --_ground: var(--cw-rev-ground);
       }
 

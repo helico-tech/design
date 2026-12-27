@@ -2,7 +2,45 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Slices of shade, with ground between them. The one that is meant is amber. */
     [data-slot='pie-chart-disc'] {
+      [data-shape='donut'] > & {
+        mask: radial-gradient(closest-side, transparent 60%, currentColor calc(60% + 0.5px));
+      }
+
+      [data-shape='pie'] > & {
+        mask: none;
+      }
+    }
+
+    [data-slot='pie-chart-slice'] {
+      border-radius: var(--ui-radius-full);
+      background: var(--cw-shade), var(--ui-category-line);
+
+      &[data-selected] {
+        background:
+          radial-gradient(closest-side, transparent calc(100% - 4px), var(--ui-color-text) 0), var(--cw-shade),
+          var(--ui-color-accent);
+      }
+    }
+
+    [data-slot='pie-chart-center'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='pie-chart-slice'] {
+        --_hole: Canvas;
+        --ui-category-line: CanvasText;
+
+        border: 1px solid CanvasText;
+        forced-color-adjust: none;
+
+        &[data-selected] {
+          background: Highlight;
+          outline: none;
+        }
+      }
     }
   }
 }

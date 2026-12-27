@@ -2,7 +2,65 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Signs with an open middle, as on a survey map: where two lie on each other, both can be seen. */
     [data-slot='scatter-point'] {
+      color: var(--ui-category-line);
+
+      /* The one that is meant stands in the cross of two hair lines. */
+      &[data-selected] {
+        z-index: 2;
+      }
+
+      &[data-selected]::before,
+      &[data-selected]::after {
+        position: absolute;
+        inset: -0.5px -14px;
+        border-block-start: 1px solid var(--ui-color-border-control);
+        content: '';
+      }
+
+      &[data-selected]::after {
+        inset: -14px -0.5px;
+        border: 0;
+        border-inline-start: 1px solid var(--ui-color-border-control);
+      }
+    }
+
+    [data-slot='scatter-point-shape'] {
+      z-index: 1;
+      overflow: visible;
+      fill: var(--rp-ground);
+      fill-opacity: 0.4;
+      stroke: var(--ui-category-line);
+      stroke-width: 1.5px;
+
+      [data-selected] > & {
+        scale: 1.25;
+        fill: var(--ui-category-line);
+        fill-opacity: 1;
+      }
+    }
+
+    [data-slot='scatter-cloud'] {
+      stroke: var(--ui-category-line);
+      stroke-width: 3px;
+      opacity: 0.6;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='scatter-point-shape'] {
+        fill: Canvas;
+        stroke: CanvasText;
+
+        [data-selected] > & {
+          fill: Highlight;
+        }
+      }
+
+      [data-slot='scatter-cloud'] {
+        stroke: CanvasText;
+        opacity: 1;
+      }
     }
   }
 }

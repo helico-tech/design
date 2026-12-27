@@ -2,7 +2,221 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Drawn with lines, as the sidebar: a trunk down from each branch, and a twig to each row. */
     [data-slot='tree'] {
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+
+      &[data-empty] {
+        overflow: hidden;
+      }
+    }
+
+    [data-slot='tree-item'] {
+      position: relative;
+      outline: none;
+
+      > [role='gridcell'] {
+        gap: 0;
+        min-block-size: max(var(--cw-nav-row), var(--ui-target-size));
+        padding-inline: calc(var(--cw-cell) / 2) var(--cw-cell);
+      }
+
+      &:not([data-disabled]) {
+        &:is(:hover, [data-look='hover']):not([data-selected]),
+        &[data-pressable][data-current]:is(:hover, [data-look='hover']) {
+          background: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']):not([data-selected]) {
+          background: var(--ui-color-active);
+        }
+
+        &[data-selected]:is(:hover, [data-look='hover'], [data-look='active']) {
+          outline: 1px solid var(--ui-color-text);
+          outline-offset: -1px;
+        }
+      }
+
+      /* In a sidebar the place where people are has the amber cell of a sidebar. */
+      [data-variant='nav'] &[data-current]::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        border-inline-start: calc(var(--cw-cell) / 2) solid var(--cw-rev-accent);
+        content: '';
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+
+        > * > * {
+          color: inherit;
+        }
+      }
+
+      &[data-loading] [data-slot='tree-title'] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-dragging] {
+        outline: 1px dotted var(--ui-color-text);
+        outline-offset: -1px;
+        color: var(--ui-color-text-secondary);
+      }
+
+      /* Where it lands. */
+      &[data-target]:is([data-edge='before'], [data-edge='after'])::after {
+        position: absolute;
+        z-index: 1;
+        inset-block: 0 auto;
+        inset-inline: var(--cw-cell) 0;
+        block-size: var(--cw-cell);
+        background: var(--cw-accent-line);
+        clip-path: var(--cw-drop-across);
+        content: '';
+        pointer-events: none;
+        forced-color-adjust: none;
+      }
+
+      &[data-target][data-edge='after']::after {
+        inset-block: auto 0;
+      }
+
+      &[data-target][data-edge='inside'] {
+        outline: 2px solid var(--cw-accent-line);
+        outline-offset: -2px;
+        background: var(--ui-color-selection-range);
+      }
+    }
+
+    [data-slot='tree-indent'] {
+      position: relative;
+      inline-size: calc(3 * var(--cw-cell));
+
+      /* Under the middle of the triangle, also when that has the room of a finger. */
+      &::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(var(--ui-target-size) / 2 - 1px);
+        border-inline-start: 1px solid var(--ui-color-border);
+        content: '';
+      }
+
+      /* The twig goes from the trunk to the triangle, or on to the name. */
+      + :not([data-slot='tree-indent']) {
+        position: relative;
+
+        &::before {
+          position: absolute;
+          inset-block-start: 50%;
+          inset-inline-start: calc(var(--ui-target-size) / 2 - 3 * var(--cw-cell));
+          inline-size: calc(2 * var(--cw-cell));
+          border-block-start: 1px solid var(--ui-color-border);
+          content: '';
+        }
+      }
+
+      + span:not([data-slot])::before {
+        inline-size: calc(var(--ui-target-size) / 2 + 2 * var(--cw-cell));
+      }
+    }
+
+    [data-slot='tree-toggle'] {
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+
+      &[data-open] {
+        color: var(--ui-color-text);
+      }
+
+      &:hover {
+        background: linear-gradient(var(--ui-color-active) 0 0) 50% / 16px 18px no-repeat;
+      }
+
+      &:active {
+        background: linear-gradient(var(--ui-color-active) 0 0) 50% / 100% 18px no-repeat;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='tree-icon'] {
+      margin-inline-end: var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+    }
+
+    [data-slot='tree-title'] {
+      :is([data-selected], [data-current]) > * > & {
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='tree-meta'] {
+      margin-inline-start: calc(2 * var(--cw-cell));
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+    }
+
+    :is([data-slot='tree-actions'], [data-slot='tree-handle']) {
+      margin-inline-start: var(--cw-cell);
+
+      @media (hover: hover) {
+        [data-slot='tree-item']:not(:hover, :focus-within, [data-look='hover']) > * > & > :not([data-popup-open]) {
+          opacity: 0;
+        }
+      }
+    }
+
+    [data-slot='tree-problem'] {
+      margin-inline-start: calc(2 * var(--cw-cell));
+      color: var(--ui-color-danger-text);
+    }
+
+    [data-slot='tree-empty'] {
+      padding: 0;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='tree-item'] {
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &[data-target]::after {
+          background: Highlight;
+        }
+
+        &[data-target][data-edge='inside'] {
+          outline-color: Highlight;
+        }
+      }
     }
   }
 }

@@ -2,7 +2,61 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A line of one pen, with a point where it is now. */
     [data-slot='sparkline'] {
+      --_ink: var(--ui-category-line, var(--ui-color-border-control));
+
+      inline-size: 88px;
+      block-size: 22px;
+
+      &[data-type='bar'] {
+        block-size: 24px;
+      }
+
+      /* It starts at zero, and that has a line. */
+      &[data-type='area'] {
+        border-block-end: 1px solid var(--ui-color-border);
+      }
+    }
+
+    [data-slot='sparkline-line'] {
+      stroke: var(--_ink);
+      stroke-width: 1.5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+
+      &[data-incomplete] {
+        stroke-width: 1px;
+        stroke-dasharray: 2 2;
+      }
+    }
+
+    [data-slot='sparkline-area'] {
+      fill: var(--_ink);
+      stroke: none;
+      opacity: 0.14;
+    }
+
+    [data-slot='sparkline-bar'] {
+      fill: var(--_ink);
+
+      &[data-incomplete] {
+        opacity: 0.4;
+      }
+    }
+
+    [data-slot='sparkline-end'] {
+      stroke: var(--_ink);
+      stroke-width: 5px;
+      stroke-linecap: round;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='sparkline'] {
+        --_ink: CanvasText;
+
+        forced-color-adjust: none;
+      }
     }
   }
 }

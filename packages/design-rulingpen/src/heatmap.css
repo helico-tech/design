@@ -2,7 +2,110 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Cells of a plan, washed in one ink. A cell without a value is crossed out, as an opening in a plan. */
     [data-slot='heatmap-cell'] {
+      border: 0.5px solid var(--rp-ground);
+      background: var(--ui-step-fill);
+      color: var(--ui-step-on-fill);
+
+      &[data-empty] {
+        border: 1px solid var(--ui-color-separator);
+        background: linear-gradient(
+          to top right,
+          transparent calc(50% - 0.6px),
+          var(--ui-color-separator) calc(50% - 0.4px) calc(50% + 0.4px),
+          transparent calc(50% + 0.6px)
+        );
+      }
+
+      &[data-selected] {
+        outline: 3px solid var(--ui-color-border-control);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 5px var(--rp-ground);
+      }
+    }
+
+    [data-slot='heatmap-value'] {
+      font-family: var(--ui-font-mono);
+    }
+
+    /* Both sides of the middle get darker, and a line stands at the middle of the scale. */
+    [data-slot='heatmap-scale-step'][data-scale='diverging'][data-step='4'] {
+      border-block-end-width: 3px;
+    }
+
+    /* The corners of a frame, as marks to cut on. */
+    [data-slot='heatmap-cursor'] {
+      --_c: linear-gradient(var(--ui-color-border-control) 0 0) no-repeat;
+
+      outline: 2px solid var(--rp-ground);
+
+      &::before {
+        position: absolute;
+        inset: -4px;
+        background:
+          var(--_c) 0 0 / 8px 2px,
+          var(--_c) 0 0 / 2px 8px,
+          var(--_c) 100% 0 / 8px 2px,
+          var(--_c) 100% 0 / 2px 8px,
+          var(--_c) 0 100% / 8px 2px,
+          var(--_c) 0 100% / 2px 8px,
+          var(--_c) 100% 100% / 8px 2px,
+          var(--_c) 100% 100% / 2px 8px;
+        content: '';
+      }
+    }
+
+    [data-slot='heatmap-scale'] {
+      padding-block-start: 8px;
+    }
+
+    [data-slot='heatmap-scale-step'] {
+      inline-size: 22px;
+      block-size: 12px;
+      border: 1px solid var(--rp-line-field);
+      border-inline-start-width: 0;
+      background: var(--ui-step-fill);
+
+      [data-slot='heatmap-scale-label'] + & {
+        border-inline-start-width: 1px;
+      }
+    }
+
+    [data-slot='heatmap-scale-label'] {
+      margin-inline: 7px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+
+      &:first-child {
+        margin-inline-start: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='heatmap-cell'], [data-slot='heatmap-scale-step']):not([data-empty]) {
+        border: 1px solid CanvasText;
+        padding: 1px;
+        background: linear-gradient(to top, CanvasText calc(var(--ui-step-part) * 100%), Canvas 0) content-box;
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='heatmap-value'] {
+        padding-inline: 2px;
+        background: Canvas;
+      }
+
+      [data-slot='heatmap-cell'][data-selected] {
+        outline-color: Highlight;
+      }
+
+      [data-slot='heatmap-cursor'] {
+        --_c: linear-gradient(Highlight 0 0) no-repeat;
+
+        outline-color: Canvas;
+        forced-color-adjust: none;
+      }
     }
   }
 }

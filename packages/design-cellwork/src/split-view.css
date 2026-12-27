@@ -2,7 +2,102 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    [data-slot='split-view'] {
+    /* @unstyled split-view: its lines and panes have the look */
+    /* One line between the panes. What moves it is wider, and amber for the keys, as the edge of the sidebar. */
+    [data-slot='split-view-divider'] {
+      background: var(--ui-color-border);
+      outline: none;
+
+      &::before {
+        position: absolute;
+        content: '';
+      }
+
+      [data-orientation='horizontal'] > & {
+        inline-size: 1px;
+
+        &::before {
+          inset: 0 -1px;
+        }
+      }
+
+      [data-orientation='vertical'] > & {
+        block-size: 1px;
+
+        &::before {
+          inset: -1px 0;
+        }
+      }
+
+      &:is(:hover, [data-look='hover'])::before {
+        background: var(--ui-color-border-control);
+      }
+
+      &:is(:active, [data-look='active'], [data-dragging])::before {
+        background: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::before {
+        background: var(--ui-color-accent);
+        box-shadow: 0 0 0 1px var(--ui-color-focus);
+      }
+    }
+
+    :is([data-slot='split-pane-header'], [data-slot='split-pane-footer'], [data-slot='split-pane-back']) {
+      padding: var(--cw-half) calc(2 * var(--cw-cell));
+    }
+
+    /* The line has no room of its own. */
+    :is([data-slot='split-pane-header'], [data-slot='split-pane-back']) {
+      padding-block-end: calc(var(--cw-half) - 1px);
+      border-block-end: 1px solid var(--ui-color-border);
+    }
+
+    [data-slot='split-pane-footer'] {
+      padding-block-start: calc(var(--cw-half) - 1px);
+      border-block-start: 1px solid var(--ui-color-border);
+
+      /* That has a ground of its own. */
+      &:has(> [data-slot='status-bar']) {
+        padding: 0;
+        border: 0;
+      }
+    }
+
+    /* Words and forms get room. A list, a table and a panel go from line to line. */
+    [data-slot='split-pane-body']:not(
+      :has(
+        > :is(
+          [data-slot='list'],
+          [data-slot='data-table'],
+          [data-slot='tree'],
+          [data-slot='side-panel'],
+          [data-slot='split-view']
+        )
+      )
+    ) {
+      padding: var(--cw-half) calc(2 * var(--cw-cell));
+    }
+
+    [data-slot='split-pane-body'] {
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='split-view-divider'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+
+        &:is(:hover, :active, :focus-visible, [data-dragging], [data-look])::before {
+          background: Highlight;
+        }
+      }
     }
   }
 }

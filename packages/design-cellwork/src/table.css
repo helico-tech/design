@@ -164,7 +164,7 @@
       }
 
       /* The row that is open: reverse video. What stands on it gets the colours of the other side. */
-      &[data-selected] {
+      &:is([data-current], [data-selected]:not([data-slot='data-table'] *)) {
         --cw-accent-line: var(--ui-color-on-selection-focused);
         --cw-ground: var(--ui-color-selection-focused);
         --ui-color-text: var(--ui-color-on-selection-focused);
@@ -291,7 +291,7 @@
     }
 
     @media (forced-colors: active) {
-      [data-slot='table-row'][data-selected] {
+      [data-slot='table-row']:is([data-current], [data-selected]:not([data-slot='data-table'] *)) {
         --cw-rev-ground: Highlight;
         --cw-rev-line: HighlightText;
         --ui-color-border: HighlightText;

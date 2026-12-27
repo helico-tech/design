@@ -2,7 +2,54 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Bars of whole cells. The time before is a box of dots around them. */
     [data-slot='funnel-chart-bar'] {
+      /* No border: nothing has no width. */
+      background:
+        linear-gradient(var(--ui-category-line) 0 0) 100% 0 / 1px 100% no-repeat,
+        linear-gradient(to right, transparent calc(var(--cw-cell) - 1px), var(--cw-ground) 0) 0 0 / var(--cw-cell) 100%,
+        var(--cw-shade),
+        var(--ui-category-line);
+
+      &:dir(rtl) {
+        background:
+          linear-gradient(var(--ui-category-line) 0 0) 0 0 / 1px 100% no-repeat,
+          linear-gradient(to left, transparent calc(var(--cw-cell) - 1px), var(--cw-ground) 0) 100% 0 / var(--cw-cell)
+            100%,
+          var(--cw-shade),
+          var(--ui-category-line);
+      }
+    }
+
+    [data-slot='funnel-chart-compare'] {
+      border: 1px dotted var(--ui-category-line);
+      border-inline-start-width: 0;
+    }
+
+    [data-slot='funnel-chart-value'] {
+      padding-inline: var(--cw-cell);
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='funnel-chart-loss'] {
+      align-content: center;
+      padding-inline: var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='funnel-chart-bar'], [data-slot='funnel-chart-compare']) {
+        --_hole: Canvas;
+        --cw-ground: Canvas;
+        --ui-category-line: CanvasText;
+
+        forced-color-adjust: none;
+      }
+
+      [data-slot='funnel-chart-value'] {
+        color: CanvasText;
+      }
     }
   }
 }
