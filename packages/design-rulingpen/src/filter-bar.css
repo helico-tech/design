@@ -2,7 +2,109 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A filter is one row of a parts list: what it is about, how it compares, with what. Each cell can be pressed. */
     [data-slot='filter-bar'] {
+      gap: var(--ui-space-sm);
+    }
+
+    [data-slot='filter-bar-chip'] {
+      --_line: var(--rp-line-field);
+      --_edge: solid;
+
+      block-size: max(var(--ui-control-sm), var(--ui-target-size) + 2px);
+      border: 1px var(--_edge) var(--_line);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &:is(:hover, [data-look='hover'], [data-open]) {
+        --_line: var(--ui-color-border-control);
+      }
+
+      /* Its editor is open, so this is the thing that people work on. */
+      &[data-open] {
+        outline: 1px solid var(--_line);
+      }
+
+      /* Not ready: a broken edge in the pencil of the corrector. */
+      &[data-invalid] {
+        --_line: var(--rp-pencil);
+        --_edge: dashed;
+      }
+    }
+
+    [data-slot='filter-bar-field'] {
+      gap: 6px;
+      padding-inline: 8px;
+      color: var(--ui-color-text-secondary);
+
+      > svg {
+        flex: none;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']) {
+      padding-inline: 8px;
+      border-inline-start: 1px solid var(--ui-color-separator);
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 0;
+      }
+    }
+
+    [data-slot='filter-bar-test'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='filter-bar-value'] {
+      font-weight: var(--ui-weight-strong);
+
+      [data-invalid] > & {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='filter-bar-remove'] {
+      display: grid;
+      place-items: center;
+      padding-inline: 5px;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    /* What somebody fills in for a filter, or the name of a view. */
+    [data-slot='popover-body'] > form {
+      display: grid;
+      gap: 12px;
+
+      > [data-slot='button'] {
+        justify-self: end;
+      }
+    }
+
+    [data-slot='filter-bar-end'] {
+      display: flex;
+      gap: var(--ui-space-sm);
+      align-items: center;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
     }
   }
 }

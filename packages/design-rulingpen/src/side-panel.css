@@ -2,7 +2,66 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A detail beside the sheet: its name in the letters of a title, above a line in full ink. */
     [data-slot='side-panel'] {
+      border-inline-start: 1px solid var(--ui-color-border-control);
+
+      &[data-side='start'] {
+        border-inline: 0 1px solid var(--ui-color-border-control);
+        border-inline-start: 0;
+        border-inline-end: 1px solid var(--ui-color-border-control);
+      }
+
+      /* There the line of the pane is beside it already. */
+      :is([data-slot='split-pane-body'], [data-pane='inspector'] *) > & {
+        border-inline: 0;
+      }
+    }
+
+    [data-slot='side-panel-header'] {
+      gap: 0 var(--ui-space-sm);
+      padding: 10px 8px 9px 16px;
+      border-block-end: 1px solid var(--ui-color-border-control);
+
+      &:dir(rtl) {
+        padding-inline: 16px 8px;
+      }
+    }
+
+    [data-slot='side-panel-title'] {
+      hyphens: auto;
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='side-panel-description'] {
+      padding-inline-end: 8px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='side-panel-actions'] {
+      gap: 2px;
+    }
+
+    [data-slot='side-panel-body'] {
+      padding: 14px 16px;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='side-panel-footer'] {
+      gap: var(--ui-space-sm);
+      padding: 10px 16px;
+      border-block-start: 1px solid var(--ui-color-separator);
     }
   }
 }
