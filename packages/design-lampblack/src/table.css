@@ -101,7 +101,7 @@
       &[data-pressable] {
         cursor: pointer;
 
-        &:is(:hover, [data-look='hover']) {
+        &:is(:hover, [data-look='hover']):not([data-selected]) {
           --_ground: var(--ui-color-hover);
         }
 

@@ -3434,6 +3434,11 @@
     inset-block-start: 100%;
     inset-inline-start: 0;
     white-space: normal;
+
+    /* Of the last column it opens to the other side, or the table would scroll to show its end. */
+    [data-slot='table-cell']:last-child > * > & {
+      inset-inline: auto 0;
+    }
   }
 
   @container ui-table (inline-size < 36rem) {
