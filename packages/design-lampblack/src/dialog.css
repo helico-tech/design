@@ -1,18 +1,5 @@
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
-    [data-slot='dialog-backdrop'] {
-      background: var(--ui-color-scrim);
-      transition: opacity var(--ui-duration-base) var(--ui-ease-emphasized);
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-      }
-
-      &[data-ending-style] {
-        transition-duration: var(--ui-duration-fast);
-      }
-    }
-
     [data-slot='dialog-viewport'] {
       container: lb-dialog / size;
     }
@@ -26,15 +13,6 @@
       inline-size: min(560px, 100% - 2 * var(--ui-space-md));
       max-block-size: calc(100% - var(--_top) - var(--ui-space-md));
       margin-block-start: var(--_top);
-      border: 1px solid var(--ui-color-border);
-      border-radius: var(--ui-radius-xl);
-      background: var(--ui-color-overlay);
-      box-shadow: var(--ui-shadow-dialog);
-      color: var(--ui-color-text);
-      outline: none;
-      transition:
-        opacity var(--ui-duration-base) var(--ui-ease-emphasized),
-        scale var(--ui-duration-base) var(--ui-ease-emphasized);
 
       &[data-size='sm'] {
         inline-size: min(400px, 100% - 2 * var(--ui-space-md));
@@ -42,16 +20,6 @@
 
       &[data-size='lg'] {
         inline-size: min(760px, 100% - 2 * var(--ui-space-md));
-      }
-
-      &[data-starting-style] {
-        opacity: 0;
-        scale: 0.97;
-      }
-
-      &[data-ending-style] {
-        opacity: 0;
-        transition-duration: var(--ui-duration-fast);
       }
 
       /* Another dialog stands in front of this one. It stays in view, under the scrim. */

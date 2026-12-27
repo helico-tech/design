@@ -1,0 +1,81 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='button-group'] {
+      isolation: isolate;
+      gap: var(--cw-half) var(--cw-cell);
+
+      &[data-orientation='vertical'] {
+        align-items: stretch;
+      }
+
+      /* Closed boxes that share one line. */
+      &[data-attached] {
+        gap: 0;
+
+        > :is([data-slot='button'], [data-slot='icon-button']) {
+          --_tick: 100%;
+
+          position: relative;
+
+          &[data-disabled] {
+            z-index: -1;
+          }
+
+          &:is(:hover, [data-look='hover']) {
+            z-index: 1;
+          }
+
+          &:is(:focus-visible, [data-look='focus']) {
+            z-index: 2;
+          }
+
+          /* Two amber boxes need a line in another colour between them. */
+          &[data-variant='primary']:not([data-disabled]) + [data-variant='primary']:not([data-disabled]) {
+            margin-inline-start: 1px;
+          }
+        }
+
+        &[data-orientation='horizontal'] > [data-slot='button'] > [data-slot='button-label'] {
+          hyphenate-limit-chars: 6 3 3;
+        }
+
+        /* As high as a neighbour whose words take two lines. */
+        &[data-orientation='horizontal'] > [data-slot='icon-button'] {
+          block-size: auto;
+          min-block-size: var(--_height);
+        }
+
+        &[data-orientation='vertical'] > :not(:first-child) {
+          margin-block-start: -1px;
+        }
+
+        &[data-orientation='horizontal'] > :not(:first-child) {
+          margin-inline-start: -1px;
+
+          /* The shared line is a pixel of its own, so the words stay in their cells. */
+          &[data-slot='button'] {
+            padding-inline-start: calc(2 * var(--cw-cell) + 1px);
+
+            &[data-size='xs'] {
+              padding-inline-start: calc(var(--cw-cell) + 1px);
+            }
+
+            &[data-size='lg'] {
+              padding-inline-start: calc(3 * var(--cw-cell) + 1px);
+            }
+          }
+        }
+      }
+    }
+
+    [data-slot='button-group-text'] {
+      min-block-size: var(--ui-control-sm);
+      padding-inline: calc(2 * var(--cw-cell) - 1px);
+      border: 1px solid var(--ui-color-border-control);
+      color: var(--ui-color-text-secondary);
+      line-height: calc(var(--cw-line) - 2px);
+    }
+  }
+}

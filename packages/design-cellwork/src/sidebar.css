@@ -112,6 +112,25 @@
       }
     }
 
+    /* The branch of the tree stays outside. */
+    [data-slot='sidebar-list'] [data-slot='context-menu'][data-popup-open] {
+      outline: none;
+      background: none;
+
+      > [data-slot='sidebar-item'] {
+        outline: 1px solid var(--ui-color-text);
+        outline-offset: -1px;
+
+        &:not([data-selected]) {
+          background: var(--ui-color-hover);
+        }
+
+        @media (forced-colors: active) {
+          outline-color: Highlight;
+        }
+      }
+    }
+
     [data-slot='sidebar-item'] {
       position: relative;
       gap: var(--cw-cell);

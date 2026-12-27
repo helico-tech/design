@@ -1,0 +1,82 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A drawing in a thin frame, and its name on a ruled line below, as under every figure of a report. */
+    [data-slot='image'] {
+      --_line: var(--ui-color-border-control);
+      --_cross: var(--ui-color-separator);
+    }
+
+    [data-slot='image-frame'] {
+      border: 1px solid var(--_line);
+
+      [data-flush] > & {
+        border: 0;
+      }
+
+      /* Not there yet, or not at all: the empty field, crossed out from corner to corner. */
+      :is([data-loading], [data-empty]) > & {
+        background:
+          linear-gradient(
+            to top right,
+            transparent calc(50% - 0.6px),
+            var(--_cross) calc(50% - 0.4px) calc(50% + 0.4px),
+            transparent calc(50% + 0.6px)
+          ),
+          linear-gradient(
+            to bottom right,
+            transparent calc(50% - 0.6px),
+            var(--_cross) calc(50% - 0.4px) calc(50% + 0.4px),
+            transparent calc(50% + 0.6px)
+          );
+      }
+
+      [data-loading] > & {
+        border-style: dashed;
+      }
+    }
+
+    [data-slot='image-picture'] {
+      /* What does not fill its frame lies on the ground of a drawing board. */
+      [data-fit='contain'] & {
+        background: var(--ui-color-sunken);
+      }
+
+      [data-loading] & {
+        background: none;
+      }
+    }
+
+    [data-slot='image-fallback'] {
+      gap: 0;
+      padding: 12px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      /* Paper of its own under the words, so that the cross stops there. */
+      > * {
+        flex: none;
+        max-inline-size: 100%;
+        padding-inline: 10px;
+        padding-block-end: 4px;
+        background: var(--rp-ground);
+      }
+
+      > [data-slot='icon'] {
+        inline-size: 40px;
+        block-size: 30px;
+      }
+    }
+
+    [data-slot='image-caption'] {
+      margin-block-start: 8px;
+      padding-block-end: 7px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+  }
+}

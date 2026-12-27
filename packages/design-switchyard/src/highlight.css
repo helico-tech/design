@@ -1,0 +1,19 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A tint and bold, so that nobody needs the colour. */
+    [data-slot='highlight-mark'] {
+      border-radius: 2px;
+      background: color-mix(in oklab, var(--ui-color-accent) 20%, transparent);
+      color: inherit;
+      font-weight: var(--ui-weight-strong);
+
+      @media (forced-colors: active) {
+        background: Mark;
+        color: MarkText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

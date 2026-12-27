@@ -1,0 +1,106 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Numbers in cells that share their lines. The open one has a thick frame. */
+    [data-slot='pagination'] {
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='pagination-list'] {
+      isolation: isolate;
+    }
+
+    :is(
+      [data-slot='pagination-page'],
+      [data-slot='pagination-step'],
+      [data-slot='pagination-gap'],
+      [data-slot='pagination-summary']
+    ) {
+      --_cell: max(var(--ui-control-md), var(--ui-target-size));
+
+      block-size: var(--_cell);
+      min-inline-size: calc(var(--_cell) + 1px);
+      margin-inline-end: -1px;
+      border: 1px solid var(--ui-color-border-control);
+    }
+
+    [data-slot='pagination-gap'] {
+      border-inline-color: transparent;
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='pagination-summary'] {
+      padding-inline: 14px;
+      border-inline-color: transparent;
+      /* Two lines still fit between those of the cells. */
+      flex: 0 1 auto;
+      line-height: 15px;
+      text-align: center;
+      text-wrap-style: balance;
+    }
+
+    :is([data-slot='pagination-page'], [data-slot='pagination-step']) {
+      position: relative;
+      padding-inline: 6px;
+      background: var(--rp-ground);
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: linear-gradient(var(--ui-color-hover) 0 0) var(--rp-ground);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: linear-gradient(var(--ui-color-active) 0 0) var(--rp-ground);
+      }
+
+      /* Where people are. Its words stay in their place. */
+      &[data-selected] {
+        z-index: 1;
+        padding-inline: 5px;
+        border-width: var(--rp-line-strong);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-disabled] {
+        z-index: -1;
+        border: 1px dashed var(--rp-line-off);
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 2;
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px var(--rp-ground);
+      }
+    }
+
+    [data-slot='pagination-step'] > [data-slot='icon'] {
+      inline-size: var(--ui-icon-md);
+      block-size: var(--ui-icon-md);
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='pagination-gap'], [data-slot='pagination-summary']) {
+        border-inline-color: Canvas;
+      }
+
+      [data-slot='pagination-page'][data-selected] {
+        border-color: Highlight;
+        background: Highlight;
+        outline-color: CanvasText;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='pagination-step'][data-disabled] {
+        border-color: GrayText;
+        color: GrayText;
+      }
+    }
+  }
+}

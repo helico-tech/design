@@ -1,0 +1,163 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The rows of a menu. */
+    [data-slot='option-list'] {
+      padding-block: 5px;
+      scroll-padding-block: 5px;
+
+      &:empty {
+        padding: 0;
+      }
+    }
+
+    [data-slot='option-group'] {
+      + [data-slot='option-group'] {
+        margin-block-start: 5px;
+        padding-block-start: 5px;
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+    }
+
+    [data-slot='option-group-label'] {
+      padding: 4px 14px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='option'] {
+      --cup-option-gap: 6px;
+
+      gap: var(--cup-option-gap);
+      min-block-size: var(--cup-menu-row);
+      margin-inline: 5px;
+      padding: 3px 9px 3px 4px;
+      border-radius: var(--ui-radius-sm);
+      contain-intrinsic-block-size: auto var(--cup-menu-row);
+
+      &:dir(rtl) {
+        padding-inline: 4px 9px;
+      }
+
+      /* Heavier too: in a long list the tick alone is easy to miss. */
+      &[data-selected] [data-slot='option-label'] {
+        font-weight: var(--ui-weight-medium);
+      }
+
+      &[data-highlighted] {
+        background: var(--cup-menu-selected);
+        color: var(--ui-color-on-accent);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+
+        &[data-highlighted] {
+          background: var(--ui-color-hover);
+        }
+      }
+
+      @media (forced-colors: active) {
+        &[data-highlighted] {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &[data-disabled][data-highlighted] {
+          background: none;
+          outline: 1px solid GrayText;
+          outline-offset: -1px;
+        }
+      }
+    }
+
+    [data-slot='option-indicator'] {
+      margin-inline-end: -3px;
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+    }
+
+    [data-slot='option-icon'] {
+      display: inline-flex;
+      flex: none;
+      color: var(--ui-color-accent-text);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+    }
+
+    /* All names start on one line, also the ones without a picture. */
+    [data-slot='option-list']:has([data-slot='option-icon'])
+      [data-slot='option']:not(:has(> [data-slot='option-icon']))
+      > [data-slot='option-text'] {
+      padding-inline-start: calc(16px + var(--cup-option-gap));
+    }
+
+    [data-slot='option-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='option-end'] {
+      margin-inline-start: 12px;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+
+      /* In columns, as in a menu. */
+      > [data-slot='option-key'] {
+        min-inline-size: 1em;
+      }
+    }
+
+    :is([data-highlighted], [data-disabled]) > :is([data-slot='option-icon'], [data-slot='option-end']),
+    :is([data-highlighted], [data-disabled]) > [data-slot='option-text'] > [data-slot='option-description'] {
+      color: inherit;
+    }
+
+    /* Nothing was found, or it is not here yet. */
+    [data-slot='option-status']:not([data-visually-hidden]) {
+      gap: 6px;
+      padding: 9px 14px;
+      color: var(--ui-color-text-secondary);
+      overflow-wrap: anywhere;
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      &[data-failed] {
+        color: var(--ui-color-danger-text);
+      }
+
+      /* The old rows are still there: it lies over the end of them, so that none of them moves. */
+      &[data-loading]:has(+ [data-slot='option-list'] > *) {
+        position: absolute;
+        z-index: 1;
+        inset-block-end: 0;
+        inset-inline: 0;
+        border-block-start: 1px solid var(--ui-color-separator);
+        background: var(--ui-color-overlay);
+      }
+    }
+  }
+}

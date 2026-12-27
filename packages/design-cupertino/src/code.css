@@ -1,0 +1,84 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='code'] {
+      padding: 0.08em 0.35em;
+      border-radius: var(--ui-radius-sm);
+      background: var(--cup-tile);
+      font-family: var(--ui-font-mono);
+      font-size: 0.9em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    /* The box of a settings page, with a title above a line. */
+    [data-slot='code-block'] {
+      overflow: clip;
+      border-radius: 8px;
+      background: var(--cup-tile);
+      box-shadow: inset 0 0 0 0.5px var(--ui-color-separator);
+      color: var(--ui-color-text);
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='code-block-header'] {
+      gap: 8px;
+      padding: 6px 8px;
+
+      &:has(> [data-slot='code-block-title']) {
+        padding-inline-start: 14px;
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+    }
+
+    [data-slot='code-block-title'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='code-block-body'] {
+      padding: 10px 14px;
+      font-family: var(--ui-font-mono);
+      font-size: 12px;
+      line-height: 18px;
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        border-radius: 8px;
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* As in the tabs, the lines fade where there are more. On paper nothing goes on. */
+    @media screen {
+      :is([data-slot='code-block-body'], [data-slot='prose'] :is(table, pre)):is(
+          [data-overflow-start],
+          [data-overflow-end]
+        ):not(:focus-visible, [data-look='focus']) {
+        --_left: 0px;
+        --_right: 0px;
+
+        mask: linear-gradient(to right, transparent, black var(--_left) calc(100% - var(--_right)), transparent);
+
+        &:is([data-overflow-start]:dir(ltr), [data-overflow-end]:dir(rtl)) {
+          --_left: 28px;
+        }
+
+        &:is([data-overflow-end]:dir(ltr), [data-overflow-start]:dir(rtl)) {
+          --_right: 28px;
+        }
+      }
+    }
+  }
+}

@@ -9,14 +9,6 @@
       min-inline-size: 180px;
       max-inline-size: min(320px, var(--available-width));
       padding: 3px;
-      border: 1px solid var(--ui-color-border);
-      border-radius: var(--ui-radius-lg);
-      background: var(--lb-overlay-high);
-      box-shadow: var(--ui-shadow-overlay);
-      color: var(--ui-color-text);
-      font-size: var(--ui-text-ui-md);
-      line-height: var(--ui-leading-ui-md);
-      outline: none;
       scrollbar-width: thin;
     }
 
@@ -42,6 +34,11 @@
         &[data-highlighted] {
           background: var(--ui-color-danger-tint);
         }
+      }
+
+      /* Its submenu is open, and the arrow keys are in there. */
+      &[data-popup-open]:not([data-highlighted]) {
+        background: var(--ui-color-hover);
       }
 
       &[data-disabled] {
@@ -99,6 +96,21 @@
       }
     }
 
+    [data-slot='menu-item-arrow'] {
+      display: inline-flex;
+      margin-inline: auto -2px;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      :is([data-highlighted], [data-disabled]) > & {
+        color: inherit;
+      }
+    }
+
     [data-slot='menu-separator'] {
       block-size: 1px;
       margin: 3px -3px;
@@ -120,6 +132,11 @@
     @media (forced-colors: active) {
       [data-slot='menu-separator'] {
         background: CanvasText;
+      }
+
+      [data-slot='menu-item'][data-popup-open] {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
       }
 
       [data-slot='menu-item'][data-highlighted] {

@@ -1,0 +1,173 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* The heart of the app. The page behind it does not get darker: people come here often, and only for a moment. */
+    [data-slot='command-palette-backdrop'] {
+      background: none;
+    }
+
+    [data-slot='command-palette-viewport'] {
+      padding: min(13dvh, 120px) 16px 16px;
+
+      @media (width <= 40rem) {
+        padding: 8px;
+      }
+    }
+
+    [data-slot='command-palette'] {
+      max-inline-size: 640px;
+      max-block-size: min(100%, 440px);
+      background: var(--lb-overlay-high);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      transform-origin: top;
+      transition:
+        scale var(--ui-duration-base) var(--ui-ease-emphasized),
+        opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-starting-style] {
+        translate: none;
+        scale: 0.98;
+        opacity: 0;
+      }
+
+      [data-slot='option-list'] {
+        padding: 6px;
+        scroll-padding-block: 6px;
+
+        &:empty {
+          padding: 0;
+        }
+      }
+
+      /* No lines: the names of the groups stand in enough air. */
+      [data-slot='option-group'] + [data-slot='option-group'] {
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+
+      [data-slot='option-group-label'] {
+        padding: 10px 10px 6px;
+
+        [data-slot='option-group']:first-child > & {
+          padding-block-start: 5px;
+        }
+      }
+
+      [data-slot='option'] {
+        --lb-option-gap: 11px;
+
+        min-block-size: max(44px, var(--ui-target-size));
+        padding: 6px 10px;
+        border-radius: var(--ui-radius-lg);
+        contain-intrinsic-block-size: auto 44px;
+      }
+
+      [data-slot='option-icon'] > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+
+      [data-slot='option-list']:has([data-slot='option-icon'])
+        [data-slot='option']:not(:has(> [data-slot='option-icon']))
+        > [data-slot='option-text'] {
+        padding-inline-start: calc(var(--ui-icon-md) + 11px);
+      }
+
+      [data-slot='option-status']:not([data-visually-hidden]) {
+        padding: 12px 16px 18px;
+      }
+
+      /* Beside the words, so that nothing below them moves. */
+      [data-slot='option-status'][data-loading]:not([data-visually-hidden]) {
+        position: absolute;
+        inset-block: 0 auto;
+        inset-inline: auto 0;
+        block-size: 52px;
+        padding-block: 0;
+        border: 0;
+        background: none;
+        font-size: var(--ui-text-ui-sm);
+      }
+    }
+
+    [data-slot='command-palette-search'] {
+      gap: 8px;
+      block-size: 52px;
+      padding-inline: 16px;
+
+      /* A hair below it as long as people type here. The footer has the same one. */
+      &:focus-within {
+        box-shadow: 0 1px 0 var(--ui-color-separator);
+      }
+    }
+
+    /* The words in the field say that people can search here. */
+    [data-slot='command-palette-icon'] {
+      display: none;
+    }
+
+    [data-slot='command-palette-page'] {
+      gap: 2px;
+      block-size: 24px;
+      margin-inline-start: -4px;
+      padding-inline: 4px 9px;
+      border-radius: var(--lb-radius-control);
+      background: var(--lb-fill-active);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:is(:hover, :active) {
+        background: var(--ui-color-active);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+    }
+
+    [data-slot='command-palette-input'] {
+      block-size: 100%;
+      outline: none;
+      font-size: var(--ui-text-ui-lg);
+      line-height: var(--ui-leading-ui-lg);
+      letter-spacing: -0.006em;
+      text-overflow: ellipsis;
+
+      /* Below 16 px a phone zooms in on it. */
+      @media (pointer: coarse) {
+        font-size: 16px;
+      }
+    }
+
+    /* Long words stop before the note that it is loading. */
+    [data-slot='command-palette']:has([data-slot='option-status'][data-loading]) [data-slot='command-palette-input'] {
+      margin-inline-end: 84px;
+    }
+
+    [data-slot='command-palette-footer'] {
+      gap: 12px;
+      min-block-size: 36px;
+      padding: 6px 16px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+
+      &,
+      > [data-slot='text'] {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+  }
+}

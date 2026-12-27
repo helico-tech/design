@@ -52,7 +52,7 @@
       column-gap: 8px;
       padding: var(--_pad);
 
-      &:not(:last-child) {
+      &:has(+ :is([data-slot='card-body'], [data-slot='card-footer'])) {
         padding-block-end: 0;
       }
     }
@@ -108,6 +108,35 @@
     [data-slot='card-footer'] {
       padding: 8px var(--_pad);
       border-block-start: 1px solid var(--cup-card-row);
+
+      [data-slot='card-header'] + & {
+        margin-block-start: 10px;
+      }
+    }
+
+    [data-slot='card-media'] {
+      border-start-start-radius: var(--ui-radius-lg);
+      border-start-end-radius: var(--ui-radius-lg);
+    }
+
+    /* A card with a picture is read, and not used: its title is a headline. */
+    [data-slot='card']:has(> [data-slot='card-media']) {
+      > [data-slot='card-header'] {
+        row-gap: 4px;
+
+        > [data-slot='card-title'] {
+          font-size: var(--ui-text-ui-lg);
+          line-height: var(--ui-leading-ui-lg);
+          text-wrap-style: balance;
+        }
+
+        > [data-slot='card-description'] {
+          margin-block-start: 0;
+          font-size: var(--ui-text-ui-md);
+          line-height: var(--ui-leading-ui-md);
+          text-wrap-style: pretty;
+        }
+      }
     }
   }
 }

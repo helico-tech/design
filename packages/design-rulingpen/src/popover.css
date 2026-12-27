@@ -1,0 +1,54 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A detail of the drawing: a thick frame, its name on a ruled line, and the leader line of `layer.css`. */
+    [data-slot='popover'] {
+      inline-size: 320px;
+
+      &[data-size='sm'] {
+        inline-size: 240px;
+      }
+
+      &[data-size='lg'] {
+        inline-size: 400px;
+      }
+    }
+
+    [data-slot='popover-header'] {
+      flex: none;
+      padding: 9px 14px 8px;
+      border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+    }
+
+    [data-slot='popover-title'] {
+      font-family: var(--rp-font-lettering);
+      font-size: 16px;
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+      line-height: 22px;
+    }
+
+    [data-slot='popover-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    /* At least 10 px at every side, so that the focus marks are not cut off. */
+    [data-slot='popover-body'] {
+      padding: 12px 14px;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='popover-footer'] {
+      flex: none;
+      gap: var(--ui-space-md);
+      padding: 2px 14px 14px;
+    }
+  }
+}

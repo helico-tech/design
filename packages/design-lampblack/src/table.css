@@ -105,6 +105,18 @@
         }
       }
 
+      /* The menu is about this row. */
+      &[data-popup-open] {
+        --_ground: var(--ui-color-hover);
+
+        outline: 1px solid var(--ui-color-border-control);
+        outline-offset: -1px;
+
+        @media (forced-colors: active) {
+          outline: 2px solid Highlight;
+        }
+      }
+
       &[data-selected] {
         --_ground: var(--ui-color-accent-tint);
         --_edge: var(--lb-on-edge);

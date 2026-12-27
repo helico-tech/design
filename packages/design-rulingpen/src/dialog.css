@@ -1,29 +1,14 @@
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
     /* Tracing paper over the drawing. */
-    [data-slot='dialog-backdrop'] {
-      background: var(--ui-color-scrim);
-      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-      }
-    }
 
     [data-slot='dialog-viewport'] {
       container: rp-dialog / inline-size;
     }
 
     [data-slot='dialog'] {
-      --rp-ground: var(--ui-color-overlay);
-
       inline-size: min(520px, 100% - 2 * var(--ui-space-xl));
       max-block-size: calc(100% - 2 * var(--ui-space-xl));
-      border: var(--rp-line-strong) solid var(--ui-color-border-control);
-      background: var(--ui-color-overlay);
-      color: var(--ui-color-text);
-      outline: none;
-      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
 
       &[data-size='sm'] {
         inline-size: min(400px, 100% - 2 * var(--ui-space-xl));
@@ -31,10 +16,6 @@
 
       &[data-size='lg'] {
         inline-size: min(760px, 100% - 2 * var(--ui-space-xl));
-      }
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
       }
 
       &[data-nested-dialog-open]::after {

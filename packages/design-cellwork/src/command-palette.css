@@ -1,0 +1,92 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A prompt in a double line, with a status line below. */
+    [data-slot='command-palette-viewport'] {
+      padding: calc(4 * var(--cw-line)) calc(2 * var(--cw-cell)) var(--cw-line);
+
+      @media (height < 40rem) {
+        padding-block-start: var(--cw-line);
+      }
+
+      @media (width < 40rem) {
+        padding: var(--cw-half) var(--cw-cell);
+      }
+    }
+
+    [data-slot='command-palette'] {
+      max-inline-size: calc(64 * var(--cw-cell));
+    }
+
+    [data-slot='command-palette-search'] {
+      gap: var(--cw-cell);
+      min-block-size: calc(2 * var(--cw-line) - 1px);
+      padding-inline: calc(2 * var(--cw-cell) - 1px);
+      border-block-end: 1px solid var(--ui-color-border);
+      font-size: var(--ui-text-ui-md);
+
+      &:focus-within {
+        border-color: var(--ui-color-focus);
+        box-shadow: inset 0 -2px 0 var(--ui-color-accent);
+      }
+    }
+
+    /* The sign of a prompt, in the place of the search icon. */
+    [data-slot='command-palette-icon'] {
+      inline-size: var(--cw-cell);
+      block-size: var(--cw-line);
+      color: var(--ui-color-accent-text);
+      font-weight: var(--ui-weight-strong);
+
+      &::before {
+        content: '>';
+        content: '>' / '';
+      }
+
+      > [data-slot='icon'] {
+        display: none;
+      }
+    }
+
+    /* The page people are on is a part of the prompt: `< Berth >`. */
+    [data-slot='command-palette-page'] {
+      gap: var(--cw-cell);
+      margin-inline-start: calc(-1 * var(--cw-cell));
+      padding-inline: var(--cw-cell);
+      background: var(--ui-color-sunken);
+      font-weight: var(--ui-weight-strong);
+      cursor: pointer;
+      outline: none;
+
+      &:hover {
+        background: var(--ui-color-hover);
+      }
+
+      &:active {
+        background: var(--ui-color-active);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='command-palette-input'] {
+      block-size: calc(2 * var(--cw-line) - 1px);
+      caret-color: var(--ui-color-accent-text);
+      outline: none;
+    }
+
+    [data-slot='command-palette-footer'] {
+      flex-wrap: wrap;
+      gap: 0 calc(2 * var(--cw-cell));
+      min-block-size: calc(var(--cw-nav-row) - 1px);
+      padding-inline: calc(2 * var(--cw-cell) - 1px);
+      border-block-start: 1px solid var(--ui-color-border);
+      background: var(--ui-color-chrome);
+      color: var(--ui-color-text-secondary);
+    }
+  }
+}

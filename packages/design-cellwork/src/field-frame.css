@@ -121,6 +121,17 @@
       padding-block: var(--_end);
     }
 
+    /* It grows with its tags. A row of them is a line, and stands where the line of a text field stands. */
+    [data-slot='field-frame'][data-kind='tags'] {
+      padding-block: calc((var(--_height) - var(--cw-line)) / 2);
+
+      /* Without a line above and below. */
+      &[data-appearance='cell'] {
+        padding-block: calc((var(--_height) - var(--cw-line)) / 2 + 1px);
+      }
+      padding-inline-start: calc(var(--cw-cell) - 1px);
+    }
+
     /* Nothing to fill in: no box, one line below. */
     [data-slot='field-frame'][data-readonly] {
       border-color: transparent;

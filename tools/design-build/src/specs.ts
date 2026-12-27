@@ -24,7 +24,18 @@ function isStringList(value: unknown): value is readonly string[] {
 function checkSpec(file: string, spec: Partial<ComponentSpec>): string[] {
   const problems: string[] = [];
   const report = (problem: string): void => void problems.push(`${file}: ${problem}`);
-  const { name, slots, axes, states, attributes = {}, optional = [], structural, ...unknown } = spec;
+  const {
+    name,
+    slots,
+    axes,
+    states,
+    attributes = {},
+    optional = [],
+    structural,
+    everywhere = [],
+    elements = [],
+    ...unknown
+  } = spec;
   if (typeof name !== 'string' || !kebab.test(name)) report(`"name" must be kebab-case`);
   else if (`${name}.spec.ts` !== path.basename(file))
     report(`"name" is "${name}", so the file must be ${name}.spec.ts`);
@@ -64,6 +75,12 @@ function checkSpec(file: string, spec: Partial<ComponentSpec>): string[] {
       for (const slot of structural)
         if (!slots?.includes(slot)) report(`"structural" names "${slot}", which is not a slot`);
   }
+  if (!isStringList(everywhere)) report('"everywhere" must be a list');
+  else
+    for (const axis of everywhere)
+      if (!axes || !(axis in axes)) report(`"everywhere" names "${axis}", which is not an axis`);
+  if (!isStringList(elements) || elements.some((element) => !/^[a-z][a-z0-9]*$/.test(element)))
+    report('"elements" must be a list of names of HTML elements');
   for (const key of Object.keys(unknown)) report(`unknown key "${key}"`);
   return problems;
 }
@@ -101,14 +118,18 @@ export async function loadSpecs(): Promise<ComponentSpec[]> {
 
 /** The published contract file. Same content on every machine, so `pnpm gen --check` can compare text. */
 export function slotsJson(specs: readonly ComponentSpec[]): string {
-  const components = specs.map(({ name, structural, slots, axes, states, attributes, optional }) => ({
-    name,
-    ...(structural ? { structural } : {}),
-    slots,
-    axes,
-    states,
-    ...(attributes ? { attributes } : {}),
-    ...(optional ? { optional } : {}),
-  }));
+  const components = specs.map(
+    ({ name, structural, slots, axes, states, attributes, optional, everywhere, elements }) => ({
+      name,
+      ...(structural ? { structural } : {}),
+      slots,
+      axes,
+      states,
+      ...(attributes ? { attributes } : {}),
+      ...(optional ? { optional } : {}),
+      ...(everywhere ? { everywhere } : {}),
+      ...(elements ? { elements } : {}),
+    }),
+  );
   return `${JSON.stringify({ generatedBy: 'pnpm gen, from packages/ui/src/**/*.spec.ts', components }, null, 2)}\n`;
 }

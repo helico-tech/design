@@ -1,0 +1,40 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The cap of a key: a hairline, and a thicker one where it stands. */
+    [data-slot='kbd'] {
+      gap: 3px;
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-xs);
+      line-height: 18px;
+
+      &[data-size='sm'] {
+        gap: 2px;
+        font-size: 11px;
+        line-height: 15px;
+      }
+    }
+
+    [data-slot='kbd-key'] {
+      display: inline-block;
+      min-inline-size: 20px;
+      padding-inline: 5px;
+      border: 1px solid var(--ui-color-border);
+      border-block-end-width: 2px;
+      border-radius: var(--ui-radius-sm);
+      background: var(--sy-control);
+      color: var(--ui-color-text);
+      font-family: inherit;
+      font-size: inherit;
+      text-align: center;
+
+      [data-size='sm'] > & {
+        min-inline-size: 17px;
+        padding-inline: 4px;
+        border-radius: 3px;
+      }
+    }
+  }
+}

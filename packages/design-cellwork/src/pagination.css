@@ -1,0 +1,123 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* @unstyled pagination: the list in it has all of the look */
+    /* `[<]  1  2 |3| 4  [>]`: numbers of four cells. The open one is a plate, and only the steps have brackets. */
+    [data-slot='pagination-list'] {
+      > li {
+        min-block-size: var(--ui-control-md);
+      }
+    }
+
+    :is([data-slot='pagination-page'], [data-slot='pagination-step']) {
+      --_line: var(--ui-color-border-control);
+
+      position: relative;
+      block-size: max(var(--ui-control-md), var(--ui-target-size));
+      min-inline-size: max(4 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell)));
+      padding-inline: var(--cw-cell);
+      cursor: pointer;
+      outline: none;
+
+      /* The number says that it can be pressed with a line below. */
+      &:is(:hover, [data-look='hover']) {
+        --_line: var(--ui-color-text);
+
+        background-color: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_line: var(--ui-color-text);
+
+        background-color: var(--ui-color-active);
+      }
+
+      &[data-selected] {
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+        font-weight: var(--ui-weight-strong);
+
+        &:is(:hover, [data-look='hover']) {
+          background: var(--cw-rev-ground);
+        }
+
+        &:is(:active, [data-look='active']) {
+          background: var(--cw-rev-ground);
+          text-decoration: underline;
+        }
+      }
+
+      &[data-disabled] {
+        --_line: var(--ui-color-text-disabled);
+
+        background-color: transparent;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    /* The brackets of a quiet button, one line high. */
+    [data-slot='pagination-step'] {
+      &::before,
+      &::after {
+        position: absolute;
+        box-sizing: border-box;
+        inset-block-start: calc(50% - 8px);
+        inline-size: 4px;
+        block-size: 17px;
+        border: 1px solid var(--_line);
+        content: '';
+      }
+
+      &::before {
+        inset-inline-start: 2px;
+        border-inline-end: 0;
+      }
+
+      &::after {
+        inset-inline-end: 2px;
+        border-inline-start: 0;
+      }
+
+      > [data-slot='icon'] {
+        block-size: var(--cw-line);
+      }
+    }
+
+    [data-slot='pagination-gap'] {
+      min-inline-size: calc(4 * var(--cw-cell));
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='pagination-summary'] {
+      /* Two lines may reach over the row, which keeps its height. */
+      margin-block: calc(-1 * var(--cw-half));
+      padding-inline: calc(2 * var(--cw-cell));
+      flex: 0 1 auto;
+      text-align: center;
+      text-wrap-style: balance;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='pagination-page'][data-selected]:is(*, :hover, [data-look]) {
+        outline-color: CanvasText;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='pagination-step'][data-disabled] {
+        --_line: GrayText;
+
+        color: GrayText;
+      }
+    }
+  }
+}

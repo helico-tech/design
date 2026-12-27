@@ -1,0 +1,34 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Two cells of one box. */
+    [data-slot='split-button'] {
+      isolation: isolate;
+
+      > [data-slot='icon-button'] {
+        margin-inline-start: -1px;
+      }
+
+      > :is(:hover, [data-look='hover'], [data-popup-open]) {
+        z-index: 1;
+      }
+
+      /* The lines past the corners would run into the other half. */
+      > :is(:focus-visible, [data-look='focus']) {
+        z-index: 2;
+
+        &[data-slot='button']::after {
+          background: none;
+        }
+      }
+
+      /* Both halves are filled, so a line of paper divides them. */
+      &[data-variant='primary'] > [data-slot='icon-button']:not([data-disabled]) {
+        margin-inline-start: 1px;
+      }
+
+      > [data-popup-open] {
+        border-width: var(--rp-line-strong);
+      }
+    }
+  }
+}

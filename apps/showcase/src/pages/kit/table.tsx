@@ -4,6 +4,7 @@ import {
   Checkbox,
   EmptyState,
   FormattedNumber,
+  MenuItem,
   Meter,
   StatusIcon,
   Table,
@@ -12,6 +13,8 @@ import {
 import * as React from 'react';
 import { type Crossing, crossings, ships } from '../../data/ferries';
 import { ForceLook, looks, Panel, Specimen } from '../../kit/matrix';
+import { PressOther } from '../../kit/press';
+import { Scene } from '../../kit/scene';
 
 const nothing = (): void => undefined;
 const idOf = ({ id }: Crossing): string => id;
@@ -121,6 +124,9 @@ export default function TableKit(): React.ReactElement {
           </Specimen>
         ))}
       </Panel>
+      <Panel title="A menu of a row" note="Press a row with the other button, or hold it with a finger.">
+        <Scene id="table/menu" height={320} width={390} />
+      </Panel>
       <Panel title="Heights of a row">
         {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((height) => (
           <Specimen key={height} width={320}>
@@ -195,3 +201,23 @@ export default function TableKit(): React.ReactElement {
     </>
   );
 }
+
+export const scenes = {
+  menu: () => (
+    <PressOther slot="table-row">
+      <Table
+        label="Crossings with a menu"
+        columns={few}
+        rows={crossings.slice(0, 3)}
+        getRowId={idOf}
+        narrow="table"
+        rowMenu={({ to }) => (
+          <>
+            <MenuItem>{`Open ${to}`}</MenuItem>
+            <MenuItem tone="danger">Cancel crossing</MenuItem>
+          </>
+        )}
+      />
+    </PressOther>
+  ),
+};

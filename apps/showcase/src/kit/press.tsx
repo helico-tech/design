@@ -1,10 +1,10 @@
 import * as React from 'react';
 
-/** Presses a button once, right after it appears, for a scene that shows what happens next. */
+/** Presses a button or an option once, right after it appears, for a scene that shows what happens next. */
 export function PressOnce({ name, children }: { name: string; children: React.ReactNode }): React.ReactNode {
   React.useEffect(() => {
     const press = (): boolean => {
-      const button = [...document.querySelectorAll('button')].find(
+      const button = [...document.querySelectorAll<HTMLElement>('button, [role="option"]')].find(
         (element) => element.textContent === name || element.getAttribute('aria-label') === name,
       );
       button?.click();
@@ -22,5 +22,19 @@ export function PressOnce({ name, children }: { name: string; children: React.Re
       observer.disconnect();
     };
   }, [name]);
+  return children;
+}
+
+/** Presses the first part with this slot with the other button, right after it appears. */
+export function PressOther({ slot, children }: { slot: string; children: React.ReactNode }): React.ReactNode {
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      const part = document.querySelector(`[data-slot="${slot}"]:not(thead *)`);
+      const { left = 0, top = 0 } = part?.getBoundingClientRect() ?? {};
+      const place = { bubbles: true, cancelable: true, clientX: left + 40, clientY: top + 20 };
+      part?.dispatchEvent(new MouseEvent('contextmenu', place));
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [slot]);
   return children;
 }

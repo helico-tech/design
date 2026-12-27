@@ -1,0 +1,90 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A second sheet that slides over the first. The thick line is at the side that is free, see `layer.css`. */
+    [data-slot='drawer'] {
+      inline-size: 400px;
+
+      &[data-size='sm'] {
+        inline-size: 320px;
+      }
+
+      &[data-size='lg'] {
+        inline-size: 560px;
+      }
+
+      &:is([data-side='start'], [data-side='end']) {
+        block-size: 100%;
+      }
+
+      &[data-side='bottom'] {
+        inline-size: 100%;
+        max-block-size: calc(100% - var(--ui-space-2xl));
+        padding-block-end: env(safe-area-inset-bottom);
+      }
+
+      > [data-slot='icon-button']:last-child {
+        position: absolute;
+        inset-block-start: 11px;
+        inset-inline-end: 12px;
+      }
+
+      &:has(> [data-slot='drawer-handle']) > [data-slot='icon-button']:last-child {
+        inset-block-start: 19px;
+      }
+    }
+
+    /* Two short lines to take hold of. */
+    [data-slot='drawer-handle'] {
+      inline-size: 40px;
+      block-size: 5px;
+      margin-block-start: 6px;
+      border-block: 1px solid var(--ui-color-border-control);
+    }
+
+    [data-slot='drawer-header'] {
+      padding: 13px 20px 12px;
+      padding-inline-end: 56px;
+      border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+
+      [data-slot='drawer-handle'] + & {
+        padding-block-start: 10px;
+      }
+    }
+
+    [data-slot='drawer-title'] {
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='drawer-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* A line where more is hidden, as in `dialog.css`. The head and the foot have a line already. */
+    [data-slot='drawer-body'] {
+      padding: 16px 20px;
+      scroll-padding-block: var(--ui-space-lg);
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='drawer-footer'] {
+      gap: var(--ui-space-md);
+      padding: 12px 20px;
+      border-block-start: var(--rp-line-thin) solid var(--ui-color-separator);
+
+      [data-side='bottom'] > & > * {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}

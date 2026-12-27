@@ -259,6 +259,26 @@
       "text": "sy.strong-secondary",
       "grounds": ["ui.color.surface", "ui.color.selected", "ui.color.active"],
       "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.surface", "ui.color.accent-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.warning-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.brand",
+      "grounds": ["sy.control"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.success-text",
+      "grounds": ["sy.control"],
+      "minimum": 4.5
     }
   ]
 }

@@ -2,7 +2,8 @@
 
 One component library (`packages/ui`) whose components work unchanged in every design (`packages/design-*`). The owner's
 decisions in `docs/research/000-owner-decisions.md` are binding. The contract is explained in
-`docs/adr/0001-one-library-many-designs.md`, the frame of an app in `docs/adr/0002-the-frame-of-an-app-in-six-designs.md`.
+`docs/adr/0001-one-library-many-designs.md`, the frame of an app in `docs/adr/0002-the-frame-of-an-app-in-six-designs.md`,
+layers, websites and text from a CMS in `docs/adr/0003-layers-websites-and-found-things.md`.
 
 ## Rules
 
@@ -45,10 +46,13 @@ Finish with `pnpm run ci`.
    - Every element that a design may style has a `data-slot`. Variants are `data-*` attributes with a value, states are
      empty ones (`data-loading=""`).
    - Pass `...props` and `ref` on. Say in the props what a person must know and TypeScript cannot say.
+   - What floats spreads `layerProps()`. Its surface, edge, shadow and motion are in `layer.css` of a design, once for all.
    - Popups go in the portal of `useDesign()`. Words come from `strings`. Sizes come from `useControlSize`.
    - Something in a list that can be late or cancelled takes `StatusProps` from `core/status.ts`.
    - A part of a bar that gives up something when there is no room uses `useRoom`.
-   - A part that scrolls uses `useScrollTabStop`, or the keyboard cannot scroll a long text in it.
+   - Keys are written as `Mod+P` and drawn by `KeyCaps`.
+   - A part that scrolls uses `ScrollPart` or `useScrollTabStop`, or the keyboard cannot scroll a long text in it. One that
+     scrolls sideways also uses `useOverflowMarks`, and each design says at that end that there is more.
    - A component with a title renders its header or title first in the DOM, in a slot of its own. A design may put it
      elsewhere with CSS (`title-first.test.tsx`).
    - A text-like field draws `FieldFrame`. It has the edge, the ground, the focus ring and the sizes.

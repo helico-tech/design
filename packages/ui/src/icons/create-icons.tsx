@@ -20,6 +20,10 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['path', 'M18 6 6 18'],
     ['path', 'm6 6 12 12'],
   ],
+  copy: [
+    ['rect', { x: 8, y: 8, width: 14, height: 14, rx: 2 }],
+    ['path', 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'],
+  ],
   danger: [
     ['circle', { cx: 12, cy: 12, r: 10 }],
     ['path', 'M12 8v4'],
@@ -65,6 +69,11 @@ const lucide: Record<IconName, readonly Shape[]> = {
   noAccess: [
     ['rect', { x: 3, y: 11, width: 18, height: 11, rx: 2 }],
     ['path', 'M7 11V7a5 5 0 0 1 10 0v4'],
+  ],
+  picture: [
+    ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 2 }],
+    ['circle', { cx: 9, cy: 9, r: 2 }],
+    ['path', 'm21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'],
   ],
   scrollDown: [['path', 'm6 9 6 6 6-6']],
   scrollUp: [['path', 'm18 15-6-6-6 6']],

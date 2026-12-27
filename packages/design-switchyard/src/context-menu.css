@@ -1,0 +1,15 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The dashed line around what is picked in a diagram, here around what the menu is about. */
+    [data-slot='context-menu'] {
+      border-radius: var(--ui-radius-xl);
+
+      &[data-popup-open] {
+        outline: 1px dashed var(--ui-color-accent);
+        outline-offset: 3px;
+      }
+    }
+  }
+}

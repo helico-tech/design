@@ -1,0 +1,102 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A banner that came later: the same box, with the colour of the message in its first cell. */
+    [data-slot='toast-viewport'] {
+      inset-block-end: calc(var(--cw-line) + var(--cw-half));
+      inset-inline-end: calc(2 * var(--cw-cell));
+      flex-direction: column-reverse;
+      gap: var(--cw-half);
+      inline-size: calc(48 * var(--cw-cell));
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 5px var(--ui-color-focus);
+      }
+
+      @media (width <= 40rem) {
+        inset-inline: var(--cw-cell);
+        inset-block-end: calc(var(--cw-half) + env(safe-area-inset-bottom));
+        inline-size: auto;
+      }
+    }
+
+    [data-slot='toast'] {
+      --_mark: var(--ui-color-border-control);
+
+      position: relative;
+      flex-wrap: wrap;
+      gap: var(--cw-half) var(--cw-cell);
+      /* For a finger a button is higher than its line, and stays inside. */
+      --_edge: max(var(--cw-half), (var(--ui-control-sm) - var(--cw-line) + var(--cw-half)) / 2);
+
+      padding: calc(var(--_edge) - 1px) var(--cw-cell);
+      /* Room for the cross, which stays in its corner when the button goes to a line of its own. */
+      padding-inline-end: calc(2 * var(--cw-cell) + max(4 * var(--cw-cell), var(--ui-target-size)) - 1px);
+      border-color: var(--ui-color-text);
+      border-inline-start: var(--cw-cell) solid var(--_mark);
+
+      &[data-tone='neutral'] {
+        --_mark: var(--ui-color-border-control);
+      }
+
+      &:is([data-tone='info'], [data-loading]) {
+        --_mark: var(--ui-color-info-text);
+      }
+
+      &[data-tone='success'] {
+        --_mark: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_mark: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_mark: var(--ui-color-danger-text);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='toast-icon'] {
+      align-self: flex-start;
+      block-size: var(--cw-line);
+      color: var(--_mark);
+    }
+
+    [data-slot='toast-text'] {
+      flex-basis: calc(16 * var(--cw-cell));
+    }
+
+    [data-slot='toast-title'] {
+      font-weight: var(--ui-weight-strong);
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+    }
+
+    [data-slot='toast-description'] {
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    /* A button reaches over the line that it stands in. */
+    [data-slot='toast-action'],
+    [data-slot='toast-close'] {
+      align-self: flex-start;
+      margin-block: calc((var(--cw-line) - var(--ui-control-sm)) / 2);
+      margin-inline-start: auto;
+    }
+
+    [data-slot='toast-close'] {
+      position: absolute;
+      inset-block-start: calc(var(--_edge) - 1px);
+      inset-inline-end: calc(var(--cw-cell) - 1px);
+    }
+  }
+}

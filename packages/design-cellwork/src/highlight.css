@@ -1,0 +1,30 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Amber behind the letters, as a marker on a print. On a plate that would be amber on ink, so there the letters change. */
+    [data-slot='highlight-mark'] {
+      text-decoration: underline 1px;
+      text-underline-offset: 3px;
+
+      [data-highlighted] & {
+        color: var(--cw-rev-accent);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* In forced colours the ground is that of the browser. */
+      @media (forced-colors: active) {
+        &,
+        [data-highlighted] & {
+          color: MarkText;
+        }
+      }
+
+      @media not (forced-colors: active) {
+        &:not([data-highlighted] *) {
+          background: var(--ui-color-text-selection);
+        }
+      }
+    }
+  }
+}

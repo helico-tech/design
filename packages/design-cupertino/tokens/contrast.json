@@ -55,7 +55,10 @@
     { "text": "ui.color.text", "grounds": ["cup.card-raised"], "minimum": 4.5 },
     { "text": "ui.color.text-secondary", "grounds": ["cup.card-raised"], "minimum": 4.5 },
     { "text": "ui.color.text", "grounds": ["ui.color.canvas", "cup.card-sunken"], "minimum": 4.5 },
-    { "text": "ui.color.text-secondary", "grounds": ["ui.color.canvas", "cup.card-sunken"], "minimum": 4.5 }
+    { "text": "ui.color.text-secondary", "grounds": ["ui.color.canvas", "cup.card-sunken"], "minimum": 4.5 },
+    { "text": "ui.color.text", "grounds": ["ui.color.surface", "cup.site-bar"], "minimum": 4.5 },
+    { "text": "ui.color.text-secondary", "grounds": ["ui.color.surface", "cup.site-bar"], "minimum": 4.5 },
+    { "text": "ui.color.accent-text", "grounds": ["ui.color.surface", "cup.site-bar"], "minimum": 4.5 }
   ],
   "exempt": {
     "fidelity=faithful": "The exact colours of macOS 15, which are weaker than WCAG asks. An app has to choose it."

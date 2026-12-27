@@ -252,7 +252,16 @@
       block-size: auto;
     }
 
-    [data-slot='field-frame'][data-kind='area'][data-appearance='chip'] {
+    /* With tags in it: as high as its lines, and one line is as high as any other field. */
+    [data-slot='field-frame'][data-kind='tags'][data-appearance][data-size] {
+      block-size: auto;
+      min-block-size: var(--_h);
+    }
+
+    :is(
+      [data-slot='field-frame'][data-kind='area'],
+      [data-slot='field-frame'][data-kind='tags']
+    )[data-appearance='chip'] {
       --_r: var(--ui-radius-md);
     }
   }

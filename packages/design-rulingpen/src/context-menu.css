@@ -1,0 +1,10 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The menu is about this part: a frame of one line, thinner than the one of what is chosen or has the focus. */
+    [data-slot='context-menu'][data-popup-open] {
+      outline: 1px solid var(--ui-color-border-control);
+      outline-offset: 1px;
+      background: var(--ui-color-selected);
+    }
+  }
+}

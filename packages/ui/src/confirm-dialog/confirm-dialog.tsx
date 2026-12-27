@@ -5,7 +5,8 @@ import * as React from 'react';
 import { Button, type ButtonTone } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
 import { useControlled } from '../core/use-controlled';
-import { useScrollTabStop } from '../core/use-scroll-tab-stop';
+import { ScrollPart } from '../core/scroll-part';
+import { layerProps } from '../layer/layer';
 import { useDesign } from '../design/provider';
 import { Field } from '../field/field';
 import { Icon } from '../icons/icon';
@@ -109,9 +110,14 @@ export function ConfirmDialog({
     <AlertDialog.Root open={open} onOpenChange={(next) => changeOpen(next)}>
       {trigger ? <AlertDialog.Trigger render={trigger} /> : null}
       <AlertDialog.Portal container={portal}>
-        <AlertDialog.Backdrop data-slot="confirm-dialog-backdrop" />
+        <AlertDialog.Backdrop {...layerProps('backdrop')} data-slot="confirm-dialog-backdrop" />
         <AlertDialog.Viewport data-slot="confirm-dialog-viewport">
-          <AlertDialog.Popup data-slot="confirm-dialog" data-tone={tone} initialFocus={initialFocus}>
+          <AlertDialog.Popup
+            {...layerProps('modal')}
+            data-slot="confirm-dialog"
+            data-tone={tone}
+            initialFocus={initialFocus}
+          >
             <LayerBoundary>
               {icon ? (
                 <div data-slot="confirm-dialog-icon" aria-hidden="true">
@@ -120,7 +126,7 @@ export function ConfirmDialog({
               ) : null}
               <AlertDialog.Title data-slot="confirm-dialog-title">{title}</AlertDialog.Title>
               {description || requireTyping !== undefined ? (
-                <Body>
+                <ScrollPart slot="confirm-dialog-body">
                   {description ? (
                     <AlertDialog.Description data-slot="confirm-dialog-description" render={<div />}>
                       {description}
@@ -141,7 +147,7 @@ export function ConfirmDialog({
                       />
                     </Field>
                   )}
-                </Body>
+                </ScrollPart>
               ) : null}
               {error ? (
                 <div data-slot="confirm-dialog-error" role="alert">
@@ -169,17 +175,5 @@ export function ConfirmDialog({
         </AlertDialog.Viewport>
       </AlertDialog.Portal>
     </AlertDialog.Root>
-  );
-}
-
-/** A long consequence scrolls, so that the title and the buttons stay in view. */
-function Body({ children }: { children: React.ReactNode }): React.ReactElement {
-  const [element, setElement] = React.useState<HTMLElement | null>(null);
-  const tabStop = useScrollTabStop(element);
-  return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Only when the keyboard could not scroll it otherwise.
-    <div ref={setElement} data-slot="confirm-dialog-body" tabIndex={tabStop ? 0 : undefined}>
-      {children}
-    </div>
   );
 }

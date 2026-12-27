@@ -3,12 +3,7 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='confirm-dialog-backdrop'] {
-      background: var(--ui-color-scrim);
       transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-      }
     }
 
     [data-slot='confirm-dialog-viewport'] {
@@ -20,27 +15,21 @@
       align-items: center;
       max-inline-size: 260px;
       padding: 20px 16px 16px;
-      border-radius: var(--ui-radius-xl);
-      outline: none;
       background: var(--cup-panel-tint);
       backdrop-filter: var(--cup-backdrop);
-      box-shadow: var(--ui-shadow-dialog);
-      color: var(--ui-color-text);
       text-align: center;
       transition:
         scale var(--ui-duration-base) var(--ui-ease-emphasized),
         opacity var(--ui-duration-fast) linear;
 
       &:is([data-starting-style], [data-ending-style]) {
+        /* An alert does not come from above. */
+        translate: none;
         opacity: 0;
       }
 
       &[data-starting-style] {
         scale: 1.06;
-      }
-
-      @media (forced-colors: active) {
-        border: 1px solid CanvasText;
       }
     }
 

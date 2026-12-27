@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>The view from the bridge of a ferry</title>
+  <rect width="1600" height="900" fill="#efc39a"/>
+  <rect width="1600" height="200" fill="#e09a77" opacity=".6"/><circle cx="800" cy="400" r="90" fill="#fdf0d8"/>
+  <path d="M0 420l300-60 260 50 260-40 300 50 480-70v110H0z" fill="#8a5a6b" opacity=".55"/><rect y="450" width="1600" height="250" fill="#3b6f8c"/>
+  <path d="M0 500q50-14 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M-50 540q50-14 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M0 580q50-14 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0" fill="none" stroke="#b9d5e0" stroke-width="5" opacity="0.45"/>
+  <path d="M700 460h200l-40 24H740zm30 44h140l-24 20h-92z" fill="#fdf0d8" opacity=".7"/>
+  <path d="M610 640L760 520h80l150 120z" fill="#f4efe6"/><path d="M796 440h8v90h-8z" fill="#23415c"/>
+  <g fill="#1f3347"><path d="M0 0h1600v90H0z"/><path d="M0 0h70l60 640H0zM1600 0h-70l-60 640h130zM500 60h36l-20 590h-40zM1064 60h36l24 590h-40z"/><path d="M0 620h1600v280H0z"/></g>
+  <path d="M60 680h1480l60 220H0z" fill="#2d475f"/><g fill="#152536"><rect x="130" y="716" width="300" height="140" rx="12"/><rect x="1170" y="716" width="300" height="140" rx="12"/></g>
+  <g fill="none" stroke="#7fd1a8" stroke-width="5"><circle cx="280" cy="786" r="52"/><circle cx="280" cy="786" r="26"/><path d="M280 786l40-34"/></g><path d="M1200 800l50-26 50 12 50-40 50 20 40-20" fill="none" stroke="#e8a33d" stroke-width="7"/>
+  <g fill="none" stroke="#e0a458" stroke-width="16"><circle cx="800" cy="790" r="92"/><path d="M800 698v184M708 790h184M735 725l130 130M865 725L735 855"/></g><circle cx="800" cy="790" r="22" fill="#e0a458"/>
+</svg>

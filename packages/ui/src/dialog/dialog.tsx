@@ -1,13 +1,14 @@
 'use client';
 
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import * as React from 'react';
+import type * as React from 'react';
 import { Button, type ButtonProps } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
-import { useScrollTabStop } from '../core/use-scroll-tab-stop';
+import { ScrollPart } from '../core/scroll-part';
 import { useDesign } from '../design/provider';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
+import { layerProps } from '../layer/layer';
 import type { dialogSpec } from './dialog.spec';
 
 export type DialogSize = (typeof dialogSpec.axes.size)[number];
@@ -62,9 +63,10 @@ export function Dialog({
     >
       {trigger ? <BaseDialog.Trigger render={trigger} /> : null}
       <BaseDialog.Portal container={portal}>
-        <BaseDialog.Backdrop data-slot="dialog-backdrop" />
+        <BaseDialog.Backdrop {...layerProps('backdrop')} data-slot="dialog-backdrop" />
         <BaseDialog.Viewport data-slot="dialog-viewport" data-presentation={presentation}>
           <BaseDialog.Popup
+            {...layerProps('modal')}
             data-slot="dialog"
             data-size={size}
             data-presentation={presentation}
@@ -80,7 +82,7 @@ export function Dialog({
                   </BaseDialog.Description>
                 ) : null}
               </div>
-              {children ? <DialogBody>{children}</DialogBody> : null}
+              {children ? <ScrollPart slot="dialog-body">{children}</ScrollPart> : null}
               {footer ? <div data-slot="dialog-footer">{footer}</div> : null}
               {closeButton ? (
                 // Last in the DOM, so that the first field gets the focus and not this button.
@@ -93,17 +95,6 @@ export function Dialog({
         </BaseDialog.Viewport>
       </BaseDialog.Portal>
     </BaseDialog.Root>
-  );
-}
-
-function DialogBody({ children }: { children: React.ReactNode }): React.ReactElement {
-  const [element, setElement] = React.useState<HTMLElement | null>(null);
-  const tabStop = useScrollTabStop(element);
-  return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Only when the keyboard could not scroll it otherwise.
-    <div ref={setElement} data-slot="dialog-body" tabIndex={tabStop ? 0 : undefined}>
-      {children}
-    </div>
   );
 }
 

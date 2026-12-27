@@ -1,0 +1,433 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /*
+     * A page of the manual. All of it stands in one cell, of 9 by 24, so nothing here is larger than something else. Titles are
+     * a plate, a mark and a line, and the marks have a gutter of four cells of their own: `##` for a part, `>` for a quote.
+     */
+    [data-slot='prose'] {
+      --_c: 9px;
+      --_l: 24px;
+      --_gutter: calc(4 * var(--_c));
+
+      max-inline-size: calc(68 * var(--_c) + var(--_gutter));
+      padding-inline-start: var(--_gutter);
+      color: var(--ui-color-text);
+      font-family: var(--ui-font-reading);
+      font-size: var(--ui-text-reading-md);
+      letter-spacing: var(--cw-reading-tracking);
+      line-height: var(--_l);
+
+      /* A small text stands in the cell of the app. A large one has the same letters, and more space between its parts. */
+      --_gap: var(--_l);
+      --_after: calc(var(--_l) / 2);
+
+      &[data-size='sm'] {
+        --_c: var(--cw-cell);
+        --_l: var(--cw-line);
+        --_gap: calc(var(--_l) / 2);
+
+        font-size: var(--ui-text-ui-md);
+        letter-spacing: var(--cw-tracking);
+      }
+
+      &[data-size='lg'] {
+        --_after: var(--_l);
+      }
+
+      &[data-measure='none'] {
+        max-inline-size: none;
+      }
+
+      /* On a phone every cell is for the text, and the marks stand in it. */
+      @media (width < 48rem) {
+        --_gutter: 0px;
+      }
+
+      > :first-child {
+        margin-block-start: 0;
+      }
+
+      > :last-child {
+        margin-block-end: 0;
+      }
+
+      > [data-slot] + [data-slot] {
+        margin-block-start: var(--_gap);
+      }
+    }
+
+    /* The letters of a card or control are those of the app. Points under each other belong to the text. */
+    :where([data-slot='prose'] > [data-slot]:not([data-slot='bullet-list'])) {
+      font-family: var(--ui-font-ui);
+      font-size: var(--ui-text-ui-md);
+      letter-spacing: var(--cw-tracking);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    :where([data-slot='prose'] :not([data-slot], [data-slot='prose'] [data-slot] *)) {
+      &:is(h1, h2, h3, h4) {
+        hyphenate-limit-chars: 14 5 5;
+        hyphens: auto;
+        font-size: inherit;
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* The plate, with the amber cell. It begins in the gutter. */
+      &:is(h1) {
+        box-sizing: border-box;
+        inline-size: fit-content;
+        max-inline-size: calc(100% + var(--_gutter));
+        overflow-wrap: anywhere;
+        margin-block: 0 var(--_l);
+        margin-inline-start: calc(-1 * var(--_gutter));
+        padding-block: calc(var(--_l) / 2);
+        padding-inline: calc(max(var(--_gutter), 2 * var(--_c)) - var(--_c)) calc(2 * var(--_c));
+        border-inline-start: var(--_c) solid var(--ui-color-accent);
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+      }
+
+      &:is(h2, h3) {
+        display: flow-root;
+        margin-block: calc(2 * var(--_l)) var(--_after);
+        margin-inline-start: calc(-1 * var(--_gutter));
+        padding-inline-start: max(var(--_gutter), 4 * var(--_c));
+
+        &::before {
+          float: inline-start;
+          margin-inline-start: calc(-1 * max(var(--_gutter), 4 * var(--_c)));
+          color: var(--ui-color-accent-text);
+        }
+      }
+
+      /* A double line under a part of the text. */
+      &:is(h2) {
+        padding-block-end: calc(var(--_l) / 2 - 4px);
+        border-block-end: 4px double var(--ui-color-border);
+
+        &::before {
+          content: '##';
+          content: '##' / '';
+        }
+      }
+
+      &:is(h3) {
+        margin-block: calc(1.5 * var(--_l)) 0;
+
+        &::before {
+          content: '###';
+          content: '###' / '';
+        }
+      }
+
+      &:is(h4) {
+        margin-block: calc(1.5 * var(--_l)) 0;
+        text-transform: uppercase;
+      }
+
+      &:is(p) {
+        margin-block: var(--_gap);
+        text-wrap-style: pretty;
+      }
+
+      &:is(a) {
+        color: var(--ui-color-link);
+        text-decoration: underline 1px;
+        text-underline-offset: 3px;
+
+        &:hover {
+          background: var(--ui-color-hover);
+        }
+
+        &:active {
+          background: var(--ui-color-active);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--ui-color-accent);
+          box-shadow: 0 0 0 3px var(--ui-color-focus);
+        }
+      }
+
+      &:is(strong, b) {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* The app may load only upright letters, and a stressed word must still look like one. */
+      &:is(em, i, cite, dfn) {
+        font-style: italic;
+        font-synthesis: style;
+      }
+
+      &:is(ul, ol) {
+        margin-block: var(--_gap);
+        padding-inline-start: calc(4 * var(--_c));
+        list-style: none;
+      }
+
+      &:is(ol) {
+        list-style: decimal;
+      }
+
+      &:is(ul > li)::before {
+        float: inline-start;
+        margin-inline-start: calc(-2 * var(--_c));
+        color: var(--ui-color-text-secondary);
+        content: '-';
+        content: '-' / '';
+      }
+
+      &:is(li) {
+        &::marker {
+          color: var(--ui-color-text-secondary);
+        }
+
+        > :is(ul, ol, p) {
+          margin-block: 0;
+        }
+
+        > p + p {
+          margin-block-start: calc(var(--_l) / 2);
+        }
+      }
+
+      /* `>` before each line, as in an answer to a letter. */
+      &:is(blockquote) {
+        position: relative;
+        overflow: hidden;
+        margin-block: var(--_gap);
+        margin-inline: 0;
+        padding-inline-start: calc(3 * var(--_c));
+        color: var(--ui-color-text-secondary);
+
+        &::before {
+          position: absolute;
+          inset-block-start: 0;
+          inset-inline-start: 0;
+          inline-size: var(--_c);
+          color: var(--ui-color-accent-text);
+          overflow-wrap: anywhere;
+          content: '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>';
+          content: '>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>' / '';
+        }
+
+        /* Whole lines, or the marks stand beside them. */
+        > * {
+          margin-block: 0 var(--_l);
+        }
+
+        > :first-child {
+          margin-block-start: 0;
+        }
+
+        > :last-child {
+          margin-block-end: 0;
+        }
+      }
+
+      /* Who said it, after an empty line with its mark. */
+      &:is(blockquote > footer)::before {
+        content: '-- ';
+        content: '-- ' / '';
+      }
+
+      &:is(code, pre, kbd, samp) {
+        font: inherit;
+      }
+
+      &:is(code, samp) {
+        background: var(--ui-color-sunken);
+      }
+
+      &:is(pre) {
+        margin-block: var(--_gap);
+        padding: calc(var(--_l) / 2 - 1px) calc(2 * var(--_c) - 1px);
+        border: 1px solid var(--ui-color-border);
+        scrollbar-width: thin;
+        tab-size: 2;
+
+        > code {
+          background: none;
+        }
+      }
+
+      &:is(:focus-visible) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+
+      /* `[F5]` */
+      &:is(kbd) {
+        &::before {
+          color: var(--ui-color-text-secondary);
+          content: '[';
+          content: '[' / '';
+        }
+
+        &::after {
+          color: var(--ui-color-text-secondary);
+          content: ']';
+          content: ']' / '';
+        }
+      }
+
+      /* In forced colours it has those of the browser. */
+      @media not (forced-colors: active) {
+        &:is(mark) {
+          background: var(--ui-color-text-selection);
+          color: inherit;
+        }
+      }
+
+      &:is(hr) {
+        block-size: 0;
+        margin-block: calc(var(--_gap) + var(--_l) / 2 - 1px) calc(var(--_gap) + var(--_l) / 2);
+        border: 0;
+        border-block-start: 1px solid var(--ui-color-border);
+      }
+
+      &:is(img) {
+        display: block;
+        outline: 1px solid var(--ui-color-border);
+        outline-offset: -1px;
+      }
+
+      &:is(figure) {
+        margin-block: calc(1.5 * var(--_l));
+        margin-inline: 0;
+      }
+
+      /* A corner leads from the picture to its words. */
+      &:is(figcaption) {
+        position: relative;
+        margin-block-start: calc(var(--_l) / 4);
+        padding-inline-start: calc(3 * var(--_c));
+        color: var(--ui-color-text-secondary);
+        text-wrap-style: pretty;
+
+        &::before {
+          position: absolute;
+          inset-block-start: calc(var(--_l) / -4);
+          inset-inline-start: calc(var(--_c) / 2);
+          inline-size: calc(1.5 * var(--_c));
+          block-size: calc(0.75 * var(--_l));
+          border-block-end: 1px solid var(--ui-color-border);
+          border-inline-start: 1px solid var(--ui-color-border);
+          content: '';
+        }
+      }
+
+      /* Lines above, below and under the head, as a table on a print. */
+      &:is(table) {
+        inline-size: fit-content;
+        margin-block: var(--_gap);
+        border-block: 1px solid var(--ui-color-text);
+        border-spacing: 0;
+        scrollbar-width: thin;
+      }
+
+      &:is(caption) {
+        padding-block-end: calc(var(--_l) / 2);
+        text-wrap-style: balance;
+        color: var(--ui-color-text-secondary);
+        text-align: start;
+
+        /* It stays, so its first letters go out from under the sign that there is more. */
+        [data-overflow-start] > & {
+          padding-inline-start: calc(2 * var(--_c));
+        }
+      }
+
+      &:is(th, td) {
+        /* A number stays beside its unit. Then the table is wider than a phone, and scrolls. */
+        min-inline-size: calc(8 * var(--_c));
+        padding: 0 calc(3 * var(--_c)) 0 0;
+        text-align: start;
+        vertical-align: baseline;
+      }
+
+      &:is(tr > :last-child) {
+        padding-inline-end: 0;
+      }
+
+      &:is(th) {
+        font-weight: var(--ui-weight-strong);
+
+        thead & {
+          border-block-end: 1px solid var(--ui-color-border);
+          white-space: nowrap;
+        }
+      }
+
+      /* `[1]`, in the line. */
+      &:is(sup) {
+        font-size: inherit;
+        vertical-align: baseline;
+
+        > a {
+          text-decoration: none;
+
+          &:hover {
+            text-decoration: underline;
+          }
+
+          &::before {
+            content: '[';
+            content: '[' / '';
+          }
+
+          &::after {
+            content: ']';
+            content: ']' / '';
+          }
+        }
+      }
+
+      /* As the options of a program: the word, and what it means one step further. */
+      &:is(dl) {
+        margin-block: var(--_gap);
+      }
+
+      &:is(dt) {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &:is(dd) {
+        margin-inline-start: calc(4 * var(--_c));
+
+        &:not(:last-child) {
+          margin-block-end: calc(var(--_l) / 2);
+        }
+      }
+
+      /* A note of the writer. */
+      &:is(aside) {
+        margin-block: var(--_gap);
+        padding-inline-start: calc(3 * var(--_c) - 1px);
+        border-inline-start: 1px solid var(--ui-color-border);
+        color: var(--ui-color-text-secondary);
+
+        > :first-child {
+          margin-block-start: 0;
+        }
+
+        > :last-child {
+          margin-block-end: 0;
+        }
+      }
+
+      /* What follows a title belongs to it. */
+      &:is(:is(h2, h3, h4) + *) {
+        margin-block-start: calc(var(--_l) / 2);
+      }
+    }
+
+    @media (forced-colors: active) {
+      :where([data-slot='prose'] h1:not([data-slot], [data-slot='prose'] [data-slot] *)) {
+        outline: 1px solid;
+      }
+    }
+  }
+}

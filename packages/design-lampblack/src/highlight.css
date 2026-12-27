@@ -1,0 +1,20 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Heavier, on a breath of the colour of the design. */
+    [data-slot='highlight-mark'] {
+      border-radius: 2px;
+      background: color-mix(in oklab, var(--ui-color-accent) 22%, transparent);
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
+
+      [data-disabled] & {
+        color: inherit;
+      }
+
+      @media (forced-colors: active) {
+        background: Mark;
+        color: MarkText;
+      }
+    }
+  }
+}

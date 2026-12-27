@@ -2069,7 +2069,7 @@
     }
   }
 
-  @container ui-table (inline-size < 45rem) {
+  @container ui-table (inline-size < 49rem) {
     [data-slot='table-grid'] [data-hide-below='md'] {
       display: none;
     }
@@ -2097,6 +2097,7 @@
         display: grid;
         /* A long status takes no more than the name leaves. */
         grid-template-columns: minmax(40%, 1fr) auto;
+        column-gap: var(--ui-space-sm);
         align-items: center;
       }
 
@@ -2196,6 +2197,15 @@
     &:has(> * > [data-slot='description-list-action']) {
       grid-template-columns: fit-content(40%) minmax(0, 1fr) auto;
     }
+
+    /* A small panel is only as wide as its words, and 40% of that can be less than one word of a label. */
+    [data-layer='panel'] &[data-layout='rows'] {
+      grid-template-columns: minmax(0, max-content) minmax(4em, 1fr);
+
+      &:has(> * > [data-slot='description-list-action']) {
+        grid-template-columns: minmax(0, max-content) minmax(4em, 1fr) auto;
+      }
+    }
   }
 
   /* The words for screen readers stay in their row, or they make a page that scrolls wider. */
@@ -2273,6 +2283,18 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+
+    /* In a row of cards of one height the feet stand on one line, also without a body between. */
+    &:not(:has(+ [data-slot='card-body'])) {
+      flex: 1 1 auto;
+      align-content: start;
+    }
+  }
+
+  [data-slot='card-media'] {
+    order: -1;
+    overflow: clip;
+    min-inline-size: 0;
   }
 
   [data-slot='card-title'],
@@ -2398,7 +2420,8 @@
 
   /* The browser hides what is in a closed panel by itself, and must be able to find words in it. */
   [data-slot='collapsible-panel'] {
-    overflow: hidden;
+    /* Not at the sides, where the ring around a field in it stands. */
+    overflow: visible clip;
   }
 
   [data-panel-open] > [data-slot='collapsible-icon'] {
@@ -2450,6 +2473,1035 @@
     }
   }
 
+  /* ---- Popups, drawers and messages (group A) ------------------------------------------------------------------ */
+
+  :is(
+    [data-slot='menu-positioner'],
+    [data-slot='popover-positioner'],
+    [data-slot='hover-card-positioner'],
+    [data-slot='combobox-positioner']
+  ) {
+    outline: none;
+  }
+
+  [data-slot='menu-item-icon'],
+  [data-slot='menu-item-arrow'] {
+    flex: none;
+  }
+
+  /* The popup itself does not cut, or its arrow would be gone. The part in the middle scrolls. */
+  [data-slot='popover'],
+  [data-slot='hover-card'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-inline-size: var(--available-width);
+    max-block-size: var(--available-height);
+  }
+
+  [data-slot='popover-body'],
+  [data-slot='hover-card-body'] {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Words of the app that wrap, as in a dialog. */
+  :is(
+    [data-slot='popover-title'],
+    [data-slot='popover-description'],
+    [data-slot='drawer-title'],
+    [data-slot='drawer-description']
+  ) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Here only a word that has no room by itself breaks: `anywhere` would also press what is beside it together. */
+  :is([data-slot='popover-body'], [data-slot='hover-card-body'], [data-slot='drawer-body'], [data-slot='tabs-panel']) {
+    overflow-wrap: break-word;
+  }
+
+  [data-slot='popover-footer'] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  /* On the edge of the panel, at the side of what it belongs to. */
+  [data-slot='layer-arrow'] {
+    display: flex;
+    inline-size: 20px;
+    block-size: 10px;
+
+    &[data-side='bottom'] {
+      inset-block-end: 100%;
+    }
+
+    &[data-side='top'] {
+      inset-block-start: 100%;
+      rotate: 180deg;
+    }
+
+    &:is([data-side='left'], [data-side='inline-start']:dir(ltr), [data-side='inline-end']:dir(rtl)) {
+      left: calc(100% - 5px);
+      rotate: 90deg;
+    }
+
+    &:is([data-side='right'], [data-side='inline-end']:dir(ltr), [data-side='inline-start']:dir(rtl)) {
+      right: calc(100% - 5px);
+      rotate: -90deg;
+    }
+  }
+
+  /* It stands in a line of text and is as small as a letter. The area to press is larger than what people see. */
+  [data-slot='info-tip'] {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+
+    &::after {
+      position: absolute;
+      inset: min(0px, (100% - var(--ui-target-size)) / 2);
+      content: '';
+    }
+  }
+
+  /* Base UI writes this as a style, which a strict content policy blocks in the HTML of a server. */
+  [data-slot='context-menu'] {
+    -webkit-touch-callout: none;
+  }
+
+  [data-slot='command-palette-backdrop'],
+  [data-slot='command-palette-viewport'],
+  [data-slot='drawer-backdrop'],
+  [data-slot='drawer-viewport'] {
+    position: fixed;
+    inset: 0;
+  }
+
+  [data-slot='drawer-viewport'] {
+    display: flex;
+    overflow: hidden;
+
+    &[data-side='end'] {
+      justify-content: flex-end;
+    }
+
+    &[data-side='bottom'] {
+      align-items: flex-end;
+      justify-content: center;
+    }
+  }
+
+  /* Follows the finger. Where it comes from belongs to the design, with `translate` in the layer. */
+  [data-slot='drawer'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    overflow: clip;
+    transform: translate(var(--drawer-swipe-movement-x, 0), var(--drawer-swipe-movement-y, 0));
+
+    &[data-side='bottom'] {
+      inline-size: 100%;
+    }
+  }
+
+  [data-slot='drawer-header'],
+  [data-slot='drawer-footer'],
+  [data-slot='drawer-handle'] {
+    flex: none;
+  }
+
+  [data-slot='drawer-handle'] {
+    align-self: center;
+  }
+
+  [data-slot='drawer-body'] {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-slot='drawer-footer'] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  /* A window as low as a page at four times its size has no room for title, buttons and text. Then all of it scrolls. */
+  @media (height < 20rem) {
+    [data-slot='dialog'],
+    [data-slot='confirm-dialog'],
+    [data-slot='popover'],
+    [data-slot='drawer'] {
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    [data-slot='dialog-body'],
+    [data-slot='confirm-dialog-body'],
+    [data-slot='popover-body'],
+    [data-slot='drawer-body'] {
+      flex: none;
+      overflow: visible;
+    }
+  }
+
+  /*
+   * The place on the screen is a matter of the design: `inset`, and `column-reverse` when the newest one is at the bottom.
+   * Only the messages take the pointer, so that the page around them still works.
+   */
+  [data-slot='toast-viewport'] {
+    position: fixed;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 100%;
+    pointer-events: none;
+  }
+
+  [data-slot='toast'] {
+    display: flex;
+    align-items: center;
+    max-inline-size: 100%;
+    transform: translate(var(--toast-swipe-movement-x, 0), var(--toast-swipe-movement-y, 0));
+    pointer-events: auto;
+
+    &[data-limited] {
+      display: none;
+    }
+  }
+
+  [data-slot='toast-text'] {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='toast-action'],
+  [data-slot='toast-close'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-slot='tabs'],
+  [data-slot='tabs-panel'] {
+    min-inline-size: 0;
+  }
+
+  /* The row scrolls when there is no room. `data-overflow-*` says at which ends there is more. */
+  [data-slot='tabs-list'] {
+    position: relative;
+    display: flex;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  [data-slot='tab'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  /* A design that wants a mark that moves gives it a ground, and the place of `--active-tab-*`. */
+  [data-slot='tabs-indicator'] {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  [data-slot='button-group'],
+  [data-slot='split-button'] {
+    display: inline-flex;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='button-group'][data-orientation='vertical'] {
+    flex-direction: column;
+  }
+
+  /* Without room the words of the buttons give up some of theirs, and buttons that stand apart take another line. */
+  [data-slot='button-group'][data-orientation='horizontal'] {
+    &:not([data-attached]) {
+      flex-wrap: wrap;
+    }
+
+    > [data-slot='button'] {
+      flex: 0 1 auto;
+      min-inline-size: 0;
+    }
+  }
+
+  [data-slot='button-group-text'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  [data-slot='split-button'] > [data-slot='button'] {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  /* Keys always stand from left to right, also in a text from right to left. */
+  [data-slot='kbd'] {
+    display: inline-flex;
+    align-items: center;
+    direction: ltr;
+    white-space: nowrap;
+
+    &[data-waiting] {
+      visibility: hidden;
+    }
+  }
+
+  /* ---- Pages to read (group B) ---------------------------------------------------------------------------------- */
+
+  [data-slot='container'] {
+    inline-size: 100%;
+    margin-inline: auto;
+  }
+
+  /* As many columns as fit, and never more than `columns`. The narrowest is `min-width`, or the whole width. */
+  [data-slot='grid'] {
+    --ui-grid-columns: 3;
+    --ui-grid-gap: var(--ui-space-md);
+    --ui-grid-min: 240px;
+
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        max(
+          min(100%, var(--ui-grid-min)),
+          (100% - (var(--ui-grid-columns) - 1) * var(--ui-grid-gap)) / var(--ui-grid-columns)
+        ),
+        1fr
+      )
+    );
+    align-items: stretch;
+    gap: var(--ui-grid-gap);
+    min-inline-size: 0;
+
+    > * {
+      min-inline-size: 0;
+    }
+
+    &[data-columns='1'] {
+      --ui-grid-columns: 1;
+    }
+
+    &[data-columns='2'] {
+      --ui-grid-columns: 2;
+    }
+
+    &[data-columns='4'] {
+      --ui-grid-columns: 4;
+    }
+
+    &[data-columns='5'] {
+      --ui-grid-columns: 5;
+    }
+
+    &[data-columns='6'] {
+      --ui-grid-columns: 6;
+    }
+
+    &[data-min-width='xs'] {
+      --ui-grid-min: 128px;
+    }
+
+    &[data-min-width='sm'] {
+      --ui-grid-min: 176px;
+    }
+
+    &[data-min-width='lg'] {
+      --ui-grid-min: 320px;
+    }
+
+    &[data-gap='none'] {
+      --ui-grid-gap: 0px;
+    }
+
+    &[data-gap='xs'] {
+      --ui-grid-gap: var(--ui-space-xs);
+    }
+
+    &[data-gap='sm'] {
+      --ui-grid-gap: var(--ui-space-sm);
+    }
+
+    &[data-gap='lg'] {
+      --ui-grid-gap: var(--ui-space-lg);
+    }
+
+    &[data-gap='xl'] {
+      --ui-grid-gap: var(--ui-space-xl);
+    }
+
+    &[data-align='start'] {
+      align-items: start;
+    }
+
+    &[data-align='center'] {
+      align-items: center;
+    }
+  }
+
+  [data-slot='aspect-ratio'] {
+    display: flow-root;
+    position: relative;
+    inline-size: 100%;
+
+    > :not([data-slot='aspect-ratio-size']) {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+  }
+
+  /* Only its height counts: with no width of its own, words that are not in an element begin at the top. */
+  [data-slot='aspect-ratio-size'] {
+    float: inline-start;
+    inline-size: 100%;
+    block-size: auto;
+    margin-inline-end: -100%;
+  }
+
+  [data-slot='image'] {
+    inline-size: 100%;
+  }
+
+  [data-slot='image-frame'] {
+    position: relative;
+    overflow: hidden;
+  }
+
+  [data-slot='image-picture'] {
+    object-fit: cover;
+
+    [data-fit='contain'] & {
+      object-fit: contain;
+    }
+  }
+
+  [data-slot='image-fallback'] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Of long words in a small place people see the beginning. */
+    justify-content: safe center;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-align: center;
+    container-type: size;
+
+    /* In a small place the words are worth more than the sign, and they end with a whole line. */
+    @container (height < 7rem) {
+      > [data-slot='icon']:has(+ :not([data-visually-hidden])) {
+        display: none;
+      }
+
+      > span:not([data-visually-hidden]) {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+      }
+    }
+  }
+
+  [data-slot='code'] {
+    unicode-bidi: isolate;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='code-block'] {
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  [data-slot='code-block-header'] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  [data-slot='code-block-title'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Without a title the button stands beside the first line, and not on it. */
+  [data-slot='code-block']:has(> [data-slot='code-block-header']):not(:has([data-slot='code-block-title'])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    > [data-slot='code-block-header'] {
+      grid-area: 1 / 2;
+      align-self: start;
+    }
+
+    > [data-slot='code-block-body'] {
+      grid-area: 1 / 1;
+    }
+  }
+
+  [data-slot='code-block-body'] {
+    overflow: auto;
+    overscroll-behavior-x: contain;
+    text-align: left;
+    tab-size: 2;
+
+    [data-slot='code-block'][data-wrap] & {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* As wide as its longest line, so that a change of the code changes its size. */
+  [data-slot='code-block-text'] {
+    display: block;
+    inline-size: max-content;
+    min-inline-size: 100%;
+
+    [data-slot='code-block'][data-wrap] & {
+      inline-size: auto;
+    }
+  }
+
+  [data-slot='copy-button'] {
+    display: inline-flex;
+    flex: none;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='copy-button-words'] {
+    display: inline-grid;
+    grid-template-columns: minmax(0, auto);
+    max-inline-size: 100%;
+    vertical-align: bottom;
+
+    > * {
+      grid-area: 1 / 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    > [aria-hidden] {
+      visibility: hidden;
+    }
+  }
+
+  /* One column for all markers, so that the texts after 9 and 10 stand under each other. */
+  [data-slot='bullet-list'] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  [data-slot='bullet-list-item'] {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: baseline;
+  }
+
+  [data-slot='bullet-list-marker'] {
+    text-align: end;
+  }
+
+  [data-slot='bullet-list-content'] {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  [data-slot='prose'] {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* What a CMS wrote, and not what stands in a component. Wide things scroll in their own box. */
+  :where([data-slot='prose'] :not([data-slot], [data-slot='prose'] [data-slot] *)) {
+    &:is(table) {
+      display: block;
+      overflow-x: auto;
+      max-inline-size: 100%;
+    }
+
+    /* The title is about all of the table, and stays when the table scrolls below it. */
+    &:is(caption) {
+      position: sticky;
+      inset-inline-start: 0;
+      display: block;
+      box-sizing: border-box;
+      inline-size: 100%;
+    }
+
+    &:is(pre) {
+      overflow-x: auto;
+      text-align: left;
+    }
+
+    /* As `Code` and `CodeBlock`: a computer reads from left to right, also in a story that does not. */
+    &:is(pre, code, kbd, samp) {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    &:is(img, video, svg, iframe, object, canvas, input, select, textarea, button, kbd) {
+      box-sizing: border-box;
+      max-inline-size: 100%;
+    }
+
+    &:is(math[display='block']) {
+      overflow-x: auto;
+      max-inline-size: 100%;
+    }
+
+    &:is(img, video, svg) {
+      block-size: auto;
+    }
+  }
+
+  /* The document scrolls, and not a part of it. The footer is at the bottom of the window when the page is short. */
+  [data-slot='site-shell'] {
+    display: flex;
+    flex-direction: column;
+    container: ui-site / inline-size;
+    min-block-size: 100dvh;
+
+    [data-slot='design-root'][data-contained] & {
+      min-block-size: 100%;
+    }
+
+    /* Its own lists by name. One in the story keeps its bullets. */
+    & :is([data-slot='site-shell-nav'] > ul, [data-slot='site-shell-contents'] ul, [data-slot='site-shell-menu-list']) {
+      display: flex;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  [data-slot='site-shell-skip-link'] {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    min-block-size: var(--ui-target-size);
+    z-index: 3;
+    inset-block-start: var(--ui-space-sm);
+    inset-inline-start: var(--ui-space-sm);
+
+    &:not(:focus, [data-look='focus']) {
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+  }
+
+  [data-slot='site-shell-header'] {
+    flex: none;
+
+    [data-slot='site-shell'][data-sticky] & {
+      position: sticky;
+      z-index: 2;
+      inset-block-start: 0;
+    }
+  }
+
+  /* Not under the header: where a link to a heading goes, and what the keyboard goes to. The number is for before React. */
+  [data-slot='site-shell'][data-sticky] {
+    & [data-slot='site-shell-main'],
+    & [data-slot='site-shell-main'] :where([id], [tabindex], a, button, input, select, textarea) {
+      scroll-margin-block-start: calc(var(--ui-site-header-size, 4rem) + var(--ui-space-md));
+    }
+  }
+
+  [data-slot='site-shell-bar'] {
+    display: flex;
+    align-items: center;
+  }
+
+  /* A long name takes two lines on a phone. It is the last thing to cut off. */
+  [data-slot='site-shell-brand'] {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='site-shell-logo'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-slot='site-shell-brand'],
+  [data-slot='site-shell-link'],
+  [data-slot='site-shell-contents-link'] {
+    min-block-size: var(--ui-target-size);
+  }
+
+  [data-slot='site-shell-link'],
+  [data-slot='site-shell-contents-link'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='site-shell-nav'] {
+    flex: 1;
+    min-inline-size: 0;
+
+    > ul {
+      flex-wrap: wrap;
+    }
+  }
+
+  [data-slot='site-shell-actions'],
+  [data-slot='site-shell-menu'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
+  [data-slot='site-shell-menu'] {
+    display: none;
+  }
+
+  [data-slot='site-shell-menu-list'] {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+  }
+
+  [data-slot='site-shell-aside'] {
+    display: none;
+  }
+
+  [data-slot='site-shell-contents'] {
+    display: none;
+
+    & ul {
+      flex-direction: column;
+    }
+  }
+
+  [data-slot='site-shell-body'] {
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  [data-slot='site-shell-main'] {
+    min-inline-size: 0;
+    /* Only gets the focus from the skip link, which should not draw a ring around the whole page. */
+    outline: none;
+  }
+
+  [data-slot='site-shell-footer'] {
+    flex: none;
+  }
+
+  [data-slot='site-shell-footer-brand'] {
+    display: none;
+  }
+
+  [data-slot='site-shell-footer-content'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    /* A link here stands alone, and not in a sentence: a finger must hit it. */
+    @media (pointer: coarse) {
+      > [data-slot='link'] {
+        align-content: center;
+        min-inline-size: var(--ui-target-size);
+        min-block-size: var(--ui-target-size);
+      }
+    }
+  }
+
+  @container ui-site (inline-size < 44rem) {
+    /* A long name keeps room for a word, or its letters stand below each other. Then the buttons take a second line. */
+    [data-slot='site-shell-bar'] {
+      flex-wrap: wrap;
+    }
+
+    [data-slot='site-shell-brand'] {
+      flex: 100 1 9rem;
+      max-inline-size: max-content;
+    }
+
+    [data-slot='site-shell-actions'] {
+      flex: 1 0 auto;
+      justify-content: flex-end;
+    }
+
+    [data-slot='site-shell-nav'] {
+      display: none;
+    }
+
+    [data-slot='site-shell-menu'] {
+      display: flex;
+    }
+  }
+
+  /* The text keeps its place in the middle of what is left. */
+  @container ui-site (inline-size >= 64rem) {
+    [data-slot='site-shell-body']:has(> [data-slot='site-shell-contents']) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    [data-slot='site-shell-body']:has(> [data-slot='site-shell-aside']) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    [data-slot='site-shell-body']:has(> [data-slot='site-shell-aside'] + [data-slot='site-shell-contents']) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    [data-slot='site-shell-aside-trigger'] {
+      display: none;
+    }
+
+    [data-slot='site-shell-contents'] {
+      grid-column: -2;
+    }
+
+    [data-slot='site-shell-aside'],
+    [data-slot='site-shell-contents'] {
+      position: sticky;
+      display: block;
+      grid-row: 1;
+      inset-block-start: var(--ui-site-header-size, 0px);
+      max-block-size: calc(100dvh - var(--ui-site-header-size, 0px));
+      overflow-y: auto;
+    }
+  }
+
+  /* ---- Finding (group B) ---------------------------------------------------------------------------------------- */
+
+  /* In the line of the text: a box of its own would break where the text is cut off. */
+  @media not (forced-colors: active) {
+    /* Not in forced colours, where the browser has two colours for this that people chose. */
+    [data-slot='highlight-mark'] {
+      background: none;
+      color: inherit;
+    }
+  }
+
+  [data-slot='field-frame'][data-kind='tags'] {
+    block-size: auto;
+  }
+
+  [data-slot='combobox-chips'] {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='combobox-input'] {
+    flex: 1;
+    /* Beside the last tag while there is room for a word. */
+    min-inline-size: min(100%, 6em);
+  }
+
+  /* Beside a tag it is as wide as what people type in it. An empty one has room there, and no line of its own. */
+  [data-slot='combobox-chip'] ~ [data-slot='combobox-input'] {
+    flex-basis: auto;
+    min-inline-size: 1px;
+    field-sizing: content;
+
+    @supports not (field-sizing: content) {
+      flex-basis: 5em;
+    }
+  }
+
+  [data-slot='combobox-chip'] {
+    display: inline-flex;
+    align-items: center;
+    /* Beside the longest one there is still room for the cursor. */
+    max-inline-size: calc(100% - 14px);
+  }
+
+  [data-slot='combobox-chip-label'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* As the cross of a tag: large enough for a shaking hand, and no reason for the field to be higher. */
+  [data-slot='combobox-clear'],
+  [data-slot='combobox-trigger'],
+  [data-slot='combobox-chip-remove'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+    margin-block: calc((1lh - var(--ui-target-size)) / 2);
+  }
+
+  [data-slot='combobox-popup'],
+  [data-slot='command-palette'] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  [data-slot='combobox-popup'] {
+    inline-size: var(--anchor-width);
+    min-inline-size: min(240px, var(--available-width));
+    max-inline-size: var(--available-width);
+    max-block-size: min(400px, var(--available-height));
+  }
+
+  [data-slot='command-palette-viewport'] {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: start center;
+    overflow: hidden;
+  }
+
+  [data-slot='command-palette'] {
+    position: relative;
+    inline-size: 100%;
+    max-block-size: 100%;
+  }
+
+  [data-slot='command-palette-search'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  [data-slot='command-palette-page'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-block-size: var(--ui-target-size);
+    max-inline-size: 50%;
+  }
+
+  /* The field has the same name, so nothing is lost for who hears it. */
+  [data-slot='command-palette-page-label'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='command-palette-input'] {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  [data-slot='command-palette-footer'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  [data-slot='option-list'] {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+
+  /* Rows out of view cost nothing, also when people went down through thousands of them. */
+  [data-slot='option'] {
+    display: flex;
+    align-items: center;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 32px;
+    cursor: default;
+    user-select: none;
+  }
+
+  [data-slot='option-indicator'],
+  [data-slot='option-end'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+
+  /* Keys stand from left to right, as in `Kbd`. */
+  kbd[data-slot='option-end'] {
+    direction: ltr;
+  }
+
+  [data-slot='option-indicator']:not([data-selected]) {
+    visibility: hidden;
+  }
+
+  [data-slot='option-text'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='option-status']:not([data-visually-hidden]) {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  [data-slot='option-list-more'] {
+    block-size: 1px;
+  }
+
+  [data-slot='pagination'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='pagination-list'] {
+    display: flex;
+    align-items: center;
+
+    > li {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  [data-slot='pagination-page'],
+  [data-slot='pagination-step'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+  }
+
+  [data-slot='pagination']:not([data-collapsed]) [data-slot='pagination-summary'],
+  [data-slot='pagination'][data-collapsed] [data-number] {
+    display: none;
+  }
+
   /* ---- Print ------------------------------------------------------------------------------------------------- */
 
   @media print {
@@ -2473,8 +3525,30 @@
     [data-slot='app-shell-bar']:not([data-region='pageHeader']),
     [data-slot='app-shell-resizer'],
     [data-slot='app-shell-skip-link'],
+    [data-slot='site-shell-actions'],
+    [data-slot='site-shell-aside'],
+    [data-slot='site-shell-aside-trigger'],
+    [data-slot='site-shell-contents'],
+    [data-slot='site-shell-menu'],
+    [data-slot='site-shell-nav'],
+    [data-slot='site-shell-skip-link'],
+    [data-slot='copy-button'],
     [data-slot='portal-root'] {
       display: none;
+    }
+
+    [data-slot='site-shell-header'] {
+      position: static;
+    }
+
+    [data-slot='code-block-text'] {
+      inline-size: auto;
+    }
+
+    /* Paper does not scroll. */
+    [data-slot='code-block-body'] {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
   }
 }

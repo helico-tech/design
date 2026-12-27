@@ -1,0 +1,45 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Whole cells. A text to read has 68 of the larger ones, and four before it for its marks. */
+    [data-slot='container'] {
+      --_side: calc(3 * var(--cw-cell));
+
+      max-inline-size: calc(136 * var(--cw-cell));
+      padding-inline: var(--_side);
+
+      @media (width < 40rem) {
+        --_side: calc(2 * var(--cw-cell));
+      }
+
+      &[data-padding='none'] {
+        --_side: 0px;
+      }
+
+      &[data-padding='lg'] {
+        --_side: calc(6 * var(--cw-cell));
+
+        @media (width < 40rem) {
+          --_side: calc(3 * var(--cw-cell));
+        }
+      }
+
+      &[data-width='form'] {
+        max-inline-size: calc(60 * var(--cw-cell) + 2 * var(--_side));
+      }
+
+      &[data-width='prose'] {
+        max-inline-size: calc(72 * 9px + 2 * var(--_side));
+      }
+
+      &[data-width='wide'] {
+        max-inline-size: calc(170 * var(--cw-cell));
+      }
+
+      &[data-width='full'] {
+        max-inline-size: none;
+      }
+    }
+  }
+}

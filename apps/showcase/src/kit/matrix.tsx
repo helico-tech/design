@@ -92,7 +92,7 @@ export function Specimen({ width, height, lang, children }: SpecimenProps): Reac
 }
 
 export interface ForceLookProps {
-  /** One of `looks`, or `dragging`, which Base UI only says during a real drag. */
+  /** One of `looks`, or `dragging`, `loading` or `complete`, which are there only for a moment. */
   look: string;
   /** The `data-slot`s inside `children` that get the look, separated by a space as in `class`. */
   slot: string;
@@ -108,8 +108,9 @@ export function ForceLook({ look, slot, only, children }: ForceLookProps): React
     const root = ref.current;
     if (!root) return;
     const selector = slot.split(' ').map((name) => `[data-slot='${name}']`);
-    const value = look === 'dragging' ? '' : lookOf(look);
-    const attribute = look === 'dragging' ? 'data-dragging' : 'data-look';
+    const isState = ['complete', 'dragging', 'loading'].includes(look);
+    const value = isState ? '' : lookOf(look);
+    const attribute = isState ? `data-${look}` : 'data-look';
     let parts: Element[] = [];
     const clear = (): void => {
       for (const part of parts) part.removeAttribute(attribute);
@@ -122,8 +123,13 @@ export function ForceLook({ look, slot, only, children }: ForceLookProps): React
     };
     force();
     // A scroll bar comes only when the browser has measured that there is something to scroll.
-    const observer = new MutationObserver(force);
-    observer.observe(root, { childList: true, subtree: true });
+    // And a component takes its own state away, as a picture does when it is there.
+    const observer = new MutationObserver(() => {
+      force();
+      observer.takeRecords();
+    });
+    // Not `data-look`: tests take it away to see the difference.
+    observer.observe(root, { childList: true, subtree: true, ...(isState ? { attributeFilter: [attribute] } : {}) });
     return () => {
       observer.disconnect();
       clear();

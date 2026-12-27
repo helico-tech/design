@@ -3,10 +3,11 @@
     [data-slot='field-frame'] {
       --_edge: var(--ui-color-border-control);
       --_inset: var(--ui-space-md);
+      --_h: var(--ui-control-md);
 
       position: relative;
       isolation: isolate;
-      block-size: var(--ui-control-md);
+      block-size: var(--_h);
       border: 1px solid transparent;
       border-radius: var(--ui-radius-lg);
       background: var(--sy-control);
@@ -39,19 +40,19 @@
     [data-slot='field-frame'][data-size='xs'] {
       --_inset: var(--ui-space-sm);
 
-      block-size: var(--ui-control-xs);
+      --_h: var(--ui-control-xs);
       border-radius: var(--ui-radius-md);
     }
 
     [data-slot='field-frame'][data-size='sm'] {
       --_inset: 10px;
 
-      block-size: var(--ui-control-sm);
+      --_h: var(--ui-control-sm);
       border-radius: var(--ui-radius-md);
     }
 
     [data-slot='field-frame'][data-size='lg'] {
-      block-size: var(--ui-control-lg);
+      --_h: var(--ui-control-lg);
     }
 
     @media (pointer: fine) {
@@ -80,9 +81,10 @@
     /* In a grid or a property list the cell is the frame. */
     [data-slot='field-frame'][data-appearance='cell'] {
       --_inset: var(--ui-space-sm);
+      --_h: var(--ui-control-sm);
 
       block-size: 100%;
-      min-block-size: var(--ui-control-sm);
+      min-block-size: var(--_h);
       border-radius: 0;
       background: none;
       box-shadow: none;
@@ -97,19 +99,19 @@
 
       inline-size: auto;
       max-inline-size: 100%;
-      block-size: calc(var(--ui-control-md) - 4px);
+      --_h: calc(var(--ui-control-md) - 4px);
       border-radius: var(--ui-radius-full);
 
       &[data-size='xs'] {
-        block-size: var(--ui-control-xs);
+        --_h: var(--ui-control-xs);
       }
 
       &[data-size='sm'] {
-        block-size: var(--ui-control-sm);
+        --_h: var(--ui-control-sm);
       }
 
       &[data-size='lg'] {
-        block-size: var(--ui-control-md);
+        --_h: var(--ui-control-md);
       }
 
       > [data-slot='text-field-input'] {
@@ -221,7 +223,16 @@
       block-size: auto;
     }
 
-    [data-slot='field-frame'][data-kind='area'][data-appearance='chip'] {
+    /* With tags in it: as high as its lines, and one line is as high as any other field. */
+    [data-slot='field-frame'][data-kind='tags'][data-appearance][data-size] {
+      block-size: auto;
+      min-block-size: var(--_h);
+    }
+
+    :is(
+      [data-slot='field-frame'][data-kind='area'],
+      [data-slot='field-frame'][data-kind='tags']
+    )[data-appearance='chip'] {
       border-radius: var(--ui-radius-lg);
     }
   }

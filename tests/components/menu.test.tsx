@@ -1,10 +1,27 @@
-import { Button, Menu, MenuCheckboxItem, MenuGroup, MenuItem, MenuSeparator } from '@helico-tech/ui';
+import {
+  Button,
+  Menu,
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuItem,
+  MenuLinkItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+} from '@helico-tech/ui';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
 import { holdFrames, pressTab, renderIn, settle, slot, slots } from '../support/render';
 
+/** As the link of a router. */
+const RouterLink = ({ to, children, ...props }: React.ComponentProps<'a'> & { to: string }): React.ReactElement => (
+  <a {...props} href={to}>
+    {children}
+  </a>
+);
 const highlighted = (): string | undefined =>
   document.querySelector('[data-slot="menu-item"][data-highlighted] [data-slot="menu-item-label"]')?.textContent;
 const closed = async (): Promise<void> => {
@@ -71,6 +88,42 @@ describe.each(designs)('Menu in $id', (design) => {
     }
   });
 
+  test('has one choice of several, links, and menus in a menu', async () => {
+    const [onOrder, onMove] = [vi.fn(), vi.fn()];
+    const screen = await renderIn(
+      design,
+      <Menu trigger={<Button>Arrange</Button>}>
+        <MenuRadioGroup label="Order" value="time" onValueChange={onOrder}>
+          <MenuRadioItem value="time">Time</MenuRadioItem>
+          <MenuRadioItem value="port">Port</MenuRadioItem>
+        </MenuRadioGroup>
+        <MenuSub label="Move to">
+          <MenuItem onClick={onMove}>Berth 1</MenuItem>
+        </MenuSub>
+        <MenuLinkItem href="#berths">All berths</MenuLinkItem>
+      </Menu>,
+    );
+    const open = screen.getByRole('button', { name: 'Arrange' });
+    await open.click();
+    await expect.element(page.getByRole('menuitemradio', { name: 'Time' })).toHaveAttribute('aria-checked', 'true');
+    await expect.element(page.getByRole('menuitem', { name: 'All berths' })).toHaveAttribute('href', '#berths');
+    await page.getByRole('menuitemradio', { name: 'Port' }).click();
+    expect(onOrder).toHaveBeenCalledWith('port');
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(highlighted).toBeDefined();
+    await userEvent.keyboard('m');
+    await expect.poll(highlighted).toBe('Move to');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(page.getByRole('menuitem', { name: 'Berth 1' })).toHaveFocus();
+    // The row says which menu is open, while the pointer or the keyboard is in the other one.
+    expect(document.querySelector('[data-slot="menu-item"][data-popup-open]')!.textContent).toContain('Move to');
+    await userEvent.keyboard('{Enter}');
+    await closed();
+    expect(onMove).toHaveBeenCalledTimes(1);
+  });
+
   test('works with the pointer, and shows what is on', async () => {
     function Messages(): React.ReactElement {
       const [watched, setWatched] = React.useState(false);
@@ -129,5 +182,69 @@ describe.each(designs)('Menu in $id', (design) => {
     expect(box.right).toBeLessThanOrEqual(320);
     expect(slot('menu').scrollHeight).toBeGreaterThan(slot('menu').clientHeight);
     expect(slot('menu').scrollWidth).toBeLessThanOrEqual(slot('menu').clientWidth);
+  });
+
+  test('has a menu in it that opens at the side where people read on, and that can be disabled', async () => {
+    const [onAll, ref] = [vi.fn((event: React.MouseEvent) => event.preventDefault()), vi.fn()];
+    await renderIn(
+      design,
+      <Menu trigger={<Button>Arrange</Button>}>
+        <MenuSub label="Move to" icon={<svg viewBox="0 0 24 24" />}>
+          <MenuItem>Berth 1</MenuItem>
+        </MenuSub>
+        <MenuSub label="Send to" disabled>
+          <MenuItem>Crew</MenuItem>
+        </MenuSub>
+        <MenuLinkItem render={<RouterLink ref={ref} to="#routed" />} onClick={onAll} shortcut="Mod+B">
+          All berths
+        </MenuLinkItem>
+      </Menu>,
+      { direction: 'rtl', platform: 'other' },
+    );
+    await pressTab();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(highlighted).toBe('Move to');
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.element(page.getByRole('menuitem', { name: 'Berth 1' })).toHaveFocus();
+    // One level back, and not all of it.
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.poll(() => slots('menu').length).toBe(1);
+    await expect.element(page.getByRole('menuitem', { name: 'Move to' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(highlighted).toBe('Send to');
+    await userEvent.keyboard('{ArrowLeft}');
+    await settle();
+    expect(slots('menu')).toHaveLength(1);
+    await userEvent.keyboard('{ArrowDown}');
+    const all = page.getByRole('menuitem', { name: 'All berths Ctrl B' });
+    await expect.element(all).toHaveFocus();
+    expect(all.element().getAttribute('href')).toBe('#routed');
+    expect(ref).toHaveBeenCalledWith(all.element());
+    await userEvent.keyboard('{Enter}');
+    await closed();
+    expect(onAll).toHaveBeenCalledTimes(1);
+  });
+
+  test('the keyboard goes on behind a row that its menu takes away', async () => {
+    function Ships(): React.ReactElement {
+      const [ships, setShips] = React.useState(['Tern', 'Gull', 'Eider']);
+      return (
+        <main>
+          {ships.map((ship) => (
+            <Menu key={ship} trigger={<Button>{ship}</Button>}>
+              <MenuItem onClick={() => setShips(ships.filter((one) => one !== ship))}>Delete</MenuItem>
+            </Menu>
+          ))}
+        </main>
+      );
+    }
+    await renderIn(design, <Ships />);
+    (page.getByRole('button', { name: 'Gull' }).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => slots('menu').length).toBe(1);
+    await expect.poll(() => slot('menu').contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => slots('menu').length).toBe(0);
+    await expect.element(page.getByRole('button', { name: 'Eider' })).toHaveFocus();
   });
 });

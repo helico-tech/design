@@ -1,0 +1,170 @@
+/*
+ * The ground of everything that floats above the page, once: surface, edge, shadow and motion. `:where()` keeps it below the
+ * rules of the components, which add their own room and sizes, and may differ on purpose.
+ */
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    :where([data-layer='list'], [data-layer='panel']) {
+      border-radius: var(--ui-radius-lg);
+      outline: none;
+      background: var(--cup-menu-tint);
+      backdrop-filter: var(--cup-backdrop);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      /* Opens at once, closes with a short fade. */
+      &:where([data-ending-style]) {
+        opacity: 0;
+        transition: opacity var(--ui-duration-fast) linear;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    :where([data-layer='modal']) {
+      border-radius: var(--ui-radius-xl);
+      outline: none;
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      transition:
+        translate var(--ui-duration-slow) var(--ui-ease-emphasized),
+        opacity var(--ui-duration-fast) linear;
+
+      &:where([data-starting-style], [data-ending-style]) {
+        translate: 0 -24px;
+        opacity: 0;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    :where([data-layer='drawer']) {
+      outline: none;
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      transition: translate var(--ui-duration-slow) var(--ui-ease-emphasized);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        translate: 100% 0;
+
+        &:where([data-side='start']:dir(ltr), [data-side='end']:dir(rtl)) {
+          translate: calc(-1 * 100%) 0;
+        }
+
+        &:where([data-side='bottom']) {
+          translate: 0 100%;
+        }
+      }
+
+      /* It follows the finger at once. */
+      &:where([data-swiping]) {
+        transition: none;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    :where([data-layer='note']) {
+      border-radius: var(--ui-radius-lg);
+      outline: none;
+      background: var(--cup-menu-tint);
+      backdrop-filter: var(--cup-backdrop);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      transition:
+        translate var(--ui-duration-base) var(--ui-ease-emphasized),
+        opacity var(--ui-duration-fast) linear;
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+
+      /* It comes from above, where it stands. */
+      &:where([data-starting-style]) {
+        translate: 0 -16px;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    :where([data-layer='backdrop']) {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-slow) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    /*
+     * A popover and a hover card. A solid ground: a see-through arrow would show the shadow of its own panel. It grows out
+     * of its arrow.
+     */
+    [data-layer='panel'] {
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-overlay);
+      backdrop-filter: none;
+      transform-origin: var(--transform-origin);
+      transition:
+        scale var(--ui-duration-base) var(--ui-ease-emphasized),
+        opacity var(--ui-duration-fast) linear;
+
+      &[data-starting-style] {
+        scale: 0.9;
+        opacity: 0;
+      }
+
+      /* Room for the arrow, so that it points at the button and does not lie on it. */
+      &[data-side] {
+        max-block-size: calc(var(--available-height) - 7px);
+        margin: 7px 0 0;
+      }
+
+      &[data-side='top'] {
+        margin: 0 0 7px;
+      }
+
+      &[data-side='left'],
+      &[data-side='inline-start'] {
+        margin: 0;
+        margin-inline-end: 7px;
+      }
+
+      &[data-side='right'],
+      &[data-side='inline-end'] {
+        margin: 0;
+        margin-inline-start: 7px;
+      }
+
+      /* A panel has a light rim inside its dark one. The arrow lies on both and takes them round its point. */
+      > [data-slot='layer-arrow'] svg {
+        filter: drop-shadow(0 0 0.5px var(--cup-popover-shade));
+        translate: 0 1px;
+      }
+
+      > [data-slot='layer-arrow'] path {
+        fill: var(--ui-color-overlay);
+        stroke: var(--cup-popover-line);
+        /* Its feet lie inside the panel, and there it has no line. */
+        stroke-dasharray: 0 4px 17.4px 99px;
+
+        @media (forced-colors: active) {
+          fill: Canvas;
+          stroke: CanvasText;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* Mono letters are wide, so inside a sentence they are a little smaller. */
+    [data-slot='code'] {
+      padding: 1px 5px;
+      border: 1px solid var(--ui-color-separator);
+      border-radius: var(--ui-radius-sm);
+      background: var(--ui-color-raised);
+      font-family: var(--ui-font-mono);
+      font-size: 0.9em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    /* A head strip and a sheet, as a card. */
+    [data-slot='code-block'] {
+      overflow: clip;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+    }
+
+    [data-slot='code-block-header'] {
+      gap: var(--ui-space-md);
+      padding: 4px;
+
+      &:has(> [data-slot='code-block-title']) {
+        padding-inline-start: 15px;
+        border-block-end: 1px solid var(--ui-color-separator);
+        background: var(--ui-color-raised);
+      }
+    }
+
+    [data-slot='code-block-title'] {
+      padding-block: 4px;
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='code-block-body'] {
+      padding: 13px 15px;
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-sm);
+      line-height: 20px;
+      scrollbar-width: thin;
+
+      [data-slot='code-block-header']:not(:has(> [data-slot='code-block-title'])) + & {
+        padding-block: 9px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        border-radius: calc(var(--ui-radius-lg) - 1px);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* As in the tabs, the lines fade where there are more. On paper nothing goes on. */
+    @media screen {
+      :is([data-slot='code-block-body'], [data-slot='prose'] :is(table, pre)):is(
+          [data-overflow-start],
+          [data-overflow-end]
+        ):not(:focus-visible, [data-look='focus']) {
+        --_left: 0px;
+        --_right: 0px;
+
+        mask: linear-gradient(to right, transparent, black var(--_left) calc(100% - var(--_right)), transparent);
+
+        &:is([data-overflow-start]:dir(ltr), [data-overflow-end]:dir(rtl)) {
+          --_left: 32px;
+        }
+
+        &:is([data-overflow-end]:dir(ltr), [data-overflow-start]:dir(rtl)) {
+          --_right: 32px;
+        }
+      }
+    }
+  }
+}

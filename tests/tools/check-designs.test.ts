@@ -34,6 +34,16 @@ describe.each(designPackages())('$id', ({ id }) => {
       ({ edit }) => edit('src/button.css', (css) => css.replaceAll("data-variant='ghost'", "data-variant='ghosts'")),
     ],
     [
+      'a layer without a look',
+      'no rule for data-layer="note"',
+      ({ edit }) => edit('src/layer.css', (css) => css.replaceAll("data-layer='note'", "data-layer='notes'")),
+    ],
+    [
+      'an element of a text without a look',
+      'no rule for <blockquote>',
+      ({ edit }) => edit('src/prose.css', (css) => css.replaceAll('blockquote', 'q')),
+    ],
+    [
       'a state without a look',
       'no rule for the state "loading"',
       ({ edit }) => {

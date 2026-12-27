@@ -1,0 +1,86 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='code'] {
+      padding: 0.1em 0.35em;
+      border-radius: var(--ui-radius-sm);
+      background: var(--lb-fill);
+      font-family: var(--ui-font-mono);
+      font-size: 0.89em;
+      font-weight: 450;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    /* A well with a hair around it. */
+    [data-slot='code-block'] {
+      overflow: clip;
+      border: 1px solid var(--ui-color-separator);
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-sunken);
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='code-block-header'] {
+      gap: 8px;
+      min-block-size: 36px;
+      padding: 3px 6px;
+
+      /* The block cuts off what a finger may hit outside of it. */
+      @media (pointer: coarse) {
+        min-block-size: var(--ui-target-size);
+      }
+
+      &:has(> [data-slot='code-block-title']) {
+        padding-inline-start: 14px;
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+    }
+
+    [data-slot='code-block-title'] {
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='code-block-body'] {
+      padding: 12px 14px;
+      font-family: var(--ui-font-mono);
+      font-size: 12.5px;
+      line-height: 20px;
+      outline: none;
+      scrollbar-width: thin;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        border-radius: 9px;
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* As in the tabs, the lines fade where there are more. On paper nothing goes on. */
+    @media screen {
+      :is([data-slot='code-block-body'], [data-slot='prose'] :is(table, pre)):is(
+          [data-overflow-start],
+          [data-overflow-end]
+        ):not(:focus-visible, [data-look='focus']) {
+        --_left: 0px;
+        --_right: 0px;
+
+        mask: linear-gradient(to right, transparent, black var(--_left) calc(100% - var(--_right)), transparent);
+
+        &:is([data-overflow-start]:dir(ltr), [data-overflow-end]:dir(rtl)) {
+          --_left: 32px;
+        }
+
+        &:is([data-overflow-end]:dir(ltr), [data-overflow-start]:dir(rtl)) {
+          --_right: 32px;
+        }
+      }
+    }
+  }
+}

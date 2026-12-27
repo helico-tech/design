@@ -1,0 +1,240 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A field with a small arrow button in it. The frame around it is in `field-frame.css`. */
+    [data-slot='combobox-chips'] {
+      gap: 3px;
+    }
+
+    /* The height of a tag. The arrow stands beside the first line of them. */
+    :is([data-slot='combobox-chips'], [data-kind='tags']) {
+      --_chip: 16px;
+
+      &[data-size='xs'] {
+        --_chip: 13px;
+      }
+
+      &[data-size='sm'] {
+        --_chip: 14px;
+      }
+
+      &[data-size='lg'] {
+        --_chip: 18px;
+      }
+
+      &[data-size] {
+        @media (pointer: coarse) {
+          --_chip: 28px;
+        }
+      }
+    }
+
+    /* @unstyled combobox-input disabled: the frame has the colour of the words, and beside tags there are none */
+    [data-slot='combobox-input'] {
+      block-size: 100%;
+      outline: none;
+      text-overflow: ellipsis;
+
+      &:disabled {
+        --ui-color-text-placeholder: currentColor;
+
+        opacity: 1;
+        -webkit-text-fill-color: currentColor;
+      }
+
+      [data-kind='tags'] & {
+        max-inline-size: 100%;
+        block-size: var(--_chip);
+      }
+
+      /* Behind the last tag it takes no room of its own: the distance is in its line. */
+      [data-slot='combobox-chip'] ~ & {
+        margin-inline-start: -3px;
+        text-indent: 4px;
+      }
+
+      /* Below 16 px a phone zooms in on every field that gets the focus. */
+      @media (pointer: coarse) {
+        font-size: max(16px, 1em);
+      }
+    }
+
+    /* A blue plate with square shoulders, as a name in an address line. */
+    [data-slot='combobox-chip'] {
+      /* Beside the widest one there is still room for the cursor. */
+      max-inline-size: calc(100% - 3px);
+      block-size: var(--_chip);
+      padding-inline: 7px;
+      border-radius: 3px;
+      background: var(--ui-color-text-selection);
+      color: var(--ui-color-text);
+      outline: none;
+
+      &:has(> [data-slot='combobox-chip-remove']) {
+        padding-inline-end: 0;
+      }
+
+      /* The arrow keys walk through them. */
+      &:is(:focus, [data-look='focus']) {
+        background: var(--ui-color-accent);
+        color: var(--ui-color-on-accent);
+      }
+
+      [data-disabled] & {
+        background: var(--cup-tile);
+        color: var(--ui-color-text-disabled);
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+
+        &:is(:focus, [data-look='focus']) {
+          outline: 2px solid Highlight;
+        }
+
+        [data-disabled] & {
+          outline-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='combobox-chip-label'] {
+      padding-block-end: 1px;
+    }
+
+    :is([data-slot='combobox-clear'], [data-slot='combobox-chip-remove'], [data-slot='combobox-trigger']) {
+      position: relative;
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      cursor: default;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        color: var(--ui-color-text);
+
+        > [data-slot='icon'] {
+          background-color: var(--ui-color-active);
+        }
+      }
+
+      /* Around the drawing, and not around the place to press, which is higher than the field. */
+      &:is(:focus-visible, [data-look='focus']) > [data-slot='icon'] {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      &:disabled {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='combobox-chip-remove'] {
+      margin-inline: -3px;
+
+      > [data-slot='icon'] {
+        inline-size: 10px;
+        block-size: 10px;
+        border-radius: 2px;
+        stroke-width: 2.5;
+      }
+
+      [data-slot='combobox-chip']:focus > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='combobox-clear'] {
+      margin-inline: -4px;
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+        border-radius: var(--ui-radius-full);
+      }
+    }
+
+    /* The cap of a native combo box: blue, with one arrow down. */
+    [data-slot='combobox-trigger'] {
+      --_cap: linear-gradient(var(--cup-accent-from), var(--cup-accent-to));
+
+      margin-inline: -4px;
+
+      > [data-slot='icon'] {
+        inline-size: 16px;
+        block-size: 16px;
+        border-radius: var(--ui-radius-sm);
+        background: var(--_cap);
+        box-shadow: var(--cup-edge-accent);
+        color: var(--cup-accent-face-text);
+
+        /* Only the lower arrow of the two. */
+        > * {
+          clip-path: inset(50% 0 0);
+          translate: 0 -20%;
+        }
+      }
+
+      /* @unstyled combobox-trigger hover: a Mac shows only another pointer */
+      &:is(:active, [data-look='active'], [data-popup-open]) > [data-slot='icon'] {
+        --_cap: linear-gradient(var(--cup-accent-press-from), var(--cup-accent-press-to));
+
+        color: var(--cup-accent-face-press-text);
+      }
+
+      /* Without a well there is no cap either. */
+      :is([data-appearance='cell'], [data-appearance='chip'], [data-appearance='plain'], [data-readonly]) > &,
+      &:disabled {
+        > [data-slot='icon'] {
+          --_cap: none;
+
+          box-shadow: none;
+          color: inherit;
+        }
+      }
+
+      :is([data-size='xs'], [data-size='sm']) > & > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+        border-radius: 3px;
+      }
+
+      @media (forced-colors: active) {
+        > [data-slot='icon'] {
+          forced-color-adjust: none;
+          background: ButtonFace;
+          color: GrayText;
+        }
+
+        &:enabled > [data-slot='icon'] {
+          background: ButtonFace;
+          color: ButtonText;
+        }
+      }
+    }
+
+    [data-kind='tags'] > [data-slot='combobox-trigger'] {
+      align-self: start;
+      margin-block-start: calc((var(--_chip) - var(--ui-target-size)) / 2);
+    }
+
+    [data-slot='combobox-popup'] {
+      margin-inline: -1px;
+
+      &:is([data-size='xs'], [data-size='sm']) {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        padding-block: 2px;
+      }
+    }
+  }
+}

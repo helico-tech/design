@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>A ferry comes out of the fog</title>
+  <rect width="1600" height="900" fill="#dcdfdd"/>
+  <rect y="520" width="1600" height="380" fill="#b9c4c4"/>
+  <g opacity=".32"><g transform="translate(500 330)"><path d="M0 130h690l-46 92H70z" fill="#4c5f6b"/><path d="M100 130V52h110V10h240l24 42h96l40 78z" fill="#fff"/><path d="M150 66h26v18h-26zM196 66h26v18h-26zM242 66h26v18h-26zM288 66h26v18h-26zM334 66h26v18h-26zM380 66h26v18h-26zM426 66h26v18h-26zM472 66h26v18h-26zM518 66h26v18h-26z" fill="#a9b7bd"/><path d="M330 10v-66h62V10z" fill="#b5685a"/><path d="M330-34h62v16h-62z" fill="#4c5f6b"/><path d="M0 176h668" stroke="#fff" stroke-width="6"/></g></g>
+  <g fill="#e9ebe9"><path d="M0 380h1140q50 0 50 34t-50 34H0zM420 480h1180v60H420q-34 0-34-30t34-30z" opacity=".85"/><path d="M0 600h820q40 0 40 26t-40 26H0zM980 640h620v50H980q-30 0-30-25t30-25z" opacity=".7"/></g>
+  <path d="M0 740q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M-50 800q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0M0 860q50-18 100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0t100 0" fill="none" stroke="#8fa2a4" stroke-width="5" opacity="0.5"/>
+  <g transform="translate(1180 700) rotate(6)"><path d="M-70 60h140l-24 60h-92z" fill="#a8452f"/><path d="M-44 60l24-150h40l24 150z" fill="#c8553d"/><path d="M-14-90h28v-34h-28z" fill="#23415c"/><circle cy="-140" r="20" fill="#f7b53c"/></g>
+</svg>

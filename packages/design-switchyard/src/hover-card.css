@@ -1,0 +1,11 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='hover-card'] {
+      inline-size: max-content;
+      max-inline-size: min(320px, var(--available-width));
+      padding: 13px 15px 15px;
+    }
+  }
+}

@@ -1,0 +1,50 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The small "i" of a settings row. */
+    [data-slot='info-tip'] {
+      inline-size: 14px;
+      block-size: 14px;
+      margin-block-start: -0.1em;
+      border-radius: var(--ui-radius-full);
+      color: var(--ui-color-text-secondary);
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text);
+      }
+
+      &[data-popup-open] {
+        color: var(--ui-color-accent-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        color: var(--ui-color-accent-text);
+        background: var(--ui-color-active);
+        box-shadow: 0 0 0 2px var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      @media (forced-colors: active) {
+        &[data-popup-open] {
+          outline: 1px solid ButtonText;
+          outline-offset: 1px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: Highlight;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The ground and the motion are those of a popover. */
+    [data-slot='hover-card'] {
+      inline-size: max-content;
+      max-inline-size: min(320px, var(--available-width));
+    }
+
+    [data-slot='hover-card-body'] {
+      padding: 14px 16px;
+    }
+  }
+}

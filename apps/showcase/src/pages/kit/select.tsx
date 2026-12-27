@@ -1,9 +1,10 @@
 import { Select, type SelectGroup, type SelectOption, Stack } from '@helico-tech/ui';
+import { Anchor } from 'lucide-react';
 import { lookOf, looks, Matrix, Panel, Specimen } from '../../kit/matrix';
 import { Scene } from '../../kit/scene';
 
 const ports: SelectOption[] = [
-  { value: 'veldhaven', label: 'Veldhaven' },
+  { value: 'veldhaven', label: 'Veldhaven', icon: <Anchor /> },
   { value: 'sundholm', label: 'Sundholm' },
   { value: 'oosterbaai', label: 'Oosterbaai' },
   { value: 'krakvik', label: 'Kråkvik', disabled: true },

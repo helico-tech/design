@@ -1,0 +1,45 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='info-tip'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+      margin-block-start: -0.1em;
+      border-radius: var(--ui-radius-full);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+      transition: color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        background: var(--lb-fill-active);
+        box-shadow: 0 0 0 3px var(--lb-fill-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      @media (forced-colors: active) {
+        &[data-popup-open] {
+          outline: 1px solid ButtonText;
+          outline-offset: 1px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: Highlight;
+        }
+      }
+    }
+  }
+}

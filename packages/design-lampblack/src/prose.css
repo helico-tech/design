@@ -1,0 +1,346 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Tight and precise: small headings, short distances, and a story a little softer than its headings. */
+    [data-slot='prose'] {
+      --lb-ink: color-mix(in oklab, var(--ui-color-text) 82%, var(--ui-color-text-secondary));
+
+      /* About 70 letters. */
+      max-inline-size: 34.5em;
+      color: var(--lb-ink);
+      font: var(--ui-weight-regular) 16px / 1.625 var(--ui-font-reading);
+      letter-spacing: -0.006em;
+      cursor: auto;
+      text-wrap-style: pretty;
+      user-select: text;
+      -webkit-user-select: text;
+
+      &[data-measure='none'] {
+        max-inline-size: none;
+      }
+
+      &[data-size='sm'] {
+        font-size: var(--ui-text-ui-md);
+        line-height: 1.54;
+        letter-spacing: 0;
+      }
+
+      &[data-size='lg'] {
+        font-size: 18px;
+        line-height: 1.61;
+        letter-spacing: -0.01em;
+      }
+    }
+
+    /* A component between the parts of the story has its own type, and not that of the story. */
+    :where([data-slot='prose'], [data-slot='prose'] > :is(section, article, div):not([data-slot]))
+      > :where([data-slot]) {
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      letter-spacing: normal;
+      text-wrap-style: auto;
+    }
+
+    :where([data-slot='prose'] :not([data-slot], [data-slot='prose'] [data-slot] *)) {
+      &:is(h1, h2, h3, h4) {
+        margin: 0;
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+        text-wrap-style: balance;
+      }
+
+      &:is(h1) {
+        margin-block-end: 0.65em;
+        font-size: 1.875em;
+        letter-spacing: -0.022em;
+        line-height: 1.2;
+      }
+
+      &:is(h2) {
+        margin-block: 2.1em 0.6em;
+        font-size: 1.3125em;
+        letter-spacing: -0.016em;
+        line-height: 1.33;
+      }
+
+      &:is(h3) {
+        margin-block: 1.9em 0.4em;
+        font-size: 1em;
+        letter-spacing: -0.008em;
+        line-height: 1.5;
+      }
+
+      &:is(h4) {
+        margin-block: 1.8em 0.4em;
+        color: var(--ui-color-text-secondary);
+        font-size: 0.8125em;
+        font-weight: var(--ui-weight-medium);
+        letter-spacing: 0;
+        line-height: 1.4;
+      }
+
+      &:is(p) {
+        margin-block: 1em;
+      }
+
+      &:is(h1, h2, h3, h4) + :is(p, ul, ol) {
+        margin-block-start: 0;
+      }
+
+      /* Ink, with a line in the colour of the design. */
+      &:is(a) {
+        border-radius: var(--ui-radius-sm);
+        color: var(--ui-color-text);
+        cursor: pointer;
+        text-decoration: underline 1px var(--ui-color-link);
+        text-underline-offset: 0.25em;
+
+        &:hover {
+          color: var(--ui-color-link);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: 2px;
+        }
+      }
+
+      &:is(strong, dt) {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &:is(ul, ol) {
+        margin-block: 1em;
+        padding-inline-start: 1.375em;
+      }
+
+      &:is(ul) {
+        list-style: disc;
+      }
+
+      &:is(ol) {
+        list-style: decimal;
+        font-variant-numeric: tabular-nums;
+      }
+
+      &:is(li) {
+        margin-block: 0.375em;
+        padding-inline-start: 0.2em;
+
+        &::marker {
+          color: var(--ui-color-text-tertiary);
+          font-size: 0.875em;
+        }
+
+        > :is(ul, ol) {
+          margin-block: 0.375em;
+        }
+      }
+
+      /* Full ink beside a hair, and not larger than the story. */
+      &:is(blockquote) {
+        margin: 1.6em 0;
+        padding-inline-start: 1.25em;
+        border-inline-start: 1px solid var(--ui-color-border-control);
+        color: var(--ui-color-text);
+
+        > :first-child {
+          margin-block-start: 0;
+        }
+
+        > :last-child {
+          margin-block-end: 0;
+        }
+      }
+
+      /* Who said it. */
+      &:is(blockquote > footer) {
+        color: var(--ui-color-text-secondary);
+        font-size: 0.875em;
+      }
+
+      &:is(code) {
+        padding: 0.12em 0.35em;
+        border-radius: var(--ui-radius-sm);
+        background: var(--lb-fill);
+        color: var(--ui-color-text);
+        font-family: var(--ui-font-mono);
+        font-size: 0.86em;
+        font-weight: 450;
+        letter-spacing: 0;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+
+      &:is(pre) {
+        margin: 1.4em 0;
+        padding: 1.05em 1.25em;
+        border: 1px solid var(--ui-color-separator);
+        border-radius: var(--ui-radius-lg);
+        background: var(--ui-color-sunken);
+        color: var(--ui-color-text);
+        font-family: var(--ui-font-mono);
+        font-size: 0.8125em;
+        letter-spacing: 0;
+        line-height: 1.62;
+        scrollbar-width: thin;
+        tab-size: 2;
+
+        &:focus-visible {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+
+        > code {
+          padding: 0;
+          background: none;
+          font-size: inherit;
+        }
+      }
+
+      &:is(kbd) {
+        padding: 0.05em 0.4em;
+        border: 1px solid var(--ui-color-border);
+        border-radius: var(--ui-radius-sm);
+        color: var(--ui-color-text);
+        font-family: var(--ui-font-ui);
+        font-size: 0.8em;
+        font-weight: var(--ui-weight-medium);
+      }
+
+      &:is(mark) {
+        padding-inline: 0.12em;
+        border-radius: 2px;
+        background: color-mix(in oklab, var(--ui-color-accent) 24%, transparent);
+        color: var(--ui-color-text);
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+
+      &:is(hr) {
+        block-size: 1px;
+        margin: 2.5em 0;
+        border: 0;
+        background: var(--ui-color-border);
+      }
+
+      &:is(img) {
+        display: block;
+        border-radius: var(--ui-radius-lg);
+      }
+
+      &:is(figure) {
+        margin: 2em 0;
+      }
+
+      &:is(figcaption) {
+        margin-block-start: 0.75em;
+        color: var(--ui-color-text-secondary);
+        font-size: 0.8125em;
+        letter-spacing: 0;
+        line-height: 1.45;
+      }
+
+      /* Hairs between the rows, and nothing around them. */
+      &:is(table) {
+        margin: 1.6em 0;
+        border-collapse: collapse;
+        font-size: 0.8125em;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0;
+        line-height: 1.5;
+        scrollbar-width: thin;
+
+        &:focus-visible {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+      }
+
+      &:is(caption) {
+        padding-block-end: 0.7em;
+        color: var(--ui-color-text-secondary);
+        font-weight: var(--ui-weight-medium);
+        text-align: start;
+
+        /* It stays, so its first letters go out from under the sign that there is more. */
+        [data-overflow-start] > & {
+          padding-inline-start: 20px;
+        }
+      }
+
+      &:is(th, td) {
+        min-inline-size: 6em;
+        padding: 0.65em 1.6em 0.65em 0;
+        border-block-end: 1px solid var(--ui-color-separator);
+        text-align: start;
+        vertical-align: top;
+
+        &:dir(rtl) {
+          padding-inline: 0 1.6em;
+        }
+      }
+
+      &:is(th) {
+        border-color: var(--ui-color-border);
+        color: var(--ui-color-text-secondary);
+        font-weight: var(--ui-weight-medium);
+        white-space: nowrap;
+      }
+
+      &:is(sup) {
+        font-size: 0.72em;
+        line-height: 0;
+
+        > a {
+          padding: 0 0.15em;
+          color: var(--ui-color-link);
+          text-decoration: none;
+        }
+      }
+
+      &:is(dl) {
+        margin-block: 1.2em;
+      }
+
+      &:is(dt):not(:first-child) {
+        margin-block-start: 0.75em;
+      }
+
+      &:is(dd) {
+        margin: 0;
+      }
+
+      @media (forced-colors: active) {
+        &:is(code) {
+          border: 1px solid CanvasText;
+        }
+
+        &:is(pre > code) {
+          border: 0;
+        }
+
+        &:is(mark) {
+          background: Mark;
+          color: MarkText;
+        }
+
+        &:is(hr) {
+          background: CanvasText;
+        }
+      }
+    }
+
+    /* The text begins and ends where what is beside it does. */
+    [data-slot='prose'] > :first-child:where(:not([data-slot])),
+    [data-slot='prose']
+      > :where(section, article, div):where(:not([data-slot])):first-child
+      > :first-child:where(:not([data-slot])) {
+      margin-block-start: 0;
+    }
+
+    [data-slot='prose'] > :last-child:where(:not([data-slot])) {
+      margin-block-end: 0;
+    }
+  }
+}

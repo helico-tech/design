@@ -1,0 +1,47 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Short dashes, and numbers in the letters of a table. */
+    [data-slot='bullet-list'] {
+      column-gap: 10px;
+      row-gap: 6px;
+
+      & & {
+        margin-block-start: 6px;
+      }
+    }
+
+    [data-slot='bullet-list-item'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='bullet-list-marker'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-marker='bullet'] > * > &::before {
+        display: inline-block;
+        inline-size: 8px;
+        border-block-start: 1px solid var(--ui-color-text);
+        vertical-align: 0.3em;
+        content: '';
+      }
+
+      [data-marker='number'] > * > & {
+        font-family: var(--ui-font-mono);
+        font-size: 0.93em;
+      }
+
+      [data-marker='check'] > * > & {
+        align-self: start;
+        display: inline-flex;
+        align-items: center;
+        block-size: 1lh;
+        color: var(--ui-color-text);
+
+        > [data-slot='icon'] {
+          inline-size: 16px;
+          block-size: 16px;
+        }
+      }
+    }
+  }
+}

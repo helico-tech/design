@@ -23,7 +23,7 @@ function unstyled(design: string, component: string): string[] {
 
 /** The kit is what people look at to judge a design, so nothing of the contract may be missing from it. */
 for (const design of designs) {
-  for (const { name, slots, axes, states, attributes, optional, structural } of components) {
+  for (const { name, slots, axes, states, attributes, optional, structural, everywhere } of components) {
     test(`${design}: the kit page of ${name} shows every slot, variant and state`, async ({ page }) => {
       await open(page, `/kit/${name}`, { design });
       const wanted = new Map<string, string>();
@@ -34,7 +34,8 @@ for (const design of designs) {
         if (!hidden.some((part) => slot.startsWith(part))) wanted.set(`slot ${slot}`, `[data-slot="${slot}"]`);
       }
       for (const [axis, values] of Object.entries(axes)) {
-        for (const value of values) wanted.set(`${axis} ${value}`, `${own}[data-${axis}="${value}"]`);
+        for (const value of values)
+          wanted.set(`${axis} ${value}`, `${everywhere?.includes(axis) ? '' : own}[data-${axis}="${value}"]`);
       }
       for (const state of states) {
         const selectors = forced.has(state) ? [`[data-look="${state}"]`] : stateSelectors[state];
@@ -61,6 +62,8 @@ for (const design of designs) {
       browserName,
     }) => {
       test.skip(browserName === 'webkit', 'only Chromium paints with these colours');
+      // Every design in every other one: 72 chosen buttons and two pictures of each, six times as many as elsewhere.
+      if (name === 'design-root') test.slow();
       await page.emulateMedia({ forcedColors: 'active' });
       await open(page, `/kit/${name}`, { design });
       const same: string[] = [];
@@ -99,6 +102,8 @@ for (const design of designs) {
       const own = `:is(${slots.map((slot) => `[data-slot="${slot}"]`).join(', ')})`;
       const toggles: Toggle[] = [];
       for (const [axis, values] of Object.entries(axes)) {
+        // Roles of other components and no variants: a menu and a popover may well have the same ground.
+        if (everywhere?.includes(axis)) continue;
         // Each value looks different from each other one, and not only from the default.
         for (const [index, value] of values.entries()) {
           const attribute = `data-${axis}`;

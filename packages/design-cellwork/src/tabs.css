@@ -1,0 +1,137 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* @unstyled tabs: the row and the panel stand below each other, and `ui` does that */
+    /* Names on a line. The open one is a box without a bottom, with amber on top: the line goes around the panel below it. */
+    [data-slot='tabs-list'] {
+      background: linear-gradient(var(--ui-color-border) 0 0) 0 100% / 100% 1px no-repeat;
+      scroll-padding-inline: calc(4 * var(--cw-cell));
+
+      /* Dots in the last cell: there is more. */
+      &[data-overflow-start]::before,
+      &[data-overflow-end]::after {
+        position: sticky;
+        z-index: 1;
+        flex: none;
+        inline-size: calc(2 * var(--cw-cell));
+        margin-inline: 0 calc(-2 * var(--cw-cell));
+        background:
+          radial-gradient(circle, var(--ui-color-text) 1px, transparent 1.4px) 0 50% / var(--cw-cell) var(--cw-cell)
+            repeat-x,
+          var(--cw-ground);
+        content: '';
+      }
+
+      &[data-overflow-start]::before {
+        inset-inline-start: 0;
+      }
+
+      &[data-overflow-end]::after {
+        inset-inline-end: 0;
+        margin-inline: calc(-2 * var(--cw-cell)) 0;
+      }
+    }
+
+    [data-slot='tab'] {
+      gap: var(--cw-cell);
+      min-block-size: max(var(--cw-nav-row), var(--ui-target-size));
+      padding-inline: calc(2 * var(--cw-cell) - 1px);
+      border: 1px solid transparent;
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &[data-selected] {
+        border-color: var(--ui-color-border) var(--ui-color-border) var(--cw-ground);
+        background: linear-gradient(var(--ui-color-accent) 0 0) 0 0 / 100% 2px no-repeat var(--cw-ground);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+
+      /* Inside the row, which cuts off what is outside it. */
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='tab-icon'] {
+      display: inline-flex;
+      align-items: center;
+      inline-size: calc(2 * var(--cw-cell));
+      block-size: var(--cw-line);
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='tab-label'] {
+      line-height: var(--cw-line);
+    }
+
+    [data-slot='tab-count'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='tabs-panel'] {
+      padding-block-start: var(--cw-line);
+      outline: none;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 5px var(--ui-color-focus);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='tabs-list'] {
+        border-block-end: 1px solid CanvasText;
+      }
+
+      [data-slot='tab'][data-selected] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        > * {
+          color: inherit;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: HighlightText;
+        }
+      }
+
+      [data-slot='tab'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

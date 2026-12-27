@@ -1,0 +1,116 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* One push button that is cut in parts. The open page is the part that is on. */
+    [data-slot='pagination'] {
+      display: flex;
+      justify-content: center;
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='pagination-list'] {
+      /* Without room it gets smaller than its numbers, and then they go away. */
+      min-inline-size: 0;
+      border-radius: var(--ui-radius-lg);
+      background: var(--cup-face);
+      box-shadow: var(--ui-shadow-control);
+      color: var(--cup-face-text);
+
+      > li {
+        position: relative;
+
+        &:not(:first-child)::before {
+          position: absolute;
+          inset-block: calc(50% - 5.5px);
+          inset-inline-start: -0.5px;
+          inline-size: 1px;
+          background: var(--cup-toggle-divider);
+          content: '';
+        }
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid ButtonBorder;
+
+        > li:not(:first-child)::before {
+          background: ButtonBorder;
+        }
+      }
+    }
+
+    :is([data-slot='pagination-page'], [data-slot='pagination-step']) {
+      position: relative;
+      min-inline-size: max(28px, var(--ui-target-size));
+      min-block-size: max(24px, var(--ui-target-size));
+      padding: 0 6px 1px;
+      border-radius: var(--ui-radius-lg);
+      cursor: default;
+      outline: none;
+
+      &:is(:active, [data-look='active']) {
+        background: var(--cup-face-press);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 2;
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+    }
+
+    /* A Mac says nothing under the pointer, but a number in a line of numbers is no button that people know. */
+    :is([data-slot='pagination-page'], [data-slot='pagination-step']):is(:hover, [data-look='hover']) {
+      background: var(--ui-color-hover);
+    }
+
+    /* Above the line that starts the next part. */
+    [data-slot='pagination-page'][data-selected] {
+      z-index: 1;
+      background: linear-gradient(var(--cup-accent-from), var(--cup-accent-to));
+      box-shadow: var(--cup-edge-accent);
+      color: var(--cup-accent-face-text);
+
+      &:is(:active, [data-look='active']) {
+        background: linear-gradient(var(--cup-accent-press-from), var(--cup-accent-press-to));
+        color: var(--cup-accent-face-press-text);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+
+    [data-slot='pagination-step'] {
+      padding-block-end: 0;
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+
+        @media (forced-colors: active) {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='pagination-gap'] {
+      min-inline-size: max(28px, var(--ui-target-size));
+      padding-block-end: 3px;
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='pagination-summary'] {
+      padding: 0 12px 1px;
+      white-space: nowrap;
+    }
+  }
+}

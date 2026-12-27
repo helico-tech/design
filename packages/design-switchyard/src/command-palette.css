@@ -1,0 +1,121 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The tray of a dialog: the search and the notes at its foot lie on it, and the commands on the sheet between them. */
+    [data-slot='command-palette'] {
+      inline-size: min(640px, 100% - 2 * var(--ui-space-xl));
+      max-block-size: min(480px, 100% - 2 * var(--ui-space-xl));
+      margin-block: min(96px, 12dvh) 0;
+      padding: 3px;
+
+      @media (width < 600px) {
+        inline-size: calc(100% - 2 * var(--ui-space-sm));
+        max-block-size: calc(100% - 2 * var(--ui-space-sm));
+        margin-block: var(--ui-space-sm);
+      }
+
+      > :is([data-slot='option-list'], [data-slot='option-status']:not([data-visually-hidden])) {
+        border: 1px solid transparent;
+        border-radius: var(--ui-radius-lg);
+        background: var(--ui-color-surface);
+        box-shadow: var(--ui-shadow-raised);
+      }
+
+      > [data-slot='option-list'] {
+        /* The ring of the sheet needs a pixel, and the part that scrolls would cut it. */
+        margin: 1px;
+        scroll-padding-block: 8px;
+
+        [data-slot='option'] {
+          gap: 10px;
+          min-block-size: max(36px, var(--ui-target-size));
+          padding-inline: 11px;
+        }
+
+        [data-slot='option-group-label'] {
+          padding: 8px 11px 4px;
+        }
+      }
+
+      > [data-slot='option-status']:not([data-visually-hidden]) {
+        min-block-size: 56px;
+        margin: 1px;
+        padding-inline: 14px;
+      }
+    }
+
+    [data-slot='command-palette-search'] {
+      gap: 10px;
+      min-block-size: 48px;
+      padding-inline: 15px;
+      border-block-end: 1px solid transparent;
+
+      &:focus-within {
+        border-color: var(--ui-color-focus);
+      }
+
+      &:has(> [data-slot='command-palette-page']) {
+        padding-inline-start: 8px;
+      }
+    }
+
+    [data-slot='command-palette-icon'] {
+      display: inline-flex;
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* The page that you are in, and the way back. */
+    [data-slot='command-palette-page'] {
+      gap: 4px;
+      min-block-size: max(var(--ui-control-sm), var(--ui-target-size));
+      padding-inline: 6px 10px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-md);
+      background: linear-gradient(var(--_veil, transparent) 0 0) var(--sy-control);
+      box-shadow: var(--ui-shadow-control);
+      color: var(--ui-color-text);
+      cursor: pointer;
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        color: var(--ui-color-text-secondary);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='command-palette-input'] {
+      padding-block: 10px;
+      font-size: var(--ui-text-ui-lg);
+      line-height: 24px;
+      outline: none;
+    }
+
+    [data-slot='command-palette-footer'] {
+      order: 2;
+      gap: var(--ui-space-lg);
+      min-block-size: 36px;
+      padding: 6px 15px 4px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+  }
+}

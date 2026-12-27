@@ -1,0 +1,115 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A stone that slides in from the side and stays 8 px from the edges. Its head and its foot are stones of their own. */
+    [data-slot='drawer'] {
+      inline-size: min(400px, 100% - 48px);
+      margin: 8px;
+      max-block-size: calc(100% - 16px);
+
+      &[data-size='sm'] {
+        inline-size: min(320px, 100% - 48px);
+      }
+
+      &[data-size='lg'] {
+        inline-size: min(560px, 100% - 48px);
+      }
+
+      &[data-side='start'] {
+        margin-inline-end: auto;
+      }
+
+      /* The cross, the last element. */
+      > [data-slot='icon-button']:last-child {
+        --ui-icon-sm: var(--ui-icon-md);
+
+        position: absolute;
+        inset-block-start: calc(var(--pb-stone-pad) - 1px + (var(--ui-leading-ui-xl) - var(--ui-control-sm)) / 2);
+        inset-inline-end: calc(var(--pb-stone-pad) - 1px + (var(--ui-icon-md) - var(--ui-control-sm)) / 2);
+      }
+
+      /* From below, on a phone and where the app asks for it. */
+      &[data-side='bottom'][data-size] {
+        inline-size: min(720px, 100%);
+        max-block-size: calc(100% - 32px);
+        margin: 0;
+        padding-block-end: env(safe-area-inset-bottom);
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+
+        > [data-slot='icon-button']:last-child {
+          inset-block-start: calc(16px + (var(--ui-leading-ui-xl) - var(--ui-control-sm)) / 2);
+        }
+
+        > [data-slot='drawer-footer'] > * {
+          flex: 1 1 auto;
+        }
+      }
+    }
+
+    [data-slot='drawer-handle'] {
+      inline-size: 32px;
+      block-size: 4px;
+      margin-block: 8px -12px;
+      border-radius: 2px;
+      background: var(--ui-color-border-control);
+
+      /* A finger is on it: the bar gives, as everything that people press. */
+      [data-swiping] > & {
+        inline-size: 48px;
+      }
+    }
+
+    [data-slot='drawer-header'] {
+      display: grid;
+      gap: 4px;
+      padding: calc(var(--pb-stone-pad) - 1px);
+      padding-inline-end: calc(var(--pb-stone-pad) + var(--ui-control-md));
+      border-block-end: var(--pb-gap) solid var(--ui-color-canvas);
+
+      [data-side='bottom'] > & {
+        padding-block-start: 16px;
+      }
+    }
+
+    [data-slot='drawer-title'] {
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xl);
+    }
+
+    [data-slot='drawer-description'] {
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='drawer-body'] {
+      padding: calc(var(--pb-stone-pad) - 1px);
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-sm);
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -4px;
+      }
+    }
+
+    [data-slot='drawer-footer'] {
+      gap: 8px;
+      padding: calc(var(--pb-stone-pad) * 0.8) calc(var(--pb-stone-pad) - 1px);
+      border-block-start: var(--pb-gap) solid var(--ui-color-canvas);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='drawer-handle'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      :is([data-slot='drawer-header'], [data-slot='drawer-footer']) {
+        border-color: CanvasText;
+      }
+    }
+  }
+}

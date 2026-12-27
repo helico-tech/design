@@ -11,6 +11,25 @@ export interface PageEntry {
 /** Every app page. Tests and screenshots go through this list, so a page that is not here does not exist. */
 export const pages: readonly PageEntry[] = [
   {
+    id: 'blog',
+    title: 'Stories',
+    description: 'The blog of the ferry company: one large story, 35 smaller ones, topics and pages.',
+    Component: React.lazy(() => import('./blog')),
+  },
+  {
+    id: 'article',
+    title: 'Why the 07:10 to Skarholm left early',
+    description: 'A long story to read, with pictures, a table, code and notes. J and K go from heading to heading.',
+    Component: React.lazy(() => import('./article')),
+  },
+  {
+    id: 'browse',
+    title: 'Archive',
+    description:
+      'Search in 5,000 crossings and stories: eight filters, one with 300 ships, marks in the text, and everything in the address.',
+    Component: React.lazy(() => import('./browse')),
+  },
+  {
     id: 'departures',
     title: 'Departures',
     description: 'A ferry company watches today’s crossings. Uses every part of the app frame.',

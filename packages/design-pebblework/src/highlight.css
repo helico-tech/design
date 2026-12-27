@@ -1,0 +1,25 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* The lime of a chosen pill and bold, so that nobody needs the colour. */
+    [data-slot='highlight-mark'] {
+      border-radius: 4px;
+      background: var(--ui-color-selection-focused);
+      color: var(--ui-color-on-selection-focused);
+      font-weight: var(--ui-weight-strong);
+
+      /* On a row in lime the tint would be gone. */
+      :is([data-selected], [data-highlighted]) & {
+        background: color-mix(in srgb, currentcolor 16%, transparent);
+        color: inherit;
+      }
+
+      @media (forced-colors: active) {
+        background: Mark;
+        color: MarkText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

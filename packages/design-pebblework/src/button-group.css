@@ -1,0 +1,70 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* One block of stones, 2 px apart, or stones that only lie near each other. */
+    [data-slot='button-group'] {
+      gap: 8px;
+      align-items: center;
+
+      &[data-orientation='vertical'] {
+        align-items: stretch;
+      }
+
+      &[data-attached] {
+        gap: var(--pb-gap);
+        align-items: stretch;
+      }
+
+      /* The ring of the focus lies on its neighbours. */
+      > :is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+      }
+    }
+
+    /* The one that you press lets go of the block and shows its own shape. */
+    [data-slot='button-group'][data-attached]
+      > [data-slot]:not(:active, [data-look='active'], [data-popup-open], [data-pressed]) {
+      [data-orientation='horizontal'] > & {
+        &:not(:nth-child(1 of [data-slot])) {
+          border-start-start-radius: var(--pb-radius-inner);
+          border-end-start-radius: var(--pb-radius-inner);
+        }
+
+        &:not(:nth-last-child(1 of [data-slot])) {
+          border-start-end-radius: var(--pb-radius-inner);
+          border-end-end-radius: var(--pb-radius-inner);
+        }
+      }
+
+      [data-orientation='vertical'] > & {
+        &:not(:nth-child(1 of [data-slot])) {
+          border-start-start-radius: var(--pb-radius-inner);
+          border-start-end-radius: var(--pb-radius-inner);
+        }
+
+        &:not(:nth-last-child(1 of [data-slot])) {
+          border-end-start-radius: var(--pb-radius-inner);
+          border-end-end-radius: var(--pb-radius-inner);
+        }
+      }
+    }
+
+    /* A value between two buttons. It lies deeper, so nobody presses it. */
+    [data-slot='button-group-text'] {
+      min-inline-size: 56px;
+      padding: 4px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-sunken) border-box;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='button-group-text'] {
+        border-color: CanvasText;
+      }
+    }
+  }
+}

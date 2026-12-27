@@ -1,0 +1,158 @@
+/*
+ * The ground of everything that floats above the page, once: surface, edge, shadow and motion. `:where()` keeps it below the
+ * rules of the components, which add their own room and sizes, and may differ on purpose.
+ */
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    :where([data-layer='list'], [data-layer='panel']) {
+      --rp-ground: var(--ui-color-overlay);
+
+      border: var(--rp-line-strong) solid var(--ui-color-border-control);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      outline: none;
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    :where([data-layer='modal']) {
+      --rp-ground: var(--ui-color-overlay);
+
+      border: var(--rp-line-strong) solid var(--ui-color-border-control);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    :where([data-layer='drawer']) {
+      --rp-ground: var(--ui-color-surface);
+
+      border: 0 solid var(--ui-color-border-control);
+      background: var(--ui-color-surface);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+
+      /* Only the side that is free has a line. */
+      &:where([data-side='start']) {
+        border-inline-end-width: 2px;
+      }
+
+      &:where([data-side='end']) {
+        border-inline-start-width: 2px;
+      }
+
+      &:where([data-side='bottom']) {
+        border-block-start-width: 2px;
+      }
+    }
+
+    :where([data-layer='note']) {
+      --rp-ground: var(--ui-color-overlay);
+
+      border: var(--rp-line-regular) solid var(--ui-color-border-control);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    :where([data-layer='backdrop']) {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    /* A detail stands off from the drawing, and a leader line goes from it to the part that it is about. */
+    [data-layer='panel'] {
+      max-block-size: calc(var(--available-height) - 14px);
+      /* Free paper around it, or its frame strikes through a line of the text under it. */
+      box-shadow: 0 0 0 6px var(--ui-color-surface);
+
+      &[data-side='bottom'] {
+        margin-block-start: 14px;
+      }
+
+      &[data-side='top'] {
+        margin-block-end: 14px;
+      }
+
+      &[data-side='inline-end'] {
+        margin-inline-start: 14px;
+      }
+
+      &[data-side='inline-start'] {
+        margin-inline-end: 14px;
+      }
+    }
+
+    /* Drawn upwards. `ui` turns it for the other sides. */
+    [data-slot='layer-arrow'] {
+      inline-size: 7px;
+      block-size: 19px;
+      color: var(--ui-color-border-control);
+      /* Its place is counted from inside the thick frame. */
+      translate: -2px 0;
+      filter: drop-shadow(0 0 2px var(--ui-color-surface)) drop-shadow(0 0 1px var(--ui-color-surface));
+
+      > svg {
+        display: none;
+      }
+
+      &::before {
+        position: absolute;
+        inset-block: 4px 0;
+        inset-inline-start: 3px;
+        border-inline-start: 1px solid;
+        content: '';
+      }
+
+      &::after {
+        position: absolute;
+        inset: 0;
+        block-size: 8px;
+        background: currentColor;
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        content: '';
+        forced-color-adjust: none;
+
+        @media (forced-colors: active) {
+          background: CanvasText;
+        }
+      }
+
+      &:is([data-side='inline-start'], [data-side='inline-end']) {
+        translate: 0 -2px;
+      }
+
+      &:is([data-side='inline-start']:dir(ltr), [data-side='inline-end']:dir(rtl)) {
+        left: calc(100% + 6px);
+      }
+
+      &:is([data-side='inline-end']:dir(ltr), [data-side='inline-start']:dir(rtl)) {
+        right: calc(100% + 6px);
+      }
+    }
+  }
+}

@@ -1,0 +1,135 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Pebbles that come up from below. The newest lies nearest to the thumb. */
+    [data-slot='toast-viewport'] {
+      inset-inline: 16px;
+      inset-block-end: max(16px, env(safe-area-inset-bottom));
+      flex-direction: column-reverse;
+      gap: 8px;
+      align-items: center;
+      outline: none;
+    }
+
+    [data-slot='toast'] {
+      /* What people can press is lime here, because the stone is dark by day and light by night. */
+      --ui-color-focus: var(--ui-color-selection-focused);
+      --ui-color-hover: color-mix(in srgb, currentcolor 12%, transparent);
+      --ui-color-accent-text: var(--ui-color-selection-focused);
+      --pb-tonal: color-mix(in srgb, var(--ui-color-canvas) 14%, var(--ui-color-text));
+      --pb-on-tonal: var(--ui-color-selection-focused);
+
+      gap: 12px;
+      min-block-size: 56px;
+      max-inline-size: min(560px, 100%);
+      padding: 11px 11px 11px 23px;
+      border-radius: 28px;
+      box-shadow: var(--ui-shadow-overlay);
+
+      &:has(> [data-slot='toast-icon']) {
+        padding-inline-start: 11px;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-accent);
+        outline-offset: 2px;
+      }
+
+      /* A long text on a phone: the action takes a line of its own. */
+      @media (width < 480px) {
+        &:has(> [data-slot='toast-action']) {
+          flex-wrap: wrap;
+
+          > [data-slot='toast-text'] {
+            flex-basis: calc(100% - 100px);
+          }
+
+          > [data-slot='toast-action'] {
+            order: 1;
+            margin-inline: auto 0;
+          }
+        }
+      }
+    }
+
+    /* The stones of a status, each with a shape of its own. */
+    [data-slot='toast-icon'] {
+      --pb-line: 2.6;
+
+      display: grid;
+      flex: none;
+      place-items: center;
+      inline-size: 32px;
+      block-size: 32px;
+      border-radius: 16px;
+      background: var(--pb-tonal);
+
+      > [data-slot='icon'] {
+        inline-size: 20px;
+        block-size: 20px;
+      }
+
+      [data-tone='info'] > & {
+        background: var(--ui-color-info-tint);
+        clip-path: var(--pb-stone-six);
+        color: var(--ui-color-info-text);
+      }
+
+      [data-tone='success'] > & {
+        background: var(--ui-color-success-tint);
+        color: var(--ui-color-success-text);
+      }
+
+      [data-tone='warning'] > & {
+        background: var(--ui-color-warning-tint);
+        clip-path: var(--pb-stone-three);
+        color: var(--ui-color-warning-text);
+      }
+
+      [data-tone='danger'] > & {
+        background: var(--ui-color-danger-tint);
+        clip-path: var(--pb-stone-four);
+        color: var(--ui-color-danger-text);
+      }
+
+      /* No stone until there is news. */
+      [data-loading] > & {
+        background: none;
+        clip-path: none;
+        color: inherit;
+      }
+    }
+
+    [data-slot='toast-title'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='toast-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='toast-action'] {
+      margin-inline-start: 4px;
+    }
+
+    [data-slot='toast-close'] {
+      color: inherit;
+
+      [data-slot='toast-action'] + & {
+        margin-inline-start: -8px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='toast-icon'] {
+        background: CanvasText;
+        color: Canvas;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

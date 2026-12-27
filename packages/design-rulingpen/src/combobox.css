@@ -1,0 +1,126 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* @unstyled combobox-input disabled: the frame around it is off, and beside tags it has no words */
+    [data-slot='combobox-input'] {
+      min-block-size: var(--ui-leading-ui-md);
+      outline: none;
+
+      &:disabled {
+        color: inherit;
+        cursor: default;
+      }
+    }
+
+    /* Two small signs at the end. The place to press is larger than what one sees. */
+    [data-slot='combobox-clear'],
+    [data-slot='combobox-trigger'] {
+      margin-inline: calc((var(--ui-icon-md) - var(--ui-target-size)) / 2);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+
+      &:is(:hover, [data-look='hover']) > [data-slot='icon'] {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) > [data-slot='icon'] {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is([data-disabled], :disabled) {
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    /* As a tag without a pencil. */
+    [data-slot='combobox-chip'] {
+      min-block-size: 24px;
+      padding-inline-start: 7px;
+      border: 1px solid var(--rp-line-field);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      cursor: default;
+      outline: none;
+
+      &:is(:focus, :focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+
+      &[data-disabled] {
+        border-style: dashed;
+        border-color: var(--rp-line-off);
+      }
+
+      [data-slot='combobox-chips'][data-size='xs'] > & {
+        min-block-size: 20px;
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+    }
+
+    [data-slot='combobox-chip-label'] {
+      padding-inline-end: 7px;
+
+      &:not(:last-child) {
+        padding-inline-end: 2px;
+      }
+    }
+
+    [data-slot='combobox-chip-remove'] {
+      margin-inline: calc((22px - var(--ui-target-size)) / 2);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: 18px;
+        block-size: 18px;
+        padding: 2px;
+      }
+
+      &:is(:hover, [data-look='hover']) > [data-slot='icon'] {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) > [data-slot='icon'] {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='combobox-chips'] {
+      gap: 4px 6px;
+      min-block-size: 24px;
+
+      &[data-size='xs'] {
+        min-block-size: 20px;
+      }
+
+      &[data-size='sm'] {
+        column-gap: 4px;
+      }
+
+      &[data-size='lg'] {
+        column-gap: 8px;
+      }
+    }
+
+    [data-slot='combobox-popup'] {
+      line-height: var(--ui-leading-ui-md);
+
+      &:is([data-size='xs'], [data-size='sm']) {
+        font-size: var(--ui-text-ui-sm);
+      }
+    }
+  }
+}

@@ -3,14 +3,6 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     /* The window behind a sheet gets darker. It is not blurred. */
-    [data-slot='dialog-backdrop'] {
-      background: var(--ui-color-scrim);
-      transition: opacity var(--ui-duration-slow) var(--ui-ease-standard);
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-      }
-    }
 
     [data-slot='dialog-viewport'] {
       padding: var(--ui-space-lg);
@@ -23,14 +15,6 @@
 
     [data-slot='dialog'] {
       max-inline-size: 480px;
-      border-radius: var(--ui-radius-xl);
-      outline: none;
-      background: var(--ui-color-overlay);
-      box-shadow: var(--ui-shadow-dialog);
-      color: var(--ui-color-text);
-      transition:
-        translate var(--ui-duration-slow) var(--ui-ease-emphasized),
-        opacity var(--ui-duration-fast) linear;
 
       &[data-size='sm'] {
         max-inline-size: 360px;
@@ -40,21 +24,12 @@
         max-inline-size: 680px;
       }
 
-      &:is([data-starting-style], [data-ending-style]) {
-        translate: 0 -24px;
-        opacity: 0;
-      }
-
       &[data-nested-dialog-open]::after {
         position: absolute;
         inset: 0;
         border-radius: inherit;
         background: var(--ui-color-scrim);
         content: '';
-      }
-
-      @media (forced-colors: active) {
-        border: 1px solid CanvasText;
       }
     }
 

@@ -3,6 +3,7 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar';
 import * as React from 'react';
+import type { ChoiceOption } from '../core/choice-option';
 import { type ControlSize, useControlSize } from '../core/control-size';
 import { useFormValue } from '../core/use-controlled';
 import { useDisabled } from '../core/disabled-context';
@@ -11,15 +12,11 @@ import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
 import { type FieldAppearance, useFieldControl } from '../field/field-context';
 import { Icon } from '../icons/icon';
+import { layerProps } from '../layer/layer';
 import { ToolbarContext } from '../toolbar/toolbar-context';
 
-export interface SelectOption<Value extends string = string> {
-  value: Value;
-  /** Also the text for type-to-select. */
-  label: string;
-  description?: string;
-  disabled?: boolean;
-}
+/** The label is also the text for type-to-select. */
+export type SelectOption<Value extends string = string> = ChoiceOption<Value>;
 
 export interface SelectGroup<Value extends string = string> {
   label: string;
@@ -64,7 +61,14 @@ function Item({ option }: { option: SelectOption }): React.ReactElement {
       <BaseSelect.ItemIndicator data-slot="select-item-indicator" keepMounted>
         <Icon name="check" />
       </BaseSelect.ItemIndicator>
-      <BaseSelect.ItemText data-slot="select-item-text">{option.label}</BaseSelect.ItemText>
+      <BaseSelect.ItemText data-slot="select-item-text">
+        {option.icon ? (
+          <span data-slot="select-item-icon" aria-hidden="true">
+            {option.icon}
+          </span>
+        ) : null}
+        {option.label}
+      </BaseSelect.ItemText>
       {option.description ? <span data-slot="select-item-description">{option.description}</span> : null}
     </BaseSelect.Item>
   );
@@ -147,7 +151,7 @@ export function Select<Value extends string = string>({
           sideOffset={4}
           collisionPadding={8}
         >
-          <BaseSelect.Popup data-slot="select-popup" data-size={controlSize}>
+          <BaseSelect.Popup {...layerProps('list')} data-slot="select-popup" data-size={controlSize}>
             <BaseSelect.ScrollUpArrow data-slot="select-scroll-arrow">
               <Icon name="scrollUp" />
             </BaseSelect.ScrollUpArrow>

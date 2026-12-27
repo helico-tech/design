@@ -1,0 +1,97 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Boxes that share their lines. The one with the focus or the thick line lies on top. */
+    [data-slot='button-group'] {
+      isolation: isolate;
+      gap: var(--ui-space-md);
+
+      &[data-orientation='vertical'] {
+        align-items: stretch;
+      }
+
+      &[data-attached] {
+        gap: 0;
+
+        > :not(:first-child) {
+          margin-inline-start: -1px;
+        }
+
+        &[data-orientation='vertical'] > :not(:first-child) {
+          margin-inline-start: 0;
+          margin-block-start: -1px;
+        }
+
+        /* Words without room take a second line, and the whole box grows with them. */
+        &[data-orientation='horizontal'] > :is([data-slot='button'], [data-slot='icon-button']) {
+          block-size: auto;
+          min-block-size: var(--ui-control-md);
+          padding-block: 3px;
+
+          &[data-size='xs'] {
+            min-block-size: var(--ui-control-xs);
+          }
+
+          &[data-size='sm'] {
+            min-block-size: var(--ui-control-sm);
+          }
+
+          &[data-size='lg'] {
+            min-block-size: var(--ui-control-lg);
+          }
+
+          > [data-slot='button-label'] {
+            hyphenate-limit-chars: 6 3 3;
+            hyphens: auto;
+            overflow-wrap: break-word;
+            white-space: normal;
+          }
+        }
+
+        > :is([data-slot='button'], [data-slot='icon-button']) {
+          position: relative;
+
+          /* Its dashes lie under the line of its neighbour. */
+          &[data-disabled] {
+            z-index: -1;
+          }
+
+          &:is(:hover, [data-look='hover']) {
+            z-index: 1;
+          }
+
+          /* One pixel of it lies under the next one. */
+          &[data-slot='icon-button'][data-size='xs'] {
+            inline-size: calc(max(var(--ui-control-xs), var(--ui-target-size)) + 1px);
+          }
+
+          /* The lines past the corners would run into the next one. */
+          &:is(:focus-visible, [data-look='focus']) {
+            z-index: 2;
+
+            &::after {
+              background: none;
+            }
+          }
+
+          /* Two dark boxes side by side need a line between them. */
+          &[data-variant='primary']:not([data-disabled]) + [data-variant='primary']:not([data-disabled]) {
+            margin-inline-start: 1px;
+          }
+        }
+      }
+    }
+
+    [data-slot='button-group-text'] {
+      padding-inline: 10px;
+      border: 1px solid var(--ui-color-border-control);
+      background: var(--ui-color-sunken);
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-sm);
+
+      [data-orientation='vertical'] > & {
+        min-block-size: var(--ui-control-sm);
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+export const proseSpec = {
+  name: 'prose',
+  slots: ['prose'],
+  axes: {
+    size: ['md', 'sm', 'lg'],
+    // 60 to 75 characters, or as wide as its place.
+    measure: ['normal', 'none'],
+  },
+  states: [],
+  // What a CMS or Markdown writes. These have no `data-slot`, so a design selects them by name.
+  elements: [
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'p',
+    'a',
+    'strong',
+    'ul',
+    'ol',
+    'li',
+    'blockquote',
+    // Who said it.
+    'footer',
+    'code',
+    'pre',
+    'kbd',
+    'mark',
+    'hr',
+    'img',
+    'figure',
+    'figcaption',
+    'table',
+    'caption',
+    'th',
+    'td',
+    'sup',
+    'dl',
+    'dt',
+    'dd',
+  ],
+} as const;

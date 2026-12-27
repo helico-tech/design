@@ -1,0 +1,11 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The menu is about this part. A line that takes no room, so nothing leaves its cell. */
+    [data-slot='context-menu'][data-popup-open] {
+      outline: 1px solid var(--ui-color-text);
+      background: var(--ui-color-hover);
+    }
+  }
+}

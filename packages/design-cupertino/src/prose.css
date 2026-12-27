@@ -1,0 +1,341 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A page of a good book on a screen: one family, few sizes, and much air above a heading. All sizes follow the text. */
+    [data-slot='prose'] {
+      /* About 70 letters. */
+      max-inline-size: 34em;
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-reading-md) / 1.59 var(--ui-font-reading);
+      cursor: auto;
+      text-wrap-style: pretty;
+      user-select: text;
+      -webkit-user-select: text;
+
+      &[data-measure='none'] {
+        max-inline-size: none;
+      }
+
+      &[data-size='sm'] {
+        font-size: var(--ui-text-ui-md);
+        line-height: 1.54;
+      }
+
+      &[data-size='lg'] {
+        font-size: 19px;
+        line-height: 1.58;
+      }
+    }
+
+    /* A component between the parts of the story has its own type, and not that of the story. */
+    :where([data-slot='prose'], [data-slot='prose'] > :is(section, article, div):not([data-slot]))
+      > :where([data-slot]) {
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      text-wrap-style: auto;
+    }
+
+    :where([data-slot='prose'] :not([data-slot], [data-slot='prose'] [data-slot] *)) {
+      &:is(h1, h2, h3, h4) {
+        margin: 0;
+        font-weight: var(--ui-weight-strong);
+        text-wrap-style: balance;
+      }
+
+      &:is(h1) {
+        margin-block-end: 0.5em;
+        font-size: 2.35em;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.14;
+      }
+
+      &:is(h2) {
+        margin-block: 1.85em 0.5em;
+        font-size: 1.41em;
+        letter-spacing: -0.012em;
+        line-height: 1.26;
+      }
+
+      &:is(h3) {
+        margin-block: 1.7em 0.4em;
+        font-size: 1.18em;
+        line-height: 1.35;
+      }
+
+      &:is(h4) {
+        margin-block: 1.6em 0.3em;
+        font-size: 1em;
+        line-height: 1.4;
+      }
+
+      &:is(p) {
+        margin-block: 0.95em;
+      }
+
+      &:is(h1, h2, h3, h4) + :is(p, ul, ol) {
+        margin-block-start: 0;
+      }
+
+      &:is(a) {
+        border-radius: 3px;
+        color: var(--ui-color-link);
+        cursor: pointer;
+        text-decoration: underline 1px color-mix(in srgb, currentColor 45%, transparent);
+        text-underline-offset: 0.18em;
+
+        &:hover {
+          text-decoration-color: currentColor;
+        }
+
+        &:focus-visible {
+          outline: var(--cup-focus-outline);
+          outline-offset: 1px;
+        }
+      }
+
+      &:is(strong) {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &:is(ul, ol) {
+        margin-block: 0.95em;
+        padding-inline-start: 1.5em;
+      }
+
+      &:is(ul) {
+        list-style: disc;
+      }
+
+      &:is(ol) {
+        list-style: decimal;
+        font-variant-numeric: tabular-nums;
+      }
+
+      &:is(li) {
+        margin-block: 0.35em;
+        padding-inline-start: 0.2em;
+
+        &::marker {
+          color: var(--ui-color-text-secondary);
+        }
+
+        > :is(ul, ol) {
+          margin-block: 0.35em;
+        }
+      }
+
+      /* Larger and lighter than the story, beside a thick soft line. */
+      &:is(blockquote) {
+        position: relative;
+        margin: 1.7em 0;
+        padding-inline-start: 1.15em;
+        color: var(--ui-color-text-secondary);
+        font-size: 1.18em;
+        line-height: 1.45;
+
+        &::before {
+          position: absolute;
+          inset-block: 0.15em;
+          inset-inline-start: 0;
+          inline-size: 4px;
+          border-radius: 2px;
+          background: var(--ui-color-border-control);
+          content: '';
+          forced-color-adjust: none;
+        }
+
+        > :first-child {
+          margin-block-start: 0;
+        }
+
+        > :last-child {
+          margin-block-end: 0;
+        }
+      }
+
+      /* Who said it. */
+      &:is(blockquote > footer) {
+        color: var(--ui-color-text-secondary);
+        font-size: 0.8em;
+      }
+
+      &:is(code) {
+        padding: 0.08em 0.35em;
+        border-radius: var(--ui-radius-sm);
+        background: var(--cup-tile);
+        font-family: var(--ui-font-mono);
+        font-size: 0.88em;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+
+      &:is(pre) {
+        margin: 1.4em 0;
+        padding: 1em 1.2em;
+        border-radius: 8px;
+        background: var(--cup-tile);
+        box-shadow: inset 0 0 0 0.5px var(--ui-color-separator);
+        font-family: var(--ui-font-mono);
+        font-size: 0.765em;
+        line-height: 1.6;
+        tab-size: 2;
+
+        &:focus-visible {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+
+        > code {
+          padding: 0;
+          background: none;
+          font-size: inherit;
+        }
+      }
+
+      &:is(kbd) {
+        font-family: var(--ui-font-ui);
+        font-weight: var(--ui-weight-medium);
+      }
+
+      &:is(mark) {
+        padding-inline: 0.12em;
+        border-radius: 3px;
+        background: var(--ui-color-yellow-muted);
+        color: inherit;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+
+      &:is(hr) {
+        block-size: 1px;
+        margin: 2.6em auto;
+        border: 0;
+        inline-size: 30%;
+        background: var(--ui-color-border);
+      }
+
+      &:is(img) {
+        display: block;
+        border-radius: 8px;
+      }
+
+      &:is(figure) {
+        margin: 1.9em 0;
+      }
+
+      &:is(figcaption) {
+        margin-block-start: 0.75em;
+        color: var(--ui-color-text-secondary);
+        font-size: 0.765em;
+        line-height: 1.4;
+        text-align: center;
+        text-wrap-style: balance;
+      }
+
+      /* A box around it, as a table in a window. */
+      &:is(table) {
+        inline-size: fit-content;
+        margin: 1.7em 0;
+        border-collapse: collapse;
+        border-radius: 8px;
+        box-shadow: inset 0 0 0 0.5px var(--ui-color-border);
+        font-size: 0.83em;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.45;
+
+        &:focus-visible {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+      }
+
+      &:is(caption) {
+        padding: 0.7em 1.1em;
+        color: var(--ui-color-text-secondary);
+        font-weight: var(--ui-weight-medium);
+        text-align: start;
+      }
+
+      &:is(th, td) {
+        min-inline-size: 6em;
+        padding: 0.5em 1.1em;
+        text-align: start;
+        vertical-align: top;
+      }
+
+      &:is(th) {
+        background: var(--cup-tile);
+        font-weight: var(--ui-weight-strong);
+        white-space: nowrap;
+      }
+
+      &:is(td) {
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      &:is(sup) {
+        font-size: 0.72em;
+        line-height: 0;
+
+        > a {
+          padding: 0 0.15em;
+          text-decoration: none;
+        }
+      }
+
+      &:is(dl) {
+        margin-block: 1.2em;
+      }
+
+      &:is(dt) {
+        font-weight: var(--ui-weight-strong);
+
+        &:not(:first-child) {
+          margin-block-start: 0.7em;
+        }
+      }
+
+      &:is(dd) {
+        margin: 0;
+        color: var(--ui-color-text-secondary);
+      }
+
+      @media (forced-colors: active) {
+        &:is(code, pre, table) {
+          border: 1px solid CanvasText;
+        }
+
+        &:is(pre > code) {
+          border: 0;
+        }
+
+        &:is(mark) {
+          background: Mark;
+          color: MarkText;
+        }
+
+        &:is(hr) {
+          background: CanvasText;
+        }
+
+        &:is(blockquote)::before {
+          background: CanvasText;
+        }
+      }
+    }
+
+    /* The text begins and ends where what is beside it does. */
+    [data-slot='prose'] > :first-child:where(:not([data-slot])),
+    [data-slot='prose']
+      > :where(section, article, div):where(:not([data-slot])):first-child
+      > :first-child:where(:not([data-slot])) {
+      margin-block-start: 0;
+    }
+
+    [data-slot='prose'] > :last-child:where(:not([data-slot])) {
+      margin-block-end: 0;
+    }
+  }
+}

@@ -1,0 +1,104 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A sheet from edge to edge. Hairlines part the title and the buttons from what scrolls between them. */
+    [data-slot='drawer'] {
+      inline-size: min(400px, 100% - 40px);
+
+      &[data-size='sm'] {
+        inline-size: min(320px, 100% - 40px);
+      }
+
+      &[data-size='lg'] {
+        inline-size: min(560px, 100% - 40px);
+      }
+
+      /* The edge of the window has no line. */
+      &[data-side='end'],
+      &[data-side='start'] {
+        block-size: 100%;
+        border-block-width: 0;
+      }
+
+      &[data-side='start'] {
+        border-inline-start-width: 0;
+      }
+
+      /* The cross, the last element, level with the title. */
+      > [data-slot='icon-button']:last-child {
+        position: absolute;
+        inset-block-start: calc(14px + (var(--ui-leading-ui-lg) - var(--ui-control-sm)) / 2);
+        inset-inline-end: 10px;
+      }
+
+      &[data-side='bottom'][data-size] {
+        inline-size: min(720px, 100%);
+        max-block-size: calc(100% - var(--ui-space-xl));
+        padding-block-end: env(safe-area-inset-bottom);
+        border-start-start-radius: var(--ui-radius-xl);
+        border-start-end-radius: var(--ui-radius-xl);
+
+        > [data-slot='drawer-footer'] > * {
+          flex: 1 1 auto;
+        }
+      }
+    }
+
+    [data-slot='drawer-handle'] {
+      inline-size: 36px;
+      block-size: 4px;
+      margin-block: 6px -10px;
+      border-radius: 2px;
+      background: var(--ui-color-border);
+
+      [data-swiping] > & {
+        background: var(--ui-color-border-control);
+      }
+    }
+
+    [data-slot='drawer-header'] {
+      display: grid;
+      gap: 2px;
+      padding: 14px 20px;
+      padding-inline-end: calc(var(--ui-control-sm) + 20px);
+      border-block-end: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='drawer-title'] {
+      color: var(--sy-text-strong);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='drawer-description'] {
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='drawer-body'] {
+      padding: 20px;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='drawer-footer'] {
+      gap: var(--ui-space-sm);
+      padding: 12px 20px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-raised);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='drawer-handle'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

@@ -9,10 +9,6 @@
     [data-slot='menu'] {
       min-inline-size: calc(24 * var(--cw-cell));
       padding-block: calc(var(--cw-half) - 1px);
-      border: 1px solid var(--ui-color-border);
-      background: var(--ui-color-overlay);
-      color: var(--ui-color-text);
-      outline: none;
       scrollbar-width: thin;
     }
 
@@ -46,6 +42,25 @@
         background: none;
         color: var(--ui-color-text-disabled);
         cursor: default;
+      }
+
+      /* Its own menu is open beside it, and the pointer is there. */
+      &[data-popup-open]:not([data-highlighted]) {
+        background: var(--ui-color-hover);
+        outline: 1px solid var(--ui-color-text);
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='menu-item-arrow'] {
+      display: inline-flex;
+      align-items: center;
+      block-size: var(--cw-line);
+      margin-inline-end: calc(-1 * var(--cw-cell));
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
       }
     }
 

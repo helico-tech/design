@@ -6,6 +6,6 @@ export const fieldFrameSpec = {
     size: ['md', 'xs', 'sm', 'lg'],
   },
   states: ['hover', 'focus', 'disabled', 'invalid', 'readonly'],
-  attributes: { kind: ['text', 'search', 'area', 'number'] },
+  attributes: { kind: ['text', 'search', 'area', 'number', 'tags'] },
   optional: ['kind'],
 } as const;

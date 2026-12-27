@@ -88,6 +88,28 @@ for (const design of designs) {
       await expect(focused).toHaveText('Aalscholver');
     });
 
+    test('read about the crew of a ship that the palette finds', async ({ page }) => {
+      await open(page, '/fleet', { design });
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.keyboard.type('eider');
+      await page.keyboard.press('Enter');
+      const details = page.getByRole('complementary', { name: 'Details of Eider' });
+      await expect(details.getByRole('meter', { name: 'Fuel' })).toBeVisible();
+      await details.getByRole('tab', { name: /^Now/ }).focus();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Enter');
+      await expect(details.getByRole('tabpanel', { name: /^Crew/ }).getByText('Captain')).toBeVisible();
+      await expect(details.getByRole('meter', { name: 'Fuel' })).toBeHidden();
+      await expect(details.getByRole('tabpanel')).toHaveCount(1);
+
+      // A command can ask a second question.
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.keyboard.type('show only');
+      await page.keyboard.press('Enter');
+      await page.getByRole('option', { name: 'Late' }).click();
+      await expect(table(page).getByRole('rowheader')).toHaveCount(5);
+    });
+
     for (const width of [320, 390]) {
       test(`works on a phone of ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 700 });

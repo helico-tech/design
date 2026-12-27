@@ -20,7 +20,7 @@ export const tableSpec = {
     // Of a row.
     tone: ['neutral', 'warning', 'danger'],
   },
-  states: ['hover', 'active', 'focus', 'selected', 'loading', 'struck'],
+  states: ['hover', 'active', 'focus', 'selected', 'loading', 'struck', 'open'],
   attributes: {
     'row-height': ['xs', 'sm', 'md', 'lg', 'xl'],
     // Of the whole table: what becomes of it in a narrow place, and whether it scrolls by itself.
@@ -39,6 +39,8 @@ export const tableSpec = {
     sorted: ['ascending', 'descending'],
     // Of a row that people can press.
     pressable: [],
+    // Of the row that its menu is about: the state `open`.
+    'popup-open': [],
   },
   optional: [
     'row-height',

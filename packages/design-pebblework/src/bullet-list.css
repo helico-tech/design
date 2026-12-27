@@ -1,0 +1,66 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='bullet-list'] {
+      gap: 6px 12px;
+
+      /* A list in an item stands close to its words. */
+      & [data-slot='bullet-list'] {
+        margin-block-start: 6px;
+      }
+    }
+
+    /* A small stone, no two the same way up. */
+    [data-slot='bullet-list-marker'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-marker='bullet'] > [data-slot='bullet-list-item'] > & {
+        align-self: start;
+        inline-size: 7px;
+        block-size: 7px;
+        margin-block-start: calc((1lh - 7px) / 2);
+        margin-inline-start: 4px;
+        border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%;
+        background: var(--ui-color-border-control);
+      }
+
+      [data-marker='bullet'] > [data-slot='bullet-list-item']:nth-child(even) > & {
+        rotate: 90deg;
+      }
+
+      [data-marker='number'] > [data-slot='bullet-list-item'] > & {
+        font-variant-numeric: tabular-nums;
+        font-weight: var(--ui-weight-strong);
+      }
+
+      [data-marker='check'] > [data-slot='bullet-list-item'] > & {
+        --pb-line: 3;
+
+        display: grid;
+        align-self: start;
+        place-items: center;
+        inline-size: 18px;
+        block-size: 18px;
+        margin-block-start: calc((1lh - 18px) / 2);
+        border-radius: 9px;
+        background: var(--ui-color-success-tint);
+        color: var(--ui-color-success-text);
+
+        > [data-slot='icon'] {
+          inline-size: 12px;
+          block-size: 12px;
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='bullet-list'][data-marker='bullet']
+        > [data-slot='bullet-list-item']
+        > [data-slot='bullet-list-marker'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

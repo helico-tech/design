@@ -1,0 +1,46 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='info-tip'] {
+      inline-size: 18px;
+      block-size: 18px;
+      margin-block: -2px;
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      &[data-popup-open] {
+        background: var(--ui-color-accent-tint);
+        color: var(--ui-color-accent-text);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='info-tip'][data-popup-open] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

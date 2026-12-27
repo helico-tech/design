@@ -1,0 +1,87 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='button-group'] {
+      gap: var(--ui-space-sm);
+      align-items: center;
+
+      &[data-orientation='vertical'] {
+        align-items: stretch;
+      }
+
+      /* The edges of two neighbours lie in the same pixel, so there is one line between them. */
+      &[data-attached] {
+        gap: 1px;
+        align-items: stretch;
+      }
+
+      > :is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+      }
+    }
+
+    [data-slot='button-group'][data-attached] > [data-slot] {
+      [data-orientation='horizontal'] > & {
+        &:not(:nth-child(1 of [data-slot])) {
+          border-start-start-radius: 0;
+          border-end-start-radius: 0;
+        }
+
+        &:not(:nth-last-child(1 of [data-slot])) {
+          border-start-end-radius: 0;
+          border-end-end-radius: 0;
+        }
+
+        /* The pointer targets meet on the line, so that none takes a press on the other. */
+        &:is([data-slot='button'], [data-slot='icon-button'])::after {
+          inset-inline: -1px;
+        }
+      }
+
+      [data-orientation='vertical'] > & {
+        &:not(:nth-child(1 of [data-slot])) {
+          border-start-start-radius: 0;
+          border-start-end-radius: 0;
+        }
+
+        &:not(:nth-last-child(1 of [data-slot])) {
+          border-end-start-radius: 0;
+          border-end-end-radius: 0;
+        }
+
+        &:is([data-slot='button'], [data-slot='icon-button'])::after {
+          inset-block: -1px;
+        }
+      }
+
+      /* Between two in blue there is no edge, so the second one brings a line. */
+      &[data-variant='primary']:not([data-disabled]) + &[data-variant='primary']:not([data-disabled]) {
+        border-color: color-mix(in srgb, var(--ui-color-on-accent) 40%, transparent) transparent transparent;
+
+        [data-orientation='horizontal'] > & {
+          border-color: transparent;
+          border-inline-start-color: color-mix(in srgb, var(--ui-color-on-accent) 40%, transparent);
+        }
+      }
+    }
+
+    /* A value between two buttons lies deeper than they do. */
+    [data-slot='button-group-text'] {
+      min-inline-size: 52px;
+      padding: 4px 10px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-raised);
+      box-shadow: var(--ui-shadow-control);
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (pointer: coarse) {
+      [data-slot='button-group'][data-attached][data-orientation='horizontal'] > [data-slot='icon-button'] {
+        min-inline-size: calc(var(--ui-target-size) - 1px);
+      }
+    }
+  }
+}

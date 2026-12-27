@@ -1,0 +1,111 @@
+/*
+ * The ground of everything that floats above the page, once: surface, edge, shadow and motion. `:where()` keeps it below the
+ * rules of the components, which add their own room and sizes, and may differ on purpose.
+ */
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    :where([data-layer='list'], [data-layer='panel']) {
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      outline: none;
+      transform-origin: var(--transform-origin);
+      transition:
+        opacity var(--ui-duration-fast) var(--ui-ease-standard),
+        scale var(--ui-duration-base) var(--pb-ease-spring);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        scale: 0.96 0.9;
+      }
+    }
+
+    :where([data-layer='modal']) {
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      outline: none;
+      transition:
+        opacity var(--ui-duration-fast) var(--ui-ease-standard),
+        transform var(--ui-duration-slow) var(--pb-ease-spring);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+      }
+
+      &:where([data-ending-style]) {
+        transition-duration: var(--ui-duration-fast);
+      }
+    }
+
+    :where([data-layer='drawer']) {
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-xl);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: translate var(--ui-duration-slow) var(--ui-ease-emphasized);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        translate: calc(100% + var(--ui-space-lg)) 0;
+
+        &:where([data-side='start']:dir(ltr), [data-side='end']:dir(rtl)) {
+          translate: calc(-1 * calc(100% + var(--ui-space-lg))) 0;
+        }
+
+        &:where([data-side='bottom']) {
+          translate: 0 calc(100% + var(--ui-space-lg));
+        }
+      }
+
+      /* It follows the finger at once. */
+      &:where([data-swiping]) {
+        transition: none;
+      }
+    }
+
+    :where([data-layer='note']) {
+      /* The other way round, as a tooltip. The public tokens change too, so that what stands in it is right. */
+      --ui-color-text-secondary: var(--ui-color-canvas);
+
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-text);
+      color: var(--ui-color-canvas);
+      outline: none;
+      transition:
+        opacity var(--ui-duration-fast) var(--ui-ease-standard),
+        translate var(--ui-duration-slow) var(--pb-ease-spring);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+
+      /* It comes from below, where it stands. */
+      &:where([data-starting-style]) {
+        translate: 0 24px;
+      }
+    }
+
+    :where([data-layer='backdrop']) {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='layer-arrow'] {
+      display: none;
+    }
+  }
+}

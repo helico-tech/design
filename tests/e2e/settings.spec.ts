@@ -27,6 +27,23 @@ for (const design of designs) {
       await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
     });
 
+    test('find a harbour in a long list, and read what a word means', async ({ page }) => {
+      await open(page, '/settings', { design });
+      const port = page.getByRole('combobox', { name: 'Home port' });
+      await expect(port).toHaveValue('Veldhaven');
+      await port.fill('krak');
+      await expect(page.getByRole('option')).toHaveCount(1);
+      await page.getByRole('option', { name: 'Kråkvik' }).click();
+      await expect(port).toHaveValue('Kråkvik');
+      await expect(page.getByText('Some changes are not saved')).toBeVisible();
+
+      await page.getByRole('navigation', { name: 'Settings' }).getByRole('button', { name: 'Crossings' }).click();
+      await page.getByRole('button', { name: /Warn the captain/ }).click();
+      await expect(page.getByText('The mean of the highest third of all waves.')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByText('The mean of the highest third of all waves.')).toBeHidden();
+    });
+
     test('a section with a button keeps what people typed until they save it', async ({ page }) => {
       await open(page, '/settings', { design, panel: 'messages' });
       const sidebar = page.getByRole('navigation', { name: 'Settings' });

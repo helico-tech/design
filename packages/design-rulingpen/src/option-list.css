@@ -1,0 +1,161 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The rows of a select: the hatched strip marks the row, the check at the end what is chosen. */
+    [data-slot='option-list'] {
+      padding: var(--ui-space-xs);
+      scroll-padding-block: 32px var(--ui-space-xs);
+      scrollbar-width: thin;
+
+      &:empty {
+        padding: 0;
+      }
+    }
+
+    [data-slot='option-group']:not(:first-child),
+    [data-slot='option'] + [data-slot='option-group'] {
+      margin-block-start: var(--ui-space-xs);
+      border-block-start: var(--rp-line-thin) solid var(--ui-color-separator);
+      padding-block-start: var(--ui-space-xs);
+    }
+
+    [data-slot='option-group-label'] {
+      padding-block: 6px 4px;
+      padding-inline: 20px 10px;
+      color: var(--ui-color-text-secondary);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking-capitals);
+      line-height: 16px;
+      text-transform: uppercase;
+    }
+
+    [data-slot='option'] {
+      position: relative;
+      gap: var(--ui-space-sm);
+      min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+      /* The icon stands on the first line, also in a tall row for a finger. */
+      padding-block: max(5px, (max(var(--ui-row-md), var(--ui-target-size)) - var(--ui-leading-ui-md)) / 2);
+      padding-inline: 20px 10px;
+
+      &[data-highlighted] {
+        outline: 1px solid var(--ui-color-border-control);
+        outline-offset: -1px;
+
+        &::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          inline-size: var(--rp-strip);
+          border-inline-end: 1px solid;
+          background: var(--rp-hatch);
+          color: var(--ui-color-border-control);
+          content: '';
+        }
+      }
+
+      &[data-selected] {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='option-indicator'] {
+      order: 2;
+    }
+
+    [data-slot='option-icon'] {
+      display: inline-flex;
+      flex: none;
+      align-self: flex-start;
+      align-items: center;
+      block-size: var(--ui-leading-ui-md);
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    /* All names start on one line, also the ones without a picture. */
+    [data-slot='option-list']:has([data-slot='option-icon'])
+      [data-slot='option']:not(:has(> [data-slot='option-icon']))
+      > [data-slot='option-text'] {
+      padding-inline-start: calc(var(--ui-icon-md) + var(--ui-space-sm));
+    }
+
+    [data-slot='option-label'] {
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+    }
+
+    [data-slot='option-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-disabled] & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='option-end'] {
+      gap: 3px;
+      padding-inline-start: var(--ui-space-sm);
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='option-status'] {
+      gap: var(--ui-space-sm);
+      padding: 13px 20px;
+      color: var(--ui-color-text-secondary);
+
+      &[data-loading] {
+        border-block-end: 1px dashed var(--rp-line-off);
+      }
+
+      &[data-failed] {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='option'][data-highlighted] {
+        --ui-color-border-control: HighlightText;
+
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        & :not([data-slot='highlight-mark']) {
+          color: inherit;
+        }
+      }
+
+      [data-slot='option'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

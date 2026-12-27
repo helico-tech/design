@@ -1,0 +1,46 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* The words of a page to read are as wide here as those of `Prose`, so that its title begins where they do. */
+    [data-slot='container'] {
+      --_side: 24px;
+      --_width: 1120px;
+
+      max-inline-size: calc(var(--_width) + 2 * var(--_side));
+      padding-inline: var(--_side);
+
+      &[data-width='prose'] {
+        --_width: 561px;
+      }
+
+      &[data-width='form'] {
+        --_width: 480px;
+      }
+
+      &[data-width='wide'] {
+        --_width: 1360px;
+      }
+
+      &[data-width='full'] {
+        max-inline-size: none;
+      }
+
+      &[data-padding='none'] {
+        --_side: 0px;
+      }
+
+      &[data-padding='lg'] {
+        --_side: 40px;
+      }
+
+      @media (width < 600px) {
+        --_side: 16px;
+
+        &[data-padding='lg'] {
+          --_side: 24px;
+        }
+      }
+    }
+  }
+}

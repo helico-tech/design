@@ -1,0 +1,95 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* In a sentence only other letters: a box would look like a field. A block is a framed cutting. */
+    [data-slot='code'] {
+      font-family: var(--ui-font-mono);
+      font-size: 0.93em;
+    }
+
+    [data-slot='code-block'] {
+      border: 1px solid var(--ui-color-border-control);
+      font-size: var(--ui-text-ui-sm);
+      line-height: 20px;
+    }
+
+    [data-slot='code-block-header'] {
+      gap: var(--ui-space-md);
+
+      [data-slot='code-block']:has([data-slot='code-block-title']) > & {
+        min-block-size: 36px;
+        padding-inline: 14px 4px;
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+
+      /* Beside the first line of the text. */
+      [data-slot='code-block']:not(:has([data-slot='code-block-title'])) > & {
+        padding: 6px;
+      }
+    }
+
+    [data-slot='code-block-title'] {
+      padding-block: 8px;
+      font-family: var(--rp-font-lettering);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+    }
+
+    [data-slot='code-block-body'] {
+      padding: 10px 14px;
+      font-family: var(--ui-font-mono);
+      scrollbar-width: thin;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* As in the tabs a broken line: there is more. The words stop before it, because the mask also cuts the ink for the line
+     * out of a strip. On paper nothing goes on. */
+    @media screen {
+      :is([data-slot='code-block-body'], [data-slot='prose'] :is(table, pre)):is(
+          [data-overflow-start],
+          [data-overflow-end]
+        ):not(:focus-visible, [data-look='focus']) {
+        --_left: 0px;
+        --_right: 0px;
+
+        background:
+          linear-gradient(currentcolor 0 0) 4px 0 / min(1px, var(--_left)) 100% no-repeat,
+          linear-gradient(currentcolor 0 0) calc(100% - 4px) 0 / min(1px, var(--_right)) 100% no-repeat;
+        mask:
+          linear-gradient(black 0 0) var(--_left) 0 / calc(100% - var(--_left) - var(--_right)) 100% no-repeat,
+          repeating-linear-gradient(black 0 4px, transparent 0 8px) 4px 0 / min(1px, var(--_left)) 100% no-repeat,
+          repeating-linear-gradient(black 0 4px, transparent 0 8px) calc(100% - 4px) 0 / min(1px, var(--_right)) 100%
+            no-repeat;
+
+        &:is([data-overflow-start]:dir(ltr), [data-overflow-end]:dir(rtl)) {
+          --_left: 12px;
+        }
+
+        &:is([data-overflow-end]:dir(ltr), [data-overflow-start]:dir(rtl)) {
+          --_right: 12px;
+        }
+      }
+    }
+
+    /* Forced colours paint a ground of their own under letters, and nothing of a strip of ink is left. */
+    @media screen and (forced-colors: active) {
+      :is([data-slot='code-block-body'], [data-slot='prose'] :is(table, pre)):is(
+          [data-overflow-start],
+          [data-overflow-end]
+        ):not(:focus-visible, [data-look='focus']) {
+        mask: none;
+
+        &[data-overflow-start] {
+          border-inline-start: 3px dashed CanvasText;
+        }
+
+        &[data-overflow-end] {
+          border-inline-end: 3px dashed CanvasText;
+        }
+      }
+    }
+  }
+}

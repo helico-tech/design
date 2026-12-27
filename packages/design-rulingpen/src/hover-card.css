@@ -1,0 +1,14 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A small detail. The leader line of `layer.css` says which name it is about. */
+    [data-slot='hover-card'] {
+      inline-size: max-content;
+      max-inline-size: min(320px, var(--available-width));
+    }
+
+    [data-slot='hover-card-body'] {
+      padding: 12px 14px;
+      scrollbar-width: thin;
+    }
+  }
+}

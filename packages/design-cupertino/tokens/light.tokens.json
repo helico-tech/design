@@ -1515,6 +1515,24 @@
         "hex": "#e7e7e7"
       }
     },
+    "popover-line": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0, 0],
+        "alpha": 0.17,
+        "hex": "#000000"
+      }
+    },
+    "site-bar": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1],
+        "alpha": 0.82,
+        "hex": "#ffffff"
+      }
+    },
     "panel-tint": {
       "$type": "color",
       "$value": {
@@ -3807,6 +3825,15 @@
       "$value": {
         "colorSpace": "srgb",
         "components": [0.9569, 0.9608, 0.9608]
+      }
+    },
+    "popover-shade": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0, 0],
+        "alpha": 0,
+        "hex": "#000000"
       }
     }
   }

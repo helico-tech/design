@@ -7,23 +7,6 @@
     [data-slot='menu'] {
       min-inline-size: 180px;
       padding: 3px;
-      border: 1px solid transparent;
-      border-radius: var(--ui-radius-lg);
-      background: var(--ui-color-overlay);
-      box-shadow: var(--ui-shadow-overlay);
-      color: var(--ui-color-text);
-      font-size: var(--ui-text-ui-md);
-      line-height: var(--ui-leading-ui-md);
-      outline: none;
-      transform-origin: var(--transform-origin);
-      transition:
-        opacity var(--ui-duration-fast) var(--ui-ease-standard),
-        scale var(--ui-duration-fast) var(--ui-ease-standard);
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-        scale: 0.98;
-      }
     }
 
     /* 4 px is the radius of the menu minus the space around the rows. */
@@ -40,7 +23,8 @@
         color: var(--ui-color-danger-text);
       }
 
-      &[data-highlighted] {
+      /* The row of a menu that is open beside it stays marked. */
+      &:is([data-highlighted], [data-popup-open]) {
         background: var(--ui-color-selected);
       }
 
@@ -88,6 +72,21 @@
       }
     }
 
+    [data-slot='menu-item-arrow'] {
+      display: inline-flex;
+      margin-inline: auto -2px;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
     [data-slot='menu-separator'] {
       block-size: 1px;
       margin-block: 3px;
@@ -111,7 +110,7 @@
         background: CanvasText;
       }
 
-      [data-slot='menu-item'][data-highlighted] {
+      [data-slot='menu-item']:is([data-highlighted], [data-popup-open]) {
         background: Highlight;
         color: HighlightText;
         forced-color-adjust: none;

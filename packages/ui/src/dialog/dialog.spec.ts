@@ -15,4 +15,6 @@ export const dialogSpec = {
   // Comes from the option of the design, so each design only knows its own.
   attributes: { presentation: ['center', 'sheet'] },
   optional: ['presentation'],
+  // The scrim of every layer is in `layer.css`.
+  structural: ['dialog-backdrop'],
 } as const;

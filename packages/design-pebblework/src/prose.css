@@ -1,0 +1,407 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A story on warm sand. Titles are large and heavy, words have room, and what is not a sentence lies on a stone. */
+    [data-slot='prose'] {
+      max-inline-size: 33em;
+      color: var(--ui-color-text);
+      font-family: var(--ui-font-reading);
+      font-size: calc(var(--ui-text-reading-md) * 1.0625);
+      line-height: 1.65;
+
+      &[data-size='sm'] {
+        font-size: var(--ui-text-ui-md);
+        line-height: 1.55;
+      }
+
+      &[data-size='lg'] {
+        font-size: calc(var(--ui-text-reading-md) * 1.1875);
+      }
+
+      &[data-measure='none'] {
+        max-inline-size: none;
+      }
+
+      > :first-child,
+      > :first-child > :first-child {
+        margin-block-start: 0;
+      }
+
+      > :last-child,
+      > :last-child > :last-child {
+        margin-block-end: 0;
+      }
+    }
+
+    /* The letters of a card or control are those of the app. Points under each other belong to the text. */
+    :where([data-slot='prose'] > [data-slot]:not([data-slot='bullet-list'])) {
+      font-family: var(--ui-font-ui);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    /* A paragraph brings space, a component does not. */
+    [data-slot='prose'] > [data-slot] + [data-slot] {
+      margin-block-start: 24px;
+    }
+
+    /* Only what has no component around it. The spaces are in the size of the words, so they grow with them. */
+    :where([data-slot='prose'] :not([data-slot], [data-slot='prose'] [data-slot] *)) {
+      &:is(h1, h2, h3, h4) {
+        font-weight: var(--ui-weight-strong);
+        text-wrap-style: balance;
+      }
+
+      &:is(h1) {
+        margin-block: 0 0.5em;
+        font-size: 2.75em;
+        letter-spacing: -0.025em;
+        line-height: 1.08;
+      }
+
+      &:is(h2) {
+        margin-block: 1.8em 0.5em;
+        font-size: 1.75em;
+        letter-spacing: -0.015em;
+        line-height: 1.2;
+      }
+
+      &:is(h3) {
+        margin-block: 1.8em 0.4em;
+        font-size: 1.25em;
+        letter-spacing: -0.005em;
+        line-height: 1.35;
+      }
+
+      &:is(h4) {
+        margin-block: 1.8em 0.3em;
+        font-size: 1em;
+        line-height: 1.5;
+      }
+
+      /* What follows a title belongs to it. */
+      &:is(h2) + :is(h3),
+      &:is(h3) + :is(h4) {
+        margin-block-start: 0.8em;
+      }
+
+      &:is(p, ul, ol, dl) {
+        margin-block: 1.1em;
+        text-wrap-style: pretty;
+      }
+
+      &:is(a) {
+        border-radius: 4px;
+        color: var(--ui-color-link);
+        text-decoration: underline 1px;
+        text-underline-offset: 0.2em;
+
+        &:hover {
+          text-decoration-thickness: 2px;
+        }
+
+        &:active {
+          background: var(--ui-color-active);
+        }
+
+        &:focus-visible {
+          outline: 3px solid var(--ui-color-focus);
+          outline-offset: 2px;
+        }
+      }
+
+      &:is(strong, b) {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &:is(ul, ol) {
+        padding-inline-start: 1.6em;
+      }
+
+      &:is(ul) {
+        list-style: none;
+      }
+
+      &:is(li) {
+        position: relative;
+        margin-block: 0.45em;
+
+        > :is(ul, ol) {
+          margin-block: 0.45em;
+        }
+
+        &::marker {
+          color: var(--ui-color-text-secondary);
+          font-variant-numeric: tabular-nums;
+          font-weight: var(--ui-weight-strong);
+        }
+      }
+
+      &:is(ul) > li::before {
+        position: absolute;
+        inset-block-start: calc((1lh - 0.45em) / 2);
+        inset-inline-start: -1.15em;
+        inline-size: 0.45em;
+        block-size: 0.45em;
+        border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%;
+        background: var(--ui-color-border-control);
+        content: '';
+      }
+
+      /* The words of somebody else: a large stone, and larger letters. */
+      &:is(blockquote) {
+        margin-block: 1.8em;
+        margin-inline: 0;
+        padding: 1.4em 1.75em 1.5em;
+        border-radius: var(--ui-radius-xl);
+        background: var(--ui-color-surface);
+        font-size: 1.25em;
+        font-weight: var(--ui-weight-medium);
+        letter-spacing: -0.005em;
+        line-height: 1.45;
+        text-wrap-style: pretty;
+
+        > :first-child {
+          margin-block-start: 0;
+        }
+
+        > :last-child {
+          margin-block-end: 0;
+        }
+
+        & cite {
+          color: var(--ui-color-text-secondary);
+          font-size: 0.8em;
+          font-style: normal;
+          font-weight: var(--ui-weight-regular);
+        }
+      }
+
+      /* Who said it. */
+      &:is(blockquote > footer) {
+        color: var(--ui-color-text-secondary);
+        font-size: 0.8em;
+        font-weight: var(--ui-weight-regular);
+      }
+
+      &:is(code) {
+        padding: 0.15em 0.4em;
+        border-radius: 6px;
+        background: var(--ui-color-active);
+        font-family: var(--ui-font-mono);
+        font-size: 0.875em;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+
+      &:is(pre) {
+        margin-block: 1.6em;
+        padding: 1.15em 1.4em;
+        border-radius: var(--ui-radius-lg);
+        background: color-mix(in srgb, var(--ui-color-text) 8%, transparent);
+        font-family: var(--ui-font-mono);
+        font-size: 0.8125em;
+        line-height: 1.65;
+        scrollbar-width: thin;
+
+        > code {
+          padding: 0;
+          background: none;
+          font-size: inherit;
+        }
+
+        &:focus-visible {
+          outline: 3px solid var(--ui-color-focus);
+          outline-offset: 2px;
+        }
+      }
+
+      &:is(kbd) {
+        display: inline-block;
+        min-inline-size: 1.6em;
+        padding-inline: 0.4em;
+        border-radius: 6px;
+        background: var(--ui-color-active);
+        font-family: var(--ui-font-ui);
+        font-size: 0.8125em;
+        font-weight: var(--ui-weight-medium);
+        line-height: 1.6;
+        text-align: center;
+      }
+
+      &:is(mark) {
+        border-radius: 4px;
+        background: var(--ui-color-accent-tint);
+        color: inherit;
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* Three pebbles: here one thing ends, and another begins. */
+      &:is(hr) {
+        block-size: 10px;
+        margin-block: 3em;
+        border: 0;
+        background:
+          radial-gradient(closest-side, currentcolor 96%, transparent) calc(50% - 24px) 60% / 9px 8px,
+          radial-gradient(closest-side, currentcolor 96%, transparent) 50% 50% / 12px 9px,
+          radial-gradient(closest-side, currentcolor 96%, transparent) calc(50% + 23px) 70% / 7px 7px;
+        background-repeat: no-repeat;
+        color: var(--ui-color-border-control);
+      }
+
+      &:is(img, video) {
+        display: block;
+        border-radius: var(--ui-radius-lg);
+      }
+
+      &:is(figure) {
+        margin-block: 2em;
+        margin-inline: 0;
+      }
+
+      &:is(figcaption) {
+        margin-block-start: 0.75em;
+        color: var(--ui-color-text-secondary);
+        font-size: 0.875em;
+        line-height: 1.45;
+        text-wrap-style: pretty;
+      }
+
+      /* A mosaic: the head, and the rows 2 px below it. No lines. */
+      &:is(table) {
+        inline-size: fit-content;
+        margin-block: 1.8em;
+        border-spacing: 0;
+        border-collapse: separate;
+        border-radius: var(--ui-radius-lg);
+        font-size: 0.9375em;
+        line-height: 1.45;
+        scrollbar-width: thin;
+
+        &:focus-visible {
+          outline: 3px solid var(--ui-color-focus);
+          outline-offset: 2px;
+        }
+      }
+
+      &:is(caption) {
+        padding-block-end: 0.7em;
+        color: var(--ui-color-text-secondary);
+        font-weight: var(--ui-weight-medium);
+        text-align: start;
+
+        /* It stays, so its first letters go out from under the sign that there is more. */
+        [data-overflow-start] > & {
+          padding-inline-start: 24px;
+        }
+      }
+
+      &:is(th, td) {
+        /* No column so narrow that a number and its unit part. */
+        min-inline-size: 5.5em;
+        padding: 0.7em 1em;
+        background: var(--ui-color-surface);
+        background-clip: padding-box;
+        font-variant-numeric: tabular-nums;
+        text-align: start;
+        vertical-align: top;
+
+        &:first-child {
+          padding-inline-start: 1.3em;
+        }
+
+        &:last-child {
+          padding-inline-end: 1.3em;
+        }
+      }
+
+      &:is(th) {
+        background-color: color-mix(in srgb, var(--ui-color-text) 6%, var(--ui-color-surface));
+        color: var(--ui-color-text-secondary);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &:is(thead) :is(th, td) {
+        border-block-end: var(--pb-gap) solid transparent;
+      }
+
+      &:is(tbody) > tr:not(:last-child) > :is(th, td) {
+        border-block-end: var(--pb-gap) solid transparent;
+      }
+
+      /* A note is small, and still something to press. */
+      &:is(sup, sub) {
+        font-size: 0.75em;
+        font-variant-numeric: tabular-nums;
+        line-height: 0;
+
+        > a {
+          padding: 0.1em 0.45em;
+          border-radius: 0.6em;
+          background: var(--ui-color-accent-tint);
+          font-weight: var(--ui-weight-strong);
+          text-decoration: none;
+        }
+      }
+
+      &:is(dt) {
+        margin-block-start: 1em;
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &:is(dd) {
+        margin-block: 0.15em 0;
+        margin-inline-start: 0;
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      :where([data-slot='prose'] :not([data-slot], [data-slot='prose'] [data-slot] *)) {
+        &:is(blockquote, pre) {
+          outline: 1px solid var(--ui-color-border);
+          outline-offset: -1px;
+        }
+
+        &:is(td) {
+          box-shadow: inset 0 -1px 0 0 var(--ui-color-separator);
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      :where([data-slot='prose'] :not([data-slot], [data-slot='prose'] [data-slot] *)) {
+        &:is(blockquote, pre, table) {
+          outline: 1px solid CanvasText;
+          outline-offset: -1px;
+        }
+
+        &:is(code, kbd):not(pre > code) {
+          outline: 1px solid CanvasText;
+        }
+
+        &:is(thead) :is(th, td),
+        &:is(tbody) > tr:not(:last-child) > :is(th, td) {
+          border-color: CanvasText;
+        }
+
+        &:is(hr) {
+          background: CanvasText;
+          block-size: 1px;
+        }
+
+        &:is(ul) > li::before {
+          background: CanvasText;
+          forced-color-adjust: none;
+        }
+
+        &:is(mark) {
+          background: Mark;
+          color: MarkText;
+          forced-color-adjust: none;
+        }
+      }
+    }
+  }
+}

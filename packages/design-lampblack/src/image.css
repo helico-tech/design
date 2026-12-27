@@ -1,0 +1,79 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='image'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='image-frame'] {
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-sunken);
+
+      /* A hair over the picture: a dark one has no edge on a dark page. */
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 1px var(--ui-color-border);
+        content: '';
+        pointer-events: none;
+      }
+
+      [data-flush] > & {
+        border-radius: 0;
+
+        &::after {
+          box-shadow: inset 0 -1px 0 0 var(--ui-color-separator);
+        }
+      }
+
+      /* At the top of a card it follows the corners of the card. */
+      [data-slot='card-body']:first-child > [data-flush]:first-child > & {
+        border-start-start-radius: var(--ui-radius-lg);
+        border-start-end-radius: var(--ui-radius-lg);
+      }
+
+      [data-loading] > & {
+        background: var(--lb-fill);
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='image-picture'] {
+      [data-loading] & {
+        color: transparent;
+      }
+
+      /* All of it shows, so the ground beside it is part of the picture. */
+      [data-fit='contain'] & {
+        padding: 10px;
+      }
+    }
+
+    [data-slot='image-fallback'] {
+      gap: 6px;
+      padding: 12px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-empty] & > [data-slot='icon'] {
+        flex: none;
+        inline-size: 20px;
+        block-size: 20px;
+      }
+    }
+
+    [data-slot='image-caption'] {
+      margin-block-start: 8px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+  }
+}

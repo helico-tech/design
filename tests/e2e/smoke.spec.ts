@@ -60,6 +60,12 @@ for (const design of designs) {
             return { left: inner!.left - outer!.left, right: outer!.right - inner!.right };
           });
           expect(space.left).toBeGreaterThan(space.right + 40);
+        } else if (await page.locator('[data-slot="site-shell"]').isVisible()) {
+          // The website has a header in place of a sidebar: the name stands at the right and the buttons at the left.
+          const brand = await page.locator('[data-slot="site-shell-brand"]').boundingBox();
+          const actions = await page.locator('[data-slot="site-shell-actions"]').boundingBox();
+          expect(brand!.x).toBeGreaterThan(640);
+          expect(actions!.x + actions!.width).toBeLessThan(brand!.x);
         } else {
           const sidebar = await page.locator('[data-slot="sidebar"]').first().boundingBox();
           expect(sidebar?.x).toBeGreaterThan(640);
@@ -70,7 +76,7 @@ for (const design of designs) {
       test(`page ${id} cuts nothing off a table between a phone and a large screen`, async ({ page }) => {
         await open(page, `/${id}`, { design });
         /* oxlint-disable no-await-in-loop -- There is one window. */
-        for (const width of [768, 860, 1024, 1100]) {
+        for (const width of [768, 860, 1024, 1100, 1280]) {
           await page.setViewportSize({ width, height: 800 });
           // The bars and the panels find their places in a few steps.
           await expect

@@ -9,6 +9,8 @@ export const cardSpec = {
     'card-actions',
     'card-body',
     'card-footer',
+    // Last for who listens, and at the top for who looks.
+    'card-media',
   ],
   axes: { variant: ['plain', 'raised', 'sunken'], padding: ['md', 'none', 'sm'] },
   states: ['hover', 'active', 'focus', 'selected'],

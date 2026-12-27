@@ -1,0 +1,19 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A ring says which thing the menu is about, as around a file. */
+    [data-slot='context-menu'] {
+      border-radius: var(--ui-radius-md);
+
+      &[data-popup-open] {
+        outline: 2px solid var(--ui-color-selection-cell);
+        outline-offset: 1px;
+
+        @media (forced-colors: active) {
+          outline-color: Highlight;
+        }
+      }
+    }
+  }
+}

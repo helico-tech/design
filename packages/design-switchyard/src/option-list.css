@@ -1,0 +1,161 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The rows of the choice list. */
+    [data-slot='option-list'] {
+      padding: 3px;
+      scroll-padding-block: 6px;
+      scrollbar-width: thin;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    [data-slot='option-group'] {
+      + :is([data-slot='option-group'], [data-slot='option']),
+      [data-slot='option'] + & {
+        margin-block-start: 3px;
+        border-block-start: 1px solid var(--ui-color-separator);
+        padding-block-start: 3px;
+      }
+    }
+
+    [data-slot='option-group-label'] {
+      padding: 6px var(--ui-space-sm) 4px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='option'] {
+      gap: var(--ui-space-sm);
+      min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+      padding: 5px var(--ui-space-sm);
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+
+      &[data-highlighted] {
+        background: var(--ui-color-selected);
+      }
+
+      &[data-selected] {
+        font-weight: var(--ui-weight-medium);
+      }
+
+      &[data-disabled] {
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+        background: none;
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* The mark stands at the end, where it does not push all names to the side. */
+    [data-slot='option-indicator'] {
+      order: 1;
+      color: var(--ui-color-accent-text);
+    }
+
+    [data-slot='option-icon'] {
+      display: inline-flex;
+      flex: none;
+      color: var(--ui-color-text-secondary);
+
+      > svg {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+        stroke-width: 1.75;
+      }
+
+      [data-highlighted] > & {
+        color: inherit;
+      }
+    }
+
+    /* All names start on one line, also the ones without a picture. */
+    [data-slot='option-list']:has([data-slot='option-icon'])
+      [data-slot='option']:not(:has(> [data-slot='option-icon']))
+      > [data-slot='option-text'] {
+      padding-inline-start: calc(var(--ui-icon-md) + var(--ui-space-sm));
+    }
+
+    [data-slot='option-label'] {
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='option-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='option-end'] {
+      gap: 3px;
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: 11px;
+      line-height: 15px;
+    }
+
+    /* Small caps of keys, as in `Kbd`. */
+    [data-slot='option-key'] {
+      min-inline-size: 17px;
+      padding-inline: 4px;
+      border: 1px solid var(--ui-color-border);
+      border-block-end-width: 2px;
+      border-radius: 3px;
+      background: var(--sy-control);
+      font-family: inherit;
+      text-align: center;
+    }
+
+    /* Below the rows, so that they stay where they are while a server looks for others. */
+    [data-slot='option-status'] {
+      order: 1;
+      gap: var(--ui-space-sm);
+      min-block-size: 40px;
+      padding: 8px 11px;
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+
+      [data-slot='option-list']:not(:empty) ~ &,
+      &:has(+ [data-slot='option-list']:not(:empty)) {
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      &[data-loading] > [data-slot='icon'] {
+        color: var(--ui-color-text-tertiary);
+      }
+
+      &[data-failed] {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='option'][data-highlighted]:not([data-disabled]) {
+        --ui-color-text-secondary: HighlightText;
+
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        > * {
+          color: inherit;
+        }
+
+        [data-slot='option-key'] {
+          background: none;
+          border-color: currentcolor;
+        }
+      }
+
+      [data-slot='option'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

@@ -1,0 +1,170 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /*
+     * A row of quiet stones, 2 px apart. The open one lets go of the row and is a full pill in lime. A SegmentedControl has a
+     * dark pill with a tick, so nobody takes one for the other.
+     */
+    [data-slot='tabs'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+
+      [data-density='compact'] & {
+        gap: 12px;
+      }
+    }
+
+    [data-slot='tabs-list'] {
+      gap: var(--pb-gap);
+      scroll-padding-inline: 32px;
+
+      /* Where there is more, the last stone goes under. */
+      &[data-overflow-start] {
+        --_from: 32px;
+      }
+
+      &[data-overflow-end] {
+        --_to: 32px;
+      }
+
+      &:is([data-overflow-start], [data-overflow-end]) {
+        mask: linear-gradient(to right, transparent, black var(--_from, 0px) calc(100% - var(--_to, 0px)), transparent);
+
+        &:dir(rtl) {
+          mask: linear-gradient(
+            to left,
+            transparent,
+            black var(--_from, 0px) calc(100% - var(--_to, 0px)),
+            transparent
+          );
+        }
+      }
+    }
+
+    [data-slot='tab'] {
+      --_h: var(--ui-control-md);
+      --_round: calc(var(--_h) * 0.5);
+      --_face: color-mix(in srgb, var(--ui-color-text) 7%, transparent);
+      --_veil: transparent;
+
+      gap: 8px;
+      min-block-size: max(var(--_h), var(--ui-target-size));
+      padding-inline: calc(var(--_h) * 0.4);
+      border: 1px solid transparent;
+      border-radius: var(--pb-radius-inner);
+      background:
+        linear-gradient(var(--_veil) 0 0) border-box,
+        var(--_face) border-box;
+      color: var(--ui-color-text-secondary);
+      /* In every state, so that the row does not move when another one opens. */
+      font-weight: var(--ui-weight-strong);
+      cursor: pointer;
+      outline: none;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:nth-child(1 of [data-slot='tab']) {
+        border-start-start-radius: var(--_round);
+        border-end-start-radius: var(--_round);
+      }
+
+      &:nth-last-child(1 of [data-slot='tab']) {
+        border-start-end-radius: var(--_round);
+        border-end-end-radius: var(--_round);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &[data-slot][data-selected] {
+        --_face: var(--ui-color-selection-focused);
+
+        border-radius: var(--_round);
+        color: var(--ui-color-on-selection-focused);
+      }
+
+      &[data-slot]:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-active);
+
+        border-radius: calc(var(--_h) * 0.2);
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      /* Inside, because the row cuts what is outside. */
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+
+      &[data-disabled] {
+        --_veil: transparent;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='tab-icon'] {
+      display: inline-flex;
+      margin-inline-start: -4px;
+
+      > svg {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+    }
+
+    /* @unstyled tab-label: the tab gives it its letters */
+
+    [data-slot='tab-count'] {
+      min-inline-size: 20px;
+      padding: 1px 6px;
+      border-radius: 9px;
+      background: var(--ui-color-active);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xs);
+      text-align: center;
+    }
+
+    [data-slot='tabs-panel'] {
+      border-radius: var(--ui-radius-sm);
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 4px;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      [data-slot='tab'][data-selected] {
+        box-shadow: inset 0 0 0 1px currentcolor;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='tab'] {
+        border-color: ButtonBorder;
+
+        &[data-slot][data-selected] {
+          border-color: Highlight;
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+  }
+}

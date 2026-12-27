@@ -2,10 +2,6 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    [data-slot='dialog-backdrop'] {
-      background: var(--ui-color-scrim);
-    }
-
     [data-slot='dialog-viewport'] {
       container: cw-dialog / inline-size;
       padding: var(--cw-line);
@@ -13,16 +9,8 @@
 
     /* The double line. An outline draws the outer one, so it takes no room and forced colours keep it. */
     [data-slot='dialog'] {
-      --_line: var(--ui-color-text);
-
       inline-size: min(64 * var(--cw-cell), 100%);
       max-block-size: 100%;
-      border: 1px solid var(--_line);
-      outline: 1px solid var(--_line);
-      outline-offset: 2px;
-      background: var(--ui-color-overlay);
-      box-shadow: 0 0 0 3px var(--ui-color-overlay);
-      color: var(--ui-color-text);
     }
 
     [data-slot='dialog'][data-size='sm'] {

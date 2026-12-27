@@ -269,6 +269,31 @@
       "text": "ui.color.text-secondary",
       "grounds": ["ui.color.surface", "ui.color.selected"],
       "minimum": 4.5
+    },
+    {
+      "text": "ui.color.selection-focused",
+      "grounds": ["ui.color.text"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text",
+      "grounds": ["ui.color.accent-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.text-secondary",
+      "grounds": ["ui.color.canvas", "ui.color.hover"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.accent-text",
+      "grounds": ["ui.color.accent-tint"],
+      "minimum": 4.5
+    },
+    {
+      "text": "ui.color.link",
+      "grounds": ["ui.color.accent-tint"],
+      "minimum": 4.5
     }
   ]
 }

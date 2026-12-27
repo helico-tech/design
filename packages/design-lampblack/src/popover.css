@@ -1,0 +1,64 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='popover'] {
+      inline-size: 300px;
+
+      &[data-size='sm'] {
+        inline-size: 224px;
+      }
+
+      &[data-size='lg'] {
+        inline-size: 400px;
+      }
+    }
+
+    [data-slot='popover-header'] {
+      flex: none;
+      padding: 11px 13px 0;
+
+      &:last-of-type {
+        padding-block-end: 12px;
+      }
+    }
+
+    [data-slot='popover-title'] {
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+      text-wrap-style: balance;
+    }
+
+    [data-slot='popover-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      &:not(:first-child) {
+        margin-block-start: 2px;
+      }
+    }
+
+    [data-slot='popover-body'] {
+      padding: 12px 13px 13px;
+      outline: none;
+
+      [data-slot='popover-header'] + & {
+        padding-block-start: 10px;
+      }
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-lg);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* No line above it: the buttons are pills, and say by themselves that the text is over. */
+    [data-slot='popover-footer'] {
+      flex: none;
+      gap: 6px;
+      padding: 0 11px 11px;
+    }
+  }
+}

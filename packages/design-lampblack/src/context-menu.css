@@ -1,0 +1,17 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* What the menu is about lights up as below the pointer, with a hair around it. */
+    [data-slot='context-menu'] {
+      border-radius: var(--ui-radius-md);
+
+      &[data-popup-open] {
+        outline: 1px solid var(--ui-color-border-control);
+        background: var(--ui-color-hover);
+
+        @media (forced-colors: active) {
+          outline: 2px solid Highlight;
+        }
+      }
+    }
+  }
+}

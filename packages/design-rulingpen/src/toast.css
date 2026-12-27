@@ -1,0 +1,122 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A note on the sheet, as a banner: a thin frame, a strip at its start, and words that are always ink. */
+    [data-slot='toast-viewport'] {
+      /* Above the title block, which people read to know where they are. */
+      inset-block-end: 118px;
+      inset-inline-end: 36px;
+      flex-direction: column-reverse;
+      gap: var(--ui-space-sm);
+      inline-size: 360px;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 6px;
+      }
+
+      @media (width <= 40rem) {
+        inset-inline: 12px;
+        inset-block-end: calc(50px + env(safe-area-inset-bottom));
+        inline-size: auto;
+      }
+    }
+
+    [data-slot='toast'] {
+      --_line: var(--ui-color-border-control);
+      --_mark: var(--ui-color-border-control);
+      /* The first line is 28px high. A button for a finger is higher, and stands 5px from the frame. */
+      --_pad: max(9px, (var(--ui-control-sm) - 28px) / 2 + 5px);
+
+      position: relative;
+      flex-wrap: wrap;
+      gap: calc(var(--ui-space-sm) + (var(--ui-control-sm) - 28px) / 2) var(--ui-space-sm);
+      padding-block: var(--_pad);
+      /* Room for the cross, which stays in its corner when the button goes to a line of its own. */
+      padding-inline: calc(var(--rp-strip) + 12px) calc(var(--ui-control-sm) + 18px);
+      border-color: var(--_line);
+      /* Paper around it keeps the drawing under it away from its frame. */
+      box-shadow: 0 0 0 4px var(--ui-color-surface);
+
+      &::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: var(--rp-strip);
+        border-inline-end: 1px solid var(--_line);
+        background: var(--rp-hatch);
+        color: var(--_mark);
+        content: '';
+      }
+
+      &[data-tone='neutral']::before {
+        background: none;
+      }
+
+      &:is([data-tone='info'], [data-loading])::before {
+        background: var(--rp-hatch);
+      }
+
+      /* Done: the strip is full of ink. */
+      &[data-tone='success']::before {
+        background: linear-gradient(currentColor 0 0);
+      }
+
+      /* Watch this: the frame stays ink, and the pencil marks its edge. */
+      &[data-tone='warning'] {
+        --_mark: var(--rp-pencil);
+      }
+
+      &[data-tone='danger'] {
+        --_line: var(--rp-pencil);
+        --_mark: var(--rp-pencil);
+
+        &::before {
+          background: var(--rp-hatch-dense);
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='toast-icon'] {
+      flex: none;
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      block-size: 28px;
+      color: var(--_mark);
+    }
+
+    [data-slot='toast-text'] {
+      flex-basis: 10em;
+    }
+
+    [data-slot='toast-title'] {
+      font-weight: var(--ui-weight-medium);
+      hyphens: auto;
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='toast-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='toast-action'] {
+      margin-block: calc((28px - var(--ui-control-sm)) / 2);
+      margin-inline-start: auto;
+    }
+
+    [data-slot='toast-close'] {
+      position: absolute;
+      /* In the middle of the first line, however large it is for a finger. */
+      inset-block-start: calc(var(--_pad) + 14px - var(--ui-control-sm) / 2);
+      inset-inline-end: 10px;
+    }
+  }
+}

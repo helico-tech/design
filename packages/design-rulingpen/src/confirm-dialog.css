@@ -1,20 +1,10 @@
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
-    [data-slot='confirm-dialog-backdrop'] {
-      background: var(--ui-color-scrim);
-      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-      }
-    }
-
     [data-slot='confirm-dialog-viewport'] {
       container: rp-confirm / inline-size;
     }
 
     [data-slot='confirm-dialog'] {
-      --rp-ground: var(--ui-color-overlay);
       --_mark: var(--ui-color-border-control);
 
       display: grid;
@@ -24,15 +14,6 @@
       max-block-size: calc(100% - 2 * var(--ui-space-xl));
       padding: 20px;
       overflow: hidden auto;
-      border: var(--rp-line-strong) solid var(--ui-color-border-control);
-      background: var(--ui-color-overlay);
-      color: var(--ui-color-text);
-      outline: none;
-      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-      }
 
       /* What will be lost is marked along the whole edge, in red pencil. */
       &[data-tone='danger'] {

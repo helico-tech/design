@@ -229,5 +229,39 @@
     [data-slot='field-frame'][data-kind='area'][data-appearance='chip'] {
       border-radius: var(--ui-radius-md);
     }
+
+    /* With a list to choose from. The parts in it bring no air of their own. */
+    [data-slot='field-frame']:has(> [data-slot='combobox-trigger']) {
+      padding-inline: var(--_inset) 4px;
+    }
+
+    /* It grows with the names in it. */
+    [data-slot='field-frame'][data-kind='tags'][data-appearance][data-size] {
+      block-size: auto;
+      min-block-size: var(--ui-control-md);
+      padding-block: 3px;
+
+      &:has([data-slot='combobox-chip']) {
+        padding-inline-start: 3px;
+      }
+
+      &[data-size='xs'] {
+        min-block-size: var(--ui-control-xs);
+        padding-block: 1px;
+      }
+
+      &[data-size='sm'] {
+        min-block-size: var(--ui-control-sm);
+        padding-block: 2px;
+      }
+
+      &[data-size='lg'] {
+        min-block-size: var(--ui-control-lg);
+      }
+    }
+
+    [data-slot='field-frame'][data-kind='tags'][data-appearance='chip'] {
+      border-radius: 14px;
+    }
   }
 }

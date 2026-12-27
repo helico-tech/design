@@ -65,6 +65,56 @@ for (const design of designs) {
       await question.getByRole('button', { name: 'Cancel crossing' }).click();
       await expect(question).toBeHidden();
       await expect(page.getByText('Cancelled crossings cannot be changed.')).toBeVisible();
+
+      // It was a mistake.
+      const message = page.getByRole('region', { name: 'Messages' }).getByText('23:55 Sundholm is cancelled');
+      await expect(message).toBeVisible();
+      await page.getByRole('button', { name: 'Undo', exact: true }).click();
+      await expect(page.getByText('Cancelled crossings cannot be changed.')).toBeHidden();
+      await expect(message).toBeHidden();
+    });
+
+    test('do it with the palette, or with the menu of a row', async ({ page }) => {
+      await open(page, '/departures', { design });
+      await page.keyboard.press('ControlOrMeta+k');
+      const palette = page.getByRole('dialog');
+      await expect(palette.getByRole('combobox')).toBeFocused();
+      await page.keyboard.type('open 20:30');
+      await expect(palette.getByRole('option')).toHaveCount(1);
+      await page.keyboard.press('Enter');
+      await expect(palette).toBeHidden();
+      await expect(page.getByRole('heading', { level: 1, name: '20:30 Lisse aan Zee' })).toBeVisible();
+
+      const table = page.getByRole('table', { name: 'Crossings today' });
+      await table.getByText('Boarding').click({ button: 'right' });
+      await page.getByRole('menuitem', { name: 'Cancel crossing' }).click();
+      // The question is about the row with the menu, and not about the one that is open.
+      const question = page.getByRole('alertdialog', { name: 'Cancel the 16:15 to Oosterbaai?' });
+      await question.getByRole('button', { name: 'Cancel crossing' }).click();
+      await expect(table.getByRole('row', { name: /16:15/ })).toContainText('Cancelled');
+      await expect(page.getByRole('heading', { level: 1, name: '20:30 Lisse aan Zee' })).toBeVisible();
+      await table.getByRole('row', { name: /16:15/ }).getByText('Oosterbaai').click({ button: 'right' });
+      await expect(page.getByRole('menuitem', { name: 'Cancel crossing' })).toHaveAttribute('aria-disabled', 'true');
+      await page.keyboard.press('Escape');
+
+      // Another page takes the messages of this one away.
+      await expect(page.getByText('16:15 Oosterbaai is cancelled')).toBeVisible();
+      await page.keyboard.press('ControlOrMeta+k');
+      await page.keyboard.type('fleet');
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('heading', { level: 1, name: 'Fleet' })).toBeVisible();
+      await expect(page.getByText('16:15 Oosterbaai is cancelled')).toBeHidden();
+    });
+
+    test('the name of a ship shows what it is doing, and leads to the fleet', async ({ page }) => {
+      await open(page, '/departures', { design });
+      const link = page.getByRole('complementary', { name: 'Crossing details' }).getByRole('link');
+      const name = (await link.textContent())!;
+      await link.hover();
+      await expect(page.locator('[data-slot="hover-card"]')).toContainText(name);
+      await link.click();
+      await expect(page).toHaveURL(/\/fleet\?.*ship=/);
+      await expect(page.getByRole('complementary', { name: `Details of ${name}` })).toBeVisible();
     });
 
     test('two extra crossings at the same time to the same place are two crossings', async ({ page }) => {

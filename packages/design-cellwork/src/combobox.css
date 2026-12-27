@@ -1,0 +1,158 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* @unstyled combobox-input disabled: the frame around it is off, and beside tags it has no words */
+    [data-slot='combobox-input'] {
+      min-block-size: calc(var(--cw-line) - 2px);
+      outline: none;
+
+      &:disabled {
+        color: inherit;
+        cursor: default;
+      }
+    }
+
+    /* Signs of two cells at the end. The place to press is larger than what one sees. */
+    [data-slot='combobox-clear'],
+    [data-slot='combobox-trigger'] {
+      margin-block: calc((var(--cw-line) - var(--ui-target-size)) / 2 - 1px);
+      margin-inline: calc((2 * var(--cw-cell) - var(--ui-target-size)) / 2);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: calc(2 * var(--cw-cell));
+        block-size: calc(var(--cw-line) - 4px);
+      }
+
+      &:is(:hover, [data-look='hover']) > [data-slot='icon'] {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) > [data-slot='icon'] {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is([data-disabled], :disabled) {
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='combobox-clear'] {
+      margin-inline-start: calc((2 * var(--cw-cell) - var(--ui-target-size)) / 2 + var(--cw-cell));
+    }
+
+    [data-slot='combobox-trigger'] {
+      margin-inline-end: calc((2 * var(--cw-cell) - var(--ui-target-size)) / 2 - var(--cw-cell));
+
+      &[data-popup-open] > [data-slot='icon'] {
+        rotate: 180deg;
+      }
+    }
+
+    /* Half a line between two rows of tags, and nothing between them in a small field. */
+    [data-slot='combobox-chips'] {
+      gap: var(--cw-half) var(--cw-cell);
+      /* The line of a text field is counted with one of the frame, above and below. */
+      margin-block: -1px;
+
+      &[data-size='xs'] {
+        gap: 0 calc(var(--cw-cell) - 1px);
+      }
+
+      &[data-size='sm'] {
+        row-gap: 0;
+      }
+
+      &[data-size='lg'] {
+        column-gap: calc(2 * var(--cw-cell));
+      }
+
+      @media (pointer: coarse) {
+        row-gap: var(--cw-half);
+      }
+    }
+
+    /* As a tag: a word on the second ground, two pixels lower than its line, so that rows of them do not touch. */
+    [data-slot='combobox-chip'] {
+      background: linear-gradient(var(--ui-color-sunken) 0 0) center / 100% calc(100% - 2px) no-repeat;
+      /* Whole cells, and beside the longest one there is still room for the cursor. */
+      max-inline-size: calc(100% - 3 * var(--cw-cell));
+      line-height: var(--cw-line);
+      cursor: default;
+      outline: none;
+
+      &:is(:focus, :focus-visible, [data-look='focus']) {
+        z-index: 1;
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+        outline: 2px solid var(--ui-color-accent);
+        --ui-color-text-secondary: var(--cw-rev-secondary);
+      }
+
+      &[data-disabled] {
+        background: none;
+        outline: 1px dotted var(--ui-color-text-disabled);
+        outline-offset: -1px;
+      }
+
+      @media (forced-colors: active) {
+        &:not(:focus, [data-look='focus']) {
+          outline: 1px solid;
+          outline-offset: -1px;
+        }
+      }
+    }
+
+    [data-slot='combobox-chip-label'] {
+      padding-inline: var(--cw-cell);
+    }
+
+    [data-slot='combobox-chip-remove'] {
+      margin-inline: calc((3 * var(--cw-cell) - var(--ui-target-size)) / 2 - var(--cw-cell))
+        calc((3 * var(--cw-cell) - var(--ui-target-size)) / 2);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: calc(2 * var(--cw-cell));
+        block-size: 16px;
+        padding: 2px;
+      }
+
+      &:is(:hover, [data-look='hover']) > [data-slot='icon'] {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-danger-text);
+      }
+
+      &:is(:active, [data-look='active']) > [data-slot='icon'] {
+        background: var(--ui-color-danger);
+        color: var(--ui-color-on-danger);
+      }
+    }
+
+    /* It hangs on the field, as the list of a select. */
+    [data-slot='combobox-popup'] {
+      max-inline-size: var(--available-width);
+
+      &[data-side='bottom'] {
+        margin-block-start: -4px;
+        border-block-start: 0;
+      }
+
+      &[data-side='top'] {
+        margin-block-end: calc(var(--cw-half) - 4px);
+      }
+
+      &:is([data-size='xs'], [data-size='sm']) > [data-slot='option-list'] {
+        padding-block: 0;
+      }
+    }
+  }
+}

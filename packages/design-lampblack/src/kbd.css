@@ -1,0 +1,42 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Tiny caps, one for each key. */
+    [data-slot='kbd'] {
+      position: relative;
+      /* In the middle of the capitals and not of the small letters. */
+      inset-block-start: -0.08em;
+      vertical-align: middle;
+
+      > [aria-hidden] {
+        display: inline-flex;
+        gap: 2px;
+      }
+    }
+
+    [data-slot='kbd-key'] {
+      display: inline-flex;
+      justify-content: center;
+      min-inline-size: 20px;
+      padding-inline: 4px;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-sm);
+      background: var(--lb-fill);
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-ui);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: 18px;
+
+      [data-size='sm'] & {
+        min-inline-size: 16px;
+        padding-inline: 3px;
+        font-size: var(--ui-text-ui-xs);
+        line-height: 14px;
+      }
+
+      > [data-slot='icon'] {
+        align-self: center;
+      }
+    }
+  }
+}

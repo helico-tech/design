@@ -13,6 +13,8 @@ import {
   Field,
   FormattedNumber,
   FormSection,
+  MenuItem,
+  MenuSeparator,
   Meter,
   RelativeTime,
   Select,
@@ -28,13 +30,26 @@ import {
   type TableColumn,
   Text,
   TextField,
+  toast,
   type Tone,
   Toolbar,
   ToolbarButton,
   ToolbarGroup,
   ToolbarSeparator,
 } from '@helico-tech/ui';
-import { Anchor, ArrowDownUp, CalendarX2, Megaphone, Plus, Printer, Ship, TriangleAlert, Waves } from 'lucide-react';
+import {
+  Anchor,
+  ArrowDownUp,
+  CalendarX2,
+  List,
+  ListTree,
+  Megaphone,
+  Plus,
+  Printer,
+  Ship,
+  TriangleAlert,
+  Waves,
+} from 'lucide-react';
 import * as React from 'react';
 import { flushSync } from 'react-dom';
 import {
@@ -51,6 +66,8 @@ import {
 import { plainWords } from '../data/plain-words';
 import { useQueryState, useShowcase } from '../settings';
 import { AccountMenu } from './parts/account';
+import { Palette } from './parts/palette';
+import { ShipLink } from './parts/ship-link';
 import { useNarrow } from './parts/use-narrow';
 
 const options = (names: readonly string[]): { value: string; label: string }[] =>
@@ -87,6 +104,8 @@ function CrossingStatusIcon({ crossing: { status, delay } }: { crossing: Crossin
 
 const shipOf = ({ ship }: Crossing): { passengers: number; cars: number } =>
   ships.find(({ name }) => name === ship) ?? { passengers: 0, cars: 0 };
+/** Nobody can change it any more. */
+const isFinal = ({ status }: Crossing): boolean => status === 'cancelled' || status === 'departed';
 const idOf = ({ id }: Crossing): string => id;
 
 /** All times are those of the harbour, so none of them is moved to the zone of the reader. */
@@ -170,7 +189,7 @@ function CrossingDetails({ crossing }: { crossing: Crossing }): React.ReactEleme
       <Collapsible title="On the bridge" defaultOpen>
         <DescriptionList
           items={[
-            { label: 'Ship', value: crossing.ship },
+            { label: 'Ship', value: <ShipLink name={crossing.ship} /> },
             { label: 'Captain', value: <bdi>{crossing.captain}</bdi> },
             { label: 'Wind', value: 'Force 5, south-west' },
           ]}
@@ -190,7 +209,7 @@ function CrossingForm({
   const [draft, setDraft] = React.useState(crossing);
   const change = (part: Partial<Crossing>): void => setDraft({ ...draft, ...part });
   const changed = JSON.stringify(draft) !== JSON.stringify(crossing);
-  const locked = crossing.status === 'cancelled' || crossing.status === 'departed';
+  const locked = isFinal(crossing);
   const badDelay = !/^\d{1,3}$/.test(String(draft.delay));
   return (
     <Stack gap="xl">
@@ -370,7 +389,10 @@ export default function Departures(): React.ReactElement {
   const [inspectorOpen, setInspectorOpen] = React.useState(true);
   const [stormSeen, setStormSeen] = React.useState(false);
   const [adding, setAdding] = React.useState(false);
+  // It stays the same while the question moves away.
+  const [doubted, setDoubted] = React.useState<Crossing>();
   const [cancelling, setCancelling] = React.useState(false);
+  const [searching, setSearching] = React.useState(false);
   // The crossings that were open, for back and forward.
   const [trail, setTrail] = React.useState({ ids: [openId], index: 0 });
 
@@ -398,7 +420,47 @@ export default function Departures(): React.ReactElement {
     flushSync(() => setInspectorOpen(false));
     setInspectorOpen(true);
   };
-  const replace = (next: Crossing): void => setAll(all.map((one) => (one.id === next.id ? { ...next } : one)));
+  // Also from a message that is older than the last change.
+  const replace = (next: Crossing): void =>
+    setAll((before) => before.map((one) => (one.id === next.id ? { ...next } : one)));
+  const askToCancel = (one: Crossing): void => {
+    setDoubted(one);
+    setCancelling(true);
+  };
+  const cancel = (one: Crossing): void => {
+    replace({ ...one, status: 'cancelled', delay: 0 });
+    toast(`${nameOf(one)} is cancelled`, {
+      description: `${one.passengers} passengers get a message in a minute.`,
+      action: { label: 'Undo', onClick: () => replace(one) },
+    });
+  };
+  /** The same as in the bars and the page, for people who know that it is there. */
+  const menuOf = (one: Crossing): React.ReactElement => (
+    <>
+      <MenuItem
+        icon={<List />}
+        onClick={() => {
+          open(one.id);
+          showDetails();
+        }}
+      >
+        Show details
+      </MenuItem>
+      <MenuItem
+        icon={<ListTree />}
+        onClick={() => {
+          open(one.id);
+          setView('log');
+        }}
+      >
+        Read the log
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem icon={<CalendarX2 />} tone="danger" disabled={isFinal(one)} onClick={() => askToCancel(one)}>
+        Cancel crossing…
+      </MenuItem>
+    </>
+  );
 
   return (
     <AppShell
@@ -420,7 +482,7 @@ export default function Departures(): React.ReactElement {
           onValueChange={setQuery}
         />
       }
-      account={<AccountMenu app="departures" />}
+      account={<AccountMenu app="departures" onCommands={() => setSearching(true)} />}
       actions={
         <>
           <ToolbarButton icon={<Printer />} shortcut="⌘P" onClick={() => window.print()}>
@@ -429,8 +491,8 @@ export default function Departures(): React.ReactElement {
           <ToolbarButton
             icon={<CalendarX2 />}
             tone="danger"
-            disabled={crossing.status === 'cancelled' || crossing.status === 'departed'}
-            onClick={() => setCancelling(true)}
+            disabled={isFinal(crossing)}
+            onClick={() => askToCancel(crossing)}
           >
             Cancel crossing
           </ToolbarButton>
@@ -475,6 +537,7 @@ export default function Departures(): React.ReactElement {
                 badge={one.status === 'delayed' ? `+${one.delay}` : undefined}
                 tone={sidebarTones[one.status]}
                 struck={one.status === 'cancelled' ? statuses.cancelled.text : undefined}
+                menu={menuOf(one)}
                 onClick={() => open(one.id)}
               >
                 {nameOf(one)}
@@ -527,6 +590,7 @@ export default function Departures(): React.ReactElement {
                 open(id);
                 if (narrow) showDetails();
               }}
+              rowMenu={menuOf}
               selected={crossing.id}
               rowStatus={rowStatus}
               empty={
@@ -555,11 +619,52 @@ export default function Departures(): React.ReactElement {
         onOpenChange={setCancelling}
         tone="danger"
         icon={<CalendarX2 />}
-        title={`Cancel the ${crossing.time} to ${crossing.to}?`}
-        description={`All ${crossing.passengers} passengers get a message and their money back. You cannot undo this.`}
+        title={doubted && `Cancel the ${doubted.time} to ${doubted.to}?`}
+        description={doubted && `All ${doubted.passengers} passengers get a message and their money back.`}
         confirmText="Cancel crossing"
         cancelText="Keep it"
-        onConfirm={() => replace({ ...crossing, status: 'cancelled', delay: 0 })}
+        onConfirm={() => doubted && cancel(doubted)}
+      />
+      <Palette
+        app="departures"
+        open={searching}
+        onOpenChange={setSearching}
+        commands={[
+          {
+            label: 'This crossing',
+            options: [
+              {
+                id: 'cancel',
+                label: `Cancel the ${nameOf(crossing)}`,
+                icon: <CalendarX2 />,
+                disabled: isFinal(crossing),
+                onSelect: () => askToCancel(crossing),
+              },
+              {
+                id: 'view',
+                label: view === 'log' ? 'Show the plan' : 'Read the log',
+                icon: <ListTree />,
+                onSelect: () => setView(view === 'log' ? 'plan' : 'log'),
+              },
+              { id: 'details', label: 'Show details', icon: <List />, onSelect: showDetails },
+              { id: 'print', label: 'Print', icon: <Printer />, keys: 'Mod+P', onSelect: () => window.print() },
+            ],
+          },
+          {
+            label: 'Crossings',
+            options: [
+              { id: 'add', label: 'Add crossing', icon: <Plus />, onSelect: () => setAdding(true) },
+              ...all.map((one) => ({
+                id: `open-${one.id}`,
+                label: `Open ${nameOf(one)}`,
+                description: describe(one),
+                keywords: [one.ship],
+                icon: <Ship />,
+                onSelect: () => open(one.id),
+              })),
+            ],
+          },
+        ]}
       />
     </AppShell>
   );
