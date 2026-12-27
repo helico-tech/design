@@ -118,6 +118,23 @@
       [data-slot='data-table'] > [data-narrow='blocks'] [data-slot='table-row'][data-selected] > [data-frozen] {
         position: static;
       }
+
+      /* The whole stone has the mark, because its cells have no ground here. */
+      [data-slot='data-table'] > [data-narrow='blocks'] > * > [data-slot='table-body'] > tr[data-slot][data-current] {
+        background:
+          linear-gradient(var(--ui-color-accent) 0 0) left 4px center / 4px 50% no-repeat,
+          var(--_pill, linear-gradient(var(--_veil, transparent) 0 0) var(--_ground));
+
+        &:dir(rtl) {
+          background-position:
+            right 4px center,
+            0 0;
+        }
+
+        @media (forced-colors: active) {
+          border-inline-start: 6px solid CanvasText;
+        }
+      }
     }
 
     /* Each cell draws its part: a ring of the row would go below the columns that stay. */
