@@ -46,7 +46,7 @@ import * as React from 'react';
 import { flushSync } from 'react-dom';
 import { crew, ports, ships as ferries, today } from '../data/ferries';
 import { fleet, type FleetShip, isDue, needsHelp } from '../data/fleet';
-import { euros } from '../data/formats';
+import { wholeEuros } from '../data/formats';
 import { pause } from '../data/pause';
 import { plainWords } from '../data/plain-words';
 import { followLink, useQueryState, useShowcase } from '../settings';
@@ -68,7 +68,6 @@ const groups: readonly { id: string; name: string; icon: React.ReactElement; has
   { id: 'retired', name: 'Out of service', icon: <CircleSlash />, has: ({ state }) => state === 'retired' },
 ];
 
-const wholeEuros: Intl.NumberFormatOptions = { ...euros, maximumFractionDigits: 0 };
 /** The year only when it is not the one of today, which leaves the columns their room. */
 const shortDay = (day: string): Intl.DateTimeFormatOptions => ({
   day: 'numeric',

@@ -1788,6 +1788,11 @@
     min-inline-size: 0;
     gap: var(--ui-space-2xs) var(--ui-space-sm);
 
+    /* Below the chart: only as high as its words, or a chart that fills its place has no room left. */
+    [data-slot='chart'] > & {
+      flex: none;
+    }
+
     > li {
       display: flex;
       max-inline-size: 100%;

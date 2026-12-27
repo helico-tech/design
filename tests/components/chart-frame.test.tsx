@@ -333,11 +333,11 @@ describe('ChartFrame', () => {
     expect(slot('chart-header').textContent).toBe('Low to high');
   });
 
-  test('takes the height of what is around it', async () => {
+  test.each(['top', 'bottom'] as const)('takes the height of what is around it, with the names at the %s', async (at) => {
     await renderIn(
       one,
       <div style={{ height: 500, display: 'flex' }}>
-        <Chart height="fill" />
+        <Chart height="fill" legend={at} />
       </div>,
     );
     slot('chart').parentElement!.style.display = 'flex';
