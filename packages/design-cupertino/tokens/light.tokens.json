@@ -1668,6 +1668,15 @@
         "hex": "#0066eb"
       }
     },
+    "faithful-link": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0.4078, 0.8549],
+        "alpha": 1,
+        "hex": "#0068da"
+      }
+    },
     "faithful-secondary": {
       "$type": "color",
       "$value": {

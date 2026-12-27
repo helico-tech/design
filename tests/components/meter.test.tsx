@@ -15,6 +15,11 @@ describe.each(designs)('Meter in $id', (design) => {
     expect(slot('meter-value').textContent).toBe('1.512 van 2.640');
   });
 
+  test('without a number the line takes the whole width', async () => {
+    await renderIn(design, <Meter aria-label="Sending" value={40} showValue="none" style={{ inlineSize: 180 }} />);
+    expect(slot('meter-track').getBoundingClientRect().width).toBeCloseTo(180, 0);
+  });
+
   test('people see the label', async () => {
     await renderIn(design, <Meter label="Passengers" value={3} />);
     expect(getComputedStyle(slot('meter-label')).clipPath).toBe('none');

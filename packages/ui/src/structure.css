@@ -1726,6 +1726,13 @@
     min-inline-size: 0;
   }
 
+  /* No number beside it, so no room for one. */
+  :is([data-slot='meter-track'], [data-slot='progress-track']):not(
+    :has(~ :is([data-slot='meter-value'], [data-slot='progress-value']))
+  ) {
+    grid-column: 1 / -1;
+  }
+
   [data-slot='meter-indicator'],
   [data-slot='progress-indicator'] {
     block-size: 100%;

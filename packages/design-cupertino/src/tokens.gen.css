@@ -58,6 +58,7 @@
     --cup-faithful-focus: light-dark(rgb(0 103 244 / 0.498), rgb(26 169 255 / 0.498));
     --cup-faithful-from: light-dark(#2891ff, #1769e6);
     --cup-faithful-inactive: light-dark(#b0b0b0, #686868);
+    --cup-faithful-link: light-dark(#0068da, #419cff);
     --cup-faithful-placeholder: light-dark(rgb(0 0 0 / 0.259), rgb(255 255 255 / 0.247));
     --cup-faithful-press-from: light-dark(#147deb, #24a0f3);
     --cup-faithful-press-to: light-dark(#0066eb, #1f92e5);
@@ -187,7 +188,7 @@
     --ui-color-selection-focused: light-dark(#0064e1, #0059d1);
     --ui-color-selection-range: light-dark(rgb(0 100 225 / 0.12), rgb(65 156 255 / 0.2));
     --ui-color-selection-unfocused: light-dark(#dcdcdc, #464646);
-    --ui-color-separator: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
+    --ui-color-separator: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
     --ui-color-sidebar: light-dark(#e6e6e6, #2a2a2a);
     --ui-color-success: light-dark(#1f7a33, #32d74b);
     --ui-color-success-text: light-dark(#17662a, #4ade63);
@@ -309,6 +310,7 @@
     --cup-switch-on-from: light-dark(#0279fa, #156ecd);
     --cup-switch-on-to: light-dark(#258efb, #177ae4);
     --ui-color-focus: light-dark(rgb(0 103 244 / 0.498), rgb(26 169 255 / 0.498));
+    --ui-color-link: light-dark(#0068da, #419cff);
     --ui-color-text-placeholder: light-dark(rgb(0 0 0 / 0.259), rgb(255 255 255 / 0.247));
     --ui-color-text-secondary: light-dark(rgb(0 0 0 / 0.498), rgb(255 255 255 / 0.549));
     --ui-text-ui-xs: 9px;

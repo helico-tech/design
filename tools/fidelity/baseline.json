@@ -1,4 +1,15 @@
 {
+  "dark/box.separator.regular.normal": {
+    "ref": "cd88f1fc4723d188",
+    "score": 94.64,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.15,
+      "detail": 0.34,
+      "edge": 0
+    }
+  },
   "dark/button.default.large.normal": {
     "ref": "31cca975e861cf23",
     "score": 84.81,
@@ -373,6 +384,17 @@
       "edge": 0
     }
   },
+  "dark/label.link.regular.normal": {
+    "ref": "aa4d0016a6c949d1",
+    "score": 97.32,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.08,
+      "detail": 0.22,
+      "edge": 0
+    }
+  },
   "dark/label.secondary.regular.normal": {
     "ref": "8d77b848a2b60341",
     "score": 97.25,
@@ -415,6 +437,28 @@
       "fill": 0.06,
       "detail": 0.1,
       "edge": 0.03
+    }
+  },
+  "dark/progressBar.determinate.regular.normal": {
+    "ref": "bb17055ac20cf252",
+    "score": 86.09,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.14,
+      "detail": 0.57,
+      "edge": 0.06
+    }
+  },
+  "dark/progressBar.determinate.small.normal": {
+    "ref": "bad94cb64f7ed462",
+    "score": 94,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.12,
+      "detail": 0.37,
+      "edge": 0.01
     }
   },
   "dark/radio.default.regular.focused": {
@@ -758,6 +802,28 @@
       "edge": 0.01
     }
   },
+  "dark/spinner.determinate.regular.normal": {
+    "ref": "9b942e9fab53baa5",
+    "score": 93.22,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.1,
+      "detail": 0.33,
+      "edge": 0.03
+    }
+  },
+  "dark/spinner.determinate.small.normal": {
+    "ref": "459021d2b51f45b7",
+    "score": 94.35,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.12,
+      "detail": 0.3,
+      "edge": 0.03
+    }
+  },
   "dark/stepper.default.large.normal": {
     "ref": "9ae63538fc4ae7ea",
     "score": 72.24,
@@ -859,7 +925,7 @@
   },
   "dark/switch.off.regular.inactiveWindow": {
     "ref": "00b0bc9615144f3a",
-    "score": 85.65,
+    "score": 85.66,
     "errors": {
       "box": 0,
       "radius": 0,
@@ -975,6 +1041,17 @@
       "radius": 0,
       "fill": 0,
       "detail": 0.1,
+      "edge": 0
+    }
+  },
+  "light/box.separator.regular.normal": {
+    "ref": "f97f1317fb55529c",
+    "score": 96.91,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.11,
+      "detail": 0.23,
       "edge": 0
     }
   },
@@ -1352,6 +1429,17 @@
       "edge": 0
     }
   },
+  "light/label.link.regular.normal": {
+    "ref": "aa5d3cc9c28108d0",
+    "score": 98.66,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.06,
+      "detail": 0.16,
+      "edge": 0
+    }
+  },
   "light/label.secondary.regular.normal": {
     "ref": "b73ef6f831cd3658",
     "score": 100,
@@ -1394,6 +1482,28 @@
       "fill": 0.05,
       "detail": 0.19,
       "edge": 0.01
+    }
+  },
+  "light/progressBar.determinate.regular.normal": {
+    "ref": "0edf7071f0cd27d0",
+    "score": 80.32,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.04,
+      "detail": 0.69,
+      "edge": 0.08
+    }
+  },
+  "light/progressBar.determinate.small.normal": {
+    "ref": "88ca1b4fee5d6871",
+    "score": 88.27,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.04,
+      "detail": 0.54,
+      "edge": 0.04
     }
   },
   "light/radio.default.regular.focused": {
@@ -1735,6 +1845,28 @@
       "fill": 0.26,
       "detail": 0.36,
       "edge": 0.05
+    }
+  },
+  "light/spinner.determinate.regular.normal": {
+    "ref": "526318babae40915",
+    "score": 88.2,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.34,
+      "detail": 0.62,
+      "edge": 0.03
+    }
+  },
+  "light/spinner.determinate.small.normal": {
+    "ref": "03829283b0abe7ca",
+    "score": 88.89,
+    "errors": {
+      "box": 0,
+      "radius": 0,
+      "fill": 0.34,
+      "detail": 0.59,
+      "edge": 0.03
     }
   },
   "light/stepper.default.large.normal": {
