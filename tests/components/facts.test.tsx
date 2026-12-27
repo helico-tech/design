@@ -18,13 +18,12 @@ import {
   Text,
 } from '@helico-tech/ui';
 import axe from 'axe-core';
-import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, test } from 'vitest';
 import { commands, page as browser } from 'vitest/browser';
 import { designs, packagedDesigns } from '../support/designs';
 import { plain } from '../support/plain-design';
-import { renderIn, settle, settleSize, slot } from '../support/render';
+import { hydrate, renderIn, settle, settleSize, slot } from '../support/render';
 import { takeConsoleMessages } from '../support/setup';
 
 /** Tables, facts, frames and folds together, as a page has them. The tests of one component are in its own file. */
@@ -210,7 +209,7 @@ test.each(designs)('the HTML of a server is right before React starts, without i
     for (const element of container.querySelectorAll('[style]')) element.removeAttribute('style');
     expect(placesIn(container)).toEqual(wanted);
 
-    const root = hydrateRoot(container, inPage);
+    const root = await hydrate(container, inPage);
     await settle();
     await settleSize();
     expect(placesIn(container)).toEqual(wanted);

@@ -17,12 +17,11 @@ import {
   TagGroup,
 } from '@helico-tech/ui';
 import type * as React from 'react';
-import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { commands, page, server } from 'vitest/browser';
 import { designs, packagedDesigns } from '../support/designs';
-import { renderIn, settle, slot } from '../support/render';
+import { hydrate, renderIn, settle, slot } from '../support/render';
 
 /** What everything that says how something is must do: badges, tags, marks, meters, banners and what stands in for content. */
 
@@ -274,7 +273,7 @@ describe.each(designs)('In $id', (design) => {
     // A strict content policy blocks a style in HTML.
     expect(place.querySelectorAll('[data-slot][style]')).toHaveLength(0);
     // A mistake here is a message in the console, and that fails the test.
-    const root = hydrateRoot(place, tree);
+    const root = await hydrate(place, tree);
     await settle();
     expect(place.textContent).toBe(words);
     root.unmount();

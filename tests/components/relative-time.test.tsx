@@ -1,10 +1,9 @@
 import { DesignProvider, RelativeTime } from '@helico-tech/ui';
 import * as React from 'react';
-import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { designs } from '../support/designs';
-import { renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import { hydrate, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
 
 const now = Date.parse('2026-12-26T16:40:00+01:00');
 const minute = 60_000;
@@ -147,7 +146,7 @@ test('puts right what a server in another zone wrote, without a warning', async 
   document.body.append(container);
   container.innerHTML = renderToString(page('Asia/Tokyo'));
   expect(slot('relative-time').textContent).toContain('12:40');
-  const root = hydrateRoot(container, page('America/New_York'));
+  const root = await hydrate(container, page('America/New_York'));
   await settle();
   expect(slot('relative-time').textContent).toContain('10:40');
   root.unmount();
@@ -183,7 +182,7 @@ test('the page of a server takes over without a warning, also when the clock mov
   document.body.append(container);
   container.innerHTML = renderToString(page);
   expect(container.textContent).toContain('minutes ago');
-  const root = hydrateRoot(container, page);
+  const root = await hydrate(container, page);
   await settle();
   clock.mockRestore();
   expect(container.textContent).toContain('minutes ago');
