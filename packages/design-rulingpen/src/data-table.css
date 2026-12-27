@@ -2,7 +2,424 @@
 
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /*
+     * The rows of a `Table`, for work. Hatch marks what people chose with the boxes, and the thick frame the row that is open
+     * beside the table. A row that is both has both, as the open row of a `Table`.
+     */
     [data-slot='data-table'] {
+      [data-slot='table-row'] {
+        position: relative;
+
+        &:is([data-pressable]:is(:hover, [data-look='hover']), [data-popup-open]) {
+          --_row-tint: var(--ui-color-hover);
+        }
+
+        &[data-pressable][data-look='active'] {
+          --_row-tint: var(--ui-color-active);
+        }
+
+        &[data-selected] {
+          --_row-tint: var(--ui-color-selected);
+
+          outline: none;
+          background: var(--ui-color-selected);
+
+          &[data-pressable]:is(:hover, [data-look='hover']) {
+            --_row-tint: var(--ui-color-active);
+
+            background: var(--ui-color-active);
+          }
+
+          > [data-slot='table-cell'] {
+            border-block-end-color: var(--_line);
+          }
+        }
+
+        &[data-popup-open] {
+          outline: none;
+        }
+
+        &[data-current] {
+          font-weight: var(--ui-weight-strong);
+        }
+      }
+
+      /* What stays in view lies on the rest, so it has the ground of its row. */
+      [data-slot='table-row'] > [data-frozen] {
+        background: linear-gradient(var(--_row-tint, transparent) 0 0) var(--rp-ground);
+      }
+
+      [data-slot='table-row']:is([data-tone='warning'], [data-tone='danger']):not([data-selected]) > :first-child {
+        background:
+          var(--_bar) var(--_x) 50% / 2px 16px no-repeat,
+          linear-gradient(var(--_row-tint, transparent) 0 0) var(--rp-ground);
+      }
+
+      [data-slot='table-row'][data-tone='danger']:not([data-selected]) > :first-child {
+        background:
+          var(--_bar) var(--_x) 50% / 2px 16px no-repeat,
+          var(--_bar) var(--_x2) 50% / 2px 16px no-repeat,
+          linear-gradient(var(--_row-tint, transparent) 0 0) var(--rp-ground);
+      }
+
+      /* The frames lie above the columns that stay, so they are not an outline of the row. */
+      [data-slot='table-row']:is([data-current], [data-popup-open])::after,
+      tr:is(:focus-visible, [data-look='focus'])::after {
+        position: absolute;
+        z-index: 1;
+        inset: -1px 0 0;
+        border: var(--_frame, var(--rp-line-strong)) solid var(--ui-color-border-control);
+        content: '';
+        pointer-events: none;
+      }
+
+      [data-slot='table-row'][data-popup-open]:not([data-current]) {
+        --_frame: 1px;
+      }
+
+      tr:is(:focus-visible, [data-look='focus']) {
+        --_frame: 2px;
+
+        position: relative;
+        outline: none;
+
+        /* A second frame inside the first. */
+        &[data-current]::after {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -6px;
+        }
+      }
+
+      [data-slot='table-cell'] {
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -3px;
+        }
+
+        &[data-editable]:hover {
+          box-shadow: inset 0 0 0 1px var(--rp-line-field);
+          cursor: text;
+        }
+
+        &:has(> [data-slot='data-table-editor']) {
+          padding: 0 1px;
+          box-shadow: none;
+        }
+      }
+
+      [data-slot='table-link']:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      [data-slot='table-foot'] [data-slot='table-cell'] {
+        border-block-start: 1px solid var(--ui-color-border-control);
+        background: var(--rp-ground);
+      }
+
+      /* A thick line, as the edge of a sheet that lies on another one. */
+      &[data-shifted] [data-frozen='edge'] {
+        border-inline-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+      }
+
+      &[data-lines='grid'] :is([data-slot='table-cell'], [data-slot='table-head-cell']):not([data-frozen='edge']) {
+        border-inline-end: 1px solid var(--ui-color-separator);
+      }
+
+      /* The tick lies on the line. */
+      &[data-lines='grid'] [data-slot='data-table-resizer']::after {
+        inset-inline-end: -1px;
+      }
+
+      &[data-lines='none'] [data-slot='table-row'] > [data-slot='table-cell'] {
+        border-block-end-color: transparent;
+      }
+
+      &[data-loading] [data-slot='data-table-select'] {
+        opacity: 0.6;
+      }
+
+      &[data-empty] [data-slot='table-empty'] {
+        padding-block: 24px;
+      }
+
+      [data-slot='table-head-cell'] {
+        padding-inline-end: 4px;
+
+        /* The menu goes to the other side, so that the words stand above the numbers. */
+        &[data-align='end'] {
+          padding-inline: 4px 10px;
+
+          > [data-slot='data-table-menu'] {
+            float: inline-start;
+            margin-block-start: calc((max(var(--ui-target-size), 28px) - var(--ui-target-size)) / 2);
+          }
+        }
+
+        /* Taken out of its place: hidden is dashed. */
+        &[data-dragging] {
+          outline: 1px dashed var(--ui-color-border-control);
+          outline-offset: -3px;
+          color: var(--ui-color-text-secondary);
+        }
+
+        /* The line of a section: this is where it is cut open. */
+        &[data-target]::before {
+          position: absolute;
+          z-index: 1;
+          inset-block: 0;
+          inline-size: 4px;
+          background: var(--rp-cut-down);
+          color: var(--ui-color-border-control);
+          content: '';
+          forced-color-adjust: none;
+        }
+
+        &[data-edge='before']::before {
+          inset-inline-start: 0;
+        }
+
+        &[data-edge='after']::before {
+          inset-inline-end: 0;
+        }
+      }
+    }
+
+    /* The strip of the chosen row has the first part of its cell. */
+    :is([data-slot='table-cell'], [data-slot='table-head-cell']):has(> [data-slot='data-table-select']) {
+      padding-inline: 13px 0;
+    }
+
+    [data-slot='data-table-select'] {
+      block-size: 20px;
+    }
+
+    :is([data-slot='data-table-menu'], [data-slot='data-table-toggle']) {
+      border: 0;
+      background: none;
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='data-table-toggle'] {
+      margin-inline-end: 4px;
+
+      &[data-open] {
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='data-table-indent'] {
+      margin-inline-end: 4px;
+    }
+
+    /* The tick of a measure at the end of each column. It grows to a line when people take hold of it. */
+    [data-slot='data-table-resizer'] {
+      &::after {
+        position: absolute;
+        inset-block: 6px 0;
+        inset-inline-end: 0;
+        border-inline-end: 1px solid var(--ui-color-border);
+        content: '';
+      }
+
+      :last-child > &::after {
+        content: none;
+      }
+
+      &:is(:hover, [data-look='hover'])::after {
+        inset-block-start: 0;
+        border-inline-end: 2px solid var(--ui-color-border-control);
+        content: '';
+      }
+
+      &:is(:active, [data-look='active'], [data-dragging], [data-look='dragging'])::after {
+        inset-block-start: 0;
+        border-inline-end: 4px solid var(--ui-color-border-control);
+        content: '';
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* A group is a part of the list with a name of its own, on a line in full ink. */
+    [data-slot='data-table-group'] > td {
+      block-size: 34px;
+      padding: 6px 10px 0;
+      padding-inline-start: 22px;
+      border-block-end: 1px solid var(--ui-color-border-control);
+    }
+
+    [data-slot='data-table-group-name'] {
+      font-family: var(--rp-font-lettering);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+      vertical-align: middle;
+    }
+
+    /* A balloon, as around the number of a part. */
+    [data-slot='data-table-group-count'] {
+      display: inline-block;
+      box-sizing: border-box;
+      min-inline-size: 20px;
+      margin-inline-start: 8px;
+      padding-inline: 5px;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-full);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-xs);
+      line-height: 18px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    /* A leader line goes from the row to what is said about it. */
+    [data-slot='data-table-detail'] {
+      position: relative;
+      padding: 10px 16px 10px 62px;
+      border-block-end: 1px solid var(--_line);
+
+      &:dir(rtl) {
+        padding-inline: 62px 16px;
+      }
+
+      &::before {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 33px;
+        inline-size: 20px;
+        block-size: 20px;
+        border: solid var(--ui-color-border-control);
+        border-width: 0 0 1px;
+        border-inline-start-width: 1px;
+        content: '';
+      }
+
+      &::after {
+        position: absolute;
+        inset-block-start: 17px;
+        inset-inline-start: 51px;
+        border: solid var(--ui-color-border-control);
+        border-width: 3px;
+        border-radius: var(--ui-radius-full);
+        content: '';
+      }
+    }
+
+    /* The field has the letters and the place of the words that were there. */
+    [data-slot='data-table-editor'] {
+      > :is([data-slot='field-frame'], [data-slot='select-trigger']) {
+        --_inset: 8px;
+        --_start: 8px;
+
+        block-size: max(var(--ui-control-xs), var(--ui-table-row) - 5px);
+        font-size: var(--ui-text-ui-md);
+        outline-offset: -1px;
+      }
+
+      &[data-invalid] {
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* The remark of the corrector, on paper of its own. */
+    [data-slot='data-table-problem'] {
+      inline-size: max-content;
+      max-inline-size: 260px;
+      margin-block-start: 6px;
+      padding: 4px 10px;
+      border: 1px solid var(--rp-pencil);
+      border-inline-start-width: 4px;
+      background: var(--ui-color-overlay);
+      box-shadow: 0 0 0 4px var(--rp-ground);
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='data-table-more'] {
+      padding: 10px;
+
+      > [role='alert'] {
+        margin-inline-end: 12px;
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    @container ui-table (inline-size < 36rem) {
+      [data-slot='data-table'] > [data-slot='table'][data-narrow='blocks'] {
+        [data-slot='table-head']:has(> * > * > [data-slot='data-table-select']) {
+          padding-inline-start: 22px;
+        }
+
+        [data-slot='table-cell']:has(> [data-slot='data-table-select']) {
+          padding-inline: 22px 0;
+
+          ~ [data-row-header] {
+            padding-inline-start: 0;
+          }
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='data-table'] {
+        [data-slot='table-row'][data-selected] {
+          --_row-tint: Highlight;
+        }
+
+        [data-slot='table-row'][data-selected] > [data-frozen] {
+          background: Highlight;
+        }
+
+        [data-slot='table-head-cell'][data-target]::before {
+          color: Highlight;
+        }
+
+        [data-slot='table-row'][data-current]::after {
+          border-color: CanvasText;
+        }
+
+        [data-slot='table-row'][data-current][data-selected]::after {
+          border-color: HighlightText;
+        }
+
+        [data-lines='none'] [data-slot='table-cell'] {
+          border-block-end-color: Canvas;
+        }
+      }
     }
   }
 }

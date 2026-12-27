@@ -3436,6 +3436,11 @@
     white-space: normal;
   }
 
+  /* Below the last column it goes to the other side, or the table would scroll to show it. */
+  :last-child > * > [data-slot='data-table-problem'] {
+    inset-inline: auto 0;
+  }
+
   @container ui-table (inline-size < 36rem) {
     [data-slot='data-table'] > [data-slot='table'][data-narrow='blocks'] > [data-slot='table-grid'] {
       & > tbody > [data-slot='data-table-space'] {
@@ -3445,6 +3450,8 @@
       & [data-slot='table-cell'],
       & [data-slot='table-head-cell'] {
         position: static;
+        /* A cell of a grid keeps it, also when it stands still. */
+        z-index: auto;
         overflow: visible;
       }
 

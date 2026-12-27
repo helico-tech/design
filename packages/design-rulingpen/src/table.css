@@ -301,7 +301,7 @@
             font-weight: var(--ui-weight-strong);
           }
 
-          &::after {
+          &::before {
             position: absolute;
             inset-block: 0 -1px;
             inset-inline-start: 0;
