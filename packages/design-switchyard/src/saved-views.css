@@ -25,6 +25,13 @@
       outline: none;
       cursor: pointer;
 
+      /* A long name with its number and the word for a change just fits on a phone. */
+      @media (width < 480px) {
+        gap: 5px;
+        padding-inline: 7px;
+        font-size: var(--ui-text-ui-xs);
+      }
+
       > [data-slot='icon'],
       > svg {
         inline-size: 14px;

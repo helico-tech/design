@@ -96,6 +96,7 @@
 
     [data-slot='stat-change-icon'] {
       display: inline-flex;
+      margin-block: -1px;
 
       > [data-slot='icon'] {
         inline-size: 11px;

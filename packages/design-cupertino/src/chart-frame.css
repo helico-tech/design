@@ -20,12 +20,6 @@
 
     [data-slot='chart-legend'] {
       gap: 0 12px;
-
-      /* A button has room around its words. Without it the words stand below those above the chart. */
-      &:has(> li > button) {
-        column-gap: 2px;
-        margin-inline-start: -5px;
-      }
     }
 
     /* As the legend of a chart in the settings: a small mark and a word on the ground, with the number behind it. */
@@ -34,22 +28,38 @@
       min-block-size: 24px;
       color: var(--ui-color-text-secondary);
 
+      /* The ground of a button is a little wider than its words, so that they stand below those above the chart. */
       button& {
-        padding-inline: 5px;
-        border-radius: var(--ui-radius-sm);
+        position: relative;
+        isolation: isolate;
+
         outline: none;
 
+        &::before {
+          position: absolute;
+          inset: 0 -5px;
+          z-index: -1;
+          border-radius: var(--ui-radius-sm);
+          content: '';
+        }
+
         &:is(:hover, [data-look='hover']) {
-          background: var(--ui-color-hover);
           color: var(--ui-color-text);
+
+          &::before {
+            background: var(--ui-color-hover);
+          }
         }
 
         &:is(:active, [data-look='active']) {
-          background: var(--ui-color-active);
           color: var(--ui-color-text);
+
+          &::before {
+            background: var(--ui-color-active);
+          }
         }
 
-        &:is(:focus-visible, [data-look='focus']) {
+        &:is(:focus-visible, [data-look='focus'])::before {
           outline: 2px solid var(--ui-color-focus);
           outline-offset: -2px;
         }
