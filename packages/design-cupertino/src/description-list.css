@@ -3,6 +3,58 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='description-list'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-layout='columns'] {
+        gap: 12px 16px;
+      }
+    }
+
+    [data-slot='description-list-item'] {
+      column-gap: 8px;
+      padding-block: max(2px, (var(--ui-row) - var(--ui-leading-ui-md)) / 2);
+
+      &[data-tone='warning'] {
+        --_value: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_value: var(--ui-color-danger-text);
+      }
+
+      &:is([data-empty], [data-struck]) {
+        --_value: var(--ui-color-text-secondary);
+      }
+
+      [data-layout='columns'] > & {
+        padding-block: 0;
+      }
+    }
+
+    /* As the window with facts about a file: the names end where the values begin. */
+    [data-slot='description-list-label'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-layout='rows'] > * > & {
+        text-align: end;
+      }
+
+      :is([data-layout='stacked'], [data-layout='columns']) > * > & {
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='description-list-value'] {
+      color: var(--_value, inherit);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* The button makes its row no higher. */
+    [data-slot='description-list-action'] {
+      margin-block: -4px;
     }
   }
 }

@@ -1,8 +1,21 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='formatted-number'] {
+      font-variant-numeric: tabular-nums;
+
+      &[data-empty] {
+        color: var(--ui-color-text-tertiary);
+      }
+    }
+
+    /* The number is what people look for. The whole stands back. */
+    [data-slot='formatted-number-value'] {
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='formatted-number-rest'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
     }
   }
 }

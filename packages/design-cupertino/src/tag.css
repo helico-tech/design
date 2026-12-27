@@ -1,8 +1,182 @@
+/* @unstyled hover: a control of a Mac does not react to the pointer before it is pressed */
 @layer theme, base, components, utilities;
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='tag'] {
+      --_pad: 7px;
+
+      border-radius: var(--ui-radius-sm);
+      background: var(--cup-tile);
+      box-shadow: inset 0 0 0 0.5px var(--ui-color-separator);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: 20px;
+
+      &:not(:has(> [data-slot='tag-button'])) {
+        gap: 5px;
+        padding-inline: var(--_pad);
+      }
+
+      &:has(> [data-slot='tag-remove']) {
+        padding-inline-end: 0;
+      }
+
+      &[data-size='sm'] {
+        --_pad: 5px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: 16px;
+      }
+
+      /* As a name in an address line that is chosen: a plate in the accent, with light words. */
+      &[data-selected] {
+        background: var(--ui-color-accent);
+        box-shadow: none;
+        color: var(--ui-color-on-accent);
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+
+        &[data-selected] {
+          background: var(--ui-color-active);
+        }
+
+        /* Words that nobody can press anyway stay easy to read. */
+        @media (forced-colors: none) {
+          &:not(:has(> [data-slot='tag-button'])) {
+            color: var(--ui-color-text-secondary);
+          }
+        }
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+
+        &[data-selected] {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+
+        &[data-disabled] {
+          outline-color: GrayText;
+          background: Canvas;
+          color: GrayText;
+        }
+
+        &[data-selected][data-disabled] {
+          outline-width: 3px;
+        }
+      }
+    }
+
+    [data-slot='tag-button'] {
+      gap: 5px;
+      padding-inline: var(--_pad);
+      border-radius: inherit;
+
+      &:not(:only-child) {
+        padding-inline-end: 0;
+      }
+
+      &:is(:active, [data-look='active']):not(:disabled) {
+        box-shadow: inset 0 0 0 99px var(--ui-color-active);
+      }
+    }
+
+    [data-slot='tag-mark'] {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--ui-category-line);
+
+      [data-selected] & {
+        box-shadow: 0 0 0 1px var(--ui-color-on-accent);
+      }
+
+      [data-disabled] & {
+        opacity: 0.4;
+      }
+
+      @media (forced-colors: active) {
+        border: 4px solid currentColor;
+      }
+    }
+
+    [data-slot='tag'][data-size] [data-slot='tag-icon'] {
+      inline-size: 1em;
+      block-size: 1em;
+      color: var(--ui-category-line, currentColor);
+
+      [data-selected] &,
+      [data-disabled] & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='tag-label'] {
+      /* The words of a Mac are not cut at the foot of a "g". */
+      padding-block-end: 1px;
+      margin-block-end: -1px;
+    }
+
+    [data-slot='tag-remove'] {
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: 10px;
+        block-size: 10px;
+        stroke-width: 2.5;
+      }
+
+      &:is(:active, [data-look='active']) {
+        color: var(--ui-color-text);
+
+        > [data-slot='icon'] {
+          border-radius: 2px;
+          background: var(--ui-color-active);
+          box-shadow: 0 0 0 2px var(--ui-color-active);
+        }
+      }
+
+      [data-selected] > &,
+      &:disabled {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    :is([data-slot='tag-button'], [data-slot='tag-remove']) {
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+    }
+
+    [data-slot='tag-remove']:is(:focus-visible, [data-look='focus']) {
+      outline: none;
+
+      /* Around the cross, and not around the place to press, which is higher than the tag. */
+      &:is(:focus-visible, [data-look='focus'])::after {
+        position: absolute;
+        inline-size: 14px;
+        block-size: 14px;
+        border-radius: 2px;
+        outline: 2px solid var(--ui-color-focus);
+        content: '';
+      }
+    }
+
+    /* A press on the space after the last one. */
+    [data-slot='tag-group']:focus-visible {
+      border-radius: var(--ui-radius-sm);
+      outline: var(--cup-focus-outline);
     }
   }
 }

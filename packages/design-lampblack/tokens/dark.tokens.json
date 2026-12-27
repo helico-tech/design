@@ -985,6 +985,11 @@
     }
   },
   "lb": {
+    "glyph-yellow": {
+      "$type": "color",
+      "$description": "The mark of a warning. The line colour of yellow fades on a chip and on a selected row.",
+      "$value": { "colorSpace": "oklch", "components": [0.69, 0.139, 84], "alpha": 1 }
+    },
     "knob": {
       "$type": "color",
       "$description": "The part that moves in a switch and a slider. Not on-accent, which turns dark on a yellow accent.",

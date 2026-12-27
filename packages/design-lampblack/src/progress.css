@@ -1,8 +1,125 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='progress'] {
+      --_high: 4px;
+      --_ring: 14px;
+      --_fill: var(--ui-color-accent);
+
+      gap: 6px 10px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_high: 2px;
+        --_ring: 12px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_high: 6px;
+        --_ring: 24px;
+      }
+
+      &[data-shape='ring'] {
+        gap: 0 8px;
+      }
+
+      &[data-complete] {
+        --_fill: var(--ui-color-success);
+      }
     }
+
+    /* @unstyled progress-label: as dark as the words around it, with the size of the whole */
+    [data-slot='progress-value'] {
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='progress-track'] {
+      block-size: var(--_high);
+      border-radius: var(--ui-radius-full);
+      background: var(--lb-fill-active);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        outline: 1px solid CanvasText;
+        background: Canvas;
+      }
+    }
+
+    [data-slot='progress-indicator'] {
+      border-radius: inherit;
+      background: var(--_fill);
+      transition: inline-size var(--ui-duration-base) var(--ui-ease-standard);
+
+      /* Dots along the whole line for people who want no movement. For others a part goes along it. */
+      &[data-indeterminate] {
+        inline-size: 100%;
+        background: repeating-linear-gradient(90deg, var(--_fill) 0 6px, transparent 6px 12px);
+        animation: lb-along calc(var(--ui-duration-slow) * 4) var(--ui-ease-standard) infinite;
+
+        &:dir(rtl) {
+          animation-direction: reverse;
+        }
+      }
+
+      @media (forced-colors: active) {
+        --_fill: CanvasText;
+      }
+    }
+
+    [data-slot='progress-ring'] {
+      inline-size: var(--_ring);
+      block-size: var(--_ring);
+
+      [data-indeterminate] > & {
+        animation: ui-spin calc(var(--ui-duration-slow) * 6) linear infinite;
+      }
+    }
+
+    [data-slot='progress-ring-rest'],
+    [data-slot='progress-ring-value'] {
+      stroke: var(--lb-fill-active);
+      stroke-width: 4;
+
+      @media (forced-colors: active) {
+        stroke: GrayText;
+        stroke-width: 1.5;
+      }
+    }
+
+    [data-slot='progress-ring-value'] {
+      stroke: var(--_fill);
+      transition: stroke-dasharray var(--ui-duration-base) var(--ui-ease-standard);
+
+      /* Dashes, as the mark of what has not begun. A quarter of a ring would look as if a quarter is done. */
+      [data-indeterminate] & {
+        stroke-dasharray: 0.08 0.0867;
+      }
+
+      @media (forced-colors: active) {
+        stroke: CanvasText;
+        stroke-width: 5;
+      }
+    }
+  }
+}
+
+@keyframes lb-along {
+  from,
+  to {
+    inline-size: 40%;
+    background: var(--_fill);
+  }
+
+  from {
+    translate: -100%;
+  }
+
+  to {
+    translate: 250%;
   }
 }

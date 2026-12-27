@@ -1,8 +1,35 @@
-@layer theme, base, components, utilities;
-
+/* @unstyled open: the arrow of the title turns */
+/* One line between two rows, and none around them. */
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='accordion'] {
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='accordion-item'] {
+      padding-block: 4px;
+
+      &:not(:first-child) {
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      &[data-disabled] {
+        cursor: default;
+      }
+
+      /* A question, and no name of a part. */
+      [data-slot='collapsible-trigger']:not([data-disabled]) {
+        color: var(--ui-color-text);
+      }
+
+      [data-slot='collapsible-title'] {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      [data-slot='collapsible-content'] {
+        color: var(--ui-color-text-secondary);
+      }
     }
   }
 }

@@ -1,8 +1,100 @@
-@layer theme, base, components, utilities;
-
+/* The number is in ink, the line beside it is thin and grey: people read the number first. */
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='meter'] {
+      --_fill: var(--ui-color-text-secondary);
+      --_sign: var(--ui-color-text-secondary);
+
+      /* All lines of a column begin and end below each other, however long the number is. */
+      grid-template-columns: minmax(2em, 1fr) minmax(3em, auto);
+      gap: 6px 10px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &:has(> [data-slot='meter-value'] > [data-slot='formatted-number']) {
+        grid-template-columns: minmax(2em, 1fr) minmax(6.4em, auto);
+      }
+
+      &:not(:has(> [data-slot='meter-value'])) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* In a wide column a short line is read faster than one across the page. */
+      [data-slot='table-cell'] > & {
+        max-inline-size: 23em;
+      }
+
+      &[data-tone='success'] {
+        --_fill: var(--ui-color-success);
+        --_sign: var(--ui-color-success);
+      }
+
+      &[data-tone='warning'] {
+        --_fill: var(--lb-glyph-yellow);
+        --_sign: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_fill: var(--ui-color-danger);
+        --_sign: var(--ui-color-danger-text);
+
+        [data-slot='table-row'][data-selected] & {
+          --_fill: var(--_sign);
+        }
+      }
+
+      &[data-size='sm'] {
+        row-gap: 4px;
+      }
+    }
+
+    [data-slot='meter-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='meter-value'] {
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        color: var(--_sign);
+      }
+    }
+
+    [data-slot='meter-track'] {
+      block-size: 4px;
+      border-radius: var(--ui-radius-full);
+      background: var(--lb-fill-active);
+
+      [data-size='sm'] > & {
+        block-size: 3px;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        outline: 1px solid CanvasText;
+        background: Canvas;
+      }
+    }
+
+    [data-slot='meter-indicator'] {
+      border-radius: inherit;
+      background: var(--_fill);
+      transition: inline-size var(--ui-duration-base) var(--ui-ease-standard);
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+      }
+    }
+
+    [data-slot='meter-message'] {
+      color: var(--_sign);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
     }
   }
 }

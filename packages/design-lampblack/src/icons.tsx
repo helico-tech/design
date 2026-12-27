@@ -31,6 +31,33 @@ const pane = (bar: string): React.ReactNode =>
     </>,
   );
 
+/** A ring that fills up from the top: the state of a piece of work. */
+const state = (part: string | null, lineDash?: string): React.ReactNode =>
+  glyph(
+    <>
+      <circle cx="12" cy="12" r="9.43" strokeDasharray={lineDash} />
+      {part ? <path d={part} fill="currentColor" stroke="none" /> : null}
+    </>,
+  );
+/** The ring is full: a disc with the sign cut out of it, so that the ground shows through. */
+const full = (sign: string): React.ReactNode =>
+  glyph(
+    <path
+      fill="currentColor"
+      stroke="none"
+      fillRule="evenodd"
+      d={`M12 1.57a10.43 10.43 0 1 0 0 20.86 10.43 10.43 0 0 0 0-20.86Z${sign}`}
+    />,
+  );
+/** An open ring with a line in it: the level of something that runs. */
+const level = (line: string): React.ReactNode =>
+  glyph(
+    <>
+      <circle cx="12" cy="12" r="9.43" />
+      <path d={line} />
+    </>,
+  );
+
 export const lampblackIcons: IconSet = createIcons({
   strokeWidth: 2,
   overrides: {
@@ -67,6 +94,20 @@ export const lampblackIcons: IconSet = createIcons({
     ),
     selectArrow: down,
     sidebar: pane('M7.71 9v6'),
+    // Arrows as thin as the letters beside them.
+    sort: glyph(<path d="m7.71 9 4.29-4.29L16.29 9m-8.58 6L12 19.29 16.29 15" />),
+    sortAscending: glyph(<path d="M12 19.29V4.71m-5.14 5.15L12 4.71l5.14 5.15" />),
+    sortDescending: glyph(<path d="M12 4.71v14.58m-5.14-5.15L12 19.29l5.14-5.15" />),
+    statusActive: state('M12 6.4a5.6 5.6 0 0 1 0 11.2Z'),
+    statusBacklog: state(null, '3.29 4.12'),
+    statusCancelled: full('M6.55 15.89 15.89 6.55 17.45 8.11 8.11 17.45Z'),
+    statusDone: full('M7.95 11.25 10.71 14.01 16.13 7.32 18 8.83 10.89 17.59 6.25 12.95Z'),
+    statusFailed: full('M8.5 7 12 10.5 15.5 7 17 8.5 13.5 12l3.5 3.5-1.5 1.5-3.5-3.5L8.5 17 7 15.5l3.5-3.5L7 8.5Z'),
+    statusLate: level('M12 6.86V12l3.43 2.14'),
+    statusOff: level('M8.14 12h7.72'),
+    statusOk: level('m7.71 12.43 3 3 5.58-6.43'),
+    statusReview: state('M12 12V6.4a5.6 5.6 0 1 1-5.6 5.6Z'),
+    statusTodo: state(null),
     // Three quarters of a circle.
     spinner: glyph(<path d="M12 3.43A8.57 8.57 0 1 1 3.43 12" />),
   },

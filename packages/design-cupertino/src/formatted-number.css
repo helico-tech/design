@@ -3,6 +3,16 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='formatted-number'] {
+      font-variant-numeric: tabular-nums;
+
+      &[data-empty] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* @unstyled formatted-number-value: the rest is lighter, so the number itself needs nothing */
+    [data-slot='formatted-number-rest'] {
+      color: var(--ui-color-text-secondary);
     }
   }
 }

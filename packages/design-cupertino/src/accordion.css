@@ -1,8 +1,37 @@
+/* The box of System Settings, with a line between the rows. */
 @layer theme, base, components, utilities;
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='accordion'] {
+      padding-inline: 10px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--cup-card);
+      box-shadow: var(--ui-shadow-raised);
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='accordion-item'] {
+      padding-block: 4px;
+
+      &:not(:first-child) {
+        border-block-start: 1px solid var(--cup-card-row);
+      }
+
+      &[data-disabled] {
+        cursor: default;
+      }
+
+      [data-slot='collapsible-title'] {
+        font-weight: var(--ui-weight-regular);
+      }
+
+      [data-panel-open] > [data-slot='collapsible-title'] {
+        font-weight: var(--ui-weight-strong);
+      }
     }
   }
 }

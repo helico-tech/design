@@ -3,6 +3,42 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='separator'] {
+      block-size: 1px;
+      background: var(--ui-color-separator);
+
+      &[data-orientation='vertical'] {
+        inline-size: 1px;
+        block-size: auto;
+      }
+
+      &[data-labelled] {
+        gap: 8px;
+        block-size: auto;
+        background: none;
+
+        &::before,
+        &::after {
+          flex: 1 0 16px;
+          block-size: 1px;
+          background: var(--ui-color-separator);
+          content: '';
+        }
+      }
+
+      @media (forced-colors: active) {
+        &:not([data-labelled]),
+        &::before,
+        &::after {
+          forced-color-adjust: none;
+          background: CanvasText;
+        }
+      }
+    }
+
+    [data-slot='separator-label'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
     }
   }
 }

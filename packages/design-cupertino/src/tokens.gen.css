@@ -12,7 +12,9 @@
     --cup-alert-button: light-dark(rgb(0 0 0 / 0.11), rgb(255 255 255 / 0.12));
     --cup-alert-button-press: light-dark(rgb(0 0 0 / 0.17), rgb(255 255 255 / 0.2));
     --cup-card: light-dark(rgb(0 0 0 / 0.015), rgb(255 255 255 / 0.015));
+    --cup-card-raised: light-dark(#ffffff, #3a3a3a);
     --cup-card-row: light-dark(rgb(0 0 0 / 0.047), rgb(255 255 255 / 0.06));
+    --cup-card-sunken: light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.2));
     --cup-check-from: light-dark(#ffffff, #515151);
     --cup-check-off-from: light-dark(#f6f6f6, #424242);
     --cup-check-off-to: light-dark(#f6f6f6, #4f4f4f);

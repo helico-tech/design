@@ -1,8 +1,60 @@
-@layer theme, base, components, utilities;
-
+/* Titles are heavier and darker than the rest, and hardly larger. */
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='heading'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      letter-spacing: -0.005em;
+      line-height: var(--ui-leading-ui-lg);
+
+      &[data-size='sm'] {
+        font-size: var(--ui-text-ui-md);
+        letter-spacing: normal;
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      &[data-size='lg'] {
+        font-size: var(--ui-text-ui-xl);
+        line-height: var(--ui-leading-ui-xl);
+      }
+
+      &[data-size='xl'] {
+        font-size: var(--ui-text-reading-2xl);
+        letter-spacing: -0.012em;
+        line-height: var(--ui-leading-reading-2xl);
+      }
+
+      &[data-size='display'] {
+        font-size: var(--ui-text-reading-3xl);
+        letter-spacing: -0.018em;
+        line-height: var(--ui-leading-reading-3xl);
+      }
+    }
+
+    [data-slot='heading-anchor'] {
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+
+      /* Shows that it is a link, and takes no room. */
+      &:is(:hover, [data-look='hover']) {
+        text-decoration: underline var(--ui-color-accent) 1px;
+        text-underline-offset: 0.2em;
+      }
+
+      &:is(:hover, [data-look='hover'])::after {
+        position: absolute;
+        margin-inline-start: 0.3em;
+        color: var(--ui-color-text-tertiary);
+        content: '#';
+        content: '#' / '';
+        font-weight: var(--ui-weight-regular);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
     }
   }
 }

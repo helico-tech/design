@@ -3,6 +3,45 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='heading'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+
+      &[data-size='sm'] {
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      &[data-size='lg'] {
+        font-size: var(--ui-text-ui-xl);
+        line-height: var(--ui-leading-ui-xl);
+      }
+
+      &[data-size='xl'] {
+        font-size: var(--ui-text-ui-2xl);
+        line-height: var(--ui-leading-ui-2xl);
+      }
+
+      &[data-size='display'] {
+        font-size: var(--ui-text-reading-2xl);
+        line-height: var(--ui-leading-reading-2xl);
+      }
+    }
+
+    [data-slot='heading-anchor'] {
+      border-radius: 3px;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        text-decoration: underline 1px var(--ui-color-border-control);
+        text-underline-offset: 0.18em;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: 1px;
+      }
     }
   }
 }

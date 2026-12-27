@@ -1,8 +1,33 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='spinner'] {
+      --_size: 14px;
+
+      gap: 8px;
+      color: var(--ui-color-text-secondary);
+
+      &[data-size='sm'] {
+        --_size: 12px;
+
+        gap: 6px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_size: 24px;
+
+        gap: 10px;
+      }
+
+      > [data-slot='icon'] {
+        inline-size: var(--_size);
+        block-size: var(--_size);
+      }
+    }
+
+    [data-slot='spinner-label'] {
+      color: var(--ui-color-text-secondary);
     }
   }
 }
