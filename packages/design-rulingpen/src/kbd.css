@@ -1,8 +1,42 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Each key is a small square cap. */
     [data-slot='kbd'] {
+      --_cap: 18px;
+
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: 12px;
+      line-height: 16px;
+      vertical-align: middle;
+
+      &[data-size='sm'] {
+        --_cap: 16px;
+
+        font-size: 11px;
+        line-height: 14px;
+      }
+
+      > [aria-hidden] {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+    }
+
+    [data-slot='kbd-key'] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: var(--_cap);
+      block-size: var(--_cap);
+      padding-inline: 4px;
+      border: 1px solid var(--rp-line-field);
+      color: var(--ui-color-text);
+
+      [data-size='sm'] & {
+        padding-inline: 3px;
+      }
     }
   }
 }

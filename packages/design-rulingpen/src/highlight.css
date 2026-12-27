@@ -1,8 +1,15 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
-    [data-slot='highlight'] {
+    /* As somebody marks words with a pen: heavier, with a line under them. Never a ground behind words. */
+    [data-slot='highlight-mark'] {
+      font-weight: var(--ui-weight-strong);
+      text-decoration: underline 1px;
+      text-underline-offset: 3px;
+
+      /* The row that people are on has colours of its own, and does not let the browser choose. */
+      @media (forced-colors: active) {
+        color: MarkText;
+      }
     }
   }
 }

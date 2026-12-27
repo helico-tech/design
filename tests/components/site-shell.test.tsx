@@ -1,4 +1,4 @@
-import { Button, Container, DesignProvider, SiteShell, type SiteShellProps, Text } from '@helico-tech/ui';
+import { Button, Container, DesignProvider, Prose, SiteShell, type SiteShellProps, Text } from '@helico-tech/ui';
 import type * as React from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -40,6 +40,21 @@ describe.each(designs)('SiteShell in $id', (design) => {
     await expect.element(screen.getByRole('contentinfo').getByText('2026')).toBeVisible();
     await expect.element(screen.getByRole('link', { name: 'Stories' })).toHaveAttribute('aria-current', 'page');
     expect(slot('site-shell').getBoundingClientRect().height).toBeGreaterThanOrEqual(700);
+  });
+
+  test('leaves the lists in the text of the page alone', async () => {
+    const children = (
+      <Prose>
+        <ul>
+          <li>The wind now</li>
+          <li>The wind in an hour</li>
+        </ul>
+      </Prose>
+    );
+    await renderIn(design, site({ children }));
+    const [first, second] = [...slot('prose').querySelectorAll('li')].map((item) => item.getBoundingClientRect());
+    expect(second!.top).toBeGreaterThanOrEqual(first!.bottom);
+    expect(getComputedStyle(slot('prose').querySelector('ul')!).display).toBe('block');
   });
 
   test('has a link to the content as the first stop', async () => {

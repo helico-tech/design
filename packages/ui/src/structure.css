@@ -2998,7 +2998,13 @@
       min-block-size: 100%;
     }
 
-    & :is(ul:not([data-slot]), [data-slot='site-shell-menu-list']) {
+    /* Only its own lists. One in the text of the page keeps its marks. */
+    &
+      :is(
+        [data-slot='site-shell-nav'] > ul,
+        [data-slot='site-shell-contents'] > ul,
+        [data-slot='site-shell-menu-list']
+      ) {
       display: flex;
       list-style: none;
       margin: 0;
@@ -3296,6 +3302,11 @@
     display: inline-flex;
     flex: none;
     align-items: center;
+  }
+
+  /* Keys stand from left to right, as in `Kbd`. */
+  kbd[data-slot='option-end'] {
+    direction: ltr;
   }
 
   [data-slot='option-indicator']:not([data-selected]) {

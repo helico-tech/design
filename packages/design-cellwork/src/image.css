@@ -3,6 +3,77 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='image'] {
+      font-size: var(--ui-text-ui-md);
+      letter-spacing: var(--cw-tracking);
+      line-height: var(--cw-line);
+    }
+
+    /* A line that takes no room, so the picture fills whole cells. */
+    [data-slot='image-frame'] {
+      outline: 1px solid var(--ui-color-border);
+      outline-offset: -1px;
+
+      [data-flush] > & {
+        outline: 0;
+      }
+
+      /* A dot for each letter that could stand there. */
+      [data-loading] > & {
+        background: radial-gradient(circle, var(--ui-color-border) 1px, transparent 1.4px) 0 0 / var(--cw-cell)
+          var(--cw-half);
+        outline-style: dotted;
+      }
+
+      [data-empty] > & {
+        background: var(--ui-color-sunken);
+      }
+    }
+
+    /* The picture lies over the line of its frame, so it has one too. */
+    [data-slot='image-picture'] {
+      [data-slot='image']:not([data-flush]) & {
+        outline: 1px solid var(--ui-color-border);
+        outline-offset: -1px;
+      }
+
+      [data-fit='contain'] & {
+        background: var(--ui-color-sunken);
+      }
+
+      [data-loading] & {
+        background: none;
+      }
+    }
+
+    [data-slot='image-fallback'] {
+      /* Of a text that is too long the last line that shows is a whole one. */
+      block-size: calc(var(--cw-half) + round(down, 100% - var(--cw-half), var(--cw-line)));
+      padding: var(--cw-half) calc(2 * var(--cw-cell)) 0;
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        block-size: var(--cw-line);
+      }
+    }
+
+    /* A corner leads from the picture to its words. */
+    [data-slot='image-caption'] {
+      position: relative;
+      margin-block-start: calc(var(--cw-half) / 2);
+      padding-inline-start: calc(3 * var(--cw-cell));
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+
+      &::before {
+        position: absolute;
+        inset-block-start: calc(var(--cw-half) / -2);
+        inset-inline-start: calc(var(--cw-cell) / 2);
+        inline-size: calc(1.5 * var(--cw-cell));
+        block-size: var(--cw-line);
+        border-block-end: 1px solid var(--ui-color-border);
+        border-inline-start: 1px solid var(--ui-color-border);
+        content: '';
+      }
     }
   }
 }

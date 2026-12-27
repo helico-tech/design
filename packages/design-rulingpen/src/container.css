@@ -1,8 +1,43 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Paper of a fixed width in the middle of the sheet. */
     [data-slot='container'] {
+      --_side: var(--ui-space-xl);
+
+      max-inline-size: 1080px;
+      padding-inline: var(--_side);
+
+      @media (width < 40rem) {
+        --_side: var(--ui-space-lg);
+      }
+
+      &[data-padding='none'] {
+        --_side: 0px;
+      }
+
+      &[data-padding='lg'] {
+        --_side: var(--ui-space-3xl);
+
+        @media (width < 40rem) {
+          --_side: var(--ui-space-xl);
+        }
+      }
+
+      &[data-width='form'] {
+        max-inline-size: calc(480px + 2 * var(--_side));
+      }
+
+      &[data-width='prose'] {
+        max-inline-size: calc(560px + 2 * var(--_side));
+      }
+
+      &[data-width='wide'] {
+        max-inline-size: 1360px;
+      }
+
+      &[data-width='full'] {
+        max-inline-size: none;
+      }
     }
   }
 }

@@ -3,6 +3,13 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='hover-card'] {
+      inline-size: max-content;
+      max-inline-size: min(40 * var(--cw-cell), var(--available-width));
+    }
+
+    [data-slot='hover-card-body'] {
+      padding: calc(var(--cw-half) - 1px) calc(2 * var(--cw-cell) - 1px);
+      scrollbar-width: thin;
     }
   }
 }

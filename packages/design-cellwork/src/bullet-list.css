@@ -3,6 +3,37 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='bullet-list'] {
+      --_c: var(--cw-cell);
+
+      column-gap: var(--_c);
+    }
+
+    /* Loose items have half a line between them, as the paragraphs of a manual. */
+    [data-slot='bullet-list-item'] {
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='bullet-list-marker'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-marker='bullet'] > * > &::before {
+        content: '-';
+        content: '-' / '';
+      }
+
+      /* Room for three characters, so that short lists below each other have one column. */
+      [data-marker='number'] > * > & {
+        min-inline-size: calc(3 * var(--_c));
+      }
+
+      [data-marker='check'] > * > & {
+        display: inline-flex;
+        align-self: start;
+        align-items: center;
+        inline-size: calc(2 * var(--_c));
+        block-size: 1lh;
+        color: var(--ui-color-success-text);
+      }
     }
   }
 }

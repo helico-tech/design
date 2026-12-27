@@ -102,7 +102,11 @@ export default function ComboboxKit(): React.ReactElement {
       </Panel>
       <Matrix title="The buttons in it" rows={['one']} columns={['rest', 'hover', 'active', 'focus']}>
         {(_, look) => (
-          <ForceLook look={look} slot="combobox-clear combobox-trigger combobox-chip-remove">
+          // The keyboard goes to a tag, and never to the buttons.
+          <ForceLook
+            look={look}
+            slot={look === 'focus' ? 'combobox-chip' : 'combobox-clear combobox-trigger combobox-chip-remove'}
+          >
             <Specimen width={240}>
               <Combobox aria-label={`Port ${look}`} items={ports} defaultValue="veldhaven" />
               <Combobox aria-label={`Ports ${look}`} items={ports} multiple defaultValue={['veldhaven']} />

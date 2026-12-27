@@ -136,6 +136,42 @@
       padding-inline: 0;
     }
 
+    /* It grows with its tags, and one row of them is as high as every other field. */
+    [data-slot='field-frame'][data-kind='tags'][data-appearance][data-size] {
+      --_least: var(--ui-control-md);
+
+      block-size: auto;
+      min-block-size: var(--_least);
+      padding-block: calc(4px - var(--_width));
+
+      &[data-size='xs'] {
+        --_least: var(--ui-control-xs);
+
+        padding-block: calc(2px - var(--_width));
+      }
+
+      &[data-size='sm'] {
+        --_least: var(--ui-control-sm);
+
+        padding-block: calc(2px - var(--_width));
+      }
+
+      &[data-size='lg'] {
+        --_least: var(--ui-control-lg);
+
+        padding-block: calc(6px - var(--_width));
+      }
+
+      [data-slot='field'][data-appearance='form'] & {
+        --_least: var(--rp-field);
+      }
+
+      /* Below the name in the edge. */
+      [data-slot='field'][data-appearance='form'][data-orientation='vertical'] & {
+        padding-block: calc(10px - var(--_width)) calc(5px - var(--_width));
+      }
+    }
+
     /* Safari zooms in on a field with text below 16 px. */
     @media (pointer: coarse) {
       [data-slot='field-frame'][data-appearance][data-size]:not([data-appearance='plain'][data-size='lg']) {

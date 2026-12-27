@@ -1,8 +1,24 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
-    [data-slot='copy-button'] {
+    /* It keeps the width of its longest words, and the short ones stand next to the sign. */
+    [data-slot='copy-button-words'] {
+      text-align: start;
+    }
+
+    /* Done: the bar at its foot, as every button that is on. The sign and the words change by themselves. */
+    [data-slot='copy-button'][data-complete] {
+      > :is([data-slot='button'], [data-slot='icon-button']) {
+        --_line: var(--ui-color-border-control);
+        --_text: var(--ui-color-text);
+
+        background: linear-gradient(var(--ui-color-border-control) 0 0) 0 100% / 100% 3px no-repeat border-box;
+      }
+
+      @media (forced-colors: active) {
+        > :is([data-slot='button'], [data-slot='icon-button']) {
+          border-block-end: 3px solid;
+        }
+      }
     }
   }
 }

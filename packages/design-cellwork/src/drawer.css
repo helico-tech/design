@@ -3,6 +3,83 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='drawer'] {
+      inline-size: calc(40 * var(--cw-cell));
+
+      &[data-size='sm'] {
+        inline-size: calc(30 * var(--cw-cell));
+      }
+
+      &[data-size='lg'] {
+        inline-size: calc(70 * var(--cw-cell));
+      }
+
+      &:is([data-side='start'], [data-side='end']) {
+        block-size: 100%;
+      }
+
+      &[data-side='bottom'] {
+        inline-size: 100%;
+        max-block-size: calc(100% - 2 * var(--cw-line));
+        padding-block-end: env(safe-area-inset-bottom);
+      }
+
+      > [data-slot='icon-button']:last-child {
+        position: absolute;
+        inset-block-start: calc(var(--cw-line) - var(--ui-control-sm) / 2);
+        inset-inline-end: var(--cw-cell);
+      }
+
+      &:has(> [data-slot='drawer-handle']) > [data-slot='icon-button']:last-child {
+        inset-block-start: calc(2 * var(--cw-line) - var(--ui-control-sm) / 2 - 1px);
+      }
+    }
+
+    /* A block of five cells to take hold of. */
+    [data-slot='drawer-handle'] {
+      block-size: 4px;
+      margin-block: calc(var(--cw-half) - 3px) calc(var(--cw-half) - 2px);
+      border-inline-start: calc(5 * var(--cw-cell)) solid var(--ui-color-border-control);
+    }
+
+    /* The first line of a screen, on the ground of a bar. */
+    [data-slot='drawer-header'] {
+      padding: var(--cw-half) calc(2 * var(--cw-cell)) calc(var(--cw-half) - 1px);
+      padding-inline-end: calc(6 * var(--cw-cell));
+      border-block-end: 1px solid var(--ui-color-border);
+    }
+
+    [data-slot='drawer-title'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='drawer-description'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='drawer-body'] {
+      padding: var(--cw-half) calc(2 * var(--cw-cell)) var(--cw-line);
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+
+      > [data-slot='field'],
+      > [data-slot='stack']:not([data-direction='row']) > [data-slot='field'] {
+        margin-inline: calc(-1 * var(--cw-cell));
+      }
+    }
+
+    [data-slot='drawer-footer'] {
+      gap: var(--cw-half) var(--cw-cell);
+      padding: calc(var(--cw-half) - 1px) var(--cw-cell) var(--cw-half);
+      border-block-start: 1px solid var(--ui-color-border);
+
+      [data-side='bottom'] > & > * {
+        flex: 1 1 auto;
+      }
     }
   }
 }
