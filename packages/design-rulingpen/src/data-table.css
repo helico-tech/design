@@ -146,14 +146,8 @@
       [data-slot='table-head-cell'] {
         padding-inline-end: 4px;
 
-        /* The menu goes to the other side, so that the words stand above the numbers. */
         &[data-align='end'] {
-          padding-inline: 4px 10px;
-
-          > [data-slot='data-table-menu'] {
-            float: inline-start;
-            margin-block-start: calc((max(var(--ui-target-size), 28px) - var(--ui-target-size)) / 2);
-          }
+          padding-inline: 4px 6px;
         }
 
         /* Taken out of its place: hidden is dashed. */
@@ -382,6 +376,10 @@
       [data-slot='data-table'] > [data-slot='table'][data-narrow='blocks'] {
         [data-slot='table-head']:has(> * > * > [data-slot='data-table-select']) {
           padding-inline-start: 22px;
+        }
+
+        [data-slot='table-head-cell'][data-target] {
+          position: relative;
         }
 
         [data-slot='table-cell']:has(> [data-slot='data-table-select']) {
