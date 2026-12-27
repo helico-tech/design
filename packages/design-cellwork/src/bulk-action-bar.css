@@ -2,7 +2,50 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* It speaks about the rows that are chosen, so it has their amber and their block. */
     [data-slot='bulk-action-bar'] {
+      gap: var(--cw-half) calc(2 * var(--cw-cell));
+      min-block-size: calc(2 * var(--cw-line));
+      padding: calc(var(--cw-half) / 2) var(--cw-cell);
+      border-inline-start: calc(var(--cw-cell) / 2) solid var(--cw-accent-line);
+      background: var(--ui-color-selection-range);
+      padding-inline-start: calc(1.5 * var(--cw-cell));
+
+      &[data-placement='inline'] {
+        --cw-ground: var(--ui-color-selection-range);
+      }
+
+      /* A box over the rows, with the double line of what floats. */
+      &[data-placement='floating'] {
+        --cw-ground: var(--ui-color-overlay);
+
+        inset-block-end: var(--cw-half);
+        margin-block: var(--cw-half);
+        border: 1px solid var(--ui-color-text);
+        border-inline-start: calc(var(--cw-cell) / 2) solid var(--ui-color-accent);
+        background: var(--ui-color-overlay);
+        outline: 1px solid var(--ui-color-text);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px var(--ui-color-overlay);
+      }
+    }
+
+    [data-slot='bulk-action-bar-count'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='bulk-action-bar-actions'] {
+      padding: 0;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='bulk-action-bar'] {
+        outline: 1px solid;
+
+        &[data-placement='inline'] {
+          border-inline-start-color: Highlight;
+        }
+      }
     }
   }
 }

@@ -2,7 +2,140 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A line for the words, and half a line for the bar below them: blocks, as many as the value takes. */
     [data-slot='facet-list'] {
+      gap: var(--cw-line);
+    }
+
+    [data-slot='facet-list-group'] {
+      > [data-slot='button'] {
+        align-self: start;
+        margin-block-start: var(--cw-half);
+      }
+
+      &[data-loading] [data-slot='facet-list-count'] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-loading] [data-slot='facet-list-bar']::before {
+        opacity: 0.5;
+      }
+    }
+
+    [data-slot='facet-list-title'] {
+      display: flex;
+      gap: var(--cw-cell);
+      align-items: center;
+      font-weight: var(--ui-weight-strong);
+
+      &::after {
+        flex: 1;
+        border-block-start: 1px solid var(--ui-color-border);
+        content: '';
+      }
+    }
+
+    [data-slot='facet-list-values'] {
+      padding-block-start: calc(var(--cw-half) / 2);
+    }
+
+    [data-slot='facet-list-value'] {
+      --_fill: var(--ui-color-border);
+
+      gap: var(--cw-cell);
+      min-block-size: max(calc(var(--cw-line) + var(--cw-half)), var(--ui-target-size));
+      padding-block-end: var(--cw-half);
+
+      &:is(:hover, [data-look='hover'], :focus-within, [data-look='focus']):not([data-disabled]) {
+        background: var(--ui-color-hover);
+      }
+
+      &[data-selected] {
+        --_fill: var(--cw-accent-line);
+
+        > * > * > [data-slot='facet-list-label'],
+        > [data-slot='facet-list-count'] {
+          color: var(--ui-color-text);
+          font-weight: var(--ui-weight-strong);
+        }
+      }
+
+      &[data-struck] s {
+        color: var(--ui-color-text-secondary);
+        text-decoration: line-through 1px var(--ui-color-danger-text);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='facet-list-label'] {
+      hyphens: auto;
+    }
+
+    [data-slot='facet-list-count'] {
+      padding-inline-end: calc(var(--cw-cell) / 2);
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    /* Whole cells, and one for a value that is almost nothing. */
+    [data-slot='facet-list-bar'] {
+      block-size: var(--cw-half);
+
+      &::before {
+        position: absolute;
+        inset: 1px auto 5px 0;
+        inline-size: round(up, 100%, var(--cw-cell));
+        background: linear-gradient(to right, var(--_fill) calc(100% - 1px), transparent 0) 0 0 / var(--cw-cell) 100%;
+        content: '';
+        forced-color-adjust: none;
+      }
+
+      [data-selected] > &::before {
+        inset-block: 0 4px;
+      }
+
+      /* Left out: what is there, but does not count. */
+      [data-struck] > &::before {
+        background: linear-gradient(to right, var(--_fill) 2px, transparent 0) 0 50% / var(--cw-cell) 2px repeat-x;
+      }
+
+      &:dir(rtl)::before {
+        inset-inline: 0 auto;
+      }
+    }
+
+    [data-slot='facet-list-exclude'] {
+      margin-block: calc((var(--cw-line) - var(--ui-target-size)) / 2);
+
+      @media (hover: hover) {
+        [data-slot='facet-list-value']:not(:hover, :focus-within, [data-struck], [data-look='hover']) > & > * {
+          opacity: 0;
+        }
+      }
+    }
+
+    [data-slot='facet-list-empty'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='facet-list-value'] {
+        --_fill: CanvasText;
+
+        &[data-selected] {
+          --_fill: Highlight;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
     }
   }
 }

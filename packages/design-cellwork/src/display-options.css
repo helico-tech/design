@@ -2,7 +2,23 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A line for each choice: the name in grey, and what was chosen at the end. */
     [data-slot='display-options'] {
+      margin-inline-end: calc(-1 * var(--cw-cell));
+    }
+
+    [data-slot='display-options-row'] {
+      min-block-size: max(calc(var(--cw-line) + var(--cw-half)), var(--ui-target-size));
+      gap: calc(var(--cw-half) / 2) calc(2 * var(--cw-cell));
+    }
+
+    [data-slot='display-options-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='display-options-properties'] {
+      gap: calc(var(--cw-half) / 2) var(--cw-cell);
+      padding-block-end: calc(var(--cw-half) / 2);
     }
   }
 }
