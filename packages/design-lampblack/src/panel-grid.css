@@ -90,8 +90,10 @@
       padding: 6px 16px 16px;
       scrollbar-width: thin;
 
+      /* The last mark of a chart is half outside, and this scrolls: it has room that nobody sees. */
       [data-variant='flush'] > * > & {
-        padding-inline: 0;
+        margin-inline: -6px;
+        padding-inline: 6px;
       }
     }
 

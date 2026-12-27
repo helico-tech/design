@@ -239,7 +239,6 @@
 
     /* @unstyled data-table-indent: the room says it, and a stone has no lines in it */
     /* @unstyled data-table-select: the box in it has the looks */
-    /* @unstyled open: the arrow turns, and the detail stands below it */
 
     [data-slot='data-table-detail'] {
       padding: 12px var(--pb-stone-pad) 16px calc(var(--pb-stone-pad) + var(--ui-target-size));

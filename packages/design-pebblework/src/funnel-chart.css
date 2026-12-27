@@ -3,6 +3,50 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='funnel-chart-bar'] {
+      min-inline-size: 6px;
+      border-radius: 12px;
+      background: var(--ui-category-line);
+    }
+
+    /* A thin stone below the bar: what it was before. */
+    [data-slot='funnel-chart-compare'] {
+      margin-block-start: 3px;
+      border-radius: 4px;
+      background: var(--ui-color-border-control);
+    }
+
+    [data-slot='funnel-chart-value'] {
+      padding-inline-start: 12px;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='funnel-chart-loss'] {
+      display: flex;
+      align-items: center;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    @media (prefers-contrast: more), (forced-colors: active), print {
+      [data-slot='funnel-chart-bar'] {
+        border: 1px solid var(--ui-category-line);
+        background: var(--ui-category-texture);
+        color: var(--ui-category-line);
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='funnel-chart-bar'], [data-slot='funnel-chart-compare']) {
+        border-color: CanvasText;
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='funnel-chart-compare'] {
+        background: CanvasText;
+      }
     }
   }
 }

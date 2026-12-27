@@ -108,7 +108,6 @@
     }
 
     /* @unstyled tree-indent: the room says it */
-    /* @unstyled open: the arrow points down, on a darker pebble */
     [data-slot='tree-toggle'] {
       padding: 0;
       border: 0;

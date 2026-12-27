@@ -8,11 +8,14 @@
       --_veil: transparent;
       --_pad: var(--pb-stone-pad);
       --_round: var(--ui-radius-lg);
+      /* What the gaps in a chart show. */
+      --pb-ground: var(--ui-color-surface);
 
       border-radius: var(--_round);
 
       &[data-variant='raised'] {
         --_ground: var(--ui-color-raised);
+        --pb-ground: var(--ui-color-raised);
         box-shadow: var(--ui-shadow-overlay);
       }
 
@@ -24,6 +27,7 @@
 
       &[data-variant='sunken'] {
         --_ground: var(--ui-color-sunken);
+        --pb-ground: var(--ui-color-sunken);
       }
 
       &[data-padding='sm'] {

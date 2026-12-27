@@ -2,7 +2,142 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='time-series-line'] {
+      stroke: var(--ui-category-line);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 3px;
+
+      &[data-incomplete] {
+        stroke-dasharray: 0.1 6;
+      }
+    }
+
     [data-slot='time-series-area'] {
+      background: color-mix(in srgb, var(--ui-category-line) 20%, transparent);
+
+      &[data-incomplete] {
+        opacity: 0.5;
+      }
+    }
+
+    /* Pebbles on each other. Between two bars is room, and between two parts a gap. */
+    [data-slot='time-series-bar'] {
+      border-radius: 3px;
+      background: var(--ui-category-line) padding-box;
+
+      &:not([data-end]) {
+        border-block-start: var(--pb-gap) solid transparent;
+
+        &[data-negative] {
+          border-block: 0 var(--pb-gap) solid transparent;
+        }
+      }
+
+      &[data-end] {
+        border-radius: 7px 7px 3px 3px;
+
+        &[data-negative] {
+          border-radius: 3px 3px 7px 7px;
+        }
+      }
+
+      &[data-incomplete] {
+        opacity: 0.45;
+      }
+    }
+
+    [data-slot='time-series-point'] {
+      margin: -4px;
+      padding: 4px;
+      border-radius: 50%;
+      background: var(--ui-category-line);
+    }
+
+    /* @unstyled time-series-end: the shape in it has the looks */
+    [data-slot='time-series-end-shape'] {
+      overflow: visible;
+      inline-size: 13px;
+      block-size: 13px;
+      fill: var(--ui-category-line);
+      stroke: var(--pb-ground, var(--ui-color-canvas));
+      stroke-width: 3px;
+      paint-order: stroke;
+    }
+
+    [data-slot='time-series-marker'] {
+      --_ink: var(--ui-color-text-secondary);
+      --_tint: var(--pb-tonal);
+
+      margin-left: -1px;
+      border-left: 2px solid var(--_ink);
+      border-radius: 1px;
+      color: var(--_ink);
+
+      &[data-tone='success'] {
+        --_ink: var(--ui-color-success-text);
+        --_tint: var(--ui-color-success-tint);
+      }
+
+      &[data-tone='warning'] {
+        --_ink: var(--ui-color-warning-text);
+        --_tint: var(--ui-color-warning-tint);
+      }
+
+      &[data-tone='danger'] {
+        --_ink: var(--ui-color-danger-text);
+        --_tint: var(--ui-color-danger-tint);
+      }
+    }
+
+    [data-slot='time-series-marker-label'] {
+      margin-inline: 4px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--_tint) 88%, transparent);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    @media (prefers-contrast: more), (forced-colors: active), print {
+      [data-slot='time-series-line'] {
+        stroke-dasharray: var(--ui-category-dash);
+      }
+
+      :is([data-slot='time-series-area'], [data-slot='time-series-bar']) {
+        background: var(--ui-category-texture);
+        color: var(--ui-category-line);
+      }
+
+      [data-slot='time-series-bar'] {
+        outline: 1px solid var(--ui-category-line);
+        outline-offset: -1px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='time-series-line'] {
+        stroke: CanvasText;
+      }
+
+      :is([data-slot='time-series-area'], [data-slot='time-series-bar'], [data-slot='time-series-point']) {
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='time-series-bar'] {
+        outline-color: CanvasText;
+      }
+
+      [data-slot='time-series-point'] {
+        background: CanvasText;
+      }
+
+      [data-slot='time-series-end-shape'] {
+        fill: CanvasText;
+        stroke: Canvas;
+      }
     }
   }
 }

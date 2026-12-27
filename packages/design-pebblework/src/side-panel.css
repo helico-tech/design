@@ -4,6 +4,8 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='side-panel'] {
+      --pb-ground: var(--ui-color-surface);
+
       border-radius: var(--ui-radius-xl);
       background: var(--ui-color-surface);
       color: var(--ui-color-text);
@@ -19,6 +21,8 @@
       }
 
       [data-slot='split-pane-body'] > & {
+        --pb-ground: initial;
+
         margin: 0;
         border-radius: 0;
         background: none;
