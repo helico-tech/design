@@ -247,7 +247,7 @@ function Rows({ finds, words, waiting }: ResultsProps): React.ReactElement {
       rows={finds}
       getRowId={idOf}
       sortRows={false}
-      rowHeight="xs"
+      rowHeight="sm"
       rowHref={addressOfFind}
       onRowPress={openFind}
       loading={waiting}
