@@ -81,12 +81,32 @@ describe.each(designs)('SplitView in $id', (design) => {
   test('shows one pane at a time where there is little room, with a way back', async () => {
     const onShownChange = vi.fn();
     const screen = await renderIn(design, view({ defaultShown: 'mail', onShownChange }, 360));
-    expect(slots('split-pane').map((pane) => pane.checkVisibility())).toEqual([false, true]);
+    expect(slots('split-pane').map((pane) => pane.checkVisibility({ visibilityProperty: true }))).toEqual([
+      false,
+      true,
+    ]);
     await pressTab();
     await screen.getByRole('button', { name: 'Back' }).click();
     expect(onShownChange).toHaveBeenCalledWith('folders');
-    expect(slots('split-pane').map((pane) => pane.checkVisibility())).toEqual([true, false]);
+    expect(slots('split-pane').map((pane) => pane.checkVisibility({ visibilityProperty: true }))).toEqual([
+      true,
+      false,
+    ]);
     expect(document.activeElement).toBe(slots('split-pane')[0]);
+  });
+
+  test('keeps the place in a pane that people come back to', async () => {
+    const long = [
+      { id: 'folders', label: 'Folders', size: 'sm' as const, children: <p style={{ height: 4000 }}>Many</p> },
+      { id: 'mail', label: 'Mail', children: 'One' },
+    ];
+    const screen = await renderAgainIn(design, view({ panes: long, shown: 'folders' }, 360));
+    const body = slots('split-pane-body')[0]!;
+    body.scrollTop = 900;
+    await screen.rerender(view({ panes: long, shown: 'mail' }, 360));
+    await expect.element(screen.getByText('Many')).not.toBeVisible();
+    await screen.rerender(view({ panes: long, shown: 'folders' }, 360));
+    expect(body.scrollTop).toBe(900);
   });
 
   test('changes a size with a pointer, also from right to left, and gives it back with a double press', async () => {
@@ -229,7 +249,10 @@ describe('SplitView', () => {
     expect(onNew).toHaveBeenCalledOnce();
     // The app shows another one, as with a new address.
     await screen.rerender(view({ panes: withButton, shown: 'mail' }, 360));
-    expect(slots('split-pane').map((pane) => pane.checkVisibility())).toEqual([false, true]);
+    expect(slots('split-pane').map((pane) => pane.checkVisibility({ visibilityProperty: true }))).toEqual([
+      false,
+      true,
+    ]);
     expect(document.activeElement).toBe(slots('split-pane')[1]);
     // What a pane keeps on a wide window is more than there is here.
     await screen.rerender(
@@ -237,14 +260,17 @@ describe('SplitView', () => {
     );
     expect(widths()[1]).toBe(360);
     await screen.rerender(view({ panes: withButton, shown: 'gone' }, 360));
-    expect(slots('split-pane').map((pane) => pane.checkVisibility())).toEqual([true, false]);
+    expect(slots('split-pane').map((pane) => pane.checkVisibility({ visibilityProperty: true }))).toEqual([
+      true,
+      false,
+    ]);
   });
 
   test('takes no focus on a wide window when the app shows another pane', async () => {
     const screen = await renderAgainIn(plain, view({ shown: 'folders' }));
     await screen.rerender(view({ shown: 'mail' }));
     expect(document.activeElement).toBe(document.body);
-    expect(slots('split-pane').map((pane) => pane.checkVisibility())).toEqual([true, true]);
+    expect(slots('split-pane').map((pane) => pane.checkVisibility({ visibilityProperty: true }))).toEqual([true, true]);
     expect(screen.getByRole('button', { name: 'Back' }).elements()).toHaveLength(0);
   });
 

@@ -137,7 +137,9 @@ export function SplitView({
     const last = before.current;
     before.current = { shown, folded: nowFolded };
     if (last.shown === shown && last.folded === nowFolded) return;
-    const isGone = (element: Element | null | undefined): boolean => element?.getClientRects().length === 0;
+    // A folded pane has no place at all. One behind another keeps its place, and nobody sees it.
+    const isGone = (element: Element | null | undefined): boolean =>
+      element?.checkVisibility({ visibilityProperty: true }) === false;
     const focused = document.activeElement;
     // Safari gives no focus to a button that people press, so there "Back" leaves none.
     const isLost =

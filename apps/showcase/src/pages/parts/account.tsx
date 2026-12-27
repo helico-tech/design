@@ -1,12 +1,12 @@
 import { Button, Menu, MenuItem, MenuSeparator } from '@helico-tech/ui';
-import { Anchor, Command, LogOut, Settings, Ship, SquareCheckBig } from 'lucide-react';
+import { Anchor, Command, Contact, LogOut, Mail, Settings, Ship, SquareCheckBig } from 'lucide-react';
 import type * as React from 'react';
 import { addressOf, navigate } from '../../settings';
 
 /** What pages keep in the address. It means nothing on another one. */
 const pageState = (
-  'age captain crossing doc due home list open outcome page panel q return season ship show sort state status step story task to topic ' +
-  'type view weather year'
+  'age box captain columns crossing customer doc filter group home list message open outcome page pane panel q return season ship ' +
+  'show sort state status step story task to topic type view weather year'
 ).split(' ');
 const cleared = Object.fromEntries(pageState.map((name) => [name, null]));
 
@@ -41,6 +41,12 @@ export function AccountMenu({ app, onCommands }: AccountMenuProps): React.ReactE
       </MenuItem>
       <MenuItem icon={<Anchor />} disabled={app === 'fleet'} onClick={() => goToApp('fleet')}>
         Fleet
+      </MenuItem>
+      <MenuItem icon={<Contact />} disabled={app === 'back-office'} onClick={() => goToApp('back-office')}>
+        Customers
+      </MenuItem>
+      <MenuItem icon={<Mail />} disabled={app === 'mail'} onClick={() => goToApp('mail')}>
+        Mail
       </MenuItem>
       <MenuItem icon={<SquareCheckBig />} disabled={app === 'todo'} onClick={() => goToApp('todo')}>
         To-do

@@ -29,12 +29,12 @@ export interface BulkActionBarProps extends Omit<React.ComponentProps<'div'>, 'c
 
 /** What people can do with everything that they chose in a `DataTable`, `List` or `Tree`, and how many that are. */
 export function BulkActionBar({ selection, total, ...props }: BulkActionBarProps): React.ReactElement | null {
-  const { count, words } = useSelectionWords(selection, total);
-  return count === 0 ? null : <Bar {...props} count={count} words={words} total={total} />;
+  const { count, isAll, words } = useSelectionWords(selection, total, !props.elsewhere);
+  return count === 0 ? null : <Bar {...props} isAll={isAll} words={words} total={total} />;
 }
 
 function Bar({
-  count,
+  isAll,
   words,
   total,
   elsewhere = 0,
@@ -44,12 +44,11 @@ function Bar({
   placement = 'floating',
   ref,
   ...props
-}: Omit<BulkActionBarProps, 'selection'> & { count: number; words: string }): React.ReactElement {
+}: Omit<BulkActionBarProps, 'selection'> & { isAll: boolean; words: string }): React.ReactElement {
   const { strings } = useDesign();
   const locale = useLocale();
   const bar = useFocusAfterRemoval(ref);
   const format = (value: number): string => numberFormatter(locale).format(value);
-  const isAll = count >= total;
   const countId = React.useId();
   return (
     <div

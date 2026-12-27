@@ -44,6 +44,22 @@ for (const design of designs) {
       await expect(page.getByText('The mean of the highest third of all waves.')).toBeHidden();
     });
 
+    test('put the harbours in another order with the keyboard, and it stays', async ({ page }) => {
+      await open(page, '/settings', { design, panel: 'crossings' });
+      const harbours = page.getByRole('list', { name: 'Order of the harbours' });
+      const first = harbours.getByRole('listitem').first();
+      await expect(first).toContainText('Veldhaven');
+      await page.getByRole('button', { name: 'Move Kråkvik' }).focus();
+      await page.keyboard.press('Alt+ArrowUp');
+      await page.keyboard.press('Alt+ArrowUp');
+      await page.keyboard.press('Alt+ArrowUp');
+      await expect(first).toContainText('Kråkvik');
+      await expect(page.getByRole('button', { name: 'Move Kråkvik' })).toBeFocused();
+      await expect(page.getByText('All changes are saved')).toBeVisible();
+      await page.reload();
+      await expect(first).toContainText('Kråkvik');
+    });
+
     test('a section with a button keeps what people typed until they save it', async ({ page }) => {
       await open(page, '/settings', { design, panel: 'messages' });
       const sidebar = page.getByRole('navigation', { name: 'Settings' });

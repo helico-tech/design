@@ -7,6 +7,7 @@ import { type DropPlace, moveBeside, type MoveStep, placeAfterStep } from '../co
 import { dragProps, type DragLines, useDragLines } from '../core/use-drag-lines';
 import { useOwnElement } from '../core/use-own-element';
 import { useDesign } from '../design/provider';
+import { useFieldControl } from '../field/field-context';
 import type { sortableListSpec } from './sortable-list.spec';
 
 export interface SortableListProps<Item> extends Omit<React.ComponentProps<'ul'>, 'children'> {
@@ -29,7 +30,8 @@ const steps: readonly MoveStep[] = ['up', 'down', 'first', 'last'];
 
 /**
  * A short list that people put in order: drag the handle, press it for a menu that does the same, or use Alt with the arrow
- * keys on it. Give it `aria-label`. For things in branches use `Tree`, and for the columns of a table `ColumnPicker`.
+ * keys on it. Give it `aria-label`, or a
+ * `Field` with a label. For things in branches use `Tree`, and for the columns of a table `ColumnPicker`.
  */
 export function SortableList<Item>({
   items,
@@ -39,11 +41,13 @@ export function SortableList<Item>({
   onReorder,
   orientation = 'vertical',
   canMove,
-  disabled = false,
+  disabled: ownDisabled = false,
   ref,
   ...props
 }: SortableListProps<Item>): React.ReactElement {
   const { direction } = useDesign();
+  const field = useFieldControl('group');
+  const disabled = ownDisabled || (field?.disabled ?? false);
   const [root, setRoot] = useOwnElement(ref);
   const moved = useMoved();
   const keys = items.map(getKey);
@@ -73,7 +77,14 @@ export function SortableList<Item>({
   return (
     <>
       {/* Safari forgets that a list without bullets is a list. */}
-      <ul {...props} ref={setRoot} role="list" data-slot="sortable-list" data-orientation={orientation}>
+      <ul
+        {...props}
+        aria-label={props['aria-label'] ?? (props['aria-labelledby'] === undefined ? field?.name : undefined)}
+        ref={setRoot}
+        role="list"
+        data-slot="sortable-list"
+        data-orientation={orientation}
+      >
         {items.map((item, index) => {
           const key = keys[index]!;
           const isFree = canMove?.(item) ?? true;

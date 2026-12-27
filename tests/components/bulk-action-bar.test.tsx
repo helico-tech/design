@@ -12,7 +12,7 @@ import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { isInSight, renderIn, settleSize, slot, slots } from '../support/render';
+import { isInSight, renderAgainIn, renderIn, settleSize, slot, slots } from '../support/render';
 
 function Bar(props: Partial<BulkActionBarProps>): React.ReactElement {
   const [selection, setSelection] = React.useState<IdSet>(only('a', 'b'));
@@ -47,6 +47,15 @@ describe.each(designs)('BulkActionBar in $id', (design) => {
     await screen.getByRole('button', { name: 'Clear selection' }).click();
     expect(slots('bulk-action-bar')).toHaveLength(0);
     await expect.poll(() => document.activeElement).toBe(screen.getByRole('button', { name: 'Before' }).element());
+  });
+
+  test('what a filter hides is never "all" of what shows', async () => {
+    const hidden = { selection: only('a', 'b', 'c'), elsewhere: 1 };
+    const screen = await renderAgainIn(design, <Bar {...hidden} total={2} />);
+    expect(slot('bulk-action-bar-count').textContent).toBe('Selected: 3. Not in this view: 1');
+    await expect.element(screen.getByRole('button', { name: 'Select all 2' })).toBeVisible();
+    await screen.rerender(<Bar {...hidden} elsewhere={0} total={3} />);
+    expect(slot('bulk-action-bar-count').textContent).toBe('Selected: all 3');
   });
 
   test('has room for its actions on a phone, in German', async () => {

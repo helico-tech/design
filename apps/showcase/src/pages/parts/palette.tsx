@@ -1,5 +1,5 @@
 import { type CommandEntry, CommandPalette, Kbd, Text } from '@helico-tech/ui';
-import { Anchor, LogOut, Newspaper, Search, Settings, Ship, SquareCheckBig } from 'lucide-react';
+import { Anchor, Contact, LogOut, Mail, Newspaper, Search, Settings, Ship, SquareCheckBig } from 'lucide-react';
 import type * as React from 'react';
 import { useKept } from '../../data/kept';
 import { goToApp } from './account';
@@ -7,6 +7,13 @@ import { goToApp } from './account';
 const places = [
   { id: 'departures', label: 'Departures', icon: <Ship />, keywords: ['timetable', 'crossings', 'today'] },
   { id: 'fleet', label: 'Fleet', icon: <Anchor />, keywords: ['ships', 'vessels'] },
+  {
+    id: 'back-office',
+    label: 'Customers',
+    icon: <Contact />,
+    keywords: ['back office', 'payments', 'refund', 'companies'],
+  },
+  { id: 'mail', label: 'Mail', icon: <Mail />, keywords: ['messages', 'inbox', 'post'] },
   { id: 'todo', label: 'To-do', icon: <SquareCheckBig />, keywords: ['tasks', 'lists'] },
   { id: 'settings', label: 'Settings', icon: <Settings />, keywords: ['preferences', 'options'] },
   { id: 'blog', label: 'Stories', icon: <Newspaper />, keywords: ['blog', 'news', 'website'] },

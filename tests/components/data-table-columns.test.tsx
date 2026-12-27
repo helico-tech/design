@@ -1,3 +1,4 @@
+import { everything } from '@helico-tech/ui';
 import { DataTable, type ColumnState, type DataTableColumn, type DataTableProps } from '@helico-tech/ui/table';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
@@ -221,6 +222,28 @@ describe.each(designs)('Columns of a DataTable in $id', (design) => {
       expect(menu.width).toBeGreaterThanOrEqual(24);
       expect(menu.right).toBeLessThanOrEqual(box.right);
       expect(menu.left).toBeGreaterThanOrEqual(box.left);
+    }
+  });
+
+  test('cut a long name off at its end, also in a branch, and never to three points alone', async () => {
+    const long = 'Østergaard Sand Bageri Skarholm Donaudampfschifffahrt';
+    const rows = people.map((person, index) => ({ ...person, name: `${index} ${long}` }));
+    await renderIn(
+      design,
+      inBox({
+        rows: rows.slice(0, 1),
+        onRowPress: () => undefined,
+        getChildren: ({ name }) => ({ 0: rows.slice(1, 2), 1: rows.slice(2) })[name.charAt(0)],
+        defaultOpen: everything,
+      }),
+    );
+    expect(slots('table-link')).toHaveLength(3);
+    for (const link of slots('table-link')) {
+      const [inner, outer] = [link, link.closest('td, th')!].map((one) => one.getBoundingClientRect());
+      // It has the points in itself, because the browser takes all of a button away that does not fit in the cell.
+      expect(link.scrollWidth).toBeGreaterThan(link.clientWidth);
+      expect(link.clientWidth).toBeGreaterThan(30);
+      expect(inner!.right).toBeLessThanOrEqual(outer!.right);
     }
   });
 

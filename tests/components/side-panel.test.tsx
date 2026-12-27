@@ -1,4 +1,5 @@
 import { Button, DesignProvider, IconButton, SidePanel, type SidePanelProps } from '@helico-tech/ui';
+import { SplitView } from '@helico-tech/ui/split-view';
 import * as React from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
@@ -44,6 +45,37 @@ describe.each(designs)('SidePanel in $id', (design) => {
       const screen = await renderIn(design, <Page />);
       await screen.getByRole('button', { name: 'Meridiaan' }).click();
       await expect.element(screen.getByRole('dialog', { name: 'Details' })).toBeVisible();
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  });
+
+  test('gives the focus back to the row that opened it, also when its pane takes the place of the list', async () => {
+    await page.viewport(390, 700);
+    function Panes(): React.ReactElement {
+      const [open, setOpen] = React.useState(false);
+      const list = { id: 'list', label: 'List', children: <Button onClick={() => setOpen(true)}>Meridiaan</Button> };
+      const panel = (
+        <SidePanel open onClose={() => setOpen(false)} title="Details">
+          <Button>Captain</Button>
+        </SidePanel>
+      );
+      return (
+        <div style={{ height: 600 }}>
+          <SplitView
+            shown={open ? 'ship' : 'list'}
+            panes={[list, open && { id: 'ship', label: 'Ship', size: 'md', children: panel }]}
+          />
+        </div>
+      );
+    }
+    try {
+      const screen = await renderIn(design, <Panes />);
+      const row = screen.getByRole('button', { name: 'Meridiaan' });
+      await row.click();
+      await expect.element(screen.getByRole('dialog', { name: 'Details' })).toBeVisible();
+      await userEvent.keyboard('{Escape}');
+      await expect.poll(() => document.activeElement).toBe(row.element());
     } finally {
       await page.viewport(1280, 720);
     }

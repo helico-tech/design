@@ -43,6 +43,19 @@ export const pages: readonly PageEntry[] = [
     Component: React.lazy(() => import('./fleet')),
   },
   {
+    id: 'back-office',
+    title: 'Customers',
+    description:
+      'The back office: 5,000 customers in 24 columns. Find who pays late, block or delete many at once, and pay a crossing back.',
+    Component: React.lazy(() => import('./back-office')),
+  },
+  {
+    id: 'mail',
+    title: 'Mail',
+    description: '50,000 messages of the harbour office in 40 mailboxes. Archive with the keys, move mailboxes, undo.',
+    Component: React.lazy(() => import('./mail')),
+  },
+  {
     id: 'sign-in',
     title: 'Sign in',
     description:
