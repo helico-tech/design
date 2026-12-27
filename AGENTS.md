@@ -160,7 +160,8 @@ Fontsource in `apps/showcase` (`package.json` and `src/fonts.css`), a row in `TH
 - A new rule in `check` needs a test that breaks it: `tests/tools/check-designs.test.ts` or `check-source.test.ts`.
 - `tests/fixtures/third-design.ts` makes a design from the contract alone. If a change breaks it, the change also breaks
   the next real design.
-- Pictures for the owner go in `.shots/` (`pnpm shots`), which git ignores.
+- Pictures for the owner go in `.shots/` (`pnpm shots`), which git ignores. Each shows one window of at most 1680 × 1100, never a whole
+  long page.
 
 ## Other
 

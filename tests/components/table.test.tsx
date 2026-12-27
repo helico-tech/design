@@ -18,7 +18,7 @@ import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { designs, packagedDesigns } from '../support/designs';
-import { pressTab, renderAgainIn, renderIn, settle, settleSize, slot, slots } from '../support/render';
+import { pressTab, renderAgainIn, renderIn, settle, settleSize, slot, slots, sayTouch } from '../support/render';
 
 interface Ship {
   name: string;
@@ -232,8 +232,7 @@ describe.each(designs)('Table in $id', (design) => {
 
     // A long press sends no event of the other button in every browser.
     const cell = screen.getByText('Kråkvik').element();
-    const touch = new Touch({ identifier: 1, target: cell, clientX: left + 20, clientY: bottom });
-    cell.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touch], targetTouches: [touch] }));
+    sayTouch('touchstart', cell, { x: left + 20, y: bottom });
     await expect.element(page.getByRole('menuitem', { name: 'Sail with Zilvermeeuw' })).toBeVisible();
   });
 

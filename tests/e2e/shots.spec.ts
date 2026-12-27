@@ -58,15 +58,6 @@ test.describe('@shots', () => {
       test(`${name} in all designs, ${scheme}`, async ({ page }) => {
         await resize(page, 1680, 900);
         await open(page, '/compare', { page: `kit/${name}`, design: designs[0] ?? '', scheme, embed: false });
-        // Tall enough for the longest of them. The width stays, so nothing in the frames moves or closes.
-        const height = await page.evaluate(() => {
-          const bottoms = [...document.querySelectorAll('iframe')].map((frame) => {
-            const { top, width } = frame.getBoundingClientRect();
-            return top + ((frame.contentDocument?.documentElement.scrollHeight ?? 0) * width) / frame.clientWidth;
-          });
-          return Math.ceil(Math.max(...bottoms)) + 24;
-        });
-        await resize(page, 1680, Math.max(500, height));
         await save(page, `compare-kit-${name}${scheme === 'dark' ? '-dark' : ''}`);
       });
     }

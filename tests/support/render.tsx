@@ -125,3 +125,15 @@ export async function settleSize(): Promise<void> {
   await nextFrame();
   await nextFrame();
 }
+
+/** One finger on a part, as a browser says it. Safari on a Mac has no `Touch`, and WebKit on Linux lets nobody make one. */
+export function sayTouch(
+  type: 'touchend' | 'touchmove' | 'touchstart',
+  part: Element,
+  { x, y }: { x: number; y: number },
+): void {
+  const finger = { identifier: 1, target: part, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y };
+  const touches = type === 'touchend' ? [] : [finger];
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  part.dispatchEvent(Object.assign(event, { touches, targetTouches: touches, changedTouches: [finger] }));
+}
