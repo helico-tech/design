@@ -58,7 +58,7 @@
     }
 
     @media (prefers-contrast: more), (forced-colors: active), print {
-      [data-slot='bar-chart-bar'] {
+      [data-slot='bar-chart-bar'][data-slot] {
         border: 1px solid var(--ui-category-line);
         background: var(--ui-category-texture);
         color: var(--ui-category-line);
@@ -66,7 +66,7 @@
     }
 
     @media (forced-colors: active) {
-      [data-slot='bar-chart-bar'] {
+      [data-slot='bar-chart-bar'][data-slot] {
         border-color: CanvasText;
         color: CanvasText;
         forced-color-adjust: none;

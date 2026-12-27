@@ -79,8 +79,9 @@
         }
 
         &[data-selected] {
-          outline: 3px double Highlight;
-          outline-offset: -4px;
+          border: 3px solid Highlight;
+          outline: 2px solid Canvas;
+          outline-offset: -5px;
           box-shadow: none;
         }
       }
