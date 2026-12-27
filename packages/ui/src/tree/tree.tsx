@@ -375,7 +375,13 @@ export function Tree<Item>({
         ) : null}
       </div>
       {selectionMode === 'multiple' ? (
-        <SelectionStatus quiet selection={selection} total={lines.length} loading={false} />
+        <SelectionStatus
+          quiet
+          selection={selection}
+          total={lines.length}
+          isInView={choice.share === 'all'}
+          loading={false}
+        />
       ) : null}
       {moved.region}
     </>

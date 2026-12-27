@@ -76,6 +76,23 @@ describe.each(designs)('List in $id', (design) => {
     expect(onItemPress).toHaveBeenCalledWith(customers[2]);
   });
 
+  test('goes on after several rows that go at once, also when others came above them', async () => {
+    const some = customers.slice(0, 9);
+    const screen = await renderIn(design, list({ items: some, selectionMode: 'multiple', holdPlace: true }));
+    await pressTab();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Shift>}{ArrowDown}{ArrowDown}{/Shift}');
+    expect(focused()).toContain(some[4]!.name);
+    // Two new ones on top, and then the three chosen ones go away: the next is the sixth, and not one three further on.
+    const more = [...customers.slice(100, 102), ...some];
+    await screen.rerender(list({ items: more, selectionMode: 'multiple', holdPlace: true }));
+    expect(focused()).toContain(some[4]!.name);
+    const left = more.filter((one) => !some.slice(2, 5).includes(one));
+    await screen.rerender(list({ items: left, selectionMode: 'multiple', holdPlace: true }));
+    await expect.poll(focused).toContain(some[5]!.name);
+    await userEvent.keyboard('{ArrowUp}');
+    expect(focused()).toContain(some[1]!.name);
+  });
+
   test('gives the focus to the row that takes the place of a row that is gone', async () => {
     const some = customers.slice(0, 4);
     const screen = await renderAgainIn(design, list({ items: some }));

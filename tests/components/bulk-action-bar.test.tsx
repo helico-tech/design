@@ -49,6 +49,15 @@ describe.each(designs)('BulkActionBar in $id', (design) => {
     await expect.poll(() => document.activeElement).toBe(screen.getByRole('button', { name: 'Before' }).element());
   });
 
+  test('what a filter hides is never "all" of what shows', async () => {
+    const hidden = { selection: only('a', 'b', 'c'), elsewhere: 1 };
+    const screen = await renderIn(design, <Bar {...hidden} total={2} />);
+    expect(slot('bulk-action-bar-count').textContent).toBe('Selected: 3. Not in this view: 1');
+    await expect.element(screen.getByRole('button', { name: 'Select all 2' })).toBeVisible();
+    await screen.rerender(<Bar {...hidden} elsewhere={0} total={3} />);
+    expect(slot('bulk-action-bar-count').textContent).toBe('Selected: all 3');
+  });
+
   test('has room for its actions on a phone, in German', async () => {
     await page.viewport(320, 640);
     const onClick = vi.fn();

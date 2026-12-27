@@ -823,7 +823,12 @@ export function DataTable<Row>({
       data-loading={loading ? '' : undefined}
       data-empty={lines.length === 0 && !loading ? '' : undefined}
     >
-      <SelectionStatus selection={hasBoxes ? selection : nothing} total={total ?? choosable.length} loading={loading} />
+      <SelectionStatus
+        selection={hasBoxes ? selection : nothing}
+        total={total ?? choosable.length}
+        isInView={choice.share === 'all'}
+        loading={loading}
+      />
       {moved.region}
       {hasBoxes ? (
         <span id={selectId} hidden>

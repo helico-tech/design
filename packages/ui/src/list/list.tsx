@@ -346,6 +346,7 @@ export function List<Item>({
         quiet={!hasBoxes}
         selection={canChoose ? selection : nothing}
         total={total ?? keys.length}
+        isInView={choice.share === 'all'}
         loading={loading}
       />
     </>

@@ -49,9 +49,28 @@ const typingPause = 700;
 /** How long lines around a far one may still change their height after a jump, in milliseconds. */
 const settling = 150;
 
+type Lines = Pick<LineFocusOptions, 'count' | 'keyAt'>;
+
+function placeOf(key: string, { count, keyAt }: Lines): number {
+  for (let index = 0; index < count; index += 1) if (keyAt(index) === key) return index;
+  return -1;
+}
+
+/** The first line after a lost one that is still there, or else the last one before it. */
+function afterLoss(lost: string, before: Lines, now: Lines): string | undefined {
+  const place = placeOf(lost, before);
+  if (place === -1) return undefined;
+  const left = new Set(Array.from({ length: now.count }, (_, index) => now.keyAt(index)));
+  for (let index = place + 1; index < before.count; index += 1)
+    if (left.has(before.keyAt(index))) return before.keyAt(index);
+  for (let index = place - 1; index >= 0; index -= 1) if (left.has(before.keyAt(index))) return before.keyAt(index);
+  return undefined;
+}
+
 /**
  * One tab stop for all lines, and the arrow keys in it. The line with the focus must stay in the page: give `place.index` to
- * `useVirtualLines` as one to keep. When the line is gone, the focus goes to the one that took its place.
+ * `useVirtualLines` as one to keep. When the line is gone, also with others around it, the focus goes to the first one after it
+ * that is left.
  */
 export function useLineFocus({
   count,
@@ -96,7 +115,28 @@ export function useLineFocus({
   const focusOf = (line: HTMLElement): HTMLElement =>
     (cell === null ? null : line.querySelector<HTMLElement>(`:scope > [aria-colindex="${cell + 1}"]`)) ?? line;
 
+  /** The lines of the last render. When several go at once, only they know which one came after them. */
+  const known = React.useRef({ count, keyAt });
+
+  const isMoving = React.useRef(false);
   React.useLayoutEffect(() => {
+    const before = known.current;
+    const now = { count, keyAt };
+    known.current = now;
+    if (before.keyAt === keyAt || active.key === undefined || active.key === activeKey) return;
+    const next = afterLoss(active.key, before, now);
+    if (next === undefined || next === activeKey) return;
+    // The next render has that line, and gives it the focus.
+    isMoving.current = true;
+    // oxlint-disable-next-line react/set-state-in-effect -- Only when a line is gone, and refs know it only here.
+    setActive({ key: next, index: placeOf(next, now), cell: active.cell });
+  }, [count, keyAt, active, activeKey]);
+
+  React.useLayoutEffect(() => {
+    if (isMoving.current) {
+      isMoving.current = false;
+      return;
+    }
     const line = activeKey === undefined ? undefined : elements.current.get(activeKey);
     const focused = document.activeElement;
     const isLost = hadFocus.current && (focused === null || focused === document.body);
