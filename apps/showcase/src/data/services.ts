@@ -270,3 +270,22 @@ export function totalsBefore(time: number): Omit<NightTotals, 'trouble'> {
   }
   return { requests, errors: errors / requests, answer: answer / requests };
 }
+
+export interface ServiceDay {
+  time: number;
+  health: Health;
+  /** How long it was not well. */
+  minutes: number;
+}
+
+/** The 90 days before today, the oldest first. */
+export const daysBefore = ({ id }: Service): readonly ServiceDay[] =>
+  Array.from({ length: 90 }, (_, index) => {
+    const luck = chance(seeds.get(id)! + 7000, index);
+    const health = luck < 0.012 ? 'down' : luck < 0.045 ? 'slow' : 'well';
+    return {
+      time: Date.UTC(2026, 11, 27) - (90 - index) * 24 * 60 * minute,
+      health,
+      minutes: health === 'well' ? 0 : 3 + Math.round(chance(seeds.get(id)! + 8000, index) * 70),
+    };
+  });

@@ -27,6 +27,7 @@ import { ScrollText, Server, TriangleAlert } from 'lucide-react';
 import * as React from 'react';
 import { finePercent, milliseconds, percent, points } from '../../data/formats';
 import {
+  daysBefore,
   errorLimit,
   type Health,
   measureAt,
@@ -63,6 +64,7 @@ const signs: Readonly<Record<Health, { status: Status; words: string }>> = {
 const strings = { statusFailed: 'Down', statusLate: 'Slow', statusOk: 'Well' };
 
 const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' });
+const dayName = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
 const nameOfAnswer = (value: number): string =>
   value >= 1000 ? `${Math.round(value / 100) / 10} s` : `${Math.round(value)} ms`;
 
@@ -139,6 +141,9 @@ export function ServiceDetails({ id, calm, heldAt, onReadLog }: ServiceDetailsPr
   return (
     <Stack gap="lg">
       <Stack gap="xs">
+        <Text variant="heading" render={<h2 />}>
+          {service.name}
+        </Text>
         <HealthSign health={health} />
         {id === 'ticket-api' && health !== 'well' ? (
           <Text tone="secondary">
@@ -179,6 +184,24 @@ export function ServiceDetails({ id, calm, heldAt, onReadLog }: ServiceDetailsPr
           { label: 'Copies', value: <FormattedNumber value={service.copies} /> },
         ]}
       />
+      <DesignProvider strings={strings}>
+        <StatusGrid
+          label="The last 90 days"
+          size="sm"
+          groups={[
+            {
+              id: 'days',
+              title: 'The last 90 days',
+              cells: daysBefore(service).map((one) => ({
+                id: String(one.time),
+                label: dayName.format(one.time),
+                status: signs[one.health].status,
+                detail: one.minutes === 0 ? undefined : `${one.minutes} minutes`,
+              })),
+            },
+          ]}
+        />
+      </DesignProvider>
       <Button icon={<ScrollText />} onClick={() => onReadLog(id)}>
         Read its log
       </Button>
@@ -438,7 +461,7 @@ const columns: readonly TableColumn<ServiceRow>[] = [
     cell: ({ requests }) => <FormattedNumber value={requests} format={wholeNumber} />,
     sortBy: ({ requests }) => requests,
     align: 'end',
-    hideBelow: 'md',
+    hideBelow: 'lg',
   },
   {
     id: 'errors',

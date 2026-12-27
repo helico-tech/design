@@ -662,7 +662,7 @@ const columns: readonly TableColumn<SailedCrossing>[] = [
     cell: ({ passengers }) => <FormattedNumber value={passengers} />,
     sortBy: ({ passengers }) => passengers,
     align: 'end',
-    hideBelow: 'md',
+    hideBelow: 'lg',
   },
   {
     id: 'late',
