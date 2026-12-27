@@ -105,12 +105,33 @@
           --_ring: var(--ui-color-selection-cell);
         }
       }
+
+      /* A row of dots under the words says that people can change them, also to a finger. */
+      [data-editable] {
+        text-decoration: underline dotted 2px var(--ui-color-border);
+        text-underline-offset: 4px;
+
+        &:hover {
+          cursor: text;
+          outline: 2px solid var(--ui-color-border);
+          outline-offset: -3px;
+        }
+      }
+
+      &[data-empty] [data-slot='table-empty'] {
+        padding-block: 48px;
+      }
     }
 
     @container ui-table (inline-size >= 36rem) {
       /* A chosen row places its pills on its cells. Those that stay in view keep their own place. */
       [data-slot='data-table'] [data-slot='table-row'][data-selected] > [data-frozen] {
         position: sticky;
+      }
+
+      /* A row has the height that people chose, whatever air its cells have elsewhere. One with more lines still grows. */
+      [data-slot='data-table'] > [data-slot='table'][data-row-height] [data-slot='table-cell'] {
+        padding-block: 0;
       }
     }
 
@@ -176,7 +197,6 @@
       background: none;
       color: var(--ui-color-text-secondary);
       cursor: pointer;
-      outline: none;
       transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
 
       > [data-slot='icon'] {
@@ -196,11 +216,14 @@
         background: var(--ui-color-active);
         color: var(--ui-color-text);
       }
+    }
 
-      &:is(:focus-visible, [data-look='focus']) {
-        outline: 3px solid var(--ui-color-focus);
-        outline-offset: -3px;
-      }
+    :is([data-slot='data-table-menu'], [data-slot='data-table-toggle'], [data-slot='data-table-group']):is(
+      :focus-visible,
+      [data-look='focus']
+    ) {
+      outline: 3px solid var(--ui-color-focus);
+      outline-offset: -3px;
     }
 
     /* A round handle in the gap, when people come near. */
@@ -229,11 +252,6 @@
 
     /* ---- Groups, levels and details ---- */
 
-    [data-slot='data-table-group']:focus-visible {
-      outline: 3px solid var(--ui-color-focus);
-      outline-offset: -3px;
-    }
-
     [data-slot='data-table-group'] > td {
       block-size: var(--ui-row-lg);
       padding: 0 var(--pb-stone-pad);
@@ -244,6 +262,7 @@
     }
 
     [data-slot='data-table-group-name'],
+    [data-slot='data-table-group-count'],
     [data-slot='data-table-toggle'] + span {
       vertical-align: middle;
     }
@@ -254,9 +273,7 @@
       border-radius: 10px;
       background: var(--ui-color-active);
       font-size: var(--ui-text-ui-xs);
-      font-variant-numeric: tabular-nums;
       line-height: var(--ui-leading-ui-xs);
-      vertical-align: middle;
     }
 
     /* @unstyled data-table-indent: the room says it, and a stone has no lines in it */
@@ -274,18 +291,6 @@
     }
 
     /* ---- Cells that people change ---- */
-
-    /* A row of dots under the words says that people can change them, also to a finger. */
-    [data-slot='data-table'] [data-editable] {
-      text-decoration: underline dotted 2px var(--ui-color-border);
-      text-underline-offset: 4px;
-    }
-
-    [data-slot='data-table'] [data-editable]:hover {
-      cursor: text;
-      outline: 2px solid var(--ui-color-border);
-      outline-offset: -3px;
-    }
 
     /* The words in the field stand where they stood in the cell, and the row keeps its height. */
     [data-slot='data-table-editor'] {
@@ -339,10 +344,6 @@
       }
     }
 
-    [data-slot='data-table'][data-empty] [data-slot='table-empty'] {
-      padding-block: 48px;
-    }
-
     @media (forced-colors: active) {
       [data-slot='data-table'] {
         :is([data-slot='table-head-cell'], [data-slot='table-cell'], [data-slot='data-table-group'] > td) {
@@ -375,13 +376,6 @@
 
       [data-slot='data-table-problem'] {
         border: 1px solid CanvasText;
-      }
-    }
-
-    /* A row has the height that people chose, whatever air its cells have elsewhere. One with more lines still grows. */
-    @container ui-table (inline-size >= 36rem) {
-      [data-slot='data-table'] > [data-slot='table'][data-row-height] [data-slot='table-cell'] {
-        padding-block: 0;
       }
     }
   }

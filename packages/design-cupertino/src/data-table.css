@@ -152,16 +152,9 @@
             inset calc(2px * var(--_side, 1)) 0 0 0 var(--ui-color-focus);
         }
 
-        > :last-child {
+        &:dir(rtl) > :first-child,
+        &:dir(ltr) > :last-child {
           --_side: -1;
-        }
-
-        &:dir(rtl) > :first-child {
-          --_side: -1;
-        }
-
-        &:dir(rtl) > :last-child {
-          --_side: 1;
         }
 
         @media (forced-colors: active) {
@@ -172,11 +165,6 @@
         }
       }
 
-      [data-slot='table-cell']:is(:focus-visible, [data-look='focus']) {
-        outline: 2px solid var(--ui-color-focus);
-        outline-offset: -2px;
-      }
-
       /* People can change it: as strong as a name, where other values are grey, and with the edge of a field below the pointer. */
       [data-slot='table-cell'][data-editable] {
         color: var(--_name, var(--ui-color-text));
@@ -185,22 +173,49 @@
           box-shadow: inset 0 0 0 1px var(--ui-color-border);
         }
       }
-    }
 
-    [data-slot='data-table'][data-loading] [data-slot='data-table-select'] {
-      opacity: 0.5;
-    }
+      &[data-loading] [data-slot='data-table-select'] {
+        opacity: 0.5;
+      }
 
-    /* Rows that nobody has say nothing. */
-    [data-slot='data-table'][data-empty] [data-slot='table-row'] {
-      --_ground: transparent;
+      /* Rows that nobody has say nothing. */
+      &[data-empty] [data-slot='table-row'] {
+        --_ground: transparent;
+      }
+
+      [data-slot='table-head-cell'] {
+        &[data-align='end']:not(:has([data-slot='table-sort'])) {
+          line-height: var(--ui-target-size);
+        }
+
+        &[data-dragging] {
+          --ui-color-text: var(--ui-color-text-secondary);
+
+          outline: 1px dashed var(--ui-color-border-control);
+          outline-offset: -2px;
+        }
+
+        &[data-target]::after {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          inline-size: 2px;
+          background: var(--ui-color-accent);
+          content: '';
+
+          @media (forced-colors: active) {
+            forced-color-adjust: none;
+            background: Highlight;
+          }
+        }
+
+        &[data-target][data-edge='after']::after {
+          inset-inline: auto 0;
+        }
+      }
     }
 
     /* The numbers end where their name ends, so the button stands at the other side of it. */
-    [data-slot='table-head-cell'][data-align='end'] > span:has(+ [data-slot='data-table-menu']) {
-      line-height: var(--ui-target-size);
-    }
-
     [data-slot='table-head-cell'][data-align='end'] > [data-slot='data-table-menu'] {
       float: inline-start;
       margin-inline: -4px 0;
@@ -209,12 +224,16 @@
     :is([data-slot='data-table-menu'], [data-slot='data-table-toggle']) {
       border-radius: var(--ui-radius-sm);
       color: var(--ui-color-text-secondary);
-      outline: none;
+    }
 
-      &:is(:focus-visible, [data-look='focus']) {
-        outline: 2px solid var(--ui-color-focus);
-        outline-offset: -2px;
-      }
+    :is(
+      [data-slot='data-table'] [data-slot='table-cell'],
+      [data-slot='data-table-menu'],
+      [data-slot='data-table-toggle'],
+      [data-slot='data-table-group']
+    ):is(:focus-visible, [data-look='focus']) {
+      outline: 2px solid var(--ui-color-focus);
+      outline-offset: -2px;
     }
 
     /* The arrow of a pull-down button. It shows with the pointer on the name, as in a spreadsheet. */
@@ -273,33 +292,6 @@
       }
     }
 
-    [data-slot='data-table'] [data-slot='table-head-cell'] {
-      &[data-dragging] {
-        --ui-color-text: var(--ui-color-text-secondary);
-
-        outline: 1px dashed var(--ui-color-border-control);
-        outline-offset: -2px;
-      }
-
-      &[data-target]::after {
-        position: absolute;
-        inset-block: 0;
-        inset-inline-start: 0;
-        inline-size: 2px;
-        background: var(--ui-color-accent);
-        content: '';
-
-        @media (forced-colors: active) {
-          forced-color-adjust: none;
-          background: Highlight;
-        }
-      }
-
-      &[data-target][data-edge='after']::after {
-        inset-inline: auto 0;
-      }
-    }
-
     [data-slot='data-table-toggle'] {
       margin-block: -6px;
 
@@ -319,11 +311,6 @@
     }
 
     /* A line of its own above its rows, as in the lists of Finder. */
-    [data-slot='data-table-group']:is(:focus-visible, [data-look='focus']) {
-      outline: 2px solid var(--ui-color-focus);
-      outline-offset: -2px;
-    }
-
     [data-slot='data-table-group'] > td {
       block-size: 30px;
       padding: 4px var(--_pad) 0 calc(var(--_inset) + var(--_pad));
@@ -342,7 +329,6 @@
       margin-inline-start: 6px;
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-sm);
-      font-variant-numeric: tabular-nums;
     }
 
     [data-slot='data-table-detail'] {
