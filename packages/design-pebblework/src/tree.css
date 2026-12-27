@@ -1,8 +1,240 @@
+/* Long round stones, and the arrow in a pebble of its own. No lines: the step to the side says which belongs to which. */
 @layer theme, base, components, utilities;
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='tree'] {
+      --_h: max(var(--ui-row) - 4px, var(--ui-target-size));
+
+      padding: 4px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      scrollbar-width: thin;
+    }
+
+    [data-slot='tree-item'] {
+      --_face: transparent;
+
+      border-block-end: var(--pb-gap) solid transparent;
+      border-radius: calc(var(--_h) / 2);
+      background: var(--_face) padding-box;
+      outline: none;
+
+      > [role='gridcell'] {
+        gap: 8px;
+        min-block-size: calc(var(--_h) - var(--pb-gap));
+        padding-inline: 8px 14px;
+      }
+
+      &[data-pressable] {
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']) {
+          --_face: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_face: var(--ui-color-active);
+
+          border-radius: calc(var(--_h) * 0.2);
+        }
+      }
+
+      &[data-current] {
+        --_face: var(--pb-tonal);
+
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-selected] {
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--ui-color-on-selection-focused);
+        --_face: var(--ui-color-selection-focused);
+
+        color: var(--ui-color-text);
+
+        &[data-pressable]:is(:hover, [data-look='hover'], [data-look='active']) {
+          --_face: color-mix(
+            in srgb,
+            var(--ui-color-on-selection-focused) var(--pb-veil-hover),
+            var(--ui-color-selection-focused)
+          );
+        }
+      }
+
+      &[data-disabled] {
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-dragging] {
+        opacity: 0.45;
+      }
+
+      /* In a branch: all of its stone. */
+      &[data-target][data-edge='inside'] {
+        --_face: var(--ui-color-accent-tint);
+
+        outline: 3px solid var(--ui-color-accent);
+        outline-offset: -3px;
+      }
+
+      /* Between two: a thick round line. It takes no room, so nothing moves below the pointer. */
+      &[data-target]:is([data-edge='before'], [data-edge='after']) {
+        --_face: transparent;
+      }
+
+      &[data-edge='before']::before,
+      &[data-edge='after']::after {
+        display: block;
+        block-size: 4px;
+        margin-block: -3px -1px;
+        margin-inline: 8px;
+        border-radius: 2px;
+        background: var(--ui-color-accent);
+        content: '';
+      }
+
+      &[data-edge='after']::after {
+        margin-block: -1px -3px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    /* @unstyled tree-indent: the room says it */
+    /* @unstyled open: the arrow points down, on a darker pebble */
+    [data-slot='tree-toggle'] {
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: var(--ui-color-hover);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        --pb-line: 2.6;
+
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      &:is(:hover, [data-open]) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='tree-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: 18px;
+        block-size: 18px;
+      }
+    }
+
+    [data-slot='tree-title'] {
+      font-weight: var(--ui-weight-medium);
+
+      :is([data-current], [data-selected]) > * > & {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      [data-loading] > * > & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='tree-meta'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    :is([data-slot='tree-actions'], [data-slot='tree-handle']) {
+      gap: 4px;
+      margin-inline-end: -8px;
+
+      @media (hover: hover) {
+        [data-slot='tree-item']:not(:hover, :focus-within, [data-look]) > * > & > :not([data-popup-open]) {
+          opacity: 0;
+        }
+      }
+    }
+
+    [data-slot='tree-problem'] {
+      padding-block: 4px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='tree-empty'] {
+      padding: 48px var(--pb-stone-pad);
+
+      [data-empty] > & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* As the pages in the sidebar. The page that is open is lime. */
+    [data-slot='tree'][data-variant='nav'] {
+      --_h: var(--pb-nav-row);
+
+      padding: 0;
+
+      > * > [data-slot='tree-item']:is([data-current], [data-selected]) {
+        --ui-color-text-secondary: var(--pb-on-lime);
+        --_face: var(--pb-lime);
+
+        color: var(--pb-on-lime);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='tree-item'] {
+        &[data-selected] {
+          border: 3px solid Highlight;
+        }
+
+        &[data-current] {
+          border: 1px solid CanvasText;
+          border-inline-start-width: 8px;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &[data-target]::before,
+        &[data-target]::after {
+          background: Highlight;
+          forced-color-adjust: none;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+          outline-offset: -5px;
+        }
+      }
+
+      [data-slot='tree-toggle'] {
+        border: 1px solid CanvasText;
+      }
     }
   }
 }

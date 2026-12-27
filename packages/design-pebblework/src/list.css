@@ -1,8 +1,301 @@
+/* Each item is a stone. The one that people chose is lime and rounder, and pressing makes it square. */
 @layer theme, base, components, utilities;
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='list'] {
+      border-radius: var(--ui-radius-lg);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='list-item'] {
+      --_ground: var(--ui-color-surface);
+      --_veil: transparent;
+      --_mark: transparent;
+
+      gap: 12px;
+      padding: 8px 16px;
+      /* The gap is a part of the row, because the rows stand on places that a script counts. */
+      border-block-end: var(--pb-gap) solid transparent;
+      border-radius: var(--ui-radius-md);
+      background: linear-gradient(var(--_veil) 0 0) padding-box, var(--_ground) padding-box;
+      outline: none;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      /* The mark stands in the room at the start, so no title moves when it goes. */
+      &::before {
+        flex: none;
+        inline-size: 8px;
+        block-size: 8px;
+        margin-inline: -12px -8px;
+        border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%;
+        background: var(--_mark);
+        content: '';
+      }
+
+      &[data-unread] {
+        --_mark: var(--ui-color-accent);
+
+        [data-slot='list-item-title'] {
+          font-weight: 700;
+        }
+
+        [data-slot='list-item-description'] {
+          color: var(--ui-color-text);
+        }
+      }
+
+      &[data-tone='warning'] {
+        --_ground: color-mix(in srgb, var(--ui-color-warning-tint) 36%, var(--ui-color-surface));
+        --_name: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_ground: color-mix(in srgb, var(--ui-color-danger-tint) 36%, var(--ui-color-surface));
+        --_name: var(--ui-color-danger-text);
+      }
+
+      /* Open beside the list: a darker stone, and a bar at the start in the place of the mark. */
+      &[data-current] {
+        --_ground: var(--pb-tonal);
+        --_mark: var(--ui-color-accent);
+
+        &::before {
+          align-self: stretch;
+          inline-size: 4px;
+          block-size: auto;
+          margin-block: 4px;
+          margin-inline-end: -4px;
+          border-radius: 2px;
+        }
+      }
+
+      &[data-selected] {
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--ui-color-on-selection-focused);
+        --ui-color-text-placeholder: var(--ui-color-on-selection-focused);
+        --ui-color-border-control: var(--ui-color-on-selection-focused);
+        --ui-color-accent-text: var(--ui-color-on-selection-focused);
+        --ui-color-link: var(--ui-color-on-selection-focused);
+        --pb-track: var(--ui-color-canvas);
+        --_ground: var(--ui-color-selection-focused);
+        --_name: var(--ui-color-on-selection-focused);
+
+        border-radius: 24px;
+        color: var(--ui-color-text);
+      }
+
+      &[data-pressable] {
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']) {
+          --_veil: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_veil: var(--ui-color-active);
+
+          border-radius: var(--ui-radius-sm);
+          transition-duration: var(--ui-duration-fast);
+        }
+      }
+
+      &[data-struck] [data-slot='list-item-title'] {
+        color: var(--ui-color-text-secondary);
+        text-decoration-thickness: 1px;
+      }
+
+      &[data-disabled] {
+        --_name: var(--ui-color-text-disabled);
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+
+        > * > [data-slot='list-item-media'] {
+          opacity: 0.45;
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    /* @unstyled list-item-select: the box in it has the looks */
+    /* @unstyled open: the arrow of its group says it */
+    [data-slot='list-item-content'] {
+      column-gap: 12px;
+    }
+
+    [data-slot='list-item-media'] > :is(svg, [data-slot='icon']) {
+      inline-size: var(--ui-icon-md);
+      block-size: var(--ui-icon-md);
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='list-item-title'] {
+      color: var(--_name, inherit);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    :is([data-slot='list-item-meta'], [data-slot='list-item-description']) {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-lines='3'] [data-slot='list-item'] {
+      padding-block: 12px;
+
+      > * > [data-slot='list-item-media'] {
+        align-self: start;
+      }
+
+      &:not([data-current])::before {
+        align-self: start;
+        margin-block-start: 6px;
+      }
+    }
+
+    [data-slot='list-item-actions'] {
+      gap: 4px;
+      margin-inline-end: -8px;
+
+      @media (hover: hover) {
+        [data-slot='list-item']:not(:hover, :focus-within, [data-look]) > & > :not([data-popup-open]) {
+          opacity: 0;
+        }
+      }
+    }
+
+    /* ---- Groups: the name on the ground of the page, and the number in a pebble ---- */
+
+    [data-slot='list-group'] {
+      padding-inline: 16px;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-canvas);
+      font-weight: var(--ui-weight-strong);
+      outline: none;
+
+      > [role='gridcell'] {
+        gap: 8px;
+        min-block-size: var(--ui-row-lg);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='list-group-toggle'] {
+      padding: 0;
+      margin-inline-start: -6px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--pb-tonal);
+      color: var(--pb-on-tonal);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        --pb-line: 2.6;
+
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      &:hover {
+        background: color-mix(in srgb, var(--pb-on-tonal) var(--pb-veil-hover), var(--pb-tonal));
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+    }
+
+    /* @unstyled list-group-name: the group has its letters */
+    [data-slot='list-group-count'] {
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--ui-color-active);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    /* ---- Around the rows ---- */
+
+    [data-slot='list'][data-loading] [data-slot='list-item']:not([aria-hidden], [data-selected]) {
+      --ui-color-text: var(--ui-color-text-secondary);
+
+      color: var(--ui-color-text-secondary);
+
+      > * > [data-slot='list-item-media'] {
+        opacity: 0.45;
+      }
+    }
+
+    [data-slot='list-more'] {
+      padding: 12px 16px;
+      color: var(--ui-color-text-secondary);
+
+      > [role='alert'] {
+        margin-inline-end: 12px;
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-medium);
+      }
+    }
+
+    [data-slot='list-empty'] {
+      padding: 48px var(--pb-stone-pad);
+      color: var(--ui-color-text-secondary);
+
+      [data-empty] > & {
+        margin-block: auto;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='list-item'] {
+        border: 1px solid CanvasText;
+
+        &::before {
+          forced-color-adjust: none;
+        }
+
+        &:is([data-current], [data-unread])::before {
+          background: CanvasText;
+        }
+
+        &[data-selected] {
+          border: 3px solid Highlight;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+          outline-offset: -5px;
+        }
+      }
+
+      [data-slot='list-group-toggle'] {
+        border: 1px solid CanvasText;
+      }
     }
   }
 }
