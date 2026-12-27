@@ -154,7 +154,7 @@ const histogramLevels = [
   { level: 0, color: 'danger' },
   { level: 1, color: 'warning' },
   { level: 2, color: 'gray' },
-  { level: 3, color: 'gray' },
+  { level: 3, color: 'blue' },
 ] as const;
 
 interface LogProps {
@@ -292,7 +292,6 @@ export function Log({
               <Histogram
                 label="Lines a minute"
                 height={96}
-                legend="none"
                 unit="time"
                 title="Minute"
                 edges={answer.edges}

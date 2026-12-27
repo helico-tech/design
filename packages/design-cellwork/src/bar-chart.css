@@ -43,10 +43,10 @@
         }
       }
 
-      /* The one that is meant: one amber block in a dark box. */
+      /* The one that is meant: one block in a dark box, in the colour that the legend has. */
       &[data-selected][data-selected] {
         border: 2px solid var(--ui-color-text);
-        background: var(--cw-shade), var(--ui-color-accent);
+        background: var(--ui-category-line);
       }
     }
 

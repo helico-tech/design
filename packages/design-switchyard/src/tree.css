@@ -252,7 +252,9 @@
       margin-inline-start: 6px;
 
       @media (hover: hover) {
-        [data-slot='tree-item']:not(:hover, :focus-within, [data-look]) & > :not([data-popup-open]) {
+        [data-slot='tree-item']:not(:hover, :focus-visible, :has(:focus-visible), [data-look])
+          &
+          > :not([data-popup-open]) {
           opacity: 0;
         }
       }

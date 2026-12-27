@@ -78,7 +78,7 @@
 
     [data-slot='bar-list-actions'] {
       @media (hover: hover) {
-        [data-slot='bar-list-item']:not(:hover, :focus-within, [data-look='hover']) > & > * {
+        [data-slot='bar-list-item']:not(:hover, :has(:focus-visible), [data-look='hover']) > & > * {
           opacity: 0;
         }
       }

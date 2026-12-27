@@ -86,7 +86,7 @@
       margin-inline-start: -4px;
 
       @media (hover: hover) {
-        [data-slot='facet-list-value']:not(:hover, :focus-within, [data-look], [data-struck]) > & {
+        [data-slot='facet-list-value']:not(:hover, :has(:focus-visible), [data-look], [data-struck]) > & {
           opacity: 0;
         }
       }

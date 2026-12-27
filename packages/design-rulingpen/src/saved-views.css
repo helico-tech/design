@@ -11,6 +11,30 @@
       scrollbar-width: none;
       scroll-padding-inline: 16px;
       border: 1px solid var(--rp-line-field);
+
+      /* A broken line: there is more. */
+      &[data-overflow-start]::before,
+      &[data-overflow-end]::after {
+        position: sticky;
+        z-index: 1;
+        flex: none;
+        inline-size: 14px;
+        margin-inline: 0 -14px;
+        border-inline-end: 1px dashed var(--rp-line-field);
+        background: var(--rp-ground);
+        content: '';
+      }
+
+      &[data-overflow-start]::before {
+        inset-inline-start: 0;
+      }
+
+      &[data-overflow-end]::after {
+        inset-inline-end: 0;
+        margin-inline: -14px 0;
+        border-inline-start: 1px dashed var(--rp-line-field);
+        border-inline-end: 0;
+      }
     }
 
     [data-slot='saved-views-item'] {

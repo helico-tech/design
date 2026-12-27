@@ -2441,6 +2441,32 @@
     pointer-events: none;
   }
 
+  /* In a narrow list the name gets the room. With a pointer the buttons come in the place of the number. */
+  [data-slot='bar-list'] {
+    container: ui-bar-list / inline-size;
+  }
+
+  @container ui-bar-list (inline-size < 18rem) {
+    @media (hover: hover) {
+      [data-slot='bar-list-actions'] {
+        grid-row: 1;
+        grid-column: 2 / -1;
+        justify-self: end;
+        z-index: 1;
+      }
+
+      [data-slot='bar-list-value'] {
+        grid-row: 1;
+        grid-column: 2 / -1;
+
+        [data-slot='bar-list-item']:is(:hover, :has(:focus-visible), [data-look]):has([data-slot='bar-list-actions'])
+          > & {
+          opacity: 0;
+        }
+      }
+    }
+  }
+
   /* StatusGrid. */
   [data-slot='status-grid'],
   [data-slot='status-grid-group'] {
@@ -3744,7 +3770,10 @@
         grid-column: 2;
       }
 
-      :is([data-slot='tree-item']:is(:hover, :focus-within, [data-look]) > * > &, &:has([data-popup-open]))
+      :is(
+          [data-slot='tree-item']:is(:hover, :focus-visible, :has(:focus-visible), [data-look]) > * > &,
+          &:has([data-popup-open])
+        )
         > [data-slot='tree-meta']:not(:last-child) {
         opacity: 0;
       }
@@ -4043,8 +4072,22 @@
     overflow-wrap: anywhere;
   }
 
-  [data-slot='facet-list-count'] {
+  [data-slot='facet-list-count'],
+  [data-slot='facet-list-exclude'] {
     flex: none;
+  }
+
+  /* With a pointer the button comes in the place of the number, so that a name has the room. A finger sees both. */
+  @media (hover: hover) {
+    [data-slot='facet-list-value']:not([data-struck]) > [data-slot='facet-list-exclude'] {
+      position: absolute;
+      inset-inline-end: 0;
+    }
+
+    [data-slot='facet-list-value']:is(:hover, :has(:focus-visible), [data-look]):not([data-struck])
+      > [data-slot='facet-list-count'] {
+      opacity: 0;
+    }
   }
 
   [data-slot='facet-list-bar'] {

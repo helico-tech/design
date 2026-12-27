@@ -113,7 +113,7 @@
       margin-block: calc((var(--cw-line) - round(up, var(--ui-target-size), var(--cw-half))) / 2);
 
       @media (hover: hover) {
-        [data-slot='facet-list-value']:not(:hover, :focus-within, [data-struck], [data-look='hover']) > & > * {
+        [data-slot='facet-list-value']:not(:hover, :has(:focus-visible), [data-struck], [data-look='hover']) > & > * {
           opacity: 0;
         }
       }

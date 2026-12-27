@@ -2129,7 +2129,11 @@
         "active",
         "focus",
         "selected"
-      ]
+      ],
+      "attributes": {
+        "overflow-start": [],
+        "overflow-end": []
+      }
     },
     {
       "name": "scatter-chart",

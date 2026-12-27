@@ -105,7 +105,7 @@
       margin-inline-start: 8px;
 
       /* A narrow panel has no room for a button beside its title. */
-      @container sy-panel (inline-size < 260px) {
+      @container sy-panel (inline-size < 200px) {
         &:has(> :nth-child(2)) {
           grid-row: 3;
           grid-column: 2;

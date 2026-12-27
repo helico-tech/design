@@ -64,7 +64,7 @@
     /* The buttons come with the pointer or the focus, and stay for a finger. */
     [data-slot='bar-list-actions'] {
       @media (hover: hover) {
-        [data-slot='bar-list-item']:not(:hover, :focus-within, [data-look]) > & {
+        [data-slot='bar-list-item']:not(:hover, :has(:focus-visible), [data-look]) > & {
           opacity: 0;
         }
       }

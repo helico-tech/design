@@ -94,7 +94,7 @@
       display: inline-flex;
 
       @media (hover: hover) {
-        :not(:hover, :focus-within, [data-struck], [data-look]) > & > * {
+        [data-slot='facet-list-value']:not(:hover, :has(:focus-visible), [data-struck], [data-look]) > & > * {
           opacity: 0;
         }
       }

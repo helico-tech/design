@@ -11,6 +11,29 @@
       gap: 2px;
       margin: -2px;
       padding: 2px;
+      scroll-padding-inline: 32px;
+
+      /* The words fade where there are more. */
+      &[data-overflow-start] {
+        --_from: 32px;
+      }
+
+      &[data-overflow-end] {
+        --_to: 32px;
+      }
+
+      &:is([data-overflow-start], [data-overflow-end]) {
+        mask: linear-gradient(to right, transparent, black var(--_from, 0px) calc(100% - var(--_to, 0px)), transparent);
+
+        &:dir(rtl) {
+          mask: linear-gradient(
+            to left,
+            transparent,
+            black var(--_from, 0px) calc(100% - var(--_to, 0px)),
+            transparent
+          );
+        }
+      }
     }
 
     [data-slot='saved-views-item'] {

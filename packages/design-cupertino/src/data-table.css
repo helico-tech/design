@@ -197,6 +197,10 @@
     }
 
     /* The numbers end where their name ends, so the button stands at the other side of it. */
+    [data-slot='table-head-cell'][data-align='end'] > span:has(+ [data-slot='data-table-menu']) {
+      line-height: var(--ui-target-size);
+    }
+
     [data-slot='table-head-cell'][data-align='end'] > [data-slot='data-table-menu'] {
       float: inline-start;
       margin-inline: -4px 0;

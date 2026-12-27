@@ -10,6 +10,30 @@
     [data-slot='saved-views-list'] {
       scrollbar-width: none;
       scroll-padding-inline: calc(2 * var(--cw-cell));
+
+      /* Dots in the last cell: there is more. */
+      &[data-overflow-start]::before,
+      &[data-overflow-end]::after {
+        position: sticky;
+        z-index: 1;
+        flex: none;
+        inline-size: calc(2 * var(--cw-cell));
+        margin-inline: 0 calc(-2 * var(--cw-cell));
+        background:
+          radial-gradient(circle, var(--ui-color-text) 1px, transparent 1.4px) 0 50% / var(--cw-cell) var(--cw-cell)
+            repeat-x,
+          var(--cw-ground);
+        content: '';
+      }
+
+      &[data-overflow-start]::before {
+        inset-inline-start: 0;
+      }
+
+      &[data-overflow-end]::after {
+        inset-inline-end: 0;
+        margin-inline: calc(-2 * var(--cw-cell)) 0;
+      }
     }
 
     [data-slot='saved-views-item'] {

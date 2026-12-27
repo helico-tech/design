@@ -14,8 +14,9 @@
       }
 
       &[data-selected] {
+        /* In a dark box, and in its own colour: that says of which kind it is. */
         border: 2px solid var(--ui-color-text);
-        background: var(--cw-shade), var(--ui-color-accent);
+        background: var(--ui-category-line);
       }
     }
 

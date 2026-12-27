@@ -126,6 +126,10 @@
     }
 
     /* A number ends where its name ends, so the button stands at the other side of the name. */
+    [data-slot='table-head-cell'][data-align='end'] > span:has(+ [data-slot='data-table-menu']) {
+      line-height: var(--ui-target-size);
+    }
+
     [data-slot='table-head-cell'][data-align='end'] > [data-slot='data-table-menu'] {
       float: inline-start;
       margin-inline: -6px 0;

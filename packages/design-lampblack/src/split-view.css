@@ -44,9 +44,14 @@
       }
     }
 
+    /* What goes from line to line has its words a little further in, so what stands above it too. */
+    [data-flush] > [data-slot='split-pane-header'] {
+      padding-inline: var(--ui-space-lg);
+    }
+
     [data-slot='split-pane-header'] {
       min-block-size: var(--ui-toolbar-height);
-      padding: 6px var(--ui-space-lg);
+      padding: 6px var(--ui-space-md);
       border-block-end: 1px solid var(--ui-color-separator);
     }
 

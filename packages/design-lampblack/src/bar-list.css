@@ -86,7 +86,7 @@
       gap: 2px;
 
       @media (hover: hover) {
-        [data-slot='bar-list-item']:not(:hover, :focus-within, [data-look]) > & > :not([data-pressed]) {
+        [data-slot='bar-list-item']:not(:hover, :has(:focus-visible), [data-look]) > & > :not([data-pressed]) {
           opacity: 0;
         }
       }

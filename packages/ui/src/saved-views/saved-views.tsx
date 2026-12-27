@@ -5,6 +5,7 @@ import { Button } from '../button/button';
 import { useMoved } from '../core/drag-handle';
 import { fill, numberFormatter, useLocale } from '../core/locale';
 import { moveBeside, placeAfterStep } from '../core/order';
+import { markOverflow, useOverflowMarks } from '../core/overflow-marks';
 import { showChosen } from '../core/show-chosen';
 import { useOwnElement } from '../core/use-own-element';
 import { useDesign } from '../design/provider';
@@ -128,11 +129,16 @@ export function SavedViews({
   const hasMenu = items.length > 0;
 
   const [root, setRoot] = useOwnElement(ref);
-  const list = React.useRef<HTMLDivElement>(null);
+  const [list, setList] = React.useState<HTMLElement | null>(null);
   const order = ids.join('\u0000');
   React.useLayoutEffect(() => {
-    if (list.current) showChosen(list.current);
-  }, [value, order]);
+    if (list) showChosen(list);
+  }, [list, value, order]);
+  useOverflowMarks(list);
+  // Another view, or a word in one of them, does not change the size of the row.
+  React.useLayoutEffect(() => {
+    if (list) markOverflow(list);
+  });
   // The button of the menu is another one while people type a name, and it goes away when there is nothing more to do.
   const before = React.useRef({ naming, hasMenu });
   React.useLayoutEffect(() => {
@@ -157,7 +163,7 @@ export function SavedViews({
   return (
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A `fieldset` is for a form.
     <div role="group" {...props} aria-label={label ?? strings.views} ref={setRoot} data-slot="saved-views">
-      <div ref={list} data-slot="saved-views-list">
+      <div ref={setList} data-slot="saved-views-list">
         {views.map((view) => {
           const isOn = view.id === value;
           return (
