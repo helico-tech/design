@@ -1,8 +1,57 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Without a colour of its own it is grey, with only today in ink. */
     [data-slot='sparkline'] {
+      --_line: var(--ui-color-text-tertiary);
+      --_end: var(--ui-color-text);
+
+      inline-size: 72px;
+      block-size: 20px;
+
+      &[data-color] {
+        --_line: var(--ui-category-line);
+        --_end: var(--ui-category-line);
+      }
+    }
+
+    [data-slot='sparkline-line'] {
+      stroke: var(--_line);
+      stroke-linejoin: round;
+      stroke-width: 1.5px;
+
+      &[data-incomplete] {
+        stroke-dasharray: 2 2.5;
+      }
+    }
+
+    [data-type='area'] [data-slot='sparkline-area'] {
+      fill: color-mix(in srgb, var(--_line) 16%, transparent);
+    }
+
+    [data-slot='sparkline-bar'] {
+      fill: var(--_line);
+
+      [data-type='bar'] &:last-of-type {
+        fill: var(--_end);
+      }
+
+      &[data-incomplete] {
+        opacity: 0.5;
+      }
+    }
+
+    [data-slot='sparkline-end'] {
+      stroke: var(--_end);
+      stroke-width: 5px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='sparkline'] {
+        --_line: CanvasText;
+        --_end: CanvasText;
+
+        forced-color-adjust: none;
+      }
     }
   }
 }

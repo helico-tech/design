@@ -1,8 +1,71 @@
-@layer theme, base, components, utilities;
-
+/* A hairline between two panes. When people reach for it, a rounded bar appears on it. */
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='split-view'] {
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='split-view-divider'] {
+      flex-basis: 1px;
+      background: var(--ui-color-border);
+      outline: none;
+
+      &::before {
+        position: absolute;
+        inset: 0 -1px;
+        border-radius: var(--ui-radius-full);
+        content: '';
+        transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+        [data-orientation='vertical'] > & {
+          inset: -1px 0;
+        }
+      }
+
+      &:is(:hover, [data-look='hover'])::before {
+        background: var(--ui-color-border-control);
+      }
+
+      &:is(:active, [data-dragging], [data-look='active'])::before {
+        background: var(--ui-color-text-secondary);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::before {
+        background: var(--ui-color-focus);
+      }
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+        forced-color-adjust: none;
+
+        &:is(:hover, :active, :focus-visible, [data-dragging], [data-look])::before {
+          background: Highlight;
+        }
+      }
+    }
+
+    [data-slot='split-pane-header'] {
+      min-block-size: var(--ui-toolbar-height);
+      padding: 6px var(--ui-space-md);
+      border-block-end: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='split-pane-footer'] {
+      padding: 6px var(--ui-space-md);
+      border-block-start: 1px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      /* A bar with facts brings its own line. */
+      &:has(> [data-slot='status-bar']) {
+        padding: 0;
+        border: 0;
+      }
+    }
+
+    [data-slot='split-pane-back'] {
+      padding: 6px 4px 0;
     }
   }
 }

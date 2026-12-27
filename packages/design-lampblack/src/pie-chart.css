@@ -1,8 +1,57 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
-    [data-slot='pie-chart-disc'] {
+    [data-slot='pie-chart-slice'] {
+      background: var(--ui-category-line);
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+    }
+
+    /* A hairline of the ground around each slice, over the one beside it. */
+    [data-slot='pie-chart-disc'] > [data-slot='chart-series'] {
+      filter: drop-shadow(0.75px 0 var(--lb-ground, var(--ui-color-surface))) drop-shadow(-0.75px 0 var(--lb-ground, var(--ui-color-surface)))
+        drop-shadow(0 0.75px var(--lb-ground, var(--ui-color-surface))) drop-shadow(0 -0.75px var(--lb-ground, var(--ui-color-surface)));
+    }
+
+    /* The others step back, so that the chosen one also shows without its colour. */
+    [data-slot='pie-chart-disc']:has(> * > [data-selected]) [data-slot='pie-chart-slice']:not([data-selected]) {
+      opacity: 0.3;
+    }
+
+    [data-shape='donut'] > [data-slot='pie-chart-disc'] {
+      mask: radial-gradient(closest-side, transparent calc(74% - 0.5px), black calc(74% + 0.5px));
+    }
+
+    [data-slot='pie-chart-center'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    @media (prefers-contrast: more), (forced-colors: active), print {
+      [data-slot='pie-chart-slice'] {
+        background: var(--ui-category-texture);
+        color: var(--ui-category-line);
+      }
+
+      [data-slot='pie-chart-disc'] {
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px var(--ui-category-line);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='pie-chart-slice'] {
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='pie-chart-disc'] {
+        border: 1px solid CanvasText;
+      }
+
+      [data-slot='pie-chart-disc'] > [data-slot='chart-series'] {
+        filter: drop-shadow(1px 0 CanvasText) drop-shadow(0 1px CanvasText);
+        forced-color-adjust: none;
+      }
     }
   }
 }

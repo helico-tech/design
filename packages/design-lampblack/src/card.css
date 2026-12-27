@@ -17,6 +17,7 @@
       &[data-variant='raised'] {
         --_ground: var(--ui-color-raised);
         --_edge: var(--ui-color-separator);
+        --lb-ground: var(--ui-color-raised);
 
         box-shadow: var(--ui-shadow-raised);
       }

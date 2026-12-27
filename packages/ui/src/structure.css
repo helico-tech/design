@@ -4402,6 +4402,16 @@
     overflow-wrap: break-word;
   }
 
+  /* A small form that a component puts in it: the fields, and the button that takes them over below their end. */
+  [data-slot='popover-body'] > form {
+    display: grid;
+    gap: var(--ui-space-md);
+
+    > [type='submit'] {
+      justify-self: end;
+    }
+  }
+
   [data-slot='popover-footer'] {
     display: flex;
     flex-wrap: wrap;

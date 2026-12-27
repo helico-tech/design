@@ -66,7 +66,8 @@
       }
 
       /* In a branch: all of its row. */
-      &[data-target] {
+      /* @unstyled open: the arrow of its branch says it */
+      &[data-target][data-edge='inside'] {
         --_ground: var(--ui-color-accent-tint);
 
         outline: 2px solid var(--ui-color-focus);
@@ -74,12 +75,6 @@
       }
 
       /* Between two rows: a line. It takes no room, so nothing moves below the pointer. */
-      &[data-target]:is([data-edge='before'], [data-edge='after']) {
-        --_ground: transparent;
-
-        outline: none;
-      }
-
       &[data-edge='before']::before,
       &[data-edge='after']::after {
         display: block;

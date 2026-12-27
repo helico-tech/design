@@ -168,6 +168,8 @@
 
     /* ---- Groups ---- */
 
+    /* @unstyled open: the arrow of its group says it */
+
     [data-slot='list-group'] {
       padding-inline: 12px 8px;
       border-block-end: 1px solid transparent;

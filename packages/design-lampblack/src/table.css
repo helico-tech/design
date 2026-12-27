@@ -12,7 +12,6 @@
       line-height: var(--ui-leading-ui-md);
     }
 
-    /* @unstyled table-grid: the cells in it have the looks */
     [data-slot='table-head'] {
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-sm);

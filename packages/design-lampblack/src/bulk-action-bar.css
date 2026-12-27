@@ -1,8 +1,45 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='bulk-action-bar'] {
+      gap: 4px;
+      padding: 6px 8px;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      /* The one thing that floats over the rows: a surface as a menu has it, in the shape of a button. */
+      &[data-placement='floating'] {
+        inset-block-end: var(--ui-space-lg);
+        inline-size: fit-content;
+        min-block-size: 44px;
+        border: 1px solid var(--ui-color-border);
+        border-radius: 22px;
+        background: var(--lb-overlay-high) padding-box;
+        box-shadow: var(--ui-shadow-overlay);
+      }
+
+      &[data-placement='inline'] {
+        padding: 3px 5px;
+        border: 1px solid var(--lb-on-edge);
+        border-radius: var(--ui-radius-md);
+        background: var(--ui-color-accent-tint);
+      }
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
     }
+
+    /* The number has an edge of its own, as a filter has: it is what the actions are about. */
+    [data-slot='bulk-action-bar-count'] {
+      margin-inline-end: 4px;
+      padding: 3px 8px;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+    }
+
+    /* @unstyled bulk-action-bar-actions: the bar of tools in it has the looks */
   }
 }
