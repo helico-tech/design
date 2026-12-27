@@ -1,0 +1,63 @@
+/*
+ * The ground of everything that floats above the page, once: surface, edge, shadow and motion. `:where()` keeps it below the
+ * rules of the components, which add their own room and sizes, and may differ on purpose.
+ */
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    :where([data-layer='list'], [data-layer='panel']) {
+      border: 1px solid var(--ui-color-border);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      outline: none;
+    }
+
+    :where([data-layer='modal']) {
+      --_line: var(--ui-color-text);
+
+      border: 1px solid var(--_line);
+      outline: 1px solid var(--_line);
+      outline-offset: 2px;
+      background: var(--ui-color-overlay);
+      box-shadow: 0 0 0 3px var(--ui-color-overlay);
+      color: var(--ui-color-text);
+    }
+
+    :where([data-layer='drawer']) {
+      border: 0 solid var(--ui-color-text);
+      background: var(--ui-color-overlay);
+      /* A double line at the side that is free. */
+      box-shadow:
+        0 0 0 2px var(--ui-color-overlay),
+        0 0 0 3px var(--ui-color-text);
+      color: var(--ui-color-text);
+      outline: none;
+
+      &:where([data-side='start']) {
+        border-inline-end-width: 1px;
+      }
+
+      &:where([data-side='end']) {
+        border-inline-start-width: 1px;
+      }
+
+      &:where([data-side='bottom']) {
+        border-block-start-width: 1px;
+      }
+    }
+
+    :where([data-layer='note']) {
+      border: 1px solid var(--ui-color-border);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      outline: none;
+    }
+
+    :where([data-layer='backdrop']) {
+      background: var(--ui-color-scrim);
+    }
+
+    [data-slot='layer-arrow'] {
+      display: none;
+    }
+  }
+}

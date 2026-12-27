@@ -22,7 +22,7 @@ export interface IconButtonProps extends Omit<React.ComponentProps<typeof BaseBu
   /** Makes it a toggle. */
   pressed?: boolean;
   loading?: boolean;
-  /** Shown in the tooltip, for example `⌘F`. */
+  /** Shown in the tooltip: `Mod+F`, as in a `Kbd`. */
   shortcut?: string;
   /** `false` when the same words already stand next to the button. */
   tooltip?: boolean;

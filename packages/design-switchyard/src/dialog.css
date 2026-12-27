@@ -1,14 +1,5 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
-    [data-slot='dialog-backdrop'] {
-      background: var(--ui-color-scrim);
-      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-      }
-    }
-
     /* Its width decides between a card in the middle and a sheet from below, also in a preview inside a wide page. */
     [data-slot='dialog-viewport'] {
       container: sy-dialog / inline-size;
@@ -19,15 +10,6 @@
       inline-size: min(520px, 100% - 2 * var(--ui-space-xl));
       max-block-size: calc(100% - 2 * var(--ui-space-xl));
       padding: 3px;
-      border: 1px solid transparent;
-      border-radius: var(--ui-radius-xl);
-      background: var(--ui-color-raised);
-      box-shadow: var(--ui-shadow-dialog);
-      color: var(--ui-color-text);
-      outline: none;
-      transition:
-        opacity var(--ui-duration-base) var(--ui-ease-standard),
-        transform var(--ui-duration-base) var(--ui-ease-standard);
 
       &[data-size='sm'] {
         inline-size: min(400px, 100% - 2 * var(--ui-space-xl));
@@ -35,11 +17,6 @@
 
       &[data-size='lg'] {
         inline-size: min(760px, 100% - 2 * var(--ui-space-xl));
-      }
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-        transform: translateY(8px) scale(0.98);
       }
 
       /* Another dialog stands in front of this one. */

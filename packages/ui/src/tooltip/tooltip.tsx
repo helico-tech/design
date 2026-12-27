@@ -1,7 +1,8 @@
 'use client';
 
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import * as React from 'react';
+import type * as React from 'react';
+import { KeyCaps, useShownKeys } from '../core/key-caps';
 import { useDesign } from '../design/provider';
 
 export interface TooltipProps {
@@ -9,7 +10,7 @@ export interface TooltipProps {
   content: React.ReactNode;
   /** One focusable element. It receives the event handlers and the ref. */
   children: React.ReactElement;
-  /** Keys that do the same, for example `⌘S`. */
+  /** Keys that do the same: `Mod+S`, as in a `Kbd`. */
   shortcut?: string;
   side?: 'bottom' | 'inline-end' | 'inline-start' | 'top';
   /**
@@ -23,21 +24,11 @@ export interface TooltipProps {
   onOpenChange?: (open: boolean) => void;
 }
 
-/** `⌘⇧P` is three keys and `Ctrl+K` two, with a plus between them that is no key. */
 function Keys({ shortcut }: { shortcut: string }): React.ReactElement {
-  const parts = shortcut.match(/[⌘⌥⇧⌃]|[^⌘⌥⇧⌃+]+|\+/gu) ?? [];
+  const { keys, joint } = useShownKeys(shortcut);
   return (
     <kbd data-slot="tooltip-shortcut">
-      {parts.map((part, index) =>
-        part === '+' && index > 0 && index < parts.length - 1 ? (
-          part
-        ) : (
-          // oxlint-disable-next-line react/no-array-index-key -- Keys never change their order.
-          <kbd key={index} data-slot="tooltip-key">
-            {part}
-          </kbd>
-        ),
-      )}
+      <KeyCaps keys={keys} joint={joint} slot="tooltip-key" />
     </kbd>
   );
 }

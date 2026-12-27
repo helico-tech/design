@@ -47,4 +47,11 @@ export interface ComponentSpec {
    * the names of the slots.
    */
   readonly structural?: true | readonly string[];
+  /**
+   * Axes that stand on the elements of other components, such as `data-layer` on a menu and on a dialog. A design may then
+   * write them without a slot.
+   */
+  readonly everywhere?: readonly string[];
+  /** Elements without a slot that this component styles, because an app or a CMS wrote them: `h2`, `p`. A design needs a rule for each. */
+  readonly elements?: readonly string[];
 }

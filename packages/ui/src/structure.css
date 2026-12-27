@@ -2443,6 +2443,782 @@
     }
   }
 
+  /* ---- Popups, drawers and messages (group A) ------------------------------------------------------------------ */
+
+  :is(
+    [data-slot='menu-positioner'],
+    [data-slot='popover-positioner'],
+    [data-slot='hover-card-positioner'],
+    [data-slot='combobox-positioner']
+  ) {
+    outline: none;
+  }
+
+  [data-slot='menu-item-icon'],
+  [data-slot='menu-item-arrow'] {
+    flex: none;
+  }
+
+  /* The popup itself does not cut, or its arrow would be gone. The part in the middle scrolls. */
+  [data-slot='popover'],
+  [data-slot='hover-card'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-inline-size: var(--available-width);
+    max-block-size: var(--available-height);
+  }
+
+  [data-slot='popover-body'] {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-slot='popover-footer'] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  /* On the edge of the panel, at the side of what it belongs to. */
+  [data-slot='layer-arrow'] {
+    display: flex;
+    inline-size: 20px;
+    block-size: 10px;
+
+    &[data-side='bottom'] {
+      inset-block-end: 100%;
+    }
+
+    &[data-side='top'] {
+      inset-block-start: 100%;
+      rotate: 180deg;
+    }
+
+    &:is([data-side='left'], [data-side='inline-start']:dir(ltr), [data-side='inline-end']:dir(rtl)) {
+      left: calc(100% - 5px);
+      rotate: 90deg;
+    }
+
+    &:is([data-side='right'], [data-side='inline-end']:dir(ltr), [data-side='inline-start']:dir(rtl)) {
+      right: calc(100% - 5px);
+      rotate: -90deg;
+    }
+  }
+
+  [data-slot='info-tip'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+  }
+
+  [data-slot='command-palette-backdrop'],
+  [data-slot='command-palette-viewport'],
+  [data-slot='drawer-backdrop'],
+  [data-slot='drawer-viewport'] {
+    position: fixed;
+    inset: 0;
+  }
+
+  [data-slot='drawer-viewport'] {
+    display: flex;
+    overflow: hidden;
+
+    &[data-side='end'] {
+      justify-content: flex-end;
+    }
+
+    &[data-side='bottom'] {
+      align-items: flex-end;
+      justify-content: center;
+    }
+  }
+
+  /* Follows the finger. Where it comes from belongs to the design, with `translate` in the layer. */
+  [data-slot='drawer'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    overflow: clip;
+    transform: translate(var(--drawer-swipe-movement-x, 0), var(--drawer-swipe-movement-y, 0));
+
+    &[data-side='bottom'] {
+      inline-size: 100%;
+    }
+  }
+
+  [data-slot='drawer-header'],
+  [data-slot='drawer-footer'],
+  [data-slot='drawer-handle'] {
+    flex: none;
+  }
+
+  [data-slot='drawer-handle'] {
+    align-self: center;
+  }
+
+  [data-slot='drawer-body'] {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-slot='drawer-footer'] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  /*
+   * The place on the screen is a matter of the design: `inset`, and `column-reverse` when the newest one is at the bottom.
+   * Only the messages take the pointer, so that the page around them still works.
+   */
+  [data-slot='toast-viewport'] {
+    position: fixed;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    max-inline-size: 100%;
+    pointer-events: none;
+  }
+
+  [data-slot='toast'] {
+    display: flex;
+    align-items: center;
+    max-inline-size: 100%;
+    transform: translate(var(--toast-swipe-movement-x, 0), var(--toast-swipe-movement-y, 0));
+    pointer-events: auto;
+
+    &[data-limited] {
+      display: none;
+    }
+  }
+
+  [data-slot='toast-text'] {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='toast-action'],
+  [data-slot='toast-close'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-slot='tabs'],
+  [data-slot='tabs-panel'] {
+    min-inline-size: 0;
+  }
+
+  /* The row scrolls when there is no room. `data-overflow-*` says at which ends there is more. */
+  [data-slot='tabs-list'] {
+    position: relative;
+    display: flex;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  [data-slot='tab'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  /* A design that wants a mark that moves gives it a ground, and the place of `--active-tab-*`. */
+  [data-slot='tabs-indicator'] {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  [data-slot='button-group'],
+  [data-slot='split-button'] {
+    display: inline-flex;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='button-group'][data-orientation='vertical'] {
+    flex-direction: column;
+  }
+
+  [data-slot='button-group-text'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  [data-slot='split-button'] > :last-child {
+    flex: none;
+  }
+
+  /* Keys always stand from left to right, also in a text from right to left. */
+  [data-slot='kbd'] {
+    display: inline-flex;
+    align-items: center;
+    direction: ltr;
+    white-space: nowrap;
+
+    &[data-waiting] {
+      visibility: hidden;
+    }
+  }
+
+  /* ---- Pages to read (group B) ---------------------------------------------------------------------------------- */
+
+  [data-slot='container'] {
+    inline-size: 100%;
+    margin-inline: auto;
+  }
+
+  /* As many columns as fit, and never more than `columns`. The narrowest is `min-width`, or the whole width. */
+  [data-slot='grid'] {
+    --ui-grid-columns: 3;
+    --ui-grid-gap: var(--ui-space-md);
+    --ui-grid-min: 240px;
+
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        max(
+          min(100%, var(--ui-grid-min)),
+          (100% - (var(--ui-grid-columns) - 1) * var(--ui-grid-gap)) / var(--ui-grid-columns)
+        ),
+        1fr
+      )
+    );
+    align-items: stretch;
+    gap: var(--ui-grid-gap);
+    min-inline-size: 0;
+
+    > * {
+      min-inline-size: 0;
+    }
+
+    &[data-columns='1'] {
+      --ui-grid-columns: 1;
+    }
+
+    &[data-columns='2'] {
+      --ui-grid-columns: 2;
+    }
+
+    &[data-columns='4'] {
+      --ui-grid-columns: 4;
+    }
+
+    &[data-columns='5'] {
+      --ui-grid-columns: 5;
+    }
+
+    &[data-columns='6'] {
+      --ui-grid-columns: 6;
+    }
+
+    &[data-min-width='xs'] {
+      --ui-grid-min: 128px;
+    }
+
+    &[data-min-width='sm'] {
+      --ui-grid-min: 176px;
+    }
+
+    &[data-min-width='lg'] {
+      --ui-grid-min: 320px;
+    }
+
+    &[data-gap='none'] {
+      --ui-grid-gap: 0px;
+    }
+
+    &[data-gap='xs'] {
+      --ui-grid-gap: var(--ui-space-xs);
+    }
+
+    &[data-gap='sm'] {
+      --ui-grid-gap: var(--ui-space-sm);
+    }
+
+    &[data-gap='lg'] {
+      --ui-grid-gap: var(--ui-space-lg);
+    }
+
+    &[data-gap='xl'] {
+      --ui-grid-gap: var(--ui-space-xl);
+    }
+
+    &[data-align='start'] {
+      align-items: start;
+    }
+
+    &[data-align='center'] {
+      align-items: center;
+    }
+  }
+
+  [data-slot='aspect-ratio'] {
+    position: relative;
+    inline-size: 100%;
+
+    > :not([data-slot='aspect-ratio-size']) {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+  }
+
+  [data-slot='aspect-ratio-size'] {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  [data-slot='image'] {
+    inline-size: 100%;
+  }
+
+  [data-slot='image-frame'] {
+    position: relative;
+    overflow: hidden;
+  }
+
+  [data-slot='image-picture'] {
+    object-fit: cover;
+
+    [data-fit='contain'] & {
+      object-fit: contain;
+    }
+  }
+
+  [data-slot='image-fallback'] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  [data-slot='code'] {
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='code-block'] {
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  [data-slot='code-block-header'] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  [data-slot='code-block-title'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Without a title the button stands on the first line, at the end. */
+  [data-slot='code-block-header']:not(:has([data-slot='code-block-title'])) {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+
+  [data-slot='code-block-body'] {
+    overflow: auto;
+    overscroll-behavior-x: contain;
+    text-align: left;
+    tab-size: 2;
+
+    [data-slot='code-block'][data-wrap] & {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  [data-slot='copy-button'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  /* One column for all markers, so that the texts after 9 and 10 stand under each other. */
+  [data-slot='bullet-list'] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  [data-slot='bullet-list-item'] {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: baseline;
+  }
+
+  [data-slot='bullet-list-marker'] {
+    text-align: end;
+  }
+
+  [data-slot='bullet-list-content'] {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  [data-slot='prose'] {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* What a CMS wrote, and not what stands in a component. Wide things scroll in their own box. */
+  :where([data-slot='prose'] :not([data-slot], [data-slot='prose'] [data-slot] *)) {
+    &:is(table) {
+      display: block;
+      overflow-x: auto;
+      max-inline-size: 100%;
+    }
+
+    &:is(pre) {
+      overflow-x: auto;
+    }
+
+    &:is(img, video, svg) {
+      max-inline-size: 100%;
+      block-size: auto;
+    }
+  }
+
+  /* The document scrolls, and not a part of it. The footer is at the bottom of the window when the page is short. */
+  [data-slot='site-shell'] {
+    display: flex;
+    flex-direction: column;
+    container: ui-site / inline-size;
+    min-block-size: 100dvh;
+
+    [data-slot='design-root'][data-contained] & {
+      min-block-size: 100%;
+    }
+
+    & :is(ul:not([data-slot]), [data-slot='site-shell-menu-list']) {
+      display: flex;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  [data-slot='site-shell-skip-link'] {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: var(--ui-space-sm);
+    inset-inline-start: var(--ui-space-sm);
+
+    &:not(:focus, [data-look='focus']) {
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+  }
+
+  [data-slot='site-shell-header'] {
+    flex: none;
+
+    [data-slot='site-shell'][data-sticky] & {
+      position: sticky;
+      z-index: 2;
+      inset-block-start: 0;
+    }
+  }
+
+  [data-slot='site-shell-bar'] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-slot='site-shell-brand'] {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  [data-slot='site-shell-logo'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-slot='site-shell-nav'] {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  [data-slot='site-shell-actions'],
+  [data-slot='site-shell-menu'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
+  [data-slot='site-shell-menu'] {
+    display: none;
+  }
+
+  [data-slot='site-shell-menu-list'] {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+  }
+
+  [data-slot='site-shell-contents'] {
+    display: none;
+
+    & ul {
+      flex-direction: column;
+    }
+  }
+
+  [data-slot='site-shell-body'] {
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  [data-slot='site-shell-main'] {
+    min-inline-size: 0;
+    /* Only gets the focus from the skip link, which should not draw a ring around the whole page. */
+    outline: none;
+  }
+
+  [data-slot='site-shell-footer'] {
+    flex: none;
+  }
+
+  [data-slot='site-shell-footer-content'] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  @container ui-site (inline-size < 44rem) {
+    [data-slot='site-shell-nav'] {
+      display: none;
+    }
+
+    [data-slot='site-shell-menu'] {
+      display: flex;
+    }
+
+    [data-slot='site-shell-actions'] ~ [data-slot='site-shell-menu'] {
+      margin-inline-start: 0;
+    }
+  }
+
+  /* The text keeps its place in the middle of what is left. */
+  @container ui-site (inline-size >= 64rem) {
+    [data-slot='site-shell-body']:has(> [data-slot='site-shell-contents']) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    [data-slot='site-shell-contents'] {
+      position: sticky;
+      display: block;
+      grid-column: 2;
+      grid-row: 1;
+      inset-block-start: 0;
+      max-block-size: 100dvh;
+      overflow-y: auto;
+    }
+  }
+
+  /* ---- Finding (group B) ---------------------------------------------------------------------------------------- */
+
+  /* In the line of the text: a box of its own would break where the text is cut off. */
+  [data-slot='highlight-mark'] {
+    background: none;
+    color: inherit;
+  }
+
+  [data-slot='field-frame'][data-kind='tags'] {
+    block-size: auto;
+  }
+
+  [data-slot='combobox-chips'] {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='combobox-input'] {
+    flex: 1;
+    /* Beside the last tag while there is room for a word. */
+    min-inline-size: min(100%, 6em);
+  }
+
+  [data-slot='combobox-chip'] {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='combobox-chip-label'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='combobox-clear'],
+  [data-slot='combobox-trigger'],
+  [data-slot='combobox-chip-remove'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-slot='combobox-popup'],
+  [data-slot='command-palette'] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  [data-slot='combobox-popup'] {
+    inline-size: var(--anchor-width);
+    min-inline-size: min(240px, var(--available-width));
+    max-inline-size: var(--available-width);
+    max-block-size: min(400px, var(--available-height));
+  }
+
+  [data-slot='command-palette-viewport'] {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: start center;
+    overflow: hidden;
+  }
+
+  [data-slot='command-palette'] {
+    position: relative;
+    inline-size: 100%;
+    max-block-size: 100%;
+  }
+
+  [data-slot='command-palette-search'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  [data-slot='command-palette-page'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    max-inline-size: 50%;
+  }
+
+  [data-slot='command-palette-input'] {
+    flex: 1;
+  }
+
+  [data-slot='command-palette-footer'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  [data-slot='option-list'] {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+
+  /* Rows out of view cost nothing, also when people went down through thousands of them. */
+  [data-slot='option'] {
+    display: flex;
+    align-items: center;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 32px;
+    cursor: default;
+    user-select: none;
+  }
+
+  [data-slot='option-indicator'],
+  [data-slot='option-end'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+
+  [data-slot='option-indicator']:not([data-selected]) {
+    visibility: hidden;
+  }
+
+  [data-slot='option-text'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='option-status']:not([data-visually-hidden]) {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  [data-slot='option-list-more'] {
+    block-size: 1px;
+  }
+
+  [data-slot='pagination'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='pagination-list'] {
+    display: flex;
+    align-items: center;
+
+    > li {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  [data-slot='pagination-page'],
+  [data-slot='pagination-step'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-slot='pagination']:not([data-collapsed]) [data-slot='pagination-summary'],
+  [data-slot='pagination'][data-collapsed] [data-number] {
+    display: none;
+  }
+
   /* ---- Print ------------------------------------------------------------------------------------------------- */
 
   @media print {
@@ -2466,8 +3242,24 @@
     [data-slot='app-shell-bar']:not([data-region='pageHeader']),
     [data-slot='app-shell-resizer'],
     [data-slot='app-shell-skip-link'],
+    [data-slot='site-shell-actions'],
+    [data-slot='site-shell-contents'],
+    [data-slot='site-shell-menu'],
+    [data-slot='site-shell-nav'],
+    [data-slot='site-shell-skip-link'],
+    [data-slot='copy-button'],
     [data-slot='portal-root'] {
       display: none;
+    }
+
+    [data-slot='site-shell-header'] {
+      position: static;
+    }
+
+    /* Paper does not scroll. */
+    [data-slot='code-block-body'] {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
   }
 }

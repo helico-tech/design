@@ -18,11 +18,12 @@ import {
   Table,
   TextArea,
 } from '@helico-tech/ui';
-import type * as React from 'react';
+import * as React from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, expect, test } from 'vitest';
 import { packagedDesigns } from '../support/designs';
+import { reading } from '../support/new-parts';
 import { renderIn, settle } from '../support/render';
 import { takeConsoleMessages } from '../support/setup';
 
@@ -139,6 +140,46 @@ test.each(packagedDesigns)('facts look the same after a server and a strict cont
   for (const letter of letters) expect(getComputedStyle(letter).clipPath).toBe('inset(50%)');
 
   const root = hydrateRoot(container, page(design, facts));
+  await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);
+  for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
+  root.unmount();
+});
+
+test.each(packagedDesigns)('texts look the same after a server and a strict content policy in $id', async (design) => {
+  const parts = <div style={{ width: 400 }}>{reading}</div>;
+  const screen = await renderIn(design, parts, { platform: 'other' });
+  await settle();
+  const wanted = placesIn(screen.container);
+  await screen.unmount();
+
+  let hasStarted = false;
+  function Started(): null {
+    React.useEffect(() => {
+      hasStarted = true;
+    }, []);
+    return null;
+  }
+  const app = (
+    <DesignProvider design={design} platform="other">
+      {parts}
+      <Started />
+    </DesignProvider>
+  );
+  const container = document.createElement('div');
+  document.body.prepend(container);
+  added.push(container);
+  container.innerHTML = renderToString(app);
+  expect(container.querySelector('script'), 'a script that the policy blocks').toBeNull();
+  for (const element of container.querySelectorAll('[style]')) element.removeAttribute('style');
+  container.querySelector<HTMLElement>('[data-slot="design-root"] > div, [data-design] > div')!.style.width = '400px';
+  // A picture has its place before any script has run.
+  const [picture] = container.querySelectorAll('[data-slot="image-frame"]');
+  const { width, height } = picture!.getBoundingClientRect();
+  expect(Math.abs(width / height - 16 / 9)).toBeLessThan(0.05);
+
+  const root = hydrateRoot(container, app);
+  // The HTML is so good that it already looks right before React is there.
+  await expect.poll(() => hasStarted, { timeout: 5000 }).toBe(true);
   await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);
   for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
   root.unmount();

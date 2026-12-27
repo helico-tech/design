@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>A sea chart with the way of a ferry</title>
+  <rect width="1600" height="900" fill="#e9f0ec"/>
+  <g stroke="#b9cbc4" stroke-width="2"><path d="M100 0v900"/><path d="M300 0v900"/><path d="M500 0v900"/><path d="M700 0v900"/><path d="M900 0v900"/><path d="M1100 0v900"/><path d="M1300 0v900"/><path d="M1500 0v900"/><path d="M0 100h1600"/><path d="M0 300h1600"/><path d="M0 500h1600"/><path d="M0 700h1600"/></g>
+  <path d="M0 0h560q60 90-20 160t30 180-120 170-180 60T0 700z" fill="#dcc99a"/>
+  <path d="M1600 900h-520q-70-80 10-170t-10-190 130-150 390-90z" fill="#dcc99a"/>
+  <path d="M860 160q80-40 140 10t-20 100-140-10 20-100z" fill="#dcc99a"/>
+  <g fill="none" stroke="#7fa7b5" stroke-width="3"><path d="M600 0q60 100-10 180t30 190-140 190-200 70T60 780"/><path d="M1040 900q-70-90 10-180t-10-200 150-160 410-100"/></g>
+  <path d="M470 470C640 520 700 360 820 420s120 200 290 190" fill="none" stroke="#c8553d" stroke-width="8" stroke-dasharray="26 18"/>
+  <circle cx="470" cy="470" r="18" fill="#c8553d"/><circle cx="1110" cy="610" r="18" fill="#c8553d"/>
+  <g transform="translate(1380 190)" fill="#23415c"><path d="M0-110l22 88-22 22-22-22z"/><path d="M0 110L22 22 0 0l-22 22z" opacity=".5"/><path d="M-110 0l88-22L0 0l-22 22z" opacity=".5"/><path d="M110 0L22-22 0 0l22 22z" opacity=".5"/></g>
+</svg>

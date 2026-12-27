@@ -1,18 +1,5 @@
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
-    [data-slot='confirm-dialog-backdrop'] {
-      background: var(--ui-color-scrim);
-      transition: opacity var(--ui-duration-base) var(--ui-ease-emphasized);
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-      }
-
-      &[data-ending-style] {
-        transition-duration: var(--ui-duration-fast);
-      }
-    }
-
     [data-slot='confirm-dialog-viewport'] {
       container: lb-confirm / size;
     }
@@ -29,25 +16,6 @@
       max-block-size: calc(100% - var(--_top) - var(--ui-space-md));
       margin-block-start: var(--_top);
       padding: var(--ui-space-lg) 20px 20px;
-      border: 1px solid var(--ui-color-border);
-      border-radius: var(--ui-radius-xl);
-      background: var(--ui-color-overlay);
-      box-shadow: var(--ui-shadow-dialog);
-      color: var(--ui-color-text);
-      outline: none;
-      transition:
-        opacity var(--ui-duration-base) var(--ui-ease-emphasized),
-        scale var(--ui-duration-base) var(--ui-ease-emphasized);
-
-      &[data-starting-style] {
-        opacity: 0;
-        scale: 0.97;
-      }
-
-      &[data-ending-style] {
-        opacity: 0;
-        transition-duration: var(--ui-duration-fast);
-      }
     }
 
     [data-slot='confirm-dialog-icon'] {

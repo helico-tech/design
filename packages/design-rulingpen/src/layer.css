@@ -1,0 +1,91 @@
+/*
+ * The ground of everything that floats above the page, once: surface, edge, shadow and motion. `:where()` keeps it below the
+ * rules of the components, which add their own room and sizes, and may differ on purpose.
+ */
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    :where([data-layer='list'], [data-layer='panel']) {
+      --rp-ground: var(--ui-color-overlay);
+
+      border: var(--rp-line-strong) solid var(--ui-color-border-control);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      outline: none;
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    :where([data-layer='modal']) {
+      --rp-ground: var(--ui-color-overlay);
+
+      border: var(--rp-line-strong) solid var(--ui-color-border-control);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    :where([data-layer='drawer']) {
+      --rp-ground: var(--ui-color-surface);
+
+      border: 0 solid var(--ui-color-border-control);
+      background: var(--ui-color-surface);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+
+      /* Only the side that is free has a line. */
+      &:where([data-side='start']) {
+        border-inline-end-width: 2px;
+      }
+
+      &:where([data-side='end']) {
+        border-inline-start-width: 2px;
+      }
+
+      &:where([data-side='bottom']) {
+        border-block-start-width: 2px;
+      }
+    }
+
+    :where([data-layer='note']) {
+      --rp-ground: var(--ui-color-overlay);
+
+      border: var(--rp-line-regular) solid var(--ui-color-border-control);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      outline: none;
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    :where([data-layer='backdrop']) {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='layer-arrow'] {
+      display: none;
+    }
+  }
+}

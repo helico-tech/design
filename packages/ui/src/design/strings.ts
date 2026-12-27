@@ -12,16 +12,49 @@ export interface UiStrings {
   clear: string;
   close: string;
   closeSidebar: string;
+  /** The name of a `CommandPalette`. */
+  commandPalette: string;
+  commandSearch: string;
+  /** The list of headings beside a long text. */
+  contents: string;
+  /** What a `CopyButton` says after the press. */
+  copied: string;
+  copy: string;
+  copyFailed: string;
+  /** The last row of a `Combobox` that takes own values. */
+  createOption: string;
+  /** The page that is open, in a `Pagination` without a known last page. */
+  currentPage: string;
   /** The buttons of a number field: the other one is `increase`. */
   decrease: string;
   details: string;
   /** Takes a `Banner` away. */
   dismiss: string;
+  /** The button of an `InfoTip`. `{name}` is replaced by what it explains. */
+  explain: string;
   forward: string;
   hideDetails: string;
+  /** The arrow in a `Combobox`: the other one is `showOptions`. */
+  hideOptions: string;
   hideSidebar: string;
   history: string;
   increase: string;
+  /** The names of keys, on the keys and for people who hear the page. A Mac shows signs. */
+  keyAlt: string;
+  keyBackspace: string;
+  keyCommand: string;
+  keyControl: string;
+  keyDelete: string;
+  keyDown: string;
+  keyEnter: string;
+  keyEscape: string;
+  keyLeft: string;
+  keyOption: string;
+  keyRight: string;
+  keyShift: string;
+  keySpace: string;
+  keyTab: string;
+  keyUp: string;
   loading: string;
   /** In place of a value, when the selected things have different ones. */
   mixed: string;
@@ -29,29 +62,55 @@ export interface UiStrings {
   more: string;
   /** Behind the last picture of an `AvatarGroup`. `{count}` is a number. */
   moreItems: string;
+  /** The half of a `SplitButton` with the menu. */
+  moreOptions: string;
   /** After the words of a `Link` that is `external`. */
   newWindow: string;
+  /** The links of a `Pagination`: the other one is `previousPage`. */
+  nextPage: string;
+  /** `{text}` is what people searched for. */
+  noMatches: string;
+  noOptions: string;
   /** In a `Table` without rows, when the app says nothing better. */
   noRows: string;
+  /** The place on the screen with every `toast`. F6 goes there. */
+  notifications: string;
   /** For people who hear the page, in place of a dash. */
   noValue: string;
   /** What a screen reader calls a number field. */
   numberField: string;
   /** After the label of a field that may stay empty. */
   optional: string;
+  /** Said after a search. Not "12 results", or a language needs another word for one. */
+  optionCount: string;
+  pageOf: string;
+  /** What a screen reader calls a `Pagination`. */
+  pages: string;
+  /** In place of an `Image` that did not come. */
+  pictureMissing: string;
+  previousPage: string;
   /** The second handle of a range. `{label}` is the name of the slider. */
   rangeEnd: string;
   /** The first handle of a range. `{label}` is the name of the slider. */
   rangeStart: string;
+  /** The commands that people used last. */
+  recent: string;
   /** The cross of a `Tag`. `{name}` is replaced by its words. */
   remove: string;
   resizeDetails: string;
   resizeSidebar: string;
   retry: string;
+  /** In a list that a server fills. */
+  searchFailed: string;
   /** The box above a `CheckboxGroup` that switches all of them. */
   selectAll: string;
   showDetails: string;
+  showOptions: string;
   showSidebar: string;
+  /** The links of a website, on a phone. */
+  siteMenu: string;
+  /** What a screen reader calls the links in the header of a website. It says "navigation" itself. */
+  siteNavigation: string;
   skipToContent: string;
   /** The words of a `StatusIcon` without its own. */
   statusActive: string;
@@ -87,32 +146,72 @@ export const englishStrings: UiStrings = {
   clear: 'Clear',
   close: 'Close',
   closeSidebar: 'Close sidebar',
+  commandPalette: 'Commands',
+  commandSearch: 'Search for a command',
+  contents: 'On this page',
+  copied: 'Copied',
+  copy: 'Copy',
+  copyFailed: 'Could not copy',
+  createOption: 'Add “{text}”',
+  currentPage: 'Page {page}',
   decrease: 'Decrease',
   details: 'Details',
   dismiss: 'Dismiss',
+  explain: 'About {name}',
   forward: 'Forward',
   hideDetails: 'Hide details',
+  hideOptions: 'Hide options',
   hideSidebar: 'Hide sidebar',
   history: 'History',
   increase: 'Increase',
+  keyAlt: 'Alt',
+  keyBackspace: 'Backspace',
+  keyCommand: 'Command',
+  keyControl: 'Ctrl',
+  keyDelete: 'Delete',
+  keyDown: 'Down',
+  keyEnter: 'Enter',
+  keyEscape: 'Esc',
+  keyLeft: 'Left',
+  keyOption: 'Option',
+  keyRight: 'Right',
+  keyShift: 'Shift',
+  keySpace: 'Space',
+  keyTab: 'Tab',
+  keyUp: 'Up',
   loading: 'Loading',
   mixed: 'Mixed',
   more: 'More actions',
   moreItems: '{count} more',
+  moreOptions: 'More options',
   newWindow: 'opens in a new window',
+  nextPage: 'Next page',
+  noMatches: 'Nothing found for “{text}”',
+  noOptions: 'Nothing to choose',
   noRows: 'Nothing here yet',
+  notifications: 'Messages',
   noValue: 'No value',
   numberField: 'Number field',
   optional: 'optional',
+  optionCount: 'Results: {count}',
+  pageOf: 'Page {page} of {count}',
+  pages: 'Pages',
+  pictureMissing: 'This picture could not be loaded',
+  previousPage: 'Previous page',
   rangeEnd: '{label}, end',
   rangeStart: '{label}, start',
+  recent: 'Recent',
   remove: 'Remove {name}',
   resizeDetails: 'Resize details',
   resizeSidebar: 'Resize sidebar',
   retry: 'Try again',
+  searchFailed: 'The search did not work',
   selectAll: 'Select all',
   showDetails: 'Show details',
+  showOptions: 'Show options',
   showSidebar: 'Show sidebar',
+  siteMenu: 'Menu',
+  siteNavigation: 'Main',
   skipToContent: 'Skip to content',
   statusActive: 'In progress',
   statusBacklog: 'Backlog',

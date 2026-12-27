@@ -1,0 +1,120 @@
+/*
+ * The ground of everything that floats above the page, once: surface, edge, shadow and motion. `:where()` keeps it below the
+ * rules of the components, which add their own room and sizes, and may differ on purpose.
+ */
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    :where([data-layer='list'], [data-layer='panel']) {
+      border-radius: var(--ui-radius-lg);
+      outline: none;
+      background: var(--cup-menu-tint);
+      backdrop-filter: var(--cup-backdrop);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      /* Opens at once, closes with a short fade. */
+      &:where([data-ending-style]) {
+        opacity: 0;
+        transition: opacity var(--ui-duration-fast) linear;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    :where([data-layer='modal']) {
+      border-radius: var(--ui-radius-xl);
+      outline: none;
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      transition:
+        translate var(--ui-duration-slow) var(--ui-ease-emphasized),
+        opacity var(--ui-duration-fast) linear;
+
+      &:where([data-starting-style], [data-ending-style]) {
+        translate: 0 -24px;
+        opacity: 0;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    :where([data-layer='drawer']) {
+      outline: none;
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-dialog);
+      color: var(--ui-color-text);
+      transition: translate var(--ui-duration-slow) var(--ui-ease-emphasized);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        translate: 100% 0;
+
+        &:where([data-side='start']:dir(ltr), [data-side='end']:dir(rtl)) {
+          translate: calc(-1 * 100%) 0;
+        }
+
+        &:where([data-side='bottom']) {
+          translate: 0 100%;
+        }
+      }
+
+      /* It follows the finger at once. */
+      &:where([data-swiping]) {
+        transition: none;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    :where([data-layer='note']) {
+      border-radius: var(--ui-radius-lg);
+      outline: none;
+      background: var(--cup-menu-tint);
+      backdrop-filter: var(--cup-backdrop);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      transition:
+        translate var(--ui-duration-base) var(--ui-ease-emphasized),
+        opacity var(--ui-duration-fast) linear;
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+
+      /* It comes from above, where it stands. */
+      &:where([data-starting-style]) {
+        translate: 0 -16px;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    :where([data-layer='backdrop']) {
+      background: var(--ui-color-scrim);
+      transition: opacity var(--ui-duration-slow) var(--ui-ease-standard);
+
+      &:where([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+    }
+
+    [data-slot='layer-arrow'] path {
+      fill: var(--cup-menu-tint);
+      stroke: var(--ui-color-separator);
+
+      @media (forced-colors: active) {
+        stroke: CanvasText;
+      }
+    }
+  }
+}

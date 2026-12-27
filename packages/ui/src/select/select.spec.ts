@@ -11,6 +11,7 @@ export const selectSpec = {
     'select-group-label',
     'select-item',
     'select-item-indicator',
+    'select-item-icon',
     'select-item-text',
     'select-item-description',
     'select-scroll-arrow',

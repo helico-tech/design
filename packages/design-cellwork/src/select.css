@@ -239,10 +239,6 @@
 
       min-inline-size: var(--anchor-width);
       padding-block: calc(var(--_air) - 1px);
-      border: 1px solid var(--ui-color-border);
-      background: var(--ui-color-overlay);
-      color: var(--ui-color-text);
-      outline: none;
 
       /* The list hangs on the field and has no line where they meet: the ring does for both. It is 2 px, `ui` leaves 4 px. */
       &[data-side='bottom'] {
@@ -341,6 +337,12 @@
       hyphenate-limit-chars: 14 5 5;
       hyphens: auto;
       overflow-wrap: anywhere;
+    }
+
+    /* In the line of the words. */
+    [data-slot='select-item-icon'] {
+      margin-inline-end: var(--cw-cell);
+      vertical-align: middle;
     }
 
     [data-slot='select-item-description'] {

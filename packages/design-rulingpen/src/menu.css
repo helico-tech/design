@@ -5,22 +5,9 @@
     }
 
     [data-slot='menu'] {
-      --rp-ground: var(--ui-color-overlay);
-
       min-inline-size: 200px;
       padding: var(--ui-space-xs);
-      border: var(--rp-line-strong) solid var(--ui-color-border-control);
-      background: var(--ui-color-overlay);
-      color: var(--ui-color-text);
-      font-size: var(--ui-text-ui-md);
-      line-height: var(--ui-leading-ui-md);
-      outline: none;
       scrollbar-width: thin;
-      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
-
-      &:is([data-starting-style], [data-ending-style]) {
-        opacity: 0;
-      }
     }
 
     /* The same row as in the list of a select: the hatched strip marks it. */

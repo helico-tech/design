@@ -112,8 +112,11 @@ function findGaps(
 /** The first sentence of the comment above the component. */
 function describeComponent(name: string): string {
   const file = path.join(uiSrc, name, `${name}.tsx`);
-  const pattern = new RegExp(`/\\*\\*((?:(?!\\*/)[\\s\\S])*)\\*/\\nexport function ${pascal(name)}\\b`);
-  const [, comment] = pattern.exec(readFileSync(file, 'utf8')) ?? [];
+  const code = readFileSync(file, 'utf8');
+  const commentOf = (component: string): string | undefined =>
+    new RegExp(`/\\*\\*((?:(?!\\*/)[\\s\\S])*)\\*/\\nexport function ${component}\\b`).exec(code)?.[1];
+  // A folder that is shared inside the library may have only parts, such as `LayerArrow`.
+  const comment = commentOf(pascal(name)) ?? commentOf(`${pascal(name)}\\w+`);
   const text = comment?.replaceAll(/\n?\s*\*\s?/g, ' ').trim();
   const sentence = text && /^.*?[.:](?=\s|$)/.exec(text)?.[0];
   if (!sentence) throw new Error(`${name}.tsx needs a comment above ${pascal(name)} that says what it is for.`);

@@ -13,4 +13,6 @@ export const confirmDialogSpec = {
   ],
   axes: { tone: ['neutral', 'danger'] },
   states: [],
+  // The scrim of every layer is in `layer.css`.
+  structural: ['confirm-dialog-backdrop'],
 } as const;

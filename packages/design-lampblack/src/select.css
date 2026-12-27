@@ -246,14 +246,6 @@
       /* It sticks out by its inset, so the words and the mark stand below those of the field. */
       min-inline-size: calc(var(--anchor-width) + 8px);
       margin-inline: -4px;
-      border: 1px solid var(--ui-color-border);
-      border-radius: var(--ui-radius-lg);
-      background: var(--lb-overlay-high);
-      box-shadow: var(--ui-shadow-overlay);
-      color: var(--ui-color-text);
-      font-size: var(--ui-text-ui-md);
-      line-height: var(--ui-leading-ui-md);
-      outline: none;
 
       &:is([data-size='xs'], [data-size='sm']) {
         font-size: var(--ui-text-ui-sm);
@@ -363,6 +355,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    /* In the line of the words. */
+    [data-slot='select-item-icon'] {
+      margin-inline-end: var(--ui-space-sm);
+      vertical-align: middle;
     }
 
     [data-slot='select-item-description'] {

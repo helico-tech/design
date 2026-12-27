@@ -37,6 +37,7 @@ import type * as React from 'react';
 import { describe, expect, test } from 'vitest';
 import { commands } from 'vitest/browser';
 import { designs, packagedDesigns } from '../support/designs';
+import { reading } from '../support/new-parts';
 import { plain } from '../support/plain-design';
 import { renderIn, slot } from '../support/render';
 
@@ -243,6 +244,7 @@ test.each(designs)('the structure alone is right, in a dialog too, in $id', asyn
       footer={<DialogClose>Done</DialogClose>}
     >
       {everything}
+      {reading}
     </Dialog>,
   );
   await expect.poll(() => slot('dialog').contains(document.activeElement)).toBe(true);

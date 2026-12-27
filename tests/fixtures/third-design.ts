@@ -44,7 +44,7 @@ function tokenFile(names: readonly string[], valueOf: (name: string, type: Token
   return JSON.stringify({ ui: { color, ...others } });
 }
 
-function componentCss({ slots, axes, states, attributes = {}, optional = [] }: ComponentSpec): string {
+function componentCss({ slots, axes, states, attributes = {}, optional = [], elements = [] }: ComponentSpec): string {
   const [first] = slots;
   const rules = [
     ...slots.map((slot) => `[data-slot='${slot}'] { color: var(--ui-color-text); }`),
@@ -58,6 +58,7 @@ function componentCss({ slots, axes, states, attributes = {}, optional = [] }: C
           (value) => `[data-slot='${first}'][data-${attribute}${value}] { gap: var(--ui-space-md); }`,
         ),
       ),
+    ...elements.map((element) => `[data-slot='${first}'] ${element} { gap: var(--ui-space-lg); }`),
     ...states.map((state) => {
       const selector = stateSelectors[state][0];
       return `[data-slot='${first}']:is(${selector}, [data-look='${state}']) { color: var(--ui-color-link); }`;

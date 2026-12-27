@@ -1,4 +1,15 @@
-import { Button, Menu, MenuCheckboxItem, MenuGroup, MenuItem, MenuSeparator } from '@helico-tech/ui';
+import {
+  Button,
+  Menu,
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuItem,
+  MenuLinkItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+} from '@helico-tech/ui';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -69,6 +80,42 @@ describe.each(designs)('Menu in $id', (design) => {
     } finally {
       release();
     }
+  });
+
+  test('has one choice of several, links, and menus in a menu', async () => {
+    const [onOrder, onMove] = [vi.fn(), vi.fn()];
+    const screen = await renderIn(
+      design,
+      <Menu trigger={<Button>Arrange</Button>}>
+        <MenuRadioGroup label="Order" value="time" onValueChange={onOrder}>
+          <MenuRadioItem value="time">Time</MenuRadioItem>
+          <MenuRadioItem value="port">Port</MenuRadioItem>
+        </MenuRadioGroup>
+        <MenuSub label="Move to">
+          <MenuItem onClick={onMove}>Berth 1</MenuItem>
+        </MenuSub>
+        <MenuLinkItem href="#berths">All berths</MenuLinkItem>
+      </Menu>,
+    );
+    const open = screen.getByRole('button', { name: 'Arrange' });
+    await open.click();
+    await expect.element(page.getByRole('menuitemradio', { name: 'Time' })).toHaveAttribute('aria-checked', 'true');
+    await expect.element(page.getByRole('menuitem', { name: 'All berths' })).toHaveAttribute('href', '#berths');
+    await page.getByRole('menuitemradio', { name: 'Port' }).click();
+    expect(onOrder).toHaveBeenCalledWith('port');
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(highlighted).toBeDefined();
+    await userEvent.keyboard('m');
+    await expect.poll(highlighted).toBe('Move to');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(page.getByRole('menuitem', { name: 'Berth 1' })).toHaveFocus();
+    // The row says which menu is open, while the pointer or the keyboard is in the other one.
+    expect(document.querySelector('[data-slot="menu-item"][data-popup-open]')!.textContent).toContain('Move to');
+    await userEvent.keyboard('{Enter}');
+    await closed();
+    expect(onMove).toHaveBeenCalledTimes(1);
   });
 
   test('works with the pointer, and shows what is on', async () => {

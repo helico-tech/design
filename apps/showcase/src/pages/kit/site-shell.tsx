@@ -1,0 +1,111 @@
+import { Button, Container, Heading, Link, Prose, SiteShell, type SiteShellProps, Stack, Text } from '@helico-tech/ui';
+import { Waves } from 'lucide-react';
+import { ForceLook, Panel } from '../../kit/matrix';
+import { PressOnce } from '../../kit/press';
+import { Scene } from '../../kit/scene';
+
+const headings = [
+  { id: 'storm', label: 'The storm' },
+  { id: 'berth', label: 'A berth too short', level: 3 },
+  { id: 'after', label: 'What we do now' },
+] as const;
+
+function Site(props: Partial<SiteShellProps>): React.ReactElement {
+  return (
+    <SiteShell
+      brand={{ name: 'Veldhaven Ferries', logo: <Waves />, href: '#home' }}
+      nav={[
+        { label: 'Stories', href: '#stories', current: true },
+        { label: 'Ships', href: '#ships' },
+        { label: 'Crossings', href: '#crossings' },
+      ]}
+      actions={<Button size="sm">Book</Button>}
+      footer={
+        <>
+          <Link appearance="quiet" href="#contact">
+            Contact
+          </Link>
+          <Link appearance="quiet" href="#terms">
+            Terms
+          </Link>
+        </>
+      }
+      note="Made in Veldhaven, 2026"
+      {...props}
+    >
+      <Container width="prose">
+        <Stack>
+          <Heading level={1}>Why the 07:10 left early</Heading>
+          <Prose>
+            {headings.map(({ id, label }) => (
+              <section key={id}>
+                <h2 id={id}>{label}</h2>
+                <p>
+                  The wind turned to the west at five in the morning, and the captain had twenty minutes to choose. A
+                  ship that waits at the quay in such a sea does not wait, it works.
+                </p>
+                <p>
+                  So the Meridiaan left with eleven cars fewer than were booked, and came to Skarholm before the worst
+                  of it. The others went with the next one.
+                </p>
+              </section>
+            ))}
+          </Prose>
+        </Stack>
+      </Container>
+    </SiteShell>
+  );
+}
+
+export default function SiteShellKit(): React.ReactElement {
+  return (
+    <>
+      <Panel title="A website" note="The document scrolls, and not a part of it.">
+        <Scene id="site-shell/article" height={720} />
+        <Scene id="site-shell/plain" height={480} />
+      </Panel>
+      <Panel title="On a phone">
+        <Scene id="site-shell/article" height={640} width={390} />
+        <Scene id="site-shell/menu" height={640} width={390} />
+      </Panel>
+      <Panel title="Links under the pointer">
+        <Scene id="site-shell/hover" height={480} />
+        <Scene id="site-shell/active" height={480} />
+        <Scene id="site-shell/focus" height={480} />
+      </Panel>
+    </>
+  );
+}
+
+const parts = 'site-shell-link site-shell-brand site-shell-contents-link site-shell-skip-link';
+
+export const scenes = {
+  article: () => <Site contents={headings} sticky />,
+  plain: () => (
+    <Site nav={[]} actions={undefined} footer={undefined}>
+      <Container width="prose">
+        <Text>A site with one page.</Text>
+      </Container>
+    </Site>
+  ),
+  menu: () => (
+    <PressOnce name="Menu">
+      <Site contents={headings} />
+    </PressOnce>
+  ),
+  hover: () => (
+    <ForceLook look="hover" slot={parts}>
+      <Site contents={headings} />
+    </ForceLook>
+  ),
+  active: () => (
+    <ForceLook look="active" slot={parts}>
+      <Site contents={headings} />
+    </ForceLook>
+  ),
+  focus: () => (
+    <ForceLook look="focus" slot={parts}>
+      <Site contents={headings} />
+    </ForceLook>
+  ),
+};

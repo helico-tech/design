@@ -39,7 +39,9 @@ const forcedStates = new Set<ComponentState>(['active', 'focus', 'hover']);
 /** Set by Base UI, or by a component of ours that measures. */
 const baseUiVariables = new Set([
   '--accordion-panel-height',
+  '--active-tab-bottom',
   '--active-tab-left',
+  '--active-tab-right',
   '--active-tab-top',
   '--active-tab-width',
   '--active-tab-height',
@@ -49,11 +51,24 @@ const baseUiVariables = new Set([
   '--available-width',
   '--collapsible-panel-height',
   '--collapsible-panel-width',
+  '--drawer-frontmost-height',
+  '--drawer-height',
+  '--drawer-snap-point-offset',
+  '--drawer-swipe-movement-x',
+  '--drawer-swipe-movement-y',
+  '--drawer-swipe-progress',
+  '--drawer-swipe-strength',
   '--nested-dialogs',
+  '--nested-drawers',
   '--positioner-height',
   '--positioner-width',
   '--scroll-area-thumb-height',
   '--scroll-area-thumb-width',
+  '--toast-height',
+  '--toast-index',
+  '--toast-offset-y',
+  '--toast-swipe-movement-x',
+  '--toast-swipe-movement-y',
   '--transform-origin',
   // Of `structure.css`, for whatever has `data-color`.
   '--ui-category-fill',
@@ -207,11 +222,18 @@ function checkComponent(spec: ComponentSpec, files: readonly DesignFile[]): stri
   }
   for (const [axis, [, ...others]] of Object.entries(spec.axes)) {
     // The first value is the default: it may be the rule without an attribute.
+    const where = spec.everywhere?.includes(axis) ? selectors : own;
     for (const value of others) {
-      if (!own.some((selector) => attributeIn(axis, value).test(selector))) {
+      if (!where.some((selector) => attributeIn(axis, value).test(selector))) {
         problems.push(`${file}: no rule for data-${axis}="${value}"`);
       }
     }
+  }
+  for (const element of spec.elements ?? []) {
+    const named = new RegExp(`(?<![\\w-])${element}(?![\\w-])`);
+    // The names of slots do not count: `[data-slot='table']` is no rule for a table of the app.
+    if (!own.some((selector) => named.test(selector.replaceAll(/\[[^\]]*\]/g, ''))))
+      problems.push(`${file}: no rule for <${element}>`);
   }
   for (const [attribute, values] of Object.entries(spec.attributes ?? {})) {
     if (spec.optional?.includes(attribute)) continue;

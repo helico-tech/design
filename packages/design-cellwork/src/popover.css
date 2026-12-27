@@ -1,0 +1,8 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='popover'] {
+    }
+  }
+}

@@ -103,7 +103,7 @@ Done. Nobody changes these files until step 5 (the list is in part 9).
 | File | What it has |
 |---|---|
 | `core/component-spec.ts`, `check-designs.ts` | The states `complete`, `dragging`, `empty`, `indeterminate`, `target`, each as `[data-<name>]`. `--ui-thumb-size` and `--ui-thumb-start` are variables that code sets |
-| `core/choice-option.ts` | `ChoiceOption`, one thing of `items`. `Select` moves to it in batch 2: its `description` is a `string` today |
+| `core/choice-option.ts` | `ChoiceOption`, one thing of `items`. `Select` uses it since batch 3 |
 | `core/disabled-context.ts` | `useDisabled(own)`. Used by every control, also `Button`, `IconButton`, `Select`, `TextField`, `Field` and `ToolbarButton` with its row in the menu "More" |
 | `core/choice-row.tsx` | `ChoiceRow` and `useChoiceIds`: a box, dot or switch with its own words |
 | `core/control-size.tsx` | `ChoiceSize`, `useChoiceSize`: `xs` and `sm` give `sm`, the others `md` |

@@ -6,6 +6,7 @@ import { Tooltip } from '@base-ui/react/tooltip';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { DesignBoundary } from '../core/boundaries';
+import type { Platform } from '../core/keys';
 import type { DesignDefinition, Density } from './definition';
 import { englishStrings, type UiStrings } from './strings';
 import type { CategoryName } from './tokens';
@@ -29,6 +30,8 @@ export interface DesignSettings {
   /** `undefined` follows the browser. */
   locale: string | undefined;
   timeZone: string | undefined;
+  /** `undefined` asks the browser. */
+  platform: Platform | undefined;
 }
 
 interface DesignContextValue extends DesignSettings {
@@ -176,6 +179,11 @@ export interface DesignProviderProps extends Omit<React.ComponentProps<'div'>, '
   locale?: string;
   /** Such as `Europe/Amsterdam`. Without it times are those of the computer that shows them. */
   timeZone?: string;
+  /**
+   * Whose keys a `Kbd` shows. Without it the component asks the browser. Give it when a server makes the HTML and knows it
+   * from the request, or the place of the keys stays empty until React has started.
+   */
+  platform?: Platform;
   /** Also puts the attributes on `<html>`, for the page background and native scrollbars. Use it once per app. */
   root?: boolean;
   /** Keeps dialogs, menus and other layers inside this element. For previews and side by side views. */
@@ -196,6 +204,7 @@ export function DesignProvider({
   strings,
   locale,
   timeZone,
+  platform,
   root = false,
   contained = false,
   ...props
@@ -216,6 +225,7 @@ export function DesignProvider({
     strings: { ...englishStrings, ...parent?.strings, ...strings },
     locale: locale ?? parent?.locale,
     timeZone: timeZone ?? parent?.timeZone,
+    platform: platform ?? parent?.platform,
   };
   useMirrorOnDocument(root, settings);
 

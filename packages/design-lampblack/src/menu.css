@@ -9,14 +9,6 @@
       min-inline-size: 180px;
       max-inline-size: min(320px, var(--available-width));
       padding: 3px;
-      border: 1px solid var(--ui-color-border);
-      border-radius: var(--ui-radius-lg);
-      background: var(--lb-overlay-high);
-      box-shadow: var(--ui-shadow-overlay);
-      color: var(--ui-color-text);
-      font-size: var(--ui-text-ui-md);
-      line-height: var(--ui-leading-ui-md);
-      outline: none;
       scrollbar-width: thin;
     }
 

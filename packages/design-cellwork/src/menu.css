@@ -9,10 +9,6 @@
     [data-slot='menu'] {
       min-inline-size: calc(24 * var(--cw-cell));
       padding-block: calc(var(--cw-half) - 1px);
-      border: 1px solid var(--ui-color-border);
-      background: var(--ui-color-overlay);
-      color: var(--ui-color-text);
-      outline: none;
       scrollbar-width: thin;
     }
 

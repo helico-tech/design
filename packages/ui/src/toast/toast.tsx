@@ -1,0 +1,104 @@
+'use client';
+
+import { Toast as BaseToast } from '@base-ui/react/toast';
+import * as React from 'react';
+import { Button } from '../button/button';
+import { LayerBoundary } from '../core/boundaries';
+import { toneSigns } from '../core/status';
+import { useDesign } from '../design/provider';
+import { IconButton } from '../icon-button/icon-button';
+import { Icon } from '../icons/icon';
+import { layerProps } from '../layer/layer';
+import { partsOfQueue, type ToastData, type ToastQueue, toast as appQueue } from './queue';
+
+export {
+  createToastQueue,
+  type ToastAction,
+  type ToastOptions,
+  type ToastPromiseOptions,
+  type ToastQueue,
+  toast,
+} from './queue';
+
+type Message = ReturnType<typeof BaseToast.useToastManager<ToastData>>['toasts'][number];
+
+/** Goes away in every direction that a finger likes, because only a design knows at which edge it stands. */
+const everyDirection: React.ComponentProps<typeof BaseToast.Root>['swipeDirection'] = ['up', 'down', 'left', 'right'];
+
+/** A short message that something happened. It goes away by itself, so it is never the only place of an error. */
+export function Toast({ message }: { message: Message }): React.ReactElement {
+  const { strings } = useDesign();
+  const { close } = BaseToast.useToastManager<ToastData>();
+  const { tone, loading = false, action } = message.data ?? { tone: 'neutral' };
+  const sign = tone === 'neutral' ? null : toneSigns[tone];
+  return (
+    <BaseToast.Root
+      {...layerProps('note')}
+      toast={message}
+      swipeDirection={everyDirection}
+      data-slot="toast"
+      data-tone={tone}
+      data-loading={loading ? '' : undefined}
+    >
+      <LayerBoundary>
+        {sign || loading ? (
+          <span data-slot="toast-icon">
+            <Icon name={loading ? 'spinner' : (sign?.icon ?? 'info')} />
+            <span data-visually-hidden="">{loading ? strings.loading : sign ? strings[sign.word] : null}</span>
+          </span>
+        ) : null}
+        <div data-slot="toast-text">
+          <BaseToast.Title data-slot="toast-title" render={<div />} />
+          {message.description ? <BaseToast.Description data-slot="toast-description" render={<div />} /> : null}
+        </div>
+        {action ? (
+          <span data-slot="toast-action">
+            <Button
+              size="sm"
+              onClick={() => {
+                action.onClick();
+                close(message.id);
+              }}
+            >
+              {action.label}
+            </Button>
+          </span>
+        ) : null}
+        <span data-slot="toast-close">
+          <BaseToast.Close
+            render={<IconButton label={strings.dismiss} icon={<Icon name="close" />} size="sm" tooltip={false} />}
+          />
+        </span>
+      </LayerBoundary>
+    </BaseToast.Root>
+  );
+}
+
+export interface ToasterProps {
+  /** A queue of its own. Default: the one of `toast`. */
+  queue?: ToastQueue;
+  /** How many show at once. The oldest wait out of view. */
+  limit?: number;
+}
+
+/** The place of the messages. Put one in the app, inside the `DesignProvider`. F6 brings the keyboard there and back. */
+export function Toaster({ queue = appQueue, limit = 3 }: ToasterProps): React.ReactElement {
+  const { portal, strings } = useDesign();
+  const { manager, open } = partsOfQueue(queue);
+  // The effects of the provider inside run first, so it hears what was waiting.
+  React.useEffect(() => open(), [open]);
+  return (
+    <BaseToast.Provider toastManager={manager} limit={limit}>
+      <BaseToast.Portal container={portal}>
+        <BaseToast.Viewport data-slot="toast-viewport" aria-label={strings.notifications}>
+          <Messages />
+        </BaseToast.Viewport>
+      </BaseToast.Portal>
+    </BaseToast.Provider>
+  );
+}
+
+function Messages(): React.ReactNode {
+  const { toasts } = BaseToast.useToastManager<ToastData>();
+  return toasts.map((message) => <Toast key={message.id} message={message} />);
+}
