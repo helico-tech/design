@@ -70,7 +70,11 @@
       }
 
       &[data-dragging] {
-        opacity: 0.45;
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        background: none;
+        box-shadow: inset 0 0 0 2px var(--ui-color-border);
+        color: var(--ui-color-text-secondary);
       }
 
       /* In a branch: all of its stone. */

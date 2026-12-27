@@ -60,16 +60,14 @@
       &[data-dragging][data-slot] {
         background: none;
         box-shadow: inset 0 0 0 2px var(--ui-color-border);
-
-        > * {
-          opacity: 0.45;
-        }
+        color: var(--ui-color-text-secondary);
       }
 
       &[data-disabled] {
         --_veil: transparent;
 
-        color: var(--ui-color-text-disabled);
+        /* Only the order is fixed: the names stay readable. */
+        color: var(--ui-color-text-secondary);
       }
 
       /* A thick round line in the gap. */

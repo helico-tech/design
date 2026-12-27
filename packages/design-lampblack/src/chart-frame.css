@@ -291,8 +291,20 @@
       gap: 6px;
       min-block-size: 20px;
 
+      /* Paler words would be hard to read, so the row of the pointer is the only one in full ink. */
       &[data-dimmed] {
-        opacity: 0.5;
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        color: var(--ui-color-text-secondary);
+
+        > [data-slot='chart-key'] {
+          opacity: 0.5;
+        }
+
+        > [data-slot='chart-tooltip-value'] {
+          color: inherit;
+          font-weight: var(--ui-weight-regular);
+        }
       }
     }
 

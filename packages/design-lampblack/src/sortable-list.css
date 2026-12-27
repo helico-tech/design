@@ -38,12 +38,16 @@
       }
 
       &[data-dragging] {
-        opacity: 0.45;
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        box-shadow: inset 0 0 0 1px var(--ui-color-border);
+        color: var(--ui-color-text-secondary);
       }
 
       &[data-disabled] {
         background: none;
-        color: var(--ui-color-text-disabled);
+        /* Only the order is fixed: the names stay readable. */
+        color: var(--ui-color-text-secondary);
       }
 
       /* Where it lands: the line stands in the gap. */

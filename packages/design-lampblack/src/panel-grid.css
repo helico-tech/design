@@ -47,7 +47,13 @@
       }
 
       &[data-loading] > [data-slot='panel-body'] {
-        opacity: 0.5;
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        color: var(--ui-color-text-secondary);
+
+        [data-slot='chart-series'] {
+          opacity: 0.35;
+        }
       }
     }
 

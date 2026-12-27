@@ -49,7 +49,13 @@
       }
 
       &[data-loading] > [data-slot='stat-body'] {
-        opacity: 0.6;
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        color: var(--ui-color-text-secondary);
+
+        [data-slot='chart-series'] {
+          opacity: 0.35;
+        }
       }
     }
 
@@ -142,9 +148,8 @@
       [data-slot='stat'][data-pressable] {
         border-color: CanvasText;
 
-        &[data-selected] {
-          border-color: Highlight;
-          border-block-end-width: 4px;
+        &[data-slot][data-selected] {
+          border-block-end: 4px solid Highlight;
         }
       }
     }

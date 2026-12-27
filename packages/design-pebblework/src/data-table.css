@@ -39,7 +39,7 @@
 
         &[data-dragging] {
           background: var(--ui-color-sunken);
-          color: var(--ui-color-text-disabled);
+          color: var(--ui-color-text-secondary);
         }
 
         &[data-target]::after {
@@ -292,7 +292,7 @@
       }
 
       &[data-loading] {
-        opacity: 0.6;
+        color: var(--ui-color-text-secondary);
       }
 
       &[data-invalid] {

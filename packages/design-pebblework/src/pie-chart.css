@@ -24,7 +24,10 @@
       mask: radial-gradient(closest-side, transparent calc(62% - 0.5px), black calc(62% + 0.5px));
     }
 
+    /* Its ground is the one that shows in the hole: the words never lie on a slice, also when the hole is small. */
     [data-slot='pie-chart-center'] {
+      border-radius: 50%;
+      background: var(--pb-ground, var(--ui-color-canvas));
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-md);
       line-height: var(--ui-leading-ui-md);

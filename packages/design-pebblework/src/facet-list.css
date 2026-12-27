@@ -83,8 +83,9 @@
       color: var(--ui-color-text-secondary);
       font-variant-numeric: tabular-nums;
 
+      /* The numbers of before: they say so by their slant, and stay readable. */
       [data-loading] & {
-        opacity: 0.5;
+        font-style: italic;
       }
     }
 
