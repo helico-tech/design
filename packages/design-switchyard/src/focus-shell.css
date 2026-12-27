@@ -1,5 +1,5 @@
 @layer components {
-  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
     /* The drawing board of this design: a fine grid of dots, with one tray card on it. */
     [data-slot='focus-shell'] {
       container: sy-focus-shell / inline-size;

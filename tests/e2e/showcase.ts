@@ -41,9 +41,20 @@ export async function open(page: Page, path: string, view: View): Promise<void> 
       frame.querySelector('main, .scene') !== null &&
       // These get their frame when they know their own size.
       [...frame.querySelectorAll('.compare-frame')].every((place) => place.querySelector('iframe') !== null) &&
-      [...frame.querySelectorAll('iframe')].every((inner) => ready(inner.contentDocument));
+      [...frame.querySelectorAll('iframe')].every(
+        (inner) =>
+          // Far from the screen, and not asked for yet.
+          (inner.loading === 'lazy' && inner.contentDocument?.URL === 'about:blank') || ready(inner.contentDocument),
+      );
     return ready(document);
   });
+  // The words have other widths with the font, and a bar fits itself again in the frame after that.
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      }),
+  );
 }
 
 /** A page may not say anything in the console: errors, warnings and blocked styles all end up there. */

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defaultClientConditions, defineConfig, type Plugin } from 'vite';
+import { fencePlugin } from '../../tools/design-build/src/fence.ts';
 import { designPackages } from '../../tools/design-build/src/paths.ts';
 
 /**
@@ -81,9 +82,11 @@ export default defineConfig(({ command }) => ({
     dedupe: ['react', 'react-dom'],
     conditions: [...(command === 'serve' ? ['@helico-tech/source'] : []), ...defaultClientConditions],
   },
+  // The built CSS of a design has this already. The dev server reads the source.
+  css: { postcss: { plugins: [fencePlugin] } },
   server: { fs: { allow: ['../..'] } },
   build: {
-    // `light-dark()` and `@scope` must arrive as written: older targets rewrite them and break nested scopes.
+    // `light-dark()` must arrive as written: older targets rewrite it and break nested schemes.
     target: 'esnext',
     assetsInlineLimit: 0,
     // Safari warns in the console about a file that was preloaded and used late, as in a page with many frames.

@@ -1,5 +1,5 @@
 @layer components {
-  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
     /* One ring around all of them, with a hairline between two. */
     [data-slot='toggle-group'] {
       --_radius: var(--ui-radius-lg);

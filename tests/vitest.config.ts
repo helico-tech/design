@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { playwright, type PlaywrightProviderOptions } from '@vitest/browser-playwright';
 import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { fencePlugin } from '../tools/design-build/src/fence.ts';
 import { withWebKit } from './support/browsers.ts';
 import { emulateMedia, movePointerAway } from './support/commands.ts';
 
@@ -32,6 +33,8 @@ export default defineConfig({
         plugins: [react()],
         // Tests read the source. The built packages are what the pages in `e2e` run on.
         resolve: { conditions: ['@helico-tech/source', ...defaultClientConditions], dedupe: ['react', 'react-dom'] },
+        // The same step as in the build, so that the tests see the CSS that an app gets.
+        css: { postcss: { plugins: [fencePlugin] } },
         server: { fs: { allow: ['..'] } },
         // Found late, a dependency makes the page reload in the middle of a test.
         optimizeDeps: {

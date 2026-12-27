@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { bundleAsync } from 'lightningcss';
+import { fence } from './fence.ts';
 
 /**
  * Bundles CSS entry files of a package from `src` to `dist`:
@@ -13,7 +14,7 @@ import { bundleAsync } from 'lightningcss';
  *   limit is a decision and not an accident.
  *
  * Runs after tsdown, which empties `dist`. No browser targets are given on purpose. With targets, `light-dark()` would be
- * rewritten into variables that a nested scheme does not reset, and `@scope` cannot be rewritten at all.
+ * rewritten into variables that a nested scheme does not reset. `@scope` becomes selectors, see `fence.ts`.
  */
 
 const { values, positionals } = parseArgs({
@@ -43,7 +44,10 @@ async function bundle(source: string, target: string): Promise<number> {
   }
   // lightningcss sorts the layers and splits this line. Vite then moves the pieces of several files above their rules,
   // and `base` would come last. With the whole line at the top the order is fixed wherever the file is imported.
-  const output = Buffer.concat([Buffer.from('@layer theme, base, components, utilities;\n\n'), code]);
+  const output = Buffer.concat([
+    Buffer.from('@layer theme, base, components, utilities;\n\n'),
+    Buffer.from(fence(code.toString())),
+  ]);
   mkdirSync(path.dirname(to), { recursive: true });
   writeFileSync(to, output);
   const compressed = gzipSync(output).length;

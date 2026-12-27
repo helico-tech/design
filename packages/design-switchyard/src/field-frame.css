@@ -1,5 +1,5 @@
 @layer components {
-  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='field-frame'] {
       --_edge: var(--ui-color-border-control);
       --_inset: var(--ui-space-md);

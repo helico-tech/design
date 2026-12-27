@@ -3,6 +3,7 @@ import path from 'node:path';
 import { publicTokens } from '../../../packages/ui/src/design/tokens.ts';
 import { rawColorInCss } from './colors.ts';
 import { type CssFile, type FlatRule, flatten, parseCss, splitList } from './css-parse.ts';
+import { fence } from './fence.ts';
 import { type DesignPackage, root } from './paths.ts';
 import type { ComponentSpec, ComponentState } from './specs.ts';
 
@@ -121,7 +122,10 @@ function readFiles(dir: string, problems: string[]): DesignFile[] {
     .filter((name) => name.endsWith('.css') && !name.endsWith('.gen.css'))
     .flatMap((name) => {
       try {
-        const css = parseCss(readFileSync(path.join(src, name), 'utf8'));
+        const source = readFileSync(path.join(src, name), 'utf8');
+        const css = parseCss(source);
+        // For what it refuses. The build uses the result.
+        fence(source);
         return [{ name, css, rules: flatten(css.rules) }];
       } catch (error) {
         problems.push(`src/${name}: ${error instanceof Error ? error.message : String(error)}`);
@@ -227,7 +231,7 @@ function checkComponent(spec: ComponentSpec, files: readonly DesignFile[]): stri
 /** Nothing may be selected outside the scope of the design, or two designs in one page would mix. */
 function checkScope({ id }: DesignPackage, { name, css, rules }: DesignFile, prefix: string): string[] {
   const problems: string[] = [];
-  const scopeStart = new RegExp(`^@scope \\(\\[data-design=['"]${id}['"]\\]\\) to \\(.*\\[data-design\\]`);
+  const scopeStart = new RegExp(`^@scope \\(\\[data-design=['"]${id}['"]\\]\\) to \\(:scope \\[data-design\\]\\)$`);
   const rootSelector = new RegExp(`^:root\\[data-design=['"]${id}['"]\\]`);
   for (const { atRules, selectors, line, declarations } of rules) {
     if (declarations.length === 0) continue;

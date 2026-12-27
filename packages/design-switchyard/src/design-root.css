@@ -1,5 +1,5 @@
 @layer components {
-  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
     /* The ground of every scope. All properties that inherit are set here, so nothing comes in from a design around it. */
     :scope,
     [data-slot='design-root'],

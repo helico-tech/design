@@ -1,5 +1,5 @@
 @layer components {
-  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
     /* A track that lies deeper than the page, and a tile that slides in it. The corners share one centre. */
     [data-slot='segmented-control'] {
       --_inset: 12px;

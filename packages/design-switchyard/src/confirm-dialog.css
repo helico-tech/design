@@ -1,5 +1,5 @@
 @layer components {
-  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='confirm-dialog-backdrop'] {
       background: var(--ui-color-scrim);
       transition: opacity var(--ui-duration-base) var(--ui-ease-standard);

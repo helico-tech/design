@@ -1,5 +1,5 @@
 @layer components {
-  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
     /* The first line stands where the line of a text field stands: (36 - 20) / 2, without the border. */
     [data-slot='text-area-input'] {
       --_height: var(--ui-control-md);

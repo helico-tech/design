@@ -103,6 +103,7 @@ npx shadcn add ../design/tools/registry/dist/r/switchyard-dialog.json
 | `pnpm lint`, `pnpm typecheck` | Code style and types. `pnpm fmt` repairs the format.                                                     |
 | `pnpm build`                  | Builds the packages and the showcase                                                                     |
 | `pnpm test`                   | Tests of the components in Chromium, a few in Firefox, and on GitHub all in WebKit, the engine of Safari |
+| `pnpm webkit`                 | The same in WebKit, in Docker, because WebKit can stop the window system of a Mac                        |
 | `pnpm e2e`                    | Tests of the built showcase. Run `pnpm build` first.                                                     |
 | `pnpm gen:component <name>`   | Creates all files for a new component                                                                    |
 | `pnpm registry`               | Writes the files to copy into apps, in `tools/registry/dist`                                             |

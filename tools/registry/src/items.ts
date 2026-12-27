@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { type CssFile, flatten, parseCss } from '../../design-build/src/css-parse.ts';
+import { fence } from '../../design-build/src/fence.ts';
 import { type DesignPackage, designPackages, uiDir } from '../../design-build/src/paths.ts';
 import { type ComponentSpec, loadSpecs } from '../../design-build/src/specs.ts';
 import { closure, copyName, copyText } from './sources.ts';
@@ -200,7 +201,7 @@ function buildDesign({ id, dir }: DesignPackage, specs: readonly ComponentSpec[]
       }),
       files: [
         ...modules.map(({ file }) => ({ file, content: copyText(file, placeOf) })),
-        ...sheets.map(({ file, source }) => ({ file, content: source })),
+        ...sheets.map(({ file, source }) => ({ file, content: fence(source) })),
       ].map(({ file, content }) => ({
         path: placeOf(file),
         type: 'registry:file',

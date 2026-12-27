@@ -74,6 +74,16 @@ describe.each(designPackages())('$id', ({ id }) => {
         edit('src/button.css', (css) => `${css}\n@layer components { [data-slot='button'] { opacity: 1 } }`),
     ],
     [
+      'another scope than the other designs have',
+      'is not the scope of a design',
+      ({ edit }) => edit('src/button.css', (css) => css.replace('(:scope [data-design])', '([data-design])')),
+    ],
+    [
+      'the design itself in the middle of a selector',
+      'only the first part of a selector',
+      append('src/button.css', '[data-slot="button"] :scope { opacity: 1 }'),
+    ],
+    [
       'a rule outside the layer',
       'is not in @layer components',
       ({ edit }) => edit('src/button.css', (css) => `${css}\n[data-slot='button'] { opacity: 1 }`),

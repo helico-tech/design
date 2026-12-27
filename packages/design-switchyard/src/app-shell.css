@@ -1,6 +1,6 @@
 @layer components {
-  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
-    [data-slot='app-shell'] {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    :scope[data-slot='app-shell'] {
       background: var(--ui-color-canvas);
 
       /* A phone has no room for the wide margin of a console. */
@@ -92,7 +92,7 @@
     }
 
     /* The trail starts above the content, not directly behind the name. */
-    [data-slot='app-shell']:has(
+    :scope[data-slot='app-shell']:has(
         > [data-slot='app-shell-body'] > [data-slot='app-shell-pane'][data-pane='sidebar'][data-state='open']
       )
       > [data-region='topBar']

@@ -1,5 +1,5 @@
 @layer components {
-  @scope ([data-design='switchyard']) to ([data-design]:not([data-design='switchyard'])) {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='label'] {
       color: var(--ui-color-text);
       font-size: var(--ui-text-ui-md);

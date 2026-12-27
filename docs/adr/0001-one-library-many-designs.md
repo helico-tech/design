@@ -39,6 +39,10 @@ is in `@scope ([data-design='x']) to (:scope [data-design])`, so designs can be 
 an element with a copy of the attributes. Light and dark are one value, `light-dark()`, so everything follows
 the single property `color-scheme`.
 
+The build writes `@scope` as selectors (`tools/design-build/src/fence.ts`). Browsers look for a scope before they look at
+the slot, for each rule and each element, and in WebKit a list of 200 options then took over a second to open. A test
+compares the selectors with the browser's own `@scope`. It costs about 5% more CSS after compression.
+
 **Order is decided by cascade layers**, `theme, base, components, utilities`: tokens, structure of `ui`, the design, the
 app. This is also the order of Tailwind 4, so an app can use both.
 
@@ -56,9 +60,9 @@ app. This is also the order of Tailwind 4, so an app can use both.
 - Each new component costs one CSS file per design. The generator creates it and the check insists on it.
 - A selector on `data-slot` is public API. A renamed slot breaks designs, so the generated file `slots.json` is in git and
   shows it in a review.
-- `@scope` and `light-dark()` need browsers from about 2025. They cannot be rewritten for older ones, so the CSS is bundled
-  without browser targets.
-- Two designs in one page load both stylesheets, about 11 kB each after compression. The build stops at 14 kB. An app that
+- `light-dark()` and nesting need browsers from about 2024. `light-dark()` cannot be rewritten for older ones, so the CSS is
+  bundled without browser targets.
+- Two designs in one page load both stylesheets, about 20 kB each after compression. The build stops at 23 kB. An app that
   uses few components can load `@helico-tech/design-<id>/css/<component>.css` for each of them instead.
 - `DesignOptions` can grow into a place for special cases. An option needs proof that tokens and CSS cannot do it.
 - A design cannot add a prop. An idea that needs one becomes a feature of the component, in all designs.

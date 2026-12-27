@@ -55,7 +55,9 @@ test('a new folder is a new design: tokens, checks, types, bundle and registry n
   expect(repo.read(`${folder}/dist/styles.css`)).toMatch(/^@layer theme, base, components, utilities;/);
 
   await passes('node', ['tools/registry/src/build.ts']);
-  expect(repo.read(`tools/registry/dist/r/${thirdDesign}-button.json`)).toContain('@scope');
+  expect(repo.read(`tools/registry/dist/r/${thirdDesign}-button.json`)).toContain(
+    `:where([data-design='${thirdDesign}']`,
+  );
 
   for (const kept of ['packages/ui/src', 'apps/showcase/src', 'tools/design-build/src']) {
     expect(fingerprint(path.join(repo.dir, kept)), kept).toBe(fingerprint(path.join(root, kept)));

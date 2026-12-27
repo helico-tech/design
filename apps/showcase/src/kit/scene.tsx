@@ -15,7 +15,7 @@ export interface SceneProps {
  */
 export function Scene({ id, height, width }: SceneProps): React.ReactElement {
   // The settings are in the address, and the frame must follow them.
-  useAddress();
+  const { path } = useAddress();
   const source = addressOf(`/kit/${id}`, {
     embed: '1',
     window: new URLSearchParams(location.search).get('window') ?? 'active',
@@ -28,7 +28,14 @@ export function Scene({ id, height, width }: SceneProps): React.ReactElement {
         </a>
       </figcaption>
       {/* oxlint-disable-next-line react/iframe-missing-sandbox -- Our own page, which needs its scripts and its origin. */}
-      <iframe title={id} src={source} data-height={height} data-width={width} />
+      <iframe
+        title={id}
+        src={source}
+        data-height={height}
+        data-width={width}
+        // With all components on one page these are many apps at once: more than 5 GB in WebKit.
+        loading={path === '/kit' ? 'lazy' : 'eager'}
+      />
     </figure>
   );
 }

@@ -84,7 +84,9 @@ Finish with `pnpm run ci`.
 }
 ```
 
-- `@scope` keeps designs apart when one is inside the other. Leave it out and `pnpm check` fails.
+- `@scope` keeps designs apart when one is inside the other. Leave it out and `pnpm check` fails. The build writes it as
+  selectors, because WebKit is slow with it (`fence.ts`): `:scope` can only stand in front, as in `:scope[data-narrow] ...`.
+  A plain rule is never about the element of the design itself.
 - `[data-look]` forces hover, active and focus in the kit. Always write it next to the real state.
 - Public tokens are `--ui-*` and mean the same in every design. Private ones have the prefix of the design (`--cup-*`,
   `--sy-*`) and are made in its token files. `--_name` is for one component only.
@@ -138,9 +140,10 @@ Fontsource in `apps/showcase` (`package.json` and `src/fonts.css`), a row in `TH
 - A console warning fails a test. `takeConsoleMessages()` is for a test that causes one on purpose.
 - Run the whole `pnpm run ci` before a push: GitHub runs only what a Mac cannot, the tests in WebKit. A run there costs the owner minutes, so
   push a finished round, not every commit.
-- WebKit runs on GitHub, not on a Mac: recorded pages leave graphics memory behind until the window system stops and the
-  owner is logged out (`tests/support/browsers.ts`). For a fault that only WebKit has: `WEBKIT=1 pnpm test components/<name>`,
-  one file at a time, and only while `ioclasscount IOSurface` is under 30 000. Never record or film a page in WebKit.
+- WebKit runs in Docker and on GitHub, not on a Mac: it leaves graphics memory behind until the window system stops and the
+  owner is logged out (`tests/support/browsers.ts`). `pnpm webkit` runs all component tests in WebKit in about 7 minutes, and
+  `pnpm webkit 'pnpm test --project "components (webkit)" components/select'` one file. It needs Docker with 9 GB of memory.
+  Run it before a push. Never record or film a page in WebKit.
 - WebKit skips buttons with Tab, as Safari does. Use `pressTab()` from `tests/support/render.tsx`.
 - `components/pixels.test.tsx` looks at what a browser paints, and is the only file that also runs in Firefox. Use it for
   a defect that `getComputedStyle` does not show.

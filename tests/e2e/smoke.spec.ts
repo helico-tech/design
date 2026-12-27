@@ -97,6 +97,8 @@ for (const design of designs) {
     });
 
     test('all components', async ({ page }) => {
+      // 17,000 elements with the CSS of every design: 10 seconds in WebKit on a computer that does nothing else.
+      test.slow();
       await open(page, '/kit', { design, embed: false });
       await expect(page.locator('article')).toHaveCount(components.length);
     });

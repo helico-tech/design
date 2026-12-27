@@ -131,13 +131,21 @@ export function useRoom(
   const roomElement = room ? room.element : (root?.parentElement ?? null);
   React.useLayoutEffect(() => {
     if (!root) return;
-    const observer = new ResizeObserver(() => measureRef.current());
+    let frame = 0;
+    const observer = new ResizeObserver((entries) => {
+      cancelAnimationFrame(frame);
+      // When only the content changed, giving way would change the same box once more in one round, which the browser
+      // reports as an error of the page.
+      if (entries.some(({ target }) => target !== root)) measureRef.current();
+      else frame = requestAnimationFrame(() => measureRef.current());
+    });
     observer.observe(root);
     if (roomElement) observer.observe(roomElement);
     // A font that comes late makes the words of a cut title wider, and the size of no box says so.
     const onFonts = (): void => measureRef.current();
     document.fonts.addEventListener('loadingdone', onFonts);
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
       document.fonts.removeEventListener('loadingdone', onFonts);
     };
