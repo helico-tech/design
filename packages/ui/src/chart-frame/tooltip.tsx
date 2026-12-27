@@ -44,8 +44,7 @@ function Panel({
 }: ChartTooltipProps & { place: ChartPlace }): React.ReactElement {
   const ref = React.useRef<HTMLDivElement>(null);
   const marked = usePicked(cursor, markedSeries);
-  // After each move: the words may be wider now.
-  React.useLayoutEffect(() => {
+  const stand = React.useEffectEvent(() => {
     const panel = ref.current;
     if (!panel) return;
     const around = plot.getBoundingClientRect();
@@ -57,9 +56,23 @@ function Panel({
     const top = around.top + (y === null ? distance : y - height / 2);
     panel.style.left = `${Math.max(8, Math.min(innerWidth - width - 8, isRight ? atRight : atLeft))}px`;
     panel.style.top = `${Math.max(8, Math.min(innerHeight - height - 8, top))}px`;
+    // People who use the keys may scroll on. Without its chart it would say nothing.
+    panel.style.visibility = around.bottom < 0 || around.top > innerHeight ? 'hidden' : '';
   });
+  // After each move: the words may be wider now.
+  React.useLayoutEffect(() => stand());
+  React.useEffect(() => {
+    const move = (): void => stand();
+    // Also of a part of the page.
+    addEventListener('scroll', move, { capture: true, passive: true });
+    addEventListener('resize', move);
+    return () => {
+      removeEventListener('scroll', move, { capture: true });
+      removeEventListener('resize', move);
+    };
+  }, []);
   const rows = columnsOf(readout, series, only ? place.series : null);
-  const note = readout.noteOf?.(place.index);
+  const note = readout.noteOf?.(place.index, place.series);
   return (
     // The live region of the chart says the same.
     <div {...layerProps('panel')} ref={ref} data-slot="chart-tooltip" aria-hidden="true">

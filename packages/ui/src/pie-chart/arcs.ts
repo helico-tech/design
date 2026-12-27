@@ -1,12 +1,31 @@
+import { maxSeries, type SeriesColor, seriesColorOf } from '../core/chart/series';
 import type { PieSlice } from './pie-chart';
 
-/** Only what is a part of a whole, and never more than `most`. The rest is added up in the last one. */
+/**
+ * Only what is a part of a whole, and never more than `most`: the smallest ones are added up in the last one. The others stay
+ * in the order of the app.
+ *
+ * Each has the colour of its place in the whole list, so a slice that is empty today does not give its colour to the next.
+ * After the sixth place there is only grey, and then a large slice takes a colour that no other one has.
+ */
 export function foldSlices(slices: readonly PieSlice[], most: number, rest: PieSlice): PieSlice[] {
-  const parts = slices.filter(({ value }) => Number.isFinite(value) && value > 0);
-  if (parts.length <= most) return parts;
-  const kept = parts.slice(0, Math.max(1, most - 1));
-  const sum = parts.slice(kept.length).reduce((total, { value }) => total + value, 0);
-  return [...kept, { ...rest, value: sum }];
+  const parts = slices
+    .map((slice, place) => ({ slice, place }))
+    .filter(({ slice: { value } }) => Number.isFinite(value) && value > 0);
+  const largest = parts.toSorted((one, other) => other.slice.value - one.slice.value);
+  const kept = new Set(parts.length <= most ? parts : largest.slice(0, Math.max(1, most - 1)));
+  const shown = parts.filter((part) => kept.has(part));
+  const taken = new Set<SeriesColor>(
+    shown.flatMap(({ slice, place }) => slice.color ?? (place < maxSeries ? seriesColorOf(place) : [])),
+  );
+  const free = Array.from({ length: maxSeries }, (_, place) => seriesColorOf(place)).filter((one) => !taken.has(one));
+  const colored = shown.map(({ slice, place }) => {
+    const color = slice.color ?? (place < maxSeries ? undefined : free.shift());
+    return Object.assign({}, slice, { color: color ?? seriesColorOf(place) });
+  });
+  if (kept.size === parts.length) return colored;
+  const sum = parts.filter((part) => !kept.has(part)).reduce((total, { slice }) => total + slice.value, 0);
+  return [...colored, { ...rest, value: sum }];
 }
 
 /** Where each part ends, from 0 to 1, going round from the top. */

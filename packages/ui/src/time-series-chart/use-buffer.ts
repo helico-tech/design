@@ -8,7 +8,8 @@ const never = (): (() => void) => () => undefined;
  * see the chart. Then a page with many live charts below each other costs only those in view.
  */
 export function useBuffer(buffer: TimeBuffer | undefined, element: HTMLElement | null): TimeBufferView | null {
-  const last = React.useRef<TimeBufferView | null>(null);
+  // With the buffer that it is of: another one has other values, also before the first of them is added.
+  const last = React.useRef<{ of: TimeBuffer; view: TimeBufferView } | null>(null);
   const subscribe = React.useMemo(() => {
     if (!buffer) return never;
     return (draw: () => void): (() => void) => {
@@ -16,7 +17,7 @@ export function useBuffer(buffer: TimeBuffer | undefined, element: HTMLElement |
       let isSeen = true;
       const update = (): void => {
         frame = 0;
-        last.current = buffer.snapshot();
+        last.current = { of: buffer, view: buffer.snapshot() };
         draw();
       };
       const plan = (): void => {
@@ -38,7 +39,11 @@ export function useBuffer(buffer: TimeBuffer | undefined, element: HTMLElement |
   }, [buffer, element]);
   return React.useSyncExternalStore(
     subscribe,
-    () => (buffer ? (last.current ??= buffer.snapshot()) : null),
+    () => {
+      if (!buffer) return null;
+      if (last.current?.of !== buffer) last.current = { of: buffer, view: buffer.snapshot() };
+      return last.current.view;
+    },
     () => null,
   );
 }

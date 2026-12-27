@@ -4,7 +4,9 @@ import * as React from 'react';
 import { hasContent } from '../core/has-content';
 import { numberFormatter, useLocale } from '../core/locale';
 import { type Status, statusSigns } from '../core/status';
+import { createStore, type Store, usePicked } from '../core/store';
 import { useDesign } from '../design/provider';
+import { EmptyState } from '../empty-state/empty-state';
 import { Icon } from '../icons/icon';
 import { StatusIcon } from '../status-icon/status-icon';
 import type { statusGridSpec } from './status-grid.spec';
@@ -30,11 +32,31 @@ export interface StatusGridProps extends Omit<React.ComponentProps<'div'>, 'chil
   label: string;
   groups: readonly StatusGroup[];
   size?: (typeof statusGridSpec.axes.size)[number];
-  /** The id of the open cell. */
+  /** The id of the open cell. With `onSelect` give it always, `null` for none: people then hear which one is open. */
   selected?: string | null;
   /** Makes each block a button. Without it people can still go through them and read them. */
   onSelect?: (id: string) => void;
 }
+
+/** The block under the pointer, and the one that the keys are at. Only the line below the blocks draws again for them. */
+interface Reached {
+  pointer: string | null;
+  keys: string | null;
+}
+
+/** What needs somebody comes first. The order does not depend on which block is first today. */
+const statusOrder: readonly Status[] = [
+  'failed',
+  'late',
+  'active',
+  'review',
+  'todo',
+  'backlog',
+  'cancelled',
+  'off',
+  'done',
+  'ok',
+];
 
 /** Below each other. The browser knows how many blocks there are in a row. */
 function below(cells: readonly HTMLElement[], index: number, step: 1 | -1): number {
@@ -60,20 +82,17 @@ export function StatusGrid({
   label,
   groups,
   size = 'md',
-  selected = null,
+  selected,
   onSelect,
   ...props
 }: StatusGridProps): React.ReactElement {
   const { strings, direction } = useDesign();
-  const locale = useLocale();
-  const [reached, setReached] = React.useState<string | null>(null);
+  const [reached] = React.useState(() => createStore<Reached>({ pointer: null, keys: null }));
+  const [last, setLast] = React.useState<string | null>(null);
   const all = groups.flatMap(({ cells }) => cells);
-  const counts = new Map<Status, number>();
-  for (const { status } of all) counts.set(status, (counts.get(status) ?? 0) + 1);
   // One stop for the whole grid: where people were, or the open one, or the first.
-  const known = (id: string | null): boolean => id !== null && all.some((cell) => cell.id === id);
-  const stop = known(reached) ? reached : known(selected) ? selected : all[0]?.id;
-  const shown = all.find(({ id }) => id === reached);
+  const known = new Set(all.map(({ id }) => id));
+  const stop = [last, selected].find((id) => typeof id === 'string' && known.has(id)) ?? all[0]?.id;
   const word = (status: Status): string => strings[statusSigns[status].word];
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>): void => {
@@ -105,7 +124,12 @@ export function StatusGrid({
       data-size={size}
       onPointerLeave={(event) => {
         props.onPointerLeave?.(event);
-        if (!event.currentTarget.contains(document.activeElement)) setReached(null);
+        // A finger always leaves, and then people begin to read.
+        if (event.pointerType !== 'touch') reached.set({ pointer: null });
+      }}
+      onBlur={(event) => {
+        props.onBlur?.(event);
+        if (!event.currentTarget.contains(event.relatedTarget)) reached.set({ keys: null });
       }}
       onKeyDown={(event) => {
         props.onKeyDown?.(event);
@@ -115,14 +139,18 @@ export function StatusGrid({
       {groups.map(({ id: groupId, title, cells }) => (
         <div key={groupId} data-slot="status-grid-group">
           {hasContent(title) ? <div data-slot="status-grid-title">{title}</div> : null}
-          <ul role="list" aria-label={title ?? label} data-slot="status-grid-cells">
+          <ul role="list" aria-label={title || label} data-slot="status-grid-cells">
             {cells.map(({ id, label: name, status, detail }) => {
               const { tone, icon } = statusSigns[status];
               const own = {
                 'aria-label': [name, word(status), detail].filter(Boolean).join(', '),
                 tabIndex: id === stop ? 0 : -1,
-                onFocus: () => setReached(id),
-                onPointerEnter: () => setReached(id),
+                onFocus: (event: React.FocusEvent) => {
+                  setLast(id);
+                  // After a press with the mouse the line would stay at this block, also when the pointer is gone.
+                  if (event.currentTarget.matches(':focus-visible')) reached.set({ keys: id, pointer: null });
+                },
+                onPointerEnter: () => reached.set({ pointer: id }),
                 'data-slot': 'status-grid-cell',
                 'data-tone': tone,
                 'data-status': status,
@@ -138,7 +166,12 @@ export function StatusGrid({
               return (
                 <li key={id}>
                   {onSelect ? (
-                    <button type="button" aria-pressed={id === selected} onClick={() => onSelect(id)} {...own}>
+                    <button
+                      type="button"
+                      aria-pressed={selected === undefined ? undefined : id === selected}
+                      onClick={() => onSelect(id)}
+                      {...own}
+                    >
                       {sign}
                     </button>
                   ) : (
@@ -153,23 +186,46 @@ export function StatusGrid({
           </ul>
         </div>
       ))}
-      {/* How many there are of each, or the words of one block. Both keep their room, so nothing moves. */}
-      <div data-slot="status-grid-foot">
-        <div data-slot="status-grid-summary" aria-hidden={shown ? true : undefined}>
-          {[...counts].map(([status, count]) => (
+      {all.length === 0 ? (
+        <EmptyState title={strings.chartEmpty} icon={null} />
+      ) : (
+        <Foot cells={all} reached={reached} />
+      )}
+    </div>
+  );
+}
+
+/** How many there are of each, or the words of one block. Both keep their room, so nothing below the grid moves. */
+function Foot({ cells, reached }: { cells: readonly StatusCell[]; reached: Store<Reached> }): React.ReactElement {
+  const { strings } = useDesign();
+  const write = numberFormatter(useLocale());
+  const id = usePicked(reached, ({ pointer, keys }) => pointer ?? keys);
+  const shown = id === null ? undefined : cells.find((cell) => cell.id === id);
+  const word = (status: Status): string => strings[statusSigns[status].word];
+  const wordsOf = ({ label, status, detail }: StatusCell): string =>
+    [label, word(status), detail].filter(Boolean).join(' · ');
+  const counts = new Map<Status, number>();
+  let longest = '';
+  for (const cell of cells) {
+    counts.set(cell.status, (counts.get(cell.status) ?? 0) + 1);
+    const words = wordsOf(cell);
+    if (words.length > longest.length) longest = words;
+  }
+  return (
+    <div data-slot="status-grid-foot">
+      <div data-slot="status-grid-summary" aria-hidden={shown ? true : undefined}>
+        {statusOrder
+          .filter((status) => counts.has(status))
+          .map((status) => (
             <StatusIcon key={status} status={status}>
-              {`${numberFormatter(locale).format(count)} ${word(status)}`}
+              {`${write.format(counts.get(status)!)} ${word(status)}`}
             </StatusIcon>
           ))}
-        </div>
-        {shown ? (
-          // The block itself has the same words, for people who hear them.
-          <div data-slot="status-grid-detail" aria-hidden="true">
-            <StatusIcon status={shown.status}>
-              {[shown.label, word(shown.status), shown.detail].filter(Boolean).join(' · ')}
-            </StatusIcon>
-          </div>
-        ) : null}
+      </div>
+      {/* The block itself has the same words, for people who hear them. The first line is never seen: it is the most room. */}
+      <div data-slot="status-grid-detail" aria-hidden="true">
+        <StatusIcon status="ok">{longest}</StatusIcon>
+        {shown ? <StatusIcon status={shown.status}>{wordsOf(shown)}</StatusIcon> : null}
       </div>
     </div>
   );

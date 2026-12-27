@@ -1,4 +1,5 @@
 import { FunnelChart } from '@helico-tech/ui/chart';
+import { euros } from '../../data/formats';
 import { Panel, Specimen } from '../../kit/matrix';
 
 const steps = [
@@ -20,8 +21,20 @@ export default function FunnelChartKit(): React.ReactElement {
           title="Step"
           valueLabel="This month"
           compareLabel="Last month"
-          legend="top"
           steps={steps}
+        />
+      </Specimen>
+      <Specimen width={320} lang="de">
+        <FunnelChart
+          label="Umsatz je Schritt"
+          title="Schritt"
+          valueLabel="Umsatz"
+          format={euros}
+          steps={[
+            { id: 'search', label: 'Verbindungssuche', value: 1_240_000 },
+            { id: 'choose', label: 'Platzreservierung', value: 730_000 },
+            { id: 'pay', label: 'Bezahlung', value: 0 },
+          ]}
         />
       </Specimen>
     </Panel>

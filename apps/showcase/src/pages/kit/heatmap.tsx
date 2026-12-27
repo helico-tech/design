@@ -55,6 +55,24 @@ export default function HeatmapKit(): React.ReactElement {
           />
         </Specimen>
       </Panel>
+      <Panel
+        title="On a phone"
+        note="The numbers go when a cell has no room for them. They are in the tooltip and in the table"
+      >
+        <Specimen width={320}>
+          <Heatmap
+            showValues
+            label="Passengers per hour, on a phone"
+            title="Hour"
+            columns={hours}
+            rows={days}
+            values={busy}
+          />
+        </Specimen>
+        <Specimen width={320}>
+          <Heatmap label="Passengers next week" title="Hour" columns={hours} rows={days} values={days.map(() => [])} />
+        </Specimen>
+      </Panel>
       <Panel title="More and less">
         <Specimen width={480}>
           <Heatmap

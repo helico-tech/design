@@ -42,20 +42,28 @@ export function Histogram({
   onRangeChange,
   ...props
 }: HistogramProps): React.ReactElement {
-  const { timeZone } = useDesign();
+  const { strings, timeZone } = useDesign();
   const locale = useLocale();
   const count = Math.max(0, edges.length - 1);
   const [first, last] = [edges[0] ?? 0, edges[count] ?? 1];
   const byId = new Map(series.map((one) => [one.id, one.counts]));
   const countsOf = (id: string): ArrayLike<number> => byId.get(id) ?? [];
+  /** The bucket that a value is in. Not the one with the nearest middle: a wide one goes far beyond that. */
+  const bucketOf = (value: number): number => Math.min(count, Math.max(1, firstFrom(edges, value))) - 1;
+  const spanOf = (value: number): [number, number] => {
+    const index = bucketOf(value);
+    return [edges[index] ?? first, edges[index + 1] ?? last];
+  };
   const middles = Array.from({ length: count }, (_, index) => (edges[index]! + edges[index + 1]!) / 2);
+  const isChosen = (index: number): boolean =>
+    range !== null && range !== undefined && middles[index]! >= range[0] && middles[index]! <= range[1];
   const write = (edge: number): string =>
     unit === 'time'
       ? timeName(edge, (last - first) / Math.max(1, count), locale, timeZone)
       : numberFormatter(locale, edgeFormat).format(edge);
   const valueAxis = (shown: readonly DrawnSeries[]): NumberAxis => {
     const [, high] = extentOf(...stackValues(shown.map(({ id }) => countsOf(id))).map(({ to }) => to), [0]) ?? [0, 1];
-    return { type: 'number', min: 0, max: high, format };
+    return { type: 'number', min: 0, max: high, whole: true, format };
   };
   return (
     <ChartFrame
@@ -71,17 +79,15 @@ export function Histogram({
       places={middles}
       dots={false}
       range={range}
+      spanOf={spanOf}
+      findPlace={({ x }, plot) => ({ index: bucketOf(plot.x.invert(x)), series: null })}
       // People choose buckets, and the app gets their edges.
-      onRangeChange={
-        onRangeChange &&
-        ((next) =>
-          onRangeChange(
-            next && [edges[firstFrom(middles, next[0])] ?? first, edges[firstFrom(middles, next[1]) + 1] ?? last],
-          ))
-      }
+      onRangeChange={onRangeChange && ((next) => onRangeChange(next && [spanOf(next[0])[0], spanOf(next[1])[1]]))}
+      onSelect={onRangeChange && (({ index }) => onRangeChange([edges[index]!, edges[index + 1]!]))}
       readout={{
         count,
         title,
+        noteOf: (index) => (isChosen(index) ? strings.chartSelected : undefined),
         nameOf: (index) => `${write(edges[index]!)} – ${write(edges[index + 1]!)}`,
         valueOf: (id, index) => countsOf(id)[index],
         format,
@@ -103,7 +109,7 @@ export function Histogram({
                   key={middle}
                   data-slot="histogram-bar"
                   data-end={isCovered ? undefined : ''}
-                  data-selected={range && middle >= range[0] && middle <= range[1] ? '' : undefined}
+                  data-selected={isChosen(index) ? '' : undefined}
                   style={boxStyle(plot, { left: left!, top, width: right! - left! - gap, height: bottom - top })}
                 />
               );

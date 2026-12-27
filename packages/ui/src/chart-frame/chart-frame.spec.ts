@@ -16,6 +16,8 @@ export const chartFrameSpec = {
     'chart-view',
     'chart-axis',
     'chart-axis-label',
+    // What an axis measures: above the one at the side, and below the end of the other.
+    'chart-axis-title',
     'chart-plot',
     'chart-grid',
     'chart-grid-line',

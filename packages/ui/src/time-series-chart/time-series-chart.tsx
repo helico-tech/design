@@ -1,15 +1,24 @@
 'use client';
 
 import * as React from 'react';
-import { extentOf, lineBreak, pickPoints, piecesOf } from '../core/chart/reduce';
+import { extentOf, lineBreak, nearestTo, pickPoints, piecesOf } from '../core/chart/reduce';
 import { SeriesShape } from '../core/chart/shape';
 import { type StackedValues, stackValues } from '../core/chart/stack';
 import { useLocale } from '../core/locale';
 import { useOwnElement } from '../core/use-own-element';
 import { ChartFrame, type ChartFrameProps, type ChartOptions, type ChartThreshold } from '../chart-frame/chart-frame';
-import { type ChartCurve, curvePoints, linePath, type PlotPoint } from '../chart-frame/curve';
+import { type ChartCurve, curvePoints, linePath, type PlotPoint, splitAt } from '../chart-frame/curve';
 import type { ChartSeries, DrawnSeries } from '../chart-frame/legend';
-import { boxStyle, type ChartPlot, cutStyle, PlotLines, SeriesMarks } from '../chart-frame/plot';
+import {
+  boxStyle,
+  type ChartPlot,
+  clipBox,
+  cutStyle,
+  isInPlot,
+  PlotLines,
+  roomBeside,
+  SeriesMarks,
+} from '../chart-frame/plot';
 import type { NumberAxis } from '../chart-frame/scales';
 import { timeName } from '../chart-frame/time-ticks';
 import { useDesign } from '../design/provider';
@@ -60,6 +69,9 @@ export interface TimeSeriesChartProps
 
 const noTimes: readonly number[] = [];
 
+/** Around one value that stands alone, when nobody says what there is between two. */
+const hour = 3_600_000;
+
 /** Fewer pixels than this for one bar, and they become one ground with steps. */
 const leastBar = 3;
 
@@ -94,9 +106,9 @@ export function TimeSeriesChart({
   const typeOf = (id: string): 'area' | 'bar' | 'line' => byId.get(id)?.type ?? 'line';
   const hasBars = series.some(({ type }) => type === 'bar');
 
-  const step = interval ?? (count > 1 ? (times[count - 1]! - times[0]!) / (count - 1) : 0);
-  // Half a bar stands out on both sides.
-  const rest = hasBars ? step / 2 : 0;
+  const step = interval ?? (count > 1 ? (times[count - 1]! - times[0]!) / (count - 1) : hour);
+  // Half a bar stands out on both sides. One value alone is in the middle.
+  const rest = hasBars || count === 1 ? step / 2 : 0;
   const last = (count > 0 ? times[count - 1]! : 0) + rest;
   const to = ownTo ?? last;
   const from = ownFrom ?? (seen === undefined ? (count > 0 ? times[0]! : 0) - rest : to - seen);
@@ -116,8 +128,16 @@ export function TimeSeriesChart({
     const lists = shown.map(({ id }) => stacks.get(id)?.to ?? valuesOf(id));
     const limits = (thresholds ?? []).map(({ value }: ChartThreshold) => value);
     const [low, high] = extentOf(...lists, limits, hasGround ? [0] : []) ?? [0, 1];
-    return { type: 'number', min: min ?? low, max: max ?? high, format };
+    const [least, most] = [min ?? low, max ?? high];
+    return hasGround
+      ? { type: 'number', min: Math.min(0, least), max: Math.max(0, most), format }
+      : { type: 'number', min: least, max: most, format };
   };
+  const events = new Map<number, string[]>();
+  for (const { time, label } of markers ?? []) {
+    const index = time >= from && time <= to ? nearestTo(times, time) : null;
+    if (index !== null) events.set(index, [...(events.get(index) ?? []), label]);
+  }
 
   return (
     <ChartFrame
@@ -135,26 +155,37 @@ export function TimeSeriesChart({
         nameOf: (index) => timeName(times[index]!, step, locale, timeZone),
         valueOf: (id, index) => valuesOf(id)[index],
         format,
-        noteOf: (index) => (times[index]! >= incompleteAfter ? strings.chartIncomplete : undefined),
+        noteOf: (index) => {
+          const notes = [...(events.get(index) ?? [])];
+          if (times[index]! >= incompleteAfter) notes.push(strings.chartIncomplete);
+          return notes.length > 0 ? notes.join(', ') : undefined;
+        },
       }}
-      dots={(id, index) => {
+      dots={(id, index, plot) => {
         const value = valuesOf(id)[index];
-        if (typeOf(id) === 'bar' || !stacked || typeOf(id) === 'line') return typeOf(id) === 'bar' ? null : value;
-        // The top of its area. Nothing is below it that has no value here.
-        let top = 0;
-        for (const one of series) {
-          if (typeOf(one.id) === 'area') top += valuesOf(one.id)[index] || 0;
-          if (one.id === id) break;
-        }
-        return value === null ? null : top;
+        if (typeOf(id) === 'bar' || value === null || value === undefined) return null;
+        if (typeOf(id) === 'line' || !stacked || !Number.isFinite(value)) return value;
+        // The end of its area: it lies on those before it that people see and that go the same way.
+        const areas = plot.series.map((one) => one.id).filter((one) => typeOf(one) === 'area');
+        return areas
+          .slice(0, areas.indexOf(id) + 1)
+          .map((one) => valuesOf(one)[index] || 0)
+          .reduce((sum, own) => (own < 0 === value < 0 ? sum + own : sum), 0);
       }}
     >
       {(plot) => {
         const stacks = piles(plot.series);
+        // Lines come last, or a ground would cover them. On each other the top one comes first: the line of each then lies on
+        // the ground of the next, and shows whole.
+        const grounds = plot.series.filter(({ id }) => typeOf(id) !== 'line');
+        const order = [
+          ...(stacked ? grounds.toReversed() : grounds),
+          ...plot.series.filter(({ id }) => typeOf(id) === 'line'),
+        ];
         const bars = plot.series.filter(({ id }) => typeOf(id) === 'bar').map(({ id }) => id);
         return (
           <>
-            {plot.series.map((one) => (
+            {order.map((one) => (
               <SeriesMarks key={one.id} plot={plot} series={one}>
                 <TimeMarks
                   plot={plot}
@@ -181,7 +212,7 @@ export function TimeSeriesChart({
                   data-tone={tone}
                   // Its words stand on the side with the most room.
                   data-edge={at < 0.5 ? 'start' : 'end'}
-                  style={{ '--ui-at': at } as React.CSSProperties}
+                  style={{ '--ui-at': at, '--ui-room': roomBeside(at, plot) } as React.CSSProperties}
                 >
                   <span data-slot="time-series-marker-label">{label}</span>
                 </div>
@@ -236,6 +267,13 @@ function TimeMarks({
       if (value === null || value === undefined || !Number.isFinite(value) || value === 0) continue;
       if (time < x.min - step || time > x.max + step) continue;
       const [start, end] = [y.at(pile?.from[index] ?? 0), y.at(pile?.to[index] ?? value)];
+      const box = clipBox(plot, {
+        left: x.at(time) - bandwidth / 2 + gap / 2,
+        top: Math.min(start, end),
+        width: bandwidth - gap,
+        height: Math.abs(end - start),
+      });
+      if (box.width === 0 || box.height === 0) continue;
       const covered = above.some((list) => (value < 0 ? (list[index] ?? 0) < 0 : (list[index] ?? 0) > 0));
       boxes.push(
         <span
@@ -244,12 +282,7 @@ function TimeMarks({
           data-end={covered ? undefined : ''}
           data-negative={value < 0 ? '' : undefined}
           data-incomplete={time >= incompleteAfter ? '' : undefined}
-          style={boxStyle(plot, {
-            left: x.at(time) - bandwidth / 2 + gap / 2,
-            top: Math.min(start, end),
-            width: bandwidth - gap,
-            height: Math.abs(end - start),
-          })}
+          style={boxStyle(plot, box)}
         />,
       );
     }
@@ -264,6 +297,7 @@ function TimeMarks({
   const placed = (indices: readonly number[], list: ArrayLike<number | null>): PlotPoint[] =>
     indices.map((index) => [x.at(times[index]!), list[index] === undefined ? zero : y.at(list[index]!)]);
   const lastIndex = picked.findLast((index) => index !== lineBreak);
+  const isSeen = (index: number): boolean => isInPlot(plot, x.at(times[index]!), y.at(tops[index]!));
   const paths = type === 'bar' ? [] : pieces.filter((piece) => piece.length > 1);
 
   return (
@@ -294,10 +328,7 @@ function TimeMarks({
             const all = curvePoints(placed(piece, tops), shape);
             const split = piece.findIndex((index) => times[index]! >= incompleteAfter);
             // The dashes begin at the last value that is sure.
-            const edge = split === -1 ? null : x.at(times[piece[Math.max(0, split - 1)]!]!);
-            const isAfter = ([at]: PlotPoint): boolean => edge !== null && (plot.mirrored ? at <= edge : at >= edge);
-            const isBefore = ([at]: PlotPoint): boolean => edge === null || (plot.mirrored ? at >= edge : at <= edge);
-            const [sure, rest] = [all.filter(isBefore), all.filter(isAfter)];
+            const [sure, rest] = split === -1 ? [all, []] : splitAt(all, x.at(times[piece[Math.max(0, split - 1)]!]!));
             return [
               sure.length > 1 ? (
                 // oxlint-disable-next-line react/no-array-index-key -- As above.
@@ -321,7 +352,7 @@ function TimeMarks({
         ? null
         : pieces
             // A value between two gaps has no line. Without this nobody would see it.
-            .filter((piece) => piece.length === 1 && piece[0] !== lastIndex)
+            .filter(([index, ...more]) => more.length === 0 && index !== lastIndex && isSeen(index!))
             .map(([index]) => (
               <span
                 key={times[index!]}
@@ -329,7 +360,7 @@ function TimeMarks({
                 style={boxStyle(plot, { left: x.at(times[index!]!), top: y.at(tops[index!]!), width: 0, height: 0 })}
               />
             ))}
-      {type === 'bar' || lastIndex === undefined || times[lastIndex]! > x.max ? null : (
+      {type === 'bar' || lastIndex === undefined || !isSeen(lastIndex) ? null : (
         <span
           data-slot="time-series-end"
           style={boxStyle(plot, { left: x.at(times[lastIndex]!), top: y.at(tops[lastIndex]!), width: 0, height: 0 })}

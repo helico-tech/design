@@ -1,5 +1,6 @@
 import { BarList } from '@helico-tech/ui';
 import * as React from 'react';
+import { percent } from '../../data/formats';
 import { ForceLook, looks, Panel, Specimen } from '../../kit/matrix';
 
 const items = [
@@ -33,6 +34,28 @@ export default function BarListKit(): React.ReactElement {
         </Specimen>
         <Specimen width={320}>
           <BarList label="Nothing" items={[]} />
+        </Specimen>
+      </Panel>
+      <Panel title="Of a known whole, one chosen, and long words">
+        <Specimen width={320}>
+          <BarList
+            label="How full the ships are"
+            max={1}
+            format={percent}
+            items={[
+              { id: 'halvard', label: 'Halvard', value: 0.94, selected: true },
+              { id: 'ines', label: 'Ines', value: 0.61 },
+            ]}
+          />
+        </Specimen>
+        <Specimen width={160} lang="de">
+          <BarList
+            label="Störungen"
+            items={[
+              { id: 'a', label: 'Fahrplanübertragungsfehler', value: 1_234_567, color: 'danger' },
+              { id: 'b', label: 'Schiffsantriebsüberwachung', value: 340_100, color: 'warning' },
+            ]}
+          />
         </Specimen>
       </Panel>
       <Panel title="As a filter">

@@ -1,10 +1,10 @@
 # Build plan for batch 5: charts and dashboard parts
 
-2026-12-27. For the agents that build it. Read this file, `AGENTS.md` and your own group in part 5 or 6. You need no other
-agent.
+2026-12-27. For the agents that build it. Read this file, `AGENTS.md` and your own group in part 6 or 7. If you make a look, part 4
+is for you.
 
-**The base is done.** Every component of this batch is in the repo with its behaviour, its contract, a complete kit page and
-first tests. What is missing is the look in each of the six designs: the files `packages/design-*/src/<name>.css` are there and
+**The behaviour is done.** Every component of this batch is in the repo with its behaviour, its contract, a complete kit page
+and tests. What is missing is the look in each of the six designs: the files `packages/design-*/src/<name>.css` are there and
 empty. The code is the truth: where this file and the code differ, trust the code and correct this file. The types below come
 from the source, without its comments.
 
@@ -19,7 +19,7 @@ it when it looks wrong. All looks below are ASSUMED unless they say otherwise.
 
 | Group | Parts |
 |---|---|
-| Shared (done) | colours of data with a check for colour blind people, a dash, a texture and a shape for each colour, reducing, stacking and steps as pure functions, a store for the crosshair, 34 words, 5 icons, two new entries of the package |
+| Shared (done) | colours of data with a check for colour blind people, a dash, a texture and a shape for each colour, reducing, stacking and steps as pure functions, a store for the crosshair, 42 words, 7 icons, two new entries of the package |
 | A. Charts with axes | `ChartFrame`, `TimeSeriesChart`, `BarChart`, `Histogram`, `ScatterChart`, `PieChart` |
 | B. Parts of a dashboard | `Sparkline`, `Stat`, `BarList`, `StatusGrid`, `RangeIndicator`, `Heatmap`, `FunnelChart`, `PanelGrid` |
 | Join | the page Analytics, the tab Metrics of Observability, the full `ci` |
@@ -92,13 +92,74 @@ meanwhile, `Stat` and `BarList` first. Then Join.
 | `:hover` on a mark | does nothing: `chart-plot` takes the pointer. `data-dimmed` on `chart-series` and `chart-tooltip-row` says which series is meant |
 | A `Stat` with `onClick` is one button by `stat-press::after` | a design must not use that `::after`. The same for `bar-list-link::after` |
 | A small `IconButton` of Cup is 16 px | targets need 24 px: `panel-actions` fails in `smoke.spec.ts` until the panel has padding. `bar-list-actions` has a gap in `structure.css` |
-| A value larger than its tile | a number of 11 digits stands out of a `Stat` of 176 px (VERIFIED). B: say it with `notation: 'compact'` when it does not fit, and never cut it |
 | With `legend="none"` the button for the table has a line of its own | in a panel a design may put `chart-tools` in the corner |
+| A mark without a width, from right to left | what is in it goes to the other side. Give it `position: absolute; left: 0` |
+| Words on lines | `chart-threshold-label` and `time-series-marker-label` may lie on a line: give them a ground that is a little see-through |
+| A number at a bar | touches it until `bar-chart-value` has padding. The axis measures it with the padding |
 | A page has a `style:` in it | `pnpm check` refuses `format={{ style: 'percent' }}` in a page. Formats are in `apps/showcase/src/data/formats.ts` |
 | Two frames of the kit want the focus | only one page has it. `KeysOnce` in `kit/press.tsx` presses keys without it |
 | The part that scrolls around a chart | hidden words are `position: absolute`. `chart` is `relative`, or a page of 390 px gets a sideways scroll. The same for every new part with such words |
 
-## 4. Shared, done
+## 4. For who makes the looks
+
+**The order.** `chart-frame.css` first, because `Heatmap` and `FunnelChart` stand in it. Then the marks of the charts, `Stat` and
+`BarList`, and the rest. `pnpm check <id>` lists what a design still misses: 151 in each now.
+
+**Without a look these are not there at all**: areas, bars, slices, cells and their keys have no ground; lines have no stroke;
+`Sparkline`, the cells of a `StatusGrid`, the track of a `RangeIndicator` and `chart-key` have no size. So judge nothing on
+the kit pages before those rules are there.
+
+**What the parts need**
+
+| Slot | What to give it |
+|---|---|
+| `chart-legend-item` | it is a `button` when people can hide the series, and else only words (`PieChart`, `FunnelChart`, one series). Hover, active and focus are of the button |
+| `chart-axis-title` | above the value axis, and below the end of the other one. Small and quiet, as the labels |
+| `chart-threshold-label`, `time-series-marker-label` | a ground a little see-through, because they can lie on a line |
+| `bar-chart-value` | padding, or the number touches its bar. The axis measures it with the padding |
+| `funnel-chart-value` | no larger font than the chart: its room is in `ch` |
+| `chart-range` | `data-dragging` while people choose. In forced colours an edge at both sides |
+| `heatmap-cell` | `--ui-step-fill` and `--ui-step-on-fill`. `empty` must not look as step 1, `selected` must not look as `heatmap-cursor` |
+| `stat-change` | a bad change needs more than its colour: more weight too |
+| `stat` in a `stat-group` | only padding. The group has the gap, and its tiles share two rows |
+| `stat-trend` > `sparkline` | stays 100% wide |
+| `bar-list-bar` | it is the ground of the words on it |
+| `range-indicator-mark`, `-target` | centre them with `margin-inline-start`, not with `translate`, or it is wrong from right to left |
+| `panel-header` | padding of its own, or the targets of Cup are too close (`smoke.spec.ts`) |
+
+**Forced colours, print and more contrast.** Use the pattern and the dash there. With rules such as these,
+a stroke, a size and a border of `CanvasText` for the rest, all of `dashboard-looks.test.tsx` passed in all six designs
+(VERIFIED, and taken out again). So begin with them:
+
+```css
+@media (forced-colors: active) {
+  /* Also a bar, a slice, and a key with [data-mark='area'] or [data-mark='bar']. */
+  [data-slot='time-series-area'] {
+    forced-color-adjust: none;
+    color: CanvasText;
+    background: var(--ui-category-texture);
+  }
+
+  [data-slot='time-series-line'] {
+    stroke: CanvasText;
+    stroke-dasharray: var(--ui-category-dash);
+  }
+
+  /* The steps of the scale too. */
+  [data-slot='heatmap-cell'] {
+    forced-color-adjust: none;
+    background: linear-gradient(to top, CanvasText calc(var(--ui-step-part) * 100%), Canvas 0);
+    border: 1px solid CanvasText;
+  }
+}
+```
+
+A band of `RangeIndicator`, a row of `BarList` and a cell of `StatusGrid` only need a border there. A sign on a cell or a number
+on a step of a heatmap must then still have contrast: the test does not look at that.
+
+**Look at each part** in light and dark, at 320 px, with German words, from right to left, and with the tooltip open.
+
+## 5. Shared, done
 
 | What | For |
 |---|---|
@@ -109,14 +170,14 @@ meanwhile, `Stat` and `BarList` first. Then Join.
 | `chart-frame/` | `scales.ts`, `time-ticks.ts` (midnight in the zone of the page, right when the clocks change), `curve.ts`, `cursor.tsx`, `plot.tsx` (`boxStyle`, `cutStyle`, `PlotLines`, `SeriesMarks`) |
 | `structure.css`, section "Charts and dashboards" | where everything stands, `--ui-category-dash`, `--ui-category-texture`, `--ui-step-fill`, `--ui-step-on-fill`, `--ui-step-part` |
 | Tokens | 26 public ones in each design. No private ones |
-| Icons | `chart`, `grip`, `table`, `trendUp`, `trendDown`, in all six |
+| Icons | `chart`, `grip`, `table`, `trendUp`, `trendDown`, `include`, `exclude`, in all six |
 | `pnpm gen:component <name> [entry]` | a component in an entry of its own. An entry is a file `packages/ui/src/<entry>.ts` and a line in `exports`; tsdown, gen, check and the registry find it |
-| Tests | `tests/tools/chart-core.test.ts`, `panel-layout.test.ts`, `data-colors.test.ts`; a first test for each component; charts in `server.test.tsx` |
+| Tests | `tests/tools/chart-core.test.ts`, `chart-scales.test.ts`, `panel-layout.test.ts`, `data-colors.test.ts`; one file for each component; charts in `server.test.tsx`; `cutWords` in `tests/support/fit.ts` finds words that people cannot read whole; `dashboard-looks.test.tsx` waits for the looks |
 | `apps/showcase/src/data/metrics.ts` | invented numbers that are the same each time |
 
-## 5. Group A: charts with axes
+## 6. Group A: charts with axes
 
-### 5.1 ChartFrame
+### 6.1 ChartFrame
 
 What all charts share. Apps use it themselves only for a kind that the library does not have; the kit page does that. Every other
 chart takes `ChartOptions` too.
@@ -146,12 +207,14 @@ interface ChartFrameProps extends ChartOptions {
   along?: 'x' | 'y';
   places?: ArrayLike<number>;
   readout: ChartReadout;
-  dots?: boolean | ((series: string, index: number) => number | null | undefined);
+  dots?: boolean | ((series: string, index: number, plot: ChartPlot) => number | null | undefined);
   crosshair?: boolean;
   legendContent?: React.ReactNode;
   tooltip?: 'all' | 'one';
   findPlace?: (point: { x: number; y: number }, plot: ChartPlot) => ChartPlace | null;
   seriesOf?: (index: number) => string;
+  canHide?: boolean;
+  spanOf?: (value: number) => readonly [from: number, to: number];
   pointOf?: (place: ChartPlace, plot: ChartPlot) => { x: number; y: number | null };
   thresholds?: readonly ChartThreshold[];
   range?: readonly [from: number, to: number] | null;
@@ -166,14 +229,17 @@ interface ChartReadout {
   columns?: readonly ChartColumn[];
   valueOf: (id: string, index: number) => number | null | undefined;
   format?: Intl.NumberFormatOptions;
-  noteOf?: (index: number) => string | undefined;
+  noteOf?: (index: number, series: string | null) => string | undefined;
 }
+type WholeChartOptions = Omit<ChartOptions, 'defaultHiddenSeries' | 'hiddenSeries' | 'onHiddenSeriesChange'>;
 ```
+
+`WholeChartOptions` is for `PieChart`, `Heatmap` and `FunnelChart`: nothing can be hidden in them.
 
 `ChartSync` around several charts gives them one crosshair, also from different `PanelGrid`s.
 
 - Slots: `chart`, `chart-header`, `chart-description`, `chart-legend`, `chart-legend-item`, `chart-legend-label`,
-  `chart-legend-value`, `chart-key`, `chart-key-shape`, `chart-axis`, `chart-axis-label`, `chart-plot`, `chart-grid-line`,
+  `chart-legend-value`, `chart-key`, `chart-key-shape`, `chart-axis`, `chart-axis-label`, `chart-axis-title`, `chart-plot`, `chart-grid-line`,
   `chart-series`, `chart-threshold`, `chart-threshold-label`, `chart-range`, `chart-crosshair`, `chart-dot-shape`,
   `chart-tooltip`, `chart-tooltip-title`, `chart-tooltip-row`, `chart-tooltip-label`, `chart-tooltip-value`. Without a
   look of their own: `chart-size`, `chart-view`, `chart-marks`, `chart-grid`, `chart-tools`, `chart-body`, `chart-dot`,
@@ -189,6 +255,13 @@ interface ChartReadout {
 - Keyboard and screen reader: arrows to the next place (mirrored from right to left), Home, End, Page Up and Down for ten. The
   other arrows choose one series. Shift and arrows choose a part, Enter takes it, or selects the place. Escape gives up one
   thing at a time. The live region says "Tue: Deck 20, Cabin 2". Nothing is said for the pointer.
+- A finger: a tap leaves the tooltip until the next tap somewhere else. Without it people cannot read what they cover.
+- The keys, the pointer and the table have what the chart shows: nothing outside `from` and `to`, and no point of a hidden series.
+- A press that ends at another place than where it began selects nothing.
+- A chosen part (`range`) that is not in view any more, as in a stream, is not drawn.
+- When the plot goes away (error, empty) the focus goes to what is in its place, and no crosshair is left.
+- Long names down the side go on to more lines, as far as their band has room. A limit outside the axis is not drawn.
+- `chart-axis-title` is for a chart with two axes of numbers, such as `ScatterChart`.
 - The same everywhere: tools at the end of the legend, labels that do not touch each other, the first and the last label inside
   the plot. As a table: pages of 100 rows, as high as the chart.
 - Designs: the words are small and `color-text-secondary`, numbers `tabular-nums`. The tooltip has the layer `panel` already
@@ -199,7 +272,7 @@ interface ChartReadout {
   one tab stop.
 - Left out: zoom with a wheel, saving as a picture, a second value axis, notes that people write in a chart.
 
-### 5.2 TimeSeriesChart
+### 6.2 TimeSeriesChart
 
 Values over time: lines, areas and bars, also together.
 
@@ -243,14 +316,15 @@ interface TimeBufferView {
   and not at all when nobody sees the chart (VERIFIED).
 - Ticks and names follow `timeZone` and `locale` of the provider.
 - Keyboard and screen reader: as `ChartFrame`. "not complete yet" is part of the name of such a time.
-- The same everywhere: bars that belong to one time lie on each other; the words of a marker stay inside the plot.
+- The same everywhere: bars that belong to one time lie on each other; the words of a marker stay inside the plot, and are part of
+  the name of the nearest time. Lines are drawn after grounds, so no ground covers one.
 - Designs: `time-series-line[data-incomplete]` is dashed. Bars: Peb round at the free end (`data-end`), Cel blocks, Rul
   hatched, others 2 px. An area is `--ui-category-muted`, or the line colour with little opacity.
 - Tests that are there: gaps, a lone value, incomplete, bars below zero, one crosshair for two, a stream, peaks of 20,000 values,
   nothing drawn out of view.
 - Left out: a small chart below it to move through time (the range does it), a band between two lines, candles.
 
-### 5.3 BarChart
+### 6.3 BarChart
 
 Compares things that have a name.
 
@@ -276,13 +350,14 @@ interface BarChartProps extends ChartOptions, Pick<ChartFrameProps, 'thresholds'
 - Slots: `bar-chart-bar`, `bar-chart-value`.
 - Axes: `orientation` vertical, horizontal. States: selected. Attributes: `end`, `negative`
 - Keyboard: with `horizontal` up and down go through the names, and left and right choose a series.
+- `showValues` makes the axis longer for the numbers, and leaves them out when the bars are too thin.
 - The same everywhere: room between bars, and names left out when there is no room (they are in the tooltip and the table).
-- Designs: as the bars of 5.2. The chosen one keeps its colour and the others step back, or it has an edge. In forced colours
+- Designs: as the bars of 6.2. The chosen one keeps its colour and the others step back, or it has an edge. In forced colours
   `Highlight`.
 - Tests that are there: beside and on each other, below zero, a missing one, sideways, choosing with pointer and keys.
 - Left out: bars that people drag, names that turn. Use `horizontal`.
 
-### 5.4 Histogram
+### 6.4 Histogram
 
 How many are in each bucket. The buckets come from the app, because only it has all values.
 
@@ -302,12 +377,13 @@ interface HistogramProps extends ChartOptions, Pick<ChartFrameProps, 'onRangeCha
 
 - Slots: `histogram-bar`.
 - States: selected (in the chosen part). Attributes: `end`
+- A press or Enter chooses one bucket.
 - A bucket that is not empty is at least 1 px high. A part always starts and ends at an edge of a bucket. `unit="time"` is the histogram above a log.
 - Designs: bars touch each other, with 1 px of ground between them.
 - Tests that are there: wide buckets, choosing with keys.
 - Left out: making the buckets, a curve over it.
 
-### 5.5 ScatterChart
+### 6.5 ScatterChart
 
 Two measures of each thing.
 
@@ -338,13 +414,14 @@ interface ScatterChartProps extends ChartOptions, Pick<ChartFrameProps, 'thresho
 
 - Slots: `scatter-point`, `scatter-point-shape`, `scatter-cloud`.
 - States: selected
+- Points outside `min` and `max` of an axis are left out. The series of a point is part of its name.
 - More than 400 points are one path for each series (`scatter-cloud`), all circles. Fewer have the shape of their series.
 - Keyboard: from left to right through the points. The pointer finds the nearest one within reach.
 - Designs: about 8 px, a little see-through, with a ring of `color-surface` where they lie on each other.
 - Tests that are there: nearest, order of the keys, a broken value, 2,000 points.
 - Left out: a size per point, a line through them, choosing many with a frame.
 
-### 5.6 PieChart
+### 6.6 PieChart
 
 Parts of one whole, for two to six parts. For more, or for close values, `BarList` is better: the props say so.
 
@@ -355,7 +432,7 @@ interface PieSlice {
   value: number;
   color?: SeriesColor;
 }
-interface PieChartProps extends ChartOptions {
+interface PieChartProps extends WholeChartOptions {
   slices: readonly PieSlice[];
   title: string;
   valueLabel: string;
@@ -370,16 +447,17 @@ interface PieChartProps extends ChartOptions {
 
 - Slots: `pie-chart-disc`, `pie-chart-slice`, `pie-chart-center`. Without a look of their own: `pie-chart`.
 - Axes: `shape` pie, donut. States: selected
-- The legend has the share of each. The smallest slices become "Other".
+- The legend has the share of each. The smallest slices become "Other". A slice has the colour of its place in the whole list, also
+  when another one is empty. Nothing can be hidden.
 - The same everywhere: round, from the top, clockwise also from right to left, a thin slice stays visible.
 - Designs: the hole is a `mask` on `pie-chart-disc`, so its size is of the design. Cel cannot draw a circle on its grid: blocks
   over a round shape, or a mask in steps. ASSUMED; try it.
 - Tests that are there: shares, "Other", choosing, the centre.
 - Left out: half a circle, slices in slices, words on the slices.
 
-## 6. Group B: parts of a dashboard
+## 7. Group B: parts of a dashboard
 
-### 6.1 Sparkline
+### 7.1 Sparkline
 
 A line without axes, as large as a word or a cell of a table. It is one picture with a name, and has no tooltip.
 
@@ -397,12 +475,14 @@ interface SparklineProps extends Omit<React.ComponentProps<'span'>, 'children' |
 
 - Slots: `sparkline`, `sparkline-line`, `sparkline-area`, `sparkline-bar`, `sparkline-end`.
 - Axes: `type` line, area, bar. Attributes: `color`, `incomplete`
-- Reduces to 100 columns and measures nothing, so a table can have one in each row.
+- Reduces to 100 columns and measures nothing, so a table can have one in each row. Of bars at most 50, and each keeps the largest
+  value of its group. A value between two gaps is a dot. From right to left it is mirrored.
 - Designs: 1.5 px in the colour of the text, with a dot at the end. The size is `block-size` in `em` or whole cells.
-- Tests that are there: name, gap, incomplete, nothing, one value, all the same.
+  In a `stat-trend` it is 100% wide: a width of the design on `sparkline` must not win there.
+- Tests that are there: name, gap, incomplete, nothing, one value, all the same, the peak of thousands, bars, mirrored.
 - Left out: a crosshair. Use `TimeSeriesChart` with `legend="none"`.
 
-### 6.2 Stat, StatGroup
+### 7.2 Stat, StatGroup
 
 One number that matters, how it changed, and a small line.
 
@@ -428,19 +508,23 @@ interface StatGroupProps extends React.ComponentProps<'div'> {
 ```
 
 - Slots: `stat`, `stat-label`, `stat-value`, `stat-change`, `stat-change-icon`, `stat-period`, `stat-trend`, `stat-group`.
-  Without a look of their own: `stat-press`.
+  Without a look of their own: `stat-press`, `stat-body` (everything below the label).
 - Axes: `size` md, sm, lg; `tone` neutral, success, danger. States: hover, active, focus, selected, loading. Attributes: `direction`,
-  `pressable`
+  `pressable`, `short`
 - Up is not always good: `better="down"` for delays. The arrow says which way, the colour whether it is good news.
-- Keyboard and screen reader: "+12% against last week". A tile that is pressed is a button with `aria-pressed`.
+- Keyboard and screen reader: "+12% against last week". A tile that chooses is a button with
+  `aria-pressed`. Without `selected` it is a plain button, for a tile that opens something.
+- A number without room is written shorter ("1.23M"), and people still hear all of it. `ui` measures it and sets `data-short`.
 - The same everywhere: the numbers of a `StatGroup` stand on one line, also when a label takes two.
 - Designs: `StatGroup` is one strip with lines between in Swi, Rul and Cel, tiles in Cup and Peb, no ground in Lam. The number is
   `text-ui-2xl` for `md`. A selected tile needs more than a colour: an edge or a line.
-- Tests that are there: good and bad news, no value, no change, button and "i" in one tile.
-- To do for B: a number that is too long (part 3), German words at 320 px.
+  The sign and the arrow say up or down, but only the colour says good or bad: give a bad change more weight too. Tiles of a group
+  share two rows (`subgrid`), so give the group its gap and the tile only padding.
+- Tests that are there: good and bad news, no value, no change, button and "i" in one tile, a long number, German words, loading keeps
+  its size, right to left.
 - Left out: a number that counts up.
 
-### 6.3 BarList
+### 7.3 BarList
 
 The largest first, with the bar behind the words.
 
@@ -470,12 +554,13 @@ interface BarListProps extends Omit<React.ComponentProps<'div'>, 'children' | 'o
 - States: hover, focus, selected. Attributes: `color`, `pressable`
 - Long names go on to a second line and are never cut. When "Without Norvik" takes a row away, the focus goes to the next one.
 - The same everywhere: numbers and buttons of all rows stand below each other (`subgrid`).
+- The buttons have the icons `include` and `exclude`, plus and minus. `increase` is an arrow in Cup.
 - Designs: the bar is `--ui-category-muted`, or `accent-tint` without a colour. It is the ground of text, so its pair goes in
   `tokens/contrast.json` when it is private. Cel: rows of one cell high.
 - Tests that are there: length, limit, no value, press, focus after a row goes.
 - Left out: ordering by itself, more than one bar in a row.
 
-### 6.4 StatusGrid
+### 7.4 StatusGrid
 
 Up to a few hundred things, each a block with its status.
 
@@ -504,15 +589,15 @@ interface StatusGridProps extends Omit<React.ComponentProps<'div'>, 'children' |
   `status-grid-sign`, `status-grid-detail`. Without a look of their own: `status-grid-foot`, `status-grid-summary`.
 - Axes: `size` md, sm, lg; `tone` neutral, success, warning, danger, info. States: hover, focus, selected. Attributes: `status`
 - One line below says how many there are of each, and which one people are at. That is instead of 400 tooltips. Its room is always
-  there.
+  there: `status-grid-detail` has the longest words of all, unseen, so nothing moves.
 - Keyboard and screen reader: one tab stop, arrows, Home, End. "Engine 5, Failed, since noon".
-- Everything that is not well has a sign, so it is no matter of colour.
+- Everything that is not well has a sign, so it is no matter of colour. Without any block it says "No data".
 - Designs: `sm` about 12 px, `md` 16, `lg` 24, with 2 to 3 px between. With `onSelect` and a finger at least 24 px. **Well is quiet**
   (gate G9 of the research: no strong colour when nothing is wrong): a muted green or grey, not the full one.
 - Tests that are there: one stop, keys, height, sign, count.
 - Left out: more than one status for a block, a time axis. A row of days is `size="sm"` with days as labels.
 
-### 6.5 RangeIndicator
+### 7.5 RangeIndicator
 
 Where a value lies in what is normal, for a table or a panel.
 
@@ -536,21 +621,20 @@ interface RangeIndicatorProps extends Omit<React.ComponentProps<'div'>, 'childre
   `range-indicator-target`, `range-indicator-mark`, `range-indicator-value`, `range-indicator-flag`.
 - Axes: `size` md, sm; `flag` none, low, high, critical. States: empty
 - Not a `Meter`: that is full or not. Screen reader: "Heart rate: 104, High, normal from 60 to 90".
+- One limit is "normal from 60" or "normal up to 95". A target is also said.
 - Outside its ends the mark stops at the end, and the words have the real value.
-- Designs: a thin line, a thicker band, a mark that stands out from both. `critical` is not only red: the word is there and the mark
+- Designs: a thin line, a thicker band, a mark that stands out from both. Centre it with
+  `margin-inline-start`, or it is wrong from right to left. `critical` is not only red: the word is there and the mark
   is larger or full.
 - Tests that are there: the words, the flags, the place of the band, no value.
 - Left out: more than one band.
 
-### 6.6 Heatmap
+### 7.6 Heatmap
 
 A colour for each pair of a row and a column.
 
 ```ts
-interface HeatmapProps extends Omit<
-  ChartOptions,
-  'defaultHiddenSeries' | 'hiddenSeries' | 'onHiddenSeriesChange'
-> {
+interface HeatmapProps extends WholeChartOptions {
   columns: readonly string[];
   rows: readonly string[];
   title: string;
@@ -569,13 +653,14 @@ interface HeatmapProps extends Omit<
 - Slots: `heatmap-cell`, `heatmap-value`, `heatmap-cursor`, `heatmap-scale`, `heatmap-scale-step`, `heatmap-scale-label`.
 - Axes: `scale` sequential, diverging. States: empty, selected. Attributes: `step`
 - Give the ground `--ui-step-fill` and the number `--ui-step-on-fill`. An `empty` cell must not look as step 1: a dashed edge.
+- Without any value it says "No data" and has no scale, unless the app gives `min` and `max`.
 - Numbers show where a cell has room for about four letters and one line (container query).
-- Keyboard: left and right through the columns, up and down through the rows. "09, Tue: 59".
+- Keyboard: left and right through the columns, up and down through the rows. "09: Tue 59", and "09, selected: Tue 59".
 - Designs: 1 to 2 px between cells. Cel: `░▒▓█` as texture, or whole cells of colour. `heatmap-cursor` is a frame of 2 px.
-- Tests that are there: steps, empty, keys, the frame, choosing.
+- Tests that are there: steps, empty, keys, the frame, choosing, fewer rows, no data.
 - Left out: rows and columns that people order.
 
-### 6.7 FunnelChart
+### 7.7 FunnelChart
 
 How many go on from step to step.
 
@@ -586,10 +671,7 @@ interface FunnelStep {
   value: number;
   compare?: number | null;
 }
-interface FunnelChartProps extends Omit<
-  ChartOptions,
-  'defaultHiddenSeries' | 'hiddenSeries' | 'onHiddenSeriesChange'
-> {
+interface FunnelChartProps extends WholeChartOptions {
   steps: readonly FunnelStep[];
   title: string;
   valueLabel: string;
@@ -601,12 +683,15 @@ interface FunnelChartProps extends Omit<
 
 - Slots: `funnel-chart-bar`, `funnel-chart-compare`, `funnel-chart-value`, `funnel-chart-loss`.
 - Always sideways: the names of steps are long. The number stands beside the bar and not on it, because of contrast.
-- Between two bars stands what is left: "25% of the step before". A step after zero says nothing there.
+- Above each bar but the first stands what is left: "25% of the step before", or only "25%" on a phone. A step after zero says
+  nothing there. The bar leaves room in `ch` for the longest number, so `funnel-chart-value` must not have a larger font than the chart.
+- With `compareLabel` the legend shows, because nothing else says what the thin bar is. Its names are no buttons.
+- `onSelect` is there, but no `selected`: a chosen step does not show. The app says it elsewhere.
 - Designs: `funnel-chart-compare` is thin and quiet, behind or below its bar.
-- Tests that are there: lengths, a step of zero, the table.
+- Tests that are there: lengths, a step of zero, the table, room for the number, German words at 320 px, right to left.
 - Left out: a shape that gets narrower, groups side by side.
 
-### 6.8 PanelGrid, Panel, PanelSection
+### 7.8 PanelGrid, Panel, PanelSection
 
 A board of panels that people arrange.
 
@@ -648,7 +733,9 @@ interface PanelPlace {
   `panel-actions`, `panel-handle`, `panel-body`, `panel-resize`. Without a look of their own: `panel-section`.
 - Axes: `variant` card, flush. States: hover, focus, dragging, loading. Attributes: `editable`, `narrow`
 - 12 columns. Panels fall up, and what is in the way goes down. The app gets the layout at the end of a drag, and after each key.
-  A panel without a place comes at the end.
+  A panel without a place comes below the others, or in a gap that is large enough. The place of a panel that does not show now stays
+  in the list.
+- Titles go on to a second line and are never cut. A long text in a panel scrolls with the keys.
 - Three ways to the same: drag the handle or the corner, arrow keys on them, or the menu ("Move up", "Wider"). Escape ends a drag and
   puts all back. A live region says "First: column 2, row 3, 6 wide, 2 high".
 - The same everywhere: the order in the page is the order that people see, so Tab goes the same way. Under 640 px one column, and nobody
@@ -656,9 +743,9 @@ interface PanelPlace {
 - Designs: `flush` is one ground with hairlines (Swi, Rul, Cel), `card` has room between. Room between panels is `gap`: the drag reads
   it. A row is `space-3xl` × 1.5; Cel needs whole cells. The dragged panel has a shadow or a thicker edge.
 - Tests that are there: places, order, keys, focus, menu, drag, Escape, one column.
-- Left out: panels in two sections at once, panels on each other, undo (the app has the old layout).
+- Left out: a page that scrolls by itself during a drag (the wheel works), panels in two sections at once, panels on each other, undo (the app has the old layout).
 
-## 7. Join: the pages
+## 8. Join: the pages
 
 **Analytics** (`/analytics`), ticket sales and delays, 90 days, 14 routes (`docs/research/example-uis.md`).
 
@@ -689,7 +776,7 @@ only this tab.
 
 **Old places.** `Fleet` may get a `StatGroup` and a `Sparkline` per ship. Not needed for this batch.
 
-## 8. Who owns which file
+## 9. Who owns which file
 
 Nobody changes a file of another group. If a shared file is wrong, say so to the coordinator, or make the smallest change and
 tell it in your answer.
@@ -704,18 +791,19 @@ tell it in your answer.
 
 If A changes `chart-frame.css`, B sees it at once in `Heatmap` and `FunnelChart`: tell it.
 
-## 9. When it is done
+## 10. When it is done
 
-1. `pnpm check` passes in all six designs, and `pnpm run ci` in Chromium. Now `check` fails on missing looks only (150 in each design),
+1. `pnpm check` passes in all six designs, and `pnpm run ci` in Chromium. Now `check` fails on missing looks only (151 in each design),
    and because of them "is complete" in `check-designs.test.ts`, "is right before it is broken" in `check-source.test.ts`, and
-   `third-design.test.ts`. That last test does say that a design made from the contract alone styles all 535 slots.
+   `third-design.test.ts`. That last test does say that a design made from the contract alone styles all 537 slots.
 2. `kit-contract.spec.ts` passes. "Shows every slot, variant and state" does already (VERIFIED). What fails now needs a look: visible
-   variants, chosen in forced colours, and in `smoke.spec.ts` the targets of `panel-grid` in Cup.
+   variants, chosen in forced colours (78 tests of B, 54 of A), and in `smoke.spec.ts` the targets of `panel-grid` in Cup.
 3. Six series side by side in each design, light and dark, in forced colours, in grey and on paper: name each line without the
-   colour. Pixels in Chromium for bars, areas, cells and keys in forced colours.
+   colour. In forced colours `dashboard-looks.test.tsx` does it with pixels, for the charts and for the parts of a dashboard. Now
+   102 of its 108 tests fail, and rules such as those of part 4 make them pass. Grey and paper need eyes.
 4. 320 px and German words for each. Right to left for all with an axis.
 5. A finger: read a value in a chart and scroll the page over it, drag a panel.
-6. The three measurements of part 2 again, with the looks. A `mask` or a gradient on 24 charts is what may cost.
+6. The three measurements of part 2 again, with the looks. They are from before the behaviour was finished. A `mask` or a gradient on 24 charts is what may cost.
 7. The weight of CSS: 2400 bytes for one component after compression. `chart-frame.css` is the one to watch.
 8. The coordinator runs WebKit. Look there first at: `clip-path` with many points, `subgrid` in `BarList`, `vector-effect` with dashes,
    `mask` on the pie, a drag in `PanelGrid`, container queries in `Heatmap`, focus after a panel moved.

@@ -61,7 +61,7 @@ export function ChartLegend({ label, series, hidden, onHiddenChange, cursor }: C
         );
         const enter = (): void => cursor.set({ legend: isHidden ? null : id });
         return (
-          <li key={id}>
+          <li key={id} onPointerEnter={enter} onPointerLeave={leave}>
             {onHiddenChange ? (
               <button
                 type="button"
@@ -70,8 +70,6 @@ export function ChartLegend({ label, series, hidden, onHiddenChange, cursor }: C
                   onHiddenChange(isHidden ? hidden.filter((other) => other !== id) : [...hidden, id]);
                   cursor.set({ legend: isHidden ? id : null });
                 }}
-                onPointerEnter={enter}
-                onPointerLeave={leave}
                 onFocus={enter}
                 onBlur={leave}
                 data-slot="chart-legend-item"

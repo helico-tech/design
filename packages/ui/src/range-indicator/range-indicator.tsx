@@ -65,11 +65,19 @@ export function RangeIndicator({
     '--ui-range-end': partOf(high ?? max, min, max),
     '--ui-range-target': target === undefined ? null : partOf(target, min, max),
   });
-  const normal =
-    low === undefined && high === undefined
-      ? null
-      : fill(strings.rangeNormal, { low: write.format(low ?? min), high: write.format(high ?? max) });
-  const spoken = [value === null ? strings.noValue : write.format(value), words, normal].filter(Boolean).join(', ');
+  // With one limit the other end of the line is only where the drawing stops, and no limit.
+  let normal: string | null = null;
+  if (low !== undefined && high !== undefined) normal = strings.rangeNormal;
+  else if (low !== undefined) normal = strings.rangeNormalFrom;
+  else if (high !== undefined) normal = strings.rangeNormalTo;
+  const spoken = [
+    value === null ? strings.noValue : write.format(value),
+    words,
+    normal && fill(normal, { low: write.format(low ?? min), high: write.format(high ?? max) }),
+    target === undefined ? null : fill(strings.rangeTarget, { target: write.format(target) }),
+  ]
+    .filter(Boolean)
+    .join(', ');
   return (
     <div
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- It is drawn with CSS, and not a file.

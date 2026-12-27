@@ -1,8 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { ChartFrame, type ChartOptions } from '../chart-frame/chart-frame';
+import { ChartFrame, type WholeChartOptions } from '../chart-frame/chart-frame';
 import { boxStyle, SeriesMarks } from '../chart-frame/plot';
+import { extentOf } from '../core/chart/reduce';
 import { partOf } from '../core/part';
 import { fill, numberFormatter, useLocale } from '../core/locale';
 import { useDesign } from '../design/provider';
@@ -16,10 +17,7 @@ export interface FunnelStep {
   compare?: number | null;
 }
 
-export interface FunnelChartProps extends Omit<
-  ChartOptions,
-  'defaultHiddenSeries' | 'hiddenSeries' | 'onHiddenSeriesChange'
-> {
+export interface FunnelChartProps extends WholeChartOptions {
   steps: readonly FunnelStep[];
   /** What the steps are: "Step". */
   title: string;
@@ -31,8 +29,11 @@ export interface FunnelChartProps extends Omit<
   onSelect?: (id: string) => void;
 }
 
-/** The number of the longest bar needs room beside it. */
-const widest = 0.82;
+/** What a letter of small text takes, and a bit more. Too much only means that a wide chart has the short words. */
+const letterWidth = 8;
+
+const isNumber = (value: number | null | undefined): value is number =>
+  value !== null && value !== undefined && Number.isFinite(value);
 
 /** How many go on from each step to the next, and where most of them stop. */
 export function FunnelChart({
@@ -42,26 +43,41 @@ export function FunnelChart({
   compareLabel,
   format,
   onSelect,
-  legend = 'none',
+  // Without the names nobody knows what the second bar is.
+  legend = compareLabel === undefined ? 'none' : 'top',
   ...props
 }: FunnelChartProps): React.ReactElement {
   const { strings } = useDesign();
   const locale = useLocale();
   const percent = { style: 'percent', maximumFractionDigits: 1 } as const;
+  const write = numberFormatter(locale, format);
   const first = steps[0]?.value ?? 0;
-  const most = Math.max(first, ...steps.map(({ value, compare }) => Math.max(value, compare ?? 0)));
+  const compared = compareLabel === undefined ? [] : steps.map(({ compare }) => compare ?? null);
+  const most = extentOf(
+    steps.map(({ value }) => value),
+    compared,
+  )?.[1];
+  // The number stands beside its bar, so the longest bar leaves room for the longest number.
+  const room = Math.max(0, ...steps.map(({ value }) => (isNumber(value) ? write.format(value).length : 1))) + 2;
   const ofFirst = (index: number): number | null => (first > 0 ? steps[index]!.value / first : null);
   const ofPrevious = (index: number): number | null => {
     const before = steps[index - 1]?.value;
     return before ? steps[index]!.value / before : null;
   };
-  const say = (text: string, share: number | null): string | null =>
-    share === null ? null : fill(text, { share: numberFormatter(locale, percent).format(share) });
+  /** On a phone only the number: a part of the words would say less. The table has their name. */
+  const sayLeft = (index: number, width: number): string | null => {
+    const part = ofPrevious(index);
+    if (!isNumber(part)) return null;
+    const share = numberFormatter(locale, percent).format(part);
+    const words = fill(strings.funnelFromPrevious, { share });
+    return words.length * letterWidth > width ? share : words;
+  };
   return (
     <ChartFrame
       {...props}
       legend={legend}
       mark="bar"
+      canHide={false}
       series={[
         { id: 'value', label: valueLabel },
         ...(compareLabel === undefined ? [] : [{ id: 'compare', label: compareLabel, color: 'gray' } as const]),
@@ -95,29 +111,33 @@ export function FunnelChart({
               if (value === null || value === undefined) return null;
               const band = plot.y.band;
               const top = plot.y.at(index) - band / 2;
-              const width = partOf(value, 0, most) * widest * plot.width;
-              const place = (from: number, height: number, length = width): React.CSSProperties =>
-                boxStyle(plot, {
-                  left: plot.mirrored ? plot.width - length : 0,
-                  top: top + from * band,
-                  width: length,
-                  height: height * band,
-                });
+              /** From the side where people begin to read. A letter is as wide as one of the bar. */
+              const place = (
+                from: number,
+                height: number,
+                part = partOf(value, 0, most ?? 0),
+              ): React.CSSProperties => ({
+                ...boxStyle(plot, { left: 0, top: top + from * band, width: 0, height: height * band }),
+                left: undefined,
+                insetInlineStart: 0,
+                width: `calc((100% - ${room}ch) * ${part})`,
+              });
               if (one.id === 'compare') {
-                return <span key={step.id} data-slot="funnel-chart-compare" style={place(0.48, 0.1)} />;
+                return <span key={step.id} data-slot="funnel-chart-compare" style={place(0.74, 0.1)} />;
               }
               return (
                 <React.Fragment key={step.id}>
-                  <span data-slot="funnel-chart-bar" style={place(0.04, 0.42)}>
+                  {/* Between this bar and the one before it, so that nobody asks which two it compares. */}
+                  {index > 0 ? (
+                    <span data-slot="funnel-chart-loss" style={{ ...place(0, 0.34), width: '100%' }}>
+                      <bdi>{sayLeft(index, plot.width)}</bdi>
+                    </span>
+                  ) : null}
+                  <span data-slot="funnel-chart-bar" style={place(0.36, 0.36)}>
                     <span data-slot="funnel-chart-value">
                       <FormattedNumber value={value} format={format} />
                     </span>
                   </span>
-                  {index > 0 ? (
-                    <span data-slot="funnel-chart-loss" style={place(0.6, 0.4, plot.width)}>
-                      {say(strings.funnelFromPrevious, ofPrevious(index))}
-                    </span>
-                  ) : null}
                 </React.Fragment>
               );
             })}

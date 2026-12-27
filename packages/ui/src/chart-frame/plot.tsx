@@ -81,6 +81,25 @@ export const boxStyle = ({ width, height }: ElementSize, box: PlotBox): React.CS
   height: percent(box.height, height),
 });
 
+/** The part of a box that is in the plot. The app can choose ends of the axes that are nearer than the values. */
+export function clipBox({ width, height }: ElementSize, box: PlotBox): PlotBox {
+  const [left, top] = [Math.max(0, box.left), Math.max(0, box.top)];
+  return {
+    left,
+    top,
+    width: Math.max(0, Math.min(width, box.left + box.width) - left),
+    height: Math.max(0, Math.min(height, box.top + box.height) - top),
+  };
+}
+
+/** How wide the words at a line that stands may be, on the side with the most room. `at` is from 0 to 1. */
+export const roomBeside = (at: number, { width }: ElementSize): string =>
+  `${Math.floor(Math.max(at, 1 - at) * width)}px`;
+
+/** Whether a point is in the plot. The app can choose ends of the axes that leave some out. */
+export const isInPlot = ({ width, height }: ElementSize, left: number, top: number): boolean =>
+  left >= -0.5 && left <= width + 0.5 && top >= -0.5 && top <= height + 0.5;
+
 /**
  * For a ground of any shape, such as an area: a box as large as the plot, cut out along its points. In parts of the plot and
  * not in pixels, so that it stretches with the lines.

@@ -7,12 +7,18 @@ export interface UiStrings {
   characterCount: string;
   /** The same without a limit. Not "12 characters", or a language needs another word for one. */
   characterTotal: string;
-  /** In a chart and on a board of panels. What people hear when the keyboard is in the plot. */
+  /** What people hear when the keyboard is in the plot of a chart. The others follow it when the chart can do that. */
   chartHint: string;
+  chartHintUpDown: string;
+  chartHintLeftRight: string;
+  chartHintRange: string;
+  chartHintSelect: string;
   /** Said by a chart: "From 07:00 to 09:00". */
   chartRange: string;
   /** Beside a value that still changes, as the hour that is not over. */
   chartIncomplete: string;
+  /** Beside the place that is chosen, for people who hear the page. */
+  chartSelected: string;
   /** In place of a chart, when the app says nothing better. */
   chartEmpty: string;
   chartFailed: string;
@@ -41,6 +47,10 @@ export interface UiStrings {
   rangeLow: string;
   /** Said by a `RangeIndicator`: "normal from 60 to 80". */
   rangeNormal: string;
+  /** The same with one limit: "normal from 60", "normal up to 80". */
+  rangeNormalFrom: string;
+  rangeNormalTo: string;
+  rangeTarget: string;
   /** A change, for people who hear the page. `{change}` is the number and `{period}` what it is compared with. */
   trendAgainst: string;
   /** The menu and the handles of a panel in a `PanelGrid`. */
@@ -192,9 +202,14 @@ export const englishStrings: UiStrings = {
   cancel: 'Cancel',
   characterCount: '{count} of {max} characters',
   characterTotal: 'Characters: {count}',
-  chartHint: 'Arrow keys go through the values. Up and down choose one series.',
+  chartHint: 'Arrow keys go through the values.',
+  chartHintUpDown: 'Up and down choose one series.',
+  chartHintLeftRight: 'Left and right choose one series.',
+  chartHintRange: 'Shift and an arrow choose a part, and Enter takes it.',
+  chartHintSelect: 'Enter selects the value.',
   chartRange: 'From {from} to {to}',
   chartIncomplete: 'not complete yet',
+  chartSelected: 'selected',
   chartEmpty: 'No data',
   chartFailed: 'The data could not be loaded',
   chartOther: 'Other',
@@ -213,6 +228,9 @@ export const englishStrings: UiStrings = {
   rangeHigh: 'High',
   rangeLow: 'Low',
   rangeNormal: 'normal from {low} to {high}',
+  rangeNormalFrom: 'normal from {low}',
+  rangeNormalTo: 'normal up to {high}',
+  rangeTarget: 'target {target}',
   trendAgainst: '{change} against {period}',
   panelMenu: 'Options of {name}',
   panelMove: 'Move {name}',

@@ -45,6 +45,17 @@ export default function ScatterChartKit(): React.ReactElement {
           />
         </Specimen>
       </Panel>
+      <Panel title="Only a part of the axes" note="Points outside of them are left out">
+        <Specimen width={320}>
+          <ScatterChart
+            {...axes}
+            label="Small crossings"
+            points={few}
+            x={{ label: 'Passengers', min: 0, max: 250 }}
+            y={{ label: 'Minutes to load', min: 0, max: 20 }}
+          />
+        </Specimen>
+      </Panel>
       <Panel title="3,000 points">
         <Specimen width={480}>
           <ScatterChart {...axes} label="Passengers and minutes to load, a year" points={many} />

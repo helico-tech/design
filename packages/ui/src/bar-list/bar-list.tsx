@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Button } from '../button/button';
+import { extentOf } from '../core/chart/reduce';
 import type { SeriesColor } from '../core/chart/series';
 import { useFocusAfterRemoval } from '../core/focus';
 import { fill, numberFormatter, useLocale } from '../core/locale';
@@ -22,6 +23,7 @@ export interface BarListItem {
   color?: SeriesColor;
   /** Makes the name a link. */
   href?: string;
+  /** With `onSelect` give it to each row, also as `false`: people then hear that the row is a switch. */
   selected?: boolean;
 }
 
@@ -58,25 +60,27 @@ export function BarList({
   const locale = useLocale();
   const listId = React.useId();
   const [isOpen, setOpen] = React.useState(false);
-  const max = ownMax ?? Math.max(0, ...items.map(({ value }) => value ?? 0));
+  const max = ownMax ?? extentOf(items.map(({ value }) => value))?.[1] ?? 0;
   const isCut = limit !== undefined && items.length > limit;
   const shown = isCut && !isOpen ? items.slice(0, limit) : items;
   return (
     <div {...props} data-slot="bar-list">
       {items.length === 0 ? <EmptyState title={strings.chartEmpty} icon={null} /> : null}
-      <ol id={listId} role="list" aria-label={label} data-slot="bar-list-rows">
-        {shown.map((item) => (
-          <Row
-            key={item.id}
-            item={item}
-            max={max}
-            format={format}
-            onSelect={onSelect}
-            onInclude={onInclude}
-            onExclude={onExclude}
-          />
-        ))}
-      </ol>
+      {items.length === 0 ? null : (
+        <ol id={listId} role="list" aria-label={label} data-slot="bar-list-rows">
+          {shown.map((item) => (
+            <Row
+              key={item.id}
+              item={item}
+              max={max}
+              format={format}
+              onSelect={onSelect}
+              onInclude={onInclude}
+              onExclude={onExclude}
+            />
+          ))}
+        </ol>
+      )}
       {isCut ? (
         <div data-slot="bar-list-more">
           <Button
@@ -97,7 +101,7 @@ export function BarList({
 }
 
 function Row({
-  item: { id, label, value, color, href, selected = false },
+  item: { id, label, value, color, href, selected },
   max,
   format,
   onSelect,
@@ -144,7 +148,7 @@ function Row({
             <IconButton
               size="sm"
               label={fill(strings.includeOnly, { name: label })}
-              icon={<Icon name="increase" />}
+              icon={<Icon name="include" />}
               onClick={() => onInclude(id)}
             />
           ) : null}
@@ -152,7 +156,7 @@ function Row({
             <IconButton
               size="sm"
               label={fill(strings.leaveOut, { name: label })}
-              icon={<Icon name="decrease" />}
+              icon={<Icon name="exclude" />}
               onClick={() => onExclude(id)}
             />
           ) : null}

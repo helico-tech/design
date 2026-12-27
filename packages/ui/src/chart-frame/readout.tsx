@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useFocusAfterRemoval } from '../core/focus';
 import { fill, numberFormatter, useLocale } from '../core/locale';
 import { useDesign } from '../design/provider';
 import { FormattedNumber } from '../formatted-number/formatted-number';
@@ -29,8 +30,8 @@ export interface ChartReadout {
   /** Of a series or a column. `null` for no value. */
   valueOf: (id: string, index: number) => number | null | undefined;
   format?: Intl.NumberFormatOptions;
-  /** Something that people must know about a place: "not complete yet". */
-  noteOf?: (index: number) => string | undefined;
+  /** Something that people must know about a place: "not complete yet". `series` when they are at only one of them. */
+  noteOf?: (index: number, series: string | null) => string | undefined;
 }
 
 /** What to say of a place. With `only` just the series that the place is about. */
@@ -50,19 +51,23 @@ export function ChartTable({
   label,
   readout,
   series,
+  isSeen,
 }: {
   label: string;
   readout: ChartReadout;
   series: readonly DrawnSeries[];
+  /** The table has what the chart shows, and not what is before its first time. */
+  isSeen: (index: number) => boolean;
 }): React.ReactElement {
   const [page, setPage] = React.useState(1);
-  const pageCount = Math.max(1, Math.ceil(readout.count / pageSize));
+  const part = useFocusAfterRemoval<HTMLDivElement>(undefined);
+  const places = Array.from({ length: readout.count }, (_, index) => index).filter(isSeen);
+  const pageCount = Math.max(1, Math.ceil(places.length / pageSize));
   // There may be fewer values than a moment ago.
   const shown = Math.min(page, pageCount);
-  const from = (shown - 1) * pageSize;
-  const rows = Array.from({ length: Math.min(pageSize, readout.count - from) }, (_, index) => from + index);
+  const rows = places.slice((shown - 1) * pageSize, shown * pageSize);
   return (
-    <div data-slot="chart-table">
+    <div ref={part} data-slot="chart-table">
       <Table
         fill
         stickyHeader
@@ -77,7 +82,7 @@ export function ChartTable({
             header: readout.title,
             rowHeader: true,
             cell: (index) => {
-              const note = readout.noteOf?.(index);
+              const note = readout.noteOf?.(index, null);
               return note ? `${readout.nameOf(index)} (${note})` : readout.nameOf(index);
             },
           },
@@ -116,9 +121,11 @@ export function ChartLive({
   const { strings } = useDesign();
   const locale = useLocale();
   // With the values of that moment. A chart that is live draws again and again, and may not start the wait again.
+  const said = React.useRef<string | undefined>(undefined);
   const say = React.useEffectEvent(() => {
     const { place, via, drag } = cursor.get();
     if (!ref.current) return;
+    said.current = undefined;
     if (!place || via !== 'keys' || place.index >= readout.count) {
       ref.current.textContent = '';
       return;
@@ -132,7 +139,8 @@ export function ChartLive({
       value === null || value === undefined || !Number.isFinite(value)
         ? strings.noValue
         : numberFormatter(locale, format).format(value);
-    const note = readout.noteOf?.(place.index);
+    const note = readout.noteOf?.(place.index, place.series);
+    said.current = note;
     const values = columnsOf(readout, series, place.series).map(
       ({ id, label, format }) => `${label} ${write(readout.valueOf(id, place.index), format)}`,
     );
@@ -149,5 +157,11 @@ export function ChartLive({
       clearTimeout(timer);
     };
   }, [cursor]);
+  // Enter may have chosen the place, and people must hear that it worked. New values alone are not said again.
+  React.useEffect(() => {
+    const { place, drag } = cursor.get();
+    if (!ref.current?.textContent || !place || drag || place.index >= readout.count) return;
+    if (readout.noteOf?.(place.index, place.series) !== said.current) say();
+  });
   return <span ref={ref} data-visually-hidden="" aria-live="polite" />;
 }

@@ -8,6 +8,7 @@ import { boxStyle, type ChartPlot, PlotLines, SeriesMarks } from '../chart-frame
 import type { NumberAxis } from '../chart-frame/scales';
 import { extentOf } from '../core/chart/reduce';
 import { SeriesShape } from '../core/chart/shape';
+import { useDesign } from '../design/provider';
 
 export interface ScatterPoint {
   id: string;
@@ -21,8 +22,9 @@ export interface ScatterPoint {
 
 /** An axis of numbers. */
 export interface ScatterAxis {
-  /** What it measures: "Passengers". It also is the head of the column in the table. */
+  /** What it measures: "Passengers". It stands at the axis, and is the head of the column in the table. */
   label: string;
+  /** A point outside of these is left out. Without them the axis has room for all. */
   min?: number;
   max?: number;
   format?: Intl.NumberFormatOptions;
@@ -46,10 +48,19 @@ const mostShapes = 400;
 /** How far from a point the pointer may be, in pixels. */
 const reach = 24;
 
-const axisOf = ({ min, max, format }: ScatterAxis, values: readonly number[], more: readonly number[]): NumberAxis => {
+const axisOf = (
+  { label, min, max, format }: ScatterAxis,
+  values: readonly number[],
+  more: readonly number[],
+): NumberAxis => {
   const [low, high] = extentOf(values, more) ?? [0, 1];
-  return { type: 'number', min: min ?? low, max: max ?? high, format };
+  return { type: 'number', title: label, min: min ?? low, max: max ?? high, format };
 };
+
+const isOn = (
+  { min = Number.NEGATIVE_INFINITY, max = Number.POSITIVE_INFINITY }: ScatterAxis,
+  value: number,
+): boolean => Number.isFinite(value) && value >= min && value <= max;
 
 /** Whether two numbers of the same things go together, and which things are far from the others. */
 export function ScatterChart({
@@ -65,8 +76,10 @@ export function ScatterChart({
 }: ScatterChartProps): React.ReactElement {
   // The keys go from left to right.
   const points = ownPoints
-    .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y))
+    .filter((point) => isOn(x, point.x) && isOn(y, point.y))
     .toSorted((one, other) => one.x - other.x);
+  const { strings } = useDesign();
+  const names = new Map(series.map(({ id, label }) => [id, label]));
   const seriesOf = (point: ScatterPoint): string => point.series ?? series[0]?.id ?? '';
   const findPlace = (at: { x: number; y: number }, plot: ChartPlot): ChartPlace | null => {
     const shown = new Set(plot.series.map(({ id }) => id));
@@ -107,6 +120,15 @@ export function ScatterChart({
         count: points.length,
         title,
         nameOf: (index) => points[index]!.label,
+        // The colour says it to who sees it.
+        noteOf: (index) => {
+          const point = points[index]!;
+          const notes = [
+            series.length > 1 ? names.get(seriesOf(point)) : undefined,
+            point.id === selected ? strings.chartSelected : undefined,
+          ].filter(Boolean);
+          return notes.length > 0 ? notes.join(', ') : undefined;
+        },
         columns: [
           { id: 'x', label: x.label, format: x.format },
           { id: 'y', label: y.label, format: y.format },

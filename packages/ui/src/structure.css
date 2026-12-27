@@ -1750,16 +1750,25 @@
     }
   }
 
+  [data-slot='chart-description'] {
+    overflow-wrap: anywhere;
+  }
+
+  /* The tools go below the names when both have too little room. */
   [data-slot='chart-header'] {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: var(--ui-space-sm);
   }
 
   [data-slot='chart-tools'] {
     display: flex;
+    flex-wrap: wrap;
     flex: none;
     align-items: center;
+    justify-content: flex-end;
+    max-inline-size: 100%;
     gap: var(--ui-space-xs);
     margin-inline-start: auto;
   }
@@ -1767,7 +1776,7 @@
   [data-slot='chart-legend'] {
     display: flex;
     flex-wrap: wrap;
-    flex: 1;
+    flex: 1 1 min(100%, 240px);
     min-inline-size: 0;
     gap: var(--ui-space-2xs) var(--ui-space-sm);
 
@@ -1850,8 +1859,23 @@
 
   /* The value axis stands at the start. A design puts it at the other side with other areas and columns. */
   [data-slot='chart-view'] {
+    container-type: inline-size;
     display: grid;
-    grid-template: 'y plot' minmax(0, 1fr) '. x' auto / auto minmax(0, 1fr);
+    grid-template: 'top top' auto 'y plot' minmax(0, 1fr) '. x' auto '. below' auto / auto minmax(0, 1fr);
+  }
+
+  [data-slot='chart-axis-title'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+
+    &[data-axis='x'] {
+      grid-area: below;
+      text-align: end;
+    }
+
+    &[data-axis='y'] {
+      grid-area: top;
+    }
   }
 
   [data-slot='chart-plot'] {
@@ -1888,6 +1912,9 @@
       position: absolute;
       inset-block-end: 0;
       left: calc(var(--ui-at) * 100%);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-inline-size: 100%;
       translate: -50% 0;
     }
 
@@ -1907,8 +1934,14 @@
       align-self: start;
       justify-self: end;
       top: calc(var(--ui-at) * 100%);
+      /* A long name goes on, as far as it has room beside its bar. Only this cuts off words with a sign that there are more. */
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: var(--ui-lines);
       overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      text-align: end;
       max-inline-size: 100%;
       translate: 0 -50%;
     }
@@ -1925,9 +1958,10 @@
     pointer-events: none;
   }
 
-  /* A line at the edge is drawn whole, and what is outside the scales is cut off by the plot. */
+  /* A line at the edge is drawn whole, and what is outside the scales is cut off. */
   [data-slot='chart-series'] > svg:not([data-slot]) {
     overflow: visible;
+    clip-path: inset(-6px -2px);
     fill: none;
   }
 
@@ -1964,27 +1998,36 @@
     }
   }
 
+  /* `--ui-room` is how much there is at the side of the line where the words stand. Longer ones go on to a next line. */
   [data-slot='chart-threshold-label'],
   [data-slot='time-series-marker-label'] {
     position: absolute;
-    white-space: nowrap;
+    inline-size: max-content;
+    overflow-wrap: anywhere;
   }
 
-  [data-slot='chart-threshold-label'] {
+  [data-axis='y'] > [data-slot='chart-threshold-label'] {
     inset-inline-end: 0;
     inset-block-end: 100%;
-
-    [data-edge='start'] > & {
-      inset-block: 100% auto;
-    }
+    max-inline-size: 100%;
+    text-align: end;
   }
 
+  [data-axis='y'][data-edge='start'] > [data-slot='chart-threshold-label'] {
+    inset-block: 100% auto;
+  }
+
+  [data-axis='x'] > [data-slot='chart-threshold-label'],
   [data-slot='time-series-marker-label'] {
+    inset-block-start: 0;
     right: 0;
+    max-inline-size: var(--ui-room);
+    text-align: right;
 
     [data-edge='start'] > & {
       right: auto;
       left: 0;
+      text-align: left;
     }
   }
 
@@ -2042,7 +2085,12 @@
     position: absolute;
   }
 
-  [data-slot='time-series-end'] > svg {
+  /* From the left also when the page is read from the right: its place has no width, and it would stand on the other side of it. */
+  [data-slot='time-series-end'] > svg,
+  [data-slot='scatter-point'] > svg {
+    position: absolute;
+    left: 0;
+    top: 0;
     translate: -50% -50%;
   }
 
@@ -2087,10 +2135,6 @@
     [data-orientation='horizontal'][data-negative] > & {
       inset-inline: auto 100%;
     }
-  }
-
-  [data-slot='scatter-point'] > svg {
-    translate: -50% -50%;
   }
 
   /* PieChart. Round in every plot, also on paper. */
@@ -2143,6 +2187,10 @@
     align-items: center;
   }
 
+  [data-slot='heatmap-scale-label'] {
+    unicode-bidi: plaintext;
+  }
+
   /* FunnelChart. The number stands beside its bar: on a colour of the data it has too little contrast. */
   [data-slot='funnel-chart-value'] {
     position: absolute;
@@ -2154,8 +2202,6 @@
 
   [data-slot='funnel-chart-loss'] {
     position: absolute;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
@@ -2171,12 +2217,18 @@
       inline-size: 100%;
       block-size: 100%;
       fill: none;
+
+      /* Time goes the way that people read, as in the charts beside it. */
+      &:dir(rtl) {
+        scale: -1 1;
+      }
     }
   }
 
   /* Stat. */
   [data-slot='stat'] {
     position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     min-inline-size: 0;
@@ -2191,23 +2243,57 @@
     overflow-wrap: anywhere;
   }
 
-  /* The whole tile is the button, and what people can press in it stands above. */
+  /* The whole tile is the button, also the number in it. Only the "i" stands above. */
   [data-slot='stat-press'] {
     min-inline-size: 0;
+    overflow-wrap: inherit;
 
     &::after {
       position: absolute;
       inset: 0;
+      z-index: 1;
       content: '';
     }
   }
 
   [data-slot='stat'] [data-slot='info-tip'] {
     position: relative;
+    z-index: 2;
   }
 
+  [data-slot='stat-body'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /*
+   * A number is there twice, whole and short, and never cut. The short one shows when the whole one has no room. The whole
+   * one is then only for people who hear the page.
+   */
   [data-slot='stat-value'] {
     overflow-wrap: anywhere;
+
+    > [data-slot='formatted-number'][aria-hidden] {
+      display: none;
+    }
+
+    &[data-short] > [data-slot='formatted-number'] {
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+
+      &[aria-hidden] {
+        position: static;
+        display: inline;
+        overflow: visible;
+        clip-path: none;
+        white-space: normal;
+      }
+    }
   }
 
   [data-slot='stat-change'] {
@@ -2215,6 +2301,18 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--ui-space-xs);
+
+    /* From right to left "+12%" would else be "12%+". */
+    > * {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      unicode-bidi: plaintext;
+    }
+  }
+
+  /* The old line says nothing of the new value. It only keeps the room. */
+  [data-slot='stat'][data-loading] [data-slot='stat-trend'] {
+    visibility: hidden;
   }
 
   [data-slot='stat-trend'] {
@@ -2230,6 +2328,19 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     min-inline-size: 0;
+
+    /* The label and the rest are rows of the group, so the numbers stand on one line when one label takes two. */
+    > [data-slot='stat'] {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+
+      > [data-slot='stat-label'] {
+        align-self: start;
+      }
+    }
   }
 
   /* BarList. */
@@ -2315,6 +2426,10 @@
     gap: var(--ui-space-sm);
   }
 
+  [data-slot='status-grid-title'] {
+    overflow-wrap: anywhere;
+  }
+
   [data-slot='status-grid-cells'] {
     display: flex;
     flex-wrap: wrap;
@@ -2334,7 +2449,8 @@
     display: grid;
   }
 
-  [data-slot='status-grid-foot'] {
+  [data-slot='status-grid-foot'],
+  [data-slot='status-grid-detail'] {
     display: grid;
     align-items: start;
 
@@ -2343,9 +2459,15 @@
       min-inline-size: 0;
     }
 
-    > [aria-hidden='true'][data-slot='status-grid-summary'] {
+    > [aria-hidden='true'][data-slot='status-grid-summary'],
+    > [data-slot='status-icon']:first-child {
       visibility: hidden;
     }
+  }
+
+  [data-slot='status-grid-detail'] {
+    justify-items: start;
+    pointer-events: none;
   }
 
   [data-slot='status-grid-summary'] {
@@ -2400,6 +2522,7 @@
 
   /* PanelGrid. A design may give the rows another height. */
   [data-slot='panel-grid'] {
+    position: relative;
     display: grid;
     grid-auto-rows: calc(var(--ui-space-3xl) * 1.5);
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -2429,24 +2552,25 @@
   [data-slot='panel-header'] {
     display: grid;
     flex: none;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(min(6rem, 40%), 1fr) minmax(0, auto);
     align-items: center;
   }
 
+  /* On a phone and in a narrow panel they go on below. The body has less room then, and it can scroll. */
   [data-slot='panel-title'],
   [data-slot='panel-description'] {
     grid-column: 2;
     min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   [data-slot='panel-actions'] {
     display: flex;
+    flex-wrap: wrap;
     grid-row: 1;
     grid-column: 3;
     align-items: center;
+    justify-content: flex-end;
   }
 
   /* The pointer moves the panel, and not the page. */

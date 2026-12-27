@@ -24,6 +24,8 @@ const icons: Record<IconName, React.ReactNode> = {
   danger: fill('M2 2h12v12H2zM7.1 4v5h1.8V4zm0 6.2V12h1.8v-1.8z'),
   decrease: line('M4.5 8h7'),
   increase: line('M4.5 8h7M8 4.5v7'),
+  exclude: line('M4.5 8h7'),
+  include: line('M4.5 8h7M8 4.5v7'),
   disclosure: fill('M5 3.5v9L12 8z'),
   /* Marks of one cell, so that nobody needs the colour: a disc is good, a triangle wants a look, a cross is wrong. */
   success: fill('M8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3'),

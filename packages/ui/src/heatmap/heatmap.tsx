@@ -1,12 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { ChartFrame, type ChartOptions } from '../chart-frame/chart-frame';
+import { ChartFrame, type WholeChartOptions } from '../chart-frame/chart-frame';
 import { boxStyle, type ChartPlot } from '../chart-frame/plot';
 import { extentOf } from '../core/chart/reduce';
 import { stepCounts, stepEdges, stepFor, stepProps, type StepScale } from '../core/chart/steps';
 import { numberFormatter, useLocale } from '../core/locale';
 import { usePicked } from '../core/store';
+import { useDesign } from '../design/provider';
 import { FormattedNumber } from '../formatted-number/formatted-number';
 
 export interface HeatmapPlace {
@@ -14,10 +15,7 @@ export interface HeatmapPlace {
   column: number;
 }
 
-export interface HeatmapProps extends Omit<
-  ChartOptions,
-  'defaultHiddenSeries' | 'hiddenSeries' | 'onHiddenSeriesChange'
-> {
+export interface HeatmapProps extends WholeChartOptions {
   /** From left to right: hours, weeks. */
   columns: readonly string[];
   /** From top to bottom: days, groups of people. */
@@ -54,17 +52,22 @@ export function Heatmap({
   format,
   selected = null,
   onSelect,
+  legend = 'top',
   ...props
 }: HeatmapProps): React.ReactElement {
+  const { strings } = useDesign();
   const locale = useLocale();
-  const [low, high] = extentOf(...values) ?? [0, 1];
+  const extent = extentOf(...values.slice(0, rows.length));
+  const [low, high] = extent ?? [0, 1];
   const range = { min: ownMin ?? low, max: ownMax ?? high, middle };
   const edges = stepEdges(scale, range);
-  const write = numberFormatter(locale, { maximumSignificantDigits: 3, ...format });
+  const write = numberFormatter(locale, format ?? { maximumSignificantDigits: 3 });
   const rowIds = rows.map((_, index) => String(index));
   return (
     <ChartFrame
       {...props}
+      // Without values nobody knows what the colours mean, unless the app gave both ends.
+      legend={extent || (ownMin !== undefined && ownMax !== undefined) ? legend : 'none'}
       // The colour of a cell is its value, and a row has none.
       mark={null}
       // The rows are what the up and down arrows go through.
@@ -88,10 +91,14 @@ export function Heatmap({
         (({ index, series }) => (series === null ? undefined : onSelect({ row: Number(series), column: index })))
       }
       readout={{
-        count: columns.length,
+        // Without one value there are only empty cells, and the colours would have ends that nobody measured.
+        count: extent ? columns.length : 0,
         title,
         nameOf: (index) => columns[index]!,
         valueOf: (row, index) => values[Number(row)]?.[index],
+        // Only at the cell itself, and not when people are at its whole column.
+        noteOf: (index, row) =>
+          index === selected?.column && row === rowIds[selected.row] ? strings.chartSelected : undefined,
         format,
       }}
       legendContent={
@@ -140,7 +147,7 @@ export function Heatmap({
               );
             }),
           )}
-          <CellCursor plot={plot} />
+          <CellCursor plot={plot} rows={rows.length} />
         </>
       )}
     </ChartFrame>
@@ -148,11 +155,12 @@ export function Heatmap({
 }
 
 /** The frame around the cell that the pointer or the keys are at, or around the whole column. The cells do not draw again. */
-function CellCursor({ plot }: { plot: ChartPlot }): React.ReactElement | null {
+function CellCursor({ plot, rows }: { plot: ChartPlot; rows: number }): React.ReactElement | null {
   const place = usePicked(plot.cursor, (value) => value.place);
-  if (!place) return null;
   const { width, height } = plot;
-  const row = place.series === null ? null : Number(place.series);
+  const row = place?.series ? Number(place.series) : null;
+  // There may be fewer rows now than when people came here. The frame looks after the columns.
+  if (!place || (row ?? 0) >= rows) return null;
   return (
     <span
       data-slot="heatmap-cursor"

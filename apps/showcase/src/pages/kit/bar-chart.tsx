@@ -69,6 +69,40 @@ export default function BarChartKit(): React.ReactElement {
           />
         </Specimen>
       </Panel>
+      <Panel title="A limit, and parts of a whole that lie">
+        <Specimen width={480}>
+          <BarChart
+            stacked
+            orientation="horizontal"
+            label="Cars per ship"
+            title="Ship"
+            names={['Halvard', 'Ingrid', 'Solveig']}
+            thresholds={[{ value: 140, label: 'Room for 140', tone: 'warning' }]}
+            series={[
+              { id: 'booked', label: 'Booked', values: [96, 121, 64] },
+              { id: 'waiting', label: 'Waiting', values: [12, 31, null] },
+            ]}
+          />
+        </Specimen>
+      </Panel>
+      <Panel title="On a phone, with long names">
+        <Specimen width={320} lang="de">
+          <BarChart
+            showValues
+            orientation="horizontal"
+            label="Gründe für Verspätungen in Minuten"
+            legend="none"
+            title="Grund"
+            names={[
+              'Fahrplanübertragungsfehler',
+              'Verspätete Ankunft des Schiffes',
+              'Verladung der Lastwagen',
+              'Wetter',
+            ]}
+            series={[{ id: 'delays', label: 'Verspätungen', values: [12_480, 9_310, 4_050, 720] }]}
+          />
+        </Specimen>
+      </Panel>
     </>
   );
 }

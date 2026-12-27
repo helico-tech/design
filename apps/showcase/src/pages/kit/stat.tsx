@@ -1,5 +1,6 @@
 import { Sparkline, Stat, StatGroup } from '@helico-tech/ui';
 import * as React from 'react';
+import { euros } from '../../data/formats';
 import { ForceLook, looks, Matrix, Panel, Specimen } from '../../kit/matrix';
 
 const trend = <Sparkline label={null} points={[12, 14, 13, 18, 22, 21, 27, 33, 31, 38]} type="area" />;
@@ -51,8 +52,20 @@ export default function StatKit(): React.ReactElement {
           </ForceLook>
         )}
       </Matrix>
-      <Panel title="Long words on a phone">
-        <Specimen width={160}>
+      <Panel title="Only numbers, and one that somebody chose elsewhere">
+        <Specimen width={480}>
+          <StatGroup label="Today">
+            <Stat label="Ships at sea" value={7} />
+            <Stat selected label="Fares" value={48_210.5} format={euros} change={null} />
+            <Stat label="Engines" value="38 of 40" />
+          </StatGroup>
+        </Specimen>
+      </Panel>
+      <Panel
+        title="Long words and long numbers on a phone"
+        note="A number without room for its digits is written shorter"
+      >
+        <Specimen width={160} lang="de">
           <Stat
             label="Fahrplanübertragungsfehler"
             value={1_234_567.89}
@@ -60,6 +73,19 @@ export default function StatKit(): React.ReactElement {
             period="Vorjahreszeitraum"
             size="lg"
           />
+        </Specimen>
+        <Specimen width={320} lang="de">
+          <StatGroup label="Diese Woche">
+            <Stat label="Umsatz" value={123_456_789.5} format={euros} change={0.12} better="up" period="Vorwoche" />
+            <Stat
+              label="Verspätete Verbindungen heute"
+              value={31}
+              change={0.4}
+              better="down"
+              period="Vorwoche"
+              info="Gezählt, wenn das Schiff ablegt."
+            />
+          </StatGroup>
         </Specimen>
       </Panel>
     </>

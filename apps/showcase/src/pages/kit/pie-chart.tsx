@@ -44,6 +44,21 @@ export default function PieChartKit(): React.ReactElement {
           <PieChart label="Only one kind" title="Kind" valueLabel="Sold" shape="donut" slices={tickets.slice(0, 1)} />
         </Specimen>
       </Panel>
+      <Panel title="On a phone, with long names">
+        <Specimen width={320} lang="de">
+          <PieChart
+            label="Buchungen nach Vertriebsweg"
+            title="Vertriebsweg"
+            valueLabel="Buchungen"
+            slices={[
+              { id: 'web', label: 'Internetbuchungen', value: 6240 },
+              { id: 'desk', label: 'Fahrkartenverkaufsstellen im Hafen', value: 1920 },
+              { id: 'agent', label: 'Reiseveranstalter', value: 1410 },
+              { id: 'phone', label: 'Telefonische Reservierungen', value: 370 },
+            ]}
+          />
+        </Specimen>
+      </Panel>
     </>
   );
 }

@@ -4,6 +4,7 @@ export const statSpec = {
     'stat',
     'stat-label',
     'stat-press',
+    'stat-body',
     'stat-value',
     'stat-change',
     'stat-change-icon',
@@ -20,7 +21,9 @@ export const statSpec = {
   attributes: {
     direction: ['flat', 'up', 'down'],
     pressable: [],
+    // The value has no room for all its digits.
+    short: [],
   },
-  optional: ['direction', 'pressable'],
-  structural: ['stat-press'],
+  optional: ['direction', 'pressable', 'short'],
+  structural: ['stat-press', 'stat-body'],
 } as const;

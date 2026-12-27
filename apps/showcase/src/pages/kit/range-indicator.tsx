@@ -31,7 +31,10 @@ export default function RangeIndicatorKit(): React.ReactElement {
         <Specimen width={240}>
           <RangeIndicator label="Oil temperature" value={81} min={0} max={120} high={95} format={celsius} />
         </Specimen>
-        <Specimen width={160}>
+        <Specimen width={240}>
+          <RangeIndicator label="Fuel" value={18} min={0} max={100} low={25} target={60} />
+        </Specimen>
+        <Specimen width={160} lang="de">
           <RangeIndicator label="Fahrplanübertragungsfehler" value={104} min={0} max={150} high={90} />
         </Specimen>
         <Specimen width={160}>

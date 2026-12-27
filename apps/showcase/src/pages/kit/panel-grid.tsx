@@ -1,4 +1,4 @@
-import { MenuItem, Text } from '@helico-tech/ui';
+import { Button, MenuItem, Text } from '@helico-tech/ui';
 import { Panel as BoardPanel, PanelGrid, type PanelPlace, PanelSection } from '@helico-tech/ui/board';
 import { BarChart, TimeSeriesChart } from '@helico-tech/ui/chart';
 import * as React from 'react';
@@ -54,6 +54,25 @@ export default function PanelGridKit(): React.ReactElement {
       <Panel title="On a phone">
         <Specimen width={320}>
           <Board />
+        </Specimen>
+      </Panel>
+      <Panel title="Long titles, and a text that scrolls">
+        <Specimen width={720} lang="de">
+          <PanelGrid
+            editable
+            label="Hinweise"
+            layout={[
+              { id: 'errors', column: 0, row: 0, width: 3, height: 4 },
+              { id: 'text', column: 3, row: 0, width: 9, height: 4 },
+            ]}
+          >
+            <BoardPanel id="errors" title="Fahrplanübertragungsfehler" description="Vorjahresvergleich">
+              <Text>Keine.</Text>
+            </BoardPanel>
+            <BoardPanel id="text" title="Hinweise für heute" actions={<Button size="sm">Drucken</Button>}>
+              <Text>{'Das Schiff um 07:10 nach Skarholm fährt sonntags nicht. '.repeat(45)}</Text>
+            </BoardPanel>
+          </PanelGrid>
         </Specimen>
       </Panel>
       <Panel title="States of the handles">

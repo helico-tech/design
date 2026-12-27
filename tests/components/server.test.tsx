@@ -18,13 +18,14 @@ import {
   Slider,
   Sparkline,
   Stat,
+  StatGroup,
   StatusGrid,
   Switch,
   Table,
   TextArea,
 } from '@helico-tech/ui';
 import { Panel, PanelGrid } from '@helico-tech/ui/board';
-import { BarChart, Heatmap, PieChart, TimeSeriesChart } from '@helico-tech/ui/chart';
+import { BarChart, FunnelChart, Heatmap, PieChart, TimeSeriesChart } from '@helico-tech/ui/chart';
 import * as React from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -98,7 +99,19 @@ const charts = (
       ]}
     />
     <Sparkline label="Rising" points={[1, 2, 3]} />
+    <FunnelChart
+      label="Tickets"
+      height={160}
+      title="Step"
+      valueLabel="People"
+      compareLabel="Last month"
+      steps={names.map((label, index) => ({ id: label, label, value: 90 - 30 * index, compare: 80 - 30 * index }))}
+    />
     <Stat label="Sold" value={15} change={0.2} period="last week" />
+    <StatGroup label="Today">
+      <Stat label="Passengers" value={987_654_321_012_345} format={{ minimumFractionDigits: 15 }} />
+      <Stat label="Late" value={3} trend={<Sparkline label={null} type="bar" points={[1, 2, 3]} />} />
+    </StatGroup>
     <BarList label="Routes" items={names.map((label, index) => ({ id: label, label, value: 3 - index }))} />
     <StatusGrid label="Engines" groups={[{ id: 'all', cells: [{ id: '1', label: 'Engine 1', status: 'late' }] }]} />
     <RangeIndicator label="Oil" value={5} min={0} max={10} low={4} high={6} target={5} />
@@ -198,6 +211,7 @@ test.each(packagedDesigns)('charts keep their place and look the same after a se
   await settle();
   const wanted = placesIn(screen.container);
   expect(wanted.some((place) => place.startsWith('time-series-line'))).toBe(true);
+  expect(screen.container.querySelector('[data-slot="stat-value"][data-short]')).not.toBeNull();
   const heights = (container: Element): number[] =>
     [...container.querySelectorAll<HTMLElement>('[data-slot="chart"]')].map((chart) => chart.offsetHeight);
   const known = heights(screen.container);

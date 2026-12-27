@@ -445,6 +445,7 @@
         "chart-view",
         "chart-axis",
         "chart-axis-label",
+        "chart-axis-title",
         "chart-plot",
         "chart-grid",
         "chart-grid-line",
@@ -2259,12 +2260,14 @@
     {
       "name": "stat",
       "structural": [
-        "stat-press"
+        "stat-press",
+        "stat-body"
       ],
       "slots": [
         "stat",
         "stat-label",
         "stat-press",
+        "stat-body",
         "stat-value",
         "stat-change",
         "stat-change-icon",
@@ -2297,11 +2300,13 @@
           "up",
           "down"
         ],
-        "pressable": []
+        "pressable": [],
+        "short": []
       },
       "optional": [
         "direction",
-        "pressable"
+        "pressable",
+        "short"
       ]
     },
     {

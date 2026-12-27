@@ -45,6 +45,23 @@ export default function StatusGridKit(): React.ReactElement {
       <Panel title="Where the keys are">
         <Scene id="status-grid/keys" height={240} />
       </Panel>
+      <Panel title="Long words on a phone">
+        <Specimen width={160} lang="de">
+          <StatusGrid
+            label="Anlagen"
+            groups={[
+              {
+                id: 'anlagen',
+                title: 'Schiffsantriebsüberwachungsanlagen',
+                cells: [
+                  { id: 'bug', label: 'Bugstrahlruder', status: 'failed', detail: 'seit gestern Nachmittag gestört' },
+                  { id: 'heck', label: 'Heckruder', status: 'ok' },
+                ],
+              },
+            ]}
+          />
+        </Specimen>
+      </Panel>
       <Panel title="90 days of a service">
         <Specimen width={480}>
           <StatusGrid label="The last 90 days" size="sm" groups={[{ id: 'days', cells: engines('Day', 90, 3) }]} />

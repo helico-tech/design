@@ -10,30 +10,41 @@ export interface AxisLabelsProps {
   ticks: readonly ChartTick[];
   /** The width or the height of the plot. */
   size: number;
-  /** Told how much room the largest label takes, so that the next ticks have it. */
-  onMeasure: (room: number) => void;
+  /** How high the place of a name is. A long name takes as many lines as there are in it. */
+  band?: number;
+  /** Told how much room the largest label takes, so that the next ticks have it. `isNew` when all before that was wrong. */
+  onMeasure: (room: number, isNew: boolean) => void;
+}
+
+/** Of one line of a text. `normal` is no number, and is about this much. */
+function lineHeightOf(element: Element): number {
+  const { lineHeight, fontSize } = getComputedStyle(element);
+  return Number.parseFloat(lineHeight) || Number.parseFloat(fontSize) * 1.25;
 }
 
 /** The numbers, times or names along an axis. A screen reader gets them with each value. */
-export function AxisLabels({ axis, ticks, size, onMeasure }: AxisLabelsProps): React.ReactElement {
+export function AxisLabels({ axis, ticks, size, band = 0, onMeasure }: AxisLabelsProps): React.ReactElement {
   const ref = React.useRef<HTMLDivElement>(null);
   const [largest, setLargest] = React.useState(0);
   const words = ticks.map(({ label }) => label).join('\n');
   React.useLayoutEffect(() => {
-    const measure = (): void => {
+    const measure = (isNew: boolean): void => {
       const labels = [...(ref.current?.children ?? [])];
-      const sizes = labels.map((label) => label.getBoundingClientRect()[axis === 'x' ? 'width' : 'height']);
+      // Only the browser knows how wide a word is. Down the side one line is enough: a longer name only takes what is free.
+      const sizes = labels.map((label) => (axis === 'x' ? label.getBoundingClientRect().width : lineHeightOf(label)));
       const next = Math.max(0, ...sizes);
-      // Only the browser knows how wide a word is.
-      setLargest((before) => Math.max(before, next));
-      onMeasure(next);
+      setLargest((before) => (isNew ? next : Math.max(before, next)));
+      onMeasure(next, isNew);
     };
-    measure();
+    measure(false);
     // The words get another width when the font of the design comes.
-    document.fonts.addEventListener('loadingdone', measure);
-    return () => document.fonts.removeEventListener('loadingdone', measure);
+    const measureAgain = (): void => measure(true);
+    document.fonts.addEventListener('loadingdone', measureAgain);
+    return () => document.fonts.removeEventListener('loadingdone', measureAgain);
   }, [words, axis, onMeasure]);
-  const half = largest / 2 / size;
+  // A name that is wider than the whole plot is cut off there.
+  const half = Math.min(0.5, largest / 2 / size);
+  const lines = largest > 0 ? Math.max(1, Math.floor(band / largest)) : 1;
   // Along the x axis a label at the edge moves inside, and then it may lie on the one beside it.
   const shown: (ChartTick & { edge?: 'end' | 'start' })[] = [];
   let free = Number.NEGATIVE_INFINITY;
@@ -54,9 +65,10 @@ export function AxisLabels({ axis, ticks, size, onMeasure }: AxisLabelsProps): R
           key={value}
           data-slot="chart-axis-label"
           data-edge={edge}
-          style={{ '--ui-at': part } as React.CSSProperties}
+          style={{ '--ui-at': part, ...(axis === 'y' ? { '--ui-lines': lines } : {}) } as React.CSSProperties}
         >
-          {label}
+          {/* Or "-20" is "20-" in a page that is read from the right. */}
+          <bdi>{label}</bdi>
         </span>
       ))}
     </div>

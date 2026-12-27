@@ -42,6 +42,23 @@ export function curvePoints(points: readonly PlotPoint[], curve: ChartCurve): re
   return all;
 }
 
+/** What is before and after a place. The place itself is in both, or a line in two parts would have a hole there. */
+export function splitAt(
+  points: readonly PlotPoint[],
+  x: number,
+): [before: readonly PlotPoint[], after: readonly PlotPoint[]] {
+  const goesLeft = points.length > 1 && points.at(-1)![0] < points[0]![0];
+  const index = points.findIndex(([at]) => (goesLeft ? at <= x : at >= x));
+  if (index === -1) return [points, []];
+  if (index === 0) return [points.slice(0, 1), points];
+  const [[x0, y0], [x1, y1]] = [points[index - 1]!, points[index]!];
+  const edge: PlotPoint = [x, x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0)];
+  return [
+    [...points.slice(0, index), edge],
+    [edge, ...points.slice(x1 === x ? index + 1 : index)],
+  ];
+}
+
 /** For `d` of a path. */
 export const linePath = (points: readonly PlotPoint[]): string =>
   points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');

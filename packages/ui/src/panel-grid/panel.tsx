@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { hasContent } from '../core/has-content';
 import { fill } from '../core/locale';
+import { ScrollPart } from '../core/scroll-part';
 import { useCssVariables } from '../core/use-css-variables';
 import { useDesign } from '../design/provider';
 import { IconButton } from '../icon-button/icon-button';
@@ -41,6 +42,9 @@ const sizeKeys: Readonly<Partial<Record<string, PanelStep>>> = {
   ArrowDown: 'taller',
 };
 
+/** A handle does nothing when people press it, so they must hear which keys do. */
+const arrows = Object.keys(moveKeys).join(' ');
+
 /** One subject of a `PanelGrid`, with a title and a menu. Outside a grid it is a `Card` that you want. */
 export function Panel({
   id,
@@ -69,7 +73,7 @@ export function Panel({
   // The places are those of a wide window. In one column nobody sees what a change does to them.
   const isEditable = grid !== null && grid.editable && !grid.narrow;
   const name = (words: string): string => fill(words, { name: title });
-  const step = (to: PanelStep): void => grid?.step(id, title, to);
+  const step = (to: PanelStep): void => grid?.step(id, title, to, own.ref.current);
   const item = (to: PanelStep, words: string): React.ReactElement => (
     <MenuItem onClick={() => step(to)}>{words}</MenuItem>
   );
@@ -99,6 +103,7 @@ export function Panel({
           <button
             type="button"
             aria-label={name(strings.panelMove)}
+            aria-keyshortcuts={arrows}
             onKeyDown={keys(moveKeys)}
             onPointerDown={(event) => grid?.startDrag(id, title, 'move', event)}
             data-slot="panel-handle"
@@ -138,11 +143,12 @@ export function Panel({
           </div>
         ) : null}
       </div>
-      <div data-slot="panel-body">{children}</div>
+      <ScrollPart slot="panel-body">{children}</ScrollPart>
       {isEditable ? (
         <button
           type="button"
           aria-label={name(strings.panelResize)}
+          aria-keyshortcuts={arrows}
           onKeyDown={keys(sizeKeys)}
           onPointerDown={(event) => grid?.startDrag(id, title, 'size', event)}
           data-slot="panel-resize"

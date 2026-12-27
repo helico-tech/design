@@ -4,6 +4,7 @@ export {
   type ChartOptions,
   type ChartStatus,
   type ChartThreshold,
+  type WholeChartOptions,
 } from './chart-frame';
 export { type ChartPlace, ChartSync } from './cursor';
 export type { ChartMark, ChartSeries, DrawnSeries } from './legend';

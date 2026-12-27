@@ -62,9 +62,42 @@ export default function TimeSeriesChartKit(): React.ReactElement {
             series={[{ ...first!, values: broken }]}
             interval={hour}
             thresholds={[{ value: 70, label: 'Limit 70', tone: 'danger' }]}
-            markers={[{ time: metricsEnd - 5 * hour, label: 'Release 2.4' }]}
+            markers={[
+              { time: metricsEnd - 5 * hour, label: 'Release 2.4' },
+              { time: metricsEnd - 20 * hour, label: 'Storm warning', tone: 'warning' },
+            ]}
             range={range}
             onRangeChange={setRange}
+          />
+        </Specimen>
+      </Panel>
+      <Panel title="A part of the time, in steps" note="The axis ends at 60 here, and what is above it is cut off">
+        <Specimen width={320}>
+          <TimeSeriesChart
+            label="Bookings to Skarholm this morning"
+            legend="none"
+            height={160}
+            times={day.times}
+            series={[{ ...first!, type: 'area' }]}
+            interval={hour}
+            curve="step"
+            from={metricsEnd - 9.5 * hour}
+            to={metricsEnd}
+            max={60}
+            incompleteAfter={metricsEnd - hour}
+          />
+        </Specimen>
+        <Specimen width={320} lang="de">
+          <TimeSeriesChart
+            label="Buchungen je Stunde"
+            height={160}
+            times={day.times}
+            series={[
+              { ...second!, label: 'Fahrzeuganmeldungen' },
+              { ...third!, label: 'Verspätungsbenachrichtigungen' },
+            ]}
+            interval={hour}
+            markers={[{ time: metricsEnd - 11 * hour, label: 'Störungsmeldung im Buchungssystem', tone: 'danger' }]}
           />
         </Specimen>
       </Panel>
