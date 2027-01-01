@@ -73,7 +73,9 @@ describe.each(designs)('Room in the bars of AppShell in $id', (design) => {
     expect(after).toBeGreaterThanOrEqual(before);
   });
 
-  test('the search gets smaller before a name is cut', async () => {
+  // It waits for about 150 frames, and a busy browser draws only 15 in a second. A loop that is cut off goes on with the
+  // window of the next test.
+  test('the search gets smaller before a name is cut', { timeout: 60_000 }, async () => {
     const one = withShell(design, {
       regular: {
         contentBar: {
