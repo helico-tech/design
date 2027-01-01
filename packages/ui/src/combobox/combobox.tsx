@@ -6,7 +6,7 @@ import type { ChoiceOption } from '../core/choice-option';
 import { useControlSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
 import { fill } from '../core/locale';
-import { foldOnce, foldText, type FoldedText, searchIn } from '../core/match';
+import { foldText } from '../core/match';
 import { useFormValue } from '../core/use-controlled';
 import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
@@ -18,19 +18,15 @@ import { layerProps } from '../layer/layer';
 import {
   firstOnes,
   flatOptions,
-  isGroup,
+  lineOf,
   OptionContent,
   type OptionGroup,
   OptionList,
   OptionStatus,
+  searchOptions,
+  textsOf,
   useLoadedOptions,
 } from '../option-list/option-list';
-
-/** What the types of Base UI leave out, and its code asks for: the element whose size and place it watches. */
-interface VirtualAnchor {
-  contextElement: Element;
-  getBoundingClientRect: () => DOMRect;
-}
 
 type Entry<Value extends string> = ChoiceOption<Value> | OptionGroup<ChoiceOption<Value>>;
 
@@ -82,47 +78,6 @@ const listOf = <Value extends string>(
   value: Value | readonly Value[] | null | undefined,
 ): readonly Value[] | undefined =>
   value === undefined ? undefined : value === null ? none : typeof value === 'string' ? [value] : value;
-
-const textsOf = (option: ChoiceOption): readonly FoldedText[] =>
-  foldOnce(option, ({ label, description }) => [label, description].filter((text) => typeof text === 'string'));
-
-/** The options with the words in them, in their groups. */
-function search(entries: readonly Entry<string>[], query: string): readonly Entry<string>[] {
-  if (query.trim() === '') return entries;
-  const find = (options: readonly ChoiceOption[]): readonly ChoiceOption[] =>
-    searchIn(
-      options.map((item) => ({
-        item,
-        texts: textsOf(item),
-      })),
-      query,
-    );
-  if (!entries.some(isGroup)) return find(flatOptions(entries));
-  return entries.flatMap((entry): readonly Entry<string>[] => {
-    if (!isGroup(entry)) return find([entry]);
-    const options = find(entry.options);
-    return options.length > 0 ? [{ ...entry, options }] : [];
-  });
-}
-
-/**
- * Where the list hangs: from the line that people type in, as wide as the field. With many tags the field is higher than the
- * window, and below or above all of it there is no room.
- */
-function lineOf(input: HTMLInputElement | null): VirtualAnchor | null {
-  const frame = input?.closest('[data-slot="field-frame"]');
-  if (!input || !frame) return null;
-  return {
-    contextElement: frame,
-    getBoundingClientRect: () => {
-      const box = frame.getBoundingClientRect();
-      const line = input.getBoundingClientRect();
-      // The input is always in the last line. Above it there is as much of the frame as below it.
-      const top = Math.max(box.top, line.top - (box.bottom - line.bottom));
-      return new DOMRect(box.left, top, box.width, box.bottom - top);
-    },
-  };
-}
 
 /**
  * Chooses from a list by typing: a ship out of 5,000, a person, several labels. For a list of up to about 20 that people
@@ -186,7 +141,7 @@ export function Combobox<Value extends string = string>({
   // What was chosen when the list opened. Not what is chosen now: a row would jump away from under the pointer.
   const [chosenBefore, setChosenBefore] = React.useState(chosen);
   const entries = React.useMemo(() => {
-    const found = loadItems ? loaded.entries : search(items ?? none, query);
+    const found = loadItems ? loaded.entries : searchOptions(items ?? none, query);
     return query === '' ? firstOnes(found, ({ value }) => (chosenBefore as readonly string[]).includes(value)) : found;
   }, [loadItems, loaded.entries, items, query, chosenBefore]);
   const own = query.trim();

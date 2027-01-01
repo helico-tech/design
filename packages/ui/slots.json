@@ -121,7 +121,8 @@
     {
       "name": "autocomplete",
       "slots": [
-        "autocomplete"
+        "autocomplete-input",
+        "autocomplete-spinner"
       ],
       "axes": {},
       "states": []

@@ -3,13 +3,14 @@ import * as React from 'react';
 import type { ChoiceOption } from '../core/choice-option';
 import { KeyCaps, useShownKeys } from '../core/key-caps';
 import { fill, numberFormatter, useLocale } from '../core/locale';
+import { foldOnce, type FoldedText, searchIn } from '../core/match';
 import { useDesign } from '../design/provider';
 import { Highlight } from '../highlight/highlight';
 import { Icon } from '../icons/icon';
 
 /*
- * What a list with a search field has in common, for `Combobox` and `CommandPalette`. Not for apps. The two have other
- * parts of Base UI for the row itself, so they make that one, with `OptionContent` in it.
+ * What a list with a search field has in common, for `Combobox`, `Autocomplete` and `CommandPalette`. Not for apps. They
+ * have other parts of Base UI for the row itself, so they make that one, with `OptionContent` in it.
  */
 
 export interface OptionGroup<Option = ChoiceOption> {
@@ -23,6 +24,55 @@ export const isGroup = <Option extends object>(entry: Option | OptionGroup<Optio
 export const flatOptions = <Option extends object>(
   entries: readonly (Option | OptionGroup<Option>)[],
 ): readonly Option[] => entries.flatMap((entry) => (isGroup(entry) ? entry.options : [entry]));
+
+type Entry = ChoiceOption | OptionGroup;
+
+export const textsOf = (option: ChoiceOption): readonly FoldedText[] =>
+  foldOnce(option, ({ label, description }) => [label, description].filter((text) => typeof text === 'string'));
+
+/** The options with the words in them, in their groups. */
+export function searchOptions(entries: readonly Entry[], query: string): readonly Entry[] {
+  if (query.trim() === '') return entries;
+  const find = (options: readonly ChoiceOption[]): readonly ChoiceOption[] =>
+    searchIn(
+      options.map((item) => ({
+        item,
+        texts: textsOf(item),
+      })),
+      query,
+    );
+  if (!entries.some(isGroup)) return find(flatOptions(entries));
+  return entries.flatMap((entry): readonly Entry[] => {
+    if (!isGroup(entry)) return find([entry]);
+    const options = find(entry.options);
+    return options.length > 0 ? [{ ...entry, options }] : [];
+  });
+}
+
+/** What the types of Base UI leave out, and its code asks for: the element whose size and place it watches. */
+interface VirtualAnchor {
+  contextElement: Element;
+  getBoundingClientRect: () => DOMRect;
+}
+
+/**
+ * Where the list hangs: from the line that people type in, as wide as the field. With many tags the field is higher than the
+ * window, and below or above all of it there is no room.
+ */
+export function lineOf(input: HTMLInputElement | null): VirtualAnchor | null {
+  const frame = input?.closest('[data-slot="field-frame"]');
+  if (!input || !frame) return null;
+  return {
+    contextElement: frame,
+    getBoundingClientRect: () => {
+      const box = frame.getBoundingClientRect();
+      const line = input.getBoundingClientRect();
+      // The input is always in the last line. Above it there is as much of the frame as below it.
+      const top = Math.max(box.top, line.top - (box.bottom - line.bottom));
+      return new DOMRect(box.left, top, box.width, box.bottom - top);
+    },
+  };
+}
 
 /** How many rows are in the page at first, and how many come each time that people get near the end. */
 const step = 100;
@@ -226,9 +276,9 @@ export function OptionStatus({ state, count, query, empty }: OptionStatusProps):
   );
 }
 
-export interface LoadedOptions<Entry> {
+export interface LoadedOptions<Item> {
   /** Those of the last answer, until a new one is there. */
-  entries: readonly Entry[];
+  entries: readonly Item[];
   state: SearchState;
 }
 
@@ -236,13 +286,13 @@ export interface LoadedOptions<Entry> {
  * Asks for the options of a search. Waits until people stop typing, and forgets the answer to an old question. `source`
  * tells apart what is asked, for a component that asks several: the options of one never show for another.
  */
-export function useLoadedOptions<Entry>(
-  load: ((query: string, signal: AbortSignal) => Promise<readonly Entry[]>) | undefined,
+export function useLoadedOptions<Item>(
+  load: ((query: string, signal: AbortSignal) => Promise<readonly Item[]>) | undefined,
   query: string,
   active: boolean,
   source = '',
-): LoadedOptions<Entry> {
-  const [loaded, setLoaded] = React.useState<LoadedOptions<Entry> & { query: string | null; source: string }>({
+): LoadedOptions<Item> {
+  const [loaded, setLoaded] = React.useState<LoadedOptions<Item> & { query: string | null; source: string }>({
     entries: [],
     state: 'loading',
     query: null,

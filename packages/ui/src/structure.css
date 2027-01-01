@@ -379,8 +379,8 @@
   }
 
   /* The clear button of the component replaces the one of the browser. */
-  [data-slot='text-field-input']::-webkit-search-cancel-button,
-  [data-slot='text-field-input']::-webkit-search-decoration {
+  :is([data-slot='text-field-input'], [data-slot='autocomplete-input'])::-webkit-search-cancel-button,
+  :is([data-slot='text-field-input'], [data-slot='autocomplete-input'])::-webkit-search-decoration {
     display: none;
   }
 
@@ -5489,6 +5489,17 @@
     flex-wrap: wrap;
     align-items: center;
     min-inline-size: 0;
+  }
+
+  [data-slot='autocomplete-input'] {
+    flex: 1;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+  }
+
+  [data-slot='autocomplete-spinner'] {
+    display: inline-flex;
+    flex: none;
   }
 
   [data-slot='combobox-input'] {
