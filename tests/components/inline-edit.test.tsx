@@ -244,4 +244,36 @@ describe.each(designs)('InlineEdit in $id', (design) => {
     await userEvent.click(slots('inline-edit-value')[0]!);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
   });
+
+  test('a late answer does not close an editor that was opened after it', async () => {
+    const answers: (() => void)[] = [];
+    let edit: (editing: boolean) => void = () => undefined;
+    function Controlled(): React.ReactElement {
+      const [editing, setEditing] = React.useState(true);
+      React.useEffect(() => {
+        edit = setEditing;
+      }, []);
+      return (
+        <InlineEdit
+          label="Name"
+          value="report.pdf"
+          editing={editing}
+          onEditingChange={setEditing}
+          onCommit={() => new Promise<void>((resolve) => void answers.push(resolve))}
+        />
+      );
+    }
+    await renderIn(design, <Controlled />);
+    await userEvent.keyboard('first{Enter}');
+    await expect.poll(() => answers.length).toBe(1);
+    edit(false);
+    await expect.poll(isEditing).toBe(false);
+    edit(true);
+    await expect.poll(isEditing).toBe(true);
+    await userEvent.keyboard('second');
+    answers[0]!();
+    await settle();
+    expect(field().value).toBe('second');
+    expect(document.activeElement).toBe(field());
+  });
 });
