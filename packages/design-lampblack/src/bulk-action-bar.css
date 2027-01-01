@@ -16,7 +16,7 @@
         box-shadow: var(--ui-shadow-overlay);
 
         /* Not as wide as its content: the actions look how much room they have, and may not make that room themselves. */
-        inline-size: min(100%, 40rem);
+        inline-size: min(100%, 56rem);
       }
 
       &[data-placement='inline'] {

@@ -183,6 +183,18 @@
       }
     }
 
+    [data-slot='app-shell-bar'][data-region='pageHeader'] {
+      /* The buttons stand beside the plate, and not between it and the subtitle below it. */
+      > [data-slot='app-shell-row']:has(> * > [data-part='title']) {
+        align-items: flex-start;
+      }
+
+      /* A list begins with a line of its own, and the header does not stand on it. */
+      &:has(~ [data-slot='app-shell-content'][data-content='flush']) {
+        padding-block-end: var(--cw-half);
+      }
+    }
+
     [data-region='pageHeader'] [data-part='title'] {
       flex-flow: column nowrap;
       align-items: stretch;

@@ -247,6 +247,41 @@ describe.each(designs)('Columns of a DataTable in $id', (design) => {
     }
   });
 
+  test('end a status that is too long with a sign that there is more', async () => {
+    const words = 'Zahlungserinnerung offen';
+    const own = [
+      columns[0]!,
+      text('plan', 'Status', { size: 120, cell: () => <StatusIcon status="late">{words}</StatusIcon> }),
+      columns[1]!,
+    ];
+    await renderIn(design, inBox({ columns: own }));
+    const label = slots('status-icon-label')[0]!;
+    const cell = label.closest('td')!.getBoundingClientRect();
+    expect(label.textContent).toBe(words);
+    expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+    expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+    expect(getComputedStyle(label).overflowX).not.toBe('visible');
+    expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(cell.right);
+  });
+
+  test('have one button for the order of blocks, in one line', async () => {
+    const onSortChange = vi.fn();
+    const screen = await renderIn(design, inBox({ columns: many, defaultSort: null, onSortChange }, 340));
+    await expect.poll(() => slots('table-sort')).toHaveLength(1);
+    const [button] = slots('table-sort');
+    expect(slot('table-head').getBoundingClientRect().height).toBeLessThan(button!.getBoundingClientRect().height + 30);
+    // Each column keeps its own name, for people who hear the value below it.
+    await expect.element(screen.getByRole('columnheader', { name: 'Customer', exact: true })).toBeInTheDocument();
+    await userEvent.click(button!);
+    await screen.getByRole('menuitemradio', { name: 'City' }).click();
+    expect(onSortChange).toHaveBeenLastCalledWith({ column: 'city', direction: 'ascending' });
+    expect(button!.textContent).toBe('Order by: City');
+    await userEvent.click(button!);
+    await screen.getByRole('menuitem', { name: 'Sort descending' }).click();
+    expect(onSortChange).toHaveBeenLastCalledWith({ column: 'city', direction: 'descending' });
+    await expect.element(screen.getByRole('columnheader', { name: 'City' })).toHaveAttribute('aria-sort', 'descending');
+  });
+
   test('become lines of a block on a phone, without the ones that say so', async () => {
     const long = 'Donaudampfschifffahrtsgesellschaft Veldhaven';
     const own: readonly DataTableColumn<Person>[] = [

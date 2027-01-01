@@ -807,6 +807,7 @@ export function DataTable<Row>({
       table
     );
   const hasAll = total === undefined || total === rows.length;
+  const sortable = shown.filter((column) => column.sortBy);
   const hasFooter = shown.some(({ footer }) => footer) && lines.length > 0;
 
   // On the box around the table nobody would hear it.
@@ -898,6 +899,7 @@ export function DataTable<Row>({
                     isFirst={index === 0}
                     isLast={index === shown.length - 1}
                     isName={column === nameColumn}
+                    orders={isBlocks ? (column === nameColumn ? sortable : null) : undefined}
                     sort={sort}
                     actions={columnActions}
                     dragging={isBlocks ? null : dragging}

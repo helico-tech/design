@@ -9,7 +9,7 @@ import { dragProps, type DragLines } from '../core/use-drag-lines';
 import { useHydrated } from '../core/use-hydrated';
 import { useDesign } from '../design/provider';
 import { Icon } from '../icons/icon';
-import { Menu, MenuItem, MenuSeparator } from '../menu/menu';
+import { Menu, MenuItem, MenuRadioGroup, MenuRadioItem, MenuSeparator } from '../menu/menu';
 import type { TableSort } from '../table/table';
 import { type DataTableColumn, defaultMinColumnSize, maxColumnSize } from './columns';
 import { frozenProps } from './data-table-row';
@@ -33,6 +33,11 @@ interface ColumnHeadProps<Row> {
   isFirst: boolean;
   isLast: boolean;
   isName: boolean;
+  /**
+   * On a phone, where the names of the columns are not above them: all that people can sort by, for the column with the name of
+   * the row. `null` for the other columns there.
+   */
+  orders?: readonly Pick<DataTableColumn<Row>, 'header' | 'id'>[] | null;
   sort: TableSort | null;
   actions: ColumnActions;
   /** `null` where the columns do not stand beside each other. */
@@ -50,6 +55,7 @@ export function ColumnHead<Row>({
   isFirst,
   isLast,
   isName,
+  orders,
   sort,
   actions,
   dragging,
@@ -58,7 +64,7 @@ export function ColumnHead<Row>({
   const hydrated = useHydrated();
   const { id, header, minSize = defaultMinColumnSize } = column;
   const direction = sort?.column === id ? sort.direction : undefined;
-  const canSort = column.sortBy !== undefined;
+  const canSort = column.sortBy !== undefined && orders === undefined;
   const cellRef = React.useRef<HTMLTableCellElement>(null);
   const buttonRef = React.useRef<HTMLButtonElement>(null);
   const wordsRef = React.useRef<HTMLSpanElement>(null);
@@ -84,6 +90,8 @@ export function ColumnHead<Row>({
       role="columnheader"
       scope="col"
       aria-sort={direction}
+      // The button in it says more than the name of this column.
+      aria-label={orders ? header : undefined}
       aria-colindex={cell + 1}
       data-slot="table-head-cell"
       data-align={column.align ?? 'start'}
@@ -107,6 +115,8 @@ export function ColumnHead<Row>({
             />
           </span>
         </button>
+      ) : orders && orders.length > 0 ? (
+        <OrderMenu orders={orders} sort={sort} onSort={actions.sort} />
       ) : (
         words
       )}
@@ -161,5 +171,51 @@ export function ColumnHead<Row>({
         focusable={false}
       />
     </th>
+  );
+}
+
+/** One button for all columns: their names take two lines of a phone, and the rows would begin below the middle of it. */
+function OrderMenu({
+  orders,
+  sort,
+  onSort,
+}: {
+  orders: readonly Pick<DataTableColumn<never>, 'header' | 'id'>[];
+  sort: TableSort | null;
+  onSort: (sort: TableSort) => void;
+}): React.ReactElement {
+  const { strings } = useDesign();
+  const own = orders.find(({ id }) => id === sort?.column);
+  const direction = own ? sort!.direction : 'ascending';
+  return (
+    <Menu
+      trigger={
+        <button type="button" data-slot="table-sort">
+          <span>{own ? `${strings.displayOrder}: ${own.header}` : strings.displayOrder}</span>
+          <span data-slot="table-sort-icon">
+            <Icon name={own ? (direction === 'ascending' ? 'sortAscending' : 'sortDescending') : 'sort'} />
+          </span>
+        </button>
+      }
+    >
+      <MenuRadioGroup
+        label={strings.displayOrder}
+        value={own?.id ?? ''}
+        onValueChange={(column) => onSort({ column, direction: 'ascending' })}
+      >
+        {orders.map(({ id, header }) => (
+          <MenuRadioItem key={id} value={id}>
+            {header}
+          </MenuRadioItem>
+        ))}
+      </MenuRadioGroup>
+      {own ? (
+        <>
+          <MenuSeparator />
+          <MenuItem onClick={() => onSort({ column: own.id, direction: 'ascending' })}>{strings.sortUp}</MenuItem>
+          <MenuItem onClick={() => onSort({ column: own.id, direction: 'descending' })}>{strings.sortDown}</MenuItem>
+        </>
+      ) : null}
+    </Menu>
   );
 }

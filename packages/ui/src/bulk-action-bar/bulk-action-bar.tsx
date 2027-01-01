@@ -69,7 +69,7 @@ function Bar({
         <AllButton onClick={onSelectAll}>{fill(strings.selectEverything, { count: format(total) })}</AllButton>
       ) : null}
       <div data-slot="bulk-action-bar-actions">
-        <Toolbar label={words} size="sm">
+        <Toolbar label={words} size="sm" display="label">
           {children}
         </Toolbar>
       </div>

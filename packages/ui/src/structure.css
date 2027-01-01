@@ -3318,6 +3318,11 @@
         grid-column: 1;
       }
 
+      /* The arrow stands behind each name, also of numbers, or it seems to be of the name before it. */
+      & [data-slot='table-sort'] {
+        flex-direction: row;
+      }
+
       & :is([data-slot='table-link'], [data-slot='table-sort']) {
         display: inline-flex;
         align-items: center;
@@ -3400,6 +3405,12 @@
       &:has(> [data-slot='data-table-editor']) {
         overflow: visible;
       }
+    }
+
+    /* As a status is one box too. Only at its end, because a design may draw a line below the words. */
+    [data-slot='status-icon-label'] {
+      overflow-x: clip;
+      text-overflow: ellipsis;
     }
 
     /* A button is one box, and where it does not fit the browser writes only "...". So it is cut off inside. */

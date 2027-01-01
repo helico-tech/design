@@ -39,11 +39,10 @@ export const cellwork: DesignDefinition = defineDesign({
         },
         pageHeader: {
           rows: [
-            { start: ['breadcrumbs'] },
-            { start: ['title'] },
+            // Five rows of two lines each would take the upper half of a phone.
+            { start: ['breadcrumbs'], end: ['search'] },
+            { start: ['title'], end: ['actions'] },
             { start: ['views'], end: ['viewActions'] },
-            { start: ['actions'] },
-            { start: ['search'] },
           ],
           controlSize: 'md',
           toolbarDisplay: 'label',

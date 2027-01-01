@@ -49,6 +49,32 @@ describe.each(designs)('BulkActionBar in $id', (design) => {
     await expect.poll(() => document.activeElement).toBe(screen.getByRole('button', { name: 'Before' }).element());
   });
 
+  test('its actions have words, and what has no room for them is in the menu', async () => {
+    await page.viewport(1000, 600);
+    const names = ['Block', 'Let them book again', 'Delete'];
+    const screen = await renderAgainIn(design, <div />);
+    for (const placement of ['floating', 'inline'] as const) {
+      const actions = names.map((name) => (
+        <ToolbarButton key={name} icon={<svg viewBox="0 0 9 9" />}>
+          {name}
+        </ToolbarButton>
+      ));
+      /* oxlint-disable no-await-in-loop -- The same page, in another size. */
+      await page.viewport(1000, 600);
+      await screen.rerender(<Bar placement={placement}>{actions}</Bar>);
+      await settleSize();
+      const shown = (): string[] =>
+        [...slot('bulk-action-bar-actions').querySelectorAll('button')]
+          .filter((button) => button.checkVisibility({ visibilityProperty: true }))
+          .map((button) => button.textContent ?? '');
+      expect(shown(), placement).toEqual(expect.arrayContaining(names));
+      await page.viewport(390, 600);
+      await settleSize();
+      expect(slot('bulk-action-bar').scrollWidth).toBeLessThanOrEqual(slot('bulk-action-bar').clientWidth);
+      /* oxlint-enable no-await-in-loop */
+    }
+  });
+
   test('what a filter hides is never "all" of what shows', async () => {
     const hidden = { selection: only('a', 'b', 'c'), elsewhere: 1 };
     const screen = await renderAgainIn(design, <Bar {...hidden} total={2} />);
