@@ -67,7 +67,20 @@ export function Menu({
 }: MenuProps): React.ReactElement {
   const button = React.useRef<HTMLButtonElement>(null);
   return (
-    <BaseMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange && ((next) => onOpenChange(next))}>
+    <BaseMenu.Root
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={(next, details) => {
+        // A mouse opens and closes it when the button goes down. Safari leaves `pointerdown` out of the first press after a
+        // drag, and Base UI then takes the click of that press for a second one. A click of the keyboard has no `detail`.
+        const { event, reason } = details;
+        if (!next && reason === 'trigger-press' && event.type === 'click' && (event as MouseEvent).detail > 0) {
+          details.cancel();
+          return;
+        }
+        onOpenChange?.(next);
+      }}
+    >
       <BaseMenu.Trigger ref={button} render={trigger} />
       <MenuLayer opener={button} side={side} align={align} sideOffset={4}>
         {children}
