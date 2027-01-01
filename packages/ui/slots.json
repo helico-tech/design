@@ -1287,6 +1287,42 @@
       ]
     },
     {
+      "name": "floating-panel",
+      "slots": [
+        "floating-panel",
+        "floating-panel-header",
+        "floating-panel-title",
+        "floating-panel-move",
+        "floating-panel-minimize",
+        "floating-panel-close",
+        "floating-panel-body",
+        "floating-panel-resize"
+      ],
+      "axes": {
+        "anchor": [
+          "window",
+          "element",
+          "selection"
+        ],
+        "size": [
+          "md",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "dragging",
+        "focus"
+      ],
+      "attributes": {
+        "minimized": [],
+        "sized": []
+      },
+      "optional": [
+        "sized"
+      ]
+    },
+    {
       "name": "focus-shell",
       "slots": [
         "focus-shell",
@@ -1841,6 +1877,31 @@
       },
       "optional": [
         "labelled"
+      ]
+    },
+    {
+      "name": "nav-rail",
+      "slots": [
+        "nav-rail",
+        "nav-rail-list",
+        "nav-rail-item",
+        "nav-rail-icon",
+        "nav-rail-label",
+        "nav-rail-count",
+        "nav-rail-more"
+      ],
+      "axes": {
+        "side": [
+          "start",
+          "end",
+          "bottom"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected"
       ]
     },
     {
@@ -3143,6 +3204,30 @@
         "sorted",
         "pressable"
       ]
+    },
+    {
+      "name": "table-of-contents",
+      "slots": [
+        "table-of-contents",
+        "table-of-contents-list",
+        "table-of-contents-item",
+        "table-of-contents-link"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "focus",
+        "selected"
+      ],
+      "attributes": {
+        "level": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      }
     },
     {
       "name": "tabs",

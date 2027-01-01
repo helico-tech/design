@@ -42,6 +42,7 @@
 @import './field-frame.css';
 @import './fieldset.css';
 @import './filter-bar.css';
+@import './floating-panel.css';
 @import './focus-shell.css';
 @import './form-section.css';
 @import './formatted-number.css';
@@ -64,6 +65,7 @@
 @import './list.css';
 @import './menu.css';
 @import './meter.css';
+@import './nav-rail.css';
 @import './number-field.css';
 @import './option-list.css';
 @import './overflow-list.css';
@@ -101,6 +103,7 @@
 @import './status-icon.css';
 @import './steps.css';
 @import './switch.css';
+@import './table-of-contents.css';
 @import './table.css';
 @import './tabs.css';
 @import './tag.css';

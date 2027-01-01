@@ -36,6 +36,7 @@
 @import './facet-list.css';
 @import './field-array.css';
 @import './filter-bar.css';
+@import './floating-panel.css';
 @import './formatted-number.css';
 @import './funnel-chart.css';
 @import './grid.css';
@@ -53,6 +54,7 @@
 @import './link.css';
 @import './list.css';
 @import './meter.css';
+@import './nav-rail.css';
 @import './option-list.css';
 @import './overflow-list.css';
 @import './pagination.css';
@@ -83,6 +85,7 @@
 @import './status-grid.css';
 @import './status-icon.css';
 @import './steps.css';
+@import './table-of-contents.css';
 @import './table.css';
 @import './tabs.css';
 @import './tag.css';
