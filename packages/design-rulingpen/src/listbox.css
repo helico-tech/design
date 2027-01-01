@@ -1,8 +1,162 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A list on the sheet in a thin box. What is chosen has the hatch of everything that is chosen. */
     [data-slot='listbox'] {
+      --_line: var(--ui-color-border-control);
+
+      border: 1px solid var(--_line);
+
+      &[data-frame='plain'] {
+        border-color: transparent;
+      }
+
+      &[data-invalid] {
+        border: var(--rp-line-strong) solid var(--rp-pencil);
+      }
+
+      &[data-disabled] {
+        border: 1px dashed var(--rp-line-off);
+        color: var(--ui-color-text-disabled);
+
+        [data-slot='option-group-label'] {
+          color: inherit;
+        }
+
+        &[data-frame='plain'] {
+          border-color: transparent;
+        }
+      }
+
+      /* Fixed: only the ruled lines that it stands between. */
+      &[data-readonly] {
+        border-color: transparent;
+        border-block-color: var(--rp-line-field);
+      }
+
+      [data-slot='option-list'] {
+        outline: none;
+
+        &:focus-visible {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+      }
+
+      [data-slot='option'] {
+        outline-color: transparent;
+
+        &:is(:hover, [data-look='hover']):not([data-disabled]) {
+          background: var(--ui-color-hover);
+        }
+
+        &[data-selected]::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          inline-size: var(--rp-strip);
+          border-inline-end: 1px solid;
+          background: var(--rp-hatch);
+          color: var(--ui-color-border-control);
+          content: '';
+        }
+
+        &[data-selected][data-disabled]::before {
+          color: var(--rp-line-off);
+        }
+
+        /* Two that are chosen after each other keep a little paper between them. */
+        &[data-selected]::before {
+          inset-block: 1px;
+        }
+
+        /* The row people are on: a thin box, and a thick one when the keys go there. */
+        &[data-highlighted]:not([data-selected])::before {
+          display: none;
+        }
+
+        &[data-highlighted] {
+          outline: 1px solid var(--ui-color-border-control);
+          outline-offset: -1px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+      }
+    }
+
+    /* @unstyled listbox hover: the row under the pointer says it */
+    /* In a field the box begins below the name in its edge. */
+    [data-slot='field'][data-orientation='vertical'][data-appearance='form']
+      > [data-slot='field-control']
+      > [data-slot='listbox'][data-frame='box'] {
+      padding-block-start: 8px;
+    }
+
+    [data-slot='listbox-line'][data-divided] {
+      margin-block-start: var(--ui-space-xs);
+      padding-block-start: var(--ui-space-xs);
+      border-block-start: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='listbox-search'] {
+      border-block-end: 1px solid var(--ui-color-separator);
+
+      /* The line below it is its box. */
+      > [data-slot='field-frame'] {
+        border-color: transparent;
+
+        &:is(:focus-within, [data-look='focus']) {
+          outline-offset: -3px;
+
+          &::after {
+            display: none;
+          }
+        }
+      }
+    }
+
+    [data-slot='listbox-footer'] {
+      padding: 8px 12px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='listbox-search'] > [data-slot='field-frame']:not(:focus-within, [data-look='focus']) {
+        border-color: Canvas;
+      }
+
+      [data-slot='listbox'] {
+        &[data-frame='plain']:not([data-invalid], [data-readonly]) {
+          border-color: Canvas;
+        }
+
+        &[data-readonly] {
+          border-inline-color: Canvas;
+        }
+
+        &[data-invalid] {
+          border-width: 3px;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+
+        [data-slot='option']:is(:hover, [data-look='hover']):not([data-highlighted], [data-disabled]) {
+          outline: 1px solid;
+          outline-offset: -1px;
+        }
+
+        [data-slot='option']:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid CanvasText;
+        }
+      }
     }
   }
 }
