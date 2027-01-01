@@ -167,6 +167,9 @@ export function Listbox<Value extends string = string>({
     keys,
     multiple ? 'multiple' : 'single',
   );
+  // The same list as long as the same options are in it: for Base UI another one is a change, which takes messages away.
+  const sent = JSON.stringify(value);
+  const several = React.useMemo(() => JSON.parse(sent) as Value[], [sent]);
   const canChoose = !disabled && !readOnly;
   const firstChosen = lines.findIndex(({ option }) => hasId(chosen, option.value));
 
@@ -250,7 +253,7 @@ export function Listbox<Value extends string = string>({
     <BaseSelect.Root<Value, boolean>
       open={false}
       multiple={multiple !== false}
-      value={multiple ? [...value] : (value[0] ?? null)}
+      value={multiple ? several : (value[0] ?? null)}
       name={name}
       disabled={disabled}
       readOnly={readOnly}

@@ -139,7 +139,9 @@ export function TagInput({
   const options = flatOptions(entries);
   const isFull = tags.length >= maxTags;
   const open = wanted && options.length > 0 && !isFull;
-  const selected = tags.map((tag) => ({ value: tag, label: labelOf(tag) }));
+  // The same list as long as it says the same: for Base UI another one is a change, which takes messages away.
+  const shown = JSON.stringify(tags.map((tag) => ({ value: tag, label: labelOf(tag) })));
+  const selected = React.useMemo(() => JSON.parse(shown) as { value: string; label: string }[], [shown]);
 
   // One line for each reason, with all tags that have it.
   const wrong = new Map<string, string[]>();
