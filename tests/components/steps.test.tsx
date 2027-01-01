@@ -12,6 +12,32 @@ const steps: readonly Step[] = [
 ];
 
 describe.each(designs)('Steps in $id', (design) => {
+  test('keeps focus on a newly current step and describes its state', async () => {
+    const change = vi.fn();
+    const view = (current: string) => (
+      <Steps
+        current={current}
+        onStepChange={change}
+        steps={[
+          { id: 'one', label: 'One', complete: true, interactive: current === 'two' },
+          { id: 'two', label: 'Two', invalid: true },
+        ]}
+      />
+    );
+    const screen = await renderAgainIn(design, view('two'));
+    const one = screen.getByRole('button', { name: /One/ });
+    (one.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    await screen.rerender(view('one'));
+    await expect.element(one).toHaveFocus();
+    await expect.element(one).toHaveAccessibleDescription('Complete');
+    expect(screen.getByText('Two', { exact: true }).last().element().parentElement).toHaveAttribute(
+      'aria-description',
+      'Has errors',
+    );
+    await userEvent.keyboard('{Enter}');
+    expect(change).toHaveBeenCalledExactlyOnceWith('one');
+  });
   test('summarizes the current step on a phone and allows only reachable steps', async () => {
     await page.viewport(320, 600);
     const screen = await renderIn(design, <Steps steps={steps} />, { direction: 'rtl' });

@@ -10,6 +10,25 @@ function Crossing({ read }: { read: () => string }): React.ReactElement {
 }
 
 describe.each(designs)('AsyncBoundary in $id', (design) => {
+  test('does not change its announcement for a refresh shorter than the delay', async () => {
+    const view = (status: AsyncStatus) => (
+      <AsyncBoundary status={status} delay={10000}>
+        Crossings
+      </AsyncBoundary>
+    );
+    const screen = await renderAgainIn(design, view('ready'));
+    const status = screen.getByRole('status').element();
+    const changes: MutationRecord[] = [];
+    const observer = new MutationObserver((records) => changes.push(...records));
+    observer.observe(status, { childList: true, characterData: true, subtree: true });
+    try {
+      await screen.rerender(view('refreshing'));
+      await screen.rerender(view('ready'));
+      expect(changes).toHaveLength(0);
+    } finally {
+      observer.disconnect();
+    }
+  });
   test('keeps an existing field and its focus while refreshing, then describes stale data', async () => {
     await page.viewport(320, 620);
     const view = (status: AsyncStatus): React.ReactElement => (
