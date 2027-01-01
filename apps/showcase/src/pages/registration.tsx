@@ -2,6 +2,7 @@ import {
   Autocomplete,
   Banner,
   Button,
+  ButtonLink,
   Card,
   Container,
   DescriptionList,
@@ -344,6 +345,13 @@ export default function Registration(): React.ReactElement {
   return (
     <SiteShell
       brand={{ name: forum.name }}
+      actions={
+        draft.confirmed ? undefined : (
+          <ButtonLink href="#booking-summary" variant="ghost">
+            Booking summary
+          </ButtonLink>
+        )
+      }
       note="Showcase only. Use example details; no real bookings or payments are taken."
     >
       <Container width="page">
@@ -428,7 +436,7 @@ export default function Registration(): React.ReactElement {
                     </Stack>
                   </Stack>
                 </Form>
-                <Card title="Booking summary" variant="sunken">
+                <Card title="Booking summary" id="booking-summary" tabIndex={-1} variant="sunken">
                   <DescriptionList
                     items={[
                       { label: 'Event', value: forum.name },
