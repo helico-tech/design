@@ -10,6 +10,25 @@ function Crossing({ read }: { read: () => string }): React.ReactElement {
 }
 
 describe.each(designs)('AsyncBoundary in $id', (design) => {
+  test('a narrow refresh leaves room for the note without moving or covering existing content', async () => {
+    const view = (status: AsyncStatus) => (
+      <div style={{ width: 125 }}>
+        <AsyncBoundary delay={0} status={status}>
+          <TextField aria-label="Crossing" />
+        </AsyncBoundary>
+        <TextField aria-label="Next" />
+      </div>
+    );
+    const screen = await renderAgainIn(design, view('ready'), { strings: { loading: 'Loading available crossings' } });
+    const field = screen.getByRole('textbox', { name: 'Crossing' }).element();
+    const next = screen.getByRole('textbox', { name: 'Next' }).element();
+    const before = [field.getBoundingClientRect().top, next.getBoundingClientRect().top];
+    await screen.rerender(view('refreshing'));
+    const note = slot('async-boundary-refreshing');
+    expect(note.getBoundingClientRect().top).toBeGreaterThanOrEqual(field.getBoundingClientRect().bottom - 0.5);
+    expect(note.getBoundingClientRect().bottom).toBeLessThanOrEqual(next.getBoundingClientRect().top + 0.5);
+    expect([field.getBoundingClientRect().top, next.getBoundingClientRect().top]).toEqual(before);
+  });
   test('does not change its announcement for a refresh shorter than the delay', async () => {
     const view = (status: AsyncStatus) => (
       <AsyncBoundary status={status} delay={10000}>

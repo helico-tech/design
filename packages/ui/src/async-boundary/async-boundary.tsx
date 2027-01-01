@@ -132,11 +132,9 @@ function BoundaryContent({
           children
         )}
       </div>
-      {status === 'refreshing' && loading ? (
-        <span data-slot="async-boundary-refreshing" aria-hidden="true">
-          {strings.loading}
-        </span>
-      ) : null}
+      <span data-slot="async-boundary-refreshing" aria-hidden="true">
+        {strings.loading}
+      </span>
       {status === 'stale' ? (
         <div data-slot="async-boundary-stale">
           {strings.asyncStale}

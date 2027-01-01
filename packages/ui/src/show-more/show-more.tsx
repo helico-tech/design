@@ -38,6 +38,34 @@ export type ShowMoreProps = ShowMoreControl &
 // Rich text can also contain native disclosures and app-supplied tab stops.
 const richStops = `${tabStops}, :is(summary, audio[controls], video[controls], iframe, [contenteditable]:not([contenteditable="false"]), [tabindex]):not([tabindex^="-"], [inert], [inert] *)`;
 
+/** Text rectangles reflect each descendant's font and line height, unlike the preview's own 1lh. */
+function richLineLimit(content: HTMLElement, count: number): number | undefined {
+  const walker = content.ownerDocument.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+  const range = content.ownerDocument.createRange();
+  const fragments: DOMRect[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim()) continue;
+    range.selectNodeContents(node);
+    fragments.push(...[...range.getClientRects()].filter((rect) => rect.width && rect.height));
+  }
+  if (!fragments.length) return undefined;
+  const lines: { top: number; bottom: number; center: number }[] = [];
+  for (const rect of fragments.toSorted((a, b) => a.top + a.bottom - b.top - b.bottom)) {
+    const center = (rect.top + rect.bottom) / 2;
+    const line = lines.at(-1);
+    if (line && center < line.bottom && line.center > rect.top) {
+      line.top = Math.min(line.top, rect.top);
+      line.bottom = Math.max(line.bottom, rect.bottom);
+    } else {
+      lines.push({ top: rect.top, bottom: rect.bottom, center });
+    }
+  }
+  const last = lines[count - 1];
+  const next = lines[count];
+  if (!last || !next) return Infinity;
+  return last.bottom <= next.top ? last.bottom : (last.bottom + next.top) / 2;
+}
+
 /** A preview followed by a disclosure. A closed plain-text remainder is searchable where the browser supports it. */
 export function ShowMore({
   children,
@@ -85,8 +113,14 @@ export function ShowMore({
       const frameTop = frame.getBoundingClientRect().top;
       const limit = Number.parseFloat(getComputedStyle(frame, '::before').blockSize);
       if (!frame.getClientRects().length || !Number.isFinite(limit)) return;
-      const bottom = frameTop + limit + 0.5;
-      const clipped = content.getBoundingClientRect().bottom > bottom;
+      const lineBottom = lines === undefined ? undefined : richLineLimit(content, Math.max(1, Math.floor(lines)));
+      const height =
+        lineBottom === Infinity
+          ? content.getBoundingClientRect().height
+          : Math.max(0, (lineBottom ?? frameTop + limit) - frameTop);
+      if (lines !== undefined) frame.style.setProperty('--ui-rich-preview-height', `${height}px`);
+      const bottom = frameTop + height + 0.5;
+      const clipped = lineBottom !== Infinity && content.getBoundingClientRect().bottom > bottom;
       setRichClipped(clipped);
       if (clipped && !expanded) {
         for (const part of content.querySelectorAll<HTMLElement>(richStops)) {
@@ -111,11 +145,12 @@ export function ShowMore({
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['href', 'tabindex', 'disabled', 'hidden'],
+      attributeFilter: ['href', 'tabindex', 'disabled', 'hidden', 'class', 'style', 'open'],
     });
     return () => {
       observer.disconnect();
       mutations.disconnect();
+      frame.style.removeProperty('--ui-rich-preview-height');
       for (const part of hidden) part.inert = false;
     };
   }, [rich, expanded, preview.ref, children, maxHeight, lines]);
@@ -173,6 +208,12 @@ export function ShowMore({
       <span data-slot="show-more-collapse">{strings.showLess}</span>
     </BaseCollapsible.Trigger>
   ) : null;
+  const panel =
+    !rich && toggles ? (
+      <BaseCollapsible.Panel hiddenUntilFound data-slot="show-more-panel">
+        <div data-slot="show-more-content">{bySize ? children : items.slice(visible)}</div>
+      </BaseCollapsible.Panel>
+    ) : null;
   return (
     <BaseCollapsible.Root
       {...props}
@@ -203,12 +244,9 @@ export function ShowMore({
           items.slice(0, visible)
         )}
       </div>
+      {plain ? panel : null}
       {button}
-      {!rich && toggles ? (
-        <BaseCollapsible.Panel hiddenUntilFound data-slot="show-more-panel">
-          <div data-slot="show-more-content">{bySize ? children : items.slice(visible)}</div>
-        </BaseCollapsible.Panel>
-      ) : null}
+      {plain ? null : panel}
     </BaseCollapsible.Root>
   );
 }

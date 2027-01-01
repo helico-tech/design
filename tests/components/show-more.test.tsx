@@ -5,6 +5,46 @@ import { designs } from '../support/designs';
 import { isShown, pressTab, renderAgainIn, renderIn, settleSize, slot } from '../support/render';
 
 describe.each(designs)('ShowMore in $id', (design) => {
+  test('puts opened plain text before the focused Show less button', async () => {
+    const words = 'Sundholm is across the sound. '.repeat(16);
+    const screen = await renderIn(design, <ShowMore lines={1}>{words}</ShowMore>);
+    const more = screen.getByRole('button', { name: 'Show more' });
+    (more.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    const less = screen.getByRole('button', { name: 'Show less' });
+    await expect.element(less).toHaveFocus();
+    const text = slot('show-more-panel');
+    expect(text.compareDocumentPosition(less.element()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(text.getBoundingClientRect().bottom).toBeLessThanOrEqual(less.element().getBoundingClientRect().top + 1);
+    await userEvent.keyboard('{Enter}');
+    await expect.element(more).toHaveFocus();
+  });
+
+  test.each([20, 40])('fits whole rich lines independently of the preview line height (%i px)', async (lineHeight) => {
+    await renderIn(
+      design,
+      <div style={{ width: 260 }}>
+        <ShowMore lines={2}>
+          <p style={{ margin: 0, fontFamily: 'monospace', fontSize: lineHeight * 0.65, lineHeight: `${lineHeight}px` }}>
+            First line
+            <br />
+            Second line
+            <br />
+            Third line
+          </p>
+        </ShowMore>
+      </div>,
+    );
+    const preview = slot('show-more-preview');
+    const words = preview.querySelector('p')!;
+    const range = document.createRange();
+    const textBounds = (index: number): DOMRect => {
+      range.selectNode(words.childNodes[index]!);
+      return range.getBoundingClientRect();
+    };
+    await expect.poll(() => preview.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(textBounds(2).bottom - 0.5);
+    expect(preview.getBoundingClientRect().bottom).toBeLessThanOrEqual(textBounds(4).top + 0.5);
+  });
   test.each(['Short', <p key="short">Short</p>])(
     'omits the toggle when initially open and nothing is clipped (%s)',
     async (children) => {

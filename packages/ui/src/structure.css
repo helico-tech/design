@@ -108,8 +108,14 @@
     position: relative;
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
     min-inline-size: 0;
+  }
+
+  [data-slot='overflow-list-popup'] > ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
   [data-slot='overflow-list-item'] {
@@ -185,6 +191,10 @@
     }
   }
 
+  [data-slot='show-more'][data-rich][data-unit='lines'] > [data-slot='show-more-preview'] {
+    max-block-size: var(--ui-rich-preview-height, var(--_preview-limit));
+  }
+
   [data-slot='show-more'][data-rich][data-open] > [data-slot='show-more-preview'] {
     max-block-size: none;
   }
@@ -196,6 +206,17 @@
   [data-slot='show-more-trigger']:not([data-panel-open]) > [data-slot='show-more-collapse'],
   [data-slot='show-more-trigger'][data-panel-open] > [data-slot='show-more-expand'] {
     display: none;
+  }
+
+  [data-slot='async-boundary-refreshing'] {
+    position: static;
+    display: block;
+    overflow-wrap: anywhere;
+    visibility: hidden;
+  }
+
+  [data-slot='async-boundary'][data-status='refreshing'][data-loading] > [data-slot='async-boundary-refreshing'] {
+    visibility: visible;
   }
 
   [data-slot='shortcut-sheet-row'],
@@ -683,8 +704,12 @@
     }
   }
 
-  [data-slot='field-frame']:has(> [data-slot='input-group-addon'][data-placement='block']) {
+  [data-slot='field-frame']:not([data-kind='area']):has(> [data-slot='input-group-addon'][data-placement='block']) {
     flex-wrap: wrap;
+  }
+
+  [data-slot='field-frame'][data-kind='area'] > [data-slot='input-group-addon'][data-placement='block'] {
+    flex: none;
   }
 
   /* On a phone the words may not take the room of what people type. */

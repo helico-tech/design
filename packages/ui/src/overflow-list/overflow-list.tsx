@@ -63,9 +63,19 @@ export function OverflowList<Item>({
       const more = parts.find((part) => part.dataset.slot === 'overflow-list-more');
       const entries = parts.filter((part) => part !== more);
       const limit = Math.max(1, Math.floor(maxRows));
-      const fits = (): boolean =>
-        new Set(parts.filter((part) => !part.hasAttribute('data-offstage')).map((part) => part.offsetTop)).size <=
-        limit;
+      const fits = (): boolean => {
+        let rows = 0;
+        let center = -Infinity;
+        for (const part of parts) {
+          if (part.hasAttribute('data-offstage')) continue;
+          const { top, height } = part.getBoundingClientRect();
+          const next = top + height / 2;
+          if (Math.abs(next - center) <= 1) continue;
+          if (++rows > limit) return false;
+          center = next;
+        }
+        return true;
+      };
       if (!more || fits()) {
         const focus = fittingFocus.current;
         if (more?.contains(focus) || popup.current?.contains(focus)) {
