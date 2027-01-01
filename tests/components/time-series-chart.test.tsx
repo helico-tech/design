@@ -301,6 +301,57 @@ describe('TimeSeriesChart', () => {
     },
   );
 
+  test('the axis is about the values that show, and not about an old peak', async () => {
+    const values = [1000, 900, 10, 12, 16, 11, 13, 12, 14, 900, 10, 10];
+    const chart = (type: 'bar' | 'line', props: Partial<TimeSeriesChartProps> = {}): React.ReactElement => (
+      <Chart from={times[2]} to={times[8]} series={[{ id: 'a', label: 'A', type, values }]} {...props} />
+    );
+    const most = (): number =>
+      Math.max(
+        ...[...document.querySelectorAll('[data-axis="y"] > [data-slot="chart-axis-label"]')].map((tick) =>
+          Number(tick.textContent!.replaceAll(/[^\d.-]/g, '')),
+        ),
+      );
+    const screen = await renderAgainIn(one, chart('line'), utc);
+    await expect.poll(most).toBeLessThanOrEqual(20);
+    // Half of the bar at the edge shows.
+    await screen.rerender(chart('bar', { to: times[8]! + hour }));
+    await expect.poll(most).toBeGreaterThanOrEqual(900);
+    // Between two values only the line between them shows.
+    await screen.rerender(chart('line', { from: times[3]! + 60_000, to: times[4]! - 60_000 }));
+    await expect.poll(most).toBeGreaterThanOrEqual(16);
+    await expect.poll(most).toBeLessThanOrEqual(20);
+  });
+
+  test('a part of bars ends where the last one ends, and covers it', async () => {
+    const choose = vi.fn();
+    const series = [{ id: 'a', label: 'A', type: 'bar' as const, values: [1, 2, 3, 4] }];
+    const own = { times: times.slice(0, 4), series, onRangeChange: choose };
+    const screen = await renderAgainIn(one, <Chart {...own} />, utc);
+    slot('chart-plot').focus();
+    await userEvent.keyboard('{Home}{Shift>}{ArrowRight}{ArrowRight}{/Shift}{Enter}');
+    expect(choose).toHaveBeenCalledExactlyOnceWith([times[0], times[3]]);
+    await screen.rerender(<Chart {...own} range={[times[0]!, times[3]!]} />);
+    await vi.waitFor(() => {
+      const [range, bars] = [box(slot('chart-range')), slots('time-series-bar').map(box)];
+      expect(range.left).toBeLessThanOrEqual(bars[0]!.left);
+      expect(range.right).toBeGreaterThanOrEqual(bars[2]!.right);
+      expect(range.right).toBeLessThanOrEqual(bars[3]!.left);
+    });
+    await userEvent.keyboard('{Escape}{Escape}');
+    await screen.rerender(<Chart {...own} range={null} />);
+    expect(slot('chart-range').hidden).toBe(true);
+  });
+
+  test('without one value there is no data', async () => {
+    const empty = { id: 'a', label: 'A', values: times.map(() => null) };
+    const screen = await renderAgainIn(one, <Chart series={[empty]} />, utc);
+    expect(slot('chart').dataset['status']).toBe('empty');
+    await expect.element(screen.getByText('No data')).toBeVisible();
+    await screen.rerender(<Chart series={[empty, { id: 'b', label: 'B', values: numbers }]} />);
+    expect(slot('chart').dataset['status']).toBe('ready');
+  });
+
   test('the keys, the pointer and the table stay in the part that shows', async () => {
     const all = numbers.map((value) => value ?? 1);
     const screen = await renderIn(
@@ -478,7 +529,7 @@ describe('TimeSeriesChart', () => {
       // oxlint-disable-next-line no-await-in-loop -- One after the other in the same page.
       await screen.rerender(<Chart series={[{ id: 'a', label: 'A', values: times.map(() => value) }]} />);
       expect(slots('time-series-line')).toHaveLength(value === null ? 0 : 1);
-      expect(document.querySelector('[data-slot="chart-marks"]')!.innerHTML).not.toContain('NaN');
+      expect(slot('chart').innerHTML).not.toContain('NaN');
     }
   });
 });

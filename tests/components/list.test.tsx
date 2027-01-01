@@ -281,6 +281,75 @@ describe('List', () => {
     expect(focused()).toContain(customers[4]!.name);
   });
 
+  test('does not say how many there are when more can come and nobody knows how many', async () => {
+    const part = { items: customers.slice(0, 30), onMore: () => undefined };
+    const screen = await renderAgainIn(plain, list({ ...part, more: 'ready' }));
+    expect(slot('list').getAttribute('aria-rowcount')).toBe('-1');
+    await screen.rerender(list(part));
+    expect(slot('list').getAttribute('aria-rowcount')).toBe('30');
+  });
+
+  test('asks by itself only as long as rows come into view, and not into groups that are closed', async () => {
+    const onMore = vi.fn();
+    const groups = { of: ({ country }: Customer) => country, collapsible: true };
+    const show = (count: number, more: 'loading' | 'ready'): React.ReactElement =>
+      list({ items: customers.slice(0, count), groups, defaultOpen: nothing, more, onMore });
+    const screen = await renderAgainIn(plain, show(1000, 'ready'));
+    const names = slots('list-group').length;
+    for (const count of [1100, 1200, 1300]) {
+      // oxlint-disable-next-line no-await-in-loop -- One answer after the other.
+      await screen.rerender(show(count, 'loading'));
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await screen.rerender(show(count, 'ready'));
+    }
+    await settle();
+    expect(slots('list-group')).toHaveLength(names);
+    expect(onMore).toHaveBeenCalledOnce();
+    await screen.getByRole('button', { name: 'Load more' }).click();
+    expect(onMore).toHaveBeenCalledTimes(2);
+  });
+
+  test('keeps its rows and its place when it goes above 50 rows', async () => {
+    const show = (count: number): React.ReactElement =>
+      list({
+        items: customers.slice(0, count),
+        renderItem: ({ name, city }) => ({ title: name, description: city, actions: <input aria-label={name} /> }),
+      });
+    const screen = await renderAgainIn(plain, show(45));
+    await settleSize();
+    slot('list').scrollTop = 900;
+    await settle();
+    const [item, top] = [firstInView(), slot('list').scrollTop];
+    const before = item.getBoundingClientRect().top;
+    const input = item.querySelector('input')!;
+    input.focus();
+    await userEvent.keyboard('Hello');
+    await screen.rerender(show(200));
+    await settleSize();
+    expect(Math.abs(slot('list').scrollTop - top)).toBeLessThanOrEqual(2);
+    expect(item.isConnected).toBe(true);
+    expect(Math.abs(item.getBoundingClientRect().top - before)).toBeLessThanOrEqual(2);
+    expect(input.value).toBe('Hello');
+    expect(document.activeElement).toBe(input);
+  });
+
+  test('begins a range again after the app gave up the choice', async () => {
+    const onSelectionChange = vi.fn<(selection: IdSet) => void>();
+    const show = (selection: IdSet): React.ReactElement =>
+      list({ items: customers.slice(0, 9), selectionMode: 'multiple', selection, onSelectionChange });
+    const ids = (from: number, to: number): string[] => customers.slice(from, to).map(idOf);
+    const screen = await renderAgainIn(plain, show(nothing));
+    await userEvent.click(slots('list-item')[0]!);
+    await screen.rerender(show(onSelectionChange.mock.lastCall![0]));
+    await userEvent.click(slots('list-item')[3]!, { modifiers: ['Shift'] });
+    await screen.rerender(show(onSelectionChange.mock.lastCall![0]));
+    expect(chosen(onSelectionChange.mock.lastCall![0])).toEqual(ids(0, 4));
+    // The app keeps only the last one. What it took out may not come back.
+    await screen.rerender(show(only(customers[8]!.id)));
+    await userEvent.click(slots('list-item')[1]!, { modifiers: ['Shift'] });
+    expect(new Set(chosen(onSelectionChange.mock.lastCall![0]))).toEqual(new Set([...ids(0, 2), ...ids(8, 9)]));
+  });
+
   test('goes on at the next row when an action takes its row away', async () => {
     function Inbox(): React.ReactElement {
       const [items, setItems] = React.useState(customers.slice(0, 4));

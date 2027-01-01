@@ -126,6 +126,30 @@ describe.each(designs)('PanelGrid in $id', (design) => {
     expect(tell).toHaveBeenCalledOnce();
   });
 
+  test('a drop changes only the panel that people drag, also when the app changed the others', async () => {
+    tell.mockClear();
+    const third: PanelPlace = { id: 'c', column: 0, row: 8, width: 4, height: 2 };
+    const gone: PanelPlace = { id: 'gone', column: 0, row: 20, width: 3, height: 3 };
+    const board = (layout: readonly PanelPlace[]): React.ReactElement => (
+      <Board layout={layout}>
+        <Panel id="a" title="First" />
+        <Panel id="b" title="Second" />
+        {layout.some(({ id }) => id === 'c') ? <Panel id="c" title="Third" /> : null}
+      </Board>
+    );
+    const screen = await renderAgainIn(design, board(start));
+    const drag = dragFrom(slots('panel-handle')[0]!);
+    drag('down', 0);
+    drag('move', 75);
+    await vi.waitFor(() => expect(dragged()).toBe(1));
+    await screen.rerender(board([start[0]!, { ...start[1]!, row: 2, width: 5, height: 5 }, third, gone]));
+    expect(slots('panel')).toHaveLength(3);
+    drag('move', 150);
+    drag('up', 150);
+    expect(tell).toHaveBeenCalledOnce();
+    expect(last().toSorted()).toEqual(['a 2,0 6x2', 'b 6,2 5x5', 'c 0,2 4x2', 'gone 0,20 3x3']);
+  });
+
   test('a real mouse moves and sizes a panel by whole columns and rows', async () => {
     tell.mockClear();
     await renderIn(design, <Board />);

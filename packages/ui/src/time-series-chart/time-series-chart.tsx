@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { extentOf, lineBreak, nearestTo, pickPoints, piecesOf } from '../core/chart/reduce';
+import { extentOf, firstFrom, lineBreak, nearestTo, pickPoints, piecesOf } from '../core/chart/reduce';
 import { SeriesShape } from '../core/chart/shape';
 import { type StackedValues, stackValues } from '../core/chart/stack';
 import { useLocale } from '../core/locale';
@@ -39,8 +39,7 @@ export interface TimeMarker {
   tone?: (typeof timeSeriesChartSpec.attributes.tone)[number];
 }
 
-export interface TimeSeriesChartProps
-  extends ChartOptions, Pick<ChartFrameProps, 'onRangeChange' | 'onSelect' | 'range' | 'thresholds'> {
+export interface TimeSeriesChartProps extends ChartOptions, Pick<ChartFrameProps, 'onSelect' | 'thresholds'> {
   /** In milliseconds, going up. All series share them. */
   times?: ArrayLike<number>;
   /** At most six. More nobody can tell apart: add the rest up as "Other", or make more charts. */
@@ -55,7 +54,17 @@ export interface TimeSeriesChartProps
   /** What the axis shows. Without it all times. */
   from?: number;
   to?: number;
-  /** The ends of the value axis. Areas and bars always have zero in it, or their size would say something untrue. */
+  /**
+   * The part of time that the app shows as chosen. Between lines and areas both ends are times of values. With bars `to` is
+   * the end of the last one: its time and one `interval`, as `onRangeChange` gives it.
+   */
+  range?: ChartFrameProps['range'];
+  /**
+   * People can choose a part of the time. With bars it has the whole last bar in it, so ask for `from <= time < to`. Escape
+   * gives `null`.
+   */
+  onRangeChange?: ChartFrameProps['onRangeChange'];
+  /** The ends of the value axis. Without them it fits the values that show. Areas and bars always have zero in it, or their size would say something untrue. */
   min?: number;
   max?: number;
   format?: Intl.NumberFormatOptions;
@@ -92,6 +101,8 @@ export function TimeSeriesChart({
   buffer,
   window: seen,
   thresholds,
+  range,
+  onRangeChange,
   ref,
   ...props
 }: TimeSeriesChartProps): React.ReactElement {
@@ -113,6 +124,14 @@ export function TimeSeriesChart({
   const to = ownTo ?? last;
   const from = ownFrom ?? (seen === undefined ? (count > 0 ? times[0]! : 0) - rest : to - seen);
 
+  /** Of a list, what shows between the two ends of the time axis, or else what lies around it. */
+  const seenOf = (list: ArrayLike<number | null>, half: number): ArrayLike<number | null> => {
+    const [start, end] = [firstFrom(times, from - half), firstFrom(times, to + half)];
+    // The end itself shows too. Half of a bar that only touches it does not.
+    const after = half === 0 && end < count && times[end] === to ? end + 1 : end;
+    const isBetween = after <= start;
+    return Array.prototype.slice.call(list, isBetween ? Math.max(0, start - 1) : start, isBetween ? start + 1 : after);
+  };
   const piles = (shown: readonly DrawnSeries[]): Map<string, StackedValues> => {
     const result = new Map<string, StackedValues>();
     for (const type of stacked ? (['area', 'bar'] as const) : (['bar'] as const)) {
@@ -125,7 +144,9 @@ export function TimeSeriesChart({
   const valueAxis = (shown: readonly DrawnSeries[]): NumberAxis => {
     const stacks = piles(shown);
     const hasGround = shown.some(({ id }) => typeOf(id) !== 'line');
-    const lists = shown.map(({ id }) => stacks.get(id)?.to ?? valuesOf(id));
+    const lists = shown.map(({ id }) =>
+      seenOf(stacks.get(id)?.to ?? valuesOf(id), typeOf(id) === 'bar' ? step / 2 : 0),
+    );
     const limits = (thresholds ?? []).map(({ value }: ChartThreshold) => value);
     const [low, high] = extentOf(...lists, limits, hasGround ? [0] : []) ?? [0, 1];
     const [least, most] = [min ?? low, max ?? high];
@@ -133,6 +154,7 @@ export function TimeSeriesChart({
       ? { type: 'number', min: Math.min(0, least), max: Math.max(0, most), format }
       : { type: 'number', min: least, max: most, format };
   };
+  const hasValues = series.some(({ id }) => extentOf(valuesOf(id)) !== null);
   const events = new Map<number, string[]>();
   for (const { time, label } of markers ?? []) {
     const index = time >= from && time <= to ? nearestTo(times, time) : null;
@@ -149,8 +171,13 @@ export function TimeSeriesChart({
       y={valueAxis}
       places={times}
       thresholds={thresholds}
+      // A bar stands around its time, so the chosen ones begin half a step before it.
+      range={hasBars && range ? [range[0] - step / 2, range[1] - step / 2] : range}
+      onRangeChange={
+        onRangeChange && hasBars ? (next) => onRangeChange(next && [next[0], next[1] + step]) : onRangeChange
+      }
       readout={{
-        count,
+        count: hasValues ? count : 0,
         title: strings.chartTime,
         nameOf: (index) => timeName(times[index]!, step, locale, timeZone),
         valueOf: (id, index) => valuesOf(id)[index],

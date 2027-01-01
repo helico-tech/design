@@ -48,23 +48,29 @@ export function timeTicks(
   timeZone: string | undefined,
 ): TimeTick[] {
   if (!(to > from)) return [];
-  const walls = scaleUtc()
-    .domain([wallClock(from, timeZone), wallClock(to, timeZone)])
-    .ticks(Math.max(1, count))
-    .map(Number);
-  const step = walls.length > 1 ? walls[1]! - walls[0]! : to - from;
+  const ticksOn = (start: number, end: number): { walls: number[]; step: number } => {
+    const walls = scaleUtc().domain([start, end]).ticks(Math.max(1, count)).map(Number);
+    return { walls, step: walls.length > 1 ? walls[1]! - walls[0]! : to - from };
+  };
+  const [start, end] = [wallClock(from, timeZone), wallClock(to, timeZone)];
+  // How far the clocks are put forward in between, or back: then the clock on the wall says an hour twice, and that hour must
+  // have its ticks. When they stay round after the change, they go on as the time itself does.
+  const change = end - start - (to - from);
+  const real = ticksOn(start, start + (to - from));
+  const isReal = change !== 0 && real.step < day && change % real.step === 0;
+  const { walls, step } = isReal ? real : ticksOn(start, end);
   const write = (value: number, options: Intl.DateTimeFormatOptions): string =>
     dateFormatter(locale, { timeZone, ...options }).format(value);
   const ticks: TimeTick[] = [];
   for (const wall of walls) {
-    const value = momentOf(wall, from, timeZone);
+    const value = isReal ? wall - start + from : momentOf(wall, from, timeZone);
     // An hour that is not there on that day.
     if (value < from || value > to || value <= (ticks.at(-1)?.value ?? Number.NEGATIVE_INFINITY)) continue;
-    const date = new Date(wall);
+    const date = new Date(isReal ? wallClock(value, timeZone) : wall);
     let options: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
     if (step < minute) options = { ...options, second: '2-digit' };
     // The start of something larger says so.
-    if (wall % day === 0) options = { day: 'numeric', month: 'short' };
+    if (Number(date) % day === 0) options = { day: 'numeric', month: 'short' };
     if (step >= 28 * day) options = { month: 'short' };
     if (step >= 28 * day && date.getUTCMonth() === 0) options = { year: 'numeric' };
     ticks.push({ value, label: write(value, options) });
@@ -81,7 +87,8 @@ export function timeName(
 ): string {
   const date: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' };
   if (step >= 28 * day) return dateFormatter(locale, { timeZone, month: 'long', year: 'numeric' }).format(value);
-  if (step >= day) return dateFormatter(locale, { timeZone, ...date }).format(value);
+  // The days of a week in which the clocks are put forward have less than 24 hours on average.
+  if (step >= day - hour) return dateFormatter(locale, { timeZone, ...date }).format(value);
   return dateFormatter(locale, {
     timeZone,
     ...date,

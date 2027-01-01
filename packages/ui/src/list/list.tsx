@@ -15,6 +15,7 @@ import type { StatusProps } from '../core/status';
 import { SelectionStatus } from '../core/selection-status';
 import { isInChoice, useChoice } from '../core/use-choice';
 import { useControlled } from '../core/use-controlled';
+import { useAskMore } from '../core/use-ask-more';
 import { useLineFocus } from '../core/use-line-focus';
 import { useOwnElement } from '../core/use-own-element';
 import { useVirtualLines } from '../core/use-virtual-lines';
@@ -227,13 +228,14 @@ export function List<Item>({
     // The script must know the place of each row to keep one where it is.
     ...(holdPlace || follow ? { minimum: 0 } : {}),
   });
-  const hasAll = total === undefined || total === items.length;
+  const hasAll = total === undefined ? more === undefined : total === items.length;
   const last = parts.findLast((part) => part.kind === 'lines')?.indexes.at(-1) ?? 0;
-  const wantsMore = more === 'ready' && lines.length > 0 && !loading && last >= lines.length - nearEnd;
-  const askMore = React.useEffectEvent(() => onMore?.());
-  React.useEffect(() => {
-    if (wantsMore) askMore();
-  }, [wantsMore, lines.length]);
+  useAskMore({
+    wanted: more === 'ready' && lines.length > 0 && !loading && last >= lines.length - nearEnd,
+    count: lines.length,
+    lastKey: keyAt(lines.length - 1),
+    onMore,
+  });
 
   const drawLine = (index: number): React.ReactElement | null => {
     const line = lines[index];
@@ -290,8 +292,8 @@ export function List<Item>({
         // Only rows of a tree can say that they are open.
         role={canClose ? 'treegrid' : 'grid'}
         aria-label={label}
-        // With groups nobody knows how many rows the rest will have, and -1 says so.
-        aria-rowcount={hasAll ? lines.length : groups ? -1 : total}
+        // Without a total, or with groups, nobody knows how many rows the rest will have, and -1 says so.
+        aria-rowcount={hasAll ? lines.length : groups ? -1 : (total ?? -1)}
         aria-multiselectable={selectionMode === 'multiple' || undefined}
         aria-busy={loading || undefined}
         // Gets the focus when the last row goes away.

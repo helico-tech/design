@@ -159,6 +159,29 @@ describe('times', () => {
     expect(new Set(back.map(({ value }) => value)).size).toBe(back.length);
   });
 
+  test.each([
+    ['2026-10-25T00:10Z', '2026-10-25T01:50Z', zone],
+    ['2026-10-25T00:50Z', '2026-10-25T01:10Z', zone],
+    ['2026-10-24T22:00Z', '2026-10-25T06:00Z', zone],
+    // Here the clocks go back half an hour.
+    ['2026-04-04T14:10Z', '2026-04-04T15:50Z', 'Australia/Lord_Howe'],
+  ])('stand on the whole axis when the clocks go back: %s to %s', (from, to, timeZone) => {
+    const [first, last] = [Date.parse(from), Date.parse(to)];
+    const values = timeTicks(first, last, 8, 'en-GB', timeZone).map(({ value }) => value);
+    const edges = [first, ...values, last];
+    const gaps = edges.slice(1).map((value, index) => value - edges[index]!);
+    expect(values.length).toBeLessThanOrEqual(16);
+    expect(Math.min(...gaps.slice(1, -1))).toBeGreaterThan(0);
+    expect(Math.max(...gaps) / (last - first)).toBeLessThan(0.3);
+  });
+
+  test('a value per day has no hour in the week that a day has 23 hours', () => {
+    const first = Date.parse('2026-03-26T23:00Z');
+    expect(timeName(first, (7 * 86_400_000 - 3_600_000) / 7, 'en-GB', zone)).toBe('Fri 27 Mar');
+    expect(timeName(first, 82_800_000, 'en-GB', zone)).toBe('Fri 27 Mar');
+    expect(timeName(first, 12 * 3_600_000, 'en-GB', zone)).toBe('Fri 27 Mar, 00:00');
+  });
+
   test('go from seconds to years', () => {
     expect(labels('2026-12-27T09:00:00Z', '2026-12-27T09:01:00Z', 4)).toEqual([
       '10:00:00',

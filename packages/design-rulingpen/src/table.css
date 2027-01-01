@@ -237,7 +237,7 @@
       font-weight: var(--ui-weight-strong);
     }
 
-    [data-slot='table-body']:not(:last-child) > :last-child > [data-slot='table-cell'] {
+    [data-slot='table-body']:has(+ [data-slot='table-foot']) > :last-child > [data-slot='table-cell'] {
       border-block-end-color: var(--ui-color-border-control);
     }
 

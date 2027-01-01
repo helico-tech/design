@@ -68,6 +68,24 @@ describe.each(designs)('SplitView in $id', (design) => {
     expect(onLayoutChange).toHaveBeenLastCalledWith({ sizes: { folders: 300 }, folded: [] });
   });
 
+  test('keeps the keys when a button in a pane takes that pane away', async () => {
+    function Mail(): React.ReactElement {
+      const [isOpen, setOpen] = React.useState(true);
+      const close = (
+        <button type="button" onClick={() => setOpen(false)}>
+          Close
+        </button>
+      );
+      return view({ panes: [...panes, isOpen && { id: 'person', label: 'Person', size: 'sm', children: close }] }, 900);
+    }
+    const screen = await renderIn(design, <Mail />);
+    (screen.getByRole('button', { name: 'Close' }).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(slots('split-pane')).toHaveLength(2);
+    await expect.poll(() => slot('split-view').contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toHaveAttribute('aria-label', 'Mail');
+  });
+
   test('remembers the sizes, and does not fail on something else under that name', async () => {
     localStorage.setItem('mail', '{"sizes":{"folders":180,"x":"wide"},"folded":3}');
     const screen = await renderIn(design, view({ storageKey: 'mail' }));

@@ -61,6 +61,28 @@ describe.each(designs)('FilterBar in $id', (design) => {
     await expect.element(button('Filter')).toHaveFocus();
   });
 
+  test('asks for a value when a test without one gets another, and tells the app only when it is there', async () => {
+    const onValueChange = vi.fn();
+    const empty: Filter = { field: 'name', test: 'empty', values: [] };
+    await renderIn(design, <FilterBar fields={fields} value={[late, empty]} onValueChange={onValueChange} />);
+    const change = async (from: string, to: string): Promise<void> => {
+      await button(from).click();
+      await page.getByRole('menuitemradio', { name: to, exact: true }).click();
+    };
+    await change('is empty', 'contains');
+    expect(slots('filter-bar-chip')).toHaveLength(2);
+    const text = page.getByRole('textbox', { name: 'Name' });
+    await expect.element(text).toHaveFocus();
+    // Without a value it is what it was.
+    await userEvent.keyboard('{Escape}');
+    await expect.element(button('is empty')).toBeVisible();
+    expect(onValueChange).not.toHaveBeenCalled();
+    await change('is empty', 'contains');
+    await expect.element(text).toHaveFocus();
+    await userEvent.keyboard('Duin{Enter}');
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith([late, byName('Duin')]);
+  });
+
   test('forgets a filter that got no value, and the focus goes back', async () => {
     const onValueChange = vi.fn();
     await renderIn(design, <FilterBar fields={fields} onValueChange={onValueChange} />);
