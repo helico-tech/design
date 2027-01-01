@@ -25,6 +25,23 @@ const periods = [
 ];
 
 describe.each(designs)('InputGroup in $id', (design) => {
+  test('keeps a block addon above a textarea in a height-constrained group', async () => {
+    await renderIn(
+      design,
+      <div style={{ width: 240 }}>
+        <InputGroup>
+          <InputGroupAddon placement="block">Instructions</InputGroupAddon>
+          <TextArea aria-label="Note" minRows={2} />
+        </InputGroup>
+      </div>,
+    );
+    const frame = slot('field-frame');
+    frame.style.height = '100px';
+    const addon = slot('input-group-addon').getBoundingClientRect();
+    const input = slot('text-area-input').getBoundingClientRect();
+    expect(addon.bottom).toBeLessThanOrEqual(input.top + 1.5);
+    expect(Math.abs(addon.left - input.left)).toBeLessThan(30);
+  });
   test('is one box with the name of the field, and its words are the description', async () => {
     const screen = await renderIn(
       design,

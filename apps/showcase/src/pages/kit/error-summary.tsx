@@ -1,8 +1,9 @@
-import { Button, Collapsible, ErrorSummary, Field, Form, Select, TextField } from '@helico-tech/ui';
+import { Button, Collapsible, ErrorSummary, Field, Form, Select, Stack, TextField } from '@helico-tech/ui';
 import { ForceLook, Panel, Specimen } from '../../kit/matrix';
 import { PressOnce } from '../../kit/press';
 import { Scene } from '../../kit/scene';
 import { TypeOnce } from '../../kit/type';
+import { useSpecimenWidth } from './specimen-width';
 
 const quays = [
   { value: '1', label: 'Quay 1' },
@@ -17,39 +18,42 @@ const errors = [
 function Booking(): React.ReactElement {
   return (
     <Form onFormSubmit={() => undefined}>
-      <ErrorSummary />
-      <Field label="Ship" name="ship" required>
-        <TextField />
-      </Field>
-      <Field label="Quay" name="quay" required>
-        <Select items={quays} placeholder="Choose a quay" />
-      </Field>
-      <Collapsible title="More about the cargo">
-        <Field label="Weight in tonnes" name="weight" required>
+      <Stack>
+        <ErrorSummary />
+        <Field label="Ship" name="ship" required>
           <TextField />
         </Field>
-      </Collapsible>
-      <Button type="submit">Book</Button>
+        <Field label="Quay" name="quay" required>
+          <Select items={quays} placeholder="Choose a quay" />
+        </Field>
+        <Collapsible title="More about the cargo">
+          <Field label="Weight in tonnes" name="weight" required>
+            <TextField />
+          </Field>
+        </Collapsible>
+        <Button type="submit">Book</Button>
+      </Stack>
     </Form>
   );
 }
 
 export default function ErrorSummaryKit(): React.ReactElement {
+  const width = useSpecimenWidth(480);
   return (
     <>
       <Panel
         title="Real use"
         note="Send the form as it is. Each link goes to its field, also in the part that is closed, and an answer that is right gets a mark."
       >
-        <Specimen width={480}>
+        <Specimen width={width}>
           <Booking />
         </Specimen>
       </Panel>
       <Panel title="With the errors of an app">
-        <Specimen width={480}>
+        <Specimen width={width}>
           <ErrorSummary errors={errors} title="The booking did not go out" />
         </Specimen>
-        <Specimen width={480}>
+        <Specimen width={width}>
           <ForceLook slot="error-summary" look="focus">
             <ErrorSummary errors={errors.slice(0, 1)} />
           </ForceLook>
@@ -63,13 +67,16 @@ export default function ErrorSummaryKit(): React.ReactElement {
   );
 }
 
-const Sent = (): React.ReactElement => (
-  <Specimen width={480}>
-    <PressOnce name="Book">
-      <Booking />
-    </PressOnce>
-  </Specimen>
-);
+function Sent(): React.ReactElement {
+  const width = useSpecimenWidth(480);
+  return (
+    <Specimen width={width}>
+      <PressOnce name="Book">
+        <Booking />
+      </PressOnce>
+    </Specimen>
+  );
+}
 
 export const scenes = {
   sent: Sent,

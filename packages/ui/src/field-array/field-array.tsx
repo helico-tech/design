@@ -26,7 +26,7 @@ export interface FieldArrayProps<Item extends FieldArrayItem> extends Omit<React
   label: string;
   /** A unique name for one row, for example "Traveler 2". */
   getName: (item: Item, index: number) => string;
-  /** Add an item with a new ID. Its first field receives focus. */
+  /** Add an item with a new ID in this update to focus its first field. */
   onAdd: () => void;
   onRemove: (id: string) => void;
   /** Give `items` back in this order to apply the move. Leave out to disallow moving. */
@@ -58,13 +58,18 @@ export function FieldArray<Item extends FieldArrayItem>({
   const disabled = useDisabled(ownDisabled);
   const [root, setRoot] = useOwnElement(ref);
   const beforeAdd = React.useRef<Set<string> | null>(null);
+  const [, checkForAddedRow] = React.useReducer((attempt: number) => attempt + 1, 0);
   const names = new Map(items.map((item, index) => [item.id, getName(item, index)]));
   React.useLayoutEffect(() => {
-    if (!beforeAdd.current || !root) return;
-    const added = items.find(({ id }) => !beforeAdd.current?.has(id));
-    if (!added) return;
+    const before = beforeAdd.current;
     beforeAdd.current = null;
-    const row = [...root.querySelectorAll<HTMLElement>('[data-slot="field-array-fields"]')][items.indexOf(added)];
+    if (!before || !root) return;
+    const added = items.find(({ id }) => !before.has(id));
+    if (!added) return;
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-slot="field-array-fields"]')].filter(
+      (fields) => fields.closest('[data-slot="field-array"]') === root,
+    );
+    const row = rows[items.indexOf(added)];
     [...(row?.querySelectorAll<HTMLElement>(tabStops) ?? [])].find((stop) => stop.getClientRects().length)?.focus();
   });
   return (
@@ -108,6 +113,7 @@ export function FieldArray<Item extends FieldArrayItem>({
           disabled={disabled || items.length >= max}
           onClick={() => {
             beforeAdd.current = new Set(items.map(({ id }) => id));
+            checkForAddedRow();
             onAdd();
           }}
         >

@@ -2,6 +2,7 @@ import { Autocomplete, type ChoiceOption, Field, Stack } from '@helico-tech/ui';
 import { lookOf, Matrix, Panel, Specimen } from '../../kit/matrix';
 import { Scene } from '../../kit/scene';
 import { TypeOnce } from '../../kit/type';
+import { useSpecimenWidth } from './specimen-width';
 
 const streets: ChoiceOption[] = [
   { value: '1', label: 'Nordkai 12', description: 'Sundholm' },
@@ -12,10 +13,11 @@ const streets: ChoiceOption[] = [
 const states = ['rest', 'hover', 'focus', 'empty', 'invalid', 'read-only', 'disabled'] as const;
 
 export default function AutocompleteKit(): React.ReactElement {
+  const width = useSpecimenWidth(320);
   return (
     <>
       <Panel title="Real use">
-        <Specimen width={320}>
+        <Specimen width={width}>
           <Stack>
             <Field label="Street" description="One that is not in the list is fine too.">
               <Autocomplete items={streets} placeholder="Nordkai 12" />
@@ -66,8 +68,9 @@ export default function AutocompleteKit(): React.ReactElement {
 }
 
 function Open(props: React.ComponentProps<typeof Autocomplete>): React.ReactElement {
+  const width = useSpecimenWidth(320);
   return (
-    <Specimen width={320}>
+    <Specimen width={width}>
       <Autocomplete aria-label="Street" defaultOpen items={streets} {...props} />
     </Specimen>
   );

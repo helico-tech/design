@@ -1,10 +1,88 @@
-import { Button, SaveBar, TextField } from '@helico-tech/ui';
+import { AppShell, Button, Dialog, NavRail, SaveBar, TextField } from '@helico-tech/ui';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
 import { pressTab, renderAgainIn, renderIn, slot } from '../support/render';
 
 describe.each(designs)('SaveBar in $id', (design) => {
+  test('routes Mod+S to the dialog and prevents the browser command when clean', async () => {
+    const savePage = vi.fn();
+    const saveDialog = vi.fn();
+    const screen = await renderIn(
+      design,
+      <>
+        <SaveBar dirty onSave={savePage}>
+          <TextField aria-label="Page field" />
+        </SaveBar>
+        <Dialog defaultOpen title="Edit">
+          <SaveBar dirty onSave={saveDialog}>
+            <TextField aria-label="Dialog field" />
+          </SaveBar>
+        </Dialog>
+      </>,
+      { platform: 'other' },
+    );
+    (screen.getByRole('textbox', { name: 'Dialog field' }).element() as HTMLElement).focus();
+    await userEvent.keyboard('{Control>}s{/Control}');
+    expect(saveDialog).toHaveBeenCalledOnce();
+    expect(savePage).not.toHaveBeenCalled();
+  });
+
+  test('prevents the browser command when the only bar is clean', async () => {
+    const save = vi.fn();
+    await renderIn(design, <SaveBar dirty={false} onSave={save} />, { platform: 'other' });
+    const key = new KeyboardEvent('keydown', { key: 's', ctrlKey: true, cancelable: true, bubbles: true });
+    document.body.dispatchEvent(key);
+    expect(key.defaultPrevented).toBe(true);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  test('does not confirm a failed external save when the app later clears dirty', async () => {
+    const view = (dirty: boolean, saving = false) => <SaveBar dirty={dirty} saving={saving} onSave={() => undefined} />;
+    const screen = await renderAgainIn(design, view(true));
+    await screen.getByRole('button', { name: 'Save changes' }).click();
+    await screen.rerender(view(true, true));
+    await screen.rerender(view(true));
+    await screen.rerender(view(false));
+    expect(screen.getByRole('status').element().textContent).toBe('');
+    expect(slot('save-bar')).not.toHaveAttribute('data-complete');
+  });
+
+  test.each([false, true])(
+    'leaves the mobile rail room below the form and its save actions (AppShell: %s)',
+    async (shell) => {
+      await page.viewport(320, 620);
+      const content = (
+        <>
+          <div style={{ height: 800 }} />
+          <SaveBar dirty onSave={() => undefined}>
+            <TextField aria-label="Last field" />
+          </SaveBar>
+          <NavRail label="Workspace" items={[{ value: 'ships', label: 'Ships' }]} />
+        </>
+      );
+      const screen = await renderIn(
+        design,
+        shell ? (
+          <AppShell product={{ name: 'Crossings' }} title="Edit">
+            {content}
+          </AppShell>
+        ) : (
+          content
+        ),
+      );
+      const rail = slot('nav-rail');
+      const scrollport = shell ? slot('app-shell-main') : document.scrollingElement;
+      scrollport?.scrollTo(0, scrollport.scrollHeight);
+      await expect
+        .poll(() => slot('save-bar-actions').getBoundingClientRect().bottom - rail.getBoundingClientRect().top)
+        .toBeLessThanOrEqual(1);
+      expect(screen.getByRole('textbox').element().getBoundingClientRect().bottom).toBeLessThan(
+        rail.getBoundingClientRect().top,
+      );
+      expect(rail.getBoundingClientRect().bottom).toBeCloseTo(620);
+    },
+  );
   test('keeps a refusal, ignores repeated saves, and disappears after the app clears dirty', async () => {
     await page.viewport(320, 600);
     let resolve: (value: boolean) => void = () => undefined;

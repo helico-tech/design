@@ -258,6 +258,10 @@ export interface UiStrings {
   shortcutSearch: string;
   shortcutEmpty: string;
   stepProgress: string;
+  stepComplete: string;
+  stepInvalid: string;
+  shortcutResults: string;
+  navRailCurrent: string;
   steps: string;
   unsavedChanges: string;
   unsavedCount: string;
@@ -532,6 +536,10 @@ export const englishStrings: UiStrings = {
   shortcutSearch: 'Search shortcuts',
   shortcutEmpty: 'No shortcuts found',
   stepProgress: 'Step {step} of {total}',
+  stepComplete: 'Complete',
+  stepInvalid: 'Has errors',
+  shortcutResults: 'Shortcuts found: {count}',
+  navRailCurrent: 'Current page: {name}',
   steps: 'Steps',
   unsavedChanges: 'Unsaved changes',
   unsavedCount: 'Unsaved changes: {count}',

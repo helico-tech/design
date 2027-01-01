@@ -1,7 +1,8 @@
 'use client';
 
-import type * as React from 'react';
+import * as React from 'react';
 import { Collapsible, type CollapsibleProps } from '../collapsible/collapsible';
+import { hasContent } from '../core/has-content';
 import { ScrollPart } from '../core/scroll-part';
 import { useDesign } from '../design/provider';
 import { Field, type FieldProps } from '../field/field';
@@ -24,17 +25,22 @@ export function Inspector({
   children,
   ...props
 }: InspectorProps): React.ReactElement {
+  const titleId = React.useId();
+  const isEmpty = hasContent(empty);
   return (
     <aside
       {...props}
+      aria-labelledby={props['aria-labelledby'] ?? (props['aria-label'] ? undefined : titleId)}
       data-slot="inspector"
       data-columns={columns}
       data-density={density}
-      data-empty={empty == null ? undefined : ''}
+      data-empty={isEmpty ? '' : undefined}
     >
-      <h2 data-slot="inspector-title">{title}</h2>
+      <h2 id={titleId} data-slot="inspector-title">
+        {title}
+      </h2>
       <ScrollPart slot="inspector-body">
-        {empty == null ? children : <div data-slot="inspector-empty">{empty}</div>}
+        {isEmpty ? <div data-slot="inspector-empty">{empty}</div> : children}
       </ScrollPart>
     </aside>
   );

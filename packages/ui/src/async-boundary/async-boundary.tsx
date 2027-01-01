@@ -100,7 +100,8 @@ function BoundaryContent({
   }, [waiting, delay]);
   const loading = waiting && (delay <= 0 || delayed);
   const knownDate = updatedAt && Number.isFinite(updatedAt.getTime());
-  const announce = loading
+  const [last, setLast] = React.useState('');
+  const message = loading
     ? strings.loading
     : status === 'error'
       ? strings.asyncError
@@ -111,6 +112,8 @@ function BoundaryContent({
           : status === 'ready'
             ? strings.asyncReady
             : '';
+  const announce = waiting && !loading ? last : message;
+  if (announce !== last) setLast(announce);
   return (
     <div {...props} data-slot="async-boundary" data-status={status} data-loading={loading ? '' : undefined}>
       <output data-visually-hidden="">{announce}</output>
@@ -129,11 +132,9 @@ function BoundaryContent({
           children
         )}
       </div>
-      {status === 'refreshing' && loading ? (
-        <span data-slot="async-boundary-refreshing" aria-hidden="true">
-          {strings.loading}
-        </span>
-      ) : null}
+      <span data-slot="async-boundary-refreshing" aria-hidden="true">
+        {strings.loading}
+      </span>
       {status === 'stale' ? (
         <div data-slot="async-boundary-stale">
           {strings.asyncStale}

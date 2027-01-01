@@ -55,6 +55,9 @@ export function Steps({
           const part = {
             'data-slot': 'steps-step',
             'aria-current': id === active ? ('step' as const) : undefined,
+            'aria-description':
+              [complete && strings.stepComplete, invalid && strings.stepInvalid].filter(Boolean).join('. ') ||
+              undefined,
             'data-selected': id === active ? '' : undefined,
             'data-disabled': disabled ? '' : undefined,
             'data-complete': complete ? '' : undefined,
@@ -70,8 +73,14 @@ export function Steps({
                 <a {...part} href={href}>
                   {content}
                 </a>
-              ) : interactive ? (
-                <button {...part} type="button" onClick={() => setActive(id)}>
+              ) : interactive || id === active ? (
+                <button
+                  {...part}
+                  type="button"
+                  onClick={() => {
+                    if (id !== active) setActive(id);
+                  }}
+                >
                   {content}
                 </button>
               ) : (

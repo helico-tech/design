@@ -4,6 +4,7 @@ import { ForceLook, looks, Matrix, Panel, Specimen } from '../../kit/matrix';
 import { KeysOnce } from '../../kit/press';
 import { Scene } from '../../kit/scene';
 import { TypeOnce } from '../../kit/type';
+import { useSpecimenWidth } from './specimen-width';
 
 type Props = Omit<React.ComponentProps<typeof InlineEdit>, 'onCommit' | 'value'> & { start: string };
 
@@ -18,10 +19,11 @@ const notEmpty = (name: string): string | null => (name.trim() === '' ? 'Give it
 const never = (): Promise<void> => new Promise(() => undefined);
 
 export default function InlineEditKit(): React.ReactElement {
+  const width = useSpecimenWidth(320);
   return (
     <>
       <Panel title="Real use" note="Press the words, or go to them with Tab and press Enter or F2.">
-        <Specimen width={320}>
+        <Specimen width={width}>
           <Stack>
             <Edit
               label="Name of the file"
@@ -72,8 +74,9 @@ export default function InlineEditKit(): React.ReactElement {
 
 /** Held open: with several frames in a page only one has the focus, and the others would close. */
 function Editing(props: Partial<React.ComponentProps<typeof InlineEdit>>): React.ReactElement {
+  const width = useSpecimenWidth(320);
   return (
-    <Specimen width={320}>
+    <Specimen width={width}>
       <InlineEdit label="Name of the quay" value="Nordkai 12" onCommit={never} editing {...props} />
     </Specimen>
   );
@@ -91,7 +94,11 @@ function Sent(props: Partial<React.ComponentProps<typeof InlineEdit>>): React.Re
 }
 
 export const scenes = {
-  editing: () => <Editing />,
+  editing: () => (
+    <ForceLook slot="field-frame text-field-input" look="focus">
+      <Editing />
+    </ForceLook>
+  ),
   saving: () => <Sent />,
   refused: () => <Sent onCommit={() => 'There is a Nordkai 14 already.'} />,
   multiline: () => <Editing multiline value={'Crane 2 is out of use until Monday.\nAsk the harbour office.'} />,

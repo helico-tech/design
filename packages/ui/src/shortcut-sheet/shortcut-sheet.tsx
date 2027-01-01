@@ -51,12 +51,17 @@ export function ShortcutSheet({
   onOpenChange,
   hotkey = '?',
 }: ShortcutSheetProps): React.ReactElement {
-  const { strings } = useDesign();
+  const { strings, locale } = useDesign();
   const { platform } = usePlatform();
   const [open, setOpen] = useControlled(controlled, defaultOpen, onOpenChange);
   const [query, setQuery] = React.useState('');
   const input = React.useRef<HTMLInputElement>(null);
   const from = React.useRef<HTMLElement | null>(null);
+  const finalFocus = React.useRef<HTMLElement | null>(null);
+  React.useLayoutEffect(() => {
+    if (!open) from.current = null;
+    else finalFocus.current = from.current;
+  }, [open]);
   const [wasOpen, setWasOpen] = React.useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
@@ -80,7 +85,9 @@ export function ShortcutSheet({
           (target) =>
             target instanceof HTMLElement &&
             (target.isContentEditable ||
-              target.matches('input, textarea, select, [role="textbox"], [role="combobox"]')),
+              target.matches('textarea, select, [role="textbox"], [role="combobox"]') ||
+              (target instanceof HTMLInputElement &&
+                /^(text|search|email|password|tel|url|number)$/.test(target.type))),
         )
     )
       return;
@@ -115,7 +122,7 @@ export function ShortcutSheet({
       }}
       trigger={trigger}
       initialFocus={input}
-      finalFocus={from}
+      finalFocus={finalFocus}
     >
       <div data-slot="shortcut-sheet">
         <div data-slot="shortcut-sheet-search">
@@ -127,6 +134,16 @@ export function ShortcutSheet({
             onValueChange={setQuery}
           />
         </div>
+        <output data-visually-hidden="">
+          {words.length
+            ? strings.shortcutResults.replace(
+                '{count}',
+                new Intl.NumberFormat(locale).format(
+                  visible.reduce((count, group) => count + group.shortcuts.length, 0),
+                ),
+              )
+            : ''}
+        </output>
         {visible.length ? (
           visible.map(({ id, label, shortcuts }) => (
             <section key={id} data-slot="shortcut-sheet-group">
@@ -139,7 +156,7 @@ export function ShortcutSheet({
             </section>
           ))
         ) : (
-          <output data-slot="shortcut-sheet-empty">{strings.shortcutEmpty}</output>
+          <div data-slot="shortcut-sheet-empty">{strings.shortcutEmpty}</div>
         )}
       </div>
     </Dialog>

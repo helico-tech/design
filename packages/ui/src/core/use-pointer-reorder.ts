@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { type DropPlace, sideAt } from './order';
 import type { DragLines, DragLinesOptions } from './reorder';
+import { scrollParent } from './scroll-parent';
 
 /** Reorders a short vertical list without pulling tree and board drag-and-drop into the main entry. */
 export function usePointerReorder({ root, onDrop }: DragLinesOptions): DragLines {
@@ -26,19 +27,21 @@ export function usePointerReorder({ root, onDrop }: DragLinesOptions): DragLines
       let active: AbortController | undefined;
       const target = (event: PointerEvent): DropPlace | null => {
         const area = root.getBoundingClientRect();
-        if (
-          event.clientX < area.left ||
-          event.clientX > area.right ||
-          event.clientY < area.top ||
-          event.clientY > area.bottom
-        )
+        const y = event.clientY;
+        if (event.clientX < area.left || event.clientX > area.right || y < area.top - 16 || y > area.bottom + 16)
           return null;
+        let nearest: DropPlace | null = null;
+        let distance = Infinity;
         for (const [key, element] of lines) {
           const rect = element.getBoundingClientRect();
-          if (event.clientY < rect.top || event.clientY > rect.bottom || key === id) continue;
-          return { key, side: sideAt((event.clientY - rect.top) / rect.height, false) };
+          if (key === id && y >= rect.top && y <= rect.bottom) return null;
+          if (key === id) continue;
+          const gap = Math.max(rect.top - y, y - rect.bottom, 0);
+          if (gap >= distance) continue;
+          distance = gap;
+          nearest = { key, side: sideAt((y - rect.top) / rect.height, false) };
         }
-        return null;
+        return nearest;
       };
       const start = (event: Event): void => {
         if (!(event instanceof PointerEvent) || !event.isPrimary || event.button !== 0 || active) return;
@@ -46,6 +49,27 @@ export function usePointerReorder({ root, onDrop }: DragLinesOptions): DragLines
         let moving = false;
         active = new AbortController();
         const options = { signal: active.signal };
+        const viewport = scrollParent(root);
+        let cursor = event;
+        let frame = 0;
+        const scroll = (): void => {
+          if (!viewport) return;
+          const box =
+            viewport === document.scrollingElement
+              ? { top: 0, bottom: document.documentElement.clientHeight }
+              : viewport.getBoundingClientRect();
+          const y = cursor.clientY;
+          if (y < box.top || y > box.bottom) return;
+          const margin = Math.min(32, (box.bottom - box.top) / 4);
+          const step = y < box.top + margin ? -8 : y > box.bottom - margin ? 8 : 0;
+          if (!step) return;
+          const before = viewport.scrollTop;
+          viewport.scrollBy({ top: step, behavior: 'instant' });
+          if (viewport.scrollTop === before) return;
+          setDrag({ key: id, place: target(cursor) });
+          frame = requestAnimationFrame(scroll);
+        };
+        options.signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
         const end = (up: PointerEvent): void => {
           if (up.pointerId !== pointerId) return;
           active?.abort();
@@ -65,7 +89,10 @@ export function usePointerReorder({ root, onDrop }: DragLinesOptions): DragLines
               // The click of a drag belongs to the wrapper, not to the button that opens the Move menu.
               handle.setPointerCapture(pointerId);
             }
+            cursor = move;
             setDrag({ key: id, place: target(move) });
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(scroll);
           },
           options,
         );
@@ -76,11 +103,12 @@ export function usePointerReorder({ root, onDrop }: DragLinesOptions): DragLines
           (key) => {
             if (key.key !== 'Escape' || !moving) return;
             key.preventDefault();
+            key.stopPropagation();
             active?.abort();
             active = undefined;
             setDrag(null);
           },
-          options,
+          { ...options, capture: true },
         );
       };
       handle.addEventListener('pointerdown', start);

@@ -42,6 +42,7 @@ export function OverflowList<Item>({
   const [root, setRoot] = useOwnElement(ref);
   const [hidden, setHidden] = React.useState(0);
   const [open, setOpen] = React.useState(defaultOpen);
+  const popup = React.useRef<HTMLDivElement>(null);
   const fittingFocus = React.useRef<HTMLElement | null>(null);
   const count = Math.min(hidden, items.length);
   const rest = from === 'end' ? items.slice(items.length - count) : items.slice(0, count);
@@ -52,7 +53,8 @@ export function OverflowList<Item>({
     deferResize: true,
     reset: (list) => {
       const focused = document.activeElement;
-      fittingFocus.current = focused instanceof HTMLElement && list.contains(focused) ? focused : null;
+      fittingFocus.current =
+        focused instanceof HTMLElement && (list.contains(focused) || popup.current?.contains(focused)) ? focused : null;
       for (const child of list.children) child.removeAttribute('data-offstage');
       list.querySelector('[data-slot="overflow-list-more"]')?.setAttribute('data-offstage', '');
     },
@@ -61,14 +63,28 @@ export function OverflowList<Item>({
       const more = parts.find((part) => part.dataset.slot === 'overflow-list-more');
       const entries = parts.filter((part) => part !== more);
       const limit = Math.max(1, Math.floor(maxRows));
-      const fits = (): boolean =>
-        new Set(parts.filter((part) => !part.hasAttribute('data-offstage')).map((part) => part.offsetTop)).size <=
-        limit;
+      const fits = (): boolean => {
+        let rows = 0;
+        let center = -Infinity;
+        for (const part of parts) {
+          if (part.hasAttribute('data-offstage')) continue;
+          const { top, height } = part.getBoundingClientRect();
+          const next = top + height / 2;
+          if (Math.abs(next - center) <= 1) continue;
+          if (++rows > limit) return false;
+          center = next;
+        }
+        return true;
+      };
       if (!more || fits()) {
-        if (more?.contains(fittingFocus.current)) {
-          const next = entries
-            .flatMap((part) => [...part.querySelectorAll<HTMLElement>(tabStops)])
-            .at(from === 'start' ? 0 : -1);
+        const focus = fittingFocus.current;
+        if (more?.contains(focus) || popup.current?.contains(focus)) {
+          const rows = renderRest ? [] : [...(popup.current?.firstElementChild?.children ?? [])];
+          const index = rows.findIndex((row) => row.contains(focus));
+          const row = index < 0 ? undefined : entries[(from === 'start' ? 0 : entries.length - count) + index];
+          const next =
+            row?.querySelector<HTMLElement>(tabStops) ??
+            entries.flatMap((part) => [...part.querySelectorAll<HTMLElement>(tabStops)]).at(from === 'start' ? 0 : -1);
           (next ?? list).focus({ preventScroll: true });
         }
         if (hidden) setHidden(0);
@@ -106,7 +122,7 @@ export function OverflowList<Item>({
           </Button>
         }
       >
-        <div data-slot="overflow-list-popup">
+        <div ref={popup} data-slot="overflow-list-popup">
           {renderRest ? (
             renderRest(rest)
           ) : (

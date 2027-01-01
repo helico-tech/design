@@ -1,6 +1,7 @@
 import { Field, SaveBar, Stack, TextField } from '@helico-tech/ui';
 import * as React from 'react';
 import { ForceLook, Panel, Specimen } from '../../kit/matrix';
+import { useSpecimenWidth } from './specimen-width';
 
 function Booking(): React.ReactElement {
   const [name, setName] = React.useState('');
@@ -36,15 +37,20 @@ function Refused(): React.ReactElement {
 }
 
 export default function SaveBarKit(): React.ReactElement {
+  const width = useSpecimenWidth(320);
   return (
     <Panel title="Keep or discard changes">
       <Stack>
-        <Specimen width={320}>
+        <Specimen width={width}>
           <Booking />
         </Specimen>
         <SaveBar dirty count={2} saving onSave={() => undefined} onReset={() => undefined} />
         <ForceLook slot="save-bar" look="complete">
-          <SaveBar dirty onSave={() => undefined} />
+          <SaveBar dirty={false} onSave={() => undefined}>
+            <div data-slot="save-bar-actions">
+              <span data-slot="save-bar-message">Saved</span>
+            </div>
+          </SaveBar>
         </ForceLook>
         <Refused />
       </Stack>

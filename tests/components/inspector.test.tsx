@@ -5,6 +5,16 @@ import { designs } from '../support/designs';
 import { renderAgainIn, slot } from '../support/render';
 
 describe.each(designs)('Inspector in $id', (design) => {
+  test('names the pane and keeps groups when the empty expression is false', async () => {
+    const screen = await renderAgainIn(
+      design,
+      <Inspector title="Cargo properties" empty={false}>
+        <TextField aria-label="Weight" />
+      </Inspector>,
+    );
+    await expect.element(screen.getByRole('complementary', { name: 'Cargo properties' })).toBeVisible();
+    await expect.element(screen.getByRole('textbox', { name: 'Weight' })).toBeVisible();
+  });
   test('says that a property is mixed and lets people edit it in a section', async () => {
     await page.viewport(320, 600);
     const changed = vi.fn();

@@ -46,15 +46,15 @@ type Mode = 'move' | 'resize';
 const keepBetween = (value: number, min: number, max: number): number =>
   Math.max(min, Math.min(Number.isFinite(value) ? value : min, max));
 
-function origin(anchor: FloatingPanelProps['anchor'], element: HTMLElement | null | undefined): Point {
-  const selection = anchor === 'selection' ? window.getSelection() : null;
-  const rect =
-    (anchor === 'element' || anchor === 'selection') && element
-      ? element.getBoundingClientRect()
-      : selection?.rangeCount
-        ? selection.getRangeAt(0).getBoundingClientRect()
-        : undefined;
-  return { x: rect?.left ?? 0, y: rect?.bottom ?? 0 };
+const windowOrigin = { x: 0, y: 0 };
+
+function selectionOrigin(panel: HTMLElement): Point | undefined {
+  const selection = panel.ownerDocument.getSelection();
+  if (!selection?.rangeCount || selection.isCollapsed) return;
+  const range = selection.getRangeAt(0);
+  if (range.intersectsNode(panel)) return;
+  const rect = range.getBoundingClientRect();
+  if (rect.width && rect.height) return { x: rect.left, y: rect.bottom };
 }
 
 const arrows: Readonly<Record<string, readonly [number, number]>> = {
@@ -93,23 +93,33 @@ export function FloatingPanel({
   const [dragging, setDragging] = React.useState(false);
   const [box, bind] = useOwnElement<HTMLDivElement>(undefined);
   React.useImperativeHandle(ref, () => box!, [box]);
-  const [dock, setDock] = React.useState({ x: place.x, y: place.y });
+  const dock = React.useRef({ x: place.x, y: place.y });
+  const lastSelection = React.useRef(windowOrigin);
   const opener = React.useRef<HTMLButtonElement>(null);
   const previous = React.useRef<HTMLElement | null>(null);
   const grab = React.useRef<{ id: number; x: number; y: number; rect: PanelBox } | null>(null);
   // The dialog portal is only rendered in the browser, so these styles are not in the server HTML.
   const geometry = {
-    '--ui-floating-x': dock.x,
-    '--ui-floating-y': dock.y,
     '--ui-floating-width': place.width,
     '--ui-floating-height': minimized ? undefined : place.height,
   } as React.CSSProperties;
+  const origin = (): Point => {
+    if (anchor === 'window') return windowOrigin;
+    const rect = anchorRef?.current?.getBoundingClientRect();
+    if (rect) return { x: rect.left, y: rect.bottom };
+    if (anchor !== 'selection' || !box) return windowOrigin;
+    const point = selectionOrigin(box);
+    if (point) lastSelection.current = point;
+    return lastSelection.current;
+  };
   const locate = React.useEffectEvent(() => {
     if (!box || !open) return;
-    const point = origin(anchor, anchorRef?.current);
+    const point = origin();
     const x = keepBetween(point.x + place.x, 0, document.documentElement.clientWidth - box.offsetWidth);
     const y = keepBetween(point.y + place.y, 0, document.documentElement.clientHeight - box.offsetHeight);
-    setDock((current) => (current.x === x && current.y === y ? current : { x, y }));
+    dock.current = { x, y };
+    box.style.setProperty('--ui-floating-x', String(x));
+    box.style.setProperty('--ui-floating-y', String(y));
   });
   React.useLayoutEffect(() => locate());
   React.useEffect(() => {
@@ -131,11 +141,12 @@ export function FloatingPanel({
     };
   }, [box, open, anchor, anchorRef]);
 
-  const restorePage = (): void => {
-    const focus =
-      [previous.current, opener.current].find((item) => item?.isConnected && isPageStop(item)) ??
-      pageStop(box?.ownerDocument ?? document);
-    focus?.focus({ preventScroll: true });
+  const restorePage = (): HTMLElement | false => {
+    const doc = box?.ownerDocument ?? document;
+    if (!box?.contains(doc.activeElement) && doc.activeElement !== doc.body) return false;
+    return (
+      [previous.current, opener.current].find((item) => item?.isConnected && isPageStop(item)) ?? pageStop(doc) ?? false
+    );
   };
   React.useEffect(() => {
     if (!box || !open) return;
@@ -148,15 +159,18 @@ export function FloatingPanel({
 
   // Use layout coordinates even while a design changes the visual transform during opening.
   const layoutBox = (element: HTMLElement): PanelBox => ({
-    ...dock,
+    ...dock.current,
     width: element.offsetWidth,
     height: element.offsetHeight,
   });
 
   const changed = (mode: Mode, rect: PanelBox, dx: number, dy: number): void => {
-    const point = origin(anchor, anchorRef?.current);
+    const fromLeft = mode === 'resize' && box && getComputedStyle(box).direction === 'rtl';
+    const point = origin();
     const width = document.documentElement.clientWidth;
     const height = document.documentElement.clientHeight;
+    const room = fromLeft ? rect.x + rect.width : width - rect.x;
+    const nextWidth = keepBetween(rect.width + (fromLeft ? -dx : dx), Math.min(128, room), room);
     const next =
       mode === 'move'
         ? {
@@ -165,9 +179,9 @@ export function FloatingPanel({
             y: keepBetween(rect.y + dy, 0, height - rect.height) - point.y,
           }
         : {
-            x: rect.x - point.x,
+            x: rect.x + (fromLeft ? rect.width - nextWidth : 0) - point.x,
             y: rect.y - point.y,
-            width: keepBetween(rect.width + dx, Math.min(128, width - rect.x), width - rect.x),
+            width: nextWidth,
             height: keepBetween(rect.height + dy, Math.min(80, height - rect.y), height - rect.y),
           };
     setPlace(next);
@@ -181,7 +195,8 @@ export function FloatingPanel({
       if (!delta || !box || event.defaultPrevented) return;
       event.preventDefault();
       const pace = event.shiftKey ? 32 : 8;
-      changed(mode, layoutBox(box), delta[0] * pace, delta[1] * pace);
+      const direction = mode === 'resize' && getComputedStyle(box).direction === 'rtl' ? -1 : 1;
+      changed(mode, layoutBox(box), delta[0] * pace * direction, delta[1] * pace);
     },
     onPointerDown: (event) => {
       if (!box || !event.isPrimary || event.button !== 0) return;
@@ -206,9 +221,13 @@ export function FloatingPanel({
       modal={false}
       disablePointerDismissal
       open={open}
-      onOpenChange={(next) => {
+      onOpenChange={(next, details) => {
+        if (details.reason === 'escape-key' && !box?.contains(document.activeElement)) {
+          details.cancel();
+          details.allowPropagation();
+          return;
+        }
         if (next) previous.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        else if (box?.contains(document.activeElement)) restorePage();
         setOpen(next);
       }}
     >
@@ -220,7 +239,7 @@ export function FloatingPanel({
           ref={bind}
           style={{ ...props.style, ...geometry }}
           initialFocus={false}
-          finalFocus={false}
+          finalFocus={restorePage}
           data-slot="floating-panel"
           data-size={size}
           data-anchor={anchor}

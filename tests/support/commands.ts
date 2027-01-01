@@ -12,6 +12,14 @@ export const emulateMedia: BrowserCommand<[media: EmulatedMedia]> = async ({ pag
   await page.emulateMedia(media);
 };
 
+export const pointer: BrowserCommand<[action: 'move', x: number, y: number] | [action: 'down' | 'up']> = async (
+  { page },
+  ...args
+) => {
+  if (args[0] === 'move') await page.mouse.move(args[1], args[2], { steps: 6 });
+  else await page.mouse[args[0]]();
+};
+
 /**
  * To the far corner, because small examples start at the near one. The browser is the same for all tests in a file, and
  * so is the place of the pointer.

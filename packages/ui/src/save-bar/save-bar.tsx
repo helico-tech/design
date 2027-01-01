@@ -6,6 +6,7 @@ import { useLeaveGuard } from '../core/dirty';
 import { useFocusAfterRemoval } from '../core/focus';
 import { usePlatform } from '../core/key-caps';
 import { matchesKeys } from '../core/keys';
+import { scrollParent } from '../core/scroll-parent';
 import { useOwnElement } from '../core/use-own-element';
 import { useDesign } from '../design/provider';
 import type { saveBarSpec } from './save-bar.spec';
@@ -40,13 +41,29 @@ function revealField(field: HTMLElement, bar: HTMLElement, placement: SaveBarPro
   )
     return;
   const offset = placement === 'top' ? control.top - dock.bottom - 2 : control.bottom - dock.top + 2;
-  let scroll = bar.parentElement;
-  while (scroll && !/auto|scroll|overlay|hidden/.test(getComputedStyle(scroll).overflowY))
-    scroll = scroll.parentElement;
-  (scroll ?? field.ownerDocument.scrollingElement)?.scrollBy({ top: offset, behavior: 'instant' });
+  scrollParent(bar)?.scrollBy({ top: offset, behavior: 'instant' });
 }
 
 const savedMoment = 1500;
+const saveCommands = new WeakMap<HTMLElement, () => void>();
+
+function barForFocus(doc: Document): HTMLElement | undefined {
+  const focus = doc.activeElement;
+  const dialog = focus?.closest('[role="dialog"], [role="alertdialog"]');
+  const bars = [...doc.querySelectorAll<HTMLElement>('[data-slot="save-bar"]')].filter(
+    (bar) =>
+      bar.closest('[role="dialog"], [role="alertdialog"]') === dialog &&
+      !bar.closest('[hidden], [inert], [aria-hidden="true"]') &&
+      bar.getClientRects().length > 0,
+  );
+  for (let part = focus; part; part = part.parentElement) {
+    const inside = bars.find((bar) => bar === part);
+    if (inside) return inside;
+    const sibling = bars.find((bar) => bar.parentElement === part && bar.hasAttribute('data-standalone'));
+    if (sibling) return sibling;
+  }
+  return bars.length === 1 ? bars[0] : undefined;
+}
 
 export function SaveBar({
   dirty,
@@ -70,6 +87,11 @@ export function SaveBar({
   const pending = React.useRef(false);
   const [edit, setEdit] = React.useState({ dirty, version: 0 });
   if (edit.dirty !== dirty) setEdit({ dirty, version: edit.version + (dirty ? 1 : 0) });
+  const [wasSaving, setWasSaving] = React.useState(saving);
+  if (wasSaving !== saving) {
+    setWasSaving(saving);
+    if (!saving && dirty) setSaved(undefined);
+  }
   const version = edit.version;
   const confirmed = !dirty && saved?.version === version;
   const complete = confirmed && saved.visible;
@@ -113,15 +135,26 @@ export function SaveBar({
     }
   };
   const onKey = React.useEffectEvent((event: KeyboardEvent) => {
-    if (!dirty || event.defaultPrevented || event.isComposing || !matchesKeys(event, 'Mod+S', platform)) return;
+    if (!root || event.isComposing || !matchesKeys(event, 'Mod+S', platform)) return;
+    if (event.defaultPrevented) return;
     event.preventDefault();
-    if (!event.repeat) void save();
+    if (!event.repeat) {
+      const chosen = barForFocus(root.ownerDocument);
+      if (chosen) saveCommands.get(chosen)?.();
+    }
   });
+  const runSave = React.useEffectEvent(() => void save());
   React.useEffect(() => {
+    if (!root) return;
+    const win = root.ownerDocument.defaultView;
     const listener = (event: KeyboardEvent): void => onKey(event);
-    window.addEventListener('keydown', listener);
-    return () => window.removeEventListener('keydown', listener);
-  }, []);
+    saveCommands.set(root, () => runSave());
+    win?.addEventListener('keydown', listener);
+    return () => {
+      saveCommands.delete(root);
+      win?.removeEventListener('keydown', listener);
+    };
+  }, [root]);
 
   const active = dirty || busy;
   React.useLayoutEffect(() => {
