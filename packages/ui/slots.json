@@ -125,7 +125,18 @@
         "autocomplete-spinner"
       ],
       "axes": {},
-      "states": []
+      "states": [],
+      "attributes": {
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ]
+      },
+      "optional": [
+        "size"
+      ]
     },
     {
       "name": "avatar",
@@ -1116,6 +1127,12 @@
       "states": [
         "focus",
         "complete"
+      ],
+      "attributes": {
+        "invalid": []
+      },
+      "optional": [
+        "invalid"
       ]
     },
     {
@@ -1815,11 +1832,15 @@
         "index": [
           "*"
         ],
+        "highlighted": [],
+        "selected": [],
         "fill": [],
         "readonly": []
       },
       "optional": [
         "index",
+        "highlighted",
+        "selected",
         "fill",
         "readonly"
       ]
@@ -3202,8 +3223,17 @@
         "invalid"
       ],
       "attributes": {
-        "marked": []
-      }
+        "marked": [],
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ]
+      },
+      "optional": [
+        "size"
+      ]
     },
     {
       "name": "text",

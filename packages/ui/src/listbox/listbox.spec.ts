@@ -16,9 +16,12 @@ export const listboxSpec = {
     // A group starts here, and there are options above it.
     divided: [],
     index: ['*'],
+    // On an `option`. The rules for them are in `option-list`.
+    highlighted: [],
+    selected: [],
     fill: [],
     readonly: [],
   },
-  optional: ['index', 'fill', 'readonly'],
+  optional: ['index', 'highlighted', 'selected', 'fill', 'readonly'],
   structural: ['listbox-space'],
 } as const;

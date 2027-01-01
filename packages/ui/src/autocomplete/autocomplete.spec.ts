@@ -4,4 +4,7 @@ export const autocompleteSpec = {
   slots: ['autocomplete-input', 'autocomplete-spinner'],
   axes: {},
   states: [],
+  // On the popup, as in a `combobox`, which has the rules for it.
+  attributes: { size: ['md', 'xs', 'sm', 'lg'] },
+  optional: ['size'],
 } as const;

@@ -5,5 +5,7 @@ export const tagInputSpec = {
   slots: ['tag-input', 'tag-input-message'],
   axes: {},
   states: ['invalid'],
-  attributes: { marked: [] },
+  // The size is on the tags and the popup. `combobox` has the rules for it.
+  attributes: { marked: [], size: ['md', 'xs', 'sm', 'lg'] },
+  optional: ['size'],
 } as const;

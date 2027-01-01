@@ -40,6 +40,7 @@ import { designs, packagedDesigns } from '../support/designs';
 import { reading } from '../support/new-parts';
 import { plain } from '../support/plain-design';
 import { renderIn, slot } from '../support/render';
+import { fields } from '../support/field-parts';
 import { work } from '../support/work-parts';
 
 /**
@@ -247,6 +248,7 @@ test.each(designs)('the structure alone is right, in a dialog too, in $id', asyn
       {everything}
       {reading}
       {work}
+      {fields}
     </Dialog>,
   );
   await expect.poll(() => slot('dialog').contains(document.activeElement)).toBe(true);

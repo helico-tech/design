@@ -5,4 +5,7 @@ export const errorSummarySpec = {
   axes: {},
   // `complete`: an answer that is right now. It stays until the next submit, or the page would jump while people type.
   states: ['focus', 'complete'],
+  // It only looks for it, at each `field`.
+  attributes: { invalid: [] },
+  optional: ['invalid'],
 } as const;
