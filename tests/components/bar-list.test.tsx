@@ -244,6 +244,7 @@ describe.each(designs)('BarList in $id', (design) => {
     ];
     await renderIn(design, <BarList label="Balances" items={losses} />);
     expect(parts()).toEqual(['0', '0']);
+    expect(slots('bar-list-bar').map((bar) => bar.checkVisibility())).toEqual([false, false]);
     expect(slots('bar-list-value').map((value) => value.textContent)).toEqual(['-1', '-10']);
   });
 

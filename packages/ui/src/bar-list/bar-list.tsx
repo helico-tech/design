@@ -141,7 +141,7 @@ function Row({
       data-pressable={isPressable ? '' : undefined}
       data-selected={selected ? '' : undefined}
     >
-      <span {...bar} data-slot="bar-list-bar" aria-hidden="true" />
+      <span {...bar} data-slot="bar-list-bar" aria-hidden="true" hidden={(value ?? 0) < 0} />
       <span data-slot="bar-list-label">{name}</span>
       {onInclude || onExclude ? (
         <span data-slot="bar-list-actions">
