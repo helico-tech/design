@@ -201,6 +201,15 @@ describe.each(designs)('Listbox in $id', (design) => {
     await expect.poll(focused).toBe('Ship 0');
   });
 
+  test('stays where a screen reader scrolls it, and does not go back to the chosen one', async () => {
+    await renderIn(design, <Listbox aria-label="Ship" items={many} defaultValue="v2" />);
+    await expect.poll(() => slots('option').some((one) => one.textContent === 'Ship 2' && isInView(one))).toBe(true);
+    await settle(200);
+    slot('option-list').scrollTop = 3000;
+    await settle(200);
+    expect(slot('option-list').scrollTop).toBeGreaterThan(2500);
+  });
+
   test('says the group of an option', async () => {
     await renderIn(
       design,

@@ -1,7 +1,7 @@
 export const listboxSpec = {
   name: 'listbox',
   // The rows are the `option`s of `option-list`. Here people also point at them without a popup, and they get the focus
-  // themselves: `data-highlighted` is on the one that has it.
+  // themselves. So `data-highlighted`, on the one that has it, is what shows the focus, and not a state `focus`.
   slots: [
     'listbox',
     'listbox-search',
@@ -11,7 +11,7 @@ export const listboxSpec = {
     'listbox-footer',
   ],
   axes: { frame: ['box', 'plain'] },
-  states: ['hover', 'focus', 'disabled', 'invalid'],
+  states: ['hover', 'disabled', 'invalid'],
   attributes: {
     // A group starts here, and there are options above it.
     divided: [],
