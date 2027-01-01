@@ -182,8 +182,10 @@ export interface OptionContentProps {
   option: Pick<ChoiceOption, 'description' | 'icon' | 'label'>;
   /** What people typed, to mark it in the label. */
   query: string;
-  /** Has a mark for the chosen ones. */
+  /** Has a mark for the chosen ones. Base UI knows which those are. */
   selectable?: boolean;
+  /** Is a chosen one, or not, in a list without Base UI. */
+  selected?: boolean;
   /** Keys that do the same, as in a `Kbd`. */
   keys?: string;
   /** The arrow of an option that opens others. */
@@ -194,6 +196,7 @@ export function OptionContent({
   option: { label, description, icon },
   query,
   selectable = false,
+  selected,
   keys,
   opens = false,
 }: OptionContentProps): React.ReactElement {
@@ -203,7 +206,11 @@ export function OptionContent({
         <Combobox.ItemIndicator data-slot="option-indicator" keepMounted>
           <Icon name="check" />
         </Combobox.ItemIndicator>
-      ) : null}
+      ) : selected === undefined ? null : (
+        <span data-slot="option-indicator" data-selected={selected ? '' : undefined} aria-hidden="true">
+          <Icon name="check" />
+        </span>
+      )}
       {icon ? (
         <span data-slot="option-icon" aria-hidden="true">
           {icon}

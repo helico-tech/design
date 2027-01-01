@@ -1750,11 +1750,41 @@
     },
     {
       "name": "listbox",
-      "slots": [
-        "listbox"
+      "structural": [
+        "listbox-space"
       ],
-      "axes": {},
-      "states": []
+      "slots": [
+        "listbox",
+        "listbox-search",
+        "listbox-line",
+        "listbox-space",
+        "listbox-footer"
+      ],
+      "axes": {
+        "frame": [
+          "box",
+          "plain"
+        ]
+      },
+      "states": [
+        "hover",
+        "focus",
+        "disabled",
+        "invalid"
+      ],
+      "attributes": {
+        "divided": [],
+        "index": [
+          "*"
+        ],
+        "fill": [],
+        "readonly": []
+      },
+      "optional": [
+        "index",
+        "fill",
+        "readonly"
+      ]
     },
     {
       "name": "menu",

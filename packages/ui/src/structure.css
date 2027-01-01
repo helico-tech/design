@@ -5625,6 +5625,35 @@
     user-select: none;
   }
 
+  [data-slot='listbox'] {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-block-size: 340px;
+
+    &[data-fill] {
+      block-size: 100%;
+      max-block-size: none;
+    }
+
+    > [data-slot='option-list'] {
+      position: relative;
+      /* The script keeps the place itself. */
+      overflow-anchor: none;
+    }
+
+    /* Only what people see is in the page already, and the script must know how high a line is. */
+    [data-slot='option'] {
+      content-visibility: visible;
+    }
+  }
+
+  [data-slot='listbox-search'],
+  [data-slot='listbox-footer'] {
+    flex: none;
+  }
+
   [data-slot='option-indicator'],
   [data-slot='option-end'] {
     display: inline-flex;
