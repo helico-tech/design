@@ -1,0 +1,76 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The bar below the files of a window: small words on the material of the window. */
+    [data-slot='status-bar'] {
+      gap: 12px;
+      padding-inline: 10px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-chrome);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    :is([data-slot='status-bar-start'], [data-slot='status-bar-end']) {
+      column-gap: 4px;
+    }
+
+    [data-slot='status-bar-item'] {
+      gap: 4px;
+      padding-inline: 5px;
+      border-radius: var(--ui-radius-sm);
+      color: var(--_status, var(--ui-color-text-secondary));
+      font-variant-numeric: tabular-nums;
+
+      &[data-pressable] {
+        color: var(--_status, var(--ui-color-text));
+        outline: none;
+
+        /* @unstyled hover: nothing in the bars of a Mac window reacts to the pointer, only to a press */
+        &:is(:active, [data-look='active']) {
+          background: var(--ui-color-active);
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+
+        @media (forced-colors: active) {
+          text-decoration: underline;
+        }
+      }
+
+      &[data-tone='warning'] {
+        --_status: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_status: var(--ui-color-danger-text);
+      }
+
+      /* The red and the brown on the darkest grey are hard to read. */
+      &[data-pressable]:is(:active, [data-look='active']) {
+        --_status: var(--ui-color-text);
+      }
+
+      &:is([data-disabled], :disabled) {
+        color: var(--ui-color-text-disabled);
+
+        @media (forced-colors: active) {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='status-bar-icon'] {
+      > [data-slot='icon'],
+      > svg {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+    }
+  }
+}

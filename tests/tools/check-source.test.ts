@@ -43,6 +43,12 @@ const mistakes: [name: string, file: string, content: string, message: string][]
     'data-mood is in no *.spec.ts of this folder',
   ],
   [
+    'an attribute without a contract beside slots that start with data-',
+    'packages/ui/src/data-table/mood.tsx',
+    'export const a = <i data-slot="data-table" data-tableau="" />;',
+    'data-tableau is in no *.spec.ts of this folder',
+  ],
+  [
     'a contract without a slot',
     `${ui}/ghost.spec.ts`,
     "export const ghostSpec = { name: 'ghost', slots: ['ghost'], axes: {}, states: [], structural: true } as const;",
@@ -98,7 +104,8 @@ describe('source', () => {
       'packages/ui/src/structure.css',
       (css) =>
         `${css}\n@layer base { [data-slot='button'] { column-rule: 1px solid #123456; font-size: 3px; padding: 13px; opacity: 1 }
-         [data-slot]::placeholder { opacity: 0.4; letter-spacing: 1px } }\n`,
+         [data-slot]::placeholder { opacity: 0.4; letter-spacing: 1px }
+         h2 + * { order: 1 } }\n`,
     );
     const broken = await check();
     const lines = broken.output.split('\n').map((line) => line.trim());
@@ -118,6 +125,7 @@ describe('source', () => {
       ['a look that only a placeholder may have', '"opacity: 1" is about looks'],
       ['another look of a placeholder', '"opacity: 0.4" is about looks'],
       ['a look that a placeholder may not have', '"letter-spacing: 1px" is about looks'],
+      ['a slow neighbour in structure.css', 'makes Chromium look at every row of a table when one comes'],
       ['a distance in structure.css', '"padding: 13px" is a fixed distance and belongs in the designs'],
     ])('finds %s', (_, message) => expect(broken.output).toContain(message));
   });

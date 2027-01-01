@@ -1,0 +1,382 @@
+/* A mosaic: each row is a stone, 2 px from the next, on the ground of the page. The gaps are painted, so nothing shows through. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='data-table'] {
+      :is([data-slot='table-cell'], [data-slot='table-head-cell']) {
+        border: 0 solid var(--ui-color-canvas);
+        border-block-end-width: var(--pb-gap);
+      }
+
+      /* One stone, as a table that only shows. */
+      &[data-lines='none'] [data-slot='table-cell'] {
+        border-block-end-width: 0;
+      }
+
+      /* Each cell is a stone. */
+      &[data-lines='grid'] [data-slot='table-cell'] {
+        border-inline-end-width: var(--pb-gap);
+
+        &:last-child {
+          border-inline-end-width: 0;
+        }
+      }
+
+      /* ---- The head: a stone for each name ---- */
+
+      [data-slot='table-head-cell'] {
+        border-inline-end-width: var(--pb-gap);
+
+        &:last-child {
+          border-inline-end-width: 0;
+        }
+
+        /* The dots end where the numbers end. */
+        &[data-align='end'] > [data-slot='data-table-menu'] {
+          margin-inline-end: -4px;
+        }
+
+        &[data-dragging] {
+          background: var(--ui-color-sunken);
+          color: var(--ui-color-text-secondary);
+        }
+
+        &[data-target]::after {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          inline-size: 4px;
+          border-radius: 2px;
+          background: var(--ui-color-accent);
+          content: '';
+        }
+
+        &[data-edge='after']::after {
+          inset-inline: auto 0;
+        }
+      }
+
+      [data-slot='table-foot'] > * > [data-slot='table-cell'] {
+        border-block: var(--pb-gap) solid var(--ui-color-canvas);
+        border-block-end-width: 0;
+      }
+
+      /* Open beside the table: a darker stone with a mark at its start. What people chose is a lime pill, and has the mark too. */
+      [data-slot='table-row'][data-current] {
+        &:not([data-selected]) {
+          --_ground: var(--pb-tonal);
+        }
+
+        > :first-child {
+          background:
+            linear-gradient(var(--ui-color-accent) 0 0) left 4px center / 4px 50% no-repeat,
+            linear-gradient(var(--_veil, transparent) 0 0) var(--_ground);
+
+          &:dir(rtl) {
+            background-position:
+              right 4px center,
+              0 0;
+          }
+        }
+      }
+
+      &[data-shifted] [data-frozen='edge'][data-slot] {
+        border-inline-end: 1px solid var(--ui-color-border);
+      }
+
+      [data-slot='table-cell']:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-selection-cell);
+        outline-offset: -3px;
+      }
+
+      [data-slot='table-row']:is(:focus-visible, [data-look='focus']) {
+        --_ring: var(--ui-color-focus);
+
+        border-radius: var(--ui-radius-sm);
+        outline: 3px solid var(--_ring);
+        outline-offset: -3px;
+      }
+
+      [data-slot='table-row'][data-popup-open] {
+        --_ring: var(--pb-lime);
+
+        &[data-selected] {
+          --_ring: var(--ui-color-selection-cell);
+        }
+      }
+
+      /* A row of dots under the words says that people can change them, also to a finger. */
+      [data-editable] {
+        text-decoration: underline dotted 2px var(--ui-color-border);
+        text-underline-offset: 4px;
+
+        &:hover {
+          cursor: text;
+          outline: 2px solid var(--ui-color-border);
+          outline-offset: -3px;
+        }
+      }
+
+      &[data-empty] [data-slot='table-empty'] {
+        padding-block: 48px;
+      }
+    }
+
+    @container ui-table (inline-size >= 36rem) {
+      /* A chosen row places its pills on its cells. Those that stay in view keep their own place. */
+      [data-slot='data-table'] [data-slot='table-row'][data-selected] > [data-frozen] {
+        position: sticky;
+      }
+
+      /* A row has the height that people chose, whatever air its cells have elsewhere. One with more lines still grows. */
+      [data-slot='data-table'] > [data-slot='table'][data-row-height] [data-slot='table-cell'] {
+        padding-block: 0;
+      }
+    }
+
+    @container ui-table (inline-size < 36rem) {
+      [data-slot='data-table'] > [data-narrow='blocks'] [data-slot='table-row'][data-selected] > [data-frozen] {
+        position: static;
+      }
+
+      /* The whole stone has the mark, because its cells have no ground here. */
+      [data-slot='data-table'] > [data-narrow='blocks'] > * > [data-slot='table-body'] > tr[data-slot][data-current] {
+        background:
+          linear-gradient(var(--ui-color-accent) 0 0) left 4px center / 4px 50% no-repeat,
+          var(--_pill, linear-gradient(var(--_veil, transparent) 0 0) var(--_ground));
+
+        &:dir(rtl) {
+          background-position:
+            right 4px center,
+            0 0;
+        }
+
+        @media (forced-colors: active) {
+          border-inline-start: 6px solid CanvasText;
+        }
+      }
+    }
+
+    /* Each cell draws its part: a ring of the row would go below the columns that stay. */
+    @container ui-table (inline-size >= 36rem) {
+      [data-slot='data-table'] [data-slot='table-row']:is(:focus-visible, [data-look='focus'], [data-popup-open]) {
+        outline: none;
+
+        > * {
+          position: relative;
+
+          &[data-frozen] {
+            position: sticky;
+          }
+
+          &::before {
+            position: absolute;
+            inset: 0;
+            border: 0 solid var(--_ring);
+            border-block-width: 3px;
+            pointer-events: none;
+            content: '';
+          }
+
+          &:first-child::before {
+            border-inline-start-width: 3px;
+          }
+
+          &:last-child::before {
+            border-inline-end-width: 3px;
+          }
+        }
+      }
+    }
+
+    :is([data-slot='data-table-menu'], [data-slot='data-table-toggle']) {
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: none;
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      > [data-slot='icon'] {
+        --pb-line: 2.4;
+
+        inline-size: 16px;
+        block-size: 16px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-popup-open], [data-look='active']) {
+        border-radius: 5px;
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+    }
+
+    :is([data-slot='data-table-menu'], [data-slot='data-table-toggle'], [data-slot='data-table-group']):is(
+      :focus-visible,
+      [data-look='focus']
+    ) {
+      outline: 3px solid var(--ui-color-focus);
+      outline-offset: -3px;
+    }
+
+    /* A round handle in the gap, when people come near. */
+    [data-slot='data-table-resizer'] {
+      outline: none;
+
+      &::before {
+        position: absolute;
+        inset-block: 25%;
+        inset-inline-end: 0;
+        inline-size: 4px;
+        border-radius: 2px;
+        content: '';
+        transition: inset-block var(--ui-duration-base) var(--pb-ease-spring);
+      }
+
+      &:is(:hover, [data-look='hover'])::before {
+        background: var(--ui-color-border-control);
+      }
+
+      &:is(:active, :focus-visible, [data-dragging], [data-look='active'], [data-look='focus'])::before {
+        inset-block: 0;
+        background: var(--ui-color-focus);
+      }
+    }
+
+    /* ---- Groups, levels and details ---- */
+
+    [data-slot='data-table-group'] > td {
+      block-size: var(--ui-row-lg);
+      padding: 0 var(--pb-stone-pad);
+      border-block-end: var(--pb-gap) solid var(--ui-color-canvas);
+      background: color-mix(in srgb, var(--ui-color-text) 6%, var(--ui-color-surface));
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='data-table-group-name'],
+    [data-slot='data-table-group-count'],
+    [data-slot='data-table-toggle'] + span {
+      vertical-align: middle;
+    }
+
+    [data-slot='data-table-group-count'] {
+      margin-inline-start: 8px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--ui-color-active);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    /* @unstyled data-table-indent: the room says it, and a stone has no lines in it */
+    /* @unstyled data-table-select: the box in it has the looks */
+
+    [data-slot='data-table-detail'] {
+      padding: 12px var(--pb-stone-pad) 16px calc(var(--pb-stone-pad) + var(--ui-target-size));
+      border-block-end: var(--pb-gap) solid var(--ui-color-canvas);
+      background: var(--ui-color-sunken);
+      color: var(--ui-color-text-secondary);
+
+      &:dir(rtl) {
+        padding-inline: calc(var(--pb-stone-pad) + var(--ui-target-size)) var(--pb-stone-pad);
+      }
+    }
+
+    /* ---- Cells that people change ---- */
+
+    /* The words in the field stand where they stood in the cell, and the row keeps its height. */
+    [data-slot='data-table-editor'] {
+      margin-inline: -8px;
+
+      > :is([data-slot='field-frame'], [data-slot='select-trigger'])[data-slot][data-size] {
+        --_inset: 7px;
+
+        inline-size: 100%;
+        min-block-size: 0;
+        block-size: min(var(--ui-control-md), var(--ui-table-row) - 6px);
+        border-radius: var(--ui-radius-sm);
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-invalid] {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='data-table-problem'] {
+      inline-size: max-content;
+      max-inline-size: min(260px, 100cqi - 16px);
+      margin-block-start: 6px;
+      padding: 8px 14px;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-danger-tint);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* ---- Below the rows ---- */
+
+    [data-slot='data-table-more'] {
+      padding: 12px var(--pb-stone-pad);
+      background: var(--ui-color-surface);
+      color: var(--ui-color-text-secondary);
+
+      > [role='alert'] {
+        margin-inline-end: 12px;
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-medium);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='data-table'] {
+        :is([data-slot='table-head-cell'], [data-slot='table-cell'], [data-slot='data-table-group'] > td) {
+          border-color: CanvasText;
+        }
+
+        [data-slot='table-row'][data-current] > :first-child {
+          background: linear-gradient(CanvasText 0 0) left / 6px 100% no-repeat Canvas;
+          forced-color-adjust: none;
+
+          &:dir(rtl) {
+            background-position: right;
+          }
+
+          > * {
+            forced-color-adjust: auto;
+          }
+        }
+
+        [data-slot='table-row'] > *::before {
+          border-color: CanvasText;
+        }
+
+        [data-slot='table-head-cell'][data-target]::after,
+        [data-slot='data-table-resizer']:is(:hover, :focus-visible, [data-dragging], [data-look])::before {
+          background: Highlight;
+          forced-color-adjust: none;
+        }
+      }
+
+      [data-slot='data-table-problem'] {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+}

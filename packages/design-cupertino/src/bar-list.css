@@ -1,0 +1,73 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a row of a Mac does not react to the pointer */
+    [data-slot='bar-list'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='bar-list-rows'] {
+      row-gap: 3px;
+    }
+
+    [data-slot='bar-list-item'] {
+      min-block-size: max(24px, var(--ui-row));
+      border-radius: 5px;
+
+      &[data-selected] {
+        box-shadow: 0 0 0 2px var(--ui-color-accent);
+        font-weight: var(--ui-weight-medium);
+
+        @media (forced-colors: active) {
+          outline: 3px solid Highlight;
+          outline-offset: -1px;
+        }
+      }
+
+      &:is(:has(> * > [data-slot='bar-list-link']:is(:focus-visible, [data-look='focus'])), [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+    }
+
+    [data-slot='bar-list-bar'] {
+      border-radius: 5px;
+      background: var(--ui-category-muted, var(--ui-color-accent-tint));
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='bar-list-label'] {
+      padding: 3px 8px;
+    }
+
+    [data-slot='bar-list-link'] {
+      color: inherit;
+      outline: none;
+
+      &:is(a) {
+        text-decoration: none;
+      }
+    }
+
+    [data-slot='bar-list-value'] {
+      padding-inline-end: 8px;
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* The buttons come with the pointer or the focus, and stay for a finger. */
+    [data-slot='bar-list-actions'] {
+      @media (hover: hover) {
+        [data-slot='bar-list-item']:not(:hover, :has(:focus-visible), [data-look]) > & {
+          opacity: 0;
+        }
+      }
+    }
+  }
+}

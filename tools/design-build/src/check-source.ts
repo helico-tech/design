@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { looksAtAllRows } from './check-designs.ts';
 import { rawColorInCode, rawColorInCss } from './colors.ts';
 import { flatten, parseCss } from './css-parse.ts';
 import { kitDir, pagesDir, root } from './paths.ts';
@@ -57,6 +58,7 @@ export function checkUi(designIds: readonly string[], specs: readonly ComponentS
     if (file) specFolders.set(path.dirname(file), [...(specFolders.get(path.dirname(file)) ?? []), spec]);
   }
 
+  const slotNames = new Set(specs.flatMap((spec) => spec.slots));
   for (const file of files) {
     const source = read(file);
     if (file.endsWith('.css') && !allowedCss.has(file)) problems.push(`${file}: ui has no component CSS`);
@@ -80,8 +82,12 @@ export function checkUi(designIds: readonly string[], specs: readonly ComponentS
       slotsInCode.add(slot);
     const own = specFolders.get(path.dirname(file)) ?? specs;
     const known = new Set([...commonAttributes, ...own.flatMap(attributeNames)]);
-    for (const attribute of new Set(Array.from(code.matchAll(/\bdata-([a-z][a-z-]*)/g), ([, name = '']) => name))) {
-      if (!known.has(attribute)) {
+    // The files of a `DataTable` have names that start with `data-` too.
+    const withoutPaths = code.replaceAll(/\bfrom ['"][^'"]*['"]/g, '');
+    for (const attribute of new Set(
+      Array.from(withoutPaths.matchAll(/\bdata-([a-z][a-z-]*)/g), ([, name = '']) => name),
+    )) {
+      if (!known.has(attribute) && !slotNames.has(`data-${attribute}`)) {
         problems.push(
           `${file}: data-${attribute} is in no *.spec.ts of this folder. Designs must know what they can use`,
         );
@@ -98,8 +104,11 @@ export function checkUi(designIds: readonly string[], specs: readonly ComponentS
   }
 
   const structure = 'packages/ui/src/structure.css';
-  for (const { selectors, declarations, atRules } of flatten(parseCss(read(structure)).rules)) {
+  for (const { selectors, declarations, atRules, line: start } of flatten(parseCss(read(structure)).rules)) {
     if (atRules.some((rule) => rule.startsWith('@keyframes'))) continue;
+    const wide = selectors.find((selector) => looksAtAllRows(selector));
+    if (wide)
+      problems.push(`${structure}:${start}: "${wide}" makes Chromium look at every row of a table when one comes`);
     const isPlaceholder = selectors.every((selector) => selector.endsWith('::placeholder'));
     for (const { property, value, line } of declarations) {
       if (isPlaceholder && placeholderLook.has(`${property}: ${value}`)) continue;

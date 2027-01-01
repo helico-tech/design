@@ -1,10 +1,10 @@
 import * as React from 'react';
 
-/** Presses a button or an option once, right after it appears, for a scene that shows what happens next. */
+/** Presses a button, an option or an item of a menu once, right after it appears, for a scene that shows what happens next. */
 export function PressOnce({ name, children }: { name: string; children: React.ReactNode }): React.ReactNode {
   React.useEffect(() => {
     const press = (): boolean => {
-      const button = [...document.querySelectorAll<HTMLElement>('button, [role="option"]')].find(
+      const button = [...document.querySelectorAll<HTMLElement>('button, [role="menuitem"], [role="option"]')].find(
         (element) => element.textContent === name || element.getAttribute('aria-label') === name,
       );
       button?.click();
@@ -36,5 +36,30 @@ export function PressOther({ slot, children }: { slot: string; children: React.R
     }, 100);
     return () => clearTimeout(timer);
   }, [slot]);
+  return children;
+}
+
+/** Presses keys in the first part with this slot, for a scene that shows where they go. The focus stays: a page has only one. */
+export function KeysOnce({
+  slot,
+  keys,
+  shift = false,
+  children,
+}: {
+  slot: string;
+  keys: string;
+  shift?: boolean;
+  children: React.ReactNode;
+}): React.ReactNode {
+  React.useEffect(() => {
+    // Nobody can press before the page has been measured and painted.
+    const timer = setTimeout(() => {
+      const part = document.querySelector(`[data-slot='${slot}']`);
+      for (const key of keys.split(' ')) {
+        part?.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey: shift, bubbles: true }));
+      }
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [slot, keys, shift]);
   return children;
 }

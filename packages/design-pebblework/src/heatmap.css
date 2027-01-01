@@ -1,0 +1,93 @@
+/* A mosaic of stones. The chosen one is round, so its shape says it too. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='heatmap-cell'] {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: var(--ui-step-fill) padding-box;
+      color: var(--ui-step-on-fill);
+
+      /* Nothing was measured: a small dot, and no stone. */
+      &[data-empty] {
+        background: radial-gradient(circle, var(--ui-color-border-control) 1.5px, transparent 2px);
+      }
+
+      &[data-selected] {
+        border: 3px solid var(--ui-color-text);
+        border-radius: 12px;
+      }
+    }
+
+    [data-slot='heatmap-value'] {
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='heatmap-cursor'] {
+      border-radius: 8px;
+      outline: 3px solid var(--ui-color-focus);
+      outline-offset: 0;
+    }
+
+    [data-slot='heatmap-scale'] {
+      gap: var(--pb-gap);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='heatmap-scale-step'] {
+      inline-size: 18px;
+      block-size: 12px;
+      border-radius: 4px;
+      background: var(--ui-step-fill);
+
+      /* It has one step more, and the same length. */
+      &[data-scale='diverging'] {
+        inline-size: 15px;
+      }
+    }
+
+    [data-slot='heatmap-scale-label'] {
+      margin-inline: 8px;
+
+      &:first-child {
+        margin-inline-start: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='heatmap-cell'], [data-slot='heatmap-scale-step']) {
+        border: 1px solid CanvasText;
+        background: linear-gradient(to top, CanvasText calc(var(--ui-step-part) * 100%), Canvas 0);
+        forced-color-adjust: none;
+
+        &[data-empty] {
+          border-style: dotted;
+          background: Canvas;
+        }
+
+        &[data-selected] {
+          border: 3px solid Highlight;
+          outline: 2px solid Canvas;
+          outline-offset: -5px;
+        }
+      }
+
+      /* The number lies on both colours. */
+      [data-slot='heatmap-value'] {
+        padding-inline: 2px;
+        background: Canvas;
+        color: CanvasText;
+      }
+
+      [data-slot='heatmap-cursor'] {
+        outline-color: Highlight;
+      }
+    }
+  }
+}

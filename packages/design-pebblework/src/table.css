@@ -302,14 +302,14 @@
           column-gap: 20px;
         }
 
-        > :is(tbody, tfoot) > tr {
+        > :is(tbody, tfoot) > tr:not([data-slot='data-table-space']) {
           row-gap: 4px;
           padding: 12px 14px;
           border-radius: var(--pb-radius-inner);
           background: linear-gradient(var(--_veil, transparent) 0 0) var(--_ground, var(--ui-color-surface));
         }
 
-        > tbody > tr {
+        > tbody > tr:not([data-slot='data-table-space']) {
           margin-block-end: var(--pb-gap);
 
           &[data-selected] {
@@ -380,7 +380,8 @@
         border-radius: var(--_corner);
       }
 
-      [data-slot='table-body'] > :not(:last-child) > [data-slot='table-cell'] {
+      /* The body of a table for work is in parts. */
+      [data-slot='table-body'] > :not(:where(:last-child) > :last-child) > [data-slot='table-cell'] {
         border-block-end: 1px solid CanvasText;
       }
 

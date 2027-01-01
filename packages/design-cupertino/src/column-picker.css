@@ -1,0 +1,57 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a row of a Mac does not react to the pointer */
+    [data-slot='column-picker'] {
+      margin-inline: -4px;
+    }
+
+    [data-slot='column-picker-item'] {
+      min-block-size: var(--ui-row);
+      padding-inline: 4px 0;
+
+      &[data-dragging] {
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        background: var(--ui-color-hover);
+        outline: 1px dashed var(--ui-color-border-control);
+        outline-offset: -1px;
+      }
+
+      &[data-target]::after {
+        position: absolute;
+        inset-block: -1px auto;
+        inset-inline: 0;
+        block-size: 2px;
+        border-radius: 1px;
+        background: var(--ui-color-accent);
+        content: '';
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: Highlight;
+        }
+      }
+
+      &[data-target][data-edge='after']::after {
+        inset-block: auto -1px;
+      }
+    }
+
+    [data-slot='column-picker-handle'] {
+      flex: none;
+      margin-inline-start: 8px;
+
+      > button {
+        min-inline-size: 18px;
+      }
+
+      &[data-look='focus'] > button,
+      > button:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+  }
+}

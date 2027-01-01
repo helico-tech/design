@@ -73,6 +73,9 @@ Good to know:
   | Rulingpen  | IBM Plex Sans, IBM Plex Mono (400, 500, 600), National Park |
   | Cellwork   | JetBrains Mono                                              |
 
+- What is heavy has an entry of its own, so that an app without it does not load it: `@helico-tech/ui/table` (`DataTable`),
+  `/list` (`List`), `/tree` (`Tree`, `SortableList`), `/split-view`, `/board` (`PanelGrid`) and `/chart` (all charts with axes). Everything
+  else is in `@helico-tech/ui`.
 - An app without Tailwind sets `body { margin: 0 }` itself.
 - It works under a strict content security policy (`style-src 'self'`).
 - With Tailwind 4 you can also import `@helico-tech/ui/tailwind.css`. Then classes such as `bg-background` use the
@@ -105,7 +108,7 @@ npx shadcn add ../design/tools/registry/dist/r/switchyard-dialog.json
 | `pnpm test`                   | Tests of the components in Chromium, a few in Firefox, and on GitHub all in WebKit, the engine of Safari |
 | `pnpm webkit`                 | The same in WebKit, in Docker, because WebKit can stop the window system of a Mac                        |
 | `pnpm e2e`                    | Tests of the built showcase. Run `pnpm build` first.                                                     |
-| `pnpm gen:component <name>`   | Creates all files for a new component                                                                    |
+| `pnpm gen:component <name>`   | Creates all files for a new component, in an entry of the package if you add its name                    |
 | `pnpm registry`               | Writes the files to copy into apps, in `tools/registry/dist`                                             |
 | `pnpm shots`                  | Saves pictures of all pages and components in `.shots/`. Run `pnpm build` first.                         |
 

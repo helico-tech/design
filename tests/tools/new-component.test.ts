@@ -25,6 +25,18 @@ test('plans every file of a component, in every design', () => {
   }
 });
 
+test('puts a component in an entry of its own', () => {
+  const files = new Map(
+    planComponent('progress-bar', 'table').map(({ file, content }) => [path.relative(root, file), content]),
+  );
+  expect(files.has('packages/ui/src/index.ts')).toBe(false);
+  expect(files.get('packages/ui/src/table.ts')).toContain("export * from './progress-bar';");
+  for (const file of ['apps/showcase/src/pages/kit/progress-bar.tsx', 'tests/components/progress-bar.test.tsx']) {
+    expect(files.get(file)).toContain("import { ProgressBar } from '@helico-tech/ui/table';");
+  }
+  expect(() => planComponent('progress-bar', 'tables')).toThrow('"./tables" is not in "exports"');
+});
+
 test.each(['ProgressBar', 'progress_bar', '../button', ''])('refuses the name "%s"', (name) => {
   expect(() => planComponent(name)).toThrow('kebab-case');
 });

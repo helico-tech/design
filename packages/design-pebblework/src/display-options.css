@@ -1,0 +1,36 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='display-options'] {
+      gap: 8px;
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='display-options-row'] {
+      gap: 8px 16px;
+      min-block-size: var(--ui-row-lg);
+
+      > div {
+        gap: 8px;
+      }
+
+      /* A gap through the panel, and no line. */
+      &:not(:first-child):has(> [data-slot='display-options-properties']) {
+        margin-inline: calc(-1 * var(--pb-stone-pad));
+        padding: 16px var(--pb-stone-pad) 0;
+        border-block-start: var(--pb-gap) solid var(--ui-color-canvas);
+      }
+    }
+
+    [data-slot='display-options-label'] {
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='display-options'] [data-slot='display-options-properties'] {
+      gap: 8px;
+      padding-block: 4px;
+    }
+  }
+}

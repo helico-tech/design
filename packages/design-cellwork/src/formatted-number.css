@@ -10,11 +10,16 @@
       }
     }
 
+    /* Keep text runs with and without hidden fractional digits on the same pixel grid. */
+    [data-slot='formatted-number-value']:has(> [data-slot='formatted-number-room']) {
+      letter-spacing: calc(round(nearest, 1ch, 1px) - 1ch);
+    }
+
     /* The letters are all as wide as each other, so only the colour can say which number is the value. */
     [data-slot='formatted-number-rest'] {
       color: var(--ui-color-text-secondary);
 
-      :is([data-slot='meter']:not([data-tone='neutral']), [data-selected]) & {
+      :is([data-slot='meter']:not([data-tone='neutral']), [data-selected], [data-current]) & {
         color: inherit;
       }
     }

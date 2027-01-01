@@ -1,0 +1,62 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* One line of letters high: a line, or bars of half a cell. An amber block says where it is now. */
+    [data-slot='sparkline'] {
+      --_ink: var(--ui-category-line, var(--ui-color-border));
+
+      inline-size: calc(12 * var(--cw-cell));
+      block-size: calc(var(--cw-line) - 4px);
+
+      &[data-type='bar'] {
+        block-size: var(--cw-line);
+      }
+
+      /* It starts at zero, and that has a line. */
+      &[data-type='area'] {
+        border-block-end: 1px solid var(--ui-color-border);
+      }
+    }
+
+    [data-slot='sparkline-line'] {
+      stroke: var(--_ink);
+      stroke-width: 2px;
+      stroke-linejoin: bevel;
+
+      &[data-incomplete] {
+        stroke-dasharray: 2 4;
+      }
+    }
+
+    [data-slot='sparkline-area'] {
+      fill: var(--_ink);
+      stroke: none;
+      opacity: 0.2;
+    }
+
+    [data-slot='sparkline-bar'] {
+      fill: var(--_ink);
+      shape-rendering: crispedges;
+
+      &[data-incomplete] {
+        opacity: 0.4;
+      }
+    }
+
+    [data-slot='sparkline-end'] {
+      stroke: var(--ui-category-line, var(--ui-color-text));
+      stroke-width: 6px;
+      stroke-linecap: square;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='sparkline'] {
+        --_ink: CanvasText;
+        --ui-category-line: CanvasText;
+
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

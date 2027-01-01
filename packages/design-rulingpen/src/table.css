@@ -184,7 +184,9 @@
         --_x2: 11px;
         --_bar: linear-gradient(var(--rp-pencil) 0 0);
 
-        background: var(--_bar) var(--_x) 50% / 2px 16px no-repeat;
+        background:
+          var(--_bar) var(--_x) 50% / 2px 16px no-repeat,
+          var(--_ground, none);
 
         &:dir(rtl) {
           --_x: calc(100% - 7px);
@@ -195,7 +197,8 @@
       &[data-tone='danger']:not([data-selected]) > :first-child {
         background:
           var(--_bar) var(--_x) 50% / 2px 16px no-repeat,
-          var(--_bar) var(--_x2) 50% / 2px 16px no-repeat;
+          var(--_bar) var(--_x2) 50% / 2px 16px no-repeat,
+          var(--_ground, none);
       }
 
       /* On the open row the strip is there, so its own line is red, and for what is wrong the hatch as well. */
@@ -234,7 +237,7 @@
       font-weight: var(--ui-weight-strong);
     }
 
-    [data-slot='table-body']:not(:last-child) > :last-child > [data-slot='table-cell'] {
+    [data-slot='table-body']:has(+ [data-slot='table-foot']) > :last-child > [data-slot='table-cell'] {
       border-block-end-color: var(--ui-color-border-control);
     }
 
@@ -301,7 +304,7 @@
             font-weight: var(--ui-weight-strong);
           }
 
-          &::after {
+          &::before {
             position: absolute;
             inset-block: 0 -1px;
             inset-inline-start: 0;

@@ -1,0 +1,50 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Each step is a cut surface, with a thick line where it ends. The time before is only an outline. */
+    [data-slot='funnel-chart-bar'] {
+      /* No border: nothing has no width. */
+      background:
+        linear-gradient(var(--ui-category-line) 0 0) 100% 0 / 2px 100% no-repeat,
+        var(--ui-category-texture);
+      box-shadow: inset 0 0 0 1px var(--ui-category-line);
+
+      &:dir(rtl) {
+        background:
+          linear-gradient(var(--ui-category-line) 0 0) 0 0 / 2px 100% no-repeat,
+          var(--ui-category-texture);
+      }
+    }
+
+    [data-slot='funnel-chart-compare'] {
+      border: 1px dashed var(--ui-category-line);
+      border-inline-start-width: 0;
+    }
+
+    [data-slot='funnel-chart-value'] {
+      padding-inline: 8px;
+      color: var(--ui-color-text);
+      font-family: var(--ui-font-mono);
+    }
+
+    [data-slot='funnel-chart-loss'] {
+      padding-inline: 6px;
+      color: var(--ui-color-text-secondary);
+      align-content: center;
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='funnel-chart-bar'], [data-slot='funnel-chart-compare']) {
+        --ui-category-line: CanvasText;
+
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='funnel-chart-value'] {
+        color: CanvasText;
+      }
+    }
+  }
+}

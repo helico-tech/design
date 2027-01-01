@@ -1,0 +1,128 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* @unstyled split-view: its lines and panes have the look */
+    /* Sheets with one line between them. Under the pointer the line gets the mark of a height, that points both ways. */
+    [data-slot='split-view-divider'] {
+      background: var(--ui-color-border-control);
+      outline: none;
+
+      &::before {
+        position: absolute;
+        background: var(--ui-color-border-control);
+        content: '';
+        opacity: 0;
+        transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+      }
+
+      [data-orientation='horizontal'] > & {
+        inline-size: 1px;
+
+        &::before {
+          inset-block: 0;
+          inset-inline: -8px;
+          clip-path: polygon(
+            calc(50% - 1.5px) 0,
+            calc(50% + 1.5px) 0,
+            calc(50% + 1.5px) calc(50% - 7px),
+            100% 50%,
+            calc(50% + 1.5px) calc(50% + 7px),
+            calc(50% + 1.5px) 100%,
+            calc(50% - 1.5px) 100%,
+            calc(50% - 1.5px) calc(50% + 7px),
+            0 50%,
+            calc(50% - 1.5px) calc(50% - 7px)
+          );
+        }
+      }
+
+      [data-orientation='vertical'] > & {
+        block-size: 1px;
+
+        &::before {
+          inset-block: -8px;
+          inset-inline: 0;
+          clip-path: polygon(
+            0 calc(50% - 1.5px),
+            calc(50% - 7px) calc(50% - 1.5px),
+            50% 0,
+            calc(50% + 7px) calc(50% - 1.5px),
+            100% calc(50% - 1.5px),
+            100% calc(50% + 1.5px),
+            calc(50% + 7px) calc(50% + 1.5px),
+            50% 100%,
+            calc(50% - 7px) calc(50% + 1.5px),
+            0 calc(50% + 1.5px)
+          );
+        }
+      }
+
+      &:is(:hover, [data-look='hover'], :active, [data-look='active'], [data-dragging])::before {
+        opacity: 1;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+
+        &::before {
+          background: var(--ui-color-focus);
+          opacity: 1;
+        }
+      }
+    }
+
+    :is([data-slot='split-pane-header'], [data-slot='split-pane-footer']) {
+      padding: 8px 12px;
+    }
+
+    [data-slot='split-pane-header'] {
+      border-block-end: 1px solid var(--ui-color-separator);
+
+      /* What goes from line to line has its words here, so what stands above it too. */
+      [data-flush] > & {
+        padding-inline: 16px;
+
+        @container ui-split (inline-size >= 45rem) {
+          padding-inline: 24px;
+        }
+      }
+    }
+
+    [data-slot='split-pane-footer'] {
+      border-block-start: 1px solid var(--ui-color-separator);
+
+      /* That has a line and cells of its own. */
+      &:has(> [data-slot='status-bar']) {
+        padding: 0;
+        border: 0;
+      }
+    }
+
+    /* Words and forms get room. A list, a table and a panel go from line to line. */
+    [data-slot='split-pane']:not([data-flush]) > [data-slot='split-pane-body'] {
+      padding: 10px 12px;
+    }
+
+    [data-slot='split-pane-body']:focus-visible {
+      outline: 2px solid var(--ui-color-focus);
+      outline-offset: -2px;
+    }
+
+    [data-slot='split-pane-back'] {
+      padding: 4px 8px;
+      border-block-end: 1px solid var(--ui-color-separator);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='split-view-divider'] {
+        forced-color-adjust: none;
+        background: CanvasText;
+
+        &::before {
+          background: Highlight;
+        }
+      }
+    }
+  }
+}

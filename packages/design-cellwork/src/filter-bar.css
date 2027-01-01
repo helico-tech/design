@@ -1,0 +1,147 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A question in words: `[ Status is Active x ]`. Each word can be pressed, and the brackets of a button hold them. */
+    [data-slot='filter-bar'] {
+      gap: var(--cw-half) var(--cw-cell);
+    }
+
+    [data-slot='filter-bar-chip'] {
+      --_edge: var(--ui-color-border-control);
+      --_tick: var(--cw-tick);
+
+      padding-inline: calc(var(--cw-cell) / 2);
+      min-block-size: max(var(--ui-control-md), var(--ui-target-size));
+      background:
+        linear-gradient(var(--_edge) 0 0) left top / var(--_tick) 1px no-repeat,
+        linear-gradient(var(--_edge) 0 0) right top / var(--_tick) 1px no-repeat,
+        linear-gradient(var(--_edge) 0 0) left bottom / var(--_tick) 1px no-repeat,
+        linear-gradient(var(--_edge) 0 0) right bottom / var(--_tick) 1px no-repeat,
+        linear-gradient(var(--_edge) 0 0) left / 1px 100% no-repeat,
+        linear-gradient(var(--_edge) 0 0) right / 1px 100% no-repeat,
+        var(--ui-color-sunken);
+
+      &:is(:hover, [data-look='hover']) {
+        --_edge: var(--ui-color-text);
+      }
+
+      /* The box closes while its editor is open. */
+      &[data-open] {
+        --_edge: var(--ui-color-text);
+        --_tick: 100%;
+      }
+
+      &[data-invalid] {
+        --_edge: var(--ui-color-danger-text);
+        --_tick: 100%;
+      }
+    }
+
+    [data-slot='filter-bar-field'] {
+      gap: var(--cw-cell);
+      padding-inline: var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+
+      > svg {
+        flex: none;
+        inline-size: 16px;
+        block-size: 16px;
+      }
+    }
+
+    :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']) {
+      padding-inline: var(--cw-cell);
+      margin-block: 1px;
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+    }
+
+    /* Room for the first letters. */
+    :is([data-slot='filter-bar-field'], [data-slot='filter-bar-value']) {
+      min-inline-size: calc(6 * var(--cw-cell));
+    }
+
+    /* Six letters for the name and for the value, and how they compare whole: on the smallest phone that is two lines. */
+    @media (width < 22.5rem) {
+      [data-slot='filter-bar-chip'] {
+        flex-wrap: wrap;
+      }
+
+      :is([data-slot='filter-bar-field'], [data-slot='filter-bar-value']) {
+        flex: 1 1 calc(6 * var(--cw-cell));
+      }
+
+      [data-slot='filter-bar-remove'] {
+        margin-inline-start: auto;
+      }
+    }
+
+    [data-slot='filter-bar-value'] {
+      font-weight: var(--ui-weight-strong);
+
+      [data-invalid] > &:not(:active, [data-look='active'], [data-popup-open]) {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='filter-bar-remove'] {
+      display: grid;
+      place-items: center;
+      padding-inline: 0;
+
+      > [data-slot='icon'] {
+        inline-size: 16px;
+        block-size: 16px;
+        padding: 2px;
+      }
+    }
+
+    [data-slot='filter-bar-end'] {
+      display: flex;
+      gap: calc(2 * var(--cw-cell));
+      align-items: center;
+      color: var(--ui-color-text-secondary);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='filter-bar-chip'] {
+        outline: 1px solid;
+        outline-offset: -1px;
+
+        &[data-open] {
+          outline-width: 2px;
+        }
+
+        &[data-invalid] {
+          outline-style: dashed;
+        }
+      }
+
+      :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']):is(
+        :active,
+        [data-look='active'],
+        [data-popup-open]
+      ) {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

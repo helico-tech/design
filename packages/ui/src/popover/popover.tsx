@@ -6,6 +6,7 @@ import { Button, type ButtonProps } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
 import { hasContent } from '../core/has-content';
 import { ScrollPart } from '../core/scroll-part';
+import { useFirstFocus } from '../core/use-first-focus';
 import { useDesign } from '../design/provider';
 import { LayerArrow, layerProps } from '../layer/layer';
 import type { popoverSpec } from './popover.spec';
@@ -51,6 +52,7 @@ export function Popover({
   initialFocus,
 }: PopoverProps): React.ReactElement {
   const { portal } = useDesign();
+  const firstFocus = useFirstFocus(initialFocus);
   return (
     <BasePopover.Root
       open={open}
@@ -72,7 +74,7 @@ export function Popover({
             data-slot="popover"
             data-size={size}
             aria-label={hasContent(title) ? undefined : label}
-            initialFocus={initialFocus}
+            {...firstFocus}
           >
             <LayerBoundary>
               {hasContent(title) || hasContent(description) ? (

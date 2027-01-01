@@ -1,0 +1,35 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The view options of a window: names at the start, controls at the end, and a line between two of them. */
+    [data-slot='display-options'] {
+      gap: 0;
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='display-options-row'] {
+      gap: 6px 10px;
+      min-block-size: 32px;
+      padding-block: 5px;
+
+      &:not(:first-child) {
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      > div {
+        gap: 6px;
+      }
+    }
+
+    [data-slot='display-options-label'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='display-options-properties'] {
+      gap: 5px;
+      padding-block-end: 3px;
+    }
+  }
+}

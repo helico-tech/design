@@ -1,0 +1,125 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Each value has a dimension line under it, that ends in a tick: so many of the largest one. */
+    [data-slot='facet-list'] {
+      gap: 22px;
+    }
+
+    [data-slot='facet-list-group'] {
+      gap: 6px;
+
+      > [data-slot='button'] {
+        align-self: start;
+        margin-inline-start: -8px;
+      }
+
+      /* The old numbers can still be read. */
+      &[data-loading] [data-slot='facet-list-bar'] {
+        border-block-end-style: dashed;
+        opacity: 0.6;
+      }
+    }
+
+    [data-slot='facet-list-title'] {
+      font-family: var(--rp-font-lettering);
+      font-size: 13px;
+      font-weight: var(--rp-weight-lettering);
+      line-height: 18px;
+      letter-spacing: var(--rp-tracking-capitals);
+      text-transform: uppercase;
+    }
+
+    [data-slot='facet-list-values'] {
+      border-block-start: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='facet-list-value'] {
+      gap: 8px;
+      min-block-size: max(32px, var(--ui-target-size));
+      padding-block: 3px;
+      border-block-end: 1px solid var(--ui-color-separator);
+
+      &:is(:hover, [data-look='hover'], :focus-within, [data-look='focus']):not([data-disabled]) {
+        background: var(--ui-color-hover);
+      }
+
+      /* The hatch lies behind no words: it is the length of the bar. */
+      &[data-selected] {
+        background: var(--ui-color-selected);
+
+        > * > * > [data-slot='facet-list-label'],
+        > [data-slot='facet-list-count'] {
+          color: var(--ui-color-text);
+          font-weight: var(--ui-weight-strong);
+        }
+
+        > [data-slot='facet-list-bar'] {
+          block-size: 5px;
+          border-block-end-width: 3px;
+        }
+      }
+
+      &[data-struck] s {
+        color: var(--ui-color-text-secondary);
+        text-decoration: line-through 2px var(--rp-pencil);
+      }
+
+      &[data-struck] > [data-slot='facet-list-bar'] {
+        border-block-end-style: dashed;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='facet-list-label'] {
+      hyphens: auto;
+    }
+
+    [data-slot='facet-list-count'] {
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-sm);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='facet-list-bar'] {
+      block-size: 5px;
+      border-block-end: 1px solid var(--ui-color-border-control);
+      border-inline-end: 1px solid var(--ui-color-border-control);
+      margin-block-end: -1px;
+      transition: inline-size var(--ui-duration-fast) var(--ui-ease-standard);
+    }
+
+    [data-slot='facet-list-exclude'] {
+      @media (hover: hover) {
+        [data-slot='facet-list-value']:not(:hover, :has(:focus-visible), [data-struck], [data-look='hover']) > & > * {
+          opacity: 0;
+        }
+      }
+    }
+
+    [data-slot='facet-list-empty'] {
+      padding-block: 4px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='facet-list-value'][data-disabled] {
+        color: GrayText;
+      }
+
+      /* All lines are of one colour there. */
+      [data-slot='facet-list-bar'] {
+        border-block-end-width: 3px;
+      }
+    }
+  }
+}

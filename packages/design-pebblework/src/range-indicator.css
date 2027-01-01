@@ -1,0 +1,118 @@
+/* A thick round track with a green stone for what is well, and a handle where it is, as on a slider. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='range-indicator'] {
+      --_sign: var(--ui-color-text);
+      --_high: 12px;
+
+      gap: 4px 12px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_high: 8px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &:is([data-flag='low'], [data-flag='high']) {
+        --_sign: var(--ui-color-warning-text);
+      }
+
+      &[data-flag='critical'] {
+        --_sign: var(--ui-color-danger-text);
+      }
+
+      &[data-empty] > [data-slot='range-indicator-value'] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='range-indicator-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='range-indicator-track'] {
+      block-size: var(--_high);
+      margin-block: 5px;
+      border-radius: calc(var(--_high) / 2);
+      background: var(--pb-track);
+    }
+
+    [data-slot='range-indicator-band'] {
+      border-radius: calc(var(--_high) / 2);
+      background: var(--ui-color-green-line);
+    }
+
+    /* A dot in the track. */
+    [data-slot='range-indicator-target'] {
+      inline-size: 6px;
+      margin-inline-start: -3px;
+      background: radial-gradient(circle, var(--ui-color-text) 2.5px, transparent 3px);
+    }
+
+    [data-slot='range-indicator-mark'] {
+      inline-size: 6px;
+      margin-block: -5px;
+      margin-inline-start: -3px;
+      border-radius: 3px;
+      background: var(--_sign);
+      box-shadow: 0 0 0 3px var(--pb-ground, var(--ui-color-canvas));
+    }
+
+    [data-slot='range-indicator-value'] {
+      color: var(--_sign);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='range-indicator-flag'] {
+      color: var(--_sign);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+
+      /* Which side of the band, also for who does not know the word. */
+      [data-flag='low'] > &::before {
+        content: '\2193\a0' / '';
+      }
+
+      [data-flag='high'] > &::before {
+        content: '\2191\a0' / '';
+      }
+
+      [data-flag='critical'] > & {
+        font-weight: 700;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='range-indicator-track'] {
+        box-shadow: inset 0 0 0 1px CanvasText;
+        background: Canvas;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='range-indicator-band'] {
+        background: repeating-linear-gradient(135deg, CanvasText 0 2px, Canvas 2px 4px);
+      }
+
+      [data-slot='range-indicator-target'] {
+        background: radial-gradient(circle, CanvasText 2.5px, Canvas 3px);
+      }
+
+      [data-slot='range-indicator-mark'] {
+        background: CanvasText;
+        box-shadow: 0 0 0 3px Canvas;
+      }
+
+      :is([data-slot='range-indicator-value'], [data-slot='range-indicator-flag']) {
+        color: CanvasText;
+      }
+    }
+  }
+}

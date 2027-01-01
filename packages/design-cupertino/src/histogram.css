@@ -1,0 +1,38 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* Close together: it is one shape, and each bar only a part of it. */
+    [data-slot='histogram-bar'] {
+      background: var(--ui-category-fill);
+
+      &[data-end] {
+        border-start-start-radius: 2px;
+        border-start-end-radius: 2px;
+      }
+
+      @media print, (prefers-contrast: more) {
+        background: var(--ui-category-texture), var(--ui-category-fill);
+        color: var(--ui-category-on-fill);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        border: 1px solid CanvasText;
+        background: var(--ui-category-texture), Canvas;
+        color: CanvasText;
+      }
+
+      /* The bars outside the chosen part step back. */
+      [data-slot='chart-plot']:has([data-slot='histogram-bar'][data-selected]) &:not([data-selected]) {
+        opacity: 0.45;
+      }
+
+      &[data-selected] {
+        @media (forced-colors: active) {
+          border: 2px solid Highlight;
+        }
+      }
+    }
+  }
+}

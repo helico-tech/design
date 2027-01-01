@@ -115,7 +115,7 @@ for (const design of designs) {
       await expect(page.locator('[data-slot="hover-card"]')).toContainText(name);
       await link.click();
       await expect(page).toHaveURL(/\/fleet\?.*ship=/);
-      await expect(page.getByRole('complementary', { name: `Details of ${name}` })).toBeVisible();
+      await expect(page.getByRole('complementary', { name })).toBeVisible();
     });
 
     test('two extra crossings at the same time to the same place are two crossings', async ({ page }) => {

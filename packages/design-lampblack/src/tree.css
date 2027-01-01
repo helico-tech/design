@@ -1,0 +1,245 @@
+/* A tree of small rows, with a line for each level that is only there when people look for it. */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='tree'] {
+      padding: var(--ui-space-xs);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      scrollbar-width: thin;
+    }
+
+    [data-slot='tree-item'] {
+      --_ground: transparent;
+
+      border-block-end: 1px solid transparent;
+      border-radius: var(--ui-radius-md);
+      background: linear-gradient(var(--_ground) 0 0) padding-box;
+      outline: none;
+
+      > [role='gridcell'] {
+        gap: 6px;
+        min-block-size: calc(max(var(--ui-row) - 12px, var(--ui-target-size)) - 1px);
+        padding-inline: 4px 8px;
+      }
+
+      &[data-pressable] {
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']):not([data-selected]) {
+          --_ground: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_ground: var(--ui-color-active);
+        }
+      }
+
+      /* Where people are is grey, with a bar in ink. What they chose is violet. */
+      &[data-current] {
+        --_ground: var(--ui-color-selected);
+
+        box-shadow: inset 3px 0 0 0 var(--ui-color-text);
+
+        &:dir(rtl) {
+          box-shadow: inset -3px 0 0 0 var(--ui-color-text);
+        }
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-accent-tint);
+
+        &:not([data-current]) {
+          /* Only seen with more contrast. */
+          box-shadow: inset 0 0 0 1px var(--lb-on-edge);
+        }
+      }
+
+      &[data-disabled] {
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-dragging] {
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        box-shadow: inset 0 0 0 1px var(--ui-color-border);
+        color: var(--ui-color-text-secondary);
+      }
+
+      /* In a branch: all of its row. */
+      /* @unstyled open: the arrow of its branch says it */
+      &[data-target][data-edge='inside'] {
+        --_ground: var(--ui-color-accent-tint);
+
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      /* Between two rows: a line. It takes no room, so nothing moves below the pointer. */
+      &[data-edge='before']::before,
+      &[data-edge='after']::after {
+        display: block;
+        block-size: 2px;
+        margin-block-end: -2px;
+        border-radius: 1px;
+        background: var(--ui-color-focus);
+        content: '';
+      }
+
+      &[data-edge='after']::after {
+        margin-block: -2px 0;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* Below the middle of the arrow of its branch, and over the gap between two rows. */
+    [data-slot='tree-indent'] {
+      margin-block-end: -1px;
+      margin-inline-end: -6px;
+      background: linear-gradient(var(--ui-color-border) 0 0) left calc((var(--ui-target-size) - 1px) / 2) top / 1px
+        100% no-repeat;
+
+      &:dir(rtl) {
+        background-position-x: right calc((var(--ui-target-size) - 1px) / 2);
+      }
+
+      [data-variant='nav'] & {
+        background: none;
+      }
+    }
+
+    [data-slot='tree-toggle'] {
+      padding: 0;
+      border: 0;
+      border-radius: var(--ui-radius-full);
+      background: none;
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:hover {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='tree-icon'] {
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+
+    [data-slot='tree-title'] {
+      font-weight: var(--ui-weight-medium);
+
+      [data-loading] > * > & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='tree-meta'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    :is([data-slot='tree-actions'], [data-slot='tree-handle']) {
+      gap: 2px;
+      margin-inline-end: -4px;
+
+      @media (hover: hover) {
+        [data-slot='tree-item']:not(:hover, :focus-visible, :has(:focus-visible), [data-look])
+          &
+          > :not([data-popup-open]) {
+          opacity: 0;
+        }
+      }
+    }
+
+    [data-slot='tree-problem'] {
+      padding-block: 4px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='tree-empty'] {
+      [data-empty] > * > & {
+        padding: 40px var(--ui-space-lg);
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* As the pages in the sidebar: lower rows, quieter names, and no violet. */
+    [data-slot='tree'][data-variant='nav'] {
+      padding: 0;
+
+      > * > [data-slot='tree-item'] {
+        > [role='gridcell'] {
+          min-block-size: var(--lb-nav-row);
+        }
+
+        &:not(:hover, [data-look], [data-current], [data-selected], [data-disabled]) {
+          color: var(--ui-color-text-secondary);
+        }
+
+        &:is([data-current], [data-selected]) {
+          --_ground: var(--ui-color-selected);
+
+          box-shadow: inset 0 0 0 1px var(--lb-on-edge);
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='tree-item'] {
+        &[data-selected] {
+          border: 2px solid Highlight;
+        }
+
+        &[data-current] {
+          border-inline-start: 5px solid CanvasText;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &[data-target]::before,
+        &[data-target]::after {
+          background: Highlight;
+          forced-color-adjust: none;
+        }
+
+        &[data-target] {
+          outline-color: Highlight;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+          outline-offset: -4px;
+        }
+      }
+    }
+  }
+}

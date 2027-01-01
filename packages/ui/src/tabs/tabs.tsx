@@ -7,6 +7,7 @@ import { useFocusAfterRemoval } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { numberFormatter, useLocale } from '../core/locale';
 import { markOverflow } from '../core/overflow-marks';
+import { showChosen } from '../core/show-chosen';
 import { useControlled } from '../core/use-controlled';
 
 export interface TabWords {
@@ -52,22 +53,6 @@ function Words({ label, icon, count }: TabWords): React.ReactElement {
   );
 }
 
-/** How much of its neighbour stays in view beside the open tab, so that people see that there is more and can press it. */
-const peek = 32;
-
-function showOpenTab(list: HTMLElement): void {
-  const open = list.querySelector('[data-selected]');
-  if (!open) return;
-  // Not `scrollIntoView`: that also scrolls the page.
-  const box = list.getBoundingClientRect();
-  const tab = open.getBoundingClientRect();
-  let hidden = Math.min(0, tab.left - peek - box.left) + Math.max(0, tab.right + peek - box.right);
-  // It has no room for both ends: then the first words.
-  if (tab.width + 2 * peek > box.width)
-    hidden = getComputedStyle(list).direction === 'rtl' ? tab.right - box.right : tab.left - box.left;
-  if (hidden !== 0) list.scrollBy({ left: hidden, behavior: 'instant' });
-}
-
 /**
  * Tabs that do not fit scroll. Says at which ends there are more, and keeps the open one in view. `tabs` has the names of all
  * of them, because one that comes or goes changes what fits, and not the size of the list. Tabs also grow, when their counts
@@ -87,7 +72,7 @@ function useScrollingList(list: HTMLElement | null, value: string | undefined, t
     list.addEventListener('scroll', update, { passive: true });
     const observer = new ResizeObserver((entries) => {
       if (!isMovedRef.current || entries.some(({ target }) => target === list)) {
-        showOpenTab(list);
+        showChosen(list);
         placeRef.current = list.scrollLeft;
       }
       markOverflow(list);
@@ -101,7 +86,7 @@ function useScrollingList(list: HTMLElement | null, value: string | undefined, t
   }, [list, tabs]);
   React.useLayoutEffect(() => {
     if (!list) return;
-    showOpenTab(list);
+    showChosen(list);
     placeRef.current = list.scrollLeft;
     isMovedRef.current = false;
   }, [list, value]);

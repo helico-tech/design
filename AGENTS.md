@@ -41,6 +41,7 @@ Finish with `pnpm run ci`.
 ## Add a component
 
 1. `pnpm gen:component progress-bar`. It creates every file, and `pnpm check` now fails in each design. That is on purpose.
+   `pnpm gen:component data-table table` puts it in the entry `./table`: for something heavy that not every app needs.
 2. Write the component on Base UI if it has the behaviour. Look at `button`, `field` and `select` first, and copy how
    they do it:
    - Every element that a design may style has a `data-slot`. Variants are `data-*` attributes with a value, states are
@@ -60,6 +61,12 @@ Finish with `pnpm run ci`.
    - A container that handles events ignores those from outside its own element: React events pass through portals.
    - A part that a button in it can take away uses `useFocusAfterRemoval`, or the keyboard starts again at the top.
    - A control that keeps its value in React uses `useFormValue` with `useFormReset`.
+   - Rows that people go through with the keys use `useLineFocus`, and hundreds of them also `useVirtualLines`. Their rows come
+     and go in parts without a `data-slot`. Choosing is `useChoice`, dragging `useDragLines` with a `DragHandle`, a line that
+     changes a size `Divider`.
+   - Buttons that come in the place of a number show for `:hover`, `[data-look]` and `:has(:focus-visible)`, not for
+     `:focus-within`: a click would leave them there. The number gets `pointer-events: none`, or it lies on top of them.
+   - The icon `overflow` is for what had no room, `more` for a menu that is always there.
    - React does not repair `style` attributes that a content policy blocked in HTML of a server. Add the component to
      `server.test.tsx`.
 3. List slots, axes and states in `<name>.spec.ts`. The first value of an axis is the default. Every other `data-*` goes in
@@ -100,7 +107,14 @@ Finish with `pnpm run ci`.
 - No `!important`, `url()`, `@font-face` or browser prefixes that the browsers in the tests do not need.
 - If a slot or state needs nothing in this design, say why: `/* @unstyled hover: a Mac shows only another pointer */`.
   A variant cannot be left out. `@unstyled slider-mark hover: reason` is about a state of one slot.
+- A thin mark, such as a bar of a chart, can be 2 px wide. Take the space around it from a part of its width, never from a
+  border, or nothing is left.
+- The rows of a `DataTable` with a `rowHeight` have exactly that height: no `padding-block` in the cells. The list of the
+  rows in sight counts with it.
 - Never `:has()` without a slot in front of it, as in `:is(:has(...))`: the browser then asks every element of the page.
+- Before a `+` or `~` stands something with a slot, never only `*`, `:not(...)` or the name of an element. Or the browser looks
+  at all cells of a table again for each row that comes. And no `:has()` in front of a `+` or `~` in what can be there
+  hundreds of times: one arrow key then costs a look at the whole list.
 - Never `::placeholder`, because Firefox does not paint it in `@scope`. For another colour, set
   `--ui-color-text-placeholder` on the input.
 - `text-wrap-style`, never `text-wrap`: that also ends the `nowrap` of a text that is cut off.
@@ -136,6 +150,7 @@ Fontsource in `apps/showcase` (`package.json` and `src/fonts.css`), a row in `TH
 1. Write `apps/showcase/src/pages/<name>.tsx` with components of `ui` only, and invented data in `src/data`. Layout is
    `AppShell`, `Stack` and `FormSection`. Other views of the page go in `views`, filter and order in `viewActions`. Always
    give the whole path in `breadcrumbs`: the design decides how much of it shows.
+   A chart that fills a `Panel` and has `legend="none"` puts its table button in the title of that panel by itself.
 2. Add it to `pages/registry.ts`. The tests then open it in every design, light and dark, on a phone and mirrored.
 3. State that a link must keep, such as the open row, goes in the address with `useQueryState`.
 4. Add a test of one real task to `tests/e2e`.

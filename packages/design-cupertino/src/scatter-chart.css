@@ -1,0 +1,49 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* See-through, so that many points on each other are darker than one. */
+    [data-slot='scatter-point'] {
+      opacity: 0.8;
+
+      &[data-selected] {
+        z-index: 1;
+        opacity: 1;
+      }
+    }
+
+    [data-slot='scatter-point-shape'] {
+      overflow: visible;
+      fill: var(--ui-category-line);
+
+      [data-selected] > & {
+        stroke: var(--ui-color-text);
+        stroke-width: 2px;
+        paint-order: stroke;
+        scale: 1.35;
+      }
+
+      @media (forced-colors: active) {
+        fill: CanvasText;
+
+        [data-selected] > & {
+          fill: Highlight;
+          stroke: Highlight;
+        }
+      }
+    }
+
+    /* Thousands of points are one picture of dots. */
+    [data-slot='scatter-cloud'] {
+      stroke: var(--ui-category-line);
+      stroke-linecap: round;
+      stroke-width: 5px;
+      opacity: 0.45;
+
+      @media (forced-colors: active) {
+        stroke: CanvasText;
+        opacity: 1;
+      }
+    }
+  }
+}

@@ -159,11 +159,13 @@ for (const design of designs) {
     test(`${design}: ${id} can be used with a finger`, async ({ page }) => {
       await open(page, `/${id}`, { design });
       expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+      // Their places are on the page itself.
+      const isWhole = ['back-office', 'mail'].includes(id);
       // A page with one task has no sidebar.
       const isTask = await page.locator('main[data-slot="focus-shell"], [data-slot="focus-shell"] main').count();
       // The menu of a website lies over the page, so there the page itself is what a finger has to use.
       const isSite = await page.locator('[data-slot="site-shell"]').count();
-      if (pageIds.includes(id) && isTask + isSite === 0) {
+      if (pageIds.includes(id) && !isWhole && isTask + isSite === 0) {
         await page.getByRole('button', { name: 'Show sidebar' }).tap();
       }
       const small = await page.evaluate(({ controls, around, inRow, row }) => {

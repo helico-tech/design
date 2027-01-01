@@ -1,0 +1,66 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The rows of a parts list, in a popover. Its own padding stays outside, so that the lines meet the frame. */
+    [data-slot='column-picker'] {
+      margin: -12px -14px 0;
+    }
+
+    [data-slot='column-picker-item'] {
+      min-block-size: max(32px, var(--ui-target-size));
+      padding-inline: 14px 6px;
+      border-block-end: 1px solid var(--ui-color-separator);
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &[data-dragging] {
+        outline: 1px dashed var(--ui-color-border-control);
+        outline-offset: -2px;
+        color: var(--ui-color-text-secondary);
+      }
+
+      /* The line of a section: this is where it lands. */
+      &[data-target]::after {
+        position: absolute;
+        z-index: 1;
+        inset-inline: 6px;
+        block-size: 6px;
+        background: var(--rp-cut-across);
+        color: var(--ui-color-border-control);
+        content: '';
+        pointer-events: none;
+        forced-color-adjust: none;
+      }
+
+      &[data-edge='before']::after {
+        inset-block-start: -3px;
+      }
+
+      &[data-edge='after']::after {
+        inset-block-end: -4px;
+      }
+
+      &:first-child[data-edge='before']::after {
+        inset-block-start: 0;
+      }
+
+      &:last-child[data-edge='after']::after {
+        inset-block-end: 0;
+      }
+    }
+
+    [data-slot='column-picker-handle'] {
+      flex: none;
+      margin-inline-start: 4px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='column-picker-item'][data-target]::after {
+        color: Highlight;
+      }
+    }
+  }
+}

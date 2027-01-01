@@ -105,7 +105,7 @@
       }
 
       /* A hidden input stands between them. */
-      &[data-checked] + input + [data-slot='segment']::before {
+      &[data-checked] + input:where([type]) + [data-slot='segment']::before {
         display: none;
       }
 

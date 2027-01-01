@@ -1,0 +1,138 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A wall of blocks. What is well is quiet, and what is broken is a plate in its colour. */
+    [data-slot='status-grid'] {
+      --_wide: calc(3 * var(--cw-cell));
+      --_high: calc(var(--cw-line) + 4px);
+      --_sign: 16px;
+
+      gap: var(--cw-half);
+
+      &[data-size='sm'] {
+        --_wide: calc(2 * var(--cw-cell));
+        --_high: 16px;
+        --_sign: 10px;
+      }
+
+      &[data-size='lg'] {
+        --_wide: calc(4 * var(--cw-cell));
+        --_high: calc(1.5 * var(--cw-line));
+      }
+    }
+
+    [data-slot='status-grid-group'] {
+      gap: calc(var(--cw-half) / 2);
+    }
+
+    [data-slot='status-grid-title'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='status-grid-cells'] {
+      gap: 2px;
+      padding-block-end: 2px;
+    }
+
+    [data-slot='status-grid-cell'] {
+      --_ink: var(--ui-color-text-secondary);
+      --_face: transparent;
+
+      position: relative;
+      inline-size: var(--_wide);
+      block-size: var(--_high);
+      border: 1px solid transparent;
+      background: var(--_face);
+      color: var(--_ink);
+      outline: none;
+
+      button& {
+        cursor: pointer;
+      }
+
+      &[data-tone='success'] {
+        --_ink: var(--ui-color-success-text);
+        --_face: conic-gradient(at 1px 1px, transparent 75%, var(--ui-color-success-text) 0) 1px 2px / 4px 5px
+          var(--ui-color-success-tint);
+      }
+
+      /* Nobody knows, or it is off. */
+      &[data-tone='neutral'] {
+        border: 1px dotted var(--_ink);
+      }
+
+      &[data-tone='info'] {
+        --_ink: var(--ui-color-info-text);
+        --_face: var(--ui-color-info-tint);
+      }
+
+      &[data-tone='warning'] {
+        --_ink: var(--ui-color-on-accent);
+        --_face: var(--ui-color-accent);
+      }
+
+      &[data-tone='danger'] {
+        --_ink: var(--ui-color-on-danger);
+        --_face: var(--ui-color-danger);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        border: 1px solid var(--ui-color-text);
+      }
+
+      &:is([data-selected], :focus-visible, [data-look='focus']) {
+        z-index: 1;
+      }
+
+      &[data-selected] {
+        box-shadow:
+          0 0 0 1px var(--cw-ground),
+          0 0 0 3px var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+
+        /* The one that is chosen keeps its dark line inside. */
+        &[data-selected] {
+          border: 2px solid var(--ui-color-text);
+        }
+      }
+    }
+
+    [data-slot='status-grid-sign'] > [data-slot='icon'] {
+      inline-size: var(--_sign);
+      block-size: var(--_sign);
+    }
+
+    [data-slot='status-grid-detail'] {
+      min-block-size: var(--cw-line);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='status-grid-cell'] {
+        border-color: GrayText;
+
+        &[data-tone='danger'] {
+          border: 3px solid CanvasText;
+        }
+
+        &[data-tone='warning'] {
+          border-color: CanvasText;
+        }
+
+        &[data-selected] {
+          outline: 2px solid Highlight;
+          outline-offset: 1px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px solid CanvasText;
+          outline-offset: 0;
+        }
+      }
+    }
+  }
+}

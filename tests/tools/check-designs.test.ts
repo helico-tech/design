@@ -164,6 +164,23 @@ describe.each(designPackages())('$id', ({ id }) => {
       'asks :has() of every element',
       append('src/button.css', '[data-slot="button"] { :not([data-x]):has(> svg) & { opacity: 1 } }'),
     ],
+    ...[
+      ['a neighbour without a name', ':where([data-slot="prose"] :not([data-slot])) { &:is(h2 + *) { opacity: 1 } }'],
+      ['two neighbours without a name', ':where([data-slot="prose"] :not([data-slot])) { h2 + & { opacity: 1 } }'],
+      ['a neighbour that can be the row of a list', 'h3 + :is(p, div) { opacity: 1 }'],
+      [
+        'a part of the frame that waits for a table in the page',
+        '[data-slot="app-shell-main"]:not(:has([data-slot="table"])) { + [data-region="contentFooter"] { opacity: 1 } }',
+      ],
+      [
+        'a part of the frame that waits for a button somewhere in it',
+        '[data-slot="app-shell-column"]:has(> [data-part="views"] [data-slot="button"]) [data-slot="app-shell-content"] { opacity: 1 }',
+      ],
+    ].map(([name, body]): [string, string, (design: DesignCopy) => void] => [
+      name!,
+      'makes Chromium look at every row of a table when one comes',
+      append('src/button.css', body!),
+    ]),
     [
       'an exception for a state that is not there',
       '@unstyled "button-label ajar" is not a slot and a state of it',
@@ -217,6 +234,18 @@ describe.each(designPackages())('$id', ({ id }) => {
     expect(checkDesign(design, specs).join('\n')).toContain(message);
   });
 
+  test('lets a design name its neighbours, and an element around the page say what is in it', () => {
+    const design = copyDesign(id);
+    append(
+      'src/button.css',
+      `:where(h2) + :where([data-slot="prose"] p) { opacity: 1 }
+       * + [data-slot="button"] { opacity: 1 }
+       [data-slot="app-shell-main"]:has([data-slot="table"]) { opacity: 1 }
+       [data-slot="app-shell-row"]:has([data-part="views"] svg) ~ * [data-slot="app-shell-content"] { opacity: 1 }`,
+    )(design);
+    expect(checkDesign(design, specs)).toEqual([]);
+  });
+
   test('asks for the look of a drag, and knows the attribute that a component sets for it', () => {
     const design = copyDesign(id);
     design.editAll((css) => css.replaceAll('[data-dragging]', '[data-drags]'));
@@ -241,6 +270,20 @@ describe.each(designPackages())('$id', ({ id }) => {
   ])('finds %s', async (_, wrong, message) => {
     const design = copyDesign(id);
     design.edit('tokens/contrast.json', () => JSON.stringify(wrong));
+    expect((await checkContrast(design)).problems.join('\n')).toContain(message);
+  });
+
+  test.each([
+    ['orange-line', 'teal-line', 'ui.color.orange-line and ui.color.teal-line are 0.0 apart'],
+    ['diverging-1', 'diverging-7', 'ui.color.diverging-1 and 7 are 0.0 apart'],
+    ['sequential-2', 'sequential-3', 'ui.color.sequential-2 and 3 differ 0.000 in lightness'],
+  ])('finds that people cannot tell %s from %s', async (name, other, message) => {
+    const design = copyDesign(id);
+    design.edit('tokens/light.tokens.json', (text) => {
+      const tokens = JSON.parse(text) as { ui: { color: Record<string, unknown> } };
+      tokens.ui.color[name] = tokens.ui.color[other];
+      return JSON.stringify(tokens);
+    });
     expect((await checkContrast(design)).problems.join('\n')).toContain(message);
   });
 

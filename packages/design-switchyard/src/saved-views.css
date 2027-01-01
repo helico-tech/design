@@ -1,0 +1,128 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='saved-views'] {
+      gap: 6px;
+    }
+
+    /* The room holds the edge of the sheet below the one that is on. */
+    [data-slot='saved-views-list'] {
+      gap: 2px;
+      margin: -2px;
+      padding: 2px;
+      scroll-padding-inline: 32px;
+
+      /* The words fade where there are more. */
+      &[data-overflow-start] {
+        --_from: 32px;
+      }
+
+      &[data-overflow-end] {
+        --_to: 32px;
+      }
+
+      &:is([data-overflow-start], [data-overflow-end]) {
+        mask: linear-gradient(to right, transparent, black var(--_from, 0px) calc(100% - var(--_to, 0px)), transparent);
+
+        &:dir(rtl) {
+          mask: linear-gradient(
+            to left,
+            transparent,
+            black var(--_from, 0px) calc(100% - var(--_to, 0px)),
+            transparent
+          );
+        }
+      }
+    }
+
+    [data-slot='saved-views-item'] {
+      gap: 7px;
+      block-size: max(30px, var(--ui-target-size));
+      padding-inline: 10px;
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+      outline: none;
+      cursor: pointer;
+
+      /* A long name with its number and the word for a change just fits on a phone. */
+      @media (width < 480px) {
+        gap: 5px;
+        padding-inline: 7px;
+        font-size: var(--ui-text-ui-xs);
+      }
+
+      > [data-slot='icon'],
+      > svg {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        background: var(--ui-color-surface);
+        box-shadow: var(--ui-shadow-control);
+        color: var(--ui-color-text);
+
+        @media (forced-colors: active) {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+
+        @media (forced-colors: active) {
+          outline: 3px double CanvasText;
+        }
+      }
+    }
+
+    [data-slot='saved-views-count'] {
+      padding: 0 5px;
+      border-radius: var(--ui-radius-sm);
+      background: var(--ui-color-active);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: 18px;
+    }
+
+    /* A lamp and a word: this is not how it was saved. */
+    [data-slot='saved-views-changed'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-regular);
+
+      &::before {
+        display: inline-block;
+        inline-size: 6px;
+        block-size: 6px;
+        margin-inline-end: 5px;
+        border-radius: 50%;
+        background: var(--ui-color-brand);
+        vertical-align: 1px;
+        content: '';
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: CanvasText;
+        }
+      }
+    }
+  }
+}

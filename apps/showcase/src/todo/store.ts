@@ -58,6 +58,7 @@ export type TodoAction =
   | { type: 'removeList'; id: string }
   | { type: 'renameList'; id: string; name: string }
   | { type: 'remove'; id: string; keepBelow?: boolean; caret?: Caret }
+  | { type: 'sortLists'; lists: readonly TaskList[] }
   | { type: 'split'; id: string; at: number; newId: string; part: Partial<Task> }
   | { type: 'stopTyping' }
   | { type: 'toList'; id: string; list: string }
@@ -89,6 +90,8 @@ function apply(state: TodoState, action: TodoAction): (Content & { id: string; c
         tasks: tasks.filter(({ list }) => list !== action.id),
         id: '',
       };
+    case 'sortLists':
+      return { lists: action.lists, tasks, id: '' };
     case 'renameList':
       return { lists: lists.map((one) => (one.id === action.id ? { ...one, name: action.name } : one)), tasks, id: '' };
     case 'change':

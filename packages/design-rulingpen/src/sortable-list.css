@@ -1,0 +1,111 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Joined cells, as a parts list. Each has a cell of its own at the start to take hold of it. */
+    [data-slot='sortable-list'] {
+      &[data-orientation='vertical'] {
+        border-block-start: 1px solid var(--rp-line-field);
+      }
+
+      &[data-orientation='horizontal'] {
+        gap: 12px;
+      }
+    }
+
+    [data-slot='sortable-list-item'] {
+      min-block-size: var(--ui-row);
+      border: 1px solid var(--rp-line-field);
+
+      [data-orientation='vertical'] > & {
+        border-block-start: 0;
+      }
+
+      &:is(:hover, [data-look='hover']):not([data-disabled]) {
+        background: var(--ui-color-hover);
+      }
+
+      &:has(:focus-visible),
+      &[data-look='focus'] {
+        border-inline-start-color: var(--ui-color-border-control);
+      }
+
+      &[data-dragging] {
+        border-style: dashed;
+        border-color: var(--ui-color-border-control);
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-disabled] {
+        border-style: dashed;
+        border-color: var(--rp-line-off);
+        color: var(--ui-color-text-secondary);
+      }
+
+      /* The line of a section: this is where it lands. */
+      &[data-target]::after {
+        position: absolute;
+        z-index: 1;
+        inset-inline: -1px;
+        block-size: 6px;
+        background: var(--rp-cut-across);
+        color: var(--ui-color-border-control);
+        content: '';
+        pointer-events: none;
+        forced-color-adjust: none;
+      }
+
+      &[data-edge='before']::after {
+        inset-block-start: -3px;
+      }
+
+      &[data-edge='after']::after {
+        inset-block-end: -4px;
+      }
+
+      [data-orientation='horizontal'] > &[data-target]::after {
+        inset-block: -3px;
+        inline-size: 6px;
+        block-size: auto;
+        background: var(--rp-cut-down);
+      }
+
+      [data-orientation='horizontal'] > &[data-edge='before']::after {
+        inset-inline: -9.5px auto;
+      }
+
+      [data-orientation='horizontal'] > &[data-edge='after']::after {
+        inset-inline: auto -9.5px;
+      }
+    }
+
+    [data-slot='sortable-list-handle'] {
+      display: flex;
+      align-self: stretch;
+      align-items: center;
+      padding-inline: 3px;
+      border-inline-end: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='sortable-list-content'] {
+      padding: 5px 12px;
+
+      /* One that has a fixed place has no handle, and its words stand below the others. */
+      [data-orientation='vertical'] > * > &:first-child {
+        padding-inline-start: calc(max(var(--ui-control-xs), var(--ui-target-size)) + 19px);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='sortable-list-item'] {
+        &[data-target]::after {
+          color: Highlight;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
+    }
+  }
+}

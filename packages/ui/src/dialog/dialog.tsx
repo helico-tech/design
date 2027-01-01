@@ -5,6 +5,7 @@ import type * as React from 'react';
 import { Button, type ButtonProps } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
 import { ScrollPart } from '../core/scroll-part';
+import { useFirstFocus } from '../core/use-first-focus';
 import { useDesign } from '../design/provider';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
@@ -54,6 +55,7 @@ export function Dialog({
 }: DialogProps): React.ReactElement {
   const { design, portal, strings } = useDesign();
   const { presentation, closeButton } = design.options.dialog;
+  const firstFocus = useFirstFocus(initialFocus);
   return (
     <BaseDialog.Root
       open={open}
@@ -70,7 +72,7 @@ export function Dialog({
             data-slot="dialog"
             data-size={size}
             data-presentation={presentation}
-            initialFocus={initialFocus}
+            {...firstFocus}
             finalFocus={finalFocus}
           >
             <LayerBoundary>

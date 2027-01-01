@@ -3,7 +3,7 @@ import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { openPopups, pressTab, renderIn, settle, slot, slots } from '../support/render';
+import { holdFrames, openPopups, pressTab, renderIn, settle, slot, slots } from '../support/render';
 
 const ports = [
   { value: 'veldhaven', label: 'Veldhaven' },
@@ -14,6 +14,65 @@ const closed = async (): Promise<void> => {
 };
 
 describe.each(designs)('Dialog in $id', (design) => {
+  test('has all that people type right after it opens, before the browser has drawn a frame', async () => {
+    const screen = await renderIn(
+      design,
+      <Dialog title="Add crossing" trigger={<Button>Add</Button>}>
+        <TextField aria-label="Ship" />
+      </Dialog>,
+    );
+    await pressTab();
+    const release = holdFrames();
+    try {
+      await userEvent.keyboard('{Enter}Eider');
+      expect((screen.getByRole('textbox', { name: 'Ship' }).element() as HTMLInputElement).value).toBe('Eider');
+    } finally {
+      release();
+    }
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    await expect.element(screen.getByRole('button', { name: 'Add' })).toHaveFocus();
+  });
+
+  test('does not get the key that opens it', async () => {
+    function App(): React.ReactElement {
+      const [open, setOpen] = React.useState(false);
+      React.useEffect(() => {
+        const press = ({ key }: KeyboardEvent): void => {
+          if (key === 'n') setOpen(true);
+        };
+        document.addEventListener('keydown', press);
+        return () => document.removeEventListener('keydown', press);
+      }, []);
+      return (
+        <Dialog title="Add crossing" open={open} onOpenChange={setOpen}>
+          <TextField aria-label="Ship" />
+        </Dialog>
+      );
+    }
+    const screen = await renderIn(design, <App />);
+    await userEvent.keyboard('n');
+    const ship = screen.getByRole('textbox', { name: 'Ship' });
+    await expect.element(ship).toHaveFocus();
+    await expect.element(ship).toHaveValue('');
+  });
+
+  test('shows the control that gets the focus, also far down', async () => {
+    function App(): React.ReactElement {
+      const field = React.useRef<HTMLInputElement>(null);
+      return (
+        <Dialog title="Add crossing" trigger={<Button>Add</Button>} initialFocus={field}>
+          <div style={{ height: 3000 }} />
+          <TextField aria-label="Ship" ref={field} />
+        </Dialog>
+      );
+    }
+    const screen = await renderIn(design, <App />);
+    await screen.getByRole('button', { name: 'Add' }).click();
+    await expect.element(screen.getByRole('textbox', { name: 'Ship' })).toHaveFocus();
+    await expect.element(screen.getByRole('textbox', { name: 'Ship' })).toBeInViewport();
+  });
+
   const example = (
     <Dialog
       title="Add crossing"

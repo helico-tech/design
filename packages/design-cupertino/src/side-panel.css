@@ -1,0 +1,59 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The inspector: facts and controls on the ground of the window, beside the white of the work. */
+    [data-slot='side-panel'] {
+      border-inline-start: 1px solid var(--cup-sidebar-line);
+      background: var(--ui-color-canvas);
+      color: var(--ui-color-text);
+
+      &[data-side='start'] {
+        border-inline-start: 0;
+        border-inline-end: 1px solid var(--cup-sidebar-line);
+      }
+
+      /* The line between two panes is there already. */
+      [data-slot='split-pane-body'] > & {
+        border: 0;
+      }
+    }
+
+    [data-slot='side-panel-header'] {
+      column-gap: 8px;
+      row-gap: 1px;
+      padding: 10px 10px 9px 14px;
+      border-block-end: 1px solid var(--ui-color-separator);
+
+      &:dir(rtl) {
+        padding-inline: 14px 10px;
+      }
+    }
+
+    [data-slot='side-panel-title'] {
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='side-panel-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='side-panel-actions'] {
+      gap: 8px;
+    }
+
+    [data-slot='side-panel-body'] {
+      padding: 12px 14px;
+    }
+
+    [data-slot='side-panel-footer'] {
+      gap: 8px;
+      padding: 10px 14px;
+      border-block-start: 1px solid var(--ui-color-separator);
+    }
+  }
+}

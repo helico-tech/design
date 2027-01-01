@@ -381,6 +381,68 @@
           "components": [1.0, 0.7607843137254902, 0.29411764705882354]
         }
       },
+      "sequential-1": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.2627, 0.1686, 0.0078] } },
+      "sequential-2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.3843, 0.251, 0.0039] } },
+      "sequential-3": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.5255, 0.349, 0] } },
+      "sequential-4": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.698, 0.4745, 0.0745] } },
+      "sequential-5": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.8392, 0.6431, 0.3608] } },
+      "sequential-6": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.9765, 0.8314, 0.6353] } },
+      "on-sequential-1": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.8549, 0.8667, 0.8392] }
+      },
+      "on-sequential-2": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.8549, 0.8667, 0.8392] }
+      },
+      "on-sequential-3": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } },
+      "on-sequential-4": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.0627, 0.0706, 0.0627] }
+      },
+      "on-sequential-5": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.0627, 0.0706, 0.0627] }
+      },
+      "on-sequential-6": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.0627, 0.0706, 0.0627] }
+      },
+      "diverging-1": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.6863, 0.7961, 0.9961] } },
+      "diverging-2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.3725, 0.5529, 0.8941] } },
+      "diverging-3": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.251, 0.3451, 0.5137] } },
+      "diverging-4": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.2039, 0.2, 0.1922] } },
+      "diverging-5": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.4784, 0.2941, 0.1765] } },
+      "diverging-6": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.8157, 0.451, 0.2] } },
+      "diverging-7": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.9961, 0.7255, 0.5608] } },
+      "on-diverging-1": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.0627, 0.0706, 0.0627] }
+      },
+      "on-diverging-2": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.0627, 0.0706, 0.0627] }
+      },
+      "on-diverging-3": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.8549, 0.8667, 0.8392] }
+      },
+      "on-diverging-4": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.8549, 0.8667, 0.8392] }
+      },
+      "on-diverging-5": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.8549, 0.8667, 0.8392] }
+      },
+      "on-diverging-6": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.0627, 0.0706, 0.0627] }
+      },
+      "on-diverging-7": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.0627, 0.0706, 0.0627] }
+      },
       "blue-fill": {
         "$type": "color",
         "$value": {

@@ -1,0 +1,44 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='histogram-bar'] {
+      background: var(--ui-category-line);
+
+      &[data-end] {
+        border-radius: 1px 1px 0 0;
+      }
+
+      /* More ink. The ground behind the chosen part has its edges too. */
+      &[data-selected] {
+        background: color-mix(in oklab, var(--ui-category-line) 60%, var(--ui-color-text));
+      }
+    }
+
+    @media (prefers-contrast: more), (forced-colors: active), print {
+      [data-slot='histogram-bar'] {
+        outline: 1px solid var(--ui-category-line);
+        outline-offset: -1px;
+        background: var(--ui-category-texture);
+        color: var(--ui-category-line);
+
+        &[data-selected] {
+          background: var(--ui-category-line);
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='histogram-bar'] {
+        outline-color: CanvasText;
+        color: CanvasText;
+        forced-color-adjust: none;
+
+        /* With its pattern still in it: that says of which kind it is. */
+        &[data-selected] {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+          background: var(--ui-category-texture);
+        }
+      }
+    }
+  }
+}

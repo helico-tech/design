@@ -1,0 +1,300 @@
+/* Rows without lines: 6 px round, a gap as thin as a line, and one ground for the row that people mean. */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='list'] {
+      --lb-way: 1;
+
+      padding: var(--ui-space-xs);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      scrollbar-width: thin;
+
+      &:dir(rtl) {
+        --lb-way: -1;
+      }
+    }
+
+    [data-slot='list-item'] {
+      --_ground: transparent;
+      --_tint: transparent;
+
+      gap: 10px;
+      padding: 5px 8px 4px 3px;
+      border-block-end: 1px solid transparent;
+      border-radius: var(--ui-radius-md);
+      background:
+        linear-gradient(calc(var(--lb-way) * 90deg), var(--_tint), transparent min(100px, 100%)) padding-box,
+        linear-gradient(var(--_ground) 0 0) padding-box;
+      outline: none;
+
+      &:dir(rtl) {
+        padding-inline: 3px 8px;
+      }
+
+      /* A gutter for the mark of what is new, in every row, so that no title moves when people have read it. */
+      &::before {
+        flex: none;
+        inline-size: 6px;
+        block-size: 6px;
+        margin-inline-end: -7px;
+        border-radius: 50%;
+        content: '';
+      }
+
+      &[data-unread] {
+        &::before {
+          background: var(--ui-color-accent);
+        }
+
+        [data-slot='list-item-title'] {
+          font-weight: var(--ui-weight-strong);
+        }
+      }
+
+      &[data-tone='warning'] {
+        --_tint: var(--ui-color-warning-tint);
+      }
+
+      &[data-tone='danger'] {
+        --_tint: var(--ui-color-danger-tint);
+      }
+
+      &[data-pressable] {
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']):not([data-selected]) {
+          --_ground: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_ground: var(--ui-color-active);
+        }
+      }
+
+      /* Open beside the list: grey, with a bar in ink. What people chose is violet, and can have the bar too. */
+      &[data-current] {
+        --_ground: var(--ui-color-selected);
+
+        box-shadow: inset calc(var(--lb-way) * 3px) 0 0 0 var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-accent-tint);
+        --_tint: transparent;
+        --ui-color-teal-line: var(--ui-color-teal-text);
+
+        &:not([data-current]) {
+          /* Only seen with more contrast. */
+          box-shadow: inset 0 0 0 1px var(--lb-on-edge);
+        }
+      }
+
+      &[data-struck] [data-slot='list-item-title'] {
+        color: var(--ui-color-text-secondary);
+        text-decoration-thickness: 1px;
+      }
+
+      &[data-disabled] {
+        --ui-color-text: var(--ui-color-text-disabled);
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+
+        > * > [data-slot='list-item-media'] {
+          opacity: 0.4;
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* @unstyled list-item-select: the box in it has the looks */
+    [data-slot='list-item-content'] {
+      row-gap: 1px;
+    }
+
+    /* The room belongs to the parts: an item without a picture begins where the others begin. */
+    [data-slot='list-item-media'] {
+      margin-inline-end: 10px;
+    }
+
+    [data-slot='list-item-meta'],
+    [data-lines='1'] > * > * > * > [data-slot='list-item-description'] {
+      margin-inline-start: 10px;
+    }
+
+    [data-slot='list-item-media'] > :is(svg, [data-slot='icon']) {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='list-item-title'] {
+      font-weight: var(--ui-weight-medium);
+    }
+
+    :is([data-slot='list-item-meta'], [data-slot='list-item-description']) {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* One line: all of it has the size of the title. */
+    [data-lines='1'] > * > * > * > [data-slot='list-item-description'] {
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    /* As mail: the face stands beside the name, and not beside the middle of three lines. */
+    [data-lines='3'] [data-slot='list-item'] {
+      padding-block: 9px 8px;
+
+      &::before {
+        align-self: start;
+        margin-block-start: 6px;
+      }
+
+      > * > [data-slot='list-item-media'] {
+        align-self: start;
+      }
+    }
+
+    [data-slot='list-item-actions'] {
+      gap: 2px;
+      margin-inline-end: -2px;
+
+      @media (hover: hover) {
+        [data-slot='list-item']:not(:hover, :focus-within, [data-look]) > & > :not([data-popup-open]) {
+          opacity: 0;
+        }
+      }
+    }
+
+    /* ---- Groups ---- */
+
+    /* @unstyled open: the arrow of its group says it */
+
+    [data-slot='list-group'] {
+      padding-inline: 12px 8px;
+      border-block-end: 1px solid transparent;
+      border-radius: var(--ui-radius-md);
+      background: linear-gradient(var(--ui-color-hover) 0 0) padding-box;
+      font-weight: var(--ui-weight-medium);
+      outline: none;
+
+      > [role='gridcell'] {
+        gap: 8px;
+        min-block-size: calc(var(--ui-row-lg) - 1px);
+      }
+
+      /* The arrow stands above the faces, and the name above the titles. */
+      > * > [data-slot='list-group-toggle'] {
+        margin-inline: -3px -1px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='list-group-toggle'] {
+      padding: 0;
+      border: 0;
+      border-radius: var(--ui-radius-full);
+      background: none;
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:hover {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* @unstyled list-group-name: the group has its letters */
+    [data-slot='list-group-count'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-regular);
+    }
+
+    /* ---- Around the rows ---- */
+
+    [data-slot='list'][data-loading] [data-slot='list-item']:not([aria-hidden], [data-selected]) {
+      --ui-color-text: var(--ui-color-text-secondary);
+
+      color: var(--ui-color-text-secondary);
+
+      > * > [data-slot='list-item-media'] {
+        filter: grayscale(1);
+      }
+    }
+
+    [data-slot='list-more'] {
+      padding: 10px 8px;
+      color: var(--ui-color-text-secondary);
+
+      > [role='alert'] {
+        margin-inline-end: 10px;
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='list-empty'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-empty] > * > & {
+        padding: 40px var(--ui-space-lg);
+        margin-block: auto;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='list-item'] {
+        &[data-selected] {
+          border: 2px solid Highlight;
+        }
+
+        &[data-current] {
+          border-inline-start: 5px solid CanvasText;
+        }
+
+        &[data-unread]::before {
+          background: CanvasText;
+          forced-color-adjust: none;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+          outline-offset: -4px;
+        }
+      }
+
+      [data-slot='list-group'] {
+        border-color: CanvasText;
+      }
+    }
+  }
+}

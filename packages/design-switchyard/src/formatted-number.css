@@ -10,7 +10,10 @@
       }
     }
 
-    /* @unstyled formatted-number-value: it is the number, and it has the letters of where it stands */
+    /* Keep text runs with and without hidden fractional digits on the same pixel grid. */
+    [data-slot='formatted-number-value']:has(> [data-slot='formatted-number-room']) {
+      letter-spacing: calc(round(nearest, 1ch, 1px) - 1ch);
+    }
 
     [data-slot='formatted-number-rest'] {
       color: var(--ui-color-text-secondary);

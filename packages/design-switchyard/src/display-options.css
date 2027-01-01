@@ -1,0 +1,35 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='display-options'] {
+      gap: 10px;
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='display-options-row'] {
+      gap: 8px 16px;
+
+      > div {
+        gap: 6px;
+      }
+
+      /* What a row shows is another question than how the rows stand, so there is a line before it. */
+      &:has(> [data-slot='display-options-properties']) {
+        margin-block-start: 4px;
+        border-block-start: 1px solid var(--ui-color-separator);
+        padding-block-start: 14px;
+      }
+    }
+
+    [data-slot='display-options-label'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='display-options-properties'] {
+      gap: 6px;
+    }
+  }
+}

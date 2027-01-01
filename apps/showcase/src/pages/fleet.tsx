@@ -6,27 +6,30 @@ import {
   Button,
   DescriptionList,
   EmptyState,
+  FilterBar,
+  type FilterField,
+  filtersToText,
   FormattedNumber,
-  Heading,
   Link,
   Meter,
   RelativeTime,
-  Select,
+  SidePanel,
   Sidebar,
   SidebarItem,
   SidebarSection,
   Stack,
+  passesFilters,
   type StatusProps,
   Table,
   type TableColumn,
   type TableSort,
-  Tag,
   Tabs,
-  TagGroup,
   Text,
   TextField,
+  textToFilters,
   ToolbarButton,
 } from '@helico-tech/ui';
+import { SplitView } from '@helico-tech/ui/split-view';
 import {
   Anchor,
   CalendarClock,
@@ -34,6 +37,7 @@ import {
   Clock,
   Construction,
   FilterX,
+  Fuel,
   ListFilter,
   RefreshCw,
   Sailboat,
@@ -43,10 +47,9 @@ import {
   Waves,
 } from 'lucide-react';
 import * as React from 'react';
-import { flushSync } from 'react-dom';
 import { crew, ports, ships as ferries, today } from '../data/ferries';
 import { fleet, type FleetShip, isDue, needsHelp } from '../data/fleet';
-import { euros } from '../data/formats';
+import { wholeEuros } from '../data/formats';
 import { pause } from '../data/pause';
 import { plainWords } from '../data/plain-words';
 import { followLink, useQueryState, useShowcase } from '../settings';
@@ -68,7 +71,6 @@ const groups: readonly { id: string; name: string; icon: React.ReactElement; has
   { id: 'retired', name: 'Out of service', icon: <CircleSlash />, has: ({ state }) => state === 'retired' },
 ];
 
-const wholeEuros: Intl.NumberFormatOptions = { ...euros, maximumFractionDigits: 0 };
 /** The year only when it is not the one of today, which leaves the columns their room. */
 const shortDay = (day: string): Intl.DateTimeFormatOptions => ({
   day: 'numeric',
@@ -142,6 +144,44 @@ const columns: readonly TableColumn<FleetShip>[] = [
   },
 ];
 
+const choices = (values: readonly string[]): { value: string; label: string }[] =>
+  values.map((value) => ({ value, label: value }));
+const filterFields: readonly FilterField[] = [
+  { id: 'home', label: 'Home port', icon: <Anchor />, kind: 'choice', items: choices(ports), tests: ['is', 'isNot'] },
+  {
+    id: 'kind',
+    label: 'Kind',
+    icon: <Ship />,
+    kind: 'choice',
+    items: choices([...new Set(fleet.map(({ kind }) => kind))].toSorted()),
+    tests: ['is', 'isNot'],
+  },
+  {
+    id: 'inspection',
+    label: 'Inspection',
+    icon: <CalendarClock />,
+    kind: 'choice',
+    items: [
+      { value: 'overdue', label: 'Overdue' },
+      { value: 'fine', label: 'In order' },
+    ],
+    tests: ['is'],
+  },
+  {
+    id: 'fuel',
+    label: 'Fuel',
+    icon: <Fuel />,
+    kind: 'number',
+    format: (value) => `${value}%`,
+    tests: ['less', 'more', 'empty'],
+  },
+];
+const valueOf = (ship: FleetShip, field: string): number | string | null => {
+  if (field === 'inspection') return isDue(ship) ? 'overdue' : 'fine';
+  if (field === 'fuel') return ship.fuel === null ? null : Math.round(ship.fuel * 100);
+  return field === 'home' ? ship.home : ship.kind;
+};
+
 const rowStatus = ({ state }: FleetShip): StatusProps | undefined => {
   if (state === 'retired') return { struck: states.retired.text };
   if (state === 'broken' || state === 'silent') return { tone: 'danger' };
@@ -155,14 +195,7 @@ const readSort = (text: string): TableSort => ({
 });
 const writeSort = ({ column, direction }: TableSort): string => (direction === 'descending' ? `-${column}` : column);
 
-function ShipDetails({ ship }: { ship: FleetShip | undefined }): React.ReactElement {
-  if (!ship) {
-    return (
-      <EmptyState size="sm" icon={<Ship />} title="No ship is open">
-        Choose a ship in the table to see where it is and who is on board.
-      </EmptyState>
-    );
-  }
+function ShipDetails({ ship }: { ship: FleetShip }): React.ReactElement {
   const { load, fuel, inspected, crewNeeded, kind } = ship;
   const others = crew.filter((name) => name !== ship.captain).slice(ship.name.length % 4);
   const onDeparturesBoard = ferries.some(({ name }) => name === ship.name);
@@ -171,12 +204,7 @@ function ShipDetails({ ship }: { ship: FleetShip | undefined }): React.ReactElem
       <Stack gap="sm">
         <Stack direction="row" gap="md" align="center">
           <Avatar name={ship.name} shape="square" size="lg" color="auto" decorative />
-          <Stack gap="xs">
-            <Heading level={2} size="sm">
-              {ship.name}
-            </Heading>
-            <ShipStatus ship={ship} />
-          </Stack>
+          <ShipStatus ship={ship} />
         </Stack>
         {ship.notice ? <Text tone="secondary">{ship.notice}</Text> : null}
         {onDeparturesBoard ? (
@@ -196,7 +224,6 @@ function ShipDetails({ ship }: { ship: FleetShip | undefined }): React.ReactElem
             label: 'Now',
             panel: (
               <Stack gap="lg">
-                {' '}
                 {load ? (
                   <Meter
                     label={kind === 'Freighter' ? 'Cargo in tonnes' : 'Passengers'}
@@ -215,9 +242,7 @@ function ShipDetails({ ship }: { ship: FleetShip | undefined }): React.ReactElem
                 )}
                 <DescriptionList
                   items={[
-                    { label: 'Kind', value: <Badge appearance="outline">{kind}</Badge> },
                     { label: 'Position', value: ship.position },
-                    { label: 'Home port', value: ship.home },
                     { label: 'Built', value: String(ship.built) },
                     { label: 'Cost in December', value: <FormattedNumber value={ship.cost} format={wholeEuros} /> },
                   ]}
@@ -269,26 +294,25 @@ export default function Fleet(): React.ReactElement {
   const { settings } = useShowcase();
   const [query, setQuery] = useQueryState('q', '');
   const [groupId, setGroup] = useQueryState('status', 'all');
-  const [home, setHome] = useQueryState('home', '');
-  const [due, setDue] = useQueryState('due', '');
+  const [filter, setFilter] = useQueryState('filter', '');
   const [sort, setSort] = useQueryState('sort', 'name');
   const [shipId, setShipId] = useQueryState('ship', '');
   // What the server says. In the address, so that each case has a link: `loading`, `failed` and `empty`.
   const [state, setState] = useQueryState('state', '');
   const [busy, setBusy] = React.useState(false);
-  const [detailsOpen, setDetailsOpen] = React.useState(shipId !== '');
   const [searching, setSearching] = React.useState(false);
   const searchRef = React.useRef<HTMLInputElement>(null);
   useSearchKey(searchRef);
 
   const group = groups.find(({ id }) => id === groupId) ?? groups[0]!;
   const words = plainWords(query);
+  // An old link can have a filter that is not there any more.
+  const filters = textToFilters(filter).filter(({ field }) => filterFields.some(({ id }) => id === field));
   const all = state === '' ? fleet : [];
   // The numbers in the sidebar follow the other filters, so nobody opens an empty group by surprise.
   const others = all.filter(
     (ship) =>
-      (home === '' || ship.home === home) &&
-      (due === '' || isDue(ship)) &&
+      passesFilters(filters, (field) => valueOf(ship, field)) &&
       plainWords(`${ship.name} ${ship.position ?? ''} ${ship.captain}`).includes(words),
   );
   const found = others.filter(group.has);
@@ -303,28 +327,15 @@ export default function Fleet(): React.ReactElement {
   };
   const clearAll = (): void => {
     setGroup('all');
-    setHome('');
-    setDue('');
+    setFilter('');
     setQuery('');
   };
-  const open = (id: string): void => {
-    // Closed first: a drawer that waits on a small screen only opens for a change.
-    if (id === shipId) flushSync(() => setDetailsOpen(false));
-    setShipId(id);
-    setDetailsOpen(true);
-  };
-
-  const filters = [
-    ...(group.id === 'all' ? [] : [{ name: group.name, remove: () => setGroup('all') }]),
-    ...(home === '' ? [] : [{ name: `Home: ${home}`, remove: () => setHome('') }]),
-    ...(due === '' ? [] : [{ name: 'Inspection overdue', remove: () => setDue('') }]),
-    ...(words ? [{ name: `“${query.trim()}”`, remove: () => setQuery('') }] : []),
-  ];
+  const isNarrowed = group.id !== 'all' || filters.length > 0 || words !== '';
 
   let count = `${found.length} of ${all.length} ships`;
   if (isLoading) count = 'Loading…';
   else if (state === 'failed') count = 'Not available';
-  else if (filters.length === 0) count = all.length === 0 ? 'No ships' : `${all.length} ships, ${today}`;
+  else if (!isNarrowed) count = all.length === 0 ? 'No ships' : `${all.length} ships, ${today}`;
 
   let content: React.ReactElement;
   if (state === 'failed' && !busy) {
@@ -335,48 +346,34 @@ export default function Fleet(): React.ReactElement {
     );
   } else {
     content = (
-      <>
-        {filters.length > 0 ? (
-          <TagGroup label="Filters">
-            {filters.map(({ name, remove }) => (
-              <Tag key={name} onRemove={remove}>
-                {name}
-              </Tag>
-            ))}
-            <Button variant="ghost" size="sm" onClick={clearAll}>
-              Clear all
-            </Button>
-          </TagGroup>
-        ) : null}
-        <Table
-          label="Ships"
-          columns={columns}
-          rows={found}
-          getRowId={idOf}
-          sort={readSort(sort)}
-          onSortChange={(next) => setSort(writeSort(next))}
-          onRowPress={({ id }) => open(id)}
-          selected={shipId}
-          rowStatus={rowStatus}
-          rowHeight="sm"
-          loading={isLoading}
-          empty={
-            all.length === 0 ? (
-              <EmptyState icon={<Ship />} title="No ships yet">
-                When the harbour office adds a ship, it stands here a minute later.
-              </EmptyState>
-            ) : (
-              <EmptyState
-                kind="no-results"
-                title="No ship fits all of this"
-                actions={<Button onClick={clearAll}>Show all ships</Button>}
-              >
-                Take one of the filters away, or search for a name, a place or a captain.
-              </EmptyState>
-            )
-          }
-        />
-      </>
+      <Table
+        label="Ships"
+        columns={columns}
+        rows={found}
+        getRowId={idOf}
+        sort={readSort(sort)}
+        onSortChange={(next) => setSort(writeSort(next))}
+        onRowPress={({ id }) => setShipId(id)}
+        selected={shipId}
+        rowStatus={rowStatus}
+        rowHeight="sm"
+        loading={isLoading}
+        empty={
+          all.length === 0 ? (
+            <EmptyState icon={<Ship />} title="No ships yet">
+              When the harbour office adds a ship, it stands here a minute later.
+            </EmptyState>
+          ) : (
+            <EmptyState
+              kind="no-results"
+              title="No ship fits all of this"
+              actions={<Button onClick={clearAll}>Show all ships</Button>}
+            >
+              Take one of the filters away, or search for a name, a place or a captain.
+            </EmptyState>
+          )
+        }
+      />
     );
   }
 
@@ -406,19 +403,6 @@ export default function Fleet(): React.ReactElement {
           Refresh
         </ToolbarButton>
       }
-      viewActions={
-        <>
-          <Select
-            aria-label="Home port"
-            items={[{ value: '', label: 'All ports' }, ...ports.map((port) => ({ value: port, label: port }))]}
-            value={home}
-            onValueChange={setHome}
-          />
-          <ToolbarButton icon={<CalendarClock />} pressed={due !== ''} onClick={() => setDue(due ? '' : 'yes')}>
-            Overdue
-          </ToolbarButton>
-        </>
-      }
       sidebar={
         <Sidebar label="Ships">
           <SidebarSection title="Ships">
@@ -436,14 +420,47 @@ export default function Fleet(): React.ReactElement {
           </SidebarSection>
         </Sidebar>
       }
-      inspector={<ShipDetails ship={ship} />}
-      inspectorTitle={ship ? `Details of ${ship.name}` : 'Ship details'}
-      inspectorOpen={detailsOpen}
-      onInspectorOpenChange={setDetailsOpen}
-      content="page"
+      content="flush"
       windowState={settings.window}
     >
-      <Stack gap="lg">{content}</Stack>
+      <SplitView
+        storageKey="veldhaven:fleet"
+        shown={ship ? 'ship' : 'list'}
+        onShownChange={() => setShipId('')}
+        panes={[
+          {
+            id: 'list',
+            label: 'The ships',
+            min: 320,
+            header: (
+              <FilterBar
+                aria-label="Filters"
+                fields={filterFields}
+                value={filters}
+                onValueChange={(next) => setFilter(filtersToText(next))}
+              />
+            ),
+            children: content,
+          },
+          ship && {
+            id: 'ship',
+            label: 'The open ship',
+            size: 'md',
+            min: 260,
+            flush: true,
+            children: (
+              <SidePanel
+                open
+                onClose={() => setShipId('')}
+                title={ship.name}
+                description={`${ship.kind} of ${ship.home}`}
+              >
+                <ShipDetails ship={ship} />
+              </SidePanel>
+            ),
+          },
+        ]}
+      />
       <Palette
         app="fleet"
         open={searching}
@@ -476,7 +493,7 @@ export default function Fleet(): React.ReactElement {
                 id: 'clear',
                 label: 'Clear all filters',
                 icon: <FilterX />,
-                disabled: filters.length === 0,
+                disabled: !isNarrowed,
                 onSelect: clearAll,
               },
             ],
@@ -489,7 +506,7 @@ export default function Fleet(): React.ReactElement {
               description: states[one.state].text,
               keywords: [one.captain, one.home],
               icon: <Ship />,
-              onSelect: () => open(one.id),
+              onSelect: () => setShipId(one.id),
             })),
           },
         ]}

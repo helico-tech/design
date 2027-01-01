@@ -1,0 +1,61 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A thick round stroke that ends in a stone. Without a colour of its own only the end has one. */
+    [data-slot='sparkline'] {
+      --_line: var(--ui-color-text-tertiary);
+      --_end: var(--ui-color-accent);
+
+      inline-size: 88px;
+      block-size: 28px;
+
+      &[data-color] {
+        --_line: var(--ui-category-line);
+        --_end: var(--ui-category-line);
+      }
+    }
+
+    [data-slot='sparkline-line'] {
+      stroke: var(--_line);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2.5px;
+
+      &[data-incomplete] {
+        stroke-dasharray: 0.1 4.5;
+      }
+    }
+
+    [data-type='area'] [data-slot='sparkline-area'] {
+      fill: color-mix(in srgb, var(--_line) 22%, transparent);
+    }
+
+    [data-slot='sparkline-bar'] {
+      rx: 2px;
+      fill: var(--_line);
+
+      [data-type='bar'] &:last-of-type {
+        fill: var(--_end);
+      }
+
+      &[data-incomplete] {
+        opacity: 0.5;
+      }
+    }
+
+    [data-slot='sparkline-end'] {
+      stroke: var(--_end);
+      stroke-width: 8px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='sparkline'] {
+        --_line: CanvasText;
+        --_end: CanvasText;
+
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

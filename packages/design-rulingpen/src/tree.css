@@ -1,0 +1,261 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A list of parts, taken apart: a thin line down from each part that is open. */
+    [data-slot='tree'] {
+      padding-block-start: 1px;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      &[data-empty] {
+        overflow: hidden;
+      }
+    }
+
+    [data-slot='tree-item'] {
+      position: relative;
+      outline: none;
+
+      > [role='gridcell'] {
+        gap: 0;
+        min-block-size: max(var(--rp-nav-row), var(--ui-target-size));
+        padding-inline: 16px 6px;
+      }
+
+      &[data-pressable]:is(:hover, [data-look='hover']),
+      &:not([data-disabled]):is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:not([data-disabled]):is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &[data-selected] {
+        background: var(--ui-color-selected);
+
+        &:is(:hover, [data-look='hover']) {
+          background: var(--ui-color-active);
+        }
+      }
+
+      /* Chosen is hatched. The place where people are is that in a sidebar too. */
+      &[data-selected]::before,
+      [data-variant='nav'] &[data-current]::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: calc(var(--rp-strip) + 1px);
+        border-inline-end: 1px solid;
+        background: var(--rp-hatch);
+        color: var(--ui-color-border-control);
+        content: '';
+      }
+
+      &[data-current]::after {
+        position: absolute;
+        inset: 0;
+        border: var(--rp-line-strong) solid var(--ui-color-border-control);
+        content: '';
+        pointer-events: none;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+
+        &[data-current] {
+          outline-offset: -5px;
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+
+        > * > * {
+          color: inherit;
+        }
+      }
+
+      &[data-loading] [data-slot='tree-title'] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      /* Taken out of its place: hidden is dashed. */
+      &[data-dragging] {
+        outline: 1px dashed var(--ui-color-border-control);
+        outline-offset: -2px;
+        color: var(--ui-color-text-secondary);
+      }
+
+      /* Where it lands: on the line of a section, or in the dashed edge of a branch. */
+      &[data-target]:is([data-edge='before'], [data-edge='after'])::after {
+        position: absolute;
+        z-index: 1;
+        inset: 0 0 auto;
+        inset-inline-start: 16px;
+        inline-size: auto;
+        block-size: 6px;
+        border: 0;
+        background: var(--rp-cut-across);
+        color: var(--ui-color-border-control);
+        content: '';
+        forced-color-adjust: none;
+      }
+
+      &[data-edge='after']::after {
+        inset-block: auto 0;
+      }
+
+      &[data-target][data-edge='inside'] {
+        outline: 2px dashed var(--ui-color-border-control);
+        outline-offset: -2px;
+        background: var(--ui-color-selected);
+      }
+    }
+
+    /* Below the middle of the button that opened it. */
+    [data-slot='tree-indent']::before {
+      display: block;
+      block-size: 100%;
+      margin-inline-start: min(var(--ui-target-size) / 2 - 0.5px, 100% - 1px);
+      border-inline-start: 1px solid var(--ui-color-separator);
+      content: '';
+    }
+
+    [data-slot='tree-toggle'] {
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &[data-open] {
+        color: var(--ui-color-text);
+      }
+
+      &:hover {
+        background: var(--ui-color-hover);
+      }
+
+      &:active {
+        background: var(--ui-color-active);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='tree-icon'] {
+      margin-inline: 2px 8px;
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+        stroke-width: 1.75;
+        stroke-linecap: square;
+        stroke-linejoin: miter;
+      }
+
+      [data-current] > * > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='tree-title'] {
+      padding-inline-start: 2px;
+
+      :is([data-selected], [data-current]) > * > & {
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='tree-meta'] {
+      margin-inline: 8px 4px;
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    :is([data-slot='tree-actions'], [data-slot='tree-handle']) {
+      margin-inline-start: 2px;
+
+      @media (hover: hover) {
+        [data-slot='tree-item']:not(:hover, :focus-visible, :has(:focus-visible), [data-look='hover'])
+          &
+          > :not([data-popup-open]) {
+          opacity: 0;
+        }
+      }
+    }
+
+    [data-slot='tree-problem'] {
+      margin-inline-start: 8px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='tree-empty'] {
+      padding: 0;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='tree-item'][data-selected],
+      [data-variant='nav'] > * > [data-slot='tree-item'][data-current] {
+        --ui-color-active: Highlight;
+
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        &::before,
+        &::after {
+          border-color: HighlightText;
+          color: HighlightText;
+        }
+
+        &:focus-visible {
+          outline-color: HighlightText;
+        }
+
+        > * > *,
+        [data-slot='tree-meta'] {
+          color: inherit;
+        }
+
+        [data-slot='badge'] {
+          --_mark: currentcolor;
+
+          border-color: currentcolor;
+          background: none;
+          color: inherit;
+        }
+      }
+
+      [data-slot='tree-item'][data-disabled] {
+        color: GrayText;
+      }
+
+      [data-slot='tree-item'][data-target]::after {
+        color: Highlight;
+      }
+
+      [data-slot='tree-item'][data-target][data-edge='inside'] {
+        outline-color: Highlight;
+      }
+    }
+  }
+}

@@ -1,0 +1,121 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* Slips that lie loose on the tray, each with its own edge. */
+    [data-slot='sortable-list'] {
+      gap: 6px;
+
+      &[data-orientation='horizontal'] {
+        gap: 8px;
+      }
+    }
+
+    [data-slot='sortable-list-item'] {
+      gap: 6px;
+      min-block-size: var(--ui-row);
+      padding-block: 4px;
+      padding-inline: 8px 12px;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-raised);
+      color: var(--ui-color-text);
+
+      &:is(:hover, [data-look='hover']):not([data-disabled]) {
+        background: linear-gradient(var(--ui-color-hover) 0 0) var(--ui-color-surface);
+      }
+
+      /* It has its place, so it lies in the tray and not on it. */
+      &:not(:has(> [data-slot='sortable-list-handle'])) {
+        padding-inline-start: 38px;
+        background: var(--ui-color-sunken);
+        color: var(--ui-color-text-secondary);
+      }
+
+      [data-orientation='horizontal'] > & {
+        min-block-size: 32px;
+        padding-inline: 4px 12px;
+
+        &:not(:has(> [data-slot='sortable-list-handle'])) {
+          padding-inline-start: 12px;
+        }
+      }
+
+      &[data-dragging] {
+        background: none;
+        box-shadow: none;
+        outline: 1px dashed var(--ui-color-border-control);
+        outline-offset: -1px;
+
+        color: var(--ui-color-text-secondary);
+
+        > [data-slot='sortable-list-handle'] {
+          opacity: 0.45;
+        }
+      }
+
+      &[data-target]::after {
+        position: absolute;
+        inset-block: -5px auto;
+        inset-inline: 0;
+        block-size: 2px;
+        border-radius: 1px;
+        background: var(--ui-color-accent);
+        content: '';
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: Highlight;
+        }
+      }
+
+      &[data-target][data-edge='after']::after {
+        inset-block: auto -5px;
+      }
+
+      [data-orientation='horizontal'] > &[data-target]::after {
+        inset-block: 0;
+        inset-inline: -5px auto;
+        inline-size: 2px;
+        block-size: auto;
+      }
+
+      [data-orientation='horizontal'] > &[data-target][data-edge='after']::after {
+        inset-inline: auto -5px;
+      }
+
+      &[data-disabled] {
+        background: var(--ui-color-sunken);
+        color: var(--ui-color-text-secondary);
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+
+        &[data-dragging] {
+          outline-style: dashed;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+          outline-color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='sortable-list-handle'] {
+      flex: none;
+
+      &[data-look='focus'] > button,
+      [data-look='focus'] > & > button,
+      > button:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='sortable-list-content'] {
+      padding-block: 2px;
+    }
+  }
+}

@@ -77,6 +77,8 @@ export function App({ designs }: { designs: readonly LoadedDesign[] }): React.Re
         design={design}
         // Its people read English and live by a clock of 24 hours.
         locale="en-GB"
+        // The data has the clock of the harbour, wherever the reader is.
+        timeZone="UTC"
         scheme={scheme}
         density={density}
         direction={dir}

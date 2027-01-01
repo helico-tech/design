@@ -1,0 +1,375 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* @unstyled data-table-indent: it is only room */
+    [data-slot='data-table'] {
+      /* The way that a line goes, from left to right or back. */
+      --_way: 1;
+
+      min-inline-size: 0;
+
+      &:dir(rtl) {
+        --_way: -1;
+      }
+
+      /* Hairlines around each cell, as a sheet to fill in. */
+      &[data-lines='grid'] [data-slot='table-row'] > :not(:last-child) {
+        border-inline-end: 1px solid var(--ui-color-separator);
+      }
+
+      &[data-lines='none'] [data-slot='table-row'] > * {
+        border-block-end-color: transparent;
+      }
+
+      [data-slot='table-row'] {
+        &[data-current]:not([data-selected]) {
+          --_ground: linear-gradient(var(--ui-color-hover) 0 0) var(--ui-color-surface);
+        }
+
+        &[data-current] > * {
+          box-shadow:
+            inset 0 1px 0 0 var(--ui-color-accent),
+            inset 0 -1px 0 0 var(--ui-color-accent);
+        }
+
+        &[data-current] > [data-row-header] {
+          font-weight: var(--ui-weight-strong);
+        }
+
+        @media (forced-colors: active) {
+          &[data-selected] > [data-frozen] {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+          }
+
+          &[data-current] {
+            &,
+            > [data-frozen] {
+              outline: 2px dashed Highlight;
+              outline-offset: -2px;
+            }
+          }
+        }
+      }
+
+      /* A hairline, and a soft shade of what goes below it. */
+      [data-shifted] [data-frozen='edge']::after {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: -9px;
+        inline-size: 8px;
+        border-inline-start: 1px solid var(--ui-color-border);
+        background: linear-gradient(calc(90deg * var(--_way)), var(--ui-color-active), transparent);
+        content: '';
+        pointer-events: none;
+      }
+
+      /* The ring is a part of each cell, because a cell that stays in view lies on the ring of its row. */
+      [data-slot='table-row']:is(:focus-visible, [data-look='focus']) {
+        outline: none;
+
+        > * {
+          box-shadow:
+            inset 0 2px 0 0 var(--ui-color-focus),
+            inset 0 -2px 0 0 var(--ui-color-focus);
+        }
+
+        > :first-child {
+          box-shadow:
+            inset 0 2px 0 0 var(--ui-color-focus),
+            inset 0 -2px 0 0 var(--ui-color-focus),
+            inset calc(2px * var(--_way)) 0 0 0 var(--ui-color-focus);
+        }
+
+        > :last-child {
+          box-shadow:
+            inset 0 2px 0 0 var(--ui-color-focus),
+            inset 0 -2px 0 0 var(--ui-color-focus),
+            inset calc(-2px * var(--_way)) 0 0 0 var(--ui-color-focus);
+        }
+
+        @media (forced-colors: active) {
+          > * {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+          }
+        }
+      }
+
+      [data-slot='table-cell'] {
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+
+        /* The words can be changed: they stand on a line of dots, and the edge of a field shows below the pointer. */
+        &[data-editable] {
+          text-decoration: underline dotted 1px var(--ui-color-border-control);
+          text-underline-offset: 4px;
+        }
+
+        &[data-editable]:is(:hover, [data-look='hover']) {
+          cursor: text;
+          box-shadow: inset 0 0 0 1px var(--ui-color-border-control);
+        }
+      }
+
+      &[data-loading] [data-slot='data-table-select'] {
+        opacity: 0.6;
+      }
+
+      /* No line below the words that say that there is nothing. */
+      &[data-empty] tbody > :last-child > * {
+        border-block-end: 0;
+      }
+    }
+
+    /* A number ends where its name ends, so the button stands at the other side of the name. */
+    [data-slot='table-head-cell'][data-align='end'] > span:has(+ [data-slot='data-table-menu']) {
+      line-height: var(--ui-target-size);
+    }
+
+    [data-slot='table-head-cell'][data-align='end'] > [data-slot='data-table-menu'] {
+      float: inline-start;
+      margin-inline: -6px 0;
+    }
+
+    /* Three dots, as far from the words as the words are from the line. */
+    [data-slot='data-table-menu'] {
+      margin-block: -2px;
+      margin-inline-end: -6px;
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+      cursor: pointer;
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      @media (hover: hover) {
+        :not(:hover, [data-target]) > &:not(:focus-visible, [data-popup-open], [data-look]) {
+          opacity: 0;
+        }
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      @media (forced-colors: active) {
+        &[data-popup-open] {
+          outline: 1px solid Highlight;
+        }
+      }
+    }
+
+    /* The edges of the columns show when the pointer is on the head, so people find what they can pull. */
+    [data-slot='data-table-resizer'] {
+      &::after {
+        position: absolute;
+        inset-block: 8px;
+        inset-inline-end: 0;
+        inline-size: 1px;
+        background: var(--_edge, transparent);
+        content: '';
+      }
+
+      thead:hover & {
+        --_edge: var(--ui-color-border);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_edge: var(--ui-color-border-control);
+      }
+
+      &:is([data-dragging], :focus-visible, [data-look='focus']) {
+        --_edge: var(--ui-color-accent);
+        outline: none;
+
+        &::after {
+          inset-block: 0;
+          inline-size: 2px;
+        }
+
+        @media (forced-colors: active) {
+          --_edge: Highlight;
+          forced-color-adjust: none;
+        }
+      }
+    }
+
+    [data-slot='data-table'] [data-slot='table-head-cell'] {
+      &[data-dragging] {
+        outline: 1px dashed var(--ui-color-border-control);
+        outline-offset: -2px;
+        background: var(--ui-color-sunken);
+      }
+
+      &[data-target]::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: 0 auto;
+        inline-size: 2px;
+        background: var(--ui-color-accent);
+        content: '';
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: Highlight;
+        }
+      }
+
+      &[data-target][data-edge='after']::before {
+        inset-inline: auto 0;
+      }
+    }
+
+    [data-slot='data-table-toggle'] {
+      margin-block: -6px;
+      margin-inline: -6px 2px;
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+        transition: rotate var(--ui-duration-fast) var(--ui-ease-standard);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* A strip with the name of what is below it. */
+    [data-slot='data-table-group']:is(:focus-visible, [data-look='focus']) {
+      outline: 2px solid var(--ui-color-focus);
+      outline-offset: -2px;
+    }
+
+    [data-slot='data-table-group'] > td {
+      block-size: 32px;
+      padding-inline: 16px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-raised);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='data-table-group-name'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='data-table-group-count'] {
+      margin-inline-start: 8px;
+      padding: 1px 6px;
+      border-radius: var(--ui-radius-sm);
+      background: var(--ui-color-active);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* A tray that opens in the sheet. */
+    [data-slot='data-table-detail'] {
+      padding: 12px 16px 14px 38px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-canvas);
+      box-shadow: inset 0 3px 4px -3px var(--ui-color-active);
+
+      &:dir(rtl) {
+        padding-inline: 38px 16px;
+      }
+    }
+
+    /* The words of the field stand where the words of the cell stood. */
+    [data-slot='data-table-editor'] {
+      margin-inline: -6px;
+
+      &[data-loading] {
+        opacity: 0.6;
+      }
+
+      &[data-invalid] {
+        z-index: 1;
+      }
+    }
+
+    [data-slot='data-table-problem'] {
+      margin-block-start: 4px;
+      padding: 6px 10px;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='data-table-more'] {
+      padding: 8px 16px;
+      background: var(--ui-color-raised);
+
+      > [role='alert'] {
+        margin-inline-end: 10px;
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    /* Blocks have no cells to draw the ring and the lines with. */
+    @container ui-table (inline-size < 36rem) {
+      [data-slot='data-table'] > [data-narrow='blocks'] > [data-slot='table-grid'] > tbody > [data-slot='table-row'] {
+        > * {
+          box-shadow: none;
+          /* It would also go below the name of the column. */
+          text-decoration: none;
+        }
+
+        &[data-current] {
+          box-shadow: inset 0 0 0 1px var(--ui-color-accent);
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          box-shadow: inset 0 0 0 2px var(--ui-color-focus);
+        }
+      }
+    }
+
+    /* A row has the height that people chose, whatever air its cells have elsewhere. One with more lines still grows. */
+    @container ui-table (inline-size >= 36rem) {
+      [data-slot='data-table'] > [data-slot='table'][data-row-height] [data-slot='table-cell'] {
+        padding-block: 0;
+      }
+    }
+  }
+}

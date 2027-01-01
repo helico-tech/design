@@ -1,0 +1,133 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The parts of a machine, seen from above: good ones are hatched, a broken one is filled in with red. */
+    [data-slot='status-grid'] {
+      --_cell: 20px;
+      --_sign: 14px;
+
+      gap: 12px;
+
+      &[data-size='sm'] {
+        --_cell: 14px;
+        --_sign: 10px;
+      }
+
+      &[data-size='lg'] {
+        --_cell: 28px;
+        --_sign: 18px;
+      }
+    }
+
+    [data-slot='status-grid-group'] {
+      gap: 6px;
+    }
+
+    [data-slot='status-grid-title'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='status-grid-cells'] {
+      gap: 4px;
+    }
+
+    [data-slot='status-grid-cell'] {
+      --_ink: var(--rp-line-field);
+
+      position: relative;
+      inline-size: var(--_cell);
+      block-size: var(--_cell);
+      border: 1px solid var(--_ink);
+      color: var(--_ink);
+      outline: none;
+
+      button& {
+        cursor: pointer;
+      }
+
+      &[data-tone='success'] {
+        background: var(--rp-hatch);
+      }
+
+      /* Nobody knows, or it is off: a broken edge. */
+      &[data-tone='neutral'] {
+        --_ink: var(--ui-color-text-secondary);
+
+        border-style: dashed;
+      }
+
+      &[data-tone='info'] {
+        --_ink: var(--ui-color-info-text);
+      }
+
+      &[data-tone='warning'] {
+        --_ink: var(--rp-pencil);
+
+        border-width: 2px;
+      }
+
+      &[data-tone='danger'] {
+        --_ink: var(--ui-color-danger);
+
+        background: var(--_ink);
+        color: var(--ui-color-on-danger);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        outline: 1px solid var(--ui-color-border-control);
+        outline-offset: 0;
+      }
+
+      &:is([data-selected], :focus-visible, [data-look='focus']) {
+        z-index: 1;
+      }
+
+      &[data-selected] {
+        outline: 2px solid var(--ui-color-border-control);
+        outline-offset: 1px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      /* The one that is chosen keeps its frame, and the focus stands around it. */
+      &[data-selected]:is(:focus-visible, [data-look='focus']) {
+        outline-width: 4px;
+        outline-offset: 1px;
+        outline-style: double;
+      }
+    }
+
+    [data-slot='status-grid-sign'] {
+      > [data-slot='icon'] {
+        inline-size: var(--_sign);
+        block-size: var(--_sign);
+      }
+
+      [data-size='sm'] & > [data-slot='icon'] > svg {
+        stroke-width: 2.5;
+      }
+    }
+
+    [data-slot='status-grid-detail'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='status-grid-cell'][data-tone='success'] {
+        color: CanvasText;
+        border-color: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='status-grid-cell'][data-tone='danger'] {
+        border-width: 3px;
+      }
+    }
+  }
+}

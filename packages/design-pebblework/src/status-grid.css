@@ -1,0 +1,165 @@
+/* A stone for each: round when all is well, six corners for news, three for a warning, four for a danger. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='status-grid'] {
+      --_cell: 26px;
+      --_icon: 14px;
+
+      gap: 16px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='sm'] {
+        --_cell: 16px;
+        --_icon: 10px;
+      }
+
+      &[data-size='lg'] {
+        --_cell: 40px;
+        --_icon: 20px;
+      }
+    }
+
+    [data-slot='status-grid-group'] {
+      gap: 8px;
+    }
+
+    [data-slot='status-grid-title'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='status-grid-cells'] {
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-slot='status-grid-cell'] {
+      --_ground: color-mix(in srgb, var(--ui-color-success) 42%, transparent);
+      --_sign: var(--ui-color-success-text);
+      --_shape: none;
+      --_round: 50%;
+
+      position: relative;
+      isolation: isolate;
+      inline-size: var(--_cell);
+      block-size: var(--_cell);
+      padding: 0;
+      border: 0;
+      border-radius: calc(var(--_cell) * 0.34);
+      background: none;
+      color: var(--_sign);
+      outline: none;
+
+      /* The shape is a part of its own, or it would cut off the ring around the tile. */
+      &::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border-radius: var(--_round);
+        background: var(--_ground);
+        clip-path: var(--_shape);
+        content: '';
+        transition: scale var(--ui-duration-base) var(--pb-ease-spring);
+      }
+
+      &[data-tone='neutral'] {
+        --_ground: transparent;
+        --_sign: var(--ui-color-text-secondary);
+
+        &::before {
+          border: 2px solid var(--ui-color-border);
+        }
+      }
+
+      &[data-tone='info'] {
+        --_ground: var(--ui-color-info);
+        --_sign: var(--ui-color-on-info);
+        --_shape: var(--pb-stone-six);
+        --_round: 0;
+      }
+
+      &[data-tone='warning'] {
+        --_ground: var(--ui-color-warning);
+        --_sign: var(--ui-color-on-warning);
+        --_shape: var(--pb-stone-three);
+        --_round: 0;
+      }
+
+      &[data-tone='danger'] {
+        --_ground: var(--ui-color-danger);
+        --_sign: var(--ui-color-on-danger);
+        --_shape: var(--pb-stone-four);
+        --_round: 0;
+      }
+
+      button& {
+        cursor: pointer;
+      }
+
+      &:is(:hover, [data-look='hover'])::before {
+        scale: 1.12;
+      }
+
+      &[data-selected] {
+        outline: 3px solid var(--ui-color-text);
+        outline-offset: 0;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 0;
+      }
+    }
+
+    [data-slot='status-grid-sign'] > * {
+      --pb-line: 3;
+
+      inline-size: var(--_icon);
+      block-size: var(--_icon);
+    }
+
+    [data-slot='status-grid-detail'] {
+      gap: 8px;
+    }
+
+    /* One line can become three, and their stones keep apart. */
+    [data-slot='status-grid-foot'] {
+      --pb-status-stone: 22px;
+
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+
+      > * {
+        row-gap: 6px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='status-grid-cell'][data-tone] {
+        --_ground: Canvas;
+        --_sign: CanvasText;
+
+        forced-color-adjust: none;
+
+        /* No edge around a shape: it is filled. */
+        &:not([data-tone='success'], [data-tone='neutral']) {
+          --_ground: CanvasText;
+          --_sign: Canvas;
+        }
+
+        &:is([data-tone='success'], [data-tone='neutral'])::before {
+          border: 1px solid CanvasText;
+        }
+
+        &[data-selected] {
+          outline-color: Highlight;
+        }
+      }
+    }
+  }
+}

@@ -1,12 +1,24 @@
 import { Button, Menu, MenuItem, MenuSeparator } from '@helico-tech/ui';
-import { Anchor, Command, LogOut, Settings, Ship, SquareCheckBig } from 'lucide-react';
+import {
+  Activity,
+  Anchor,
+  ChartSpline,
+  Command,
+  Contact,
+  LogOut,
+  Mail,
+  Settings,
+  Ship,
+  SquareCheckBig,
+} from 'lucide-react';
 import type * as React from 'react';
 import { addressOf, navigate } from '../../settings';
 
 /** What pages keep in the address. It means nothing on another one. */
 const pageState = (
-  'age captain crossing doc due home list open outcome page panel q return season ship show sort state status step story task to topic ' +
-  'type view weather year'
+  'age box captain columns crossing customer doc due event filter from group home list live message night open ' +
+  'outcome page pane panel q range return season service ship show sort span state status step story tab task to ' +
+  'topic type view weather year'
 ).split(' ');
 const cleared = Object.fromEntries(pageState.map((name) => [name, null]));
 
@@ -42,8 +54,20 @@ export function AccountMenu({ app, onCommands }: AccountMenuProps): React.ReactE
       <MenuItem icon={<Anchor />} disabled={app === 'fleet'} onClick={() => goToApp('fleet')}>
         Fleet
       </MenuItem>
+      <MenuItem icon={<Contact />} disabled={app === 'back-office'} onClick={() => goToApp('back-office')}>
+        Customers
+      </MenuItem>
+      <MenuItem icon={<Mail />} disabled={app === 'mail'} onClick={() => goToApp('mail')}>
+        Mail
+      </MenuItem>
       <MenuItem icon={<SquareCheckBig />} disabled={app === 'todo'} onClick={() => goToApp('todo')}>
         To-do
+      </MenuItem>
+      <MenuItem icon={<ChartSpline />} disabled={app === 'analytics'} onClick={() => goToApp('analytics')}>
+        Sales and delays
+      </MenuItem>
+      <MenuItem icon={<Activity />} disabled={app === 'observability'} onClick={() => goToApp('observability')}>
+        Services
       </MenuItem>
       <MenuItem icon={<Settings />} disabled={app === 'settings'} onClick={() => goToApp('settings')}>
         Settings

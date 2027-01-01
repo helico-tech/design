@@ -1,0 +1,80 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A bar is a cut surface: hatched, with its measured end in a thick line. */
+    [data-slot='bar-chart-bar'] {
+      border: 1px solid var(--ui-category-line);
+      background: var(--ui-category-texture);
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* The base line is there already. */
+      &[data-orientation='vertical'] {
+        border-block-end-width: 0;
+
+        &[data-end] {
+          border-block-start-width: 2px;
+        }
+
+        &[data-negative] {
+          border-block-width: 0 1px;
+
+          &[data-end] {
+            border-block-end-width: 2px;
+          }
+        }
+      }
+
+      &[data-orientation='horizontal'] {
+        border-inline-start-width: 0;
+
+        &[data-end] {
+          border-inline-end-width: 2px;
+        }
+
+        &[data-negative] {
+          border-inline-width: 1px 0;
+
+          &[data-end] {
+            border-inline-start-width: 2px;
+          }
+        }
+      }
+
+      /* Filled in with ink. */
+      &[data-selected] {
+        background: var(--ui-category-line);
+      }
+    }
+
+    [data-slot='bar-chart-value'] {
+      padding-block: 1px;
+      color: var(--ui-color-text);
+      font-family: var(--ui-font-mono);
+
+      /* Only on the side of the bar: the chart makes room for two of these, and on a phone that is not much. */
+      [data-orientation='horizontal'] > & {
+        padding-inline: 5px 0;
+      }
+
+      [data-orientation='horizontal'][data-negative] > & {
+        padding-inline: 0 5px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='bar-chart-bar'] {
+        --ui-category-line: CanvasText;
+
+        color: CanvasText;
+        forced-color-adjust: none;
+
+        /* With its hatch still in it: that says of which kind it is. */
+        &[data-selected][data-orientation] {
+          border: 2px solid Highlight;
+          background: var(--ui-category-texture);
+        }
+      }
+    }
+  }
+}

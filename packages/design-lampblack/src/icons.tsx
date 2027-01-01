@@ -84,6 +84,13 @@ export const lampblackIcons: IconSet = createIcons({
         <circle cx="18.86" cy="12" r="1.8" />
       </g>,
     ),
+    overflow: glyph(
+      <g fill="currentColor" stroke="none">
+        <circle cx="5.14" cy="12" r="1.8" />
+        <circle cx="12" cy="12" r="1.8" />
+        <circle cx="18.86" cy="12" r="1.8" />
+      </g>,
+    ),
     scrollDown: down,
     scrollUp: glyph(<path d="m7.28 14.14 4.72-4.71 4.72 4.71" />),
     search: glyph(

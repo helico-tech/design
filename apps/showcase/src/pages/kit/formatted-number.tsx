@@ -1,5 +1,5 @@
-import { FormattedNumber, Text } from '@helico-tech/ui';
-import { euros, percent } from '../../data/formats';
+import { FormattedNumber, Table, type TableColumn, Text } from '@helico-tech/ui';
+import { euros, moneyIn, percent } from '../../data/formats';
 import { Matrix, Panel } from '../../kit/matrix';
 
 const formats = {
@@ -10,6 +10,24 @@ const formats = {
   short: { notation: 'compact' },
 } as const satisfies Record<string, Intl.NumberFormatOptions | undefined>;
 const names = ['number', 'money', 'percent', 'change', 'short'] as const;
+
+/** Yen have no digits behind the point, euros two and dinars three. */
+const amounts = [
+  { currency: 'JPY', value: 1200 },
+  { currency: 'EUR', value: 80.5 },
+  { currency: 'KWD', value: 3.125 },
+  { currency: 'USD', value: null },
+] as const;
+type Amount = (typeof amounts)[number];
+const columns: readonly TableColumn<Amount>[] = [
+  { id: 'currency', header: 'Currency', cell: ({ currency }) => currency },
+  {
+    id: 'value',
+    header: 'Amount',
+    align: 'end',
+    cell: ({ currency, value }) => <FormattedNumber value={value} format={moneyIn(currency)} decimalRoom={3} />,
+  },
+];
 
 export default function FormattedNumberKit(): React.ReactElement {
   return (
@@ -26,6 +44,9 @@ export default function FormattedNumberKit(): React.ReactElement {
         <Text>
           <FormattedNumber value={null} />
         </Text>
+      </Panel>
+      <Panel title="Points below each other">
+        <Table label="Amounts" columns={columns} rows={amounts} getRowId={({ currency }) => currency} />
       </Panel>
     </>
   );

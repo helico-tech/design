@@ -1,0 +1,38 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Piles of blocks beside each other, with a pixel of ground between them. */
+    [data-slot='histogram-bar'] {
+      background:
+        linear-gradient(to top, transparent calc(var(--cw-half) - 1px), var(--cw-ground) 0) 0 100% / 100% var(--cw-half),
+        var(--cw-shade),
+        var(--ui-category-line);
+
+      &[data-end] {
+        border-block-start: 1px solid var(--ui-category-line);
+      }
+
+      &[data-selected] {
+        /* In a dark box, and in its own colour: that says of which kind it is. */
+        border: 2px solid var(--ui-color-text);
+        background: var(--ui-category-line);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='histogram-bar'] {
+        --_hole: Canvas;
+        --cw-ground: Canvas;
+        --ui-category-line: CanvasText;
+
+        forced-color-adjust: none;
+
+        &[data-selected] {
+          border-color: Highlight;
+          background: var(--cw-shade), CanvasText;
+        }
+      }
+    }
+  }
+}

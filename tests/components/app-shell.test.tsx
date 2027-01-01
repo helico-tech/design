@@ -121,6 +121,31 @@ describe.each(designs)('AppShell in $id', (design) => {
     expect(misplaced()).toEqual([]);
   });
 
+  test('without a sidebar the account stands beside a search or the brand, and not in a row of its own', async () => {
+    await page.viewport(390, 700);
+    const small = withShell(design, {
+      narrow: {
+        contentBar: {
+          controlSize: 'lg',
+          toolbarDisplay: 'icon',
+          rows: [
+            { start: ['sidebarToggle', 'title'], end: ['actions', 'inspectorToggle'] },
+            { start: ['views'], end: ['viewActions'] },
+            { start: ['search'] },
+          ],
+        },
+        sidebarFooter: { controlSize: 'sm', toolbarDisplay: 'icon', rows: [{ start: ['account'] }] },
+        omit: ['brand', 'breadcrumbs', 'history'],
+      },
+    });
+    await renderShell(small, { sidebar: undefined, inspector: undefined });
+    await expect.poll(() => slots('app-shell-row')).toHaveLength(3);
+    const rowOf = (part: string) =>
+      document.querySelector(`[data-part="${part}"]`)?.closest('[data-slot="app-shell-row"]');
+    expect(rowOf('account')).not.toBeNull();
+    expect(rowOf('account')).toBe(rowOf('search'));
+  });
+
   test.each([390, 320])('on a phone a page without a sidebar keeps its title, %i px', async (width) => {
     await page.viewport(width, 700);
     await renderShell(design, {

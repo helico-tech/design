@@ -1,0 +1,50 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='histogram-bar'] {
+      --_ink: var(--ui-category-line);
+
+      border-radius: 2px;
+      /* A little ground between two bars, and never so much that a thin one is gone. */
+      background: linear-gradient(var(--_ink) 0 0) 0 0 / calc(100% - min(2px, 30%)) 100% no-repeat;
+
+      &[data-end] {
+        border-radius: 5px 5px 2px 2px;
+      }
+
+      /* More ink. The ground behind the chosen part has its edges too. */
+      &[data-selected] {
+        --_ink: color-mix(in oklab, var(--ui-category-line) 60%, var(--ui-color-text));
+      }
+    }
+
+    @media (prefers-contrast: more), (forced-colors: active), print {
+      [data-slot='histogram-bar'] {
+        outline: 1px solid var(--ui-category-line);
+        outline-offset: -1px;
+        background: var(--ui-category-texture);
+        color: var(--ui-category-line);
+
+        &[data-selected] {
+          background: var(--ui-category-line);
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='histogram-bar'] {
+        outline-color: CanvasText;
+        color: CanvasText;
+        forced-color-adjust: none;
+
+        /* With its pattern still in it: that says of which kind it is. */
+        &[data-selected] {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+          background: var(--ui-category-texture);
+        }
+      }
+    }
+  }
+}

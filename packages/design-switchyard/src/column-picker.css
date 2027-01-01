@@ -1,0 +1,57 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='column-picker'] {
+      margin-inline: -8px;
+    }
+
+    [data-slot='column-picker-item'] {
+      min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+      padding-inline: 8px 4px;
+      border-radius: var(--ui-radius-md);
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &[data-dragging] {
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        background: none;
+        outline: 1px dashed var(--ui-color-border-control);
+        outline-offset: -1px;
+      }
+
+      &[data-target]::after {
+        position: absolute;
+        inset-block: -1px auto;
+        inset-inline: 0;
+        block-size: 2px;
+        border-radius: 1px;
+        background: var(--ui-color-accent);
+        content: '';
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: Highlight;
+        }
+      }
+
+      &[data-target][data-edge='after']::after {
+        inset-block: auto -1px;
+      }
+    }
+
+    [data-slot='column-picker-handle'] {
+      flex: none;
+      margin-inline-start: 8px;
+
+      &[data-look='focus'] > button,
+      > button:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+  }
+}

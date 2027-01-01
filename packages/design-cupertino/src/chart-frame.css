@@ -1,0 +1,416 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='chart'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='chart-header'] {
+      /* Half of the highest number on the axis stands above the plot. */
+      margin-block-end: 3px;
+    }
+
+    [data-slot='chart-description'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='chart-legend'] {
+      gap: 0 12px;
+    }
+
+    /* As the legend of a chart in the settings: a small mark and a word on the ground, with the number behind it. */
+    [data-slot='chart-legend-item'] {
+      gap: 5px;
+      min-block-size: 24px;
+      color: var(--ui-color-text-secondary);
+
+      /* The ground of a button is a little wider than its words, so that they stand below those above the chart. */
+      button& {
+        position: relative;
+        isolation: isolate;
+
+        outline: none;
+
+        &::before {
+          position: absolute;
+          inset: 0 -5px;
+          z-index: -1;
+          border-radius: var(--ui-radius-sm);
+          content: '';
+        }
+
+        &:is(:hover, [data-look='hover']) {
+          color: var(--ui-color-text);
+
+          &::before {
+            background: var(--ui-color-hover);
+          }
+        }
+
+        &:is(:active, [data-look='active']) {
+          color: var(--ui-color-text);
+
+          &::before {
+            background: var(--ui-color-active);
+          }
+        }
+
+        &:is(:focus-visible, [data-look='focus'])::before {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+      }
+
+      &[data-struck] {
+        text-decoration: line-through;
+
+        > [data-slot='chart-key'] {
+          opacity: 0.35;
+        }
+      }
+    }
+
+    [data-slot='chart-legend-label'] {
+      text-decoration: inherit;
+    }
+
+    [data-slot='chart-legend-value'] {
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    /*
+     * A mark has the colour of a line: `pnpm check` keeps those apart for every eye, and seen on the page. Gray, good and bad are
+     * darker, so that they also differ from a category beside them. Late is amber, as dark as a line.
+     */
+    :is([data-slot='chart-series'], [data-slot='chart-key'], [data-slot='sparkline'])[data-color] {
+      --ui-category-on-fill: var(--ui-color-surface);
+
+      &:not([data-color='gray'], [data-color='success'], [data-color='danger']) {
+        --ui-category-fill: var(--ui-category-line);
+      }
+
+      &[data-color='warning'] {
+        --ui-category-fill: var(--ui-color-yellow-line);
+      }
+    }
+
+    [data-slot='chart-key'] {
+      &:is([data-mark='area'], [data-mark='bar']) {
+        inline-size: 9px;
+        block-size: 9px;
+        border-radius: 2px;
+        background: var(--ui-category-fill);
+
+        /* As the area itself: a line with its colour below it. */
+        &[data-mark='area'] {
+          background:
+            linear-gradient(var(--ui-category-line) 0 0) top / 100% 2px no-repeat,
+            color-mix(in srgb, var(--ui-category-fill) 46%, transparent);
+        }
+
+        @media print, (prefers-contrast: more) {
+          &[data-mark] {
+            color: var(--ui-category-on-fill);
+            background: var(--ui-category-texture), var(--ui-category-fill);
+          }
+        }
+
+        @media (forced-colors: active) {
+          &[data-mark] {
+            inline-size: 13px;
+            block-size: 13px;
+            forced-color-adjust: none;
+            border: 1px solid CanvasText;
+            background: var(--ui-category-texture), Canvas;
+            color: CanvasText;
+          }
+        }
+      }
+
+      &:is([data-mark='line'], [data-mark='point']) {
+        justify-content: center;
+        inline-size: 11px;
+      }
+
+      &[data-mark='line'] {
+        inline-size: 19px;
+        background: linear-gradient(var(--ui-category-line) 0 0) center / 100% 2px no-repeat;
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: linear-gradient(CanvasText 0 0) center / 100% 2px no-repeat;
+        }
+      }
+    }
+
+    [data-slot='chart-key-shape'] {
+      inline-size: 11px;
+      block-size: 11px;
+      fill: var(--ui-category-line);
+
+      @media (forced-colors: active) {
+        fill: CanvasText;
+      }
+    }
+
+    /* The numbers stand behind the plot, where the newest value is. Names stay before their bars. */
+    [data-slot='chart-view']:not(:has(> [data-slot='chart-axis'][data-axis='y'][data-band])) {
+      grid-template: 'top top' auto 'lines lines' auto 'plot y' minmax(0, 1fr) 'x .' auto 'below .' auto / minmax(
+          0,
+          1fr
+        ) auto;
+
+      > [data-slot='chart-axis'][data-axis='y'] {
+        padding-inline: 10px 0;
+
+        > [data-slot='chart-axis-label'] {
+          justify-self: start;
+        }
+      }
+
+      > [data-slot='chart-axis-title'][data-axis='y'] {
+        text-align: end;
+      }
+    }
+
+    [data-slot='chart-axis'] {
+      &[data-axis='x'] {
+        margin-block-start: 5px;
+      }
+
+      &[data-axis='y'] {
+        padding-inline-end: 8px;
+      }
+    }
+
+    [data-slot='chart-axis-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='chart-axis-title'] {
+      padding-block: 0 6px;
+
+      &[data-axis='x'] {
+        padding-block: 3px 0;
+      }
+    }
+
+    /* Thin lines behind the marks. Those that stand are dashed, as below the hours of a day. */
+    [data-slot='chart-grid-line'] {
+      stroke: var(--ui-color-separator);
+
+      &[data-axis='x'] {
+        stroke-dasharray: 2 2;
+      }
+
+      &[data-zero] {
+        stroke: var(--ui-color-border-control);
+        stroke-dasharray: none;
+      }
+
+      @media (forced-colors: active) {
+        stroke: GrayText;
+      }
+    }
+
+    [data-slot='chart-plot'] {
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+        border-radius: 2px;
+      }
+    }
+
+    [data-slot='chart-series'] {
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-dimmed] {
+        opacity: 0.25;
+      }
+
+      [data-slot='chart'][data-loading] & {
+        opacity: 0.4;
+      }
+    }
+
+    [data-slot='chart-threshold'] {
+      --_tone: var(--ui-color-text-secondary);
+
+      color: var(--_tone);
+
+      &[data-axis='y'] {
+        border-block-start: 1px dashed var(--_tone);
+      }
+
+      &[data-axis='x'] {
+        border-left: 1px dashed var(--_tone);
+      }
+
+      &[data-tone='success'] {
+        --_tone: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_tone: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_tone: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='chart-line-name'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-medium);
+
+      &::before {
+        border-block-start: 1px dashed;
+        content: '';
+      }
+
+      &[data-axis='x']::before {
+        border-block-start: 0;
+        border-inline-start: 1px solid;
+      }
+
+      &[data-tone='success'] {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='chart-threshold-label'] {
+      margin: 1px 0;
+      padding-inline: 3px;
+      border-radius: 3px;
+      /* On every ground: a chart can lie on the window, on a card and on the white of a page. */
+      backdrop-filter: blur(5px);
+      font-weight: var(--ui-weight-medium);
+
+      @media (forced-colors: active) {
+        background: Canvas;
+        backdrop-filter: none;
+      }
+    }
+
+    [data-slot='chart-crosshair'] {
+      &[data-axis='x'] {
+        inline-size: 1px;
+        background: var(--ui-color-border-control);
+      }
+
+      &[data-axis='y'] {
+        block-size: 1px;
+        background: var(--ui-color-border-control);
+      }
+
+      &[data-band] {
+        border-radius: 3px;
+        background: var(--ui-color-hover);
+
+        &[data-axis='x'] {
+          inline-size: auto;
+        }
+
+        &[data-axis='y'] {
+          block-size: auto;
+        }
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: Highlight;
+
+        &[data-band] {
+          outline: 1px solid Highlight;
+          background: none;
+        }
+      }
+    }
+
+    [data-slot='chart-range'] {
+      background: var(--ui-color-selection-range);
+
+      &[data-axis='x'] {
+        border-inline: 1px solid var(--ui-color-accent);
+      }
+
+      &[data-axis='y'] {
+        border-block: 1px solid var(--ui-color-accent);
+      }
+
+      &[data-dragging] {
+        border-width: 2px;
+      }
+
+      @media (forced-colors: active) {
+        border-color: Highlight;
+      }
+    }
+
+    /* The mark on the line has the ring of the ground around it. */
+    [data-slot='chart-dot-shape'] {
+      overflow: visible;
+      fill: var(--ui-category-line);
+      stroke: var(--ui-color-surface);
+      stroke-width: 2px;
+      paint-order: stroke;
+
+      @media (forced-colors: active) {
+        fill: CanvasText;
+        stroke: Canvas;
+      }
+    }
+
+    [data-slot='chart-tooltip'] {
+      padding: 6px 9px 7px;
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='chart-tooltip-title'] {
+      margin-block-end: 3px;
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='chart-tooltip-row'] {
+      gap: 6px;
+      min-block-size: 18px;
+
+      /* Its words stay as strong as others, so only the mark and the colour step back. */
+      &[data-dimmed] {
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        > [data-slot='chart-key'] {
+          opacity: 0.4;
+        }
+      }
+    }
+
+    [data-slot='chart-tooltip-label'] {
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='chart-tooltip-value'] {
+      margin-inline-start: 14px;
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-medium);
+    }
+  }
+}

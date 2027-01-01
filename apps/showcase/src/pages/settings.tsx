@@ -27,6 +27,7 @@ import {
   TextArea,
   TextField,
 } from '@helico-tech/ui';
+import { SortableList } from '@helico-tech/ui/tree';
 import {
   Bell,
   Building2,
@@ -154,6 +155,16 @@ function Control({ setting, value, onChange, onDone }: ControlProps): React.Reac
         />
       );
     }
+    case 'order':
+      return (
+        <SortableList
+          items={value as readonly string[]}
+          getKey={String}
+          getName={String}
+          renderItem={(name) => name}
+          onReorder={onChange}
+        />
+      );
     case 'area':
       return (
         <TextArea minRows={2} maxLength={setting.max} showCount value={value as string} onValueChange={onChange} />
@@ -200,6 +211,8 @@ function Row({
       ref={row}
       label={setting.label}
       name={setting.id}
+      // A list is high, and its words stand above it.
+      {...(setting.kind === 'order' ? { orientation: 'vertical' } : {})}
       required={setting.kind === 'text' && setting.required}
       disabled={setting.locked !== undefined || waits}
       description={

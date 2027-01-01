@@ -1,0 +1,83 @@
+/* Between two panes is a gap, and no line. A short round handle in it grows when people reach for it. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='split-view'] {
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='split-view-divider'] {
+      --_long: 40px;
+
+      flex-basis: 8px;
+      outline: none;
+
+      &::before {
+        position: absolute;
+        inset: calc(50% - var(--_long) / 2) 2px;
+        border-radius: 2px;
+        background: var(--ui-color-border);
+        content: '';
+        transition: inset var(--ui-duration-base) var(--pb-ease-spring);
+
+        [data-orientation='vertical'] > & {
+          inset: 2px calc(50% - var(--_long) / 2);
+        }
+      }
+
+      &:is(:hover, [data-look='hover'])::before {
+        background: var(--ui-color-border-control);
+      }
+
+      &:is(:active, [data-dragging], [data-look='active']) {
+        --_long: 80px;
+
+        &::before {
+          background: var(--ui-color-accent);
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        --_long: calc(100% - 16px);
+
+        &::before {
+          background: var(--ui-color-focus);
+        }
+      }
+
+      @media (forced-colors: active) {
+        &::before {
+          background: CanvasText;
+          forced-color-adjust: none;
+        }
+
+        &:is(:hover, :active, :focus-visible, [data-dragging], [data-look])::before {
+          background: Highlight;
+        }
+      }
+    }
+
+    [data-slot='split-pane-header'] {
+      min-block-size: var(--ui-toolbar-height);
+      padding-block: 8px;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='split-pane-footer'] {
+      padding: 8px 16px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      /* A bar with facts has its own room. */
+      &:has(> [data-slot='status-bar']) {
+        padding: 0;
+      }
+    }
+
+    [data-slot='split-pane-back'] {
+      padding: 8px 4px 0;
+    }
+  }
+}

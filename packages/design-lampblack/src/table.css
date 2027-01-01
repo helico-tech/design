@@ -12,7 +12,6 @@
       line-height: var(--ui-leading-ui-md);
     }
 
-    /* @unstyled table-grid: the cells in it have the looks */
     [data-slot='table-head'] {
       color: var(--ui-color-text-secondary);
       font-size: var(--ui-text-ui-sm);
@@ -48,6 +47,11 @@
       border-radius: var(--ui-radius-full);
       outline: none;
       cursor: pointer;
+
+      /* The menu of the column stands behind it. */
+      [data-slot='data-table'] & {
+        max-inline-size: calc(100% + 12px - var(--ui-target-size));
+      }
 
       &:is(:hover, [data-look='hover']) {
         background: var(--ui-color-hover);
@@ -96,7 +100,7 @@
       &[data-pressable] {
         cursor: pointer;
 
-        &:is(:hover, [data-look='hover']) {
+        &:is(:hover, [data-look='hover']):not([data-selected]) {
           --_ground: var(--ui-color-hover);
         }
 
@@ -231,6 +235,10 @@
           block-size: auto;
           padding: 0;
           box-shadow: none;
+        }
+
+        [data-slot='table-sort'] {
+          max-inline-size: calc(100% + 12px);
         }
 
         [data-slot='table-sort-icon'] {

@@ -40,6 +40,7 @@ import { designs, packagedDesigns } from '../support/designs';
 import { reading } from '../support/new-parts';
 import { plain } from '../support/plain-design';
 import { renderIn, slot } from '../support/render';
+import { work } from '../support/work-parts';
 
 /**
  * The pages of the showcase are tested with the default settings, in `e2e`. This is one form with a bit of everything
@@ -245,6 +246,7 @@ test.each(designs)('the structure alone is right, in a dialog too, in $id', asyn
     >
       {everything}
       {reading}
+      {work}
     </Dialog>,
   );
   await expect.poll(() => slot('dialog').contains(document.activeElement)).toBe(true);

@@ -1,0 +1,113 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: the row stays as it is, and only its button comes with the pointer */
+    /* @unstyled facet-list-values: the rows in it have the looks */
+    /* @unstyled focus: the box and the button in a row show it */
+    [data-slot='facet-list'] {
+      gap: 16px;
+    }
+
+    [data-slot='facet-list-group'] {
+      gap: 4px;
+
+      > button {
+        align-self: flex-start;
+        margin-inline-start: -7px;
+        color: var(--ui-color-accent-text);
+      }
+    }
+
+    [data-slot='facet-list-title'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* The bar lies below the words. Its ground is as wide as the row, so the bars can be compared. */
+    [data-slot='facet-list-value'] {
+      gap: 8px;
+      min-block-size: 28px;
+      padding-block: 2px 6px;
+      color: var(--ui-color-text);
+
+      &::before {
+        position: absolute;
+        inset: auto 0 2px;
+        block-size: 2px;
+        border-radius: 1px;
+        background: var(--ui-color-hover);
+        content: '';
+      }
+
+      &:is([data-struck], [data-disabled]) {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='facet-list-label'] {
+      [data-selected] & {
+        font-weight: var(--ui-weight-medium);
+      }
+
+      :is([data-struck], [data-disabled], [data-loading]) & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='facet-list-count'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='facet-list-bar'] {
+      margin-block-end: 2px;
+      block-size: 2px;
+      border-radius: 1px;
+      background: var(--ui-color-gray-line);
+
+      [data-selected] > & {
+        background: var(--ui-color-accent);
+      }
+
+      :is([data-struck] > &, [data-loading] &) {
+        opacity: 0.4;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: CanvasText;
+
+        [data-selected] > & {
+          background: Highlight;
+        }
+      }
+    }
+
+    /* It comes with the pointer or the focus, and stays when it is on, or for a finger. */
+    [data-slot='facet-list-exclude'] {
+      display: inline-flex;
+      margin-inline-start: -4px;
+
+      > button {
+        min-inline-size: 18px;
+      }
+
+      @media (hover: hover) {
+        [data-slot='facet-list-value']:not(:hover, :has(:focus-visible), [data-look], [data-struck]) > & {
+          opacity: 0;
+        }
+      }
+    }
+
+    [data-slot='facet-list-empty'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+  }
+}

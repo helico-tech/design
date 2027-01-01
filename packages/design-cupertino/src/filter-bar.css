@@ -1,0 +1,123 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='filter-bar'] {
+      gap: 6px;
+    }
+
+    /* A token of the search field of Finder: the kind stands on a darker part, and the value behind it. */
+    [data-slot='filter-bar-chip'] {
+      --_chip: var(--ui-color-selection-range);
+
+      border-radius: var(--ui-radius-md);
+      background: var(--_chip);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-invalid] {
+        --_chip: var(--ui-color-danger-tint);
+
+        outline: 1px dashed var(--ui-color-danger-text);
+        outline-offset: -1px;
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+
+        &[data-invalid] {
+          outline: 2px dashed CanvasText;
+        }
+      }
+    }
+
+    [data-slot='filter-bar-field'] {
+      gap: 5px;
+      min-block-size: 24px;
+      padding-inline: 7px 6px;
+      border-start-start-radius: inherit;
+      border-end-start-radius: inherit;
+      background: var(--_chip);
+
+      > [data-slot='icon'],
+      > svg {
+        flex: none;
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      @media (forced-colors: active) {
+        border-inline-end: 1px solid CanvasText;
+      }
+    }
+
+    :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']) {
+      min-block-size: max(24px, var(--ui-target-size));
+      padding-inline: 5px;
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+
+      /* @unstyled hover: a token does not react to the pointer, only to a press */
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='filter-bar-test'] {
+      padding-inline-start: 7px;
+
+      &[data-popup-open] {
+        background: var(--ui-color-active);
+
+        @media (forced-colors: active) {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+      }
+    }
+
+    [data-slot='filter-bar-value'] {
+      font-weight: var(--ui-weight-medium);
+
+      [data-open] > & {
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+
+        @media (forced-colors: active) {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+      }
+
+      [data-invalid] > & {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='filter-bar-remove'] {
+      > [data-slot='icon'] {
+        inline-size: 9px;
+        block-size: 9px;
+        margin-inline: auto;
+      }
+    }
+
+    /* The edge of this button is not there to see, so its icon stands at the edge of the page. */
+    [data-slot='filter-bar']:first-child > [data-slot='button']:first-child {
+      margin-inline-start: -8px;
+    }
+
+    [data-slot='filter-bar-end'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+  }
+}

@@ -1,0 +1,103 @@
+/* A bar is a pebble: round where it ends, and a little round where it stands. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='bar-chart-bar'] {
+      border-radius: 5px;
+      background: var(--ui-category-line) padding-box;
+
+      &[data-orientation='vertical'] {
+        --_free: 8px 8px 3px 3px;
+        --_start: var(--pb-gap) 0 0;
+
+        &[data-negative] {
+          --_free: 3px 3px 8px 8px;
+          --_start: 0 0 var(--pb-gap);
+        }
+      }
+
+      &[data-orientation='horizontal'] {
+        --_free: 3px 8px 8px 3px;
+        --_start: 0 var(--pb-gap) 0 0;
+
+        &:is([data-negative]:dir(ltr), :not([data-negative]):dir(rtl)) {
+          --_free: 8px 3px 3px 8px;
+          --_start: 0 0 0 var(--pb-gap);
+        }
+      }
+
+      /* Two parts of one bar are apart by a gap. */
+      &:not([data-end]) {
+        border: 0 solid transparent;
+        border-width: var(--_start);
+      }
+
+      &[data-end] {
+        border-radius: var(--_free);
+      }
+
+      &[data-selected] {
+        outline: 3px solid var(--ui-color-text);
+        outline-offset: 2px;
+      }
+    }
+
+    /* No wider than this, or a chart on a phone has no room for the numbers beside its bars. */
+    [data-slot='bar-chart-value'] {
+      padding: 1px 4px;
+      border-radius: 10px;
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xs);
+
+      [data-orientation='vertical'] > & {
+        padding: 4px 0;
+      }
+
+      /* As all that people chose: a lime pebble, off the edge around its bar. */
+      [data-selected] > & {
+        margin: 0 8px;
+        padding: 2px 8px;
+        background: var(--pb-lime);
+        color: var(--pb-on-lime);
+      }
+
+      [data-orientation='vertical'][data-selected] > & {
+        margin: 8px 0;
+      }
+    }
+
+    @media (prefers-contrast: more), (forced-colors: active), print {
+      [data-slot='bar-chart-bar'][data-slot] {
+        border: 1px solid var(--ui-category-line);
+        background: var(--ui-category-texture);
+        color: var(--ui-category-line);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='bar-chart-bar'][data-slot] {
+        border-color: CanvasText;
+        color: CanvasText;
+        forced-color-adjust: none;
+
+        &[data-selected] {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='bar-chart-value'][data-slot] {
+        background: Canvas;
+        color: CanvasText;
+      }
+    }
+
+    @media (prefers-contrast: more), print {
+      [data-slot='bar-chart-value'] {
+        color: var(--ui-color-text);
+      }
+    }
+  }
+}

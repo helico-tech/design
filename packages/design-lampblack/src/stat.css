@@ -1,0 +1,162 @@
+/* A number and its name. No box around one: the number has the room and the ink. */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='stat'] {
+      --_number: 20px;
+      --_line: 26px;
+
+      gap: 4px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-size='sm'] {
+        --_number: var(--ui-text-ui-lg);
+        --_line: var(--ui-leading-ui-lg);
+
+        gap: 2px;
+      }
+
+      &[data-size='lg'] {
+        --_number: 28px;
+        --_line: 34px;
+      }
+
+      &[data-pressable] {
+        padding: 10px 12px;
+        border: 1px solid transparent;
+        border-radius: var(--ui-radius-md);
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']) {
+          background: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          background: var(--ui-color-active);
+        }
+
+        &:is(:focus-within:has(:focus-visible), [data-look='focus']) {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+      }
+
+      /* A line in ink below it, as well as the ground. Also when it is only shown and cannot be pressed. */
+      &[data-selected] {
+        box-shadow: inset 0 -2px 0 var(--ui-color-text);
+
+        &:not(:active, [data-look='active']) {
+          background: var(--ui-color-selected);
+        }
+      }
+
+      /* @unstyled stat-press hover: the tile around it has the ground */
+      /* @unstyled stat-press active: the tile around it has the ground */
+      &[data-loading] > [data-slot='stat-body'] {
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        color: var(--ui-color-text-secondary);
+
+        [data-slot='chart-series'] {
+          opacity: 0.35;
+        }
+      }
+    }
+
+    [data-slot='stat-label'] {
+      gap: 6px;
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='stat-press'] {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+      outline: none;
+    }
+
+    [data-slot='stat-body'] {
+      gap: 2px;
+    }
+
+    [data-slot='stat-value'] {
+      font-size: var(--_number);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      letter-spacing: -0.015em;
+      line-height: var(--_line);
+    }
+
+    [data-slot='stat-change'] {
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+
+      /* Good is a colour. Bad is a colour and more weight. */
+      &[data-tone='success'] {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='stat-change-icon'] > * {
+      display: block;
+      margin-inline-start: -1px;
+      inline-size: 12px;
+      block-size: 12px;
+    }
+
+    [data-slot='stat-period'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+    }
+
+    [data-slot='stat-trend'] {
+      padding-block-start: 8px;
+
+      > [data-slot='sparkline'] {
+        inline-size: 100%;
+        block-size: 28px;
+      }
+    }
+
+    /* One box for all, with hairlines between them. The last ones hide theirs below the edge of the box. */
+    [data-slot='stat-group'] {
+      overflow: clip;
+      border: 1px solid var(--ui-color-separator);
+      border-radius: var(--ui-radius-lg);
+
+      > [data-slot='stat'] {
+        margin: 0 -1px -1px 0;
+        padding: 14px 16px;
+        border: 0 solid var(--ui-color-separator);
+        border-width: 0 1px 1px 0;
+        border-radius: 0;
+
+        &:dir(rtl) {
+          margin: 0 0 -1px -1px;
+          border-width: 0 0 1px 1px;
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='stat'][data-pressable] {
+        border-color: CanvasText;
+      }
+
+      [data-slot='stat'][data-slot][data-selected] {
+        border-block-end: 4px solid Highlight;
+      }
+    }
+  }
+}

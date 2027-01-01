@@ -26,6 +26,7 @@ import {
   ToolbarGroup,
   ToolbarSeparator,
 } from '@helico-tech/ui';
+import { SortableList } from '@helico-tech/ui/tree';
 import {
   ArrowDown,
   ArrowUp,
@@ -39,6 +40,7 @@ import {
   List,
   ListIndentDecrease,
   ListIndentIncrease,
+  ListOrdered,
   ListPlus,
   ListX,
   PencilLine,
@@ -446,6 +448,7 @@ export default function Todo(): React.ReactElement {
   const [listAdded, setListAdded] = React.useState(false);
   const [searching, setSearching] = React.useState(false);
   const [shortcutsOpen, setShortcutsOpen] = React.useState(false);
+  const [sortingLists, setSortingLists] = React.useState(false);
   // What people changed stays in view until they look at something else, also when it does not belong there any more.
   const [kept, setKept] = React.useState<ReadonlySet<string>>(() => new Set([linkedTask]));
   const keep = (...ids: string[]): void => setKept((before) => new Set([...before, ...ids]));
@@ -1033,6 +1036,13 @@ export default function Todo(): React.ReactElement {
                         <MenuItem icon={<PencilLine />} onClick={() => nameList(one)}>
                           Rename…
                         </MenuItem>
+                        <MenuItem
+                          icon={<ListOrdered />}
+                          disabled={lists.length < 3}
+                          onClick={() => setSortingLists(true)}
+                        >
+                          Order of the lists…
+                        </MenuItem>
                         <MenuItem icon={<ListX />} tone="danger" onClick={() => deleteList(one)}>
                           Delete list
                         </MenuItem>
@@ -1120,6 +1130,23 @@ export default function Todo(): React.ReactElement {
           setListAdded(true);
         }}
       />
+      <Dialog
+        title="Order of the lists"
+        description={`${lists[0]?.name ?? 'The first list'} stays on top, because new tasks go there.`}
+        open={sortingLists}
+        onOpenChange={setSortingLists}
+        size="sm"
+        footer={<DialogClose variant="primary">Done</DialogClose>}
+      >
+        <SortableList
+          aria-label="Lists"
+          items={lists.slice(1)}
+          getKey={({ id }) => id}
+          getName={({ name }) => name}
+          renderItem={({ name }) => <bdi>{name}</bdi>}
+          onReorder={(sorted) => dispatch({ type: 'sortLists', lists: [...lists.slice(0, 1), ...sorted] })}
+        />
+      </Dialog>
       <Shortcuts open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       <Palette
         app="todo"
@@ -1131,6 +1158,13 @@ export default function Todo(): React.ReactElement {
             options: [
               { id: 'new-task', label: 'New task', icon: <Plus />, onSelect: startTask },
               { id: 'new-list', label: 'New list', icon: <ListPlus />, onSelect: () => nameList(undefined) },
+              {
+                id: 'sort-lists',
+                label: 'Order of the lists',
+                icon: <ListOrdered />,
+                disabled: lists.length < 3,
+                onSelect: () => setSortingLists(true),
+              },
               {
                 id: 'search',
                 label: 'Search tasks',

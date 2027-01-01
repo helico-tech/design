@@ -1,0 +1,56 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Lines with a box of three cells, a name, and the dots to take hold of. */
+    [data-slot='column-picker'] {
+      margin-inline: calc(-1 * var(--cw-cell));
+    }
+
+    [data-slot='column-picker-item'] {
+      min-block-size: max(var(--cw-nav-row), var(--ui-target-size));
+      padding-inline: var(--cw-cell);
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &[data-dragging] {
+        outline: 1px dotted var(--ui-color-text);
+        outline-offset: -1px;
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-target]::after {
+        position: absolute;
+        z-index: 1;
+        inset-inline: 0;
+        block-size: var(--cw-cell);
+        background: var(--cw-accent-line);
+        clip-path: var(--cw-drop-across);
+        content: '';
+        pointer-events: none;
+        forced-color-adjust: none;
+      }
+
+      &[data-edge='before']::after {
+        inset-block-start: calc(var(--cw-cell) / -2);
+      }
+
+      &[data-edge='after']::after {
+        inset-block-end: calc(var(--cw-cell) / -2);
+      }
+    }
+
+    [data-slot='column-picker-handle'] {
+      flex: none;
+      margin-inline-start: var(--cw-cell);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='column-picker-item'][data-target]::after {
+        background: Highlight;
+      }
+    }
+  }
+}

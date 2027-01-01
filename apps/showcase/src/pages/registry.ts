@@ -43,6 +43,33 @@ export const pages: readonly PageEntry[] = [
     Component: React.lazy(() => import('./fleet')),
   },
   {
+    id: 'back-office',
+    title: 'Customers',
+    description:
+      'The back office: 5,000 customers in 24 columns. Find who pays late, block or delete many at once, and pay a crossing back.',
+    Component: React.lazy(() => import('./back-office')),
+  },
+  {
+    id: 'mail',
+    title: 'Mail',
+    description: '50,000 messages of the harbour office in 40 mailboxes. Archive with the keys, move mailboxes, undo.',
+    Component: React.lazy(() => import('./mail')),
+  },
+  {
+    id: 'analytics',
+    title: 'Sales and delays',
+    description:
+      'Ninety days of tickets and crossings on 14 routes: five numbers, 15 panels with one crosshair, and every filter in the address.',
+    Component: React.lazy(() => import('./analytics')),
+  },
+  {
+    id: 'observability',
+    title: 'Services',
+    description:
+      'The night shift watches 40 services: 24 charts that go on live, a release that made things slow, and a log of 100,000 lines.',
+    Component: React.lazy(() => import('./observability')),
+  },
+  {
     id: 'sign-in',
     title: 'Sign in',
     description:

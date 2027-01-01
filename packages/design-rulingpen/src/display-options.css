@@ -1,0 +1,27 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The rows of a title block: the name at the start, the choice at the end. */
+    [data-slot='display-options'] {
+      margin: -12px -14px 0;
+    }
+
+    [data-slot='display-options-row'] {
+      gap: 6px var(--ui-space-md);
+      padding: 9px 14px;
+      border-block-end: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='display-options-label'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='display-options-properties'] {
+      gap: 7px;
+      padding-block: 1px 3px;
+    }
+  }
+}

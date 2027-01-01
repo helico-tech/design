@@ -149,7 +149,7 @@ function MoreButton({
   const button = (
     <IconButton
       label={strings.more}
-      icon={<Icon name="more" />}
+      icon={<Icon name="overflow" />}
       variant={display === 'label' ? 'secondary' : 'ghost'}
       data-overflow-menu=""
       data-overflow={needed ? undefined : ''}

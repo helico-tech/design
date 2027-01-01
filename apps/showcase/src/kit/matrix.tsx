@@ -78,7 +78,7 @@ export interface SpecimenProps {
   /** Of the text in it. A design that breaks words asks the browser for the rules of the language. */
   lang?: string;
   /** Height in pixels, for a component that fills its parent. */
-  height?: 160;
+  height?: 160 | 420;
   children: React.ReactNode;
 }
 
@@ -92,7 +92,10 @@ export function Specimen({ width, height, lang, children }: SpecimenProps): Reac
 }
 
 export interface ForceLookProps {
-  /** One of `looks`, or `dragging`, `loading` or `complete`, which are there only for a moment. */
+  /**
+   * One of `looks`, or `dragging`, `loading` or `complete`, which are there only for a moment. `before`, `after` and `inside`
+   * are the target of something that people drag, with the side where it lands.
+   */
   look: string;
   /** The `data-slot`s inside `children` that get the look, separated by a space as in `class`. */
   slot: string;
@@ -109,17 +112,24 @@ export function ForceLook({ look, slot, only, children }: ForceLookProps): React
     if (!root) return;
     const selector = slot.split(' ').map((name) => `[data-slot='${name}']`);
     const isState = ['complete', 'dragging', 'loading'].includes(look);
-    const value = isState ? '' : lookOf(look);
-    const attribute = isState ? `data-${look}` : 'data-look';
+    const isTarget = ['after', 'before', 'inside'].includes(look);
+    const value = isState || isTarget ? '' : lookOf(look);
+    const attribute = isTarget ? 'data-target' : isState ? `data-${look}` : 'data-look';
     let parts: Element[] = [];
     const clear = (): void => {
-      for (const part of parts) part.removeAttribute(attribute);
+      for (const part of parts) {
+        part.removeAttribute(attribute);
+        if (isTarget) part.removeAttribute('data-edge');
+      }
     };
     const force = (): void => {
       clear();
       const all = [...root.querySelectorAll(selector.join(', '))];
       parts = only === undefined ? all : all.slice(only, only + 1);
-      for (const part of parts) if (value !== undefined) part.setAttribute(attribute, value);
+      for (const part of parts) {
+        if (value !== undefined) part.setAttribute(attribute, value);
+        if (isTarget) part.setAttribute('data-edge', look);
+      }
     };
     force();
     // A scroll bar comes only when the browser has measured that there is something to scroll.

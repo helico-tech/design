@@ -1,11 +1,13 @@
 'use client';
 
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer';
-import * as React from 'react';
+import type * as React from 'react';
 import { Button, type ButtonProps } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
 import { hasContent } from '../core/has-content';
 import { ScrollPart } from '../core/scroll-part';
+import { useFirstFocus } from '../core/use-first-focus';
+import { usePhone } from '../core/use-phone';
 import { useDesign } from '../design/provider';
 import type { DialogProps } from '../dialog/dialog';
 import { IconButton } from '../icon-button/icon-button';
@@ -15,29 +17,14 @@ import type { drawerSpec } from './drawer.spec';
 
 export type DrawerSide = (typeof drawerSpec.axes.side)[number];
 
-export interface DrawerProps extends Omit<DialogProps, 'finalFocus' | 'size'> {
+export interface DrawerProps extends Omit<DialogProps, 'finalFocus' | 'initialFocus' | 'size'> {
+  initialFocus?: React.ComponentProps<typeof BaseDrawer.Popup>['initialFocus'];
   /** On a phone it is always a sheet at the bottom. */
   side?: DrawerSide;
   size?: (typeof drawerSpec.axes.size)[number];
   /** As in a `Dialog`, or a function for what is only known when it closes. It returns `true` for the default. */
   finalFocus?: DialogProps['finalFocus'] | (() => HTMLElement | true);
 }
-
-/** The width of a phone, also on its side in a split window. Of the window, because the drawer lies on the window. */
-const phone = '(max-width: 40rem)';
-
-function subscribeToPhone(onChange: () => void): () => void {
-  const query = window.matchMedia(phone);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-const usePhone = (): boolean =>
-  React.useSyncExternalStore(
-    subscribeToPhone,
-    () => window.matchMedia(phone).matches,
-    () => false,
-  );
 
 /**
  * A panel from the side, for something that belongs to the page and needs more room than a `Popover`: the details of a row,
@@ -61,7 +48,8 @@ export function Drawer({
   finalFocus,
 }: DrawerProps): React.ReactElement {
   const { direction, portal, strings } = useDesign();
-  const popup = React.useRef<HTMLDivElement>(null);
+  // As in a dialog. Under a finger not a field, or the keyboard of the phone comes up at once.
+  const firstFocus = useFirstFocus(initialFocus);
   const isPhone = usePhone();
   const place = isPhone ? 'bottom' : side;
   const isAtRight = (place === 'end') === (direction === 'ltr');
@@ -88,9 +76,7 @@ export function Drawer({
               data-slot="drawer"
               data-side={place}
               data-size={size}
-              ref={popup}
-              // As in a dialog. Under a finger not a field, or the keyboard of the phone comes up at once.
-              initialFocus={initialFocus ?? ((type) => (type === 'touch' ? popup.current : true))}
+              {...firstFocus}
               finalFocus={finalFocus}
             >
               <LayerBoundary>

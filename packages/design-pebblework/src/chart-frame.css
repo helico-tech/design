@@ -1,0 +1,415 @@
+/* Marks are thick and round, and lie on a row of small dots. Names are pebbles. Nothing has a line where a gap will do. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='chart'] {
+      gap: 16px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-loading] [data-slot='chart-series'] {
+        opacity: 0.35;
+      }
+    }
+
+    [data-slot='chart-description'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* ---- The names ---- */
+
+    [data-slot='chart-header'] {
+      align-items: center;
+    }
+
+    [data-slot='chart-legend'] {
+      gap: 4px 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      &:has(> li > button) {
+        gap: 6px;
+      }
+    }
+
+    [data-slot='chart-legend-item'] {
+      gap: 8px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      outline: none;
+
+      button& {
+        --_face: color-mix(in srgb, var(--ui-color-text) 7%, transparent);
+        --_veil: transparent;
+
+        min-block-size: max(28px, var(--ui-target-size));
+        padding-inline: 12px;
+        border-radius: 14px;
+        background: linear-gradient(var(--_veil) 0 0) var(--_face);
+        font-weight: var(--ui-weight-medium);
+        cursor: pointer;
+        transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+        &:is(:hover, [data-look='hover']) {
+          --_veil: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_veil: var(--ui-color-active);
+
+          border-radius: 6px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px solid var(--ui-color-focus);
+          outline-offset: 1px;
+        }
+      }
+
+      /* Hidden: an empty stone, with a line through the name. */
+      &[data-struck] {
+        --_face: transparent;
+
+        box-shadow: inset 0 0 0 1px var(--ui-color-border);
+        color: var(--ui-color-text-secondary);
+
+        > [data-slot='chart-legend-label'] {
+          text-decoration: line-through;
+        }
+
+        > [data-slot='chart-key'] {
+          opacity: 0.4;
+        }
+      }
+    }
+
+    [data-slot='chart-legend-value'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='chart-key'] {
+      inline-size: 12px;
+      block-size: 12px;
+
+      &[data-mark='area'],
+      &[data-mark='bar'] {
+        border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%;
+        background: var(--ui-category-line);
+      }
+
+      /* As in the chart: a thick line with a paler ground below it, and points that show each other. */
+      &[data-mark='area'] {
+        background:
+          linear-gradient(var(--ui-category-line) 0 0) top / 100% 5px no-repeat,
+          color-mix(in srgb, var(--ui-category-line) 40%, transparent);
+      }
+
+      &[data-mark='point'] {
+        fill-opacity: 0.85;
+      }
+
+      &:is([data-mark='line'], [data-mark='point']) {
+        color: var(--ui-category-line);
+      }
+    }
+
+    [data-slot='chart-key-shape'],
+    [data-slot='chart-dot-shape'] {
+      inline-size: 12px;
+      block-size: 12px;
+      fill: var(--ui-category-line);
+    }
+
+    /* ---- The room of the data ---- */
+
+    [data-slot='chart-axis'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-axis='x'] {
+        margin-block-start: 8px;
+      }
+
+      &[data-axis='y'] {
+        margin-inline-end: 12px;
+      }
+    }
+
+    /* @unstyled chart-axis-label: the axis has its letters */
+    [data-slot='chart-axis-title'] {
+      padding-block: 4px 0;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-axis='y'] {
+        padding-block: 0 10px;
+      }
+    }
+
+    [data-slot='chart-plot'] {
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 4px;
+      }
+    }
+
+    /* A row of dots. The line at zero is where the stones stand on. */
+    [data-slot='chart-grid-line'] {
+      stroke: var(--ui-color-border);
+      stroke-dasharray: 0 8;
+      stroke-linecap: round;
+      stroke-width: 2px;
+
+      &[data-zero] {
+        stroke-dasharray: none;
+      }
+    }
+
+    [data-slot='chart-series'] {
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-dimmed] {
+        opacity: 0.2;
+      }
+    }
+
+    [data-slot='chart-threshold'] {
+      --_ink: var(--ui-color-text-secondary);
+      --_tint: var(--pb-tonal);
+
+      color: var(--_ink);
+
+      &[data-tone='success'] {
+        --_ink: var(--ui-color-success-text);
+        --_tint: var(--ui-color-success-tint);
+      }
+
+      &[data-tone='warning'] {
+        --_ink: var(--ui-color-warning-text);
+        --_tint: var(--ui-color-warning-tint);
+      }
+
+      &[data-tone='danger'] {
+        --_ink: var(--ui-color-danger-text);
+        --_tint: var(--ui-color-danger-tint);
+      }
+
+      &[data-axis='y'] {
+        margin-block-start: -1px;
+        border-block-start: 2px dashed;
+      }
+
+      &[data-axis='x'] {
+        margin-left: -1px;
+        border-left: 2px dashed;
+      }
+    }
+
+    /* A pebble on the line. */
+    [data-slot='chart-line-name'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+      font-weight: var(--ui-weight-strong);
+
+      &::before {
+        border-block-start: 2px dashed;
+        content: '';
+      }
+
+      &[data-axis='x']::before {
+        border-block-start: 0;
+        border-inline-start: 2px solid;
+      }
+
+      &[data-tone='success'] {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='chart-threshold-label'] {
+      padding: 2px 8px;
+      /* The air around it is a part of it, or it would not fit in a small plot. */
+      border: 4px solid transparent;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--_tint) 88%, transparent) padding-box;
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='chart-range'] {
+      border-radius: var(--ui-radius-sm);
+      background: color-mix(in srgb, var(--ui-color-accent) 14%, transparent);
+
+      &[data-axis='x'] {
+        box-shadow:
+          inset 3px 0 0 var(--ui-color-accent),
+          inset -3px 0 0 var(--ui-color-accent);
+      }
+
+      &[data-axis='y'] {
+        box-shadow:
+          inset 0 3px 0 var(--ui-color-accent),
+          inset 0 -3px 0 var(--ui-color-accent);
+      }
+
+      &[data-dragging] {
+        background: color-mix(in srgb, var(--ui-color-accent) 24%, transparent);
+      }
+    }
+
+    [data-slot='chart-crosshair'] {
+      border-radius: 2px;
+      background: color-mix(in srgb, var(--ui-color-text) 26%, transparent);
+
+      &[data-axis='x']:not([data-band]) {
+        inline-size: 4px;
+        margin-left: -2px;
+      }
+
+      &[data-axis='y']:not([data-band]) {
+        block-size: 4px;
+        margin-block-start: -2px;
+      }
+
+      &[data-band] {
+        border-radius: var(--ui-radius-md);
+        background: var(--ui-color-hover);
+      }
+    }
+
+    [data-slot='chart-dot-shape'] {
+      overflow: visible;
+      stroke: var(--pb-ground, var(--ui-color-canvas));
+      stroke-width: 3px;
+      paint-order: stroke;
+    }
+
+    /* ---- What the pointer tells ---- */
+
+    [data-slot='chart-tooltip'] {
+      min-inline-size: 168px;
+      padding: 12px 16px;
+      border-radius: var(--ui-radius-lg);
+      font-size: var(--ui-text-ui-md);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='chart-tooltip-title'] {
+      margin-block-end: 4px;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='chart-tooltip-row'] {
+      gap: 8px;
+      min-block-size: 24px;
+
+      /* Paler words would be hard to read, so the row of the pointer is the only one in full ink. */
+      &[data-dimmed] {
+        --ui-color-text: var(--ui-color-text-secondary);
+
+        color: var(--ui-color-text-secondary);
+
+        > [data-slot='chart-key'] {
+          opacity: 0.5;
+        }
+
+        > [data-slot='chart-tooltip-value'] {
+          color: inherit;
+          font-weight: var(--ui-weight-regular);
+        }
+      }
+    }
+
+    [data-slot='chart-tooltip-label'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='chart-tooltip-value'] {
+      padding-inline-start: 16px;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /* ---- Without colours ---- */
+
+    @media (prefers-contrast: more), print {
+      [data-slot='chart-key']:is([data-mark='area'], [data-mark='bar']) {
+        outline: 1px solid var(--ui-category-line);
+        background: var(--ui-category-texture);
+        color: var(--ui-category-line);
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='chart-key-shape'], [data-slot='chart-dot-shape']) {
+        fill: CanvasText;
+        stroke: Canvas;
+      }
+
+      [data-slot='chart-key']:is([data-mark='area'], [data-mark='bar']) {
+        outline: 1px solid CanvasText;
+        background: var(--ui-category-texture);
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
+
+      button[data-slot='chart-legend-item'] {
+        border: 1px solid ButtonBorder;
+
+        &[data-struck] {
+          border-style: dashed;
+        }
+      }
+
+      [data-slot='chart-crosshair'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+
+        &[data-band] {
+          outline: 1px solid CanvasText;
+          background: none;
+        }
+      }
+
+      [data-slot='chart-range'] {
+        border: 0 solid Highlight;
+
+        &[data-axis='x'] {
+          border-inline-width: 3px;
+        }
+
+        &[data-axis='y'] {
+          border-block-width: 3px;
+        }
+      }
+
+      [data-slot='chart-grid-line'] {
+        stroke: CanvasText;
+        stroke-opacity: 0.4;
+      }
+    }
+  }
+}

@@ -1,0 +1,142 @@
+/* What is well is a quiet tile. A tile is only loud when somebody has to look at it. */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='status-grid'] {
+      --_cell: 20px;
+      --_icon: 12px;
+
+      gap: 14px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-size='sm'] {
+        --_cell: 12px;
+        --_icon: 10px;
+      }
+
+      &[data-size='lg'] {
+        --_cell: 28px;
+        --_icon: 16px;
+      }
+    }
+
+    [data-slot='status-grid-group'] {
+      gap: 6px;
+    }
+
+    [data-slot='status-grid-title'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='status-grid-cells'] {
+      gap: 3px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-slot='status-grid-cell'] {
+      --_ground: var(--ui-color-success);
+      --_sign: var(--ui-color-on-success);
+
+      inline-size: var(--_cell);
+      block-size: var(--_cell);
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--_ground) 38%, transparent);
+      color: var(--_sign);
+      outline: none;
+
+      [data-size='lg'] & {
+        border-radius: 5px;
+      }
+
+      &[data-tone='neutral'] {
+        --_sign: var(--ui-color-text-secondary);
+
+        border: 1px dashed var(--ui-color-border-control);
+        background: none;
+      }
+
+      &[data-tone='info'] {
+        --_ground: var(--ui-color-info);
+        --_sign: var(--ui-color-info-text);
+
+        border-color: var(--_ground);
+        background: var(--ui-color-info-tint);
+      }
+
+      &[data-tone='warning'] {
+        --_sign: var(--ui-color-on-warning);
+
+        background: var(--ui-color-warning);
+      }
+
+      &[data-tone='danger'] {
+        --_sign: var(--ui-color-on-danger);
+
+        background: var(--ui-color-danger);
+      }
+
+      button& {
+        cursor: pointer;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        outline: 1px solid var(--ui-color-border-control);
+        outline-offset: 1px;
+      }
+
+      &[data-selected] {
+        outline: 2px solid var(--ui-color-text);
+        outline-offset: 1px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+    }
+
+    [data-slot='status-grid-sign'] > * {
+      inline-size: var(--_icon);
+      block-size: var(--_icon);
+    }
+
+    [data-slot='status-grid-detail'] {
+      gap: 6px;
+    }
+
+    [data-slot='status-grid-foot'] {
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (prefers-contrast: more) {
+      [data-slot='status-grid-cell'][data-tone='success'] {
+        border-color: var(--_ground);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='status-grid-cell'][data-tone] {
+        border-color: CanvasText;
+        background: Canvas;
+        color: CanvasText;
+        forced-color-adjust: none;
+
+        &[data-tone='danger'] {
+          background: CanvasText;
+          color: Canvas;
+        }
+
+        &[data-selected] {
+          outline-color: Highlight;
+        }
+      }
+    }
+  }
+}

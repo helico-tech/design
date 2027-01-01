@@ -4,8 +4,11 @@ import path from 'node:path';
 import { designPackages, kitDir, root, uiDir } from './paths.ts';
 
 /**
- * `pnpm gen:component <name>`: every file of a new component, in ui, in all designs, in the kit and in the tests. The
+ * `pnpm gen:component <name> [entry]`: every file of a new component, in ui, in all designs, in the kit and in the tests. The
  * styles are empty on purpose, so `pnpm check` fails in each design until somebody has given it a look.
+ *
+ * `entry` is for a component that needs a package or much code of its own: `table` puts it in `@helico-tech/ui/table`, which
+ * is `src/table.ts`, and an app that does not import that gets nothing of it.
  */
 
 export interface PlannedFile {
@@ -27,14 +30,32 @@ function insertSorted(file: string, line: string, pattern: RegExp): string {
   return lines.join('\n');
 }
 
-/** What the generator writes. Throws when the name is wrong or in use. */
-export function planComponent(name: string): PlannedFile[] {
+/** The entries of `ui`, by what an app writes behind the name of the package. */
+function readEntries(): Map<string, string> {
+  const manifest = JSON.parse(readFileSync(path.join(uiDir, 'package.json'), 'utf8')) as {
+    exports: Record<string, string | Record<string, string>>;
+  };
+  return new Map(
+    Object.entries(manifest.exports).flatMap(([name, target]) => {
+      const source = typeof target === 'string' ? undefined : target['@helico-tech/source'];
+      return source?.endsWith('.ts') ? [[name.replace(/^\.\/?/, ''), path.join(uiDir, source)] as const] : [];
+    }),
+  );
+}
+
+/** What the generator writes. Throws when the name is wrong or in use, or when `package.json` does not have the entry. */
+export function planComponent(name: string, entry = ''): PlannedFile[] {
   if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name)) {
     throw new Error(`"${name}" must be in kebab-case, for example "progress-bar".`);
   }
   const folder = path.join(uiDir, 'src', name);
   const Component = pascal(name);
-  const uiIndex = path.join(uiDir, 'src/index.ts');
+  const entries = readEntries();
+  const uiIndex = entries.get(entry);
+  if (!uiIndex) throw new Error(`"./${entry}" is not in "exports" of packages/ui/package.json.`);
+  const from = entry ? `@helico-tech/ui/${entry}` : '@helico-tech/ui';
+  // `./list` beside `list.ts` would be that file, and not the folder.
+  const line = `export * from './${name}${entries.has(name) ? '/index' : ''}';`;
 
   const created: PlannedFile[] = [
     {
@@ -62,7 +83,7 @@ export function ${Component}(props: ${Component}Props): React.ReactElement {
     { file: path.join(folder, 'index.ts'), content: `export * from './${name}';\n` },
     {
       file: path.join(kitDir, `${name}.tsx`),
-      content: `import { ${Component} } from '@helico-tech/ui';
+      content: `import { ${Component} } from '${from}';
 import { Panel } from '../../kit/matrix';
 
 export default function ${Component}Kit(): React.ReactElement {
@@ -76,7 +97,7 @@ export default function ${Component}Kit(): React.ReactElement {
     },
     {
       file: path.join(root, 'tests/components', `${name}.test.tsx`),
-      content: `import { ${Component} } from '@helico-tech/ui';
+      content: `import { ${Component} } from '${from}';
 import { describe, expect, test } from 'vitest';
 import { designs } from '../support/designs';
 import { renderIn } from '../support/render';
@@ -107,7 +128,10 @@ describe.each(designs)('${Component} in $id', (design) => {
 
   return [
     ...created,
-    { file: uiIndex, content: insertSorted(uiIndex, `export * from './${name}';`, /^export \* from '\.\//) },
+    {
+      file: uiIndex,
+      content: existsSync(uiIndex) ? insertSorted(uiIndex, line, /^export \* from '\.\//) : `${line}\n`,
+    },
     ...designPackages().map(({ dir }) => {
       const styles = path.join(dir, 'src/styles.css');
       // The tokens stay first, and after them the ground in a design that starts with it.
@@ -120,14 +144,14 @@ describe.each(designs)('${Component} in $id', (design) => {
 }
 
 if (import.meta.main) {
-  const [name, ...rest] = process.argv.slice(2);
+  const [name, entry, ...rest] = process.argv.slice(2);
   if (!name || rest.length > 0) {
-    console.error('Usage: pnpm gen:component <name>, for example "progress-bar"');
+    console.error('Usage: pnpm gen:component <name> [entry], for example "progress-bar" or "data-table table"');
     process.exit(1);
   }
   let files: PlannedFile[];
   try {
-    files = planComponent(name);
+    files = planComponent(name, entry);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

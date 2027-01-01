@@ -1,0 +1,431 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /*
+     * A measured drawing. Every place on an axis has a tick, what is measured is hatched and not filled, and a limit is the
+     * dash-dot line of the corrector.
+     */
+    [data-slot='chart'] {
+      --_label: color-mix(in srgb, var(--rp-ground) 84%, transparent);
+
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+
+      /* The old drawing, while the new one is made. */
+      &[data-loading] [data-slot='chart-marks'] {
+        opacity: 0.4;
+      }
+
+      &[data-status='error'] [data-slot='chart-state'] {
+        border: 1px dashed var(--ui-color-separator);
+      }
+    }
+
+    :is([data-slot='chart-description'], [data-slot='chart-axis-title']) {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='chart-axis-title'] {
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+
+      &[data-axis='y'] {
+        padding-block-end: 8px;
+      }
+
+      &[data-axis='x'] {
+        padding-block-start: 2px;
+      }
+    }
+
+    [data-slot='chart-header'] {
+      align-items: center;
+    }
+
+    [data-slot='chart-legend'] {
+      column-gap: 18px;
+    }
+
+    [data-slot='chart-legend-item'] {
+      gap: 7px;
+      outline: none;
+
+      /* The ground goes a little further on both sides, so that the words start where the chart does. */
+      button& {
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']) {
+          --_under: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_under: var(--ui-color-active);
+        }
+
+        &:is(:hover, :active, [data-look='hover'], [data-look='active']) {
+          background: var(--_under);
+          box-shadow:
+            -5px 0 var(--_under),
+            5px 0 var(--_under);
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 3px;
+      }
+
+      /* Crossed out of the drawing. */
+      &[data-struck] {
+        color: var(--ui-color-text-secondary);
+
+        > [data-slot='chart-legend-label'] {
+          text-decoration: line-through;
+        }
+
+        > [data-slot='chart-key'] {
+          opacity: 0.35;
+        }
+      }
+    }
+
+    :is([data-slot='chart-legend-value'], [data-slot='chart-tooltip-value']) {
+      font-family: var(--ui-font-mono);
+    }
+
+    [data-slot='chart-legend-value'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* A sample of the line with its sign on it, or a piece of the hatch. */
+    [data-slot='chart-key'] {
+      block-size: 12px;
+
+      &:is([data-mark='area'], [data-mark='bar']) {
+        inline-size: 16px;
+        border: 1px solid var(--ui-category-line);
+        background: var(--ui-category-texture);
+        color: var(--ui-category-line);
+      }
+
+      /* The line on top is what is measured. A bar has sides too. */
+      &[data-mark='area'] {
+        border-width: 2px 0 0;
+      }
+
+      &[data-mark='line'] {
+        inline-size: 24px;
+        padding-inline: 6px;
+        background: linear-gradient(var(--ui-category-line) 0 0) 50% / 100% 2px no-repeat;
+      }
+
+      &[data-mark='point'] {
+        inline-size: 12px;
+      }
+    }
+
+    :is([data-slot='chart-key-shape'], [data-slot='chart-dot-shape'], [data-slot='time-series-end-shape']) {
+      overflow: visible;
+      fill: var(--ui-category-line);
+      stroke: var(--rp-ground);
+      stroke-width: 2px;
+      paint-order: stroke;
+    }
+
+    /* The ticks of a ruler: each label hangs on its own. */
+    [data-slot='chart-axis'] {
+      --_tick: linear-gradient(var(--rp-line-field) 0 0);
+
+      color: var(--ui-color-text-secondary);
+
+      &[data-axis='x'] {
+        min-block-size: calc(1lh + 8px);
+      }
+    }
+
+    [data-slot='chart-axis-label'] {
+      [data-axis='x'] > & {
+        padding-block-start: 8px;
+        background: var(--_tick) 50% 0 / 1px 5px no-repeat;
+      }
+
+      [data-axis='x'] > &[data-edge='start'] {
+        background-position: 0 0;
+      }
+
+      [data-axis='x'] > &[data-edge='end'] {
+        background-position: 100% 0;
+      }
+
+      [data-axis='y'] > & {
+        padding-inline-end: 9px;
+        background: var(--_tick) 100% 50% / 5px 1px no-repeat;
+
+        &:dir(rtl) {
+          background-position: 0 50%;
+        }
+      }
+    }
+
+    [data-slot='chart-plot'] {
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='chart-grid-line'] {
+      stroke: var(--ui-color-separator);
+      stroke-width: 1px;
+      opacity: 0.7;
+      shape-rendering: crispedges;
+
+      &[data-zero] {
+        stroke: var(--ui-color-border-control);
+        opacity: 1;
+      }
+    }
+
+    [data-slot='chart-series'] {
+      color: var(--ui-category-line);
+      transition: opacity var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-dimmed] {
+        opacity: 0.25;
+      }
+
+      &:is([data-mark='line'], [data-mark='area'], [data-mark='bar'], [data-mark='point']) {
+        --_edge: var(--ui-category-line);
+      }
+    }
+
+    /* Long, short, long: a limit, and no measure. */
+    [data-slot='chart-threshold'] {
+      /* Its words are above the marks, or a point would cover a letter. */
+      z-index: 1;
+
+      --_ink: var(--ui-color-border-control);
+
+      color: var(--ui-color-text);
+
+      &:is([data-tone='warning'], [data-tone='danger']) {
+        --_ink: var(--rp-pencil);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+
+      &::before {
+        position: absolute;
+        background: repeating-linear-gradient(
+          var(--_way, 90deg),
+          var(--_ink) 0 14px,
+          transparent 0 18px,
+          var(--_ink) 0 21px,
+          transparent 0 25px
+        );
+        content: '';
+      }
+
+      &[data-axis='y']::before {
+        inset: -1px 0 auto;
+        block-size: 2px;
+      }
+
+      &[data-axis='x'] {
+        --_way: 180deg;
+
+        &::before {
+          inset-block: 0;
+          left: -1px;
+          inline-size: 2px;
+        }
+      }
+
+      &[data-tone='success']::before {
+        opacity: 0.7;
+      }
+    }
+
+    [data-slot='chart-line-name'] {
+      --_ink: var(--ui-color-border-control);
+
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+
+      &::before {
+        block-size: 2px;
+        background: linear-gradient(90deg, var(--_ink) 0 7px, transparent 0 9px, var(--_ink) 0);
+        content: '';
+      }
+
+      &[data-axis='x']::before {
+        block-size: 0.8em;
+        background: var(--_ink);
+      }
+
+      &:is([data-tone='warning'], [data-tone='danger']) {
+        --_ink: var(--rp-pencil);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    :is([data-slot='chart-threshold-label'], [data-slot='time-series-marker-label']) {
+      padding: 1px 5px;
+      background: var(--_label);
+      font-family: var(--rp-font-lettering);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: 0.01em;
+    }
+
+    [data-slot='chart-threshold-label'] {
+      margin-block: 2px;
+    }
+
+    [data-slot='chart-range'] {
+      border: 0 solid var(--ui-color-border-control);
+      background: var(--ui-color-selected);
+
+      &[data-axis='x'] {
+        border-inline-width: 1px;
+      }
+
+      &[data-axis='y'] {
+        border-block-width: 1px;
+      }
+
+      &[data-dragging] {
+        border-style: dashed;
+      }
+    }
+
+    /* The hair line of the drafting machine, with a foot on the axis. */
+    [data-slot='chart-crosshair'] {
+      --_ink: var(--ui-color-border-control);
+
+      &[data-axis='x'] {
+        margin-left: -0.5px;
+        border-left: 1px solid var(--_ink);
+
+        &::after {
+          position: absolute;
+          inset-block-end: -6px;
+          left: -4.5px;
+          border: 4px solid transparent;
+          border-block: 0 6px solid var(--_ink);
+          content: '';
+        }
+      }
+
+      &[data-axis='y'] {
+        margin-block-start: -0.5px;
+        border-block-start: 1px solid var(--_ink);
+      }
+
+      &[data-band] {
+        margin: 0;
+        border: 0;
+        background: var(--ui-color-hover);
+        outline: 1px dashed var(--rp-line-field);
+
+        &::after {
+          content: none;
+        }
+      }
+    }
+
+    [data-slot='chart-tooltip'] {
+      min-inline-size: 120px;
+      border-width: 1px;
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='chart-tooltip-title'] {
+      padding: 4px 9px 3px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      font-family: var(--rp-font-lettering);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+    }
+
+    [data-slot='chart-tooltip-row'] {
+      gap: 8px;
+      padding: 2px 9px;
+
+      &:last-child {
+        padding-block-end: 5px;
+      }
+
+      &:nth-child(2) {
+        padding-block-start: 5px;
+      }
+
+      &[data-dimmed] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='chart-tooltip-label'] {
+      padding-inline-end: 10px;
+    }
+
+    [data-slot='chart-tooltip-value'] {
+      font-weight: var(--ui-weight-strong);
+
+      [data-dimmed] > & {
+        font-weight: var(--ui-weight-regular);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='chart-key'],
+      [data-slot='chart-threshold']::before,
+      [data-slot='chart-line-name']::before,
+      [data-slot='chart-crosshair'] {
+        --ui-category-line: CanvasText;
+        --_ink: CanvasText;
+
+        forced-color-adjust: none;
+      }
+
+      :is([data-slot='chart-key-shape'], [data-slot='chart-dot-shape'], [data-slot='time-series-end-shape']) {
+        fill: CanvasText;
+        stroke: Canvas;
+      }
+
+      [data-slot='chart-grid-line'] {
+        stroke: GrayText;
+
+        &[data-zero] {
+          stroke: CanvasText;
+        }
+      }
+
+      [data-slot='chart-crosshair']::after {
+        border-block-end-color: CanvasText;
+      }
+
+      [data-slot='chart-range'] {
+        border-color: Highlight;
+
+        &[data-axis='x'] {
+          border-inline-width: 2px;
+        }
+
+        &[data-axis='y'] {
+          border-block-width: 2px;
+        }
+      }
+    }
+  }
+}

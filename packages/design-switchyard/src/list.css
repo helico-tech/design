@@ -1,0 +1,300 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* @unstyled open: the arrow of a group turns, in every design */
+    /* @unstyled empty: the words that say it have the looks */
+
+    /* A sheet with a hairline between two rows, as a table without columns. */
+    [data-slot='list'] {
+      --_ground: transparent;
+      --_veil: transparent;
+      --_name: initial;
+      --_pad: 9px;
+
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-raised);
+      color: var(--ui-color-text-secondary);
+      scroll-padding-block: 40px 8px;
+
+      &[data-fill] {
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      &[data-lines='1'] {
+        --_pad: 7px;
+      }
+
+      &[data-lines='3'] {
+        --_pad: 8px;
+      }
+    }
+
+    /* The line is the first of a row and lies on the one before it. So the first and the last row have none at the edge. */
+    :is([data-slot='list-group'], [data-slot='list-item']) {
+      position: relative;
+
+      &::after {
+        position: absolute;
+        inset-block-start: -1px;
+        inset-inline: 0;
+        block-size: 1px;
+        background: var(--ui-color-separator);
+        content: '';
+        pointer-events: none;
+      }
+    }
+
+    /* A strip with the name of what is below it. */
+    [data-slot='list-group'] {
+      padding-inline: 16px;
+      background: var(--ui-color-raised);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [role='gridcell'] {
+        min-block-size: 32px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='list-group-name'] {
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='list-group-count'] {
+      margin-inline-start: 8px;
+      padding: 1px 6px;
+      border-radius: var(--ui-radius-sm);
+      background: var(--ui-color-active);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='list-group-toggle'] {
+      margin-inline: -6px 4px;
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+        transition: rotate var(--ui-duration-fast) var(--ui-ease-standard);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='list-item'] {
+      padding-inline: 16px;
+      background: linear-gradient(var(--_veil) 0 0) var(--_ground);
+
+      &[data-pressable] {
+        cursor: pointer;
+      }
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &[data-pressable]:is(:active, [data-look='active']) {
+        --ui-color-text-secondary: var(--sy-strong-secondary);
+        --_veil: var(--ui-color-active);
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-selected);
+        --ui-color-text-secondary: var(--sy-strong-secondary);
+
+        /* The lamp of what is live or chosen. */
+        &::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          inline-size: 3px;
+          background: var(--ui-color-brand);
+          content: '';
+        }
+      }
+
+      /* Open beside the list, between two lines of the accent. A chosen row can be the open one too. */
+      &[data-current] {
+        z-index: 1;
+        box-shadow: inset 0 -1px 0 0 var(--ui-color-accent);
+
+        &::after {
+          background: var(--ui-color-accent);
+        }
+
+        &:not([data-selected]) {
+          --_ground: var(--ui-color-hover);
+          --ui-color-text-secondary: var(--sy-strong-secondary);
+        }
+      }
+
+      &[data-tone='warning'] {
+        --_name: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_name: var(--ui-color-danger-text);
+      }
+
+      &[data-struck] {
+        --_name: var(--ui-color-text-secondary);
+      }
+
+      &[data-disabled] {
+        --_name: var(--ui-color-text-disabled);
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+
+        > [data-slot='list-item-content'] > [data-slot='list-item-media'] {
+          opacity: 0.5;
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      @media (forced-colors: active) {
+        &[data-disabled] * {
+          color: GrayText;
+        }
+
+        &[data-selected] {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+
+        &[data-current] {
+          outline: 2px dashed Highlight;
+          outline-offset: -2px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px double CanvasText;
+          outline-offset: -3px;
+        }
+      }
+    }
+
+    [data-slot='list-item-select'] {
+      margin-inline-end: 10px;
+    }
+
+    [data-slot='list-item-content'] {
+      column-gap: 12px;
+      padding-block: var(--_pad);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* A small light in the margin of what nobody has read, so that all names begin at one place. */
+    [data-slot='list-item'][data-unread] > [data-slot='list-item-content'] {
+      position: relative;
+
+      &::before {
+        position: absolute;
+        inset-block-start: calc(var(--_pad) + var(--ui-leading-ui-md) / 2 - 3.5px);
+        inset-inline-start: -10px;
+        inline-size: 7px;
+        block-size: 7px;
+        border-radius: 50%;
+        background: var(--ui-color-accent);
+        content: '';
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: CanvasText;
+        }
+      }
+    }
+
+    /* Icons are quiet, so that the eye reads names. */
+    [data-slot='list-item-media'] {
+      color: var(--_name, var(--ui-color-text-tertiary));
+
+      [data-lines='3'] & {
+        align-self: start;
+      }
+    }
+
+    [data-slot='list-item-title'] {
+      color: var(--_name, var(--ui-color-text));
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+
+      [data-unread] & {
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='list-item-meta'] {
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='list-item-description'] {
+      [data-lines='1'] & {
+        line-height: var(--ui-leading-ui-md);
+      }
+    }
+
+    /* The buttons step forward with the pointer or the focus. A finger always sees them well. */
+    [data-slot='list-item-actions'] {
+      gap: 4px;
+      margin-inline: 12px -6px;
+
+      @media (hover: hover) {
+        [data-slot='list-item']:not(:hover, :focus-within, [data-look])
+          > &
+          > :not([data-popup-open], [aria-expanded='true']) {
+          opacity: 0;
+        }
+      }
+    }
+
+    [data-slot='list-more'] {
+      padding: 8px 16px;
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      > [role='alert'] {
+        margin-inline-end: 10px;
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='list-empty'] {
+      padding: 16px;
+    }
+  }
+}

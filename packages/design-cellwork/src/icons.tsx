@@ -20,10 +20,18 @@ const icons: Record<IconName, React.ReactNode> = {
   checkMixed: fill('M3 7h10v2H3z'),
   clear: line('m5 5 6 6m0-6-6 6'),
   close: line('m4.5 4.5 7 7m0-7-7 7'),
+  /* For tables and lists. */
+  columns: line('M2.75 3.75h10.5v8.5H2.75zM6.25 4v8M9.75 4v8'),
+  display: line('M3 5h5M12 5h1M10 3.5v3M3 11h1M8 11h5M6 9.5v3'),
+  drag: fill('M5 3h2v2H5zM9 3h2v2H9zM5 7h2v2H5zM9 7h2v2H9zM5 11h2v2H5zM9 11h2v2H9z'),
+  exclude: line('M8 2.9a5.1 5.1 0 1 0 0 10.2A5.1 5.1 0 0 0 8 2.9M4.6 4.6l6.8 6.8'),
+  filter: line('M2.75 4.5h10.5M5 8h6M7 11.5h2'),
+  pin: fill('M5 2h6v2h-1v4l2 2v1H8.75v3h-1.5v-3H4v-1l2-2V4H5z'),
   copy: line('M5.75 5.75h7.5v7.5h-7.5zM3.5 10.25H2.75v-7.5h7.5v.75'),
   danger: fill('M2 2h12v12H2zM7.1 4v5h1.8V4zm0 6.2V12h1.8v-1.8z'),
   decrease: line('M4.5 8h7'),
   increase: line('M4.5 8h7M8 4.5v7'),
+  include: line('M4.5 8h7M8 4.5v7'),
   disclosure: fill('M5 3.5v9L12 8z'),
   /* Marks of one cell, so that nobody needs the colour: a disc is good, a triangle wants a look, a cross is wrong. */
   success: fill('M8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3'),
@@ -52,6 +60,11 @@ const icons: Record<IconName, React.ReactNode> = {
   scrollDown: fill('M3.5 5h9L8 12z'),
   scrollUp: fill('M3.5 11h9L8 4z'),
   selectArrow: fill('M3.5 5h9L8 12z'),
+  chart: line('M2.75 2.5v10.75H13.5M5 10.5V9h2.5V6.5H10V4.25h3'),
+  table: line('M2.75 3.25h10.5v9.5H2.75zM3 6.5h10M3 9.5h10M7.5 6.5v6'),
+  grip: fill('M5 2.5h2v2H5zM9 2.5h2v2H9zM5 7h2v2H5zM9 7h2v2H9zM5 11.5h2v2H5zM9 11.5h2v2H9z'),
+  trendDown: line('m3 4.5 4 4 1.75-1.75L13 11M13 7v4H9'),
+  trendUp: line('m3 11.5 4-4 1.75 1.75L13 5M13 9V5H9'),
   menu: line('M3 4h10M3 8h10M3 12h10'),
   search: line('M7 3.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5M10 10l3 3'),
   sidebar: (
@@ -67,6 +80,7 @@ const icons: Record<IconName, React.ReactNode> = {
     </svg>
   ),
   more: fill('M2 6.5h3v3H2zM6.5 6.5h3v3h-3zM11 6.5h3v3h-3z'),
+  overflow: fill('M2 6.5h3v3H2zM6.5 6.5h3v3h-3zM11 6.5h3v3h-3z'),
   /* Eight blocks in a ring. The design turns it in eight steps, so it jumps from place to place as in a terminal. */
   spinner: (
     <svg viewBox="0 0 16 16" fill="currentColor">

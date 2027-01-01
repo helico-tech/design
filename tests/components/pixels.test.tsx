@@ -8,6 +8,7 @@ import {
   TextField,
   type TextFieldProps,
 } from '@helico-tech/ui';
+import { Histogram } from '@helico-tech/ui/chart';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { commands, page, server } from 'vitest/browser';
 import { packagedDesigns } from '../support/designs';
@@ -42,6 +43,31 @@ async function screenshot(element: HTMLElement): Promise<CanvasRenderingContext2
 }
 
 describe.each(packagedDesigns)('$id', (design) => {
+  test('bars of a histogram with 2 pixels each are still there', async () => {
+    const edges = Array.from({ length: 151 }, (_, index) => index);
+    // The first one is high, so that there is ground above the others.
+    const counts = edges.slice(1).map((edge) => (edge === 1 ? 40 : 20));
+    await renderIn(
+      design,
+      <div style={{ width: 360 }}>
+        <Histogram label="Lines" title="Minute" edges={edges} series={[{ id: 'a', label: 'Lines', counts }]} />
+      </div>,
+    );
+    const bars = slots('histogram-bar').map((bar) => bar.getBoundingClientRect());
+    const [from, to] = [bars[50]!, bars[100]!];
+    expect(from.width).toBeLessThan(3);
+    const plot = slot('chart-plot').getBoundingClientRect();
+    const image = await screenshot(slot('chart-plot'));
+    const area = [from.left - plot.left, from.top - plot.top + 4, to.left - from.left, from.height - 8] as const;
+    const [left, top, width, height] = area.map(Math.round) as [number, number, number, number];
+    const ground = mainColor(image, left, top - height / 2 - 8, width, height / 2).join(' ');
+    const { data } = image.getImageData(left, top, width, height);
+    let empty = 0;
+    for (let index = 0; index < data.length; index += 4)
+      if (data.slice(index, index + 3).join(' ') === ground) empty += 1;
+    expect(empty / (width * height)).toBeLessThan(0.6);
+  });
+
   test.each<{ name: string; props: TextFieldProps; scheme?: 'dark' | 'light' }>([
     { name: 'a field', props: {} },
     { name: 'a search', props: { type: 'search' } },

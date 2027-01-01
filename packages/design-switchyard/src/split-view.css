@@ -1,0 +1,100 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='split-view'] {
+      background: var(--ui-color-surface);
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='split-pane-header'] {
+      min-block-size: 44px;
+      padding: 11px 16px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='split-pane']:not([data-flush]) > [data-slot='split-pane-body'] {
+      padding: 14px 16px 16px;
+    }
+
+    [data-slot='split-pane-footer'] {
+      border-block-start: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-raised);
+
+      /* A status bar has a line of its own. */
+      > [data-slot='status-bar'] {
+        margin-block-start: -1px;
+      }
+    }
+
+    [data-slot='split-pane-back'] {
+      padding: 6px 8px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-raised);
+    }
+
+    /* A hairline that shows where to take hold of it. */
+    [data-slot='split-view-divider'] {
+      --_line: var(--ui-color-border);
+
+      background: var(--_line);
+      outline: none;
+
+      &::before {
+        position: absolute;
+        inset: calc(50% - 14px) -2px;
+        border-radius: 3px;
+        background: var(--_grip, transparent);
+        content: '';
+      }
+
+      [data-orientation='horizontal'] > & {
+        inline-size: 1px;
+      }
+
+      [data-orientation='vertical'] > & {
+        block-size: 1px;
+
+        &::before {
+          inset: -2px calc(50% - 14px);
+        }
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_line: var(--ui-color-border-control);
+        --_grip: var(--_line);
+      }
+
+      &:is(:active, [data-look='active'], [data-dragging]) {
+        --_line: var(--ui-color-accent);
+        --_grip: var(--_line);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        --_line: var(--ui-color-focus);
+        --_grip: var(--_line);
+
+        box-shadow: 0 0 0 1px var(--_line);
+      }
+
+      @media (forced-colors: active) {
+        --_line: CanvasText;
+
+        forced-color-adjust: none;
+
+        &:is(
+          :hover,
+          [data-look='hover'],
+          :focus-visible,
+          [data-look='focus'],
+          :active,
+          [data-look='active'],
+          [data-dragging]
+        ) {
+          --_line: Highlight;
+        }
+      }
+    }
+  }
+}

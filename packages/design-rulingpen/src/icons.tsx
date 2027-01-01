@@ -21,6 +21,7 @@ export const rulingpenIcons: IconSet = createIcons({
     inspector: draw('M3.5 4.5h17v15h-17ZM15 4.5v15M17.6 8.5h.4M17.6 12h.4'),
     sidebar: draw('M3.5 4.5h17v15h-17ZM9 4.5v15M6 8.5h.4M6 12h.4'),
     more: draw('M4.5 11h2v2h-2ZM11 11h2v2h-2ZM17.5 11h2v2h-2Z'),
+    overflow: draw('M4.5 11h2v2h-2ZM11 11h2v2h-2ZM17.5 11h2v2h-2Z'),
     // A circle still being drawn: three quarters done.
     spinner: draw('M12 3.5a8.5 8.5 0 1 1-8.5 8.5M12 12h.01'),
   },

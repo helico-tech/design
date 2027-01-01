@@ -71,6 +71,14 @@
     white-space: nowrap;
   }
 
+  /* It stands beside something that scrolls, and must not make the page longer or wider. */
+  [data-visually-hidden='status'] {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    margin: 0;
+  }
+
   /*
    * The inputs that Base UI has for the form. It hides them with a style of their own, and a strict content security policy
    * blocks that in the HTML of a server: people would see a second checkbox beside ours.
@@ -1121,6 +1129,14 @@
     white-space: nowrap;
   }
 
+  /* A name of four letters is smaller than a finger. */
+  @media (pointer: coarse) {
+    [data-slot='breadcrumbs-link'] {
+      min-inline-size: var(--ui-target-size);
+      text-align: center;
+    }
+  }
+
   /* The whole path, or only the way back: a row of cut names tells nobody where they are. */
   [data-slot='breadcrumbs']:not([data-collapsed]) [data-slot='breadcrumbs-item'] {
     flex: none;
@@ -1556,6 +1572,1152 @@
     --ui-category-line: var(--ui-color-gray-line);
     --ui-category-muted: var(--ui-color-gray-muted);
     --ui-category-text: var(--ui-color-gray-text);
+  }
+
+  /* ---- Charts and dashboards ---------------------------------------------------------------------------------- */
+
+  /* Data that means good or bad. The text colour, because that one shows on every ground. */
+  [data-color='success'] {
+    --ui-category-fill: var(--ui-color-green-fill);
+    --ui-category-on-fill: var(--ui-color-green-on-fill);
+    --ui-category-line: var(--ui-color-success-text);
+    --ui-category-muted: var(--ui-color-success-tint);
+    --ui-category-text: var(--ui-color-success-text);
+  }
+
+  [data-color='warning'] {
+    --ui-category-fill: var(--ui-color-yellow-fill);
+    --ui-category-on-fill: var(--ui-color-yellow-on-fill);
+    --ui-category-line: var(--ui-color-warning-text);
+    --ui-category-muted: var(--ui-color-warning-tint);
+    --ui-category-text: var(--ui-color-warning-text);
+  }
+
+  [data-color='danger'] {
+    --ui-category-fill: var(--ui-color-danger);
+    --ui-category-on-fill: var(--ui-color-on-danger);
+    --ui-category-line: var(--ui-color-danger-text);
+    --ui-category-muted: var(--ui-color-danger-tint);
+    --ui-category-text: var(--ui-color-danger-text);
+  }
+
+  [data-color='info'] {
+    --ui-category-fill: var(--ui-color-blue-fill);
+    --ui-category-on-fill: var(--ui-color-blue-on-fill);
+    --ui-category-line: var(--ui-color-info-text);
+    --ui-category-muted: var(--ui-color-info-tint);
+    --ui-category-text: var(--ui-color-info-text);
+  }
+
+  /*
+   * A pattern and a dash for each colour, for people who cannot tell two of them apart. A design uses them always, or on
+   * paper, in forced colours and with more contrast. The pattern takes the colour of the text of its element.
+   */
+  [data-color='blue'] {
+    --ui-category-dash: none;
+    --ui-category-texture: repeating-linear-gradient(45deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  [data-color='orange'] {
+    --ui-category-dash: 6 3;
+    --ui-category-texture: repeating-linear-gradient(-45deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  [data-color='teal'] {
+    --ui-category-dash: 2 3;
+    --ui-category-texture: repeating-linear-gradient(0deg, currentcolor 0 1px, transparent 1px 4px);
+  }
+
+  [data-color='yellow'] {
+    --ui-category-dash: 9 3 2 3;
+    --ui-category-texture: repeating-linear-gradient(90deg, currentcolor 0 1px, transparent 1px 4px);
+  }
+
+  [data-color='purple'] {
+    --ui-category-dash: 12 4;
+    --ui-category-texture:
+      repeating-linear-gradient(45deg, currentcolor 0 1px, transparent 1px 6px),
+      repeating-linear-gradient(-45deg, currentcolor 0 1px, transparent 1px 6px);
+  }
+
+  [data-color='pink'] {
+    --ui-category-dash: 4 2 1 2 1 2;
+    --ui-category-texture:
+      repeating-linear-gradient(0deg, currentcolor 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(90deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  [data-color='green'] {
+    --ui-category-dash: 1 4;
+    --ui-category-texture: repeating-linear-gradient(60deg, currentcolor 0 2px, transparent 2px 8px);
+  }
+
+  [data-color='gray'] {
+    --ui-category-dash: 3 6;
+    --ui-category-texture: repeating-linear-gradient(-60deg, currentcolor 0 1px, transparent 1px 9px);
+  }
+
+  [data-color='success'] {
+    --ui-category-dash: none;
+    --ui-category-texture: repeating-linear-gradient(45deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  [data-color='warning'] {
+    --ui-category-dash: 6 3;
+    --ui-category-texture: repeating-linear-gradient(-45deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  [data-color='danger'] {
+    --ui-category-dash: 2 3;
+    --ui-category-texture:
+      repeating-linear-gradient(45deg, currentcolor 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(-45deg, currentcolor 0 1px, transparent 1px 4px);
+  }
+
+  [data-color='info'] {
+    --ui-category-dash: 9 3 2 3;
+    --ui-category-texture: repeating-linear-gradient(0deg, currentcolor 0 1px, transparent 1px 5px);
+  }
+
+  /* One place turns a step of a scale into a colour. `--ui-step-part` is for forced colours: how much of a cell is filled. */
+  [data-scale='sequential'][data-step='1'] {
+    --ui-step-fill: var(--ui-color-sequential-1);
+    --ui-step-on-fill: var(--ui-color-on-sequential-1);
+    --ui-step-part: 0.167;
+  }
+
+  [data-scale='sequential'][data-step='2'] {
+    --ui-step-fill: var(--ui-color-sequential-2);
+    --ui-step-on-fill: var(--ui-color-on-sequential-2);
+    --ui-step-part: 0.333;
+  }
+
+  [data-scale='sequential'][data-step='3'] {
+    --ui-step-fill: var(--ui-color-sequential-3);
+    --ui-step-on-fill: var(--ui-color-on-sequential-3);
+    --ui-step-part: 0.5;
+  }
+
+  [data-scale='sequential'][data-step='4'] {
+    --ui-step-fill: var(--ui-color-sequential-4);
+    --ui-step-on-fill: var(--ui-color-on-sequential-4);
+    --ui-step-part: 0.667;
+  }
+
+  [data-scale='sequential'][data-step='5'] {
+    --ui-step-fill: var(--ui-color-sequential-5);
+    --ui-step-on-fill: var(--ui-color-on-sequential-5);
+    --ui-step-part: 0.833;
+  }
+
+  [data-scale='sequential'][data-step='6'] {
+    --ui-step-fill: var(--ui-color-sequential-6);
+    --ui-step-on-fill: var(--ui-color-on-sequential-6);
+    --ui-step-part: 1;
+  }
+
+  [data-scale='diverging'][data-step='1'] {
+    --ui-step-fill: var(--ui-color-diverging-1);
+    --ui-step-on-fill: var(--ui-color-on-diverging-1);
+    --ui-step-part: 1;
+  }
+
+  [data-scale='diverging'][data-step='2'] {
+    --ui-step-fill: var(--ui-color-diverging-2);
+    --ui-step-on-fill: var(--ui-color-on-diverging-2);
+    --ui-step-part: 0.667;
+  }
+
+  [data-scale='diverging'][data-step='3'] {
+    --ui-step-fill: var(--ui-color-diverging-3);
+    --ui-step-on-fill: var(--ui-color-on-diverging-3);
+    --ui-step-part: 0.333;
+  }
+
+  [data-scale='diverging'][data-step='4'] {
+    --ui-step-fill: var(--ui-color-diverging-4);
+    --ui-step-on-fill: var(--ui-color-on-diverging-4);
+    --ui-step-part: 0;
+  }
+
+  [data-scale='diverging'][data-step='5'] {
+    --ui-step-fill: var(--ui-color-diverging-5);
+    --ui-step-on-fill: var(--ui-color-on-diverging-5);
+    --ui-step-part: 0.333;
+  }
+
+  [data-scale='diverging'][data-step='6'] {
+    --ui-step-fill: var(--ui-color-diverging-6);
+    --ui-step-on-fill: var(--ui-color-on-diverging-6);
+    --ui-step-part: 0.667;
+  }
+
+  [data-scale='diverging'][data-step='7'] {
+    --ui-step-fill: var(--ui-color-diverging-7);
+    --ui-step-on-fill: var(--ui-color-on-diverging-7);
+    --ui-step-part: 1;
+  }
+
+  /* Charts: ChartFrame and all that is drawn in it. The height is known before the data, so nothing moves when it comes. */
+  /* It holds the hidden words for a screen reader, or they make a page wider when something around the chart scrolls. */
+  [data-slot='chart'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-sm);
+    min-inline-size: 0;
+
+    &[data-fill] {
+      flex: 1;
+      block-size: 100%;
+      min-block-size: 0;
+    }
+  }
+
+  [data-slot='chart-description'] {
+    overflow-wrap: anywhere;
+  }
+
+  /* The tools go below the names when both have too little room. */
+  [data-slot='chart-header'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--ui-space-sm);
+  }
+
+  [data-slot='chart-tools'] {
+    display: flex;
+    flex-wrap: wrap;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    max-inline-size: 100%;
+    gap: var(--ui-space-xs);
+    margin-inline-start: auto;
+  }
+
+  [data-slot='chart-legend'] {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1 1 min(100%, 240px);
+    min-inline-size: 0;
+    gap: var(--ui-space-2xs) var(--ui-space-sm);
+
+    /* Below the chart: only as high as its words, or a chart that fills its place has no room left. */
+    [data-slot='chart'] > & {
+      flex: none;
+    }
+
+    > li {
+      display: flex;
+      max-inline-size: 100%;
+    }
+  }
+
+  [data-slot='chart-legend-item'] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-xs);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    /* Large enough for a finger that shakes. */
+    button& {
+      min-block-size: 24px;
+    }
+  }
+
+  [data-slot='chart-legend-label'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  [data-slot='chart-key'],
+  [data-slot='chart-key-shape'],
+  [data-slot='chart-dot-shape'],
+  [data-slot='time-series-end-shape'],
+  [data-slot='scatter-point-shape'] {
+    display: block;
+    flex: none;
+  }
+
+  [data-slot='chart-body'] {
+    position: relative;
+    min-inline-size: 0;
+
+    [data-fill] > & {
+      flex: 1;
+      min-block-size: 0;
+    }
+
+    /* A chart can be as low as a few lines of text, and then nobody could read the table that takes its place. */
+    [data-slot='chart'] > &:has(> [data-slot='chart-table']) {
+      min-block-size: 240px;
+    }
+  }
+
+  [data-slot='chart-size'] {
+    display: block;
+    visibility: hidden;
+  }
+
+  [data-slot='chart-view'],
+  [data-slot='chart-table'],
+  [data-slot='chart-state'] {
+    position: absolute;
+    inset: 0;
+  }
+
+  [data-slot='chart-state'] {
+    display: grid;
+    align-items: center;
+    overflow: auto;
+
+    > [data-slot='skeleton'] {
+      block-size: 100%;
+    }
+  }
+
+  [data-slot='chart-table'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-sm);
+
+    > [data-slot='table'] {
+      flex: 1;
+      min-block-size: 0;
+    }
+  }
+
+  /* The value axis stands at the start. A design puts it at the other side with other areas and columns. */
+  [data-slot='chart-view'] {
+    container-type: inline-size;
+    display: grid;
+    grid-template:
+      'top top' auto 'lines lines' auto 'y plot' minmax(0, 1fr) '. x' auto '. below' auto
+      / auto minmax(0, 1fr);
+  }
+
+  [data-slot='chart-axis-title'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+
+    &[data-axis='x'] {
+      grid-area: below;
+      text-align: end;
+    }
+
+    &[data-axis='y'] {
+      grid-area: top;
+    }
+  }
+
+  /* The names of the lines in a low plot. Half a line of air, because half of the first number of the axis stands there. */
+  [data-slot='chart-lines'] {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: lines;
+    gap: 0 var(--ui-space-sm);
+    min-inline-size: 0;
+    margin-block-end: 0.5lh;
+  }
+
+  [data-slot='chart-line-name'] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-xs);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+
+    /* A piece of the line, which a design draws. */
+    &::before {
+      flex: none;
+      inline-size: 12px;
+    }
+
+    &[data-axis='x']::before {
+      inline-size: 1px;
+      block-size: 0.8em;
+    }
+  }
+
+  [data-slot='chart-plot'] {
+    position: relative;
+    grid-area: plot;
+    min-inline-size: 0;
+    min-block-size: 0;
+    user-select: none;
+    /* A finger that goes up or down still scrolls the page. */
+    touch-action: pan-y;
+  }
+
+  /* `--ui-at` is from the left or the top, from 0 to 1, in both directions of reading. */
+  [data-slot='chart-axis'] {
+    white-space: nowrap;
+
+    &[data-axis='x'] {
+      position: relative;
+      grid-area: x;
+      min-block-size: 1lh;
+    }
+
+    /* All in one column, which is as wide as the widest. */
+    &[data-axis='y'] {
+      display: grid;
+      grid-template: 100% / minmax(0, auto);
+      grid-area: y;
+      /* Names of any length take less than half. A number with its unit is whole also in a chart of a few letters wide. */
+      max-inline-size: max(40cqi, min(5rem, 60cqi));
+    }
+  }
+
+  [data-slot='chart-axis-label'] {
+    [data-axis='x'] > & {
+      position: absolute;
+      inset-block-end: 0;
+      left: calc(var(--ui-at) * 100%);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-inline-size: 100%;
+      translate: -50% 0;
+    }
+
+    [data-axis='x'] > &[data-edge='start'] {
+      left: 0;
+      translate: 0 0;
+    }
+
+    [data-axis='x'] > &[data-edge='end'] {
+      left: 100%;
+      translate: -100% 0;
+    }
+
+    [data-axis='y'] > & {
+      position: relative;
+      grid-area: 1 / 1;
+      align-self: start;
+      justify-self: end;
+      top: calc(var(--ui-at) * 100%);
+      /* A long name goes on, as far as it has room beside its bar. Only this cuts off words with a sign that there are more. */
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: var(--ui-lines);
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      text-align: end;
+      max-inline-size: 100%;
+      translate: 0 -50%;
+    }
+  }
+
+  [data-slot='chart-grid'],
+  [data-slot='chart-marks'],
+  [data-slot='chart-series'],
+  [data-slot='chart-series'] > svg:not([data-slot]) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  /* A line at the edge is drawn whole, and what is outside the scales is cut off. */
+  [data-slot='chart-series'] > svg:not([data-slot]) {
+    overflow: visible;
+    clip-path: inset(-6px -2px);
+    fill: none;
+  }
+
+  [data-slot='chart-threshold'],
+  [data-slot='chart-crosshair'],
+  [data-slot='chart-range'],
+  [data-slot='time-series-marker'] {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  [data-slot='chart-crosshair'],
+  [data-slot='chart-range'] {
+    &[data-axis='x'] {
+      inset-block: 0;
+    }
+
+    &[data-axis='y'] {
+      left: 0;
+      right: 0;
+    }
+  }
+
+  [data-slot='chart-threshold'] {
+    &[data-axis='y'] {
+      left: 0;
+      right: 0;
+      top: calc(var(--ui-at) * 100%);
+    }
+
+    &[data-axis='x'] {
+      inset-block: 0;
+      left: calc(var(--ui-at) * 100%);
+    }
+  }
+
+  /* `--ui-room` is how much there is at the side of the line where the words stand. Longer ones go on to a next line. */
+  [data-slot='chart-threshold-label'],
+  [data-slot='time-series-marker-label'] {
+    position: absolute;
+    inline-size: max-content;
+    overflow-wrap: anywhere;
+  }
+
+  [data-axis='y'] > [data-slot='chart-threshold-label'] {
+    inset-inline-end: 0;
+    inset-block-end: 100%;
+    max-inline-size: 100%;
+    text-align: end;
+  }
+
+  [data-axis='y'][data-edge='start'] > [data-slot='chart-threshold-label'] {
+    inset-block: 100% auto;
+  }
+
+  [data-axis='x'] > [data-slot='chart-threshold-label'],
+  [data-slot='time-series-marker-label'] {
+    inset-block-start: calc(var(--ui-line) * 1.5lh);
+    right: 0;
+    max-inline-size: var(--ui-room);
+    text-align: right;
+
+    [data-edge='start'] > & {
+      right: auto;
+      left: 0;
+      text-align: left;
+    }
+  }
+
+  [data-slot='time-series-marker'] {
+    inset-block: 0;
+    left: calc(var(--ui-at) * 100%);
+  }
+
+  [data-slot='chart-dot'] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+
+    > svg {
+      translate: -50% -50%;
+    }
+  }
+
+  /* The place comes from a script, which keeps it in the window. */
+  [data-slot='chart-tooltip'] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    max-inline-size: min(100vw - 16px, 40ch);
+    pointer-events: none;
+  }
+
+  [data-slot='chart-tooltip-row'] {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-xs);
+  }
+
+  [data-slot='chart-tooltip-label'] {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='chart-tooltip-value'],
+  [data-slot='chart-legend-value'] {
+    white-space: nowrap;
+  }
+
+  /* TimeSeriesChart. */
+  [data-slot='time-series-area'] {
+    position: absolute;
+    inset: 0;
+  }
+
+  [data-slot='time-series-bar'],
+  [data-slot='time-series-point'],
+  [data-slot='time-series-end'] {
+    position: absolute;
+  }
+
+  /* From the left also when the page is read from the right: its place has no width, and it would stand on the other side of it. */
+  [data-slot='time-series-end'] > svg,
+  [data-slot='scatter-point'] > svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+  }
+
+  /* Bars, histogram, points. */
+  [data-slot='bar-chart-bar'],
+  [data-slot='histogram-bar'],
+  [data-slot='scatter-point'],
+  [data-slot='heatmap-cell'],
+  [data-slot='heatmap-cursor'],
+  [data-slot='funnel-chart-bar'],
+  [data-slot='funnel-chart-compare'] {
+    position: absolute;
+  }
+
+  /* One among thousands is still there to see. */
+  [data-slot='histogram-bar'],
+  [data-slot='time-series-bar'] {
+    min-block-size: 1px;
+  }
+
+  /* At the free end of its bar, outside. */
+  [data-slot='bar-chart-value'] {
+    position: absolute;
+    white-space: nowrap;
+
+    [data-orientation='vertical'] > & {
+      inset-block-end: 100%;
+      left: 50%;
+      translate: -50% 0;
+    }
+
+    [data-orientation='vertical'][data-negative] > & {
+      inset-block: 100% auto;
+    }
+
+    [data-orientation='horizontal'] > & {
+      inset-block-start: 50%;
+      inset-inline-start: 100%;
+      translate: 0 -50%;
+    }
+
+    [data-orientation='horizontal'][data-negative] > & {
+      inset-inline: auto 100%;
+    }
+  }
+
+  /* PieChart. Round in every plot, also on paper. */
+  [data-slot='pie-chart'] {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: 1;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    margin: auto;
+  }
+
+  [data-slot='pie-chart-disc'],
+  [data-slot='pie-chart-slice'] {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The hole is a mask of the design, in its own size. Here only the words in it. */
+  [data-slot='pie-chart-center'] {
+    position: absolute;
+    inset: 25%;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+  }
+
+  /* Heatmap. */
+  [data-slot='heatmap-cell'] {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  /* A number that is cut off is another number. */
+  [data-slot='heatmap-value'] {
+    display: none;
+    white-space: nowrap;
+
+    @container (inline-size >= 4.5ch) and (block-size >= 1lh) {
+      display: block;
+    }
+  }
+
+  [data-slot='heatmap-scale'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  [data-slot='heatmap-scale-label'] {
+    unicode-bidi: plaintext;
+  }
+
+  /* FunnelChart. The number stands beside its bar: on a colour of the data it has too little contrast. */
+  [data-slot='funnel-chart-value'] {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 100%;
+    inline-size: max-content;
+    white-space: nowrap;
+    translate: 0 -50%;
+  }
+
+  [data-slot='funnel-chart-loss'] {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  /* Sparkline. A design gives it a size, and in a cell or a tile it takes the width that there is. */
+  [data-slot='sparkline'] {
+    display: inline-block;
+    max-inline-size: 100%;
+    vertical-align: middle;
+
+    > svg {
+      display: block;
+      overflow: visible;
+      inline-size: 100%;
+      block-size: 100%;
+      fill: none;
+
+      /* Time goes the way that people read, as in the charts beside it. */
+      &:dir(rtl) {
+        scale: -1 1;
+      }
+    }
+  }
+
+  /* Stat. */
+  [data-slot='stat'] {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /* The gap also keeps the button that is the whole tile away from the "i". */
+  [data-slot='stat-label'] {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-sm);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The whole tile is the button, also the number in it. Only the "i" stands above. */
+  [data-slot='stat-press'] {
+    min-inline-size: 0;
+    overflow-wrap: inherit;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      content: '';
+    }
+  }
+
+  [data-slot='stat'] [data-slot='info-tip'] {
+    position: relative;
+    z-index: 2;
+  }
+
+  [data-slot='stat-body'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /*
+   * A number is there twice, whole and short, and never cut. The short one shows when the whole one has no room. The whole
+   * one is then only for people who hear the page.
+   */
+  [data-slot='stat-value'] {
+    overflow-wrap: anywhere;
+
+    > [data-slot='formatted-number'][aria-hidden] {
+      display: none;
+    }
+
+    &[data-short] > [data-slot='formatted-number'] {
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+
+      &[aria-hidden] {
+        position: static;
+        display: inline;
+        overflow: visible;
+        clip-path: none;
+        white-space: normal;
+      }
+    }
+  }
+
+  [data-slot='stat-change'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--ui-space-xs);
+
+    /* From right to left "+12%" would else be "12%+". */
+    > * {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      unicode-bidi: plaintext;
+    }
+  }
+
+  /* The old line says nothing of the new value. It only keeps the room. */
+  [data-slot='stat'][data-loading] [data-slot='stat-trend'] {
+    visibility: hidden;
+  }
+
+  [data-slot='stat-trend'] {
+    margin-block-start: auto;
+
+    > [data-slot='sparkline'] {
+      display: block;
+      inline-size: 100%;
+    }
+  }
+
+  [data-slot='stat-group'] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9rem, 128px)), 1fr));
+    min-inline-size: 0;
+
+    /* The label and the rest are rows of the group, so the numbers stand on one line when one label takes two. */
+    > [data-slot='stat'] {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+
+      > [data-slot='stat-label'] {
+        align-self: start;
+      }
+    }
+  }
+
+  /* BarList. */
+  [data-slot='bar-list'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-sm);
+    min-inline-size: 0;
+  }
+
+  /* The numbers of all rows have one width, so that the buttons stand below each other. */
+  [data-slot='bar-list-rows'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  /* The bar lies under the words, and above the ground of the row. */
+  [data-slot='bar-list-item'] {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+  }
+
+  [data-slot='bar-list-bar'] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    inline-size: calc(var(--ui-part) * 100%);
+  }
+
+  [data-slot='bar-list-label'] {
+    min-inline-size: 0;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='bar-list-link'] {
+    overflow-wrap: inherit;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+  }
+
+  [data-slot='bar-list-actions'],
+  [data-slot='bar-list-value'] {
+    position: relative;
+    display: flex;
+    margin-inline-start: var(--ui-space-sm);
+  }
+
+  /* Small buttons side by side, and the next row right below them: each has at least 24 px, also where a design draws 16. */
+  [data-slot='bar-list-actions'],
+  [data-slot='panel-actions'] {
+    gap: var(--ui-space-sm);
+
+    button {
+      min-inline-size: 24px;
+      min-block-size: 24px;
+    }
+  }
+
+  [data-slot='bar-list-value'] {
+    grid-column: 3;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  /* In a narrow list the name gets the room. With a pointer the buttons come in the place of the number. */
+  [data-slot='bar-list'] {
+    container: ui-bar-list / inline-size;
+  }
+
+  @container ui-bar-list (inline-size < 18rem) {
+    @media (hover: hover) {
+      [data-slot='bar-list-actions'] {
+        grid-row: 1;
+        grid-column: 2 / -1;
+        justify-self: end;
+        z-index: 1;
+      }
+
+      [data-slot='bar-list-value'] {
+        grid-row: 1;
+        grid-column: 2 / -1;
+
+        [data-slot='bar-list-item']:is(:hover, :has(:focus-visible), [data-look]):has([data-slot='bar-list-actions'])
+          > & {
+          opacity: 0;
+        }
+      }
+    }
+  }
+
+  /* StatusGrid. */
+  [data-slot='status-grid'],
+  [data-slot='status-grid-group'] {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  /* Small groups stand beside each other when there is room, and a large one has a line of its own. */
+  [data-slot='status-grid'] {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--ui-space-sm) var(--ui-space-xl);
+
+    > :not([data-slot='status-grid-group']) {
+      flex: 1 1 100%;
+    }
+  }
+
+  [data-slot='status-grid-group'] {
+    flex-direction: column;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='status-grid-title'] {
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='status-grid-cells'] {
+    display: flex;
+    flex-wrap: wrap;
+
+    > li {
+      display: flex;
+    }
+  }
+
+  [data-slot='status-grid-cell'] {
+    display: grid;
+    flex: none;
+    place-items: center;
+  }
+
+  [data-slot='status-grid-sign'] {
+    display: grid;
+  }
+
+  [data-slot='status-grid-foot'],
+  [data-slot='status-grid-detail'] {
+    display: grid;
+    align-items: start;
+
+    > * {
+      grid-area: 1 / 1;
+      min-inline-size: 0;
+    }
+
+    > [aria-hidden='true'][data-slot='status-grid-summary'],
+    > [data-slot='status-icon']:first-child {
+      visibility: hidden;
+    }
+  }
+
+  [data-slot='status-grid-detail'] {
+    justify-items: start;
+    pointer-events: none;
+  }
+
+  [data-slot='status-grid-summary'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ui-space-md);
+  }
+
+  /* RangeIndicator. */
+  [data-slot='range-indicator'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--ui-space-sm);
+    min-inline-size: 0;
+  }
+
+  [data-slot='range-indicator-label'] {
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='range-indicator-track'] {
+    position: relative;
+    flex: 1;
+    min-inline-size: 4rem;
+  }
+
+  [data-slot='range-indicator-band'],
+  [data-slot='range-indicator-target'],
+  [data-slot='range-indicator-mark'] {
+    position: absolute;
+    inset-block: 0;
+  }
+
+  [data-slot='range-indicator-band'] {
+    inset-inline: calc(var(--ui-range-start) * 100%) calc((1 - var(--ui-range-end)) * 100%);
+  }
+
+  [data-slot='range-indicator-target'] {
+    inset-inline-start: calc(var(--ui-range-target) * 100%);
+  }
+
+  [data-slot='range-indicator-mark'] {
+    inset-inline-start: calc(var(--ui-part) * 100%);
+  }
+
+  [data-slot='range-indicator-value'],
+  [data-slot='range-indicator-flag'] {
+    white-space: nowrap;
+  }
+
+  /* PanelGrid. A design may give the rows another height. */
+  [data-slot='panel-grid'] {
+    position: relative;
+    display: grid;
+    grid-auto-rows: calc(var(--ui-space-3xl) * 1.5);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    min-inline-size: 0;
+  }
+
+  [data-slot='panel'] {
+    position: relative;
+    display: flex;
+    grid-row: var(--ui-panel-row, auto) / span var(--ui-panel-height, 4);
+    grid-column: var(--ui-panel-column, auto) / span var(--ui-panel-width, 6);
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  /* One column, in the order of reading. A panel keeps the height that people gave it. */
+  [data-slot='panel-grid'][data-narrow] {
+    grid-template-columns: minmax(0, 1fr);
+
+    > [data-slot='panel'] {
+      grid-row: auto / span var(--ui-panel-height, 4);
+      grid-column: 1;
+    }
+  }
+
+  [data-slot='panel-header'] {
+    display: grid;
+    flex: none;
+    grid-template-columns: auto minmax(min(6rem, 40%), 1fr) minmax(0, auto);
+    align-items: center;
+  }
+
+  /* On a phone and in a narrow panel they go on below. The body has less room then, and it can scroll. */
+  [data-slot='panel-title'],
+  [data-slot='panel-description'] {
+    grid-column: 2;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='panel-actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    grid-row: 1;
+    grid-column: 3;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  [data-slot='panel-tools'] {
+    display: contents;
+  }
+
+  /* The pointer moves the panel, and not the page. */
+  [data-slot='panel-handle'],
+  [data-slot='panel-resize'] {
+    min-inline-size: 24px;
+    min-block-size: 24px;
+    touch-action: none;
+  }
+
+  [data-slot='panel-handle'] {
+    display: grid;
+    grid-row: 1;
+    grid-column: 1;
+    place-items: center;
+    cursor: grab;
+  }
+
+  [data-slot='panel-resize'] {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    cursor: nwse-resize;
+  }
+
+  [data-slot='panel-body'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  [data-slot='panel-section'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-md);
+    min-inline-size: 0;
   }
 
   /* ---- Status and messages ------------------------------------------------------------------------------------ */
@@ -2158,6 +3320,11 @@
         grid-column: 1;
       }
 
+      /* The arrow stands behind each name, also of numbers, or it seems to be of the name before it. */
+      & [data-slot='table-sort'] {
+        flex-direction: row;
+      }
+
       & :is([data-slot='table-link'], [data-slot='table-sort']) {
         display: inline-flex;
         align-items: center;
@@ -2185,6 +3352,932 @@
       & > tfoot [data-slot='table-cell']:empty {
         display: none;
       }
+    }
+  }
+
+  /* As wide as digits that a number does not have. Nobody copies them either. */
+  [data-slot='formatted-number-room'] {
+    visibility: hidden;
+    user-select: none;
+  }
+
+  /* ---- Tables, lists and panes for work -------------------------------------------------------------------------- */
+
+  /* It scrolls by itself, because only the rows on the screen are in the page. So it needs an end, also in a page that
+     scrolls. */
+  [data-slot='data-table'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-block-size: 100dvh;
+
+    &[data-fill] {
+      block-size: 100%;
+      max-block-size: none;
+    }
+
+    > [data-slot='table'] {
+      flex: 0 1 auto;
+      overflow: auto;
+      /* The script keeps the place itself, where the browser and the script would both move it. */
+      overflow-anchor: none;
+      min-block-size: 0;
+      outline: none;
+      /* Or the row with the focus lies below the names of the columns, or below those that stay. */
+      scroll-padding-block: calc(var(--ui-row-lg) + var(--ui-space-xs)) var(--ui-row-lg);
+      scroll-padding-inline-start: var(--ui-frozen-room, 0px);
+    }
+
+    &[data-fill] > [data-slot='table'] {
+      flex: 1 1 0;
+    }
+
+    /* The columns have the size that people gave them, and no row can change it: rows come and go all the time. */
+    > [data-slot='table'] > [data-slot='table-grid'] {
+      table-layout: fixed;
+    }
+
+    [data-slot='table-cell'] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &:has(> [data-slot='data-table-editor']) {
+        overflow: visible;
+      }
+    }
+
+    /* As a status is one box too. Only at its end, because a design may draw a line below the words. */
+    [data-slot='status-icon-label'] {
+      overflow-x: clip;
+      text-overflow: ellipsis;
+    }
+
+    /* A button is one box, and where it does not fit the browser writes only "...". So it is cut off inside. */
+    [data-slot='table-link'] {
+      display: inline-block;
+      overflow: hidden;
+      max-inline-size: calc(100% - var(--_before, 0) * var(--ui-target-size));
+      vertical-align: bottom;
+      text-overflow: ellipsis;
+    }
+
+    /* In a branch, the arrow and the room in front of it stand on the same line. */
+    :is([data-slot='data-table-indent'], [data-slot='data-table-toggle']) {
+      & ~ [data-slot='table-link'] {
+        --_before: 1;
+
+        vertical-align: middle;
+      }
+
+      & ~ & ~ [data-slot='table-link'] {
+        --_before: 2;
+      }
+
+      & ~ & ~ & ~ [data-slot='table-link'] {
+        --_before: 3;
+      }
+
+      & ~ & ~ & ~ & ~ [data-slot='table-link'] {
+        --_before: 4;
+      }
+    }
+
+    /* The name of a column gives up its room first. Its menu and its edge always show. */
+    [data-slot='table-head-cell'] {
+      overflow: hidden;
+      white-space: nowrap;
+
+      > [data-slot='table-sort'],
+      > span:not([data-slot], [data-visually-hidden]) {
+        max-inline-size: calc(100% - var(--ui-target-size));
+      }
+
+      > span:not([data-slot], [data-visually-hidden]) {
+        display: inline-block;
+        vertical-align: middle;
+      }
+
+      > span:not([data-slot], [data-visually-hidden]),
+      > [data-slot='table-sort'] > :first-child {
+        overflow: hidden;
+        min-inline-size: 0;
+        text-overflow: ellipsis;
+      }
+    }
+
+    [data-frozen] {
+      position: sticky;
+      z-index: 1;
+
+      /* It is always in view, so nothing scrolls for it: the browser looks for it behind the columns that stay. */
+      &,
+      & :is([data-slot='table-link'], [data-slot='table-sort'], [data-slot='data-table-menu']) {
+        scroll-margin-inline: calc(-1 * var(--ui-frozen-room, 0px)) var(--ui-frozen-room, 0px);
+      }
+    }
+
+    [data-slot='table-head-cell'][data-frozen] {
+      z-index: 3;
+    }
+
+    [data-slot='table-head-cell'] {
+      z-index: 2;
+    }
+
+    [data-slot='table-foot'] [data-slot='table-cell'] {
+      position: sticky;
+      z-index: 2;
+      inset-block-end: 0;
+
+      &[data-frozen] {
+        z-index: 3;
+      }
+    }
+
+    [data-slot='table-row']:focus-visible,
+    [data-slot='table-cell']:focus-visible {
+      z-index: 1;
+    }
+  }
+
+  [data-slot='data-table-space'] > td {
+    padding: 0;
+  }
+
+  [data-slot='data-table-select'] {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  [data-slot='card-media'] {
+    order: -1;
+    overflow: clip;
+    min-inline-size: 0;
+  }
+
+  :is([data-slot='data-table-menu'], [data-slot='data-table-toggle']) {
+    display: inline-flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    vertical-align: middle;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+  }
+
+  [data-slot='data-table-toggle'][data-open] > * {
+    rotate: 90deg;
+  }
+
+  [data-slot='data-table-toggle'][data-open]:dir(rtl) > * {
+    rotate: -90deg;
+  }
+
+  /* As wide as the button that opens a row, so that names of one level stand below each other. */
+  [data-slot='data-table-indent'] {
+    display: inline-block;
+    vertical-align: middle;
+    inline-size: var(--ui-target-size);
+  }
+
+  /* The words of a group and of a detail stay in view when people scroll sideways. */
+  [data-slot='data-table-group'] > td {
+    text-align: start;
+  }
+
+  [data-slot='data-table-detail'] {
+    white-space: normal;
+  }
+
+  [data-slot='data-table-more'] {
+    text-align: center;
+  }
+
+  [data-slot='data-table-resizer'] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 8px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  [data-slot='data-table-editor'] {
+    position: relative;
+  }
+
+  [data-slot='data-table-problem'] {
+    position: absolute;
+    z-index: 4;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    white-space: normal;
+
+    /* Of the last column it opens to the other side, or the table would scroll to show its end. */
+    [data-slot='table-cell']:last-child > * > & {
+      inset-inline: auto 0;
+    }
+  }
+
+  @container ui-table (inline-size < 36rem) {
+    [data-slot='data-table'] > [data-slot='table'][data-narrow='blocks'] > [data-slot='table-grid'] {
+      & > tbody > [data-slot='data-table-space'] {
+        display: block;
+      }
+
+      & [data-slot='table-cell'],
+      & [data-slot='table-head-cell'] {
+        position: static;
+        /* A cell of a grid keeps it, also when it stands still. */
+        z-index: auto;
+        overflow: visible;
+      }
+
+      & [data-slot='table-head-cell'] > [data-slot='table-sort'] {
+        max-inline-size: 100%;
+      }
+
+      /* The box stands before the name, in the same line. */
+      & > tbody > [data-slot='table-row']:has(> * > [data-slot='data-table-select']) {
+        grid-template-columns: auto minmax(40%, 1fr) auto;
+      }
+
+      & [data-slot='table-cell']:has(> [data-slot='data-table-select']) {
+        grid-row: 1;
+        grid-column: 1;
+      }
+
+      & [data-slot='table-cell']:has(> [data-slot='data-table-select']) ~ [data-slot='table-cell'] {
+        &[data-row-header] {
+          grid-column: 2;
+        }
+
+        &[data-aside] {
+          grid-column: 3;
+        }
+      }
+
+      /* A menu for each column has no place here. A `ColumnPicker` does the same. */
+      & :is([data-slot='data-table-menu'], [data-slot='data-table-resizer']) {
+        display: none;
+      }
+    }
+  }
+
+  /* Rows below each other, of which only those on the screen are in the page. */
+  :is([data-slot='list'], [data-slot='tree']) {
+    position: relative;
+    overflow: hidden auto;
+    /* The script keeps the place itself, where the browser and the script would both move it. */
+    overflow-anchor: none;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-block-size: 100dvh;
+    outline: none;
+
+    &[data-fill] {
+      block-size: 100%;
+      max-block-size: none;
+    }
+  }
+
+  [data-slot='list-item'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--ui-row);
+  }
+
+  [data-slot='list-item-select'],
+  [data-slot='list-item-actions'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  /* The picture stands beside all lines, the facts at the end of the first one. Long facts leave room for the title. */
+  [data-slot='list-item-content'] {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  /* The first time it loads. In the column of the picture it would have no width. */
+  [data-slot='list-item-content'] > [data-slot='skeleton'] {
+    grid-column: 1 / -1;
+  }
+
+  [data-slot='list-item-media'] {
+    display: inline-flex;
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+
+  [data-slot='list-item-title'] {
+    overflow: hidden;
+    grid-column: 2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='list-item-meta'] {
+    overflow: hidden;
+    grid-row: 1;
+    grid-column: 3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='list-item-description'] {
+    overflow: hidden;
+    grid-column: 2 / -1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='list'][data-lines='3'] [data-slot='list-item-description'] {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  [data-slot='list'][data-lines='1'] [data-slot='list-item-content'] {
+    grid-template-columns: auto minmax(30%, auto) minmax(0, 1fr) fit-content(40%);
+
+    > [data-slot='list-item-media'] {
+      grid-row: 1;
+    }
+
+    > [data-slot='list-item-description'] {
+      grid-row: 1;
+      grid-column: 3;
+    }
+
+    > [data-slot='list-item-meta'] {
+      grid-column: 4;
+    }
+  }
+
+  [data-slot='list-group'] > [role='gridcell'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='list-group-name'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :is([data-slot='list-group-toggle'], [data-slot='tree-toggle']) {
+    display: inline-flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+
+    &[data-open] > * {
+      rotate: 90deg;
+    }
+
+    /* The sign itself is mirrored already. */
+    &[data-open]:dir(rtl) > * {
+      rotate: -90deg;
+    }
+  }
+
+  [data-slot='list-more'] {
+    text-align: center;
+  }
+
+  [data-slot='tree-item'] > [role='gridcell'] {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: var(--ui-row);
+  }
+
+  /* Not as wide as a button for a finger: on a phone the fourth level would have no room for a name. */
+  [data-slot='tree-indent'] {
+    flex: none;
+    align-self: stretch;
+    inline-size: min(var(--ui-target-size), 1.5rem);
+  }
+
+  /* A row that does not open has room as wide as the button, so that names of one level stand below each other. */
+  [data-slot='tree-item'] > [role='gridcell'] > span:not([data-slot]) {
+    flex: none;
+    inline-size: var(--ui-target-size);
+  }
+
+  :is([data-slot='tree-icon'], [data-slot='tree-actions'], [data-slot='tree-handle']) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+
+  /* It gets what the count leaves, so a count is never cut off for a long name. */
+  [data-slot='tree-title'] {
+    overflow: hidden;
+    flex: 1 1 0;
+    /* Deep in a narrow tree the count gives way in the end, or no letter of the name is left. */
+    min-inline-size: 2.5rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='tree-end'] {
+    display: grid;
+    flex: 0 1 auto;
+    grid-auto-columns: minmax(0, auto);
+    grid-auto-flow: column;
+    align-items: center;
+    justify-items: end;
+    max-inline-size: 50%;
+
+    /* A finger always sees both. With a pointer the actions come in the place of the count. */
+    @media (hover: hover) {
+      grid-template-columns: minmax(0, auto) auto;
+
+      > * {
+        grid-row: 1;
+      }
+
+      > [data-slot='tree-meta'] {
+        grid-column: 1 / -1;
+      }
+
+      > [data-slot='tree-actions'] {
+        grid-column: 1;
+      }
+
+      > [data-slot='tree-handle'] {
+        grid-column: 2;
+      }
+
+      :is(
+          [data-slot='tree-item']:is(:hover, :focus-visible, :has(:focus-visible), [data-look]) > * > &,
+          &:has([data-popup-open])
+        )
+        > [data-slot='tree-meta']:not(:last-child) {
+        pointer-events: none;
+        opacity: 0;
+      }
+    }
+  }
+
+  [data-slot='tree-meta'] {
+    overflow: hidden;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The reason is for reading, also in a narrow tree. */
+  [data-slot='tree-problem'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='sortable-list'] {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+
+    &[data-orientation='horizontal'] {
+      flex-flow: row wrap;
+    }
+  }
+
+  :is([data-slot='sortable-list-item'], [data-slot='column-picker-item']) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='sortable-list-content'],
+  [data-slot='column-picker-item'] > :first-child {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Panes that fill their place. Each scrolls by itself. */
+  [data-slot='split-view'] {
+    position: relative;
+    display: flex;
+    container: ui-split / inline-size;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+
+    &[data-orientation='vertical'] {
+      flex-direction: column;
+    }
+  }
+
+  [data-slot='split-pane'] {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    outline: none;
+
+    /* The script gives them, `--_pane` when people drag. Not from the pane around it: each has its own or none. */
+    --_pane: initial;
+    --_least: initial;
+
+    /* The one that takes the rest keeps some of it, and the others give up theirs. */
+    [data-slot='split-view'][data-orientation='horizontal'] > &:not([data-size]) {
+      min-inline-size: var(--_least, 10rem);
+    }
+
+    [data-slot='split-view'][data-orientation='vertical'] > &:not([data-size]) {
+      min-block-size: var(--_least, 5rem);
+    }
+
+    &[data-size] {
+      flex: 0 1 var(--_pane, 20rem);
+    }
+
+    &[data-size='sm'] {
+      flex-basis: var(--_pane, 15rem);
+    }
+
+    &[data-size='lg'] {
+      flex-basis: var(--_pane, 28rem);
+    }
+
+    &[data-folded] {
+      display: none;
+    }
+  }
+
+  [data-slot='split-pane-body'] {
+    overflow: auto;
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+
+  [data-slot='split-pane-back'] {
+    display: none;
+  }
+
+  :is([data-slot='split-pane-header'], [data-slot='split-pane-footer']) {
+    flex: none;
+    min-inline-size: 0;
+  }
+
+  /* The line is thin, and what people take hold of is wide enough for a finger beside it. */
+  [data-slot='split-view-divider'] {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    touch-action: none;
+
+    [data-slot='split-view'][data-orientation='horizontal'] > & {
+      cursor: col-resize;
+    }
+
+    [data-slot='split-view'][data-orientation='vertical'] > & {
+      cursor: row-resize;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+
+      @media (pointer: coarse) {
+        inset: -12px;
+      }
+    }
+  }
+
+  /* One pane at a time, as pages on top of each other. */
+  @container ui-split (inline-size < 40rem) {
+    [data-slot='split-view'][data-orientation='horizontal'] {
+      > [data-slot='split-pane'] {
+        flex: 1 1 0;
+
+        /* It keeps its size out of view. Without one a list forgets where people were, and Back is about that. */
+        &:not([data-shown]) {
+          position: absolute;
+          visibility: hidden;
+          inset: 0;
+        }
+
+        &[data-shown] {
+          display: flex;
+          min-inline-size: 0;
+        }
+
+        > [data-slot='split-pane-back'] {
+          display: flex;
+          flex: none;
+        }
+      }
+
+      > [data-slot='split-view-divider'] {
+        display: none;
+      }
+    }
+  }
+
+  [data-slot='side-panel'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    inline-size: 20rem;
+    max-inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+
+    &[data-size='sm'] {
+      inline-size: 16rem;
+    }
+
+    &[data-size='lg'] {
+      inline-size: 28rem;
+    }
+
+    /* There the pane has the size. */
+    [data-slot='split-pane-body'] > & {
+      inline-size: 100%;
+    }
+  }
+
+  [data-slot='side-panel-header'] {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+
+    > [data-slot='side-panel-actions'] {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    > [data-slot='side-panel-description'] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  :is([data-slot='side-panel-title'], [data-slot='side-panel-description']) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='side-panel-actions'] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-slot='side-panel-body'] {
+    overflow: auto;
+    /* Not from 0: without a height around the panel it would then have none. */
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+
+  [data-slot='side-panel-footer'] {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  [data-slot='status-bar'] {
+    display: flex;
+    overflow: hidden;
+    flex: none;
+    justify-content: space-between;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  /* What does not fit goes to the next line, which nobody sees: half a word says nothing. */
+  :is([data-slot='status-bar-start'], [data-slot='status-bar-end']) {
+    display: flex;
+    overflow: hidden;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 0;
+    block-size: var(--ui-target-size);
+  }
+
+  [data-slot='status-bar-end'] {
+    justify-content: flex-end;
+  }
+
+  [data-slot='status-bar-item'] {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+    min-block-size: var(--ui-target-size);
+    white-space: nowrap;
+  }
+
+  [data-slot='status-bar-icon'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  /* One fact that is wider than the bar ends with dots. */
+  [data-slot='status-bar-item'] > span:not([data-slot]) {
+    overflow: hidden;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+  }
+
+  [data-slot='facet-list'],
+  [data-slot='facet-list-group'],
+  [data-slot='display-options'] {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  [data-slot='facet-list-value'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-block-size: var(--ui-target-size);
+    min-inline-size: 0;
+
+    > :first-child {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+  }
+
+  [data-slot='facet-list-label'] {
+    overflow-wrap: anywhere;
+  }
+
+  /* The button has its room in every row, also where a design hides it until the pointer comes: the numbers stand in one column. */
+  [data-slot='facet-list-count'],
+  [data-slot='facet-list-exclude'] {
+    flex: none;
+  }
+
+  [data-slot='facet-list-bar'] {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    pointer-events: none;
+  }
+
+  /* On a phone the actions go below the number. */
+  [data-slot='bulk-action-bar'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 0;
+
+    &[data-placement='floating'] {
+      position: sticky;
+      z-index: 5;
+      inset-block-end: 0;
+      margin-inline: auto;
+      max-inline-size: 100%;
+    }
+  }
+
+  [data-slot='bulk-action-bar-count'] {
+    min-inline-size: 0;
+  }
+
+  /* The actions give up their room first: they have a menu for it. */
+  [data-slot='bulk-action-bar-actions'] {
+    flex: 1 1 8rem;
+    min-inline-size: var(--ui-target-size);
+  }
+
+  [data-slot='filter-bar'],
+  [data-slot='saved-views'],
+  [data-slot='display-options-properties'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='filter-bar-chip'] {
+    display: inline-flex;
+    align-items: stretch;
+    max-inline-size: 100%;
+  }
+
+  /* The value gives up its room first, and then a very long name. How it compares is short and stays whole. */
+  [data-slot='filter-bar-field'] {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 40vw;
+    white-space: nowrap;
+
+    > :last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  [data-slot='filter-bar-value'] {
+    overflow: hidden;
+    /* So much that the name loses nothing before this has reached its least size. */
+    flex-shrink: 100000;
+    min-inline-size: var(--ui-target-size);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :is([data-slot='filter-bar-test'], [data-slot='filter-bar-remove']) {
+    flex: none;
+    min-inline-size: var(--ui-target-size);
+  }
+
+  [data-slot='filter-bar-end'] {
+    margin-inline-start: auto;
+  }
+
+  /* Beside something else, such as the saved views, it takes the rest of the line. With many filters it goes on below. */
+  [data-slot='stack'][data-direction='row'] > [data-slot='filter-bar'] {
+    flex: 1 1 auto;
+  }
+
+  /* The views scroll sideways on a phone, and the menu stays. */
+  [data-slot='saved-views'] {
+    flex-wrap: nowrap;
+  }
+
+  [data-slot='saved-views-list'] {
+    display: flex;
+    overflow-x: auto;
+    min-inline-size: 0;
+  }
+
+  [data-slot='saved-views-item'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    max-inline-size: 100%;
+    white-space: nowrap;
+  }
+
+  [data-slot='saved-views-label'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The small buttons of these parts are smaller than a finger or a shaking hand can hit in some designs. */
+  :is(
+      [data-slot='sortable-list-handle'],
+      [data-slot='column-picker-handle'],
+      [data-slot='tree-handle'],
+      [data-slot='facet-list-exclude'],
+      [data-slot='side-panel-header'],
+      [data-slot='filter-bar'],
+      [data-slot='saved-views'],
+      [data-slot='display-options']
+    )
+    button {
+    min-inline-size: var(--ui-target-size);
+    min-block-size: var(--ui-target-size);
+  }
+
+  /* What has no room beside its label goes below it. */
+  [data-slot='display-options-row'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    > [data-slot='display-options-label'] {
+      flex: 1 1 auto;
+    }
+
+    /* The control, or two that belong together. */
+    > div {
+      display: flex;
+      align-items: center;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+
+    > [data-slot='display-options-properties'] {
+      flex: 1 1 100%;
     }
   }
 
@@ -2289,12 +4382,6 @@
       flex: 1 1 auto;
       align-content: start;
     }
-  }
-
-  [data-slot='card-media'] {
-    order: -1;
-    overflow: clip;
-    min-inline-size: 0;
   }
 
   [data-slot='card-title'],
@@ -3541,8 +5628,42 @@
       position: static;
     }
 
+    /* All rows of a table for work, up to what a browser can draw. The rest is not in the page, and leaves no white paper. */
+    [data-slot='data-table'],
+    [data-slot='data-table'] > [data-slot='table'] {
+      display: block;
+      overflow: visible;
+      block-size: auto;
+      max-block-size: none;
+    }
+
+    [data-slot='data-table'] :is([data-slot='table-head-cell'], [data-slot='table-cell']) {
+      position: static;
+    }
+
+    [data-slot='data-table-space'],
+    [data-slot='data-table-menu'] {
+      display: none;
+    }
+
+    /* The same for lists and trees. */
+    :is([data-slot='list'], [data-slot='tree']) {
+      overflow: visible;
+      block-size: auto;
+      max-block-size: none;
+    }
+
+    :is([data-slot='list-space'], [data-slot='tree-space']) {
+      display: none;
+    }
+
     [data-slot='code-block-text'] {
       inline-size: auto;
+    }
+
+    /* Browsers leave out grounds to save ink, and here the ground is the data. */
+    [data-slot='chart'] {
+      print-color-adjust: exact;
     }
 
     /* Paper does not scroll. */

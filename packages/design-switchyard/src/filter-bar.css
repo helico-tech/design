@@ -1,0 +1,131 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='filter-bar'] {
+      gap: 8px;
+    }
+
+    /* A small sheet with cells: what, how and with what, with a hairline between two of them. */
+    [data-slot='filter-bar-chip'] {
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-control);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > :not(:first-child) {
+        border-inline-start: 1px solid var(--ui-color-separator);
+      }
+
+      > :last-child {
+        border-start-end-radius: inherit;
+        border-end-end-radius: inherit;
+      }
+
+      &[data-open] {
+        outline: 1px solid var(--ui-color-accent);
+      }
+
+      &[data-invalid] {
+        outline: 1px dashed var(--ui-color-danger-text);
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+
+        &[data-open] {
+          outline: 2px solid Highlight;
+        }
+
+        &[data-invalid] {
+          outline: 2px dashed CanvasText;
+        }
+      }
+    }
+
+    [data-slot='filter-bar-field'] {
+      gap: 6px;
+      min-block-size: 28px;
+      padding-inline: 9px 8px;
+      border-start-start-radius: inherit;
+      border-end-start-radius: inherit;
+      background: var(--ui-color-raised);
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'],
+      > svg {
+        flex: none;
+        inline-size: 14px;
+        block-size: 14px;
+      }
+    }
+
+    :is([data-slot='filter-bar-test'], [data-slot='filter-bar-value'], [data-slot='filter-bar-remove']) {
+      min-block-size: max(28px, var(--ui-target-size));
+      padding-inline: 8px;
+      outline: none;
+      cursor: pointer;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='filter-bar-test'] {
+      color: var(--ui-color-text-secondary);
+
+      &:is(:hover, [data-look='hover'], [data-popup-open]) {
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='filter-bar-value'] {
+      font-weight: var(--ui-weight-medium);
+
+      [data-open] > & {
+        background: var(--ui-color-selected);
+      }
+
+      [data-invalid] > & {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='filter-bar-remove'] {
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+        margin-inline: auto;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        color: var(--ui-color-text);
+      }
+    }
+
+    /* The edge of this button is not there to see, so its icon stands at the edge of the page. */
+    [data-slot='filter-bar']:first-child > [data-slot='button']:first-child {
+      margin-inline-start: -10px;
+    }
+
+    [data-slot='filter-bar-end'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+  }
+}

@@ -1,0 +1,120 @@
+/* The same pills as tabs: more ink and a darker ground for the view that is on. */
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='saved-views'] {
+      gap: 6px;
+    }
+
+    [data-slot='saved-views-list'] {
+      gap: 6px;
+      margin-block: -2px;
+      padding-block: 2px;
+      scrollbar-width: none;
+      scroll-padding-inline: 32px;
+
+      /* The words fade where there are more. */
+      &[data-overflow-start] {
+        --_from: 32px;
+      }
+
+      &[data-overflow-end] {
+        --_to: 32px;
+      }
+
+      &:is([data-overflow-start], [data-overflow-end]) {
+        mask: linear-gradient(to right, transparent, black var(--_from, 0px) calc(100% - var(--_to, 0px)), transparent);
+
+        &:dir(rtl) {
+          mask: linear-gradient(
+            to left,
+            transparent,
+            black var(--_from, 0px) calc(100% - var(--_to, 0px)),
+            transparent
+          );
+        }
+      }
+    }
+
+    [data-slot='saved-views-item'] {
+      gap: 6px;
+      block-size: max(var(--ui-control-md), var(--ui-target-size));
+      padding: 0 11px;
+      border: 1px solid var(--lb-control-edge);
+      border-radius: var(--lb-radius-control);
+      background: var(--lb-fill);
+      color: var(--ui-color-text-secondary);
+      font: var(--ui-weight-medium) var(--ui-text-ui-sm) / var(--ui-leading-ui-sm) var(--ui-font-ui);
+      cursor: pointer;
+      outline: none;
+      transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--lb-fill-hover);
+        color: var(--ui-color-text);
+        transition-duration: 0s;
+      }
+
+      &[data-selected] {
+        border-color: var(--lb-on-edge);
+        background: var(--lb-fill-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: color-mix(in srgb, currentColor 17%, transparent);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      @media (forced-colors: active) {
+        border-color: ButtonBorder;
+
+        &[data-selected] {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+
+          &:is(:focus-visible, [data-look='focus']) {
+            outline-color: HighlightText;
+            outline-offset: -4px;
+          }
+
+          > * {
+            color: inherit;
+          }
+        }
+      }
+    }
+
+    [data-slot='saved-views-count'] {
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* A dot with the word: what people see is not yet what others see. */
+    [data-slot='saved-views-changed'] {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+
+      &::before {
+        inline-size: 6px;
+        block-size: 6px;
+        border: 1.5px solid currentColor;
+        border-radius: 50%;
+        content: '';
+      }
+    }
+  }
+}

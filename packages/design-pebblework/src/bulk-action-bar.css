@@ -1,0 +1,45 @@
+/* A big stone that comes up below the rows. The number in it is lime, as the rows that people chose. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='bulk-action-bar'] {
+      gap: 8px;
+      padding: 8px;
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-placement='floating'] {
+        inset-block-end: 20px;
+        min-block-size: var(--ui-toolbar-height);
+        padding: 12px;
+        border-radius: var(--ui-radius-xl);
+        background: var(--ui-color-overlay);
+        box-shadow: var(--ui-shadow-overlay);
+
+        /* Not as wide as its content: the actions look how much room they have, and may not make that room themselves. */
+        inline-size: min(100%, 56rem);
+      }
+
+      &[data-placement='inline'] {
+        border-radius: 24px;
+        background: var(--ui-color-surface);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='bulk-action-bar-count'] {
+      padding: 6px 14px;
+      border-radius: 16px;
+      background: var(--ui-color-selection-focused);
+      color: var(--ui-color-on-selection-focused);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /* @unstyled bulk-action-bar-actions: the bar of tools in it has the looks */
+  }
+}

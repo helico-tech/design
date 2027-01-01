@@ -1,0 +1,149 @@
+/* A row of stones as tabs have it: the view that is on lets go of the row and is a lime pill. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='saved-views'] {
+      gap: 8px;
+    }
+
+    /* Room for the ring around a stone, which this list would cut off. */
+    [data-slot='saved-views-list'] {
+      gap: var(--pb-gap);
+      margin: -4px;
+      padding: 4px;
+      scrollbar-width: none;
+      scroll-padding-inline: 32px;
+
+      /* The words fade where there are more. */
+      &[data-overflow-start] {
+        --_from: 32px;
+      }
+
+      &[data-overflow-end] {
+        --_to: 32px;
+      }
+
+      &:is([data-overflow-start], [data-overflow-end]) {
+        mask: linear-gradient(to right, transparent, black var(--_from, 0px) calc(100% - var(--_to, 0px)), transparent);
+
+        &:dir(rtl) {
+          mask: linear-gradient(
+            to left,
+            transparent,
+            black var(--_from, 0px) calc(100% - var(--_to, 0px)),
+            transparent
+          );
+        }
+      }
+    }
+
+    [data-slot='saved-views-item'] {
+      --_h: var(--ui-control-md);
+      --_round: calc(var(--_h) * 0.5);
+      --_face: color-mix(in srgb, var(--ui-color-text) 7%, transparent);
+      --_veil: transparent;
+
+      gap: 8px;
+      block-size: max(var(--_h), var(--ui-target-size));
+      padding: 0 calc(var(--_h) * 0.4);
+      border: 1px solid transparent;
+      border-radius: var(--pb-radius-inner);
+      background:
+        linear-gradient(var(--_veil) 0 0) border-box,
+        var(--_face) border-box;
+      color: var(--ui-color-text-secondary);
+      font: var(--ui-weight-strong) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      cursor: pointer;
+      outline: none;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: 18px;
+        block-size: 18px;
+      }
+
+      /* A long German name with its number and "changed" is then still whole on a phone. */
+      @media (width < 40rem) {
+        gap: 6px;
+        padding-inline: 10px;
+        font-size: var(--ui-text-ui-xs);
+      }
+
+      &:first-child {
+        border-start-start-radius: var(--_round);
+        border-end-start-radius: var(--_round);
+      }
+
+      &:last-child {
+        border-start-end-radius: var(--_round);
+        border-end-end-radius: var(--_round);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+
+        color: var(--ui-color-text);
+      }
+
+      &[data-slot][data-selected] {
+        --_face: var(--ui-color-selection-focused);
+
+        border-radius: var(--_round);
+        color: var(--ui-color-on-selection-focused);
+      }
+
+      &[data-slot]:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-active);
+
+        border-radius: calc(var(--_h) * 0.2);
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      @media (forced-colors: active) {
+        border-color: ButtonBorder;
+
+        &[data-slot][data-selected] {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+
+          > * {
+            color: inherit;
+          }
+        }
+      }
+    }
+
+    [data-slot='saved-views-count'] {
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-regular);
+    }
+
+    /* A mark with the word: what people see is not yet what others see. */
+    [data-slot='saved-views-changed'] {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: var(--ui-weight-regular);
+
+      &::before {
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%;
+        background: currentColor;
+        content: '';
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+        }
+      }
+    }
+  }
+}

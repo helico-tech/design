@@ -1,0 +1,35 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Hatched steps on the base line, each with its height in a thick line. */
+    [data-slot='histogram-bar'] {
+      border: 1px solid var(--ui-category-line);
+      border-block-end-width: 0;
+      background: var(--ui-category-texture);
+
+      &[data-end] {
+        border-block-start-width: 2px;
+      }
+
+      &[data-selected] {
+        background: var(--ui-category-line);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='histogram-bar'] {
+        --ui-category-line: CanvasText;
+
+        color: CanvasText;
+        forced-color-adjust: none;
+
+        /* With its hatch still in it: that says of which kind it is. */
+        &[data-selected] {
+          border: 2px solid Highlight;
+          background: var(--ui-category-texture);
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Two pixels, and corners that stay corners. */
+    [data-slot='time-series-line'] {
+      stroke: var(--ui-category-line);
+      stroke-width: 2px;
+      stroke-dasharray: var(--ui-category-dash);
+      stroke-linejoin: bevel;
+
+      &[data-incomplete] {
+        stroke-dasharray: 2 6;
+      }
+    }
+
+    /* The lightest shade of a character set. */
+    [data-slot='time-series-area'] {
+      background:
+        conic-gradient(at 1px 1px, transparent 75%, var(--ui-category-line) 0) 0 100% / 4px 5px,
+        var(--ui-category-muted);
+      opacity: 0.8;
+    }
+
+    /* Blocks of half a line, from the line of zero. */
+    [data-slot='time-series-bar'] {
+      background:
+        linear-gradient(to top, transparent calc(var(--cw-half) - 1px), var(--cw-ground) 0) 0 100% / 100% var(--cw-half),
+        var(--cw-shade),
+        var(--ui-category-line);
+
+      &[data-end] {
+        border-block-start: 1px solid var(--ui-category-line);
+      }
+
+      &[data-negative] {
+        background:
+          linear-gradient(transparent calc(var(--cw-half) - 1px), var(--cw-ground) 0) 0 0 / 100% var(--cw-half),
+          var(--cw-shade),
+          var(--ui-category-line);
+
+        &[data-end] {
+          border-block: 0 solid var(--ui-category-line);
+          border-block-end-width: 1px;
+        }
+      }
+
+      /* Not all of it is there: only the box. */
+      &[data-incomplete] {
+        border: 1px dotted var(--ui-category-line);
+        background: none;
+      }
+    }
+
+    [data-slot='time-series-point'] {
+      margin: -3px;
+      border: 3px solid var(--ui-category-line);
+    }
+
+    [data-slot='time-series-end'] {
+      stroke-linejoin: miter;
+    }
+
+    [data-slot='time-series-end-shape'] {
+      stroke-width: 3px;
+    }
+
+    /* Something happened: a line down from a plate. */
+    [data-slot='time-series-marker'] {
+      --_plate: var(--ui-color-selected);
+      --_on: var(--ui-color-text);
+      --_ink: var(--ui-color-border);
+
+      margin-left: -0.5px;
+      border-left: 1px solid var(--_ink);
+
+      &[data-tone='success'] {
+        --_ink: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        --_plate: var(--ui-color-accent);
+        --_on: var(--ui-color-on-accent);
+        --_ink: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_plate: var(--ui-color-danger);
+        --_on: var(--ui-color-on-danger);
+        --_ink: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='time-series-marker-label'] {
+      line-height: var(--cw-line);
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='time-series-area'], [data-slot='time-series-bar'], [data-slot='time-series-point']) {
+        --_hole: Canvas;
+        --cw-ground: Canvas;
+        --ui-category-line: CanvasText;
+        --ui-category-muted: Canvas;
+
+        forced-color-adjust: none;
+      }
+
+      [data-slot='time-series-line'] {
+        stroke: CanvasText;
+      }
+    }
+  }
+}

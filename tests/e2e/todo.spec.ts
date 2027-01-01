@@ -66,6 +66,28 @@ for (const design of designs) {
       await expect(page.getByRole('button', { name: 'Delete list' })).toHaveCount(0);
     });
 
+    test('put the lists in another order, and take it back', async ({ page }) => {
+      await open(page, '/todo', { design, list: 'today' });
+      const lists = page.getByRole('navigation', { name: 'Lists' });
+      const names = async (): Promise<string[]> =>
+        (await lists.getByRole('button', { name: /^(Dry dock|Safety survey|Crew)/ }).allTextContents()).map((name) =>
+          name.replace(/\d+$/, ''),
+        );
+      expect(await names()).toEqual(['Dry dock', 'Safety survey', 'Crew']);
+      await lists.getByRole('button', { name: /^Crew/ }).click({ button: 'right' });
+      await page.getByRole('menuitem', { name: 'Order of the lists' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Order of the lists' });
+      // The first list is not in it: new tasks go there.
+      await expect(dialog.getByRole('button', { name: 'Move Inbox' })).toHaveCount(0);
+      await dialog.getByRole('button', { name: 'Move Crew' }).click();
+      await page.getByRole('menuitem', { name: 'Move to the start' }).click();
+      await dialog.getByRole('button', { name: 'Done' }).click();
+      await expect(dialog).toBeHidden();
+      expect(await names()).toEqual(['Crew', 'Dry dock', 'Safety survey']);
+      await page.keyboard.press('ControlOrMeta+z');
+      await expect.poll(names).toEqual(['Dry dock', 'Safety survey', 'Crew']);
+    });
+
     test('a deleted task comes back, and never something else', async ({ page }) => {
       await open(page, '/todo', { design, list: 'orders' });
       await page

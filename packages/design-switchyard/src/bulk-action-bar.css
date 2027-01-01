@@ -1,0 +1,42 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* What is chosen has a lamp at its start, also here. */
+    [data-slot='bulk-action-bar'] {
+      --_lamp: linear-gradient(var(--ui-color-brand) 0 0) 0 50% / 3px 100% no-repeat;
+
+      gap: 4px 12px;
+      padding-block: 8px;
+      padding-inline: 18px 8px;
+      border-radius: var(--ui-radius-lg);
+      color: var(--ui-color-text);
+
+      &:dir(rtl) {
+        --_lamp: linear-gradient(var(--ui-color-brand) 0 0) 100% 50% / 3px 100% no-repeat;
+      }
+
+      &[data-placement='inline'] {
+        background: var(--_lamp), var(--ui-color-raised);
+        box-shadow: var(--ui-shadow-raised);
+      }
+
+      &[data-placement='floating'] {
+        margin-block-end: 16px;
+        background: var(--_lamp), var(--ui-color-overlay);
+        box-shadow: var(--ui-shadow-dialog);
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='bulk-action-bar-count'] {
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    /* @unstyled bulk-action-bar-actions: the buttons in it have the looks, and a line before it would stand alone on a phone */
+  }
+}

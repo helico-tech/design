@@ -1,0 +1,128 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A slider that nobody can move: a round track, the normal part in green, and a small white knob. */
+    [data-slot='range-indicator'] {
+      --_knob: 12px;
+      --_tone: var(--ui-color-text);
+
+      color: var(--ui-color-text);
+
+      &[data-size='sm'] {
+        --_knob: 9px;
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &:is([data-flag='low'], [data-flag='high']) {
+        --_tone: var(--ui-color-warning-text);
+      }
+
+      &[data-flag='critical'] {
+        --_tone: var(--ui-color-danger-text);
+      }
+
+      /* No value, so no knob: the track steps back. */
+      &[data-empty] > [data-slot='range-indicator-track'] {
+        opacity: 0.55;
+      }
+    }
+
+    [data-slot='range-indicator-label'] {
+      margin-block-end: 2px;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='range-indicator-track'] {
+      block-size: var(--_knob);
+
+      &::before {
+        position: absolute;
+        inset: calc(50% - 2px) 0;
+        border-radius: 2px;
+        background: var(--cup-slider-rest);
+        content: '';
+      }
+
+      @media (forced-colors: active) {
+        &::before {
+          outline: 1px solid CanvasText;
+        }
+      }
+    }
+
+    [data-slot='range-indicator-band'] {
+      block-size: 4px;
+      margin-block: auto;
+      border-radius: 2px;
+      background: var(--ui-color-green-line);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: CanvasText;
+      }
+    }
+
+    [data-slot='range-indicator-target'] {
+      inline-size: 2px;
+      margin-inline-start: -1px;
+      border-radius: 1px;
+      background: var(--ui-color-text-secondary);
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: CanvasText;
+      }
+    }
+
+    [data-slot='range-indicator-mark'] {
+      box-sizing: border-box;
+      inline-size: var(--_knob);
+      margin-inline-start: calc(var(--_knob) / -2);
+      border: 3px solid var(--_tone);
+      border-radius: 50%;
+      background: var(--ui-color-surface);
+      box-shadow: 0 0 0 1.5px var(--ui-color-surface);
+
+      @media (forced-colors: active) {
+        border-color: Highlight;
+      }
+    }
+
+    [data-slot='range-indicator-value'] {
+      min-inline-size: 4ch;
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+    }
+
+    [data-slot='range-indicator-flag'] {
+      color: var(--_tone);
+
+      /* Up or down before the word, for people who only see the shape. */
+      :is([data-flag='low'], [data-flag='high']) > &::before {
+        display: inline-block;
+        inline-size: 7px;
+        block-size: 6px;
+        margin-inline-end: 4px;
+        background: currentcolor;
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        content: '';
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: CanvasText;
+        }
+      }
+
+      [data-flag='low'] > &::before {
+        rotate: 180deg;
+      }
+
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+    }
+  }
+}

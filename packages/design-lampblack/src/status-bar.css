@@ -1,0 +1,85 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='status-bar'] {
+      gap: var(--ui-space-md);
+      min-block-size: 28px;
+      padding-inline: 9px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    :is([data-slot='status-bar-start'], [data-slot='status-bar-end']) {
+      /* The next line begins below the bar. */
+      gap: 6px 2px;
+    }
+
+    [data-slot='status-bar-item'] {
+      gap: 6px;
+      padding: 0 7px;
+      border: 0;
+      border-radius: var(--ui-radius-full);
+      background: none;
+      color: inherit;
+      font: inherit;
+
+      &[data-tone='warning'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+
+      &:not([data-tone='neutral']) {
+        font-weight: var(--ui-weight-medium);
+      }
+
+      &[data-pressable] {
+        cursor: pointer;
+        outline: none;
+
+        &:is(:hover, [data-look='hover']) {
+          background: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-popup-open], [data-look='active']) {
+          background: var(--ui-color-active);
+        }
+
+        &:is(:hover, :active, [data-look='hover'], [data-look='active'])[data-tone='neutral'] {
+          color: var(--ui-color-text);
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+    }
+
+    [data-slot='status-bar-icon'] > * {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='status-bar-item'][data-pressable]:is(:hover, [data-look='hover']) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+
+      [data-slot='status-bar-item'][data-disabled] {
+        color: GrayText;
+      }
+    }
+  }
+}

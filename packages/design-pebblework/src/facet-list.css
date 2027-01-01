@@ -1,0 +1,125 @@
+/* A pebble of colour below each value says how much there is. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='facet-list'] {
+      gap: 24px;
+    }
+
+    [data-slot='facet-list-group'] {
+      gap: 8px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      > [data-slot='button'] {
+        align-self: start;
+      }
+    }
+
+    [data-slot='facet-list-title'] {
+      margin: 0;
+      padding-inline: 12px;
+      font-size: inherit;
+      font-weight: var(--ui-weight-strong);
+      line-height: inherit;
+    }
+
+    [data-slot='facet-list-values'] {
+      display: grid;
+      gap: var(--pb-gap);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    [data-slot='facet-list-value'] {
+      --_ground: transparent;
+
+      isolation: isolate;
+      gap: 8px;
+      min-block-size: max(var(--ui-row), var(--ui-target-size));
+      margin-inline: 12px 4px;
+      padding-block: 4px 10px;
+
+      /* The stone is wider than the row. So a full bar ends where the row ends, and half a bar is half of it. */
+      &::before {
+        position: absolute;
+        z-index: -1;
+        inset-block: 0;
+        inset-inline: -12px -4px;
+        border-radius: var(--ui-radius-md);
+        background: var(--_ground);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_ground: var(--ui-color-hover);
+      }
+
+      &[data-selected] {
+        --_ground: var(--pb-tonal);
+
+        [data-slot='facet-list-label'] {
+          font-weight: var(--ui-weight-strong);
+        }
+      }
+
+      &[data-struck] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-disabled] {
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* @unstyled focus: the box and the button in the row have the ring */
+    [data-slot='facet-list-count'] {
+      padding-inline-end: 8px;
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
+
+      /* The numbers of before: they say so by their slant, and stay readable. */
+      [data-loading] & {
+        font-style: italic;
+      }
+    }
+
+    [data-slot='facet-list-bar'] {
+      block-size: 5px;
+      margin-block-end: 3px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--ui-color-text) 20%, transparent);
+
+      [data-selected] > & {
+        background: var(--ui-color-accent);
+      }
+
+      @media (forced-colors: active) {
+        &[data-slot][data-slot] {
+          background: CanvasText;
+          forced-color-adjust: none;
+        }
+      }
+    }
+
+    [data-slot='facet-list-exclude'] {
+      display: inline-flex;
+
+      @media (hover: hover) {
+        [data-slot='facet-list-value']:not(:hover, :has(:focus-visible), [data-struck], [data-look]) > & > * {
+          opacity: 0;
+        }
+      }
+    }
+
+    [data-slot='facet-list-empty'] {
+      padding: 8px 12px;
+      color: var(--ui-color-text-secondary);
+    }
+  }
+}

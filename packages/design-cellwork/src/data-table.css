@@ -1,0 +1,377 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /*
+     * A listing: letters in rows and one line below the names. Rows that people chose are amber with a block at the start, and
+     * the one that is open beside the table is the plate of a `Table`. Both are in `design-root.css`.
+     */
+    [data-slot='data-table'] {
+      [data-slot='table-row'] {
+        --_row: transparent;
+
+        &:is([data-pressable]:is(:hover, [data-look='hover']), [data-popup-open]) {
+          --_row: var(--ui-color-hover);
+        }
+
+        &[data-pressable][data-look='active'] {
+          --_row: var(--ui-color-active);
+        }
+
+        &[data-tone='danger'] {
+          --_row: var(--ui-color-danger-tint);
+        }
+
+        &[data-current] {
+          --_row: var(--ui-color-selection-focused);
+        }
+
+        &[data-selected]:not([data-current]) {
+          --_row: var(--ui-color-selection-range);
+
+          &[data-pressable]:is(:hover, [data-look='hover']) {
+            outline: 1px solid var(--ui-color-text);
+            outline-offset: -1px;
+            background: var(--ui-color-selection-range);
+          }
+        }
+
+        &[data-current][data-pressable]:is(:hover, [data-look='hover']) {
+          --_row: var(--cw-rev-ground);
+        }
+      }
+
+      /* What stays in view lies on the rest, so it has the ground of its row. */
+      [data-slot='table-row'] > [data-frozen] {
+        background: linear-gradient(var(--_row) 0 0) var(--cw-ground);
+      }
+
+      /* The block is an edge of the first cell, and a part of its first letter. */
+      [data-slot='table-row'][data-selected] > :first-child {
+        border-inline-start: calc(var(--cw-cell) / 2) solid var(--_block, var(--cw-rev-accent));
+        padding-inline-start: calc(var(--_start, var(--cw-cell)) - var(--cw-cell) / 2);
+      }
+
+      tr:is(:focus-visible, [data-look='focus']),
+      [data-slot='table-cell']:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+
+      /* Above the columns that stay. */
+      tr:is(:focus-visible, [data-look='focus']) {
+        position: relative;
+
+        &::after {
+          position: absolute;
+          z-index: 2;
+          inset: 0;
+          outline: 2px solid var(--ui-color-accent);
+          outline-offset: -3px;
+          box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+          content: '';
+          pointer-events: none;
+        }
+      }
+
+      [data-slot='table-cell'] {
+        /* A line to write on. */
+        &[data-editable] {
+          text-decoration: underline dotted var(--ui-color-border-control);
+          text-underline-offset: 4px;
+        }
+
+        &[data-editable]:hover {
+          box-shadow: inset 0 0 0 1px var(--ui-color-border-control);
+          cursor: text;
+        }
+
+        &:has(> [data-slot='data-table-editor']) {
+          padding: 0;
+          box-shadow: none;
+        }
+      }
+
+      [data-slot='table-link']:is(:focus-visible, [data-look='focus']) {
+        outline-offset: -2px;
+        box-shadow: 0 0 0 1px var(--ui-color-focus);
+      }
+
+      [data-slot='table-foot'] [data-slot='table-cell'] {
+        background: var(--cw-ground);
+      }
+
+      &[data-shifted] [data-frozen='edge'],
+      &[data-lines='grid'] :is([data-slot='table-cell'], [data-slot='table-head-cell']) {
+        border-inline-end: 1px solid var(--ui-color-border);
+        padding-inline-end: calc(var(--cw-cell) - 1px);
+      }
+
+      /* Lines of dots, lighter than the ones that a person draws around things. */
+      &[data-lines='grid'] :is([data-slot='table-cell'], [data-slot='table-head-cell']):not([data-frozen='edge']) {
+        border-inline-end-color: var(--ui-color-separator);
+      }
+
+      &[data-lines='grid'] [data-slot='table-row'] > [data-slot='table-cell'] {
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+
+      &[data-lines='grid'] [data-slot='data-table-resizer']:not(:hover, :focus-visible, [data-dragging]) {
+        background: none;
+      }
+
+      /* Rows have no lines, so without lines the names have none either. */
+      &[data-lines='none'] [data-slot='table-head-cell'] {
+        border-block-end-color: transparent;
+      }
+
+      &[data-loading] [data-slot='data-table-select'] {
+        opacity: 0.6;
+      }
+
+      &[data-empty] [data-slot='table-empty'] {
+        padding: var(--cw-half) var(--cw-cell);
+      }
+
+      [data-slot='table-head-cell'] {
+        padding-inline-end: 0;
+
+        &[data-align='end'] {
+          padding-inline-end: calc(var(--cw-cell) / 2);
+        }
+
+        &[data-dragging] {
+          outline: 1px dotted var(--ui-color-text);
+          outline-offset: -2px;
+          color: var(--ui-color-text-secondary);
+        }
+
+        &[data-target]::before {
+          position: absolute;
+          z-index: 1;
+          inset-block: 0;
+          inline-size: var(--cw-cell);
+          background: var(--cw-accent-line);
+          clip-path: var(--cw-drop-down);
+          content: '';
+          forced-color-adjust: none;
+        }
+
+        &[data-edge='before']::before {
+          inset-inline-start: 0;
+        }
+
+        &[data-edge='after']::before {
+          inset-inline-end: 0;
+        }
+      }
+    }
+
+    [data-slot='data-table-select'] {
+      block-size: var(--cw-line);
+    }
+
+    :is([data-slot='table-cell'], [data-slot='table-head-cell']):has(> [data-slot='data-table-select']) {
+      --_start: calc(var(--cw-cell) / 2);
+
+      padding-inline: var(--_start) 0;
+    }
+
+    :is([data-slot='data-table-menu'], [data-slot='data-table-toggle']) {
+      margin-block: calc((var(--cw-line) - var(--ui-target-size)) / 2 - 1px);
+      background: none;
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: linear-gradient(var(--ui-color-hover) 0 0) 50% / 100% calc(var(--cw-line) - 2px) no-repeat;
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        background: linear-gradient(var(--ui-color-active) 0 0) 50% / 100% calc(var(--cw-line) - 2px) no-repeat;
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -4px;
+        box-shadow: inset 0 0 0 2px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='data-table-toggle'][data-open] {
+      color: var(--ui-color-text);
+    }
+
+    /* The trunk of a tree. */
+    [data-slot='data-table-indent'] {
+      block-size: calc(var(--ui-table-row) + 2px);
+      margin-block: calc((var(--cw-line) - var(--ui-table-row)) / 2 - 1px);
+      background: linear-gradient(var(--ui-color-border) 0 0) 50% 0 / 1px 100% no-repeat;
+    }
+
+    /* A short line between the names. Under the pointer it becomes the line that one takes hold of. */
+    [data-slot='data-table-resizer'] {
+      background: linear-gradient(var(--ui-color-separator) 0 0) 50% 50% / 1px 10px no-repeat;
+
+      &:is(:hover, [data-look='hover']) {
+        background: linear-gradient(var(--ui-color-text) 0 0) 50% 0 / 2px 100% no-repeat;
+      }
+
+      &:is(:active, [data-look='active'], [data-dragging], [data-look='dragging']) {
+        background: linear-gradient(var(--ui-color-text) 0 0) 50% 0 / 4px 100% no-repeat;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -2px;
+        box-shadow: inset 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    /* A name with a line that runs to the edge, as over the groups of every list here. */
+    [data-slot='data-table-group'] > td {
+      block-size: max(var(--ui-table-row), var(--cw-nav-row));
+      padding: 0 var(--cw-cell);
+      background: linear-gradient(var(--ui-color-border) 0 0) 0 50% / 100% 1px no-repeat var(--cw-ground);
+
+      > * {
+        background: var(--cw-ground);
+      }
+    }
+
+    [data-slot='data-table-group-name'] {
+      padding-inline-end: var(--cw-cell);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='data-table-group-count'] {
+      padding-inline-end: var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* A branch goes down from the row, and what is said stands at its end. */
+    [data-slot='data-table-detail'] {
+      position: relative;
+      padding: 0 calc(2 * var(--cw-cell)) var(--cw-half) calc(8 * var(--cw-cell));
+
+      &:dir(rtl) {
+        padding-inline: calc(8 * var(--cw-cell)) calc(2 * var(--cw-cell));
+      }
+
+      &::before {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: calc(5 * var(--cw-cell));
+        inline-size: calc(2 * var(--cw-cell));
+        block-size: var(--cw-half);
+        border: solid var(--ui-color-border);
+        border-width: 0;
+        border-block-end-width: 1px;
+        border-inline-start-width: 1px;
+        content: '';
+      }
+    }
+
+    /* The box of a field, as large as the cell. */
+    [data-slot='data-table-editor'] {
+      > :is([data-slot='field-frame'], [data-slot='select-trigger']) {
+        min-block-size: 0;
+        block-size: calc(var(--ui-table-row));
+        padding-inline: calc(var(--cw-cell) - 1px);
+      }
+
+      &[data-invalid] {
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='data-table-problem'] {
+      inline-size: max-content;
+      max-inline-size: calc(34 * var(--cw-cell));
+      padding: 0 calc(var(--cw-cell) - 1px);
+      border: 1px solid var(--ui-color-danger-text);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-danger-text);
+    }
+
+    [data-slot='data-table-more'] {
+      padding: calc(var(--cw-half) / 2);
+
+      > [role='alert'] {
+        margin-inline-end: calc(2 * var(--cw-cell));
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    @container ui-table (inline-size < 36rem) {
+      [data-slot='data-table'] > [data-slot='table'][data-narrow='blocks'] {
+        [data-slot='table-head-cell'][data-target] {
+          position: relative;
+        }
+
+        :is([data-slot='table-cell'], [data-slot='table-head-cell']) {
+          border: 0;
+        }
+
+        [data-slot='table-cell']:has(> [data-slot='data-table-select']) {
+          padding-inline: var(--cw-cell) 0;
+
+          ~ [data-row-header] {
+            padding-inline-start: 0;
+          }
+        }
+
+        /* Each row is a block here, so its edge can have the mark of all its lines. */
+        [data-slot='table-row'][data-selected]::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          border-inline-start: calc(var(--cw-cell) / 2) solid var(--_block, var(--cw-rev-accent));
+          content: '';
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='data-table'] {
+        [data-slot='table-row'][data-current] > [data-frozen] {
+          background: Highlight;
+        }
+
+        [data-slot='table-row'][data-current] [data-slot='checkbox-box'] {
+          outline: 1px solid HighlightText;
+        }
+
+        [data-slot='table-head-cell'][data-target]::before {
+          background: Highlight;
+        }
+
+        tr:is(:focus-visible, [data-look='focus'])::after {
+          outline: 3px solid var(--ui-color-focus);
+        }
+      }
+
+      [data-slot='data-table-resizer']:is(:hover, [data-look='hover'], [data-look='active'], [data-dragging]) {
+        background: Highlight;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

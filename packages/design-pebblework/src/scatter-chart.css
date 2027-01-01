@@ -1,0 +1,55 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='scatter-point'] {
+      /* The chosen one lies on a lime stone with a clear edge. */
+      &[data-selected] {
+        z-index: 1;
+
+        &::before {
+          position: absolute;
+          margin: -14px;
+          padding: 11px;
+          border: 3px solid var(--ui-color-text);
+          border-radius: 50%;
+          background: var(--pb-lime);
+          content: '';
+        }
+
+        > * {
+          position: relative;
+        }
+      }
+    }
+
+    [data-slot='scatter-point-shape'] {
+      overflow: visible;
+      inline-size: 13px;
+      block-size: 13px;
+      fill: var(--ui-category-line);
+      fill-opacity: 0.85;
+      stroke: var(--pb-ground, var(--ui-color-canvas));
+      stroke-width: 1.5px;
+      paint-order: stroke;
+    }
+
+    [data-slot='scatter-cloud'] {
+      opacity: 0.6;
+      stroke: var(--ui-category-line);
+      stroke-linecap: round;
+      stroke-width: 6px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='scatter-point-shape'] {
+        fill: CanvasText;
+        stroke: Canvas;
+      }
+
+      [data-slot='scatter-cloud'] {
+        stroke: CanvasText;
+      }
+    }
+  }
+}
