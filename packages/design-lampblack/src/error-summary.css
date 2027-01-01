@@ -12,7 +12,8 @@
     }
 
     [data-slot='error-summary-list'] {
-      gap: 4px;
+      /* A link every 24 px, or a finger hits the one beside it. */
+      gap: max(4px, 24px - var(--ui-leading-ui-md));
       margin-block-start: 4px;
     }
 

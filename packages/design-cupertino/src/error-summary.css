@@ -14,7 +14,8 @@
     }
 
     [data-slot='error-summary-list'] {
-      gap: 3px;
+      /* A link every 24 px, or a finger hits the one beside it. */
+      gap: calc(24px - var(--ui-leading-ui-md));
       margin-block-start: 3px;
       font-size: var(--ui-text-ui-md);
       line-height: var(--ui-leading-ui-md);
