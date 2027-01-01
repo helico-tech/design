@@ -139,9 +139,10 @@ export function ScatterChart({
       {(plot) =>
         plot.series.map((one) => {
           const own = points.filter((point) => seriesOf(point) === one.id);
+          const cloud = own.length > mostShapes;
           return (
             <SeriesMarks key={one.id} plot={plot} series={one}>
-              {own.length > mostShapes ? (
+              {cloud ? (
                 <PlotLines plot={plot}>
                   {/* A line of no length with round ends is a dot, and all of them are one element. */}
                   <path
@@ -153,18 +154,17 @@ export function ScatterChart({
                     data-slot="scatter-cloud"
                   />
                 </PlotLines>
-              ) : (
-                own.map((point) => (
-                  <span
-                    key={point.id}
-                    data-slot="scatter-point"
-                    data-selected={point.id === selected ? '' : undefined}
-                    style={boxStyle(plot, { left: plot.x.at(point.x), top: plot.y.at(point.y), width: 0, height: 0 })}
-                  >
-                    <SeriesShape color={one.color} slot="scatter-point-shape" />
-                  </span>
-                ))
-              )}
+              ) : null}
+              {(cloud ? own.filter(({ id }) => id === selected) : own).map((point) => (
+                <span
+                  key={point.id}
+                  data-slot="scatter-point"
+                  data-selected={point.id === selected ? '' : undefined}
+                  style={boxStyle(plot, { left: plot.x.at(point.x), top: plot.y.at(point.y), width: 0, height: 0 })}
+                >
+                  <SeriesShape color={one.color} slot="scatter-point-shape" />
+                </span>
+              ))}
             </SeriesMarks>
           );
         })

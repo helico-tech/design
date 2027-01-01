@@ -57,7 +57,7 @@ export function Heatmap({
 }: HeatmapProps): React.ReactElement {
   const { strings } = useDesign();
   const locale = useLocale();
-  const extent = extentOf(...values.slice(0, rows.length));
+  const extent = extentOf(...values.slice(0, rows.length).map((row) => row.slice(0, columns.length)));
   const [low, high] = extent ?? [0, 1];
   const range = { min: ownMin ?? low, max: ownMax ?? high, middle };
   const edges = stepEdges(scale, range);
