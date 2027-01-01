@@ -1,8 +1,251 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Small rings with a hair between them. Iris is only for where people are. */
     [data-slot='steps'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    /* On a phone it says where people are, and the rings below it need no words. */
+    [data-slot='steps-summary'] {
+      margin-block-end: 6px;
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='steps-list'] {
+      gap: 2px;
+
+      [data-layout='list'] > & {
+        gap: 1px;
+      }
+    }
+
+    [data-slot='steps-item'] {
+      display: flex;
+      align-items: center;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+
+      [data-layout='line'] > * > &:not(:last-child)::after,
+      [data-layout='numbers'] > * > &:not(:last-child)::after {
+        flex: none;
+        inline-size: 12px;
+        block-size: 1px;
+        background: var(--ui-color-border-control);
+        content: '';
+
+        @media (forced-colors: active) {
+          background: CanvasText;
+          forced-color-adjust: none;
+        }
+      }
+
+      [data-orientation='vertical'] > * > & {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      /* Below the middle of the ring. */
+      [data-orientation='vertical']:not([data-layout='list']) > * > &:not(:last-child)::after {
+        inline-size: 1px;
+        block-size: 10px;
+        margin-inline-start: 14px;
+      }
+    }
+
+    [data-slot='steps-step'] {
+      gap: 7px;
+      min-block-size: max(28px, var(--ui-target-size));
+      padding-inline: 4px 9px;
+      border-radius: 14px;
+      color: var(--ui-color-text-secondary);
+      text-align: start;
+      text-decoration: none;
+      outline: none;
+
+      &:is(a, button) {
+        cursor: pointer;
+      }
+
+      [data-layout='list'] > * > * > & {
+        min-block-size: max(var(--ui-row-md), var(--ui-target-size));
+        border-radius: var(--ui-radius-md);
+      }
+
+      &[data-complete] {
+        color: var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      [data-layout='list'] > * > * > &[data-selected] {
+        background: var(--ui-color-selected);
+      }
+
+      &:is(a, button):is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(a, button):active {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      &[data-invalid] {
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+
+        @media (forced-colors: active) {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='steps-number'] {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      inline-size: 20px;
+      block-size: 20px;
+      border: 1px solid var(--ui-color-border-control);
+      border-radius: 50%;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      line-height: 1;
+
+      /* A check in the place of the number. */
+      [data-complete] > & {
+        border-color: transparent;
+        background: var(--lb-fill-active);
+        color: var(--ui-color-text);
+        font-size: 0;
+
+        &::before {
+          inline-size: 12px;
+          block-size: 12px;
+          background: currentColor;
+          clip-path: polygon(12% 50%, 23% 39%, 41% 57%, 77% 21%, 88% 32%, 41% 79%);
+          content: '';
+        }
+      }
+
+      [data-selected] > & {
+        border-color: transparent;
+        background: var(--ui-color-accent);
+        color: var(--ui-color-on-accent);
+      }
+
+      /* Another sign as well as another colour. */
+      [data-invalid] > & {
+        border-color: transparent;
+        background: var(--ui-color-danger);
+        color: var(--ui-color-on-danger);
+        font-size: 0;
+
+        &::before {
+          inline-size: auto;
+          block-size: auto;
+          background: none;
+          clip-path: none;
+          font-size: var(--ui-text-ui-sm);
+          font-weight: var(--ui-weight-strong);
+          content: '!';
+        }
+      }
+
+      [data-disabled] > & {
+        border: 1px dashed var(--ui-color-border);
+        background: none;
+        color: inherit;
+      }
+
+      @media (forced-colors: active) {
+        border-color: currentColor;
+
+        [data-complete] > &::before {
+          background: CanvasText;
+          forced-color-adjust: none;
+        }
+
+        [data-selected] > & {
+          border-color: Highlight;
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        [data-selected][data-complete] > &::before {
+          background: HighlightText;
+        }
+
+        [data-invalid] > &::before {
+          background: none;
+        }
+      }
+    }
+
+    /* Only the name of the open one shows, and a screen reader has them all. */
+    [data-slot='steps-label'] {
+      min-inline-size: 0;
+
+      [data-layout='numbers'] > * > * > :not([data-selected]) > & {
+        position: absolute;
+        overflow: hidden;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        block-size: 1px;
+        white-space: nowrap;
+      }
+
+      @media (width <= 40rem) {
+        [data-orientation='horizontal'] > * > * > * > & {
+          position: absolute;
+          overflow: hidden;
+          clip-path: inset(50%);
+          inline-size: 1px;
+          block-size: 1px;
+          white-space: nowrap;
+        }
+      }
+    }
+
+    [data-layout='numbers'] [data-slot='steps-step']:not([data-selected]) {
+      position: relative;
+      padding-inline-end: 4px;
+    }
+
+    @media (width <= 40rem) {
+      [data-orientation='horizontal'] > [data-slot='steps-list'] [data-slot='steps-step'] {
+        position: relative;
+        padding-inline-end: 4px;
+      }
+    }
+
+    /* The grounds are gone here, so the one under the pointer gets an edge. */
+    @media (forced-colors: active) {
+      [data-slot='steps-step']:is(a, button):is(:hover, [data-look='hover']):not(:focus-visible, [data-look='focus']) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
     }
   }
 }

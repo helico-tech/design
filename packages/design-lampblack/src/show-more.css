@@ -1,8 +1,75 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='show-more'] {
+      color: var(--ui-color-text);
+
+      /* Text can stop in the middle of a line there, so it fades away. */
+      &:is([data-unit='height'], [data-rich]):not([data-open]):has(> [data-slot='show-more-trigger'])
+        > [data-slot='show-more-preview'] {
+        mask-image: linear-gradient(#000 calc(100% - min(28px, 40%)), transparent);
+      }
+
+      &[data-unit='lines'] > [data-slot='show-more-preview'] {
+        overflow-wrap: anywhere;
+      }
+
+      &[data-unit='items'] :is([data-slot='show-more-preview'], [data-slot='show-more-content']) {
+        display: grid;
+        gap: 4px;
+      }
+
+      &[data-unit='items'][data-open] > [data-slot='show-more-panel'] {
+        margin-block-start: 4px;
+      }
+    }
+
+    /* @unstyled show-more-expand: the button has its letters */
+    /* @unstyled show-more-collapse: the button has its letters */
+
+    /* A word to press, with its ground outside the line of the text. */
+    [data-slot='show-more-trigger'] {
+      position: relative;
+      margin: 2px -8px;
+      padding: 3px 8px;
+      border-radius: var(--lb-radius-control);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+      cursor: pointer;
+      outline: none;
+
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2) 0;
+        content: '';
+      }
+
+      &:hover {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:active {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='show-more-panel'] {
+      block-size: var(--collapsible-panel-height);
+      overflow: clip;
+      overflow-clip-margin: 4px;
+      transition: block-size var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        block-size: 0;
+      }
     }
   }
 }
