@@ -210,10 +210,14 @@ describe.each(designs)('DataTable in $id', (design) => {
         for (let text = words.nextNode(); text; text = words.nextNode()) {
           const index = (text.textContent ?? '').indexOf('.');
           if (index === -1) continue;
-          const range = document.createRange();
-          range.setStart(text, index);
-          range.setEnd(text, index + 1);
-          return range.getBoundingClientRect().left;
+          // WebKit gives the place of a range in whole pixels, so an element stands before the point for a moment.
+          const mark = document.createElement('span');
+          mark.style.display = 'inline-block';
+          (text as Text).splitText(index).before(mark);
+          const { left } = mark.getBoundingClientRect();
+          mark.remove();
+          cell.normalize();
+          return left;
         }
         return Number.NaN;
       });
