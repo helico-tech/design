@@ -1,8 +1,98 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* @unstyled show-more-panel: it goes on where the words above it end */
+    /* @unstyled show-more-content: it goes on where the words above it end */
+    /* A drawing that is too long for its sheet has a break line, and so has a text that is cut. */
+    [data-slot='show-more-preview'] {
+      [data-unit='height'] > & {
+        max-block-size: round(down, calc(1px * var(--ui-preview-height, 96)), var(--ui-leading-ui-md));
+      }
+    }
+
     [data-slot='show-more'] {
+      --_line: var(--rp-line-field);
+    }
+
+    [data-slot='show-more-trigger'] {
+      position: relative;
+      display: flex;
+      align-items: center;
+      inline-size: 100%;
+      min-block-size: max(28px, var(--ui-target-size));
+      color: var(--ui-color-link);
+      cursor: pointer;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      outline: none;
+
+      /* Two strokes up and down, and the thin line goes on to the edge. */
+      :is([data-unit='height'], [data-unit='lines']) > &:not([data-panel-open])::before {
+        flex: none;
+        order: 1;
+        inline-size: 30px;
+        block-size: 15px;
+        margin-inline-start: var(--ui-space-md);
+        background: var(--_line);
+        clip-path: polygon(
+          0 7px,
+          14px 7px,
+          17px 0,
+          22px 12.5px,
+          24px 7px,
+          30px 7px,
+          30px 8px,
+          24.7px 8px,
+          22px 15px,
+          17px 2.6px,
+          14.7px 8px,
+          0 8px
+        );
+        content: '';
+      }
+
+      :is([data-unit='height'], [data-unit='lines']) > &::after {
+        flex: 1;
+        order: 2;
+        border-block-start: 1px solid var(--_line);
+        content: '';
+      }
+
+      /* Nothing is cut: one line, as at the foot of a list. */
+      &[data-panel-open]::after {
+        margin-inline-start: var(--ui-space-md);
+      }
+
+      /* Things have an end of their own. */
+      [data-unit='items'] > & {
+        inline-size: fit-content;
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      @media (forced-colors: active) {
+        &::before {
+          background: CanvasText;
+          forced-color-adjust: none;
+        }
+      }
+    }
+
+    /* As a link: under the pointer the line is thicker. */
+    [data-slot='show-more-expand'],
+    [data-slot='show-more-collapse'] {
+      text-decoration: underline 1px;
+      text-underline-offset: 3px;
+
+      :is(:hover, [data-look='hover']) > & {
+        text-decoration-thickness: 2px;
+      }
     }
   }
 }

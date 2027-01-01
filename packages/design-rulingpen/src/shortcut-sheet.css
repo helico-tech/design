@@ -1,8 +1,70 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* @unstyled shortcut-sheet-search: a field as every other one */
+    /* @unstyled shortcut-sheet-list: its rows have the lines */
+    /* A table on a drawing: names in small capitals, ruled rows, and the keys at the end. */
     [data-slot='shortcut-sheet'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-lg);
+    }
+
+    [data-slot='shortcut-sheet-group'] {
+      border-block-end: 1px solid var(--ui-color-border-control);
+    }
+
+    [data-slot='shortcut-sheet-title'] {
+      padding-block-end: 5px;
+      border-block-end: 1px solid var(--ui-color-border-control);
+      color: var(--ui-color-text-secondary);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking-capitals);
+      line-height: 16px;
+      text-transform: uppercase;
+    }
+
+    [data-slot='shortcut-sheet-row'] {
+      gap: 4px var(--ui-space-lg);
+      min-block-size: var(--ui-row-md);
+      padding-block: 4px;
+
+      + [data-slot='shortcut-sheet-row'] {
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+    }
+
+    [data-slot='shortcut-sheet-name'] {
+      min-inline-size: 0;
+    }
+
+    [data-slot='shortcut-sheet-keys'] {
+      display: inline-flex;
+      flex: none;
+      gap: 3px;
+      align-items: center;
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    /* Each key is a small square cap, as every key. */
+    [data-slot='shortcut-sheet-key'] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 20px;
+      block-size: 20px;
+      padding-inline: 4px;
+      border: 1px solid var(--rp-line-field);
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='shortcut-sheet-empty'] {
+      display: block;
+      color: var(--ui-color-text-secondary);
     }
   }
 }
