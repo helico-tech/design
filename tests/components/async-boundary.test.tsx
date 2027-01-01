@@ -1,0 +1,76 @@
+import { AsyncBoundary, type AsyncStatus, TextField } from '@helico-tech/ui';
+import { describe, expect, test, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { designs } from '../support/designs';
+import { renderAgainIn, renderIn, slot } from '../support/render';
+import { takeConsoleMessages } from '../support/setup';
+
+function Crossing({ read }: { read: () => string }): React.ReactElement {
+  return <p>{read()}</p>;
+}
+
+describe.each(designs)('AsyncBoundary in $id', (design) => {
+  test('keeps an existing field and its focus while refreshing, then describes stale data', async () => {
+    await page.viewport(320, 620);
+    const view = (status: AsyncStatus): React.ReactElement => (
+      <AsyncBoundary status={status} delay={0} updatedAt={new Date('2026-10-25T10:00:00Z')}>
+        <TextField aria-label="Notes" />
+      </AsyncBoundary>
+    );
+    const screen = await renderAgainIn(design, view('ready'), { direction: 'rtl' });
+    const input = screen.getByRole('textbox');
+    await input.click();
+    await userEvent.keyboard('Deck');
+    await screen.rerender(view('refreshing'));
+    await expect.element(input).toHaveFocus();
+    await expect.element(input).toHaveValue('Deck');
+    expect(slot('async-boundary-content').getAttribute('aria-busy')).toBe('true');
+    expect(screen.getByRole('status').element().textContent).toBe('Loading');
+    await screen.rerender(view('stale'));
+    expect(slot('async-boundary-updated').getAttribute('datetime')).toBe('2026-10-25T10:00:00.000Z');
+  });
+
+  test('catches a render failure and tries the child again on retry', async () => {
+    let bad = true;
+    const failure = new Error('The crossing could not be calculated');
+    const onError = vi.fn();
+    const screen = await renderIn(
+      design,
+      <AsyncBoundary
+        onError={onError}
+        onRetry={() => {
+          bad = false;
+        }}
+      >
+        <Crossing
+          read={() => {
+            if (bad) throw failure;
+            return 'Crossing confirmed';
+          }}
+        />
+      </AsyncBoundary>,
+    );
+    expect(onError).toHaveBeenCalledOnce();
+    expect(onError.mock.calls[0]?.[0]).toBe(failure);
+    expect(takeConsoleMessages().join(' ')).toContain('Crossing');
+    await screen.getByRole('button', { name: 'Try again' }).click();
+    await expect.element(screen.getByText('Crossing confirmed')).toBeVisible();
+  });
+
+  test('waits for the loader, and can retry a request failure by keyboard', async () => {
+    const retry = vi.fn();
+    const view = (status: AsyncStatus): React.ReactElement => (
+      <AsyncBoundary status={status} onRetry={retry} delay={300} />
+    );
+    const screen = await renderAgainIn(design, view('loading'));
+    expect(document.querySelector('[data-slot="async-boundary-skeleton"]')).toBeNull();
+    await expect.poll(() => document.querySelector('[data-slot="async-boundary-skeleton"]') !== null).toBe(true);
+    await screen.rerender(view('error'));
+    const button = screen.getByRole('button', { name: 'Try again' });
+    (button.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(retry).toHaveBeenCalledOnce();
+    await screen.rerender(view('empty'));
+    await expect.element(screen.getByText('Nothing here yet', { exact: true }).last()).toBeVisible();
+  });
+});

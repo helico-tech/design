@@ -119,6 +119,32 @@
       "states": []
     },
     {
+      "name": "async-boundary",
+      "slots": [
+        "async-boundary",
+        "async-boundary-content",
+        "async-boundary-skeleton",
+        "async-boundary-empty",
+        "async-boundary-error",
+        "async-boundary-refreshing",
+        "async-boundary-stale",
+        "async-boundary-updated"
+      ],
+      "axes": {
+        "status": [
+          "ready",
+          "loading",
+          "refreshing",
+          "empty",
+          "error",
+          "stale"
+        ]
+      },
+      "states": [
+        "loading"
+      ]
+    },
+    {
       "name": "avatar",
       "slots": [
         "avatar",
@@ -1832,6 +1858,38 @@
       ]
     },
     {
+      "name": "overflow-list",
+      "structural": [
+        "overflow-list-name",
+        "overflow-list-probe"
+      ],
+      "slots": [
+        "overflow-list",
+        "overflow-list-item",
+        "overflow-list-content",
+        "overflow-list-name",
+        "overflow-list-more",
+        "overflow-list-count",
+        "overflow-list-probe",
+        "overflow-list-popup"
+      ],
+      "axes": {
+        "from": [
+          "end",
+          "start"
+        ]
+      },
+      "states": [
+        "open"
+      ],
+      "attributes": {
+        "offstage": []
+      },
+      "optional": [
+        "offstage"
+      ]
+    },
+    {
       "name": "pagination",
       "structural": [
         "pagination-list"
@@ -2297,6 +2355,49 @@
       },
       "optional": [
         "labelled"
+      ]
+    },
+    {
+      "name": "shortcut-sheet",
+      "slots": [
+        "shortcut-sheet",
+        "shortcut-sheet-search",
+        "shortcut-sheet-group",
+        "shortcut-sheet-title",
+        "shortcut-sheet-list",
+        "shortcut-sheet-row",
+        "shortcut-sheet-name",
+        "shortcut-sheet-keys",
+        "shortcut-sheet-key",
+        "shortcut-sheet-empty"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
+      "name": "show-more",
+      "structural": [
+        "show-more-measure"
+      ],
+      "slots": [
+        "show-more",
+        "show-more-preview",
+        "show-more-measure",
+        "show-more-trigger",
+        "show-more-expand",
+        "show-more-collapse",
+        "show-more-panel",
+        "show-more-content"
+      ],
+      "axes": {
+        "unit": [
+          "height",
+          "lines",
+          "items"
+        ]
+      },
+      "states": [
+        "open"
       ]
     },
     {
