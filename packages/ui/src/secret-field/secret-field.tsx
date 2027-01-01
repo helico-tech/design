@@ -6,7 +6,7 @@ import { useDisabled } from '../core/disabled-context';
 import { fill } from '../core/locale';
 import { CopyButton } from '../copy-button/copy-button';
 import { useDesign } from '../design/provider';
-import { FieldContext } from '../field/field-context';
+import { useFieldControl } from '../field/field-context';
 import { FieldFrame, type FieldFrameOptions } from '../field-frame/field-frame';
 import { useDescribedBy } from '../field-frame/input-group-context';
 import { IconButton } from '../icon-button/icon-button';
@@ -31,7 +31,8 @@ export interface SecretFieldProps
     Omit<FieldFrameOptions, 'invalid' | 'readOnly'> {
   /**
    * The secret, or a function that gets it when people ask to see or copy it. With a function the browser does not have it
-   * before that, and nobody finds it in the code of the page.
+   * before that, and nobody finds it in the code of the page. Keep the function the same as long as the secret is: another
+   * one is another secret, and the field hides what it showed (`useCallback`).
    */
   value: string | (() => Promise<string> | string);
   /** A button that copies it, also while it is hidden. */
@@ -50,7 +51,7 @@ const dots = '•'.repeat(12);
 
 /**
  * A token or key that the app gives to people: hidden until they ask. They can copy it without showing it. It sends nothing
- * with a form, so a `Field` around it has no `name`. To let people type a password use `PasswordField`.
+ * with a form, also when the `Field` around it has a `name`. To let people type a password use `PasswordField`.
  */
 export function SecretField({
   value,
@@ -68,45 +69,77 @@ export function SecretField({
   ...props
 }: SecretFieldProps): React.ReactElement {
   const { strings } = useDesign();
-  const field = React.useContext(FieldContext);
+  const field = useFieldControl('text', undefined, false);
   const blocked = useDisabled(disabled || field?.disabled);
   const hiddenId = React.useId();
   const describedBy = useDescribedBy(ownDescribedBy, hiddenId);
   const [input, setInput] = React.useState<HTMLInputElement | null>(null);
-  const [isShown, setShown] = React.useState(false);
-  /** What the function gave. It goes away together with the sight of it. */
-  const [known, setKnown] = React.useState('');
+  /** The secret while people see it, and `null` when it is hidden. */
+  const [shown, setShown] = React.useState<string | null>(null);
+  const isShown = shown !== null;
   const [busy, setBusy] = React.useState<'renew' | 'show' | null>(null);
   const [error, setError] = React.useState('');
   const [said, setSaid] = React.useState('');
   const name = field?.name ?? props['aria-label'] ?? strings.secret;
 
-  const hide = (): void => {
-    setShown(false);
-    setKnown('');
-  };
-  /** One thing at a time. */
-  const wait = async (what: 'renew' | 'show', work: () => Promise<void> | void, failed: string): Promise<void> => {
+  // People asked to see one secret. Another one is hidden from its first picture on.
+  const [last, setLast] = React.useState({ value });
+  if (last.value !== value) {
+    setLast({ value });
+    setShown(null);
+    setError('');
+    if (isShown) setSaid(fill(strings.concealed, { name }));
+    // To renew often gives a new value before it is done.
+    if (busy === 'show') setBusy(null);
+  }
+  /** Goes up with each other secret, so that an answer about an old one is known. */
+  const turn = React.useRef(0);
+  React.useLayoutEffect(
+    () => () => {
+      turn.current += 1;
+    },
+    [value],
+  );
+
+  const begin = (what: 'renew' | 'show'): void => {
     setError('');
     setSaid('');
     setBusy(what);
+  };
+  // The words of a server are not for people. The app can log them where it asks.
+  const show = async (): Promise<void> => {
+    const own = turn.current;
+    begin('show');
     try {
-      await work();
+      const secret = typeof value === 'function' ? await value() : value;
+      if (own !== turn.current) return;
+      setShown(secret);
+      setSaid(fill(strings.revealed, { name }));
     } catch {
-      // The words of a server are not for people. The app can log them where it asks.
-      setError(failed);
+      if (own !== turn.current) return;
+      setError(strings.loadFailed);
     }
     setBusy(null);
   };
-  const show = async (): Promise<void> => {
-    if (typeof value === 'function') setKnown(await value());
-    setShown(true);
-    setSaid(fill(strings.revealed, { name }));
-  };
   const renew = async (): Promise<void> => {
-    await onRotate?.();
-    hide();
-    setSaid(fill(strings.renewed, { name }));
+    begin('renew');
+    try {
+      await onRotate?.();
+      // The function can be the same one, and give another secret from now on.
+      turn.current += 1;
+      setShown(null);
+      setSaid(fill(strings.renewed, { name }));
+    } catch {
+      setError(strings.renewFailed);
+    }
+    setBusy(null);
+  };
+  /** Nothing goes to the clipboard when it is an old one by the time that it comes. */
+  const copied = async (): Promise<string> => {
+    const own = turn.current;
+    const secret = typeof value === 'function' ? await value() : value;
+    if (own !== turn.current) throw new Error('This secret was replaced while it was on its way.');
+    return secret;
   };
 
   return (
@@ -128,7 +161,9 @@ export function SecretField({
             readOnly
             disabled={blocked}
             aria-describedby={describedBy}
-            value={isShown ? (typeof value === 'string' ? value : known) : dots}
+            value={shown ?? dots}
+            // A `Field` with a name would give it to the input, and the form would send it.
+            render={(inputProps) => <input {...inputProps} name={undefined} />}
           />
         </FieldFrame>
         <InputGroupAddon>
@@ -139,14 +174,14 @@ export function SecretField({
             disabled={blocked || busy !== null}
             onClick={() => {
               if (isShown) {
-                hide();
+                setShown(null);
                 setSaid(fill(strings.concealed, { name }));
-              } else void wait('show', show, strings.loadFailed);
+              } else void show();
             }}
           />
           {copyable ? (
             <CopyButton
-              value={isShown && known ? known : value}
+              value={shown ?? (typeof value === 'string' ? value : copied)}
               label={fill(strings.copyName, { name })}
               disabled={blocked || busy === 'renew'}
               onCopy={onCopy}
@@ -158,7 +193,7 @@ export function SecretField({
               icon={<Icon name="renew" />}
               loading={busy === 'renew'}
               disabled={blocked || busy !== null}
-              onClick={() => void wait('renew', renew, strings.renewFailed)}
+              onClick={() => void renew()}
             />
           ) : null}
         </InputGroupAddon>
