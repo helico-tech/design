@@ -3,7 +3,7 @@ import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import { holdFrames, pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
 
 const fields: FilterBarProps['fields'] = [
   {
@@ -39,6 +39,27 @@ describe.each(designs)('FilterBar in $id', (design) => {
     await userEvent.keyboard('{Enter}');
     expect(onValueChange).toHaveBeenLastCalledWith([{ field: 'name', test: 'contains', values: ['Duin'] }]);
     expect(slot('filter-bar-value').textContent).toBe('Duin');
+  });
+
+  test('has all that people type right after they choose a field, before the browser has drawn a frame', async () => {
+    const onValueChange = vi.fn();
+    const screen = await renderIn(design, <FilterBar fields={fields} onValueChange={onValueChange} />);
+    await screen.getByRole('button', { name: 'Filter', exact: true }).click();
+    const item = screen.getByRole('menuitem', { name: 'Status' });
+    await expect.element(item).toBeVisible();
+    await settle();
+    const release = holdFrames();
+    try {
+      (item.element() as HTMLElement).click();
+      await userEvent.keyboard('block');
+      expect((slot('combobox-input') as HTMLInputElement).value).toBe('block');
+    } finally {
+      release();
+    }
+    // The Escape is for the list of values, which lies over the button.
+    await userEvent.keyboard('{Enter}{Escape}');
+    await button('Apply').click();
+    expect(onValueChange).toHaveBeenLastCalledWith([{ field: 'status', test: 'is', values: ['blocked'] }]);
   });
 
   test('changes how a filter compares, and takes it away', async () => {

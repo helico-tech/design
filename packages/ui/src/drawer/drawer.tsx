@@ -1,11 +1,12 @@
 'use client';
 
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer';
-import * as React from 'react';
+import type * as React from 'react';
 import { Button, type ButtonProps } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
 import { hasContent } from '../core/has-content';
 import { ScrollPart } from '../core/scroll-part';
+import { useFirstFocus } from '../core/use-first-focus';
 import { usePhone } from '../core/use-phone';
 import { useDesign } from '../design/provider';
 import type { DialogProps } from '../dialog/dialog';
@@ -47,7 +48,8 @@ export function Drawer({
   finalFocus,
 }: DrawerProps): React.ReactElement {
   const { direction, portal, strings } = useDesign();
-  const popup = React.useRef<HTMLDivElement>(null);
+  // As in a dialog. Under a finger not a field, or the keyboard of the phone comes up at once.
+  const firstFocus = useFirstFocus(initialFocus);
   const isPhone = usePhone();
   const place = isPhone ? 'bottom' : side;
   const isAtRight = (place === 'end') === (direction === 'ltr');
@@ -74,9 +76,7 @@ export function Drawer({
               data-slot="drawer"
               data-side={place}
               data-size={size}
-              ref={popup}
-              // As in a dialog. Under a finger not a field, or the keyboard of the phone comes up at once.
-              initialFocus={initialFocus ?? ((type) => (type === 'touch' ? popup.current : true))}
+              {...firstFocus}
               finalFocus={finalFocus}
             >
               <LayerBoundary>

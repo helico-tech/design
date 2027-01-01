@@ -9,6 +9,7 @@ import { usePlatform } from '../core/key-caps';
 import { matchesKeys } from '../core/keys';
 import { foldOnce, searchIn } from '../core/match';
 import { useControlled } from '../core/use-controlled';
+import { useFirstFocus } from '../core/use-first-focus';
 import { useDesign } from '../design/provider';
 import { Icon } from '../icons/icon';
 import { layerProps } from '../layer/layer';
@@ -100,6 +101,7 @@ export function CommandPalette({
   const { portal, strings } = useDesign();
   const { platform } = usePlatform();
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange);
+  const firstFocus = useFirstFocus();
   const toggle = React.useEffectEvent((event: KeyboardEvent) => {
     if (!hotkey || event.defaultPrevented || !matchesKeys(event, hotkey, platform)) return;
     // The browser has these keys too, also while people hold them.
@@ -115,7 +117,12 @@ export function CommandPalette({
       <BaseDialog.Portal container={portal}>
         <BaseDialog.Backdrop {...layerProps('backdrop')} data-slot="command-palette-backdrop" />
         <BaseDialog.Viewport data-slot="command-palette-viewport">
-          <BaseDialog.Popup {...layerProps('modal')} data-slot="command-palette" aria-label={strings.commandPalette}>
+          <BaseDialog.Popup
+            {...layerProps('modal')}
+            data-slot="command-palette"
+            aria-label={strings.commandPalette}
+            {...firstFocus}
+          >
             <LayerBoundary>
               <Palette {...props} close={() => setOpen(false)} />
             </LayerBoundary>

@@ -7,6 +7,7 @@ import { LayerBoundary } from '../core/boundaries';
 import { useControlled } from '../core/use-controlled';
 import { ScrollPart } from '../core/scroll-part';
 import { layerProps } from '../layer/layer';
+import { useFirstFocus } from '../core/use-first-focus';
 import { useDesign } from '../design/provider';
 import { Field } from '../field/field';
 import { Icon } from '../icons/icon';
@@ -105,6 +106,7 @@ export function ConfirmDialog({
   let initialFocus: React.RefObject<HTMLElement | null> = confirmRef;
   if (requireTyping !== undefined) initialFocus = inputRef;
   else if (tone === 'danger') initialFocus = cancelRef;
+  const firstFocus = useFirstFocus(initialFocus);
 
   return (
     <AlertDialog.Root open={open} onOpenChange={(next) => changeOpen(next)}>
@@ -112,12 +114,7 @@ export function ConfirmDialog({
       <AlertDialog.Portal container={portal}>
         <AlertDialog.Backdrop {...layerProps('backdrop')} data-slot="confirm-dialog-backdrop" />
         <AlertDialog.Viewport data-slot="confirm-dialog-viewport">
-          <AlertDialog.Popup
-            {...layerProps('modal')}
-            data-slot="confirm-dialog"
-            data-tone={tone}
-            initialFocus={initialFocus}
-          >
+          <AlertDialog.Popup {...layerProps('modal')} data-slot="confirm-dialog" data-tone={tone} {...firstFocus}>
             <LayerBoundary>
               {icon ? (
                 <div data-slot="confirm-dialog-icon" aria-hidden="true">

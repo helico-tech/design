@@ -3,7 +3,7 @@ import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { renderIn, settle, slot, slots } from '../support/render';
+import { holdFrames, renderIn, settle, slot, slots } from '../support/render';
 
 const field = (): HTMLInputElement => slot('command-palette-input') as HTMLInputElement;
 const marked = (): string | null | undefined =>
@@ -35,6 +35,36 @@ describe.each(designs)('CommandPalette in $id', (design) => {
     await expect.poll(() => slots('command-palette').length).toBe(0);
     expect(onPrint).toHaveBeenCalledTimes(1);
     expect(onRun).toHaveBeenCalledWith(expect.objectContaining({ id: 'print' }));
+  });
+
+  test('has all that people type right after its keys, before the browser has drawn a frame', async () => {
+    const [onNew, onOther] = [vi.fn(), vi.fn()];
+    const screen = await renderIn(
+      design,
+      <>
+        <TextField aria-label="New task" />
+        <CommandPalette
+          commands={[
+            { id: 'today', label: 'Today', onSelect: onOther },
+            { id: 'settings', label: 'New window', onSelect: onOther },
+            { id: 'new', label: 'New list', onSelect: onNew },
+          ]}
+        />
+      </>,
+      { platform: 'other' },
+    );
+    const task = screen.getByRole('textbox', { name: 'New task' });
+    await task.click();
+    const release = holdFrames();
+    try {
+      await userEvent.keyboard('{Control>}k{/Control}new list{Enter}');
+      expect(onNew).toHaveBeenCalledTimes(1);
+    } finally {
+      release();
+    }
+    expect(onOther).not.toHaveBeenCalled();
+    await expect.element(task).toHaveValue('');
+    await expect.element(task).toHaveFocus();
   });
 
   test('opens from a button and with other keys, closes with them, and gives the focus back', async () => {
