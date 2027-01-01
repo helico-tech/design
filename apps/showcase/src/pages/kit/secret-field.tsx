@@ -5,6 +5,10 @@ import { PressOnce } from '../../kit/press';
 import { Scene } from '../../kit/scene';
 
 const token = 'not-a-real-token-4f9a1c';
+// Outside the components: another function is another secret, and the field would hide what it shows.
+const getToken = (): string => token;
+const neverComes = (): Promise<string> => new Promise(() => undefined);
+const refuses = (): Promise<string> => Promise.reject(new Error('No answer'));
 const states = ['rest', 'hover', 'focus', 'disabled'] as const;
 
 function Renewing(): React.ReactElement {
@@ -32,7 +36,7 @@ export default function SecretFieldKit(): React.ReactElement {
           <Stack>
             <Renewing />
             <Field label="Key of the harbour office">
-              <SecretField value={() => token} copyable={false} />
+              <SecretField value={getToken} copyable={false} />
             </Field>
           </Stack>
         </Specimen>
@@ -89,6 +93,6 @@ function Pressed({ value }: Pick<React.ComponentProps<typeof SecretField>, 'valu
 
 export const scenes = {
   shown: () => <Pressed value={token} />,
-  waiting: () => <Pressed value={() => new Promise(() => undefined)} />,
-  failed: () => <Pressed value={() => Promise.reject(new Error('No answer'))} />,
+  waiting: () => <Pressed value={neverComes} />,
+  failed: () => <Pressed value={refuses} />,
 };
