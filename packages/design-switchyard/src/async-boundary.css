@@ -51,12 +51,10 @@
       outline-offset: -1px;
     }
 
-    /* On the line above the content: it moves nothing, and covers no words. */
+    /* In a row of its own that is always there: it moves nothing, and covers no words. */
     [data-slot='async-boundary-refreshing'] {
-      position: absolute;
-      z-index: 2;
-      inset-block-end: calc(100% - 4px);
-      inset-inline-end: 0;
+      inline-size: fit-content;
+      margin-inline-start: auto;
       padding: 2px 8px;
       border-radius: var(--ui-radius-md);
       background: var(--ui-color-overlay);

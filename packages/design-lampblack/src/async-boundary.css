@@ -47,12 +47,10 @@
       }
     }
 
-    /* It lies over the end of the content, so that nothing moves when it comes and goes. */
+    /* In a row of its own that is always there: it moves nothing, and covers no words. */
     [data-slot='async-boundary-refreshing'] {
-      position: absolute;
-      z-index: 1;
-      inset-block-end: 0;
-      inset-inline-end: 0;
+      inline-size: fit-content;
+      margin-inline-start: auto;
       padding: 3px 9px;
       border: 1px solid var(--ui-color-border);
       border-radius: var(--ui-radius-full);

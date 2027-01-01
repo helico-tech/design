@@ -6,7 +6,7 @@ import { useDesign } from '../design/provider';
 import { Skeleton } from '../skeleton/skeleton';
 import type { asyncBoundarySpec } from './async-boundary.spec';
 
-export type AsyncStatus = (typeof asyncBoundarySpec.axes.status)[number];
+export type AsyncStatus = (typeof asyncBoundarySpec.attributes.status)[number];
 
 export interface AsyncBoundaryProps extends Omit<React.ComponentProps<'div'>, 'onError'> {
   /** Use `refreshing` with the last result as children while requesting a new one. `loading` is for the first load. */
