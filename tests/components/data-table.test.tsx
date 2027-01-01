@@ -495,6 +495,9 @@ describe.each(designs)('Choosing in a DataTable in $id', (design) => {
     await item.click();
     expect(onBlock).toHaveBeenLastCalledWith(few[2]!.id);
     await expect.poll(() => row(2)!.hasAttribute('data-popup-open')).toBe(false);
+    // The menu gives the focus back when it is gone, and only then the keys of people go on.
+    await expect.poll(() => slots('menu').length).toBe(0);
+    await expect.poll(() => document.activeElement).toBe(row(2));
     // The key for a menu gives the same event, on what has the focus.
     row(1)!.focus();
     const { left, top } = row(1)!.getBoundingClientRect();
