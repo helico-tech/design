@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { looksAtAllRows } from './check-designs.ts';
 import { rawColorInCode, rawColorInCss } from './colors.ts';
 import { flatten, parseCss } from './css-parse.ts';
 import { kitDir, pagesDir, root } from './paths.ts';
@@ -103,8 +104,11 @@ export function checkUi(designIds: readonly string[], specs: readonly ComponentS
   }
 
   const structure = 'packages/ui/src/structure.css';
-  for (const { selectors, declarations, atRules } of flatten(parseCss(read(structure)).rules)) {
+  for (const { selectors, declarations, atRules, line: start } of flatten(parseCss(read(structure)).rules)) {
     if (atRules.some((rule) => rule.startsWith('@keyframes'))) continue;
+    const wide = selectors.find((selector) => looksAtAllRows(selector));
+    if (wide)
+      problems.push(`${structure}:${start}: "${wide}" makes Chromium look at every row of a table when one comes`);
     const isPlaceholder = selectors.every((selector) => selector.endsWith('::placeholder'));
     for (const { property, value, line } of declarations) {
       if (isPlaceholder && placeholderLook.has(`${property}: ${value}`)) continue;

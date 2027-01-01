@@ -146,6 +146,75 @@ export function hasOnItsOwn(selector: string): boolean {
   return parts.some((part) => part.includes(':has(') && !/[[.#&]|^[a-z]|:scope/.test(without(/:(?:has|not)\(/, part)));
 }
 
+/** The parts of a selector between its combinators, each with the one in front of it. */
+function partsOf(selector: string): { combinator: string; text: string }[] {
+  const parts = [{ combinator: '', text: '' }];
+  let depth = 0;
+  for (const character of selector.trim().replaceAll(/\s*([>+~])\s*(?!=)/g, '$1')) {
+    if ('(['.includes(character)) depth += 1;
+    if (')]'.includes(character)) depth -= 1;
+    if (depth === 0 && /[\s>+~]/.test(character)) parts.push({ combinator: character, text: '' });
+    else parts.at(-1)!.text += character;
+  }
+  return parts;
+}
+
+/** What is between the brackets of these functions, one list for each time that one is there. */
+function listsIn(functions: RegExp, part: string): string[][] {
+  const lists: string[][] = [];
+  for (const match of part.matchAll(functions)) {
+    const start = match.index + match[0].length;
+    let end = start;
+    for (let depth = 1; end < part.length && depth > 0; end += 1) {
+      if (part[end] === '(') depth += 1;
+      if (part[end] === ')') depth -= 1;
+    }
+    lists.push(splitList(part.slice(start, end - 1)));
+  }
+  return lists;
+}
+
+/**
+ * Whether every element of this part has something by which a browser finds it: an attribute, and for `tags` also a name. Not
+ * `div`, because the rows of a list are that too.
+ */
+function isNamed(part: string, tags: boolean): boolean {
+  const own = without(/:[\w-]+\(/, part);
+  if (/[[.#]|:scope|:root/.test(own) || (tags && /^(?!div\b)[a-z]/.test(own))) return true;
+  return listsIn(/:(?:is|where)\(/g, part).some((list) =>
+    list.every((one) => isNamed(partsOf(one).at(-1)!.text, tags)),
+  );
+}
+
+/** What is around a whole page, and so around its tables. */
+const holdsPage = /\[data-slot=['"]?app-shell(?:-(?:body|column|split|center|main|content))?['"]?\]|:scope/;
+/** The parts of the frame. They are there on every page, so the browser always has to know what the selector says. */
+const isOfFrame = /\[data-(?:slot=['"]?app-shell|region|part)\b/;
+
+/**
+ * Whether Chromium looks at every row of a table again when one comes or goes. That made each step of a table that people
+ * scroll ten times slower. Two forms do it. One is a `+` or `~` between two parts that no attribute names, such as `h2 + *`.
+ * The fence repairs `* + *` itself. The other is a part of the frame that asks for something anywhere in the page, such as
+ * `[data-slot='app-shell-main']:has([data-slot='table']) + footer`. As the last part, `:has()` is no problem: that element
+ * can set a `--_name`, and a part asks for it with `@container style(...)`.
+ */
+export function looksAtAllRows(selector: string, isInside = false): boolean {
+  const parts = partsOf(selector);
+  return parts.some(({ combinator, text }, index) => {
+    const before = parts[index - 1]?.text ?? '';
+    const isBeside = (combinator === '+' || combinator === '~') && before !== '' && (isInside || before !== '*');
+    if (isBeside && !isNamed(before, false) && !isNamed(text, true)) return true;
+    const asksPage =
+      index < parts.length - 1 &&
+      holdsPage.test(without(/:(?:has|not)\(/, text)) &&
+      listsIn(/:has\(/g, text).some((list) =>
+        list.some((one) => !/^[+>~]/.test(one) || partsOf(one).some((part) => part.combinator === ' ')),
+      );
+    if (asksPage && isOfFrame.test(parts.at(-1)!.text)) return true;
+    return listsIn(/:(?:is|where|not|has)\(/g, text).some((list) => list.some((one) => looksAtAllRows(one, true)));
+  });
+}
+
 interface DesignFile {
   name: string;
   css: CssFile;
@@ -199,9 +268,13 @@ function readUnstyled(spec: ComponentSpec, { name, css }: DesignFile, problems: 
 const usedPrivateVariables = (files: readonly DesignFile[]): Set<string> =>
   new Set(
     files.flatMap(({ rules }) =>
-      rules.flatMap(({ declarations }) =>
-        declarations.flatMap(({ value }) => [...value.matchAll(/var\(\s*(--_[\w-]+)/g)].map(([, name = '']) => name)),
-      ),
+      rules.flatMap(({ declarations, atRules }) => [
+        ...declarations.flatMap(({ value }) =>
+          [...value.matchAll(/var\(\s*(--_[\w-]+)/g)].map(([, name = '']) => name),
+        ),
+        // `@container style(--_name: 1)`
+        ...atRules.flatMap((rule) => [...rule.matchAll(/\bstyle\(\s*(--_[\w-]+)/g)].map(([, name = '']) => name)),
+      ]),
     ),
   );
 
@@ -287,6 +360,11 @@ function checkScope({ id }: DesignPackage, { name, css, rules }: DesignFile, pre
     const slow = selectors.find(hasOnItsOwn);
     if (slow)
       problems.push(`src/${name}:${line}: "${slow}" asks :has() of every element. Name the slot in front of it`);
+    const wide = selectors.find((selector) => looksAtAllRows(selector));
+    if (wide)
+      problems.push(
+        `src/${name}:${line}: "${wide}" makes Chromium look at every row of a table when one comes. See looksAtAllRows() for what to write`,
+      );
     const keyframes = atRules.find((rule) => rule.startsWith('@keyframes'));
     if (keyframes) {
       if (!keyframes.startsWith(`@keyframes ${prefix}-`)) {

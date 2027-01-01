@@ -419,8 +419,13 @@
       }
 
       /* What follows a title belongs to it. */
-      :where(h2, h3, h4) + &:is(p, ul, ol, dl, pre, blockquote, figure, table, aside, details, div, hr, img, h3, h4) {
+      :where(h2, h3, h4) + &:is(p, ul, ol, dl, pre, blockquote, figure, table, aside, details, hr, img, h3, h4) {
         margin-block-start: calc(var(--_l) / 2);
+      }
+
+      /* The rows of a `List` are such elements too, and with a `+` Chromium would look at all of them when one comes or goes. */
+      &:is(h3, h4):has(+ div) {
+        margin-block-end: calc(var(--_l) / 2);
       }
     }
 

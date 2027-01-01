@@ -407,12 +407,17 @@
         border-block-end: 1px solid var(--ui-color-separator);
       }
 
-      /* What follows a title belongs to it. */
-      &:is(h2 + *) {
+      /*
+       * What follows a title belongs to it. By name and not with a `*`: Chromium would look at every row of a table again when
+       * one comes or goes. What is not in the list has no space of its own, and keeps that of the title.
+       */
+      :where(h2)
+        + &:is(p, ul, ol, dl, pre, blockquote, figure, table, aside, details, hr, img, h1, h2, h3, h4, h5, h6) {
         margin-block-start: 14px;
       }
 
-      &:is(:is(h3, h4) + *) {
+      :where(h3, h4)
+        + &:is(p, ul, ol, dl, pre, blockquote, figure, table, aside, details, hr, img, h1, h2, h3, h4, h5, h6) {
         margin-block-start: 8px;
       }
     }
