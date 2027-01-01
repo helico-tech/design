@@ -2,7 +2,296 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* `[1] Route ── [2] Travelers`: numbers between drawn brackets, with the line of the way between them. */
     [data-slot='steps'] {
+      --_row: max(var(--cw-nav-row), var(--ui-target-size));
+    }
+
+    [data-slot='steps-summary'] {
+      margin-block-end: var(--cw-half);
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='steps-list'] {
+      row-gap: var(--cw-half);
+
+      [data-orientation='vertical'] > & {
+        row-gap: 0;
+      }
+    }
+
+    [data-slot='steps-item'] {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      min-inline-size: 0;
+
+      /* The way to the next one: dots until this step is done. */
+      &:not(:last-child)::after {
+        flex: none;
+        align-self: flex-start;
+        inline-size: calc(2 * var(--cw-cell));
+        margin-block-start: calc(var(--_row) / 2 - 0.5px);
+        border-block-start: 1px dotted var(--ui-color-border);
+        content: '';
+      }
+
+      &:has(> [data-complete])::after {
+        border-block-start: 1px solid var(--ui-color-text);
+      }
+
+      [data-orientation='vertical'] > * > & {
+        display: block;
+
+        /* In the middle of the number, from one pair of brackets to the next. */
+        &:not(:last-child)::after {
+          position: absolute;
+          z-index: 1;
+          inset-block: calc(var(--_row) / 2 + 9px) calc(var(--_row) / -2 + 9px);
+          align-self: auto;
+          inset-inline-start: calc(2.5 * var(--cw-cell) - 0.5px);
+          inline-size: 0;
+          margin: 0;
+          border-block-start: 0;
+          border-inline-start: 1px dotted var(--ui-color-border);
+        }
+
+        &:not(:last-child):has(> [data-complete])::after {
+          border-block-start: 0;
+          border-inline-start: 1px solid var(--ui-color-text);
+        }
+      }
+    }
+
+    [data-slot='steps-step'] {
+      --_line: var(--ui-color-border-control);
+
+      position: relative;
+      gap: var(--cw-cell);
+      align-items: flex-start;
+      min-block-size: var(--_row);
+      padding: calc((var(--_row) - var(--cw-line)) / 2) var(--cw-cell);
+      outline: none;
+      text-align: start;
+
+      [data-orientation='vertical'] > * > * > & {
+        inline-size: 100%;
+      }
+
+      &:is(a, button) {
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']) {
+          --_line: var(--ui-color-text);
+
+          background: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          background: var(--ui-color-active);
+        }
+      }
+
+      &[data-complete] {
+        --_line: var(--ui-color-success-text);
+      }
+
+      &[data-invalid] {
+        --_line: var(--ui-color-danger-text);
+
+        color: var(--ui-color-danger-text);
+      }
+
+      /* You are here: reverse video, with the number on amber. */
+      &[data-selected] {
+        --_line: var(--ui-color-accent);
+
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+        font-weight: var(--ui-weight-strong);
+
+        &[data-invalid] {
+          color: var(--cw-rev-danger);
+        }
+      }
+
+      &[data-disabled] {
+        --_line: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 2;
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='steps-number'] {
+      position: relative;
+      flex: none;
+      min-inline-size: calc(3 * var(--cw-cell));
+      padding-inline: var(--cw-cell);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+
+      &::before,
+      &::after {
+        position: absolute;
+        box-sizing: border-box;
+        inset-block: calc(var(--cw-line) / 2 - 8.5px);
+        inline-size: 4px;
+        border: 1px solid var(--_line);
+        content: '';
+      }
+
+      &::before {
+        inset-inline-start: 1px;
+        border-inline-end: 0;
+      }
+
+      &::after {
+        inset-inline-end: 1px;
+        border-inline-start: 0;
+      }
+
+      /* Done: a tick in the place of the number, as in a box that is ticked. */
+      [data-complete] > & {
+        color: transparent;
+
+        &::before {
+          inset-inline: 1px;
+          inline-size: auto;
+          border: 0;
+          background: var(--_line);
+          clip-path: polygon(14% 52%, 24% 42%, 42% 60%, 76% 22%, 86% 32%, 42% 80%);
+        }
+
+        &::after {
+          inset-inline: 1px;
+          inline-size: auto;
+          border: 1px solid var(--_line);
+        }
+      }
+
+      /* Wrong: the colour fills the brackets. */
+      [data-invalid] > & {
+        background: linear-gradient(var(--ui-color-danger) 0 0) center / calc(100% - 2px) 17px no-repeat;
+        color: var(--ui-color-on-danger);
+        font-weight: var(--ui-weight-strong);
+
+        &::before {
+          clip-path: none;
+          background: none;
+        }
+      }
+
+      [data-selected]:not([data-invalid]) > & {
+        background: linear-gradient(var(--ui-color-accent) 0 0) center / calc(100% - 2px) 17px no-repeat;
+      }
+
+      [data-selected]:not([data-invalid], [data-complete]) > & {
+        color: var(--ui-color-on-accent);
+      }
+
+      [data-selected][data-complete]:not([data-invalid]) > &::before {
+        background: var(--ui-color-on-accent);
+      }
+
+      [data-disabled] > &::before,
+      [data-disabled] > &::after {
+        border-style: dotted;
+      }
+    }
+
+    [data-slot='steps-label'] {
+      min-inline-size: 0;
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+    }
+
+    /* Only the one people are at has its name. The others still say theirs to who cannot see them. */
+    [data-slot='steps'][data-layout='numbers']
+      [data-slot='steps-step']:not([data-selected])
+      > [data-slot='steps-label'] {
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+      white-space: nowrap;
+    }
+
+    /* A list fills its column, and each row can be pressed up to the end. */
+    [data-slot='steps'][data-layout='list'] [data-slot='steps-step'] {
+      padding-inline-end: calc(2 * var(--cw-cell));
+    }
+
+    /* The line above the numbers says the name there. */
+    @media (max-width: 40rem) {
+      [data-slot='steps'][data-orientation='horizontal'] [data-slot='steps-label'] {
+        position: absolute;
+        overflow: hidden;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        block-size: 1px;
+        white-space: nowrap;
+      }
+    }
+
+    @media (pointer: coarse) {
+      [data-slot='steps-step'] {
+        min-inline-size: var(--ui-target-size);
+        justify-content: center;
+
+        &:has(> [data-slot='steps-label']) {
+          justify-content: flex-start;
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='steps-step'] {
+        --_line: CanvasText;
+
+        &[data-selected] {
+          --_line: HighlightText;
+          --ui-color-accent: Highlight;
+          --ui-color-on-accent: HighlightText;
+          --ui-color-danger: Highlight;
+          --ui-color-on-danger: HighlightText;
+
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+
+          &:is(:focus-visible, [data-look='focus']) {
+            outline: 3px solid CanvasText;
+            outline-offset: 2px;
+            box-shadow: none;
+          }
+        }
+
+        &[data-disabled] {
+          --_line: GrayText;
+
+          color: GrayText;
+        }
+
+        &[data-invalid] > [data-slot='steps-label'] {
+          text-decoration: underline 2px;
+        }
+      }
+
+      [data-slot='steps-number'] {
+        forced-color-adjust: none;
+
+        [data-invalid]:not([data-selected]) > & {
+          --ui-color-danger: CanvasText;
+          --ui-color-on-danger: Canvas;
+        }
+      }
     }
   }
 }
