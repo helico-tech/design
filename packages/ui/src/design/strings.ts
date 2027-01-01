@@ -169,6 +169,10 @@ export interface UiStrings {
   /** Why it did not take a tag. */
   tagRepeated: string;
   tagLimit: string;
+  /** What is wrong with these tags. */
+  tagWrong: string;
+  /** After the first Backspace, which only marks the last tag. */
+  tagMarked: string;
   /** Opens an `InlineEdit`. */
   editName: string;
   save: string;
@@ -442,6 +446,8 @@ export const englishStrings: UiStrings = {
   tagRemoved: 'Removed: {names}',
   tagRepeated: '“{text}” is there already',
   tagLimit: 'No more than {count}',
+  tagWrong: '{names}: {reason}',
+  tagMarked: '{name}: press Backspace again to remove it',
   editName: 'Edit {name}',
   save: 'Save',
   saving: 'Saving',

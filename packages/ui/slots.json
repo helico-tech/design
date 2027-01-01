@@ -3126,10 +3126,16 @@
     {
       "name": "tag-input",
       "slots": [
-        "tag-input"
+        "tag-input",
+        "tag-input-message"
       ],
       "axes": {},
-      "states": []
+      "states": [
+        "invalid"
+      ],
+      "attributes": {
+        "marked": []
+      }
     },
     {
       "name": "text",

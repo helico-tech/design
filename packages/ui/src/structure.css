@@ -431,7 +431,8 @@
   }
 
   [data-slot='password-field'],
-  [data-slot='secret-field'] {
+  [data-slot='secret-field'],
+  [data-slot='tag-input'] {
     position: relative;
     display: flex;
     flex: 1;
@@ -454,7 +455,8 @@
   /* The icon stays beside the first line of the words. */
   [data-slot='password-field-hint'],
   [data-slot='password-field-rule'],
-  [data-slot='secret-field-error'] {
+  [data-slot='secret-field-error'],
+  [data-slot='tag-input-message'] {
     display: flex;
     align-items: baseline;
     min-inline-size: 0;
