@@ -441,6 +441,39 @@
     min-inline-size: 0;
   }
 
+  /* As wide as its words, and the field in its place as wide as there is room. */
+  [data-slot='inline-edit'] {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    vertical-align: top;
+
+    &[data-editing] {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      inline-size: 100%;
+    }
+  }
+
+  [data-slot='inline-edit-value'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    [data-multiline] > & {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+  }
+
+  [data-slot='inline-edit-spinner'] {
+    display: inline-flex;
+  }
+
   [data-slot='password-field-toggle'] {
     display: inline-flex;
     flex: none;
@@ -456,6 +489,7 @@
   [data-slot='password-field-hint'],
   [data-slot='password-field-rule'],
   [data-slot='secret-field-error'],
+  [data-slot='inline-edit-error'],
   [data-slot='tag-input-message'] {
     display: flex;
     align-items: baseline;

@@ -55,6 +55,7 @@ const icons: Record<IconName, React.ReactNode> = {
   sortDescending: fill('M3.5 5h9L8 11.5z'),
   external: line('M5 5h6v6M11 5l-6.5 6.5'),
   empty: line('M2.75 3.75h10.5v8.5H2.75zM3 9h3v1.5h4V9h3'),
+  edit: line('M3 13v-2.5l7.5-7.5L13 5.5 5.5 13zM9 4.5 11.5 7'),
   show: line('M1.75 8 4.5 4.75h7L14.25 8l-2.75 3.25h-7zM7.25 7.25h1.5v1.5h-1.5z'),
   hide: line('M1.75 8 4.5 4.75h7L14.25 8l-2.75 3.25h-7zM3 13.25 13 2.75'),
   renew: line('M12.75 7V3.5M12.75 6.5h-3M12.5 6.25a5 5 0 1 0 .25 3'),

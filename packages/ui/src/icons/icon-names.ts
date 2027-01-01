@@ -17,6 +17,7 @@ export const iconNames = [
   'disclosure',
   'display',
   'drag',
+  'edit',
   'empty',
   'exclude',
   'external',

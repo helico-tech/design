@@ -1548,11 +1548,43 @@
     },
     {
       "name": "inline-edit",
-      "slots": [
-        "inline-edit"
+      "structural": [
+        "inline-edit-spinner"
       ],
-      "axes": {},
-      "states": []
+      "slots": [
+        "inline-edit",
+        "inline-edit-value",
+        "inline-edit-spinner",
+        "inline-edit-error"
+      ],
+      "axes": {
+        "trigger": [
+          "press",
+          "keys",
+          "button"
+        ],
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled",
+        "empty"
+      ],
+      "attributes": {
+        "editing": [],
+        "multiline": []
+      },
+      "optional": [
+        "editing",
+        "multiline"
+      ]
     },
     {
       "name": "input-group",
