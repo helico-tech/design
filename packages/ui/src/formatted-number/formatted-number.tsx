@@ -29,37 +29,25 @@ const isMissing = (value: number | null | undefined): value is null | undefined 
 
 const joined = (some: readonly Intl.NumberFormatPart[]): string => some.map((part) => part.value).join('');
 
-function roomFor(writer: Intl.NumberFormat, digits: number, separator?: string): string {
+/** The text of a number up to its last digit, the digits that it does not have, and what stands behind it, such as "€". */
+function withRoom(
+  writer: Intl.NumberFormat,
+  value: number,
+  room: number,
+): [number: string, room: string, rest: string] {
+  const parts = writer.formatToParts(value);
+  const last = parts.findLastIndex(({ type }) => type === 'integer' || type === 'fraction');
+  const digits = parts.find(({ type }) => type === 'fraction')?.value.length ?? 0;
   const { locale, numberingSystem } = writer.resolvedOptions();
   const tenth = numberFormatter(locale, { numberingSystem, minimumFractionDigits: 1 }).formatToParts(0);
   const zero = tenth.find(({ type }) => type === 'fraction')?.value ?? '0';
-  const point = separator ?? tenth.find(({ type }) => type === 'decimal')?.value ?? '.';
-  return point + zero.repeat(digits);
-}
-
-/** Give the fraction the same starting point regardless of how many digits are drawn. */
-function withRoom(writer: Intl.NumberFormat, value: number, room: number): React.ReactNode {
-  const parts = writer.formatToParts(value);
-  const first = parts.findIndex(({ type }) => type === 'integer');
-  if (first < 0) return joined(parts);
-  const last = parts.findLastIndex(({ type }) => type === 'integer');
-  const fraction = parts[last + 1]?.type === 'decimal' ? joined(parts.slice(last + 1, last + 3)) : '';
-  const point = parts.find(({ type }) => type === 'decimal')?.value;
-  return (
-    <>
-      {joined(parts.slice(0, first))}
-      <span dir="ltr">
-        {joined(parts.slice(first, last + 1))}
-        <span data-slot="formatted-number-decimal">
-          {fraction && <span>{fraction}</span>}
-          <span data-slot="formatted-number-room" aria-hidden="true">
-            {roomFor(writer, room, point)}
-          </span>
-        </span>
-      </span>
-      {joined(parts.slice(last + (fraction ? 3 : 1)))}
-    </>
-  );
+  const point = tenth.find(({ type }) => type === 'decimal')?.value ?? '.';
+  const missing = Math.max(0, room - digits);
+  return [
+    joined(parts.slice(0, last + 1)),
+    missing === 0 ? '' : (digits === 0 ? point : '') + zero.repeat(missing),
+    joined(parts.slice(last + 1)),
+  ];
 }
 
 /** A number, money, a percentage or a size in the language of the page, with digits of one width. */
@@ -79,7 +67,7 @@ export function FormattedNumber({
         <span aria-hidden="true">–</span>
         {decimalRoom > 0 ? (
           <span data-slot="formatted-number-room" aria-hidden="true">
-            {roomFor(writer, decimalRoom)}
+            {withRoom(writer, 0, decimalRoom)[1]}
           </span>
         ) : null}
         <span data-visually-hidden="">{strings.noValue}</span>
@@ -94,11 +82,18 @@ export function FormattedNumber({
         {fill(text, { total: isMissing(total) ? '' : writer.format(total) })}
       </span>
     ) : null;
+  const [number, room, rest] = decimalRoom > 0 ? withRoom(writer, value, decimalRoom) : [writer.format(value), '', ''];
   return (
     <span {...props} data-slot="formatted-number">
       {words(before)}
       <span data-slot="formatted-number-value">
-        {decimalRoom > 0 ? withRoom(writer, value, decimalRoom) : writer.format(value)}
+        {number}
+        {decimalRoom > 0 ? (
+          <span data-slot="formatted-number-room" aria-hidden="true">
+            {room}
+          </span>
+        ) : null}
+        {rest}
       </span>
       {words(after)}
     </span>

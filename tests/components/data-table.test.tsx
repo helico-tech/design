@@ -1,4 +1,4 @@
-import { DesignProvider, type IdSet, MenuItem, nothing, only } from '@helico-tech/ui';
+import { DesignProvider, FormattedNumber, type IdSet, MenuItem, nothing, only } from '@helico-tech/ui';
 import { DataTable, type CellFieldProps, type DataTableColumn, type DataTableProps } from '@helico-tech/ui/table';
 import * as React from 'react';
 import { renderToString } from 'react-dom/server';
@@ -193,6 +193,46 @@ describe.each(designs)('DataTable in $id', (design) => {
       });
     expect(places).toHaveLength(40);
     expect(Math.max(...places) - Math.min(...places)).toBeLessThanOrEqual(0.5);
+  });
+
+  test('copies adjacent cells without splitting a number or adding padding', async () => {
+    const values = [-5.1, 12.5];
+    const show = (decimalRoom: number) =>
+      table({
+        rows: customers.slice(0, 1),
+        columns: values.map((value, index) => ({
+          id: `amount-${index}`,
+          header: `Amount ${index + 1}`,
+          align: 'end',
+          cell: () => (
+            <FormattedNumber
+              value={value}
+              decimalRoom={decimalRoom}
+              format={index ? { minimumFractionDigits: 2 } : undefined}
+            />
+          ),
+        })),
+      });
+    const text = (): string => {
+      const [first, last] = slots('formatted-number');
+      const range = document.createRange();
+      range.setStart(first!, 0);
+      range.setEnd(last!, last!.childNodes.length);
+      const selection = getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const copied = selection.toString();
+      selection.removeAllRanges();
+      return copied;
+    };
+
+    const screen = await renderAgainIn(design, show(0), { locale: 'en-US' });
+    const unpadded = text();
+    expect(unpadded).toBe('-5.1\t12.50');
+    await screen.rerender(show(2));
+    expect(text()).toBe(unpadded);
+    await expect.element(screen.getByRole('rowheader', { name: '-5.1', exact: true })).toBeVisible();
+    await expect.element(screen.getByRole('gridcell', { name: '12.50', exact: true })).toBeVisible();
   });
 });
 

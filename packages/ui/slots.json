@@ -1285,13 +1285,11 @@
       "name": "formatted-number",
       "structural": [
         "formatted-number-value",
-        "formatted-number-decimal",
         "formatted-number-room"
       ],
       "slots": [
         "formatted-number",
         "formatted-number-value",
-        "formatted-number-decimal",
         "formatted-number-room",
         "formatted-number-rest"
       ],

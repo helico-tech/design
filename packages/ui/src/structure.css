@@ -3355,16 +3355,6 @@
     }
   }
 
-  /* The visible decimal and a full set of fractional digits start at the same place. */
-  [data-slot='formatted-number-decimal'] {
-    display: inline-grid;
-    text-align: start;
-
-    > span {
-      grid-area: 1 / 1;
-    }
-  }
-
   /* As wide as digits that a number does not have. Nobody copies them either. */
   [data-slot='formatted-number-room'] {
     visibility: hidden;
