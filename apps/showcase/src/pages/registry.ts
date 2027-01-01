@@ -77,6 +77,12 @@ export const pages: readonly PageEntry[] = [
     Component: React.lazy(() => import('./sign-in')),
   },
   {
+    id: 'registration',
+    title: 'Registration',
+    description: 'Register up to 20 people for Strait Forum 2027, choose a workshop, and review the booking.',
+    Component: React.lazy(() => import('./registration')),
+  },
+  {
     id: 'todo',
     title: 'To-do',
     description: 'Ines plans the winter. A list that people edit in place, without a mouse if they like.',
