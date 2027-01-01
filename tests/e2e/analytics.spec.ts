@@ -11,6 +11,12 @@ const asked = (page: Page): Record<string, string> => {
   return Object.fromEntries([...new URL(page.url()).searchParams].filter(([name]) => own.has(name)));
 };
 
+test('review: an office-only filter explains why there is no funnel', async ({ page }) => {
+  await open(page, '/analytics', { design: designs[0]!, filter: 'channel.is.office' });
+  const panel = page.getByRole('region', { name: 'From looking to paying' });
+  await expect(panel.getByText('Ticket offices and travel agents do not tell us who only looked.')).toBeVisible();
+});
+
 for (const design of designs) {
   test.describe(design, () => {
     test('with the keys: choose three days in a chart, all panels have them, and Back brings the 90 days', async ({
