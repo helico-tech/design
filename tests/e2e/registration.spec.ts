@@ -12,6 +12,7 @@ async function choose(page: Page, label: string, value: string): Promise<void> {
 
 async function tabTo(page: Page, target: Locator): Promise<void> {
   // Walk the actual tab order. Do not move focus with Playwright, even if a field is far down the page.
+  await expect(target).toBeVisible();
   const focused = target.and(page.locator(':focus'));
   for (let count = 0; count < 20; count += 1) {
     /* oxlint-disable no-await-in-loop -- each key depends on where the last one went */
@@ -88,7 +89,8 @@ for (const design of designs) {
       await next(page).click();
       await field(page, 'Billing name').fill('Southbank Rowing Group');
       await field(page, 'Street address').fill('1 Reed Lane');
-      await page.getByRole('combobox', { name: 'City' }).fill('Veldhaven');
+      await page.getByRole('combobox', { name: 'City' }).pressSequentially('Veldhaven');
+      await page.getByRole('option', { name: 'Veldhaven', exact: true }).click();
       await field(page, 'Postal code').fill('1781 AB');
       await choose(page, 'Country', 'Netherlands');
       await next(page).click();
@@ -112,7 +114,10 @@ for (const design of designs) {
     test('registration with only keys at 320 pixels, reading from right to left', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 780 });
       await page.goto(address('/registration', { design, dir: 'rtl' }));
-      await typeAt(page, field(page, 'Contact name'), 'Adi Reed');
+      await expect(heading(page)).toBeFocused();
+      await page.keyboard.press('Tab');
+      await page.keyboard.type('Adi Reed');
+      await expect(field(page, 'Contact name')).toHaveValue('Adi Reed');
       await typeAt(page, field(page, 'Email address'), 'adi@example.test');
       await page.keyboard.press('Enter');
       await expect(heading(page)).toHaveText('Who’s coming?');
