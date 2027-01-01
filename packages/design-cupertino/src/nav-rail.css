@@ -109,8 +109,14 @@
       overflow: hidden;
       text-overflow: ellipsis;
 
+      /* The icon has the blue. So small, words in it would be too faint on the grey. */
       [data-selected] > & {
+        color: var(--ui-color-text);
         font-weight: var(--ui-weight-medium);
+
+        @media (forced-colors: active) {
+          color: inherit;
+        }
       }
 
       [data-side='bottom'] & {

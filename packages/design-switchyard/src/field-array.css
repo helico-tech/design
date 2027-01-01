@@ -49,8 +49,8 @@
       padding-block: 4px 8px;
     }
 
-    [data-slot='field-array'] [data-slot='sortable-list-item'][data-dragging] [data-slot='field-array-row'] {
-      opacity: 0.6;
+    [data-slot='field-array'] [data-slot='sortable-list-item'][data-dragging] [data-slot='field-array-name'] {
+      color: var(--ui-color-accent-text);
     }
 
     [data-slot='field-array-row'] {
