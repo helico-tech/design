@@ -615,7 +615,7 @@ export function askSales(question: SalesQuestion): SalesAnswer {
     rush: rushSum!.map((row, weekday) =>
       row.map((sum, clock) => (rushCount![weekday]![clock] ? Math.round(sum / rushCount![weekday]![clock]) : null)),
     ),
-    kinds: kinds.map((kind) => ({ ...kind, value: Math.floor(kind.value) + (extra.has(kind.id) ? 1 : 0) })),
+    kinds: kinds.map(({ id, label, value }) => ({ id, label, value: Math.floor(value) + (extra.has(id) ? 1 : 0) })),
     funnel:
       digital.length === 0
         ? []
