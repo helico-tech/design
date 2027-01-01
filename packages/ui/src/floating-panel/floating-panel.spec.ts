@@ -10,8 +10,13 @@ export const floatingPanelSpec = {
     'floating-panel-body',
     'floating-panel-resize',
   ],
-  axes: { anchor: ['window', 'element', 'selection'], size: ['md', 'sm', 'lg'] },
+  axes: { size: ['md', 'sm', 'lg'] },
   states: ['dragging', 'focus'],
-  attributes: { minimized: [], sized: [] },
+  attributes: {
+    // No variant: it says where the panel stands. One beside an element may look as one beside a selection.
+    anchor: ['window', 'element', 'selection'],
+    minimized: [],
+    sized: [],
+  },
   optional: ['sized'],
 } as const;

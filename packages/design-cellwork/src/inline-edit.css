@@ -5,9 +5,11 @@
     /* The words stand where they stand without it: what one can press sticks out by one cell, as the field that comes in its place. */
     [data-slot='inline-edit'] {
       --_height: var(--ui-control-md);
+      --_side: var(--cw-cell);
 
       &[data-size='xs'] {
         --_height: var(--ui-control-xs);
+        --_side: calc(var(--cw-cell) / 2);
       }
 
       &[data-size='sm'] {
@@ -22,9 +24,9 @@
     [data-slot='inline-edit-value'] {
       position: relative;
       min-block-size: var(--_height);
-      max-inline-size: calc(100% + 2 * var(--cw-cell));
-      margin-inline: calc(-1 * var(--cw-cell));
-      padding: calc((var(--_height) - var(--cw-line)) / 2) var(--cw-cell);
+      max-inline-size: calc(100% + 2 * var(--_side));
+      margin-inline: calc(-1 * var(--_side));
+      padding: calc((var(--_height) - var(--cw-line)) / 2) var(--_side);
       outline: none;
 
       [data-size='lg'] > & {

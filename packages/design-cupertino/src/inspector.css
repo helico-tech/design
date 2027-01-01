@@ -30,6 +30,11 @@
       font-weight: var(--ui-weight-strong);
       line-height: var(--ui-leading-ui-md);
       overflow-wrap: anywhere;
+
+      /* Nothing is chosen, so it is the name of nothing yet. */
+      [data-empty] > & {
+        color: var(--ui-color-text-secondary);
+      }
     }
 
     [data-slot='inspector-body'] {

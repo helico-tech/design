@@ -4,7 +4,7 @@
     [data-slot='error-summary'] {
       outline: none;
 
-      &:is(:focus-visible, :focus, [data-look='focus']) > [data-slot='banner'] {
+      &:is(:focus-visible, :focus, [data-look='focus']) {
         outline: 2px solid var(--ui-color-focus);
         outline-offset: 2px;
       }

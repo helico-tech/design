@@ -130,7 +130,11 @@
         "async-boundary-stale",
         "async-boundary-updated"
       ],
-      "axes": {
+      "axes": {},
+      "states": [
+        "loading"
+      ],
+      "attributes": {
         "status": [
           "ready",
           "loading",
@@ -139,10 +143,7 @@
           "error",
           "stale"
         ]
-      },
-      "states": [
-        "loading"
-      ]
+      }
     },
     {
       "name": "autocomplete",
@@ -1340,11 +1341,6 @@
         "floating-panel-resize"
       ],
       "axes": {
-        "anchor": [
-          "window",
-          "element",
-          "selection"
-        ],
         "size": [
           "md",
           "sm",
@@ -1356,6 +1352,11 @@
         "focus"
       ],
       "attributes": {
+        "anchor": [
+          "window",
+          "element",
+          "selection"
+        ],
         "minimized": [],
         "sized": []
       },
@@ -1934,7 +1935,6 @@
       },
       "states": [
         "hover",
-        "focus",
         "disabled",
         "invalid"
       ],

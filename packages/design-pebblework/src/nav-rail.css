@@ -56,6 +56,12 @@
       outline: none;
       user-select: none;
 
+      &:is(:focus-visible, [data-look='focus']) {
+        border-radius: 16px;
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
       &:is(:hover, [data-look='hover']) {
         --_face: var(--ui-color-hover);
 
@@ -111,11 +117,6 @@
       :is(:active, [data-look='active'], [data-popup-open]) > & {
         border-radius: 6px;
         transition-duration: var(--ui-duration-fast);
-      }
-
-      :is(:focus-visible, [data-look='focus']) > & {
-        outline: 3px solid var(--ui-color-focus);
-        outline-offset: 0;
       }
 
       > :is(svg, [data-slot='icon']) {

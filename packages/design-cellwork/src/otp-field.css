@@ -24,7 +24,12 @@
         }
       }
 
-      &:is([data-size='xs'], [data-size='sm']) {
+      /* The small one and the smallest are as high, so they differ in width: by half a cell. */
+      &[data-size='sm'] {
+        --_wide: calc(3.5 * var(--cw-cell) + 1px);
+      }
+
+      &[data-size='xs'] {
         --_wide: calc(3 * var(--cw-cell) + 1px);
       }
 
