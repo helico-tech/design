@@ -59,11 +59,11 @@ describe.each(designs)('SidePanel in $id', (design) => {
       await page.viewport(1280, 720);
       const panel = screen.getByRole('complementary', { name: 'Details' });
       await expect.element(panel).toBeVisible();
-      await expect.poll(() => panel.element().contains(document.activeElement)).toBe(true);
+      await expect.element(panel.getByRole('heading', { name: 'Details' })).toHaveFocus();
       await page.viewport(390, 700);
       const drawer = screen.getByRole('dialog', { name: 'Details' });
       await expect.element(drawer).toBeVisible();
-      await expect.poll(() => drawer.element().contains(document.activeElement)).toBe(true);
+      await expect.element(drawer.getByRole('button', { name: 'Close', exact: true })).toHaveFocus();
     } finally {
       await page.viewport(1280, 720);
     }
