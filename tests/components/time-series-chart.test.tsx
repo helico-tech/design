@@ -3,7 +3,7 @@ import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs, packagedDesigns } from '../support/designs';
-import { renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import { renderAgainIn, renderIn, settleSize, slot, slots } from '../support/render';
 
 const hour = 3_600_000;
 const start = Date.UTC(2026, 11, 27);
@@ -164,10 +164,11 @@ test('values that come while nobody sees the chart are not drawn', async () => {
       <Chart buffer={buffer} window={10_000} series={[{ id: 'a', label: 'A' }]} />
     </>,
   );
-  await settle();
+  // The browser says only when it draws that the chart is out of sight.
+  await settleSize();
   look.mockClear();
   buffer.append(start + 2000, { a: 3 });
-  await settle();
+  await settleSize();
   expect(look).not.toHaveBeenCalled();
   slot('chart').scrollIntoView();
   await vi.waitFor(() => expect(look).toHaveBeenCalled());
@@ -243,6 +244,8 @@ describe('TimeSeriesChart', () => {
       { id: 'b', label: 'B', type: 'area' as const, values: [20, Number.NaN, 20, -5, 20] },
     ];
     await renderIn(one, <Chart stacked times={few} max={40} series={areas} />, utc);
+    // In its first frame a chart still learns how large it is.
+    await settleSize();
     const at = (value: number): number => {
       const zero = document.querySelector('[data-slot="chart-grid-line"][data-axis="y"][data-zero]')!;
       const lines = [...document.querySelectorAll('[data-slot="chart-grid-line"][data-axis="y"]')].map(
@@ -411,7 +414,7 @@ describe('TimeSeriesChart', () => {
     ];
     await renderIn(one, <Chart markers={markers} />, utc);
     slot('chart').parentElement!.style.width = '320px';
-    await settle();
+    await settleSize();
     const plot = box(slot('chart-plot'));
     expect(slots('time-series-marker').map(({ dataset }) => dataset['tone'])).toEqual(['danger', 'neutral']);
     for (const label of slots('time-series-marker-label')) {
