@@ -21,7 +21,8 @@
         margin-inline: 0 calc(-2 * var(--cw-cell));
         background: var(--cw-ground);
         font-weight: var(--ui-weight-strong);
-        text-align: center;
+        display: grid;
+        place-content: center;
         content: '›';
         content: '›' / '';
       }

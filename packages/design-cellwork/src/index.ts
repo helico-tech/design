@@ -33,23 +33,23 @@ export const cellwork: DesignDefinition = defineDesign({
       },
       narrow: {
         contentBar: {
-          rows: [{ start: ['sidebarToggle', 'brand'], end: ['inspectorToggle'] }],
+          // On a page without a sidebar the account stands beside the search.
+          rows: [{ start: ['sidebarToggle', 'breadcrumbs'], end: ['inspectorToggle'] }, { start: ['search'] }],
           controlSize: 'md',
           toolbarDisplay: 'icon',
         },
         pageHeader: {
           rows: [
-            // Five rows of two lines each would take the upper half of a phone.
-            { start: ['breadcrumbs'], end: ['search'] },
+            // Each row takes two lines, and more of them push the content below the middle of a phone.
             { start: ['title'], end: ['actions'] },
             { start: ['views'], end: ['viewActions'] },
           ],
           controlSize: 'md',
-          toolbarDisplay: 'label',
+          toolbarDisplay: 'icon',
         },
         sidebarFooter: { rows: [{ start: ['account'] }], controlSize: 'md', toolbarDisplay: 'icon' },
-        // A phone has its own way back.
-        omit: ['history'],
+        // A phone has its own way back, and the drawer has the brand as its title.
+        omit: ['history', 'brand'],
       },
       // Brand and account go beside the path when the sidebar is closed.
       closed: null,
