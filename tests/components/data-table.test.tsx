@@ -1,14 +1,23 @@
 import { DesignProvider, type IdSet, MenuItem, nothing, only } from '@helico-tech/ui';
 import { DataTable, type CellFieldProps, type DataTableColumn, type DataTableProps } from '@helico-tech/ui/table';
 import * as React from 'react';
-import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { type Customer, makeCustomers } from '../../apps/showcase/src/data/customers';
 import { customerColumns } from '../../apps/showcase/src/pages/parts/customer-columns';
 import { designs, packagedDesigns } from '../support/designs';
-import { isInSight, pressTab, pressTabBack, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import {
+  hydrate,
+  isInSight,
+  pressTab,
+  pressTabBack,
+  renderAgainIn,
+  renderIn,
+  settle,
+  slot,
+  slots,
+} from '../support/render';
 import { takeConsoleMessages } from '../support/setup';
 
 const idOf = ({ id }: Customer): string => id;
@@ -758,15 +767,15 @@ test.each(packagedDesigns)('comes from a server without a style that a strict po
   onTestFinished(() => container.remove());
   container.innerHTML = renderToString(app);
   // An `input` is the hidden one of a box, which `structure.css` hides too.
-  const made = container.querySelector('[data-slot="data-table"]')!;
+  const made = container.querySelector<HTMLElement>('[data-slot="data-table"]')!;
   expect(made).not.toHaveAttribute('style');
   expect(made.querySelectorAll('[style]:not(input)')).toHaveLength(0);
   expect(slots('table-row')).toHaveLength(24);
   const first = row(0);
-  const root = hydrateRoot(container, app);
-  await expect.poll(() => slot('data-table').style.getPropertyValue('--ui-frozen-1')).toBe('44px');
+  const root = await hydrate(container, app);
+  onTestFinished(() => root.unmount());
+  await expect.poll(() => made.style.getPropertyValue('--ui-frozen-1')).toBe('44px');
   // The same row, not a new one.
   expect(row(0)).toBe(first);
   expect(takeConsoleMessages()).toEqual([]);
-  root.unmount();
 });

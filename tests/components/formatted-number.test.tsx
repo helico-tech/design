@@ -112,6 +112,27 @@ describe.each(designs)('FormattedNumber in $id', (design) => {
     expect(place('1')).toBeLessThan(place('4'));
   });
 
+  test.each(['en-GB', 'ar-EG'])(
+    'decimal room keeps the point after the integer in %s, in an RTL page',
+    async (locale) => {
+      await renderIn(design, <FormattedNumber value={123.4} decimalRoom={3} />, { direction: 'rtl', locale });
+      const tail = slot('formatted-number-decimal');
+      const fraction = tail.firstElementChild!;
+      const padding = slot('formatted-number-room');
+      const integer = document.createRange();
+      integer.selectNode(tail.previousSibling!);
+      expect(integer.getBoundingClientRect().right).toBeLessThanOrEqual(fraction.getBoundingClientRect().left + 0.5);
+      expect(fraction.getBoundingClientRect().left).toBe(padding.getBoundingClientRect().left);
+      expect(padding).toHaveAttribute('aria-hidden', 'true');
+      const text = new Intl.NumberFormat(locale)
+        .formatToParts(123.4)
+        .slice(1)
+        .map(({ value }) => value)
+        .join('');
+      expect(fraction.textContent).toBe(text);
+    },
+  );
+
   test('what is missing is a dash, also as a total, and a small loss is not "-0"', async () => {
     await renderIn(
       design,

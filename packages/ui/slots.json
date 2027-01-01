@@ -1285,11 +1285,13 @@
       "name": "formatted-number",
       "structural": [
         "formatted-number-value",
+        "formatted-number-decimal",
         "formatted-number-room"
       ],
       "slots": [
         "formatted-number",
         "formatted-number-value",
+        "formatted-number-decimal",
         "formatted-number-room",
         "formatted-number-rest"
       ],
@@ -2119,10 +2121,14 @@
     },
     {
       "name": "saved-views",
+      "structural": [
+        "saved-views-label"
+      ],
       "slots": [
         "saved-views",
         "saved-views-list",
         "saved-views-item",
+        "saved-views-label",
         "saved-views-count",
         "saved-views-changed"
       ],

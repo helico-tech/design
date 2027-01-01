@@ -7,7 +7,7 @@ import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { movePlace, type Place, places } from '../../apps/showcase/src/data/places';
 import { designs } from '../support/designs';
-import { pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import { isInSight, pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
 
 function Places(props: Partial<TreeProps<Place>>): React.ReactElement {
   const [items, setItems] = React.useState(places);
@@ -225,8 +225,13 @@ describe('Tree', () => {
     await expect.element(screen.getByRole('menuitem', { name: 'Move up' })).toHaveAttribute('aria-disabled', 'true');
     await expect.element(screen.getByRole('menuitem', { name: 'Move out one level' })).toBeVisible();
     expect(screen.getByRole('menuitem', { name: 'Move into' }).elements()).toHaveLength(0);
+    const menu = slot('menu');
+    // A visible menu can still be taking focus. Close it once it can receive the key.
+    await expect.poll(() => menu.contains(document.activeElement)).toBe(true);
     await userEvent.keyboard('{Escape}');
-    await screen.getByText('Sundholm').dropTo(screen.getByText('Workshop'));
+    const sundholm = screen.getByText('Sundholm');
+    await expect.poll(() => isInSight(sundholm.element())).toBe(true);
+    await sundholm.dropTo(screen.getByText('Workshop'));
     expect(onMove).not.toHaveBeenCalled();
   });
 

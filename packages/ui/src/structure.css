@@ -2262,6 +2262,7 @@
     position: absolute;
     inset-block-start: 50%;
     inset-inline-start: 100%;
+    inline-size: max-content;
     white-space: nowrap;
     translate: 0 -50%;
   }
@@ -3354,6 +3355,16 @@
     }
   }
 
+  /* The visible decimal and a full set of fractional digits start at the same place. */
+  [data-slot='formatted-number-decimal'] {
+    display: inline-grid;
+    text-align: start;
+
+    > span {
+      grid-area: 1 / 1;
+    }
+  }
+
   /* As wide as digits that a number does not have. Nobody copies them either. */
   [data-slot='formatted-number-room'] {
     visibility: hidden;
@@ -4232,7 +4243,13 @@
     flex: none;
     align-items: center;
     justify-content: center;
+    max-inline-size: 100%;
     white-space: nowrap;
+  }
+
+  [data-slot='saved-views-label'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* The small buttons of these parts are smaller than a finger or a shaking hand can hit in some designs. */

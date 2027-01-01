@@ -1,6 +1,14 @@
 export const savedViewsSpec = {
   name: 'saved-views',
-  slots: ['saved-views', 'saved-views-list', 'saved-views-item', 'saved-views-count', 'saved-views-changed'],
+  slots: [
+    'saved-views',
+    'saved-views-list',
+    'saved-views-item',
+    'saved-views-label',
+    'saved-views-count',
+    'saved-views-changed',
+  ],
+  structural: ['saved-views-label'],
   axes: {},
   states: ['hover', 'active', 'focus', 'selected'],
   attributes: {
