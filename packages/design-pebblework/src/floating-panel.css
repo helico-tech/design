@@ -1,8 +1,169 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A loose stone over the page. People take it by the bar at the top, as they take a sheet from below. */
     [data-slot='floating-panel'] {
+      --_pad: 20px;
+
+      border-radius: 24px;
+      box-shadow: var(--ui-shadow-dialog);
+      scrollbar-width: thin;
+
+      /* It belongs to something on the page, and lies close to it. */
+      &:is([data-anchor='element'], [data-anchor='selection']) {
+        box-shadow: var(--ui-shadow-overlay);
+      }
+
+      &[data-size='sm'] {
+        --_pad: 16px;
+
+        border-radius: 20px;
+      }
+
+      &[data-size='lg'] {
+        --_pad: 24px;
+
+        border-radius: var(--ui-radius-xl);
+      }
+
+      &[data-dragging] {
+        box-shadow: var(--ui-shadow-dialog);
+        user-select: none;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='floating-panel-header'] {
+      position: relative;
+      gap: 2px;
+      padding: 20px calc(var(--_pad) - 8px) 4px var(--_pad);
+
+      &:dir(rtl) {
+        padding-inline: var(--_pad) calc(var(--_pad) - 8px);
+      }
+
+      [data-minimized] > & {
+        padding-block-end: 12px;
+      }
+    }
+
+    [data-slot='floating-panel-title'] {
+      margin: 0;
+      min-inline-size: 0;
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    /* @unstyled floating-panel-minimize: the button in it has the looks */
+    /* @unstyled floating-panel-close: the button in it has the looks */
+
+    :is([data-slot='floating-panel-move'], [data-slot='floating-panel-resize']) {
+      color: var(--ui-color-border-control);
+      outline: none;
+
+      > [data-slot='icon'] {
+        display: none;
+      }
+
+      &:is(:hover, :active, [data-look='hover']) {
+        color: var(--ui-color-text);
+      }
+
+      &::before {
+        position: absolute;
+        content: '';
+        transition: inline-size var(--ui-duration-base) var(--ui-ease-emphasized);
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+        }
+      }
+
+      @media (forced-colors: active) {
+        color: CanvasText;
+      }
+    }
+
+    [data-slot='floating-panel-move'] {
+      position: absolute;
+      inset-block-start: 1px;
+      inset-inline-start: calc(50% - 36px);
+      inline-size: 72px;
+      block-size: max(20px, var(--ui-target-size) - 12px);
+      border-radius: 10px;
+      cursor: grab;
+
+      &::before {
+        inset-block-start: 7px;
+        inset-inline: 0;
+        inline-size: 32px;
+        block-size: 4px;
+        margin-inline: auto;
+        border-radius: 2px;
+        background: currentcolor;
+      }
+
+      /* It gives, as everything that people press. */
+      [data-dragging] > [data-slot='floating-panel-header'] > & {
+        color: var(--ui-color-text);
+        cursor: grabbing;
+
+        &::before {
+          inline-size: 48px;
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='floating-panel-body'] {
+      flex: 1 1 auto;
+      padding: 4px var(--_pad) var(--_pad);
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-md);
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    /* A round corner that people take. */
+    [data-slot='floating-panel-resize'] {
+      position: relative;
+      inline-size: max(28px, var(--ui-target-size));
+      block-size: max(28px, var(--ui-target-size));
+      margin-block-start: calc(-1 * max(28px, var(--ui-target-size)));
+      cursor: nwse-resize;
+
+      &:dir(rtl) {
+        cursor: nesw-resize;
+      }
+
+      &::before {
+        inset-block-end: 6px;
+        inset-inline-end: 6px;
+        inline-size: 12px;
+        block-size: 12px;
+        border: 0 solid currentcolor;
+        border-block-end-width: 3px;
+        border-inline-end-width: 3px;
+        border-end-end-radius: 12px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        border-radius: 10px;
+        border-end-end-radius: 20px;
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
     }
   }
 }

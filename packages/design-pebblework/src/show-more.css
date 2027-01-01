@@ -1,8 +1,87 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='show-more'] {
+      color: var(--ui-color-text);
+
+      /* Text can stop in the middle of a line there, so it fades away. */
+      &:is([data-unit='height'], [data-rich]):not([data-open]):has(> [data-slot='show-more-trigger'])
+        > [data-slot='show-more-preview'] {
+        mask-image: linear-gradient(#000 calc(100% - min(32px, 40%)), transparent);
+      }
+
+      &[data-unit='lines'] > [data-slot='show-more-preview'] {
+        overflow-wrap: anywhere;
+      }
+
+      &[data-unit='items'] :is([data-slot='show-more-preview'], [data-slot='show-more-content']) {
+        display: grid;
+        gap: 8px;
+      }
+
+      &[data-unit='items'][data-open] > [data-slot='show-more-panel'] {
+        margin-block-start: 8px;
+      }
+    }
+
+    /* @unstyled show-more-expand: the button has its letters */
+    /* @unstyled show-more-collapse: the button has its letters */
+
+    /* A small stone of the second tone below the text. */
+    [data-slot='show-more-trigger'] {
+      position: relative;
+      margin-block: 8px;
+      padding: 5px 14px;
+      outline: 1px solid transparent;
+      border-radius: 14px;
+      background: color-mix(in srgb, currentcolor var(--_veil, 0%), var(--pb-tonal));
+      color: var(--pb-on-tonal);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+      cursor: pointer;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &::after {
+        position: absolute;
+        inset: min(0px, (100% - var(--ui-target-size)) / 2) 0;
+        content: '';
+      }
+
+      &:hover {
+        --_veil: var(--pb-veil-hover);
+      }
+
+      /* Open it is a soft square, as everything that is on. */
+      &[data-panel-open] {
+        border-radius: 8px;
+      }
+
+      &:active {
+        --_veil: var(--pb-veil-active);
+
+        border-radius: 6px;
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      @media (forced-colors: active) {
+        outline-color: ButtonBorder;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='show-more-panel'] {
+      block-size: var(--collapsible-panel-height);
+      overflow: clip;
+      overflow-clip-margin: 5px;
+      transition: block-size var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        block-size: 0;
+      }
     }
   }
 }

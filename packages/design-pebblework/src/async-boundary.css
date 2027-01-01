@@ -1,8 +1,93 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* News about the content is a small stone beside it. The content itself keeps its colours. */
     [data-slot='async-boundary'] {
+      position: relative;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      /* As high as a row, so that the first content does not push the page down by much. */
+      &[data-status='loading'] {
+        min-block-size: var(--ui-row);
+      }
+
+      &[data-loading] {
+        cursor: progress;
+      }
+
+      /* Words of an app stand where those of an empty state stand. */
+      &:is([data-status='empty'], [data-status='error']) > [data-slot='async-boundary-content'] {
+        text-align: center;
+      }
+
+      /* Room for the stone, when there is less than a row of content. */
+      &[data-status='refreshing'][data-loading] {
+        min-block-size: 28px;
+      }
+
+      &[data-status='stale'] > [data-slot='async-boundary-content'] {
+        margin-block-end: 8px;
+      }
+    }
+
+    [data-slot='async-boundary-skeleton'] {
+      padding-block: 4px;
+    }
+
+    [data-slot='async-boundary-empty'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='async-boundary-error'] {
+      color: var(--ui-color-danger-text);
+
+      > [data-slot='empty-state'] {
+        color: var(--ui-color-text);
+      }
+    }
+
+    /* It lies over the end of the content, so that nothing moves when it comes and goes. */
+    [data-slot='async-boundary-refreshing'] {
+      position: absolute;
+      z-index: 1;
+      inset-block-end: 0;
+      inset-inline-end: 0;
+      padding: 5px 12px;
+      outline: 1px solid transparent;
+      outline-offset: -1px;
+      border-radius: 14px;
+      background: var(--pb-tonal);
+      color: var(--pb-on-tonal);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+      pointer-events: none;
+
+      @media (forced-colors: active) {
+        outline-color: CanvasText;
+      }
+    }
+
+    [data-slot='async-boundary-stale'] {
+      padding: 8px 12px;
+      outline: 1px solid transparent;
+      outline-offset: -1px;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-warning-tint);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      @media (forced-colors: active) {
+        outline-color: CanvasText;
+      }
+    }
+
+    [data-slot='async-boundary-updated'] {
+      color: var(--ui-color-warning-text);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
     }
   }
 }
