@@ -82,7 +82,7 @@ export function PasswordField({
   const name = field?.name ?? props['aria-label'] ?? strings.password;
 
   // The browser puts the cursor elsewhere when the field becomes another kind of field.
-  const cursor = React.useRef<[number | null, number | null] | null>(null);
+  const cursor = React.useRef<Parameters<HTMLInputElement['setSelectionRange']> | null>(null);
   React.useLayoutEffect(() => {
     if (cursor.current && input && input === document.activeElement) input.setSelectionRange(...cursor.current);
     cursor.current = null;
@@ -96,7 +96,7 @@ export function PasswordField({
         revealed={revealed}
         onRevealedChange={(next, { reason }) => {
           if (next === revealed) return;
-          cursor.current = input && [input.selectionStart, input.selectionEnd];
+          cursor.current = input && [input.selectionStart, input.selectionEnd, input.selectionDirection ?? undefined];
           setRevealed(next);
           // After a submit people hear other things.
           setSaid(reason === 'none' ? fill(next ? strings.revealed : strings.concealed, { name }) : '');

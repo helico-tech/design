@@ -178,4 +178,14 @@ describe.each(designs)('PasswordField in $id', (design) => {
     expect(html).toContain('type="password"');
     expect(html).not.toMatch(/style[=>]/);
   });
+
+  test('keeps the side from which people select, so that Shift goes on with it', async () => {
+    const screen = await renderIn(design, <PasswordField aria-label="Password" defaultValue="geheim" />);
+    const field = screen.getByLabelText('Password', { exact: true }).element() as HTMLInputElement;
+    field.focus();
+    field.setSelectionRange(1, 4, 'backward');
+    await screen.getByRole('button', { name: /^Show/ }).click();
+    await expect.poll(() => field.type).toBe('text');
+    expect([field.selectionStart, field.selectionEnd, field.selectionDirection]).toEqual([1, 4, 'backward']);
+  });
 });
