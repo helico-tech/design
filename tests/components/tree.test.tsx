@@ -270,6 +270,58 @@ describe('Tree', () => {
     expect(slots('tree-item').map((row) => row.getAttribute('aria-selected'))).toEqual(['true', null, 'false']);
   });
 
+  test('begins a range again after the app gave up the choice', async () => {
+    const onSelectionChange = vi.fn<(selection: IdSet) => void>();
+    const show = (selection: IdSet): React.ReactElement => (
+      <Places selectionMode="multiple" selection={selection} onSelectionChange={onSelectionChange} />
+    );
+    const press = (index: number, ...modifiers: 'Shift'[]): Promise<void> =>
+      userEvent.click(slots('tree-title')[index]!, { modifiers });
+    const last = (): IdSet => onSelectionChange.mock.lastCall![0];
+    const screen = await renderAgainIn(plain, show(nothing));
+    await press(0);
+    await screen.rerender(show(last()));
+    await press(2, 'Shift');
+    await screen.rerender(show(last()));
+    const [first, second, third] = [...last().ids];
+    expect(third).toBeDefined();
+    await screen.rerender(show(only(third!)));
+    await press(1, 'Shift');
+    expect(new Set(last().ids)).toEqual(new Set([first, second, third]));
+    await screen.rerender(show(nothing));
+    await press(1, 'Shift');
+    expect([...last().ids]).toEqual([first, second]);
+  });
+
+  test('keeps its rows when a branch brings it above 50', async () => {
+    const many = {
+      id: 'many',
+      name: 'Many',
+      children: Array.from({ length: 80 }, (_, i) => ({ id: `m${i}`, name: `M${i}` })),
+    };
+    const few = Array.from({ length: 20 }, (_, index) => ({ id: `f${index}`, name: `F${index}` }));
+    await renderIn(
+      plain,
+      <div style={{ height: 300 }}>
+        <Places
+          fill
+          items={[...few, many]}
+          renderItem={({ name }) => ({ title: name, actions: <input aria-label={name} /> })}
+        />
+      </div>,
+    );
+    const input = slots('tree-item')[15]!.querySelector('input')!;
+    input.focus();
+    await userEvent.keyboard('Hello');
+    (slots('tree-toggle')[0] as HTMLButtonElement).click();
+    await settle();
+    await settle();
+    expect(slots('tree-item').length).toBeGreaterThan(21);
+    expect(slots('tree-item').length).toBeLessThan(90);
+    expect(input.isConnected).toBe(true);
+    expect(input.value).toBe('Hello');
+  });
+
   test('leaves a row that nobody can choose out of "all", and has all rows on paper', async () => {
     const isDisabled = ({ id }: Place): boolean => id === 'sundholm';
     const screen = await renderAgainIn(

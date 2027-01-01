@@ -17,6 +17,7 @@ import { type DropPlace, moveBeside } from '../core/order';
 import { sortedBy } from '../core/sort-rows';
 import type { StatusProps } from '../core/status';
 import { SelectionStatus } from '../core/selection-status';
+import { useAskMore } from '../core/use-ask-more';
 import { useChoice } from '../core/use-choice';
 import { useControlled } from '../core/use-controlled';
 import { useDragLines } from '../core/use-drag-lines';
@@ -285,12 +286,15 @@ function useEdit<Row>(
       setEdit({ key: getRowId(row), column: column.id, value, problem: undefined, isSaving: false });
     },
     cancelEdit: () => {
+      // It is on its way and nobody can stop it. If it is refused, people must see that.
+      if (edit?.isSaving) return;
       asked.current += 1;
       setEdit(null);
     },
     save: (row, columnId, value) => {
       const column = columns.find(({ id }) => id === columnId);
       const key = getRowId(row);
+      if (edit?.isSaving && edit.key === key && edit.column === columnId) return;
       asked.current += 1;
       const number = asked.current;
       if (value === column?.edit?.value(row)) {
@@ -554,11 +558,12 @@ export function DataTable<Row>({
     .flatMap((part) => (part.kind === 'lines' ? part.indexes : []))
     .findLast((index) => index !== place.index);
   const isNearEnd = (lastShown ?? 0) >= lines.length - nearEnd;
-  const wantsMore = more === 'ready' && isNearEnd && lines.length > 0 && !loading;
-  const askMore = React.useEffectEvent(() => onMore?.());
-  React.useEffect(() => {
-    if (wantsMore) askMore();
-  }, [wantsMore, lines.length]);
+  useAskMore({
+    wanted: more === 'ready' && isNearEnd && lines.length > 0 && !loading,
+    count: lines.length,
+    lastKey: keyAt(lines.length - 1),
+    onMore,
+  });
 
   // The rows get one object that stays the same, and it always does what the last render says.
   const latest = {
@@ -738,7 +743,8 @@ export function DataTable<Row>({
       ) : null}
     </>
   );
-  const body = isVirtual ? (
+  const slot = isVirtual ? undefined : 'table-body';
+  const body = (
     <>
       {parts.map((part) =>
         part.kind === 'space' ? (
@@ -749,18 +755,17 @@ export function DataTable<Row>({
             </tr>
           </tbody>
         ) : (
-          <tbody key={part.id} role="rowgroup">
+          <tbody key={part.id} role="rowgroup" data-slot={slot}>
             {part.indexes.map((index) => (lines[index] ? drawLine(lines[index], index) : null))}
           </tbody>
         ),
       )}
-      {more ? <tbody role="rowgroup">{otherRows}</tbody> : null}
+      {more || lines.length === 0 ? (
+        <tbody role="rowgroup" data-slot={slot}>
+          {otherRows}
+        </tbody>
+      ) : null}
     </>
-  ) : (
-    <tbody role="rowgroup" data-slot="table-body">
-      {lines.map(drawLine)}
-      {otherRows}
-    </tbody>
   );
   /** A press beside the name is a press on the name. */
   const pressRow = (event: React.MouseEvent<HTMLElement>): void => {
@@ -806,7 +811,7 @@ export function DataTable<Row>({
     ) : (
       table
     );
-  const hasAll = total === undefined || total === rows.length;
+  const hasAll = total === undefined ? more === undefined : total === rows.length;
   const sortable = shown.filter((column) => column.sortBy);
   const hasFooter = shown.some(({ footer }) => footer) && lines.length > 0;
 
@@ -857,8 +862,9 @@ export function DataTable<Row>({
             aria-label={label}
             {...said}
             aria-busy={loading || undefined}
-            // Groups and details are rows too. Nobody knows how many the rest will have, and -1 says so.
-            aria-rowcount={hasAll ? lines.length + 1 : isTree ? -1 : total + 1}
+            // Groups and details are rows too. Nobody knows how many the rest will have, and without a total not even how many
+            // rows there are: -1 says so.
+            aria-rowcount={hasAll ? lines.length + 1 : isTree || total === undefined ? -1 : total + 1}
             aria-colcount={span}
             aria-multiselectable={hasBoxes || undefined}
           >

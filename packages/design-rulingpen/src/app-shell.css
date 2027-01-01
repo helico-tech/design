@@ -284,16 +284,28 @@
      * its last columns, with the status and the sums, would be behind the block.
      */
     @media (height >= 600px) {
-      :scope:not([data-narrow])
-        > [data-slot='app-shell-body']
-        [data-slot='app-shell-main'][data-content='page']:not(:has([data-slot='table'])) {
-        scroll-padding-block-end: 100px;
+      /*
+       * The element around both only says it, and its parts ask for that. With ":has(table)" in the selector of a part, such as
+       * `main:not(:has(...)) + footer`, Chromium looks at every row of a table again when one comes or goes.
+       */
+      [data-slot='app-shell-center'] {
+        --_corner: 0;
 
-        > [data-slot='app-shell-content'] {
+        :scope:not([data-narrow]) &:has(> [data-content='page']):not(:has([data-slot='table'])) {
+          --_corner: 1;
+        }
+      }
+
+      @container style(--_corner: 1) {
+        [data-slot='app-shell-main'] {
+          scroll-padding-block-end: 100px;
+        }
+
+        [data-slot='app-shell-content'] {
           padding-block-end: 112px;
         }
 
-        + [data-region='contentFooter'] {
+        [data-slot='app-shell-bar'][data-region='contentFooter'] {
           position: absolute;
           inset-block-end: 0;
           inset-inline-end: 0;

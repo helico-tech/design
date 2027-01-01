@@ -1,4 +1,4 @@
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
 import * as React from 'react';
 import { useHydrated } from './use-hydrated';
 import { usePrinting } from './use-printing';
@@ -18,7 +18,7 @@ export interface VirtualLinesOptions {
   estimate: number;
   /** Lines that stay in the page wherever people scroll: the one with the focus, the one that is dragged. */
   keep?: readonly number[];
-  /** With fewer lines all of them are in the page, and the browser can find words in them and print them. */
+  /** Up to this many all of them are in the page, and the browser can find words in them and print them. */
   minimum?: number;
   /** Starts at the end, and stays there when lines come below it, if people are there. For a conversation. */
   follow?: boolean;
@@ -27,7 +27,10 @@ export interface VirtualLinesOptions {
 }
 
 export interface VirtualLines {
-  /** Each part is an element around its lines, without a `data-slot` when `isVirtual`. */
+  /**
+   * Each part is an element around its lines, without a `data-slot` when `isVirtual`. Always draw them in the same place and
+   * with their `id` as the key: then the lines stay when there are more than `minimum`, with the focus and the words in them.
+   */
   parts: readonly LinePart[];
   /** For the element of each line, which needs `data-index`. */
   measure: (element: HTMLElement | null) => void;
@@ -50,6 +53,9 @@ const linesInPart = 4;
  * look at every cell of the table again, because of rules such as `[data-slot='menu-group'] + [data-slot='menu-group']`
  * anywhere in the page: it asks that for each `data-slot` that stands before another one. So a part has none, and the
  * first and the last part are always room, also when that is 0 pixels high.
+ *
+ * With few lines they are all in one part, or a line that gets another place would be made again, with the words that
+ * people type in it. When there come more than `minimum`, that part stays as it is until nobody sees any of its lines.
  */
 export function useVirtualLines({
   count,
@@ -68,6 +74,13 @@ export function useVirtualLines({
   const isVirtual = count > (isPrinting ? Math.max(minimum, mostPrinted) : minimum);
   const [average, setAverage] = React.useState<{ of: number; size: number }>();
   const size = average?.of === estimate ? average.size : estimate;
+  const shown = React.useRef<readonly LinePart[]>([]);
+  // oxlint-disable-next-line react-hooks/refs -- What is in the page now decides what may stay in it.
+  const inPage = hydrated && scroller ? shown.current : [];
+  const whole = Math.min(
+    count,
+    partOf(linesOf(inPage[0]?.id === 'start' ? inPage[1] : inPage[0]) + linesInPart - 1) * linesInPart,
+  );
   // oxlint-disable-next-line react/incompatible-library -- That is why this hook is not compiled.
   const virtualizer = useVirtualizer({
     count,
@@ -81,6 +94,8 @@ export function useVirtualLines({
       const wanted = new Set(keep.filter((index) => index >= 0 && index < count).map(partOf));
       for (let part = partOf(Math.max(0, startIndex - overscan)); part <= partOf(endIndex + overscan); part += 1)
         wanted.add(part);
+      if (Math.min(...wanted) * linesInPart < whole)
+        for (let part = 0; part * linesInPart < whole; part += 1) wanted.add(part);
       return [...wanted]
         .toSorted((a, b) => a - b)
         .flatMap((part) => indexesUpTo(linesInPart).map((place) => part * linesInPart + place))
@@ -95,6 +110,20 @@ export function useVirtualLines({
     if (before.estimate !== estimate) virtualizer.measure();
     else if (before.size !== size) virtualizer.measure({ keepMeasured: true });
   }, [estimate, size, virtualizer]);
+  // Lines that were all in the page until now stand where they stand. The sum must know how high each is before the first of
+  // them goes away, or the others jump. So it may not scroll for it either.
+  const wasVirtual = React.useRef(isVirtual);
+  React.useLayoutEffect(() => {
+    if (wasVirtual.current === isVirtual) return;
+    wasVirtual.current = isVirtual;
+    if (!isVirtual) return;
+    const { shouldAdjustScrollPositionOnItemSizeChange: before } = virtualizer;
+    virtualizer.shouldAdjustScrollPositionOnItemSizeChange = () => false;
+    // A copy: a line that got another key goes out of the map and comes back at its end, and this would never stop.
+    const elements = Array.from(virtualizer.elementsCache.values());
+    for (const element of elements) virtualizer.measureElement(element);
+    virtualizer.shouldAdjustScrollPositionOnItemSizeChange = before;
+  }, [isVirtual, virtualizer]);
   // Once, or the bar at the side would jump all the time when lines have different heights. The first line is why it stops.
   // oxlint-disable-next-line react-hooks/exhaustive-deps -- What was measured is not in React.
   React.useLayoutEffect(() => {
@@ -113,17 +142,34 @@ export function useVirtualLines({
   }, [follow, isVirtual, average, virtualizer]);
 
   const { measureElement: measure } = virtualizer;
-  if (!isVirtual) return { parts: [{ kind: 'lines', id: 'all', indexes: indexesUpTo(count) }], measure, isVirtual };
-  const items = virtualizer.getVirtualItems();
-  // It gives none before it knows the height of the place, and then all lines would go away and come back.
-  if (!hydrated || !scroller || items.length === 0) {
-    // The same parts as later, or every line is made again after the HTML of the server.
-    const parts = indexesUpTo(first / linesInPart).map((part) => ({
-      kind: 'lines' as const,
-      id: `part-${part}`,
-      indexes: indexesUpTo(linesInPart).map((place) => part * linesInPart + place),
-    }));
-    return { parts, measure, isVirtual };
+  const items = isVirtual ? virtualizer.getVirtualItems() : [];
+  const parts = isVirtual
+    ? virtualParts(count, items, inPage, whole, () => virtualizer.getTotalSize())
+    : count <= minimum && inPage.every(({ id }) => id === 'all')
+      ? allParts(count, count)
+      : allParts(count, whole);
+  React.useLayoutEffect(() => {
+    shown.current = parts;
+  });
+  return { parts, measure, isVirtual };
+}
+
+function virtualParts(
+  count: number,
+  items: readonly VirtualItem[],
+  before: readonly LinePart[],
+  whole: number,
+  totalSize: () => number,
+): readonly LinePart[] {
+  // It gives no lines before it knows the height of the place, and then all of them would go away and come back. So those that
+  // are in the page stay, or there are as many as in the HTML of a server.
+  if (items.length === 0) {
+    const same = before.flatMap((part): LinePart[] => {
+      if (part.kind === 'space') return [part];
+      const indexes = part.indexes.filter((index) => index < count);
+      return indexes.length > 0 ? [{ ...part, indexes }] : [];
+    });
+    return same.some(({ kind }) => kind === 'lines') ? same : allParts(Math.min(first, count), 0);
   }
   const parts: LinePart[] = [{ kind: 'space', id: 'start', size: 0 }];
   let [end, next] = [0, 0];
@@ -133,16 +179,33 @@ export function useVirtualLines({
   };
   for (const { index, start, end: itsEnd } of items) {
     if (index !== next) leaveRoom(start - end, `before-${partOf(index)}`);
-    const id = `part-${partOf(index)}`;
-    const before = parts.at(-1);
-    if (before?.kind === 'lines' && before.id === id)
-      parts[parts.length - 1] = { ...before, indexes: [...before.indexes, index] };
+    const id = index < whole ? 'all' : `part-${partOf(index)}`;
+    const last = parts.at(-1);
+    if (last?.kind === 'lines' && last.id === id)
+      parts[parts.length - 1] = { ...last, indexes: [...last.indexes, index] };
     else parts.push({ kind: 'lines', id, indexes: [index] });
     [end, next] = [itsEnd, index + 1];
   }
-  parts.push({ kind: 'space', id: 'end', size: virtualizer.getTotalSize() - end });
-  return { parts, measure, isVirtual };
+  parts.push({ kind: 'space', id: 'end', size: totalSize() - end });
+  return parts;
 }
 
 const partOf = (index: number): number => Math.floor(index / linesInPart);
 const indexesUpTo = (count: number): number[] => Array.from({ length: count }, (_, index) => index);
+
+/** How many lines are in the part that has all of them, if this is that one. */
+const linesOf = (part: LinePart | undefined): number =>
+  part?.kind === 'lines' && part.id === 'all' ? part.indexes.length : 0;
+
+/** `count` lines, of which the first `whole` are in one part. */
+function allParts(count: number, whole: number): LinePart[] {
+  const parts = indexesUpTo(Math.ceil(count / linesInPart)).map((part) => ({
+    kind: 'lines' as const,
+    id: `part-${part}`,
+    indexes: indexesUpTo(linesInPart)
+      .map((place) => part * linesInPart + place)
+      .filter((index) => index >= whole && index < count),
+  }));
+  const rest = parts.filter(({ indexes }) => indexes.length > 0);
+  return whole > 0 ? [{ kind: 'lines', id: 'all', indexes: indexesUpTo(whole) }, ...rest] : rest;
+}

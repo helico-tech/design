@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { everything, hasId, type IdSet, nothing, only, shareOf, withIds } from './id-set';
+import { everything, hasId, type IdSet, isSameSet, nothing, only, shareOf, withIds } from './id-set';
 import { keysBetween } from './line-keys';
 
 /** `replace`: a press. `toggle`: with Ctrl or Command, a box or the space bar. `range`: with Shift. */
@@ -33,21 +33,26 @@ export function useChoice(
   keys: readonly string[],
   mode: 'multiple' | 'single' = 'multiple',
 ): Choice {
-  // `base` is what was chosen without the range that grows and shrinks now.
-  const anchor = React.useRef<{ key: string; base: IdSet } | null>(null);
+  // `base` is what was chosen without the range that grows and shrinks now. `known` is the choice after the last gesture: when
+  // the app has another one since, it cleared it or chose itself, and then nothing of `base` may come back.
+  const anchor = React.useRef<{ key: string; base: IdSet; known: IdSet } | null>(null);
   const change = (next: IdSet): void => {
     if (next !== value) onChange(next);
   };
   const share = shareOf(value, keys);
   return {
     choose: (key, gesture, from) => {
-      if (from !== undefined) anchor.current ??= { key: from, base: value };
+      if (from !== undefined) anchor.current ??= { key: from, base: value, known: value };
       if (gesture === 'range' && mode === 'multiple' && anchor.current) {
         // The range goes on behind a line that nobody can choose.
         if (!keys.includes(key)) return;
+        const { known } = anchor.current;
+        const base = isSameSet(value, known) ? anchor.current.base : value;
         // It cannot start at the name of a group, at a line that nobody can choose or at one that is gone: then it does here.
-        if (!keys.includes(anchor.current.key)) anchor.current = { key, base: anchor.current.base };
-        change(withIds(anchor.current.base, keysBetween(keys, anchor.current.key, key), true));
+        const start = keys.includes(anchor.current.key) ? anchor.current.key : key;
+        const next = withIds(base, keysBetween(keys, start, key), true);
+        anchor.current = { key: start, base, known: next };
+        change(next);
         return;
       }
       const isIn = hasId(value, key);
@@ -59,11 +64,11 @@ export function useChoice(
               : only(key)
             : withIds(value, [key], !isIn)
           : only(key);
-      anchor.current = { key, base: next };
+      anchor.current = { key, base: next, known: next };
       change(next);
     },
     startAt: (key, keep = false) => {
-      if (!keep || !anchor.current) anchor.current = { key, base: value };
+      if (!keep || !anchor.current) anchor.current = { key, base: value, known: value };
     },
     chooseShown: () => {
       anchor.current = null;

@@ -34,6 +34,11 @@ export function withIds(set: IdSet, changed: Iterable<string>, isIn: boolean): I
   return ids ? { mode: set.mode, ids } : set;
 }
 
+/** Whether both say the same, also when they are not the same object. */
+export const isSameSet = (one: IdSet, other: IdSet): boolean =>
+  one === other ||
+  (one.mode === other.mode && one.ids.size === other.ids.size && [...one.ids].every((id) => other.ids.has(id)));
+
 /** How many there are. `total` is the length of the whole list, also of what the browser does not have. */
 export const countIds = ({ mode, ids }: IdSet, total: number): number =>
   mode === 'include' ? ids.size : Math.max(0, total - ids.size);

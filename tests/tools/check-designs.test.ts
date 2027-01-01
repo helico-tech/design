@@ -164,6 +164,23 @@ describe.each(designPackages())('$id', ({ id }) => {
       'asks :has() of every element',
       append('src/button.css', '[data-slot="button"] { :not([data-x]):has(> svg) & { opacity: 1 } }'),
     ],
+    ...[
+      ['a neighbour without a name', ':where([data-slot="prose"] :not([data-slot])) { &:is(h2 + *) { opacity: 1 } }'],
+      ['two neighbours without a name', ':where([data-slot="prose"] :not([data-slot])) { h2 + & { opacity: 1 } }'],
+      ['a neighbour that can be the row of a list', 'h3 + :is(p, div) { opacity: 1 }'],
+      [
+        'a part of the frame that waits for a table in the page',
+        '[data-slot="app-shell-main"]:not(:has([data-slot="table"])) { + [data-region="contentFooter"] { opacity: 1 } }',
+      ],
+      [
+        'a part of the frame that waits for a button somewhere in it',
+        '[data-slot="app-shell-column"]:has(> [data-part="views"] [data-slot="button"]) [data-slot="app-shell-content"] { opacity: 1 }',
+      ],
+    ].map(([name, body]): [string, string, (design: DesignCopy) => void] => [
+      name!,
+      'makes Chromium look at every row of a table when one comes',
+      append('src/button.css', body!),
+    ]),
     [
       'an exception for a state that is not there',
       '@unstyled "button-label ajar" is not a slot and a state of it',
@@ -215,6 +232,18 @@ describe.each(designPackages())('$id', ({ id }) => {
     const design = copyDesign(id);
     make(design);
     expect(checkDesign(design, specs).join('\n')).toContain(message);
+  });
+
+  test('lets a design name its neighbours, and an element around the page say what is in it', () => {
+    const design = copyDesign(id);
+    append(
+      'src/button.css',
+      `:where(h2) + :where([data-slot="prose"] p) { opacity: 1 }
+       * + [data-slot="button"] { opacity: 1 }
+       [data-slot="app-shell-main"]:has([data-slot="table"]) { opacity: 1 }
+       [data-slot="app-shell-row"]:has([data-part="views"] svg) ~ * [data-slot="app-shell-content"] { opacity: 1 }`,
+    )(design);
+    expect(checkDesign(design, specs)).toEqual([]);
   });
 
   test('asks for the look of a drag, and knows the attribute that a component sets for it', () => {

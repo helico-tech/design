@@ -375,17 +375,21 @@ function Board({ answer, waits, measure, before, filters, failed, onRetry, edita
   const per = step === day ? 'per day' : 'per hour';
   const { from, to } = answer?.axis ?? { from: salesEnd - 90 * day, to: salesEnd };
   // From the first of the chosen places up to the end of the last one.
-  const zoom = (every: number) => (part: [from: number, to: number] | null) => {
-    if (!part) return;
-    const start = every === day ? part[0] - day / 2 : part[0];
-    const end = every === day ? part[1] + day / 2 : part[1] + hour;
-    ask({
-      from: writeHour(Math.max(salesStart, start)),
-      to: writeHour(Math.min(salesEnd, end)),
-      range: null,
-      page: null,
-    });
-  };
+  const zoom =
+    (every: number, hasBars = false) =>
+    (part: [from: number, to: number] | null) => {
+      if (!part) return;
+      // A part of bars has the whole last one in it already.
+      const last = hasBars ? part[1] - every : part[1];
+      const start = every === day ? part[0] - day / 2 : part[0];
+      const end = every === day ? last + day / 2 : last + hour;
+      ask({
+        from: writeHour(Math.max(salesStart, start)),
+        to: writeHour(Math.min(salesEnd, end)),
+        range: null,
+        page: null,
+      });
+    };
   const shared = { height: 'fill', status, from, to, times: answer?.times ?? [], interval: step } as const;
   const isPartOfSales = filters.some(({ field }) => field === 'channel');
   // The ships do not know where a ticket was bought.
@@ -511,7 +515,7 @@ function Board({ answer, waits, measure, before, filters, failed, onRetry, edita
               }),
             )}
             incompleteAfter={answer?.incompleteAfter}
-            onRangeChange={zoom(step)}
+            onRangeChange={zoom(step, true)}
           />
         </Panel>
         <Panel id="routes" level={2} title="Ticket sales by route" loading={status === 'loading'}>

@@ -1,4 +1,4 @@
-import { DesignProvider, type IdSet, MenuItem, only } from '@helico-tech/ui';
+import { DesignProvider, type IdSet, MenuItem, nothing, only } from '@helico-tech/ui';
 import { DataTable, type CellFieldProps, type DataTableColumn, type DataTableProps } from '@helico-tech/ui/table';
 import * as React from 'react';
 import { hydrateRoot } from 'react-dom/client';
@@ -277,6 +277,86 @@ test('keeps the keys when the button for more goes away, and says how many there
   expect(rows()).toBe(String(document.querySelectorAll('[data-index]').length + 1));
 });
 
+test('does not say how many rows there are when more can come and nobody knows how many', async () => {
+  const part = { rows: customers.slice(0, 30), onMore: () => undefined };
+  const rows = (): string | null => slot('table-grid').getAttribute('aria-rowcount');
+  const screen = await renderAgainIn(designs[0]!, table({ ...part, more: 'ready' }));
+  expect(rows()).toBe('-1');
+  await screen.rerender(table({ ...part, more: 'failed' }));
+  expect(rows()).toBe('-1');
+  await screen.rerender(table(part));
+  expect(rows()).toBe('31');
+});
+
+test('asks by itself only as long as rows come into view, and not into groups that are closed', async () => {
+  const onMore = vi.fn();
+  const groups = { of: ({ country }: Customer) => country, defaultOpen: nothing };
+  const show = (count: number, more: 'loading' | 'ready'): React.ReactElement =>
+    table({ rows: customers.slice(0, count), groups, more, onMore });
+  const screen = await renderAgainIn(designs[0]!, show(1000, 'ready'));
+  const names = slots('data-table-group').length;
+  for (const count of [1100, 1200, 1300]) {
+    // oxlint-disable-next-line no-await-in-loop -- One answer after the other.
+    await screen.rerender(show(count, 'loading'));
+    // oxlint-disable-next-line no-await-in-loop -- As above.
+    await screen.rerender(show(count, 'ready'));
+  }
+  await settle();
+  // This says nothing when a new country came.
+  expect(slots('data-table-group')).toHaveLength(names);
+  expect(onMore).toHaveBeenCalledOnce();
+  await screen.getByRole('button', { name: 'Load more' }).click();
+  expect(onMore).toHaveBeenCalledTimes(2);
+});
+
+test('keeps its rows, their fields and its place when it goes above 50 rows, and on paper', async () => {
+  const detail = {
+    renderDetail: ({ id }: Customer) => <input aria-label={id} />,
+    defaultOpen: only(customers[20]!.id),
+  };
+  const show = (count: number): React.ReactElement => table({ rows: customers.slice(0, count), ...detail });
+  const screen = await renderAgainIn(designs[0]!, show(45));
+  const input = screen.getByRole('textbox').element() as HTMLInputElement;
+  input.focus();
+  await userEvent.keyboard('Hello');
+  scroller().scrollTop = 400;
+  await settle();
+  const top = input.getBoundingClientRect().top;
+  const isSame = (): void => {
+    expect(input.isConnected).toBe(true);
+    expect(input.value).toBe('Hello');
+    expect(document.activeElement).toBe(input);
+    expect(Math.abs(input.getBoundingClientRect().top - top)).toBeLessThanOrEqual(2);
+  };
+  await screen.rerender(show(200));
+  await settle();
+  isSame();
+  expect(slots('table-row').length).toBeLessThan(70);
+  window.dispatchEvent(new Event('beforeprint'));
+  expect(slots('table-row')).toHaveLength(200);
+  window.dispatchEvent(new Event('afterprint'));
+  await expect.poll(() => slots('table-row').length).toBeLessThan(70);
+  isSame();
+  await screen.rerender(show(45));
+  await settle();
+  isSame();
+});
+
+test('keeps the words in a detail when its row gets another place', async () => {
+  const [first, ...rest] = customers.slice(0, 31);
+  const detail = { renderDetail: ({ id }: Customer) => <input aria-label={id} />, defaultOpen: only(rest[6]!.id) };
+  const screen = await renderAgainIn(designs[0]!, table({ rows: rest, ...detail }));
+  const input = screen.getByRole('textbox').element() as HTMLInputElement;
+  input.focus();
+  await userEvent.keyboard('Hello');
+  for (const rows of [[first!, ...rest], rest.toReversed(), rest]) {
+    // oxlint-disable-next-line no-await-in-loop -- One order after the other.
+    await screen.rerender(table({ rows, ...detail }));
+    expect(input.isConnected).toBe(true);
+    expect(input.value).toBe('Hello');
+  }
+});
+
 test('hears a key only when the app leaves it', async () => {
   const onKeyDown = vi.fn((event: React.KeyboardEvent) => {
     if (event.key === 'ArrowUp') event.preventDefault();
@@ -354,6 +434,27 @@ describe.each(designs)('Choosing in a DataTable in $id', (design) => {
     expect(onRowPress).not.toHaveBeenCalled();
     await userEvent.click(row(3)!.querySelector('[data-label="City"]')!);
     expect(onRowPress).toHaveBeenCalledTimes(1);
+  });
+
+  test('begins a range again after the app gave up the choice', async () => {
+    const onSelectionChange = vi.fn<(selection: IdSet) => void>();
+    const show = (selection: IdSet): React.ReactElement =>
+      table({ rows: customers.slice(0, 12), selectable: true, selection, onSelectionChange });
+    const ids = (...places: number[]): string[] => places.map((index) => customers[index]!.id);
+    const screen = await renderAgainIn(design, show(nothing));
+    for (const index of [0, 2, 8]) {
+      box(index).click();
+      // oxlint-disable-next-line no-await-in-loop -- One press after the other.
+      await screen.rerender(show(onSelectionChange.mock.lastCall![0]));
+    }
+    expect(lastIds(onSelectionChange)).toEqual(ids(0, 2, 8));
+    await screen.rerender(show(nothing));
+    await userEvent.click(box(10), { modifiers: ['Shift'] });
+    expect(lastIds(onSelectionChange)).toEqual(ids(8, 9, 10));
+    // A smaller range still gives back what the larger one took, also when the app makes a new object each time.
+    await screen.rerender(show(only(...ids(8, 9, 10))));
+    await userEvent.click(box(9), { modifiers: ['Shift'] });
+    expect(lastIds(onSelectionChange)).toEqual(ids(8, 9));
   });
 
   test('has a menu for the row under the pointer and for the one with the focus', async () => {
@@ -462,6 +563,20 @@ test('waits for a server, and an answer about another cell changes nothing', asy
   await expect.element(page.getByRole('alert')).toHaveTextContent('Not saved: Not a person');
   expect(field()!.value).toBe('Som');
   expect(onCellEdit).toHaveBeenCalledTimes(2);
+});
+
+test('asks once while an answer is on its way, and still shows a refusal after Escape', async () => {
+  let answer: ((problem: string) => void) | undefined;
+  const onCellEdit = vi.fn(() => new Promise<string>((resolve) => (answer = resolve)));
+  await renderIn(designs[0]!, table({ rows: few, columns: editable, onCellEdit }));
+  await userEvent.dblClick(contact(0));
+  await userEvent.keyboard('Nobody{Enter}{Enter}{Enter}{Escape}');
+  expect(onCellEdit).toHaveBeenCalledOnce();
+  expect(slot('data-table-editor')).toHaveAttribute('data-loading');
+  answer!('Not a person');
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Not saved: Not a person');
+  await userEvent.keyboard('{Escape}');
+  expect(field()).toBeNull();
 });
 
 test('looks at a value first, and takes a field of the app with all that it needs', async () => {
