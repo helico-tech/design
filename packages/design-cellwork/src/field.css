@@ -102,7 +102,13 @@
     [data-slot='field'][data-orientation='vertical']:not([data-appearance='cell'], [data-appearance='chip'])
       > [data-slot='field-control'] {
       > :is([data-slot='field-frame'], [data-slot='select-trigger']),
-      > [data-slot='number-field'] > [data-slot='field-frame'] {
+      > :is(
+          [data-slot='number-field'],
+          [data-slot='password-field'],
+          [data-slot='secret-field'],
+          [data-slot='tag-input']
+        )
+        > [data-slot='field-frame'] {
         min-block-size: var(--cw-field);
         --_end: max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half));
 

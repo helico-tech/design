@@ -2,7 +2,96 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The words stand where they stand without it: what one can press sticks out by one cell, as the field that comes in its place. */
     [data-slot='inline-edit'] {
+      --_height: var(--ui-control-md);
+
+      &[data-size='xs'] {
+        --_height: var(--ui-control-xs);
+      }
+
+      &[data-size='sm'] {
+        --_height: var(--ui-control-sm);
+      }
+
+      &[data-size='lg'] {
+        --_height: var(--ui-control-lg);
+      }
+    }
+
+    [data-slot='inline-edit-value'] {
+      position: relative;
+      min-block-size: var(--_height);
+      max-inline-size: calc(100% + 2 * var(--cw-cell));
+      margin-inline: calc(-1 * var(--cw-cell));
+      padding: calc((var(--_height) - var(--cw-line)) / 2) var(--cw-cell);
+      outline: none;
+
+      [data-size='lg'] > & {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* Dots below the words that one can press. */
+      [data-trigger='press'] > & {
+        cursor: text;
+        text-decoration: underline dotted 1px var(--ui-color-border-control);
+        text-underline-offset: 4px;
+      }
+
+      [data-trigger='keys'] > & {
+        cursor: default;
+      }
+
+      [data-trigger='button'] > & {
+        margin-inline-end: 0;
+      }
+
+      &:is(button):is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(button):is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(button):is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+
+      &[data-empty] {
+        color: var(--ui-color-text-placeholder);
+      }
+
+      &:disabled,
+      [data-disabled] > & {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+        text-decoration: none;
+      }
+
+      @media (forced-colors: active) {
+        [data-disabled] > & {
+          color: GrayText;
+        }
+
+        &:is(button):is(:hover, [data-look='hover']) {
+          outline: 1px solid;
+          outline-offset: -1px;
+        }
+      }
+    }
+
+    [data-slot='inline-edit-error'] {
+      gap: var(--cw-cell);
+      align-items: flex-start;
+      color: var(--ui-color-danger-text);
+
+      > [data-slot='icon'] {
+        flex: none;
+        block-size: var(--cw-line);
+      }
     }
   }
 }

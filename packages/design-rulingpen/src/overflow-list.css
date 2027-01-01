@@ -1,8 +1,41 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* @unstyled overflow-list-item: what is in it has its own look */
+    /* @unstyled overflow-list-content: what is in it has its own look */
     [data-slot='overflow-list'] {
+      gap: 6px;
+    }
+
+    /* In front of the others it stands a little apart, or it reads as the first of them. */
+    [data-slot='overflow-list'][data-from='start'] > [data-slot='overflow-list-more'] {
+      margin-inline-end: 6px;
+    }
+
+    /* As high as the labels beside it. */
+    [data-slot='overflow-list-more'] [data-slot='button'] {
+      block-size: max(22px, var(--ui-control-xs) - 2px);
+      padding-inline: 5px;
+      border-color: var(--rp-line-field);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+
+      [data-open] > * > & {
+        border-color: var(--ui-color-border-control);
+        background: var(--ui-color-active);
+      }
+    }
+
+    [data-slot='overflow-list-count'] {
+      font-family: var(--ui-font-mono);
+    }
+
+    [data-slot='overflow-list-popup'] > ul {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      gap: 6px;
     }
   }
 }

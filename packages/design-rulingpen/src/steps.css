@@ -1,8 +1,266 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Balloons with a number, as the parts on a drawing have, and the line from one to the next. */
     [data-slot='steps'] {
+      --_row: max(var(--rp-nav-row), var(--ui-target-size));
+      --_ball: 24px;
+    }
+
+    [data-slot='steps-summary'] {
+      margin-block-end: var(--ui-space-sm);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='steps-list'] {
+      row-gap: var(--ui-space-xs);
+
+      [data-orientation='vertical'] > & {
+        row-gap: 0;
+      }
+    }
+
+    [data-slot='steps-item'] {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      min-inline-size: 0;
+
+      /* Thin to what is still to do, and thick from what is done. */
+      &:not(:last-child)::after {
+        flex: none;
+        inline-size: 20px;
+        margin-block-start: calc(var(--_row) / 2 - 0.5px);
+        border-block-start: 1px solid var(--rp-line-field);
+        content: '';
+      }
+
+      &:not(:last-child):has(> [data-complete])::after {
+        margin-block-start: calc(var(--_row) / 2 - 1px);
+        border-block-start: 2px solid var(--ui-color-border-control);
+      }
+
+      [data-orientation='vertical'] > * > & {
+        display: block;
+
+        &:not(:last-child) {
+          padding-block-end: 10px;
+        }
+
+        /* From the lower edge of one balloon to the upper edge of the next. */
+        &:not(:last-child)::after {
+          position: absolute;
+          inset-block: calc(var(--_row) / 2 + var(--_ball) / 2) calc(var(--_ball) / 2 - var(--_row) / 2);
+          inset-inline-start: calc(6px + var(--_ball) / 2 - 0.5px);
+          inline-size: 0;
+          margin: 0;
+          border-block-start: 0;
+          border-inline-start: 1px solid var(--rp-line-field);
+          pointer-events: none;
+        }
+
+        &:not(:last-child):has(> [data-complete])::after {
+          inset-inline-start: calc(6px + var(--_ball) / 2 - 1px);
+          border-block-start: 0;
+          border-inline-start: 2px solid var(--ui-color-border-control);
+        }
+      }
+    }
+
+    [data-slot='steps-step'] {
+      --_line: var(--ui-color-border-control);
+
+      position: relative;
+      gap: var(--ui-space-sm);
+      align-items: flex-start;
+      min-block-size: var(--_row);
+      padding: calc((var(--_row) - var(--_ball)) / 2) 10px calc((var(--_row) - var(--_ball)) / 2) 6px;
+      color: var(--ui-color-text);
+      outline: none;
+      text-align: start;
+
+      &:dir(rtl) {
+        padding-inline: 6px 10px;
+      }
+
+      [data-orientation='vertical'] > * > * > & {
+        inline-size: 100%;
+      }
+
+      &:is(a, button) {
+        cursor: pointer;
+
+        &:is(:hover, [data-look='hover']) {
+          background: var(--ui-color-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          background: var(--ui-color-active);
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+
+      &[data-selected] {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* The pencil goes around the number, and the name is red too. */
+      &[data-invalid] {
+        --_line: var(--rp-pencil);
+
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-disabled] {
+        --_line: var(--rp-line-off);
+
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='steps-number'] {
+      position: relative;
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: var(--_ball);
+      block-size: var(--_ball);
+      padding-inline: 4px;
+      border: 1px solid var(--_line);
+      border-radius: var(--ui-radius-full);
+      background: var(--rp-ground);
+      font-family: var(--ui-font-mono);
+      font-size: var(--ui-text-ui-sm);
+      line-height: 1;
+
+      /* Done: a tick in place of the number. */
+      [data-complete] > & {
+        border-width: 2px;
+        color: transparent;
+
+        &::after {
+          position: absolute;
+          inline-size: 12px;
+          block-size: 7px;
+          border: 2px solid var(--_line);
+          border-block-start: 0;
+          border-right: 0;
+          rotate: -45deg;
+          translate: 0 -1px;
+          content: '';
+        }
+      }
+
+      /* People are here: the balloon is full of ink. */
+      [data-selected] > & {
+        border-color: var(--ui-color-accent);
+        background: var(--ui-color-accent);
+        color: var(--ui-color-on-accent);
+      }
+
+      [data-selected][data-complete] > & {
+        --_line: var(--ui-color-on-accent);
+
+        color: transparent;
+      }
+
+      [data-invalid] > & {
+        border: 2px solid var(--rp-pencil);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      [data-disabled] > & {
+        border-style: dashed;
+      }
+    }
+
+    [data-slot='steps-label'] {
+      min-inline-size: 0;
+      padding-block: calc((var(--_ball) - var(--ui-leading-ui-md)) / 2);
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+
+      /* Without the coloured pencil two lines say what is wrong. */
+      [data-rp-pencil='none'] [data-invalid] > & {
+        text-decoration: underline double 1px;
+        text-underline-offset: 3px;
+      }
+    }
+
+    /* As a parts list: a ruled line below each row. */
+    [data-slot='steps'][data-layout='list'] [data-slot='steps-label'] {
+      flex: 1;
+      border-block-end: 1px solid var(--ui-color-separator);
+    }
+
+    /* Only the one people are at has its name. The others still say theirs to who cannot see them. */
+    [data-slot='steps'][data-layout='numbers'] [data-slot='steps-step']:not([data-selected]) {
+      padding-inline: 6px;
+
+      > [data-slot='steps-label'] {
+        position: absolute;
+        overflow: hidden;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        block-size: 1px;
+        white-space: nowrap;
+      }
+    }
+
+    /* The line above the balloons says the name there. */
+    @media (max-width: 40rem) {
+      [data-slot='steps'][data-orientation='horizontal'] [data-slot='steps-step'] {
+        min-inline-size: max(36px, var(--ui-target-size));
+        justify-content: center;
+        padding-inline: 6px;
+
+        > [data-slot='steps-label'] {
+          position: absolute;
+          overflow: hidden;
+          clip-path: inset(50%);
+          inline-size: 1px;
+          block-size: 1px;
+          white-space: nowrap;
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='steps-step'][data-disabled] {
+        --_line: GrayText;
+
+        color: GrayText;
+      }
+
+      [data-slot='steps-step'][data-invalid] > [data-slot='steps-label'] {
+        text-decoration: underline double 1px;
+        text-underline-offset: 3px;
+      }
+
+      [data-slot='steps-step'][data-selected] > [data-slot='steps-number'] {
+        --_line: HighlightText;
+
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='steps-step'][data-complete] > [data-slot='steps-number'] {
+        color: transparent;
+        forced-color-adjust: none;
+      }
+
+      [data-slot='steps-step'][data-complete]:not([data-selected], [data-disabled]) > [data-slot='steps-number'] {
+        --_line: CanvasText;
+
+        border-color: CanvasText;
+        background: Canvas;
+      }
     }
   }
 }

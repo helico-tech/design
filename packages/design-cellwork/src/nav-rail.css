@@ -2,7 +2,175 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Columns of ten cells: a sign, and its name in the line below. One line parts the rail from the page. */
     [data-slot='nav-rail'] {
+      --_wide: calc(11 * var(--cw-cell));
+
+      display: flex;
+      inline-size: var(--_wide);
+      padding-block: var(--cw-half);
+      border: 0 solid var(--ui-color-border);
+      border-inline-end-width: 1px;
+      background: var(--cw-ground);
+
+      &[data-side='end'] {
+        border-inline: 1px solid var(--ui-color-border);
+        border-inline-end: 0;
+      }
+
+      &[data-side='bottom'] {
+        inline-size: auto;
+        padding-block: 0 env(safe-area-inset-bottom);
+        border-block-start: 1px solid var(--ui-color-border);
+        border-inline: 0;
+      }
+
+      @media (max-width: 40rem) {
+        z-index: 2;
+      }
+    }
+
+    [data-slot='nav-rail-list'] {
+      flex: 1;
+
+      > li {
+        position: relative;
+        min-inline-size: 0;
+      }
+
+      [data-side='bottom'] > & > li {
+        min-inline-size: calc(var(--_wide) - var(--cw-cell));
+
+        @media (max-width: 40rem) {
+          min-inline-size: 0;
+        }
+      }
+    }
+
+    [data-slot='nav-rail-item'],
+    [data-slot='nav-rail-more'] {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      justify-items: center;
+      inline-size: 100%;
+      min-block-size: calc(2.5 * var(--cw-line));
+      padding: calc(var(--cw-line) / 4) calc(var(--cw-cell) / 2);
+      cursor: pointer;
+      outline: none;
+      text-align: center;
+      user-select: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        background: var(--ui-color-active);
+      }
+
+      [data-side='bottom'] & {
+        padding-inline: 0;
+      }
+
+      /* You are here: reverse video, with the amber cell in front, as in the sidebar. */
+      &[data-selected] {
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--cw-rev-secondary);
+
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+
+        &::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          border-inline-start: calc(var(--cw-cell) / 2) solid var(--ui-color-accent);
+          content: '';
+        }
+
+        /* Below the page the free side is the one above. */
+        [data-side='bottom'] &::before {
+          inset: 0 0 auto;
+          border-block-start: calc(var(--cw-half) / 2) solid var(--ui-color-accent);
+          border-inline-start: 0;
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 2;
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -2px;
+        box-shadow: inset 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='nav-rail-icon'] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: calc(2 * var(--cw-cell));
+      block-size: var(--cw-line);
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+    }
+
+    [data-slot='nav-rail-label'] {
+      max-inline-size: 100%;
+      hyphenate-limit-chars: 10 4 4;
+      hyphens: auto;
+
+      /* On a phone five names share the width: a long one is cut, or it goes on in the next line with one letter. */
+      @media (max-width: 40rem) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    /* Right after the sign, in the same line, on amber: something waits there. */
+    [data-slot='nav-rail-count'] {
+      position: absolute;
+      inset-block-start: calc(var(--cw-line) / 4);
+      inset-inline-start: calc(50% + 1.5 * var(--cw-cell));
+      padding-inline: calc(var(--cw-cell) / 2);
+      background: linear-gradient(var(--ui-color-accent) 0 0) center / 100% calc(var(--cw-line) - 4px) no-repeat;
+      color: var(--ui-color-on-accent);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='nav-rail-count'] {
+        text-decoration: underline;
+      }
+
+      :is([data-slot='nav-rail-item'], [data-slot='nav-rail-more'])[data-selected] {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        > * {
+          background: none;
+          color: inherit;
+        }
+
+        &::before {
+          border-color: CanvasText;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px solid CanvasText;
+          outline-offset: -5px;
+          box-shadow: none;
+        }
+      }
     }
   }
 }

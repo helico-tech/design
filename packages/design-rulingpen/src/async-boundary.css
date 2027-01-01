@@ -1,8 +1,84 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* @unstyled async-boundary-empty: the empty state in it has its own look */
+    /* @unstyled async-boundary-error: the message in it has its own look */
+    /* @unstyled async-boundary-skeleton: its lines are those of `Skeleton` */
     [data-slot='async-boundary'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-sm);
+      min-inline-size: 0;
+    }
+
+    /* What is old has the lighter ink. What comes back new keeps its place and its ink. */
+    [data-slot='async-boundary-content'] {
+      color: var(--ui-color-text);
+
+      [data-status='loading'] > & {
+        color: var(--ui-color-text-tertiary);
+      }
+
+      [data-status='stale'] > & {
+        color: var(--ui-color-text-secondary);
+      }
+
+      [data-status='refreshing'] > & {
+        padding-block-end: var(--ui-space-xs);
+      }
+
+      :is([data-status='empty'], [data-status='error']) > & {
+        padding-block: var(--ui-space-sm);
+      }
+    }
+
+    /* A broken line, as for an edge that one cannot see yet. */
+    [data-slot='async-boundary-refreshing'] {
+      display: flex;
+      gap: var(--ui-space-sm);
+      align-items: center;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-loading] > &::after {
+        flex: 1;
+        border-block-start: 1px dashed var(--ui-color-border-control);
+        content: '';
+      }
+    }
+
+    /* Still valid, but look at it: words in ink, and the pencil marks their edge. */
+    [data-slot='async-boundary-stale'] {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--ui-space-sm);
+      padding-inline-start: calc(var(--rp-strip) + 10px);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: var(--rp-strip);
+        border-inline-end: 1px solid;
+        background: var(--rp-hatch);
+        color: var(--rp-pencil);
+        content: '';
+      }
+    }
+
+    [data-slot='async-boundary-updated'] {
+      color: var(--ui-color-text-secondary);
+      font-family: var(--ui-font-mono);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='async-boundary-stale']::before {
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

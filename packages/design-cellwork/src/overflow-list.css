@@ -2,7 +2,42 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Words in a line, with one cell between them. */
+    /* @unstyled overflow-list-item: what is in it has its own look */
+    /* @unstyled overflow-list-content: what is in it has its own look */
     [data-slot='overflow-list'] {
+      gap: var(--cw-half) var(--cw-cell);
+    }
+
+    /* In front of the words it stands one cell further off, or it reads as the first of them. */
+    [data-slot='overflow-list'][data-from='start'] > [data-slot='overflow-list-more'] {
+      margin-inline-end: var(--cw-cell);
+    }
+
+    /* `[+4]`, one line high as the words beside it. */
+    [data-slot='overflow-list-more'] [data-slot='button'] {
+      --_height: var(--ui-control-xs);
+
+      padding-inline: var(--cw-cell);
+
+      [data-open] > * > & {
+        --_face: var(--ui-color-active);
+        --_line: var(--_text);
+        --_tick: 100%;
+      }
+    }
+
+    [data-slot='overflow-list-count'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='overflow-list-popup'] > ul {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      gap: var(--cw-half) var(--cw-cell);
     }
   }
 }

@@ -1,8 +1,49 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
     [data-slot='tag-input'] {
+      /* Wrong: the pencil draws the box again. */
+      [data-slot='combobox-chip'][data-invalid] {
+        border-color: var(--rp-pencil);
+        box-shadow: inset 0 0 0 1px var(--rp-pencil);
+        color: var(--ui-color-danger-text);
+      }
+
+      /* The next Backspace takes it away: a thick box, and a line through the words. */
+      [data-slot='combobox-chip'][data-marked] {
+        border-color: var(--ui-color-border-control);
+        background: var(--ui-color-active);
+        box-shadow: inset 0 0 0 1px var(--ui-color-border-control);
+
+        > [data-slot='combobox-chip-label'] {
+          text-decoration: line-through 1px;
+        }
+      }
+
+      @media (forced-colors: active) {
+        [data-slot='combobox-chip']:is([data-invalid], [data-marked]) {
+          border-width: 2px;
+        }
+
+        [data-slot='combobox-chip'][data-invalid] > [data-slot='combobox-chip-label'] {
+          text-decoration: underline double 1px;
+        }
+      }
+    }
+
+    [data-slot='tag-input-message'] {
+      gap: 6px;
+      align-items: flex-start;
+      margin-block-start: 9px;
+      padding-inline-start: 13px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
     }
   }
 }

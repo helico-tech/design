@@ -2,7 +2,81 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    [data-slot='show-more'] {
+    /* @unstyled show-more-panel: it goes on where the words above it end */
+    /* @unstyled show-more-content: it goes on where the words above it end */
+
+    /* Never half a line of words: a height that somebody gave ends where a line ends. */
+    [data-slot='show-more'][data-unit='height'] > [data-slot='show-more-preview'] {
+      max-block-size: round(down, calc(1px * var(--ui-preview-height, 96)), var(--cw-line));
+    }
+
+    /* A triangle, the words, and a line to the edge: dots while something is left out, a line when all is there. */
+    [data-slot='show-more-trigger'] {
+      position: relative;
+      display: flex;
+      gap: var(--cw-cell);
+      align-items: center;
+      inline-size: 100%;
+      min-block-size: max(var(--cw-nav-row), var(--ui-target-size));
+      color: var(--ui-color-link);
+      cursor: pointer;
+      outline: none;
+
+      &::before {
+        flex: none;
+        inline-size: var(--cw-cell);
+        block-size: 8px;
+        background: currentcolor;
+        clip-path: polygon(0 20%, 100% 20%, 50% 90%);
+        content: '';
+        forced-color-adjust: none;
+      }
+
+      :is([data-unit='height'], [data-unit='lines']) > &::after {
+        flex: 1;
+        border-block-start: 1px dotted var(--ui-color-border);
+        content: '';
+      }
+
+      /* Things have an end of their own, and nothing is cut. */
+      [data-unit='items'] > & {
+        inline-size: fit-content;
+      }
+
+      &[data-panel-open] {
+        &::before {
+          rotate: 180deg;
+        }
+
+        :is([data-unit='height'], [data-unit='lines']) > &::after {
+          border-block-start: 1px solid var(--ui-color-separator);
+        }
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+
+      @media (forced-colors: active) {
+        &::before {
+          background: LinkText;
+        }
+      }
+    }
+
+    [data-slot='show-more-expand'],
+    [data-slot='show-more-collapse'] {
+      text-decoration: underline 1px;
+      text-underline-offset: 3px;
     }
   }
 }

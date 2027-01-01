@@ -1,8 +1,172 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A column of cells at the edge of the sheet, with a line between the rail and the page. */
     [data-slot='nav-rail'] {
+      --_line: var(--rp-line-field);
+
+      inline-size: 92px;
+      padding: var(--ui-space-md) var(--ui-space-xs);
+      border: 0 solid var(--_line);
+      border-inline-end-width: 1px;
+      background: var(--ui-color-sidebar);
+
+      &[data-side='end'] {
+        border-inline: 1px solid var(--_line);
+        border-inline-end: 0;
+      }
+
+      &[data-side='bottom'] {
+        inline-size: auto;
+        padding: var(--ui-space-xs);
+        padding-block-end: max(var(--ui-space-xs), env(safe-area-inset-bottom));
+        border-block-start: 1px solid var(--_line);
+        border-inline: 0;
+      }
+
+      @media (max-width: 40rem) {
+        z-index: 2;
+      }
+    }
+
+    [data-slot='nav-rail-list'] {
+      gap: var(--ui-space-xs);
+
+      > li {
+        position: relative;
+        min-inline-size: 0;
+      }
+
+      [data-side='bottom'] > & > li {
+        min-inline-size: 84px;
+
+        @media (max-width: 40rem) {
+          min-inline-size: 0;
+        }
+      }
+    }
+
+    [data-slot='nav-rail-item'],
+    [data-slot='nav-rail-more'] {
+      --_strip: 6px;
+
+      position: relative;
+      flex-direction: column;
+      gap: 3px;
+      justify-content: center;
+      inline-size: 100%;
+      min-block-size: 52px;
+      padding: 6px calc(var(--_strip) + 2px);
+      color: var(--ui-color-text);
+      cursor: pointer;
+      outline: none;
+      text-align: center;
+      user-select: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        background: var(--ui-color-active);
+      }
+
+      /* The cut surface of a section, as the open page in the sidebar: a thick outline, and hatch in a strip. */
+      &[data-selected] {
+        box-shadow: inset 0 0 0 2px var(--ui-color-border-control);
+        font-weight: var(--ui-weight-strong);
+
+        &::before {
+          position: absolute;
+          inset-block: 2px;
+          inset-inline-start: 2px;
+          inline-size: var(--_strip);
+          border-inline-end: 1px solid;
+          background: var(--rp-hatch);
+          color: var(--ui-color-border-control);
+          content: '';
+        }
+      }
+
+      [data-side='bottom'] & {
+        padding: calc(var(--_strip) + 4px) 3px 4px;
+
+        /* Along the edge that is the nearest to the page. */
+        &[data-selected]::before {
+          inset: 2px 2px auto;
+          inline-size: auto;
+          block-size: var(--_strip);
+          border-block-end: 1px solid;
+          border-inline-end: 0;
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+
+        /* A second frame in the first. */
+        &[data-selected] {
+          outline-offset: -5px;
+        }
+      }
+    }
+
+    [data-slot='nav-rail-icon'] {
+      display: inline-flex;
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: 20px;
+        block-size: 20px;
+      }
+
+      [data-selected] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='nav-rail-label'] {
+      max-inline-size: 100%;
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+      hyphenate-limit-chars: 11 4 4;
+      hyphens: auto;
+    }
+
+    /* A small box at the corner of the sign, with paper around it. */
+    [data-slot='nav-rail-count'] {
+      position: absolute;
+      inset-block-start: 4px;
+      inset-inline-start: calc(50% + 8px);
+      min-inline-size: 16px;
+      padding-inline: 3px;
+      border: 1px solid var(--ui-color-border-control);
+      background: var(--ui-color-sidebar);
+      color: var(--ui-color-text);
+      font-family: var(--ui-font-mono);
+      font-size: 11px;
+      font-weight: var(--ui-weight-medium);
+      line-height: 14px;
+
+      [data-side='bottom'] & {
+        inset-block-start: 9px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='nav-rail-item'], [data-slot='nav-rail-more'])[data-selected] {
+        --ui-color-border-control: HighlightText;
+        --ui-color-focus: HighlightText;
+
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+
+        > [data-slot='nav-rail-count'] {
+          background: Highlight;
+          color: HighlightText;
+        }
+      }
     }
   }
 }
