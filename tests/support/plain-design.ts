@@ -69,7 +69,8 @@ const valueOfType: Record<TokenType, string> = {
   cubicBezier: 'linear',
   dimension: '16px',
   duration: '0ms',
-  fontFamily: 'monospace',
+  // Not that of the system: it has other widths on each computer.
+  fontFamily: "'Inter Variable', sans-serif",
   fontWeight: '400',
   shadow: 'none',
 };
@@ -88,5 +89,6 @@ const tokens = Object.entries(publicTokens).map(
   ([name, type]) => `--ui-${name}: ${special[name] ?? valueOfType[type]};`,
 );
 const sheet = new CSSStyleSheet();
-sheet.replaceSync(`@layer theme { [data-design='plain'] { ${tokens.join(' ')} color: var(--ui-color-text); } }`);
+const own = 'color: var(--ui-color-text); font-family: var(--ui-font-sans);';
+sheet.replaceSync(`@layer theme { [data-design='plain'] { ${tokens.join(' ')} ${own} } }`);
 document.adoptedStyleSheets.push(sheet);

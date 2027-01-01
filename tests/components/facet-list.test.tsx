@@ -49,11 +49,11 @@ describe.each(designs)('FacetList in $id', (design) => {
     expect(slots('facet-list-label')).toHaveLength(3);
   });
 
-  test('keeps words, counts and buttons in 240 pixels with German words', async () => {
+  test('keeps words, counts and buttons in 240 pixels with German words and wide letters', async () => {
     const long = ['Donaudampfschifffahrtsgesellschaftskapitän', 'Rechtsschutzversicherungsgesellschaften'];
     await renderIn(
       design,
-      <div style={{ width: 240 }}>
+      <div style={{ width: 240, letterSpacing: '0.1em' }}>
         <FacetList
           facets={[
             {
