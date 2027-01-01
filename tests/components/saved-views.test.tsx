@@ -90,6 +90,26 @@ describe.each(designs)('SavedViews in $id', (design) => {
     await expect.element(button('Options for All')).toHaveFocus();
   });
 
+  test('renames the original view after the active view changes', async () => {
+    const onRename = vi.fn();
+    const screen = await renderAgainIn(design, <Views onRename={onRename} />);
+    await choose('Pay late', 'Rename');
+    await page.getByRole('textbox', { name: 'Name of the view' }).fill('Late');
+    await screen.rerender(<Views onRename={onRename} value="all" />);
+    await userEvent.keyboard('{Enter}');
+    expect(onRename).toHaveBeenCalledExactlyOnceWith('late', 'Late');
+  });
+
+  test.each(['removed', 'fixed'] as const)('closes Rename if its view is %s', async (change) => {
+    const onRename = vi.fn();
+    const screen = await renderAgainIn(design, <Views onRename={onRename} />);
+    await choose('Pay late', 'Rename');
+    const changed = change === 'removed' ? views.slice(0, 1) : views.map((view) => ({ ...view, fixed: true }));
+    await screen.rerender(<Views onRename={onRename} views={changed} />);
+    await expect.element(page.getByRole('textbox', { name: 'Name of the view' })).not.toBeInTheDocument();
+    expect(onRename).not.toHaveBeenCalled();
+  });
+
   test('asks for a name, and leaves everything as it was when people go away', async () => {
     const onSaveNew = vi.fn();
     await renderIn(design, <Views onSaveNew={onSaveNew} />);
@@ -163,7 +183,7 @@ test('has only what the app can do, and tells which view it is about', async () 
   await screen.rerender(own({ onSave, onReset, onShare, changed: true }));
   expect(slot('saved-views-changed').closest('button')).toBe(chosen());
   await button('Options for Pay late').click();
-  expect(items()).toHaveLength(3);
+  await expect.poll(items).toHaveLength(3);
   await page.getByRole('menuitem', { name: 'Save view', exact: true }).click();
   expect(onSave).toHaveBeenCalledWith('late');
   await button('Options for Pay late').click();
@@ -173,13 +193,13 @@ test('has only what the app can do, and tells which view it is about', async () 
   const all = { onSave, onReset, onShare, onRename: vi.fn(), onDelete: vi.fn(), changed: true };
   await screen.rerender(own({ ...all, value: 'all' }));
   await button('Options for All').click();
-  expect(items()).toHaveLength(2);
+  await expect.poll(items).toHaveLength(2);
   await userEvent.keyboard('{Escape}');
   // Of no view at all there is only what people see.
   await screen.rerender(own({ ...all, onSaveNew: vi.fn(), value: null }));
   expect(slots('saved-views-item').filter((item) => item.hasAttribute('aria-current'))).toHaveLength(0);
   await button('Options for Views').click();
-  expect(items()).toHaveLength(2);
+  await expect.poll(items).toHaveLength(2);
 });
 
 test('leaves the focus on the view when there is nothing more to do', async () => {
