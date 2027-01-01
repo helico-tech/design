@@ -2,7 +2,135 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A sheet with the facts of what is chosen. Each group has its strip. */
     [data-slot='inspector'] {
+      --_pad: 16px;
+      --_row: 6px;
+
+      border-inline-start: 1px solid var(--ui-color-border);
+      background: var(--ui-color-surface);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &[data-density='regular'] {
+        --_pad: 20px;
+        --_row: 10px;
+      }
+
+      /* With the names above them the controls need more air between them. */
+      &[data-columns='two'] {
+        --_row: 12px;
+      }
+
+      /* The pane around it has the line already. */
+      [data-slot='split-pane-body'] > & {
+        border: 0;
+      }
+    }
+
+    [data-slot='inspector-title'] {
+      padding-block: 12px;
+      padding-inline: var(--_pad);
+      border-block-end: 1px solid var(--ui-color-separator);
+      color: var(--sy-text-strong);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+      overflow-wrap: anywhere;
+    }
+
+    [data-slot='inspector-body'] {
+      flex: 1;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='inspector-empty'] {
+      display: grid;
+      place-items: center;
+      min-block-size: calc(var(--ui-row) * 3);
+      padding: var(--_pad);
+      color: var(--ui-color-text-secondary);
+      text-align: center;
+      text-wrap-style: pretty;
+
+      [data-slot='inspector'][data-empty] & {
+        block-size: 100%;
+      }
+    }
+
+    [data-slot='inspector-section'] {
+      padding-inline: var(--_pad);
+
+      &:not(:last-child) {
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+
+      /* The names of the rows stand on one line with the title, and the arrow is small enough to miss. */
+      [data-slot='collapsible-content'] {
+        padding-block: 2px 14px;
+        padding-inline-start: 0;
+      }
+
+      [data-slot='collapsible-title'] {
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='inspector-property'] {
+      min-inline-size: 0;
+      padding-block: calc(var(--_row) / 2);
+
+      /* A narrow pane: the name takes what it needs, and no third of it. */
+      > [data-slot='field'][data-orientation='horizontal'][data-appearance='form'] {
+        grid-template-columns: minmax(0, 84px) minmax(0, 1fr);
+        column-gap: 12px;
+      }
+
+      [data-slot='field-label'] {
+        color: var(--ui-color-text-secondary);
+        font-size: var(--ui-text-ui-sm);
+        font-weight: var(--ui-weight-regular);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      /* Two columns leave no room for a name beside its control. */
+      [data-columns='two'] & > [data-slot='field'][data-orientation='horizontal'][data-appearance='form'] {
+        grid-template-columns: minmax(0, 1fr);
+
+        > :not([data-slot='field-label']) {
+          grid-column: 1;
+        }
+
+        > [data-slot='field-label'] {
+          grid-row: auto;
+          margin-block-end: 4px;
+        }
+      }
+
+      /* More than one value: the edge of the control is broken, as the value is. */
+      &[data-mixed] [data-slot='field-frame']:not(:focus-within, [data-look='focus']) {
+        border: 1px dashed var(--ui-color-border-control);
+        box-shadow: none;
+      }
+    }
+
+    [data-slot='inspector'][data-columns='two'] [data-slot='collapsible-content'] {
+      column-gap: 12px;
+    }
+
+    [data-slot='inspector-mixed'] {
+      padding-inline: 6px;
+      border-radius: var(--ui-radius-sm);
+      background: var(--ui-color-selected);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-medium);
     }
   }
 }
