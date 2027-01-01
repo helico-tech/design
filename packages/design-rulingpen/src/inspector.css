@@ -1,8 +1,118 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The title block of what is chosen: its name in the letters of a title, on a line of ink. */
     [data-slot='inspector'] {
+      --rp-ground: var(--ui-color-surface);
+
+      background: var(--ui-color-surface);
+    }
+
+    [data-slot='inspector-title'] {
+      flex: none;
+      padding: 11px 16px 10px;
+      border-block-end: 1px solid var(--ui-color-border-control);
+      font-family: var(--rp-font-lettering);
+      font-size: 16px;
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+      line-height: 22px;
+      overflow-wrap: anywhere;
+    }
+
+    /* At least 10 px at every side, so that the focus marks are not cut off. */
+    [data-slot='inspector-body'] {
+      padding: 4px 12px 12px;
+      scrollbar-width: thin;
+
+      [data-density='regular'] > & {
+        padding-block: 10px 20px;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='inspector-empty'] {
+      padding-inline: 4px;
+      color: var(--ui-color-text-secondary);
+
+      [data-empty] > * > & {
+        padding-block: 10px;
+      }
+    }
+
+    [data-slot='inspector-section'] {
+      [data-slot='collapsible-content'] {
+        padding-block-end: 12px;
+      }
+
+      [data-density='regular'] > * > & + & {
+        margin-block-start: 12px;
+      }
+    }
+
+    [data-slot='inspector-property'] {
+      min-inline-size: 0;
+
+      + [data-slot='inspector-property'] {
+        margin-block-start: 6px;
+
+        [data-density='regular'] & {
+          margin-block-start: 12px;
+        }
+      }
+
+      [data-slot='field'][data-orientation='horizontal'] {
+        grid-template-columns: minmax(84px, 1fr) minmax(0, 2fr);
+        column-gap: var(--ui-space-sm);
+      }
+
+      [data-slot='field-description'] {
+        margin-block-start: 3px;
+        padding-inline-start: 0;
+      }
+
+      /* Several things with several values: a line with gaps, until one value is for all of them. */
+      &[data-mixed] :is([data-slot='field-frame'], [data-slot='select-trigger']):not([data-disabled]) {
+        border-inline-style: dashed;
+      }
+    }
+
+    /* Two beside each other leave no room for a name in front, so it stands above its box. */
+    [data-slot='inspector'][data-columns='two'] {
+      [data-slot='collapsible-content']:has(> [data-slot='inspector-property']) {
+        gap: 12px;
+      }
+
+      [data-slot='inspector-property'] {
+        margin: 0;
+
+        [data-slot='field'][data-orientation='horizontal'] {
+          grid-template-columns: minmax(0, 1fr);
+
+          > * {
+            grid-column: 1;
+          }
+
+          > [data-slot='field-label'] {
+            margin-block: 0 4px;
+          }
+        }
+      }
+    }
+
+    /* The stroke of a half ticked box. */
+    [data-slot='inspector-mixed'] {
+      &::before {
+        display: inline-block;
+        inline-size: 10px;
+        margin-inline-end: 6px;
+        border-block-start: 2px solid currentcolor;
+        vertical-align: 3px;
+        content: '';
+      }
     }
   }
 }

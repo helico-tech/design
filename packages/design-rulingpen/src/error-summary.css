@@ -1,8 +1,58 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The frame of the focus goes around the whole message: that is where people are after they sent the form. */
     [data-slot='error-summary'] {
+      outline: none;
+
+      &:is(:focus-visible, :focus, [data-look='focus']) > [data-slot='banner'] {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='error-summary-list'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    /* A line of a list of remarks, with a short stroke of the pencil in front. */
+    [data-slot='error-summary-item'] {
+      position: relative;
+      min-block-size: max(26px, var(--ui-target-size));
+      align-items: center;
+      padding-inline-start: 20px;
+
+      &:not([data-complete])::before {
+        position: absolute;
+        inset-inline-start: 0;
+        inline-size: 11px;
+        border-block-start: 2px solid var(--rp-pencil);
+        content: '';
+      }
+
+      /* Right now: a tick, and one thin line through the remark. */
+      &[data-complete] {
+        color: var(--ui-color-text-secondary);
+
+        > [data-slot='link'],
+        > span:not([data-slot], [data-visually-hidden]) {
+          color: inherit;
+          text-decoration: line-through 1px;
+        }
+      }
+    }
+
+    [data-slot='error-summary-icon'] {
+      position: absolute;
+      inset-inline-start: -1px;
+      color: var(--ui-color-success-text);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
     }
   }
 }
