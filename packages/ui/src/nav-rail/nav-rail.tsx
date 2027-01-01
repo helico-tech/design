@@ -25,7 +25,7 @@ export interface NavRailProps extends Omit<React.ComponentProps<'nav'>, 'childre
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  /** On a phone the rail always goes to the bottom. */
+  /** A phone docks this to the viewport bottom. Leave clearance beneath the page's scrolling content. */
   side?: (typeof navRailSpec.axes.side)[number];
 }
 

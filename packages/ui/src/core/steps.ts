@@ -4,7 +4,7 @@ export interface Step {
   label: string;
   /** A destination instead of a button. */
   href?: string;
-  /** Can be opened with a button if `onStepChange` is set. Other steps are text. */
+  /** Can be opened with a button. Steps without a button or link are text. */
   interactive?: boolean;
   disabled?: boolean;
   complete?: boolean;
