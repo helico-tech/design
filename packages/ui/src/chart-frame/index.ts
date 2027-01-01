@@ -1,6 +1,7 @@
 export {
   ChartFrame,
   type ChartFrameProps,
+  type ChartLine,
   type ChartOptions,
   type ChartStatus,
   type ChartThreshold,

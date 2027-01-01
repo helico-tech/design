@@ -32,11 +32,15 @@ type Attributes = typeof chartFrameSpec.attributes;
 
 export type ChartStatus = Attributes['status'][number];
 
-export interface ChartThreshold {
-  value: number;
-  /** Stands at the line: "Limit 500 ms". */
+/** A line with a name. */
+export interface ChartLine {
+  /** Stands at the line: "Limit 500 ms". In a low chart it stands above the plot. */
   label: string;
   tone?: (typeof chartFrameSpec.attributes.tone)[number];
+}
+
+export interface ChartThreshold extends ChartLine {
+  value: number;
 }
 
 /** What every chart of this library takes. */
@@ -105,6 +109,8 @@ export interface ChartFrameProps extends ChartOptions {
   /** The other way round, for the tooltip and the keys. */
   pointOf?: (place: ChartPlace, plot: ChartPlot) => { x: number; y: number | null };
   thresholds?: readonly ChartThreshold[];
+  /** What stands across `along` and the marks draw themselves, such as events. They leave the names out in a `low` plot. */
+  lines?: readonly ChartLine[];
   /** The part that people have chosen, in the unit of the axis. */
   range?: readonly [from: number, to: number] | null;
   /** Lets people choose a part: with a drag, or with Shift and the arrows and then Enter. `null` when they press Escape. */
@@ -116,6 +122,12 @@ export interface ChartFrameProps extends ChartOptions {
 }
 
 const noSeries: readonly string[] = [];
+
+/**
+ * Fewer pixels than this, and a name at a line hides too much of the data. Above the plot it makes that lower still, so this
+ * never goes to and fro.
+ */
+const lowPlot = 140;
 
 /** A chart without axes still has a plot, from 0 to 1. */
 const plainAxis: ChartAxis = { type: 'number', min: 0, max: 1 };
@@ -160,6 +172,35 @@ function AxisTitle({ axis, of }: { axis: 'x' | 'y'; of: ChartAxis | undefined })
   return (
     <div data-slot="chart-axis-title" data-axis={axis} aria-hidden="true">
       {of.title}
+    </div>
+  );
+}
+
+/** Above a low plot, each with a short piece of its line. */
+function LineNames({
+  along,
+  limits,
+  lines = [],
+}: {
+  along: 'x' | 'y';
+  limits: readonly ChartLine[];
+  lines: readonly ChartLine[] | undefined;
+}): React.ReactElement | null {
+  if (limits.length + lines.length === 0) return null;
+  const across = along === 'x' ? 'y' : 'x';
+  return (
+    <div data-slot="chart-lines">
+      {[...limits, ...lines].map(({ label, tone = 'neutral' }, index) => (
+        <span
+          // oxlint-disable-next-line react/no-array-index-key -- Two lines may have one name.
+          key={`${index} ${label}`}
+          data-slot="chart-line-name"
+          data-axis={index < limits.length ? across : along}
+          data-tone={tone}
+        >
+          {label}
+        </span>
+      ))}
     </div>
   );
 }
@@ -211,6 +252,7 @@ export function ChartFrame({
   seriesOf,
   pointOf,
   thresholds,
+  lines,
   range,
   onRangeChange,
   onSelect,
@@ -257,8 +299,14 @@ export function ChartFrame({
       reversed: goesUp,
       room: yLabels.room,
     });
-    plot = { ...size, x: xScale, y: yScale, series: shown, mirrored: isMirrored, cursor };
+    plot = { ...size, x: xScale, y: yScale, series: shown, mirrored: isMirrored, low: size.height < lowPlot, cursor };
   }
+
+  // At the end of the axis it would be a line at another value.
+  const limits = (thresholds ?? []).filter(({ value }) => {
+    const scale = along === 'x' ? plot?.y : plot?.x;
+    return scale && value >= scale.min && value <= scale.max;
+  });
 
   const status = ownStatus === 'ready' && readout.count === 0 ? 'empty' : ownStatus;
   const hasPicture = readout.count > 0 && (status === 'ready' || status === 'loading');
@@ -403,6 +451,7 @@ export function ChartFrame({
         {picture || isTable ? null : (
           <ChartView>
             <AxisTitle axis="y" of={yAxis} />
+            {plot?.low ? <LineNames along={along} limits={limits} lines={lines} /> : null}
             {plot && yAxis ? (
               <AxisLabels
                 key={`y ${yLabels.key}`}
@@ -441,10 +490,8 @@ export function ChartFrame({
                     dotOf={dotOf}
                   />
                   <div data-slot="chart-marks">{children(plot)}</div>
-                  {thresholds?.map(({ value, label: words, tone = 'neutral' }) => {
+                  {limits.map(({ value, label: words, tone = 'neutral' }) => {
                     const scale = along === 'x' ? plot.y : plot.x;
-                    // At the end of the axis it would be a line at another value.
-                    if (value < scale.min || value > scale.max) return null;
                     const share = 1 - partOf(value, scale.min, scale.max);
                     const at = along === 'x' || isMirrored ? share : 1 - share;
                     return (
@@ -457,7 +504,7 @@ export function ChartFrame({
                         data-edge={at < (along === 'x' ? 0.3 : 0.5) ? 'start' : undefined}
                         style={{ '--ui-at': at, '--ui-room': roomBeside(at, plot) } as React.CSSProperties}
                       >
-                        <span data-slot="chart-threshold-label">{words}</span>
+                        {plot.low ? null : <span data-slot="chart-threshold-label">{words}</span>}
                       </div>
                     );
                   })}

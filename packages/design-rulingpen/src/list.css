@@ -278,6 +278,8 @@
 
     @media (forced-colors: active) {
       [data-slot='list-item'][data-selected] {
+        --ui-color-active: Highlight;
+
         background: Highlight;
         color: HighlightText;
         forced-color-adjust: none;
@@ -300,6 +302,14 @@
         }
 
         &[data-slot] :is([data-slot='list-item-meta'], [data-slot='list-item-description'], s) {
+          color: inherit;
+        }
+
+        [data-slot='badge'] {
+          --_mark: currentcolor;
+
+          border-color: currentcolor;
+          background: none;
           color: inherit;
         }
       }

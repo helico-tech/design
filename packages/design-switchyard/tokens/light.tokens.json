@@ -423,6 +423,16 @@
     }
   },
   "sy": {
+    "chart-success": {
+      "$type": "color",
+      "$description": "The ground of a mark. Darker than a line, so that it also differs from a line colour beside it.",
+      "$value": { "colorSpace": "oklch", "components": [0.45, 0.115, 155], "alpha": 1 }
+    },
+    "chart-danger": {
+      "$type": "color",
+      "$value": { "colorSpace": "oklch", "components": [0.47, 0.175, 12], "alpha": 1 }
+    },
+    "chart-gray": { "$type": "color", "$value": { "colorSpace": "oklch", "components": [0.5, 0.01, 60], "alpha": 1 } },
     "thumb": {
       "$type": "color",
       "$description": "The raised part of a segmented control.",

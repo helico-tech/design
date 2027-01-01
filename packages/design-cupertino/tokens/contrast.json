@@ -84,7 +84,14 @@
     { "text": "ui.color.text-secondary", "grounds": ["ui.color.canvas", "ui.color.green-muted"], "minimum": 4.5 },
     { "text": "ui.color.text-secondary", "grounds": ["ui.color.canvas", "ui.color.gray-muted"], "minimum": 4.5 },
     { "text": "ui.color.text", "grounds": ["ui.color.canvas", "ui.color.danger-tint"], "minimum": 4.5 },
-    { "text": "ui.color.danger-text", "grounds": ["ui.color.canvas", "ui.color.danger-tint"], "minimum": 4.5 }
+    { "text": "ui.color.danger-text", "grounds": ["ui.color.canvas", "ui.color.danger-tint"], "minimum": 4.5 },
+    { "text": "ui.color.gray-fill", "grounds": ["ui.color.surface"], "minimum": 3 },
+    { "text": "ui.color.green-fill", "grounds": ["ui.color.surface"], "minimum": 3 },
+    { "text": "ui.color.danger", "grounds": ["ui.color.surface"], "minimum": 3 },
+    { "text": "ui.color.yellow-line", "grounds": ["ui.color.gray-fill"], "minimum": 1.4 },
+    { "text": "ui.color.yellow-line", "grounds": ["ui.color.danger"], "minimum": 1.4 },
+    { "text": "ui.color.orange-line", "grounds": ["ui.color.green-fill"], "minimum": 1.4 },
+    { "text": "ui.color.orange-line", "grounds": ["ui.color.danger"], "minimum": 1.4 }
   ],
   "exempt": {
     "fidelity=faithful": "The exact colours of macOS 15, which are weaker than WCAG asks. An app has to choose it."

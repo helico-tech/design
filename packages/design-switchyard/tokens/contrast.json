@@ -181,11 +181,6 @@
       "minimum": 3
     },
     {
-      "text": "ui.color.yellow-line",
-      "grounds": ["ui.color.gray-muted"],
-      "minimum": 3
-    },
-    {
       "text": "ui.color.green-line",
       "grounds": ["ui.color.gray-muted"],
       "minimum": 3
@@ -354,6 +349,41 @@
       "text": "ui.color.text-secondary",
       "grounds": ["ui.color.raised"],
       "minimum": 4.5
+    },
+    {
+      "text": "sy.chart-gray",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "sy.chart-success",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "sy.chart-danger",
+      "grounds": ["ui.color.surface"],
+      "minimum": 3
+    },
+    {
+      "text": "ui.color.yellow-line",
+      "grounds": ["sy.chart-gray"],
+      "minimum": 1.4
+    },
+    {
+      "text": "ui.color.yellow-line",
+      "grounds": ["sy.chart-danger"],
+      "minimum": 1.4
+    },
+    {
+      "text": "ui.color.orange-line",
+      "grounds": ["sy.chart-success"],
+      "minimum": 1.4
+    },
+    {
+      "text": "ui.color.orange-line",
+      "grounds": ["sy.chart-danger"],
+      "minimum": 1.4
     }
   ]
 }

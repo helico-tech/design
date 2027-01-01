@@ -25,6 +25,9 @@ export const chartFrameSpec = {
     'chart-series',
     'chart-threshold',
     'chart-threshold-label',
+    // In a low plot the names of its lines have no room, and stand above it.
+    'chart-lines',
+    'chart-line-name',
     'chart-range',
     'chart-crosshair',
     'chart-dot',
@@ -70,6 +73,7 @@ export const chartFrameSpec = {
     'chart-view',
     'chart-marks',
     'chart-grid',
+    'chart-lines',
     'chart-tools',
     'chart-body',
     'chart-dot',

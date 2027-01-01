@@ -213,6 +213,41 @@ describe.each(packagedDesigns)('in the colours of the system in $id', (design) =
     if (type !== 'line') expect(changes(looks[1]!, await pixelsOf(slot('chart-legend'))), 'its key').toBeGreaterThan(3);
   });
 
+  test('two kinds are not the same in the part that people chose', async () => {
+    await commands.emulateMedia({ forcedColors: 'active' });
+    await renderIn(
+      design,
+      <div style={{ width: 320 }}>
+        <Histogram
+          label="Late"
+          title="Minutes"
+          height={120}
+          edges={[0, 5, 10]}
+          range={[0, 10]}
+          series={[{ id: 'a', label: 'Deck', color: 'blue', counts: [4, 6] }]}
+        />
+        <BarChart
+          label="Routes"
+          title="Route"
+          height={120}
+          names={['Norvik']}
+          selected={0}
+          series={[{ id: 'a', label: 'Deck', color: 'blue', values: [4] }]}
+        />
+      </div>,
+    );
+    for (const name of ['histogram-bar', 'bar-chart-bar']) {
+      const bar = slots(name)[0]!;
+      const inside = bar.closest<HTMLElement>('[data-slot="chart-plot"]')!;
+      expect(bar.dataset['selected']).toBe('');
+      /* oxlint-disable no-await-in-loop -- There is one page to take pictures of. */
+      const before = await pixelsOf(inside);
+      bar.closest<HTMLElement>('[data-color]')!.dataset['color'] = 'orange';
+      expect(changes(before, await pixelsOf(inside)), name).toBeGreaterThan(20);
+      /* oxlint-enable no-await-in-loop */
+    }
+  });
+
   test('little, much and nothing are not the same cell of a Heatmap', async () => {
     await commands.emulateMedia({ forcedColors: 'active' });
     await renderIn(

@@ -6,7 +6,13 @@ import { SeriesShape } from '../core/chart/shape';
 import { type StackedValues, stackValues } from '../core/chart/stack';
 import { useLocale } from '../core/locale';
 import { useOwnElement } from '../core/use-own-element';
-import { ChartFrame, type ChartFrameProps, type ChartOptions, type ChartThreshold } from '../chart-frame/chart-frame';
+import {
+  ChartFrame,
+  type ChartFrameProps,
+  type ChartLine,
+  type ChartOptions,
+  type ChartThreshold,
+} from '../chart-frame/chart-frame';
 import { type ChartCurve, curvePoints, linePath, type PlotPoint, splitAt } from '../chart-frame/curve';
 import type { ChartSeries, DrawnSeries } from '../chart-frame/legend';
 import {
@@ -23,7 +29,6 @@ import type { NumberAxis } from '../chart-frame/scales';
 import { timeName } from '../chart-frame/time-ticks';
 import { useDesign } from '../design/provider';
 import type { TimeBuffer } from './time-buffer';
-import type { timeSeriesChartSpec } from './time-series-chart.spec';
 import { useBuffer } from './use-buffer';
 
 export interface TimeSeries extends ChartSeries {
@@ -32,11 +37,10 @@ export interface TimeSeries extends ChartSeries {
   values?: ArrayLike<number | null>;
 }
 
-export interface TimeMarker {
+export interface TimeMarker extends ChartLine {
   time: number;
   /** What happened: "Release 2.4". */
   label: string;
-  tone?: (typeof timeSeriesChartSpec.attributes.tone)[number];
 }
 
 export interface TimeSeriesChartProps
@@ -149,6 +153,7 @@ export function TimeSeriesChart({
       y={valueAxis}
       places={times}
       thresholds={thresholds}
+      lines={markers?.filter(({ time }) => time >= from && time <= to)}
       readout={{
         count,
         title: strings.chartTime,
@@ -212,7 +217,7 @@ export function TimeSeriesChart({
                   data-edge={at < 0.5 ? 'start' : 'end'}
                   style={{ '--ui-at': at, '--ui-line': line, '--ui-room': roomBeside(at, plot) } as React.CSSProperties}
                 >
-                  <span data-slot="time-series-marker-label">{label}</span>
+                  {plot.low ? null : <span data-slot="time-series-marker-label">{label}</span>}
                 </div>
               ),
             )}

@@ -219,6 +219,35 @@
     }
 
     /* A pebble on the line. */
+    [data-slot='chart-line-name'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+      font-weight: var(--ui-weight-strong);
+
+      &::before {
+        border-block-start: 2px dashed;
+        content: '';
+      }
+
+      &[data-axis='x']::before {
+        border-block-start: 0;
+        border-inline-start: 2px solid;
+      }
+
+      &[data-tone='success'] {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
     [data-slot='chart-threshold-label'] {
       padding: 2px 8px;
       /* The air around it is a part of it, or it would not fit in a small plot. */

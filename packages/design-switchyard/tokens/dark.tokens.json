@@ -450,6 +450,19 @@
     }
   },
   "sy": {
+    "chart-success": {
+      "$type": "color",
+      "$description": "The ground of a mark. Darker than a line, so that it also differs from a line colour beside it.",
+      "$value": { "colorSpace": "oklch", "components": [0.52, 0.12, 155], "alpha": 1 }
+    },
+    "chart-danger": {
+      "$type": "color",
+      "$value": { "colorSpace": "oklch", "components": [0.54, 0.19, 12], "alpha": 1 }
+    },
+    "chart-gray": {
+      "$type": "color",
+      "$value": { "colorSpace": "oklch", "components": [0.525, 0.01, 60], "alpha": 1 }
+    },
     "thumb": {
       "$type": "color",
       "$description": "Lighter than a control, which has too little contrast with the track in the dark.",

@@ -42,6 +42,17 @@
     [data-slot='time-series-bar'] {
       background: var(--ui-category-fill);
 
+      /* Two parts of one bar are apart by a line of the ground. */
+      &:not([data-end]) {
+        background-clip: padding-box;
+        border-block-start: 1px solid transparent;
+
+        &[data-negative] {
+          border-block: 0 solid transparent;
+          border-block-end-width: 1px;
+        }
+      }
+
       &[data-end] {
         border-start-start-radius: 2px;
         border-start-end-radius: 2px;

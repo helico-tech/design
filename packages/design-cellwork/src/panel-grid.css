@@ -4,6 +4,8 @@
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     /* Windows of a terminal: each box has its name and its buttons in its top line. */
     [data-slot='panel-grid'] {
+      /* A panel of two rows has names above its plot, and the plot must still show a line that goes up and down. */
+      grid-auto-rows: calc(var(--ui-space-3xl) * 1.5 + var(--cw-half));
       gap: var(--cw-line) calc(2 * var(--cw-cell));
       padding-block-start: var(--cw-half);
 

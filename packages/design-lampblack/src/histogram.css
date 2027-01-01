@@ -32,8 +32,11 @@
         color: CanvasText;
         forced-color-adjust: none;
 
+        /* With its pattern still in it: that says of which kind it is. */
         &[data-selected] {
-          background: Highlight;
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+          background: var(--ui-category-texture);
         }
       }
     }

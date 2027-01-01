@@ -15,6 +15,8 @@ export interface ChartPlot extends ElementSize {
   series: readonly DrawnSeries[];
   /** The page is read from right to left, and so is the chart: `x` has its first value at the right. */
   mirrored: boolean;
+  /** Too low for words at a line, which would hide the data. The frame then writes the names of `lines` above the plot. */
+  low: boolean;
   cursor: ChartCursor;
 }
 

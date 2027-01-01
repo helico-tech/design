@@ -252,6 +252,32 @@
       }
     }
 
+    [data-slot='chart-line-name'] {
+      --_ink: var(--ui-color-border-control);
+
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+
+      &::before {
+        block-size: 2px;
+        background: linear-gradient(90deg, var(--_ink) 0 7px, transparent 0 9px, var(--_ink) 0);
+        content: '';
+      }
+
+      &[data-axis='x']::before {
+        block-size: 0.8em;
+        background: var(--_ink);
+      }
+
+      &:is([data-tone='warning'], [data-tone='danger']) {
+        --_ink: var(--rp-pencil);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
     :is([data-slot='chart-threshold-label'], [data-slot='time-series-marker-label']) {
       padding: 1px 5px;
       background: var(--_label);
@@ -364,6 +390,7 @@
     @media (forced-colors: active) {
       [data-slot='chart-key'],
       [data-slot='chart-threshold']::before,
+      [data-slot='chart-line-name']::before,
       [data-slot='chart-crosshair'] {
         --ui-category-line: CanvasText;
         --_ink: CanvasText;

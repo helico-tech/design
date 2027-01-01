@@ -1,4 +1,4 @@
-import { FacetList, only } from '@helico-tech/ui';
+import { Badge, FacetList, only } from '@helico-tech/ui';
 import { List } from '@helico-tech/ui/list';
 import { SplitView } from '@helico-tech/ui/split-view';
 import { SortableList, Tree } from '@helico-tech/ui/tree';
@@ -14,6 +14,31 @@ import { renderIn, slot, slots } from '../support/render';
  * here it must also be painted: each part is painted with its attribute and without it, and must differ. These ask for the
  * looks of a design. Only Chromium paints with these colours.
  */
+
+/** Red, green, blue and alpha of a colour, each from 0 to 1. */
+function partsOf(color: string): number[] {
+  const context = new OffscreenCanvas(1, 1).getContext('2d')!;
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  return [...context.getImageData(0, 0, 1, 1).data].map((part) => part / 255);
+}
+function lightOf(color: string): number {
+  const [red, green, blue] = partsOf(color).map((part) =>
+    part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4,
+  );
+  return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+}
+
+/** The contrast of words with the first ground behind them that hides what is below it. */
+function contrastOf(words: Element): number {
+  let ground: Element | null = words;
+  while (ground && partsOf(getComputedStyle(ground).backgroundColor)[3]! < 1) ground = ground.parentElement;
+  const [one, other] = [
+    getComputedStyle(words).color,
+    ground ? getComputedStyle(ground).backgroundColor : 'Canvas',
+  ].map(lightOf);
+  return (Math.max(one!, other!) + 0.05) / (Math.min(one!, other!) + 0.05);
+}
 
 const nameOf = (name: string): string => name;
 const nothing = (): void => undefined;
@@ -72,6 +97,46 @@ describe.runIf(server.browser === 'chromium').each(packagedDesigns)('forced colo
     row.removeAttribute(attribute);
     expect(difference(on, await pixels(row))).toBeGreaterThan(8);
   });
+
+  test.each(['light', 'dark'] as const)(
+    'people can read what is chosen, with the pointer on it, %s',
+    async (scheme) => {
+      await commands.emulateMedia({ forcedColors: 'active', colorScheme: scheme });
+      const count = (
+        <Badge appearance="count" tone="info">
+          48
+        </Badge>
+      );
+      await show(
+        <>
+          <List
+            {...rows}
+            renderItem={(title) => ({ title, description: 'Quay 4', meta: count })}
+            selectionMode="single"
+            defaultSelection={only(names[0]!)}
+          />
+          <Tree
+            {...rows}
+            getName={nameOf}
+            getChildren={() => null}
+            renderItem={(title) => ({ title, meta: count })}
+            selectionMode="single"
+            defaultSelection={only(names[0]!)}
+          />
+        </>,
+      );
+      for (const name of ['list-item', 'tree-item']) {
+        const row = slots(name)[0]!;
+        for (const look of ['none', 'hover', 'active']) {
+          row.dataset['look'] = look;
+          for (const words of row.querySelectorAll(
+            '[data-slot$="-title"], [data-slot$="-description"], [data-slot$="-label"]',
+          ))
+            expect(contrastOf(words), `${name} ${look} ${words.textContent}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    },
+  );
 
   test.each([
     ['tree-item', 'before', tree],

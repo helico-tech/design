@@ -5,6 +5,8 @@
     /* @unstyled hover: the pointer changes at the handle, and that is all a Mac shows */
     /* Tiles on the ground of the window, as in the overview of an app for health or for time. */
     [data-slot='panel-grid'] {
+      /* A panel of two rows has names above its plot, and the plot must still show a line that goes up and down. */
+      grid-auto-rows: calc(var(--ui-space-3xl) * 1.75);
       gap: 12px;
     }
 

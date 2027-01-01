@@ -83,6 +83,22 @@
       font-weight: var(--ui-weight-medium);
     }
 
+    /*
+     * A mark has the colour of a line: `pnpm check` keeps those apart for every eye, and seen on the page. Gray, good and bad are
+     * darker, so that they also differ from a category beside them. Late is amber, as dark as a line.
+     */
+    :is([data-slot='chart-series'], [data-slot='chart-key'], [data-slot='sparkline'])[data-color] {
+      --ui-category-on-fill: var(--ui-color-surface);
+
+      &:not([data-color='gray'], [data-color='success'], [data-color='danger']) {
+        --ui-category-fill: var(--ui-category-line);
+      }
+
+      &[data-color='warning'] {
+        --ui-category-fill: var(--ui-color-yellow-line);
+      }
+    }
+
     [data-slot='chart-key'] {
       &:is([data-mark='area'], [data-mark='bar']) {
         inline-size: 9px;
@@ -144,7 +160,10 @@
 
     /* The numbers stand behind the plot, where the newest value is. Names stay before their bars. */
     [data-slot='chart-view']:not(:has(> [data-slot='chart-axis'][data-axis='y'][data-band])) {
-      grid-template: 'top top' auto 'plot y' minmax(0, 1fr) 'x .' auto 'below .' auto / minmax(0, 1fr) auto;
+      grid-template: 'top top' auto 'lines lines' auto 'plot y' minmax(0, 1fr) 'x .' auto 'below .' auto / minmax(
+          0,
+          1fr
+        ) auto;
 
       > [data-slot='chart-axis'][data-axis='y'] {
         padding-inline: 10px 0;
@@ -244,6 +263,33 @@
 
       &[data-tone='danger'] {
         --_tone: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='chart-line-name'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-medium);
+
+      &::before {
+        border-block-start: 1px dashed;
+        content: '';
+      }
+
+      &[data-axis='x']::before {
+        border-block-start: 0;
+        border-inline-start: 1px solid;
+      }
+
+      &[data-tone='success'] {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
       }
     }
 

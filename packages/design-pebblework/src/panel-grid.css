@@ -5,7 +5,7 @@
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='panel-grid'] {
       /* The words and the legend are larger here, and a chart needs its room below them. */
-      grid-auto-rows: calc(var(--ui-space-3xl) * 1.75);
+      grid-auto-rows: calc(var(--ui-space-3xl) * 2.125);
       gap: 8px;
 
       &[data-variant='flush'] {

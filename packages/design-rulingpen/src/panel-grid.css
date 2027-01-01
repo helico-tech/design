@@ -4,6 +4,8 @@
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
     /* A sheet with details. Each has its frame and its name on a ruled line. */
     [data-slot='panel-grid'] {
+      /* A panel of two rows has names above its plot, and the plot must still show a line that goes up and down. */
+      grid-auto-rows: calc(var(--ui-space-3xl) * 2.25);
       gap: 14px;
 
       /* Joined cells, that share their lines. */

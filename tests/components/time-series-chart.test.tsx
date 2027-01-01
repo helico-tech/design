@@ -31,6 +31,36 @@ const inPlot = (element: HTMLElement): { left: number; top: number } => {
 };
 
 describe.each(designs)('TimeSeriesChart in $id', (design) => {
+  test('in a low chart the lines have their names above the plot, and none of them lies on the data', async () => {
+    const named = {
+      markers: [
+        { time: times[6]!, label: 'Release 4.12' },
+        { time: start - hour, label: 'Before the chart' },
+      ],
+      thresholds: [
+        { value: 9, label: 'Limit 9', tone: 'danger' as const },
+        { value: 900, label: 'Off the axis' },
+      ],
+      min: 0,
+      max: 20,
+    };
+    const screen = await renderAgainIn(design, <Chart {...named} height={110} />);
+    await expect
+      .poll(() => slots('chart-line-name').map((name) => name.textContent))
+      .toEqual(['Limit 9', 'Release 4.12']);
+    expect(slot('chart-plot').textContent).not.toMatch(/Limit|Release/);
+    expect(slots('chart-threshold')).toHaveLength(1);
+    expect(slots('time-series-marker')).toHaveLength(1);
+    // Half of a number of the axis stands above the plot.
+    const names = box(slot('chart-lines'));
+    for (const label of slots('chart-axis-label')) expect(box(label).top).toBeGreaterThanOrEqual(names.bottom - 1);
+
+    await screen.rerender(<Chart {...named} height={260} />);
+    await expect.poll(() => slots('chart-line-name')).toHaveLength(0);
+    expect(slot('chart-threshold-label').textContent).toBe('Limit 9');
+    expect(slot('time-series-marker-label').textContent).toBe('Release 4.12');
+  });
+
   test('leaves a gap where a value is missing, and shows one that stands alone', async () => {
     await renderIn(design, <Chart />, { timeZone: 'UTC' });
     expect(slots('time-series-line')).toHaveLength(2);

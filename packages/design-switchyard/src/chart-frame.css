@@ -84,6 +84,31 @@
       font-weight: var(--ui-weight-strong);
     }
 
+    /*
+     * A mark has the colour of a line: `pnpm check` keeps those apart for every eye, and seen on the page. Gray, good and bad are
+     * darker, so that they also differ from a category beside them. Late is amber, as dark as a line.
+     */
+    :is([data-slot='chart-series'], [data-slot='chart-key'], [data-slot='sparkline'])[data-color] {
+      --ui-category-on-fill: var(--ui-color-surface);
+      --ui-category-fill: var(--ui-category-line);
+
+      &[data-color='gray'] {
+        --ui-category-fill: var(--sy-chart-gray);
+      }
+
+      &[data-color='success'] {
+        --ui-category-fill: var(--sy-chart-success);
+      }
+
+      &[data-color='danger'] {
+        --ui-category-fill: var(--sy-chart-danger);
+      }
+
+      &[data-color='warning'] {
+        --ui-category-fill: var(--ui-color-yellow-line);
+      }
+    }
+
     /* A short bar for what is filled, as the lamp of a row. */
     [data-slot='chart-key'] {
       &:is([data-mark='area'], [data-mark='bar']) {
@@ -236,6 +261,33 @@
     }
 
     /* A flag on the line. */
+    [data-slot='chart-line-name'] {
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-medium);
+
+      &::before {
+        border-block-start: 1px solid;
+        content: '';
+      }
+
+      &[data-axis='x']::before {
+        border-block-start: 0;
+        border-inline-start: 1px dashed;
+      }
+
+      &[data-tone='success'] {
+        color: var(--ui-color-success-text);
+      }
+
+      &[data-tone='warning'] {
+        color: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
     [data-slot='chart-threshold-label'] {
       padding: 1px 5px;
       border-radius: 3px;

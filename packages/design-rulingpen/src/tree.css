@@ -215,6 +215,8 @@
     @media (forced-colors: active) {
       [data-slot='tree-item'][data-selected],
       [data-variant='nav'] > * > [data-slot='tree-item'][data-current] {
+        --ui-color-active: Highlight;
+
         background: Highlight;
         color: HighlightText;
         forced-color-adjust: none;
@@ -229,7 +231,16 @@
           outline-color: HighlightText;
         }
 
-        > * > * {
+        > * > *,
+        [data-slot='tree-meta'] {
+          color: inherit;
+        }
+
+        [data-slot='badge'] {
+          --_mark: currentcolor;
+
+          border-color: currentcolor;
+          background: none;
           color: inherit;
         }
       }

@@ -72,6 +72,24 @@ export default function ChartFrameKit(): React.ReactElement {
           </ChartFrame>
         </Specimen>
       </Panel>
+      <Panel title="As low as in a dashboard" note="The names of the lines stand above it, and cover nothing">
+        <Specimen width={480}>
+          <ChartFrame
+            {...frame}
+            height={130}
+            legend="none"
+            label="Tickets per day, low"
+            thresholds={[
+              { value: 200, label: 'Goal 200', tone: 'success' },
+              { value: 60, label: 'Few' },
+              { value: 30, label: 'Cancelled below 30', tone: 'danger' },
+            ]}
+            lines={[{ label: 'New fares', tone: 'warning' }]}
+          >
+            {steps}
+          </ChartFrame>
+        </Specimen>
+      </Panel>
       <Panel title="Where the pointer or the keys are">
         <Scene id="chart-frame/keys" height={320} />
         <Scene id="chart-frame/choosing" height={320} />

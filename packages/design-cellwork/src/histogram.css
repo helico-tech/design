@@ -29,8 +29,8 @@
         forced-color-adjust: none;
 
         &[data-selected] {
-          border-color: CanvasText;
-          background: Highlight;
+          border-color: Highlight;
+          background: var(--cw-shade), CanvasText;
         }
       }
     }

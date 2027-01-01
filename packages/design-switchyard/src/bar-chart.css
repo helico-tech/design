@@ -3,7 +3,28 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='bar-chart-bar'] {
-      background: var(--ui-category-fill);
+      background: var(--ui-category-fill) padding-box;
+
+      /* Two parts of one bar are apart by a line of the ground. */
+      &:not([data-end]) {
+        border: 0 solid transparent;
+
+        &[data-orientation='vertical'] {
+          border-block-start-width: 1px;
+
+          &[data-negative] {
+            border-block-width: 0 1px;
+          }
+        }
+
+        &[data-orientation='horizontal'] {
+          border-inline-end-width: 1px;
+
+          &[data-negative] {
+            border-inline-width: 1px 0;
+          }
+        }
+      }
 
       &[data-end][data-orientation='vertical'] {
         border-radius: 2px 2px 0 0;

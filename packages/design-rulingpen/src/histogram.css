@@ -24,8 +24,10 @@
         color: CanvasText;
         forced-color-adjust: none;
 
+        /* With its hatch still in it: that says of which kind it is. */
         &[data-selected] {
-          --ui-category-line: Highlight;
+          border: 2px solid Highlight;
+          background: var(--ui-category-texture);
         }
       }
     }
