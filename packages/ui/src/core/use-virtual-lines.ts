@@ -1,4 +1,4 @@
-import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
+import { elementScroll, useVirtualizer, type VirtualItem, type VirtualizerOptions } from '@tanstack/react-virtual';
 import * as React from 'react';
 import { useHydrated } from './use-hydrated';
 import { usePrinting } from './use-printing';
@@ -45,6 +45,19 @@ const mostPrinted = 1000;
 const linesInPart = 4;
 
 /**
+ * Where a key has brought a list. Lines that are measured later make the list scroll by itself, and the place goes along. So
+ * a list that stands elsewhere is one that people have scrolled.
+ */
+export const arrivals = new WeakMap<Element, { top: number }>();
+const scrollToFn: VirtualizerOptions<HTMLElement, HTMLElement>['scrollToFn'] = (offset, options, instance) => {
+  const scroller = instance.scrollElement;
+  const arrival = scroller ? arrivals.get(scroller) : undefined;
+  const isThere = arrival?.top === scroller?.scrollTop;
+  elementScroll(offset, options, instance);
+  if (scroller && arrival && isThere) arrival.top = scroller.scrollTop;
+};
+
+/**
  * Only the lines on the screen, in the normal flow with empty room between them. So the lines of a table are still lines of
  * that table, and a line that has the focus can stay in the page when people scroll away from it: without that the focus is
  * lost, and the keys do nothing any more.
@@ -89,6 +102,7 @@ export function useVirtualLines({
     estimateSize: () => size,
     getItemKey: keyAt,
     overscan: 6,
+    scrollToFn,
     ...(follow || holdPlace ? { anchorTo: 'end' as const, followOnAppend: follow } : {}),
     rangeExtractor: ({ startIndex, endIndex, overscan }) => {
       const wanted = new Set(keep.filter((index) => index >= 0 && index < count).map(partOf));

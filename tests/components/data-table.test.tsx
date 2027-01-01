@@ -86,6 +86,31 @@ describe.each(designs)('DataTable in $id', (design) => {
     expect(focusedRow()).toBe('2');
   });
 
+  test('shows all of a far row whose neighbours are higher than it thought, also when the browser draws late', async () => {
+    const columns: DataTableColumn<Customer>[] = [
+      {
+        id: 'name',
+        header: 'Name',
+        rowHeader: true,
+        cell: (one) => <div style={{ height: customers.indexOf(one) > 4900 ? 70 : 10 }}>{one.name}</div>,
+      },
+    ];
+    await renderIn(design, table({ columns }));
+    await settle();
+    const start = row(0)!;
+    start.focus();
+    start.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    await expect.poll(focusedRow, { interval: 0 }).toBe('5001');
+    // Something else in the app keeps the browser busy before it can measure the new rows.
+    const end = performance.now() + 400;
+    while (performance.now() < end);
+    // It is in view now, and the rows are measured after this.
+    await settle(300);
+    // Less than a pixel can be left: the browser scrolls to whole ones.
+    const hidden = (): number => row(4999)!.getBoundingClientRect().bottom - scroller().getBoundingClientRect().bottom;
+    await expect.poll(hidden).toBeLessThan(1);
+  });
+
   test('goes the other way into the cells when the page reads from right to left', async () => {
     await renderIn(design, table(), { direction: 'rtl' });
     await pressTab();

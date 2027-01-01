@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { lineAfterKey, lineWithText } from './line-keys';
 import { giveTabStops, takeTabStops } from './one-tab-stop';
+import { arrivals } from './use-virtual-lines';
 
 /** Where the keys are: a line, or a cell in it. */
 export interface LinePlace {
@@ -46,7 +47,7 @@ const takesKeys =
   'input:not([type="checkbox"], [type="radio"], [type="button"]), textarea, select, [contenteditable], [role="combobox"], [role="slider"], [role="spinbutton"], [role="separator"]';
 /** The time after which letters start a new word. */
 const typingPause = 700;
-/** How long lines around a far one may still change their height after a jump, in milliseconds. */
+/** How long lines around a far one may still change their height after a jump and the first picture of it, in milliseconds. */
 const settling = 150;
 
 type Lines = Pick<LineFocusOptions, 'count' | 'keyAt'>;
@@ -111,7 +112,7 @@ export function useLineFocus({
   const hadFocus = React.useRef(false);
   /** The line that must get the focus. It is there only in the next render. */
   const wanted = React.useRef<string | null>(null);
-  const arrival = React.useRef({ time: -Infinity, top: 0 });
+  const arrival = React.useRef({ until: -Infinity, top: 0 });
   const focusOf = (line: HTMLElement): HTMLElement =>
     (cell === null ? null : line.querySelector<HTMLElement>(`:scope > [aria-colindex="${cell + 1}"]`)) ?? line;
 
@@ -145,10 +146,18 @@ export function useLineFocus({
       // Not `focus()` alone: it puts the line in the middle, and that makes every step a jump.
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      arrival.current = { time: performance.now(), top: scroller?.scrollTop ?? 0 };
+      const now = { until: Infinity, top: scroller?.scrollTop ?? 0 };
+      arrival.current = now;
+      if (scroller) arrivals.set(scroller, now);
+      // The browser measures the new lines in its next frame, and on a busy computer that can be long after this.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          now.until = performance.now() + settling;
+        }),
+      );
     } else if (
       line &&
-      performance.now() - arrival.current.time < settling &&
+      performance.now() < arrival.current.until &&
       // Not when people have scrolled since.
       scroller?.scrollTop === arrival.current.top
     ) {
