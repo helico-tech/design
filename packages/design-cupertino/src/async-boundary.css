@@ -2,7 +2,71 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The parts that come and go stand around the content, so that the content itself stays where it is. */
     [data-slot='async-boundary'] {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-inline-size: 0;
+
+      &:is([data-status='refreshing'], [data-status='loading'])[data-loading] {
+        cursor: progress;
+      }
+
+      /* As high as a few rows, so that the page does not jump when they come. */
+      &:is([data-status='empty'], [data-status='error']) > [data-slot='async-boundary-content'] {
+        display: grid;
+        align-content: center;
+        min-block-size: calc(var(--ui-row) * 5);
+      }
+
+      /* The note about the time lies close below what it is about. */
+      &[data-status='stale'] {
+        gap: 6px;
+      }
+    }
+
+    [data-slot='async-boundary-content'] {
+      min-inline-size: 0;
+    }
+
+    [data-slot='async-boundary-skeleton'] {
+      padding-block: 1px;
+    }
+
+    /* @unstyled async-boundary-empty: the empty state in it has the looks */
+    /* @unstyled async-boundary-error: the empty state in it has the looks, with its own icon and its own button */
+
+    /* A small grey plate above the corner. It moves nothing, and covers no words. */
+    [data-slot='async-boundary-refreshing'] {
+      position: absolute;
+      z-index: 1;
+      inset-block-end: calc(100% - 2px);
+      inset-inline-end: 0;
+      padding: 1px 6px 2px;
+      border-radius: var(--ui-radius-sm);
+      background: var(--ui-color-overlay);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      pointer-events: none;
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    /* As the line at the foot of a list of messages that says when it was last filled. */
+    [data-slot='async-boundary-stale'] {
+      color: var(--ui-color-warning-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='async-boundary-updated'] {
+      color: var(--ui-color-text-secondary);
+      font-variant-numeric: tabular-nums;
     }
   }
 }
