@@ -305,7 +305,7 @@ describe('Tree', () => {
       <div style={{ height: 300 }}>
         <Places
           fill
-          items={[...few, many] as unknown as readonly Place[]}
+          items={[...few, many]}
           renderItem={({ name }) => ({ title: name, actions: <input aria-label={name} /> })}
         />
       </div>,

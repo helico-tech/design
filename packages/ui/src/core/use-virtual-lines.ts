@@ -107,7 +107,7 @@ export function useVirtualLines({
     if (!isVirtual) return;
     const { shouldAdjustScrollPositionOnItemSizeChange: before } = virtualizer;
     virtualizer.shouldAdjustScrollPositionOnItemSizeChange = () => false;
-    for (const element of [...virtualizer.elementsCache.values()]) virtualizer.measureElement(element);
+    for (const element of virtualizer.elementsCache.values()) virtualizer.measureElement(element);
     virtualizer.shouldAdjustScrollPositionOnItemSizeChange = before;
   }, [isVirtual, virtualizer]);
   // Once, or the bar at the side would jump all the time when lines have different heights. The first line is why it stops.
@@ -167,9 +167,9 @@ function partsOf(
   for (const { index, start, end: itsEnd } of items) {
     if (index !== next) leaveRoom(start - end, `before-${partOf(index)}`);
     const id = `part-${partOf(index)}`;
-    const before = parts.at(-1);
-    if (before?.kind === 'lines' && before.id === id)
-      parts[parts.length - 1] = { ...before, indexes: [...before.indexes, index] };
+    const last = parts.at(-1);
+    if (last?.kind === 'lines' && last.id === id)
+      parts[parts.length - 1] = { ...last, indexes: [...last.indexes, index] };
     else parts.push({ kind: 'lines', id, indexes: [index] });
     [end, next] = [itsEnd, index + 1];
   }

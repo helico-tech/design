@@ -278,17 +278,17 @@ function Pane({
   React.useLayoutEffect(() => {
     give(ref.current);
     return () => give(null);
-  }, [id]);
+  }, [id, ref]);
   // Not a `style` in React: a strict content policy blocks that in the HTML of a server, and nothing repairs it.
   React.useLayoutEffect(() => {
     if (own === undefined) ref.current?.style.removeProperty('--_pane');
     else ref.current?.style.setProperty('--_pane', `${own}px`);
-  }, [own]);
+  }, [own, ref]);
   const least = size === undefined ? min : undefined;
   React.useLayoutEffect(() => {
     if (least === undefined) ref.current?.style.removeProperty('--_least');
     else ref.current?.style.setProperty('--_least', `${least}px`);
-  }, [least]);
+  }, [least, ref]);
   return (
     <section
       ref={ref}

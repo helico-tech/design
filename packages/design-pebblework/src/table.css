@@ -380,8 +380,7 @@
         border-radius: var(--_corner);
       }
 
-      [data-slot='table-body'] > :not(:last-child) > [data-slot='table-cell'],
-      [data-slot='table-body']:has(+ [data-slot='table-body']) > :last-child > [data-slot='table-cell'] {
+      [data-slot='table-row']:not(:last-of-type > :last-child) > [data-slot='table-cell'] {
         border-block-end: 1px solid CanvasText;
       }
 

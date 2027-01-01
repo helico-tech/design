@@ -309,7 +309,7 @@ describe('TimeSeriesChart', () => {
     const most = (): number =>
       Math.max(
         ...[...document.querySelectorAll('[data-axis="y"] > [data-slot="chart-axis-label"]')].map((tick) =>
-          Number(tick.textContent!.replaceAll(/[^\d.-]/g, '')),
+          Number(tick.textContent.replaceAll(/[^\d.-]/g, '')),
         ),
       );
     const screen = await renderAgainIn(one, chart('line'), utc);
