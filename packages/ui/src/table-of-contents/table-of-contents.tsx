@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { scrollParent } from '../core/scroll-parent';
 import { useDesign } from '../design/provider';
 
 export interface ContentsItem {
@@ -20,19 +21,32 @@ export interface TableOfContentsProps extends Omit<React.ComponentProps<'nav'>, 
   maxLevel?: ContentsItem['level'];
 }
 
-function track(article: HTMLElement | null, ids: readonly string[]): string | undefined {
+function decodedHash(): string {
+  try {
+    return decodeURIComponent(location.hash.slice(1));
+  } catch {
+    return '';
+  }
+}
+
+function track(
+  article: HTMLElement | null,
+  ids: readonly string[],
+  target: { id: string; top?: number } | null,
+): string | undefined {
   const headings = ids.flatMap((id) => {
     const node = document.getElementById(id);
     return node && (!article || article.contains(node)) && node.getClientRects().length ? [node] : [];
   });
   const first = headings[0];
   if (!first) return undefined;
-  let scroller = first.parentElement;
-  while (scroller && scroller !== document.body && !/auto|scroll|overlay/.test(getComputedStyle(scroller).overflowY)) {
-    scroller = scroller.parentElement;
+  const scrollport = scrollParent(first);
+  const inWindow = scrollport === document.scrollingElement;
+  if (target && scrollport && headings.some(({ id }) => id === target.id)) {
+    target.top ??= scrollport.scrollTop;
+    if (target.top === scrollport.scrollTop) return target.id;
+    target.top = NaN;
   }
-  const inWindow = !scroller || scroller === document.body;
-  const scrollport = inWindow ? document.scrollingElement : scroller;
   if (
     scrollport &&
     scrollport.scrollTop > 0 &&
@@ -40,8 +54,15 @@ function track(article: HTMLElement | null, ids: readonly string[]): string | un
   ) {
     return headings.at(-1)?.id;
   }
-  const top = inWindow ? 0 : (scroller?.getBoundingClientRect().top ?? 0);
-  return headings.findLast((heading) => heading.getBoundingClientRect().top <= top + 32)?.id ?? first.id;
+  const top = inWindow ? 0 : (scrollport?.getBoundingClientRect().top ?? 0) + (scrollport?.clientTop ?? 0);
+  const padding = Number.parseFloat(scrollport ? getComputedStyle(scrollport).scrollPaddingTop : '') || 0;
+  return (
+    headings.findLast(
+      (heading) =>
+        heading.getBoundingClientRect().top <=
+        top + padding + Math.max(32, (Number.parseFloat(getComputedStyle(heading).scrollMarginTop) || 0) + 1),
+    )?.id ?? first.id
+  );
 }
 
 export function TableOfContents({
@@ -55,6 +76,7 @@ export function TableOfContents({
   const { strings } = useDesign();
   const [found, setFound] = React.useState<ContentsItem[]>([]);
   const [reading, setReading] = React.useState<string>();
+  const clicked = React.useRef<{ id: string; top?: number } | null>(null);
   const article = React.useCallback(
     (): HTMLElement | null => (content ? content.current : document.querySelector('main')),
     [content],
@@ -84,6 +106,7 @@ export function TableOfContents({
         track(
           content ? root : null,
           visible.map(({ id }) => id),
+          clicked.current?.id === decodedHash() ? clicked.current : null,
         ),
       );
   });
@@ -136,6 +159,21 @@ export function TableOfContents({
                 <a
                   data-slot="table-of-contents-link"
                   href={`#${encodeURIComponent(id)}`}
+                  onClick={(event) => {
+                    if (
+                      activeId !== undefined ||
+                      event.defaultPrevented ||
+                      event.button ||
+                      event.metaKey ||
+                      event.ctrlKey ||
+                      event.shiftKey ||
+                      event.altKey ||
+                      !document.getElementById(id)
+                    )
+                      return;
+                    clicked.current = { id };
+                    setReading(id);
+                  }}
                   aria-current={selected ? 'location' : undefined}
                   data-selected={selected ? '' : undefined}
                 >

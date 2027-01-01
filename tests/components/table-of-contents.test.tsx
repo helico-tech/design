@@ -3,7 +3,7 @@ import * as React from 'react';
 import { describe, expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { renderAgainIn, slot } from '../support/render';
+import { renderAgainIn, settleSize, slot } from '../support/render';
 
 function Article({ late, activeId }: { late?: boolean; activeId?: string }): React.ReactElement {
   const content = React.useRef<HTMLElement>(null);
@@ -22,6 +22,36 @@ function Article({ late, activeId }: { late?: boolean; activeId?: string }): Rea
 }
 
 describe.each(designs)('TableOfContents in $id', (design) => {
+  test('tracks scroll margins and selects a clicked heading even near the end', async () => {
+    const old = location.href;
+    const ids = ['toc-margin-first', 'toc-margin-second', 'toc-margin-third', 'toc-margin-last'];
+    try {
+      const screen = await renderAgainIn(
+        design,
+        <>
+          <TableOfContents items={ids.map((id) => ({ id, label: id }))} />
+          <article style={{ height: 180, overflowY: 'auto' }}>
+            {ids.map((id, i) => (
+              <section key={id} style={{ height: i < 2 ? 260 : 40 }}>
+                <h2 id={id} style={{ margin: 0, scrollMarginTop: 64 }}>
+                  {id}
+                </h2>
+              </section>
+            ))}
+          </article>
+        </>,
+      );
+      const second = screen.getByRole('link', { name: ids[1] });
+      document.querySelector('article')!.scrollTop = 260 - 64;
+      await expect.element(second).toHaveAttribute('aria-current', 'location');
+      const third = screen.getByRole('link', { name: ids[2] });
+      await third.click();
+      await settleSize();
+      await expect.element(third).toHaveAttribute('aria-current', 'location');
+    } finally {
+      history.replaceState(null, '', old);
+    }
+  });
   test('tracks headings added later, includes the last near the bottom, and preserves fragment navigation', async () => {
     await page.viewport(320, 600);
     const old = location.href;
