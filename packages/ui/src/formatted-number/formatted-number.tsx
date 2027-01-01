@@ -88,7 +88,7 @@ export function FormattedNumber({
       {words(before)}
       <span data-slot="formatted-number-value">
         {number}
-        {room ? (
+        {decimalRoom > 0 ? (
           <span data-slot="formatted-number-room" aria-hidden="true">
             {room}
           </span>

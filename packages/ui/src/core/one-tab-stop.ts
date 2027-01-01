@@ -68,8 +68,10 @@ export function useOneTabStop(
       if (index === -1 || next === undefined) return;
       event.preventDefault();
       const control = all[Math.min(all.length - 1, Math.max(0, next))];
-      control?.focus({ preventScroll: true });
-      control?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (!control) return;
+      control.focus({ preventScroll: true });
+      // Sticky headers are already visible horizontally. Scrolling to them can move the columns behind them.
+      if (!control.closest('[data-frozen]')) control.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     },
   };
 }

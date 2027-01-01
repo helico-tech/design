@@ -161,6 +161,26 @@ describe.each(designs)('SavedViews in $id', (design) => {
     expect(seen()).toBe(true);
     await screen.rerender(own('Norden'));
     expect(seen()).toBe(true);
+
+    const long = 'Grenzüberschreitende Kühlkettenüberwachung und Reservierung';
+    many.splice(3, 0, { id: long, label: long, count: 1204 });
+    await screen.rerender(own(long));
+    expect(seen()).toBe(true);
+    const label = chosen().querySelector('[data-slot="saved-views-label"]')!;
+    expect(label.textContent).toBe(long);
+    expect(label.clientWidth).toBeGreaterThan(0);
+    const text = document.createRange();
+    text.selectNodeContents(label);
+    // The full label may wrap; on a single line it gets an ellipsis.
+    if (text.getClientRects().length > 1) expect(label.scrollHeight).toBe(label.clientHeight);
+    else {
+      expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+      expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+    }
+    const count = chosen().querySelector('[data-slot="saved-views-count"]')!.getBoundingClientRect();
+    const item = chosen().getBoundingClientRect();
+    expect(count.left).toBeGreaterThanOrEqual(item.left);
+    expect(count.right).toBeLessThanOrEqual(item.right);
   });
 });
 

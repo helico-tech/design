@@ -112,6 +112,67 @@ describe.each(designs)('FormattedNumber in $id', (design) => {
     expect(place('1')).toBeLessThan(place('4'));
   });
 
+  test.each(['ltr', 'rtl'] as const)('copies the number without padding or line breaks in %s', async (direction) => {
+    const examples: { value: number; format?: Intl.NumberFormatOptions; words: string }[] = [
+      { value: -5.1, words: '-5.1' },
+      { value: 1234, words: '1,234' },
+      { value: 12.5, format: { minimumFractionDigits: 2 }, words: '12.50' },
+      {
+        value: 12.5,
+        format: { style: 'currency', currency: 'USD', minimumFractionDigits: 1, maximumFractionDigits: 1 },
+        words: '$12.5',
+      },
+      { value: 0.451, format: { style: 'percent', maximumFractionDigits: 1 }, words: '45.1%' },
+      { value: 1200, format: { notation: 'compact' }, words: '1.2K' },
+    ];
+    await renderIn(
+      design,
+      examples.flatMap(({ value, format }) =>
+        [0, 2].map((room) => (
+          <FormattedNumber
+            key={`${value}-${format?.style ?? ''}-${room}`}
+            value={value}
+            format={format}
+            decimalRoom={room}
+          />
+        )),
+      ),
+      { direction, locale: 'en-US' },
+    );
+    const selection = getSelection()!;
+    const copied = slots('formatted-number').map((number) => {
+      selection.selectAllChildren(number);
+      return selection.toString();
+    });
+    selection.removeAllRanges();
+    expect(copied).toEqual(examples.flatMap(({ words }) => [words, words]));
+  });
+
+  test.each(['en-GB', 'ar-EG'])(
+    'decimal room keeps the point after the integer in %s, in an RTL page',
+    async (locale) => {
+      await renderIn(design, <FormattedNumber value={123.4} decimalRoom={3} />, { direction: 'rtl', locale });
+      const number = slot('formatted-number-value').firstChild!;
+      const [integer, point, fraction] = new Intl.NumberFormat(locale).formatToParts(123.4);
+      const center = (index: number): number => {
+        const part = document.createRange();
+        part.setStart(number, index);
+        part.setEnd(number, index + 1);
+        const box = part.getBoundingClientRect();
+        return box.left + box.width / 2;
+      };
+      expect(number.textContent).toBe(integer!.value + point!.value + fraction!.value);
+      expect(center(integer!.value.length - 1)).toBeLessThan(center(integer!.value.length));
+      expect(center(integer!.value.length)).toBeLessThan(center(integer!.value.length + point!.value.length));
+      expect(slot('formatted-number-room')).toHaveAttribute('aria-hidden', 'true');
+      const selection = getSelection()!;
+      selection.selectAllChildren(slot('formatted-number-value'));
+      const copied = selection.toString();
+      selection.removeAllRanges();
+      expect(copied).toBe(new Intl.NumberFormat(locale).format(123.4));
+    },
+  );
+
   test('what is missing is a dash, also as a total, and a small loss is not "-0"', async () => {
     await renderIn(
       design,

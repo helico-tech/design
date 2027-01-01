@@ -1,14 +1,23 @@
-import { DesignProvider, type IdSet, MenuItem, nothing, only } from '@helico-tech/ui';
+import { DesignProvider, FormattedNumber, type IdSet, MenuItem, nothing, only } from '@helico-tech/ui';
 import { DataTable, type CellFieldProps, type DataTableColumn, type DataTableProps } from '@helico-tech/ui/table';
 import * as React from 'react';
-import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { type Customer, makeCustomers } from '../../apps/showcase/src/data/customers';
 import { customerColumns } from '../../apps/showcase/src/pages/parts/customer-columns';
 import { designs, packagedDesigns } from '../support/designs';
-import { isInSight, pressTab, pressTabBack, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import {
+  hydrate,
+  isInSight,
+  pressTab,
+  pressTabBack,
+  renderAgainIn,
+  renderIn,
+  settle,
+  slot,
+  slots,
+} from '../support/render';
 import { takeConsoleMessages } from '../support/setup';
 
 const idOf = ({ id }: Customer): string => id;
@@ -209,6 +218,46 @@ describe.each(designs)('DataTable in $id', (design) => {
       });
     expect(places).toHaveLength(40);
     expect(Math.max(...places) - Math.min(...places)).toBeLessThanOrEqual(0.5);
+  });
+
+  test('copies adjacent cells without splitting a number or adding padding', async () => {
+    const values = [-5.1, 12.5];
+    const show = (decimalRoom: number) =>
+      table({
+        rows: customers.slice(0, 1),
+        columns: values.map((value, index) => ({
+          id: `amount-${index}`,
+          header: `Amount ${index + 1}`,
+          align: 'end',
+          cell: () => (
+            <FormattedNumber
+              value={value}
+              decimalRoom={decimalRoom}
+              format={index ? { minimumFractionDigits: 2 } : undefined}
+            />
+          ),
+        })),
+      });
+    const text = (): string => {
+      const [first, last] = slots('formatted-number');
+      const range = document.createRange();
+      range.setStart(first!, 0);
+      range.setEnd(last!, last!.childNodes.length);
+      const selection = getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const copied = selection.toString();
+      selection.removeAllRanges();
+      return copied;
+    };
+
+    const screen = await renderAgainIn(design, show(0), { locale: 'en-US' });
+    const unpadded = text();
+    expect(unpadded).toBe('-5.1\t12.50');
+    await screen.rerender(show(2));
+    expect(text()).toBe(unpadded);
+    await expect.element(screen.getByRole('rowheader', { name: '-5.1', exact: true })).toBeVisible();
+    await expect.element(screen.getByRole('gridcell', { name: '12.50', exact: true })).toBeVisible();
   });
 });
 
@@ -786,15 +835,15 @@ test.each(packagedDesigns)('comes from a server without a style that a strict po
   onTestFinished(() => container.remove());
   container.innerHTML = renderToString(app);
   // An `input` is the hidden one of a box, which `structure.css` hides too.
-  const made = container.querySelector('[data-slot="data-table"]')!;
+  const made = container.querySelector<HTMLElement>('[data-slot="data-table"]')!;
   expect(made).not.toHaveAttribute('style');
   expect(made.querySelectorAll('[style]:not(input)')).toHaveLength(0);
   expect(slots('table-row')).toHaveLength(24);
   const first = row(0);
-  const root = hydrateRoot(container, app);
-  await expect.poll(() => slot('data-table').style.getPropertyValue('--ui-frozen-1')).toBe('44px');
+  const root = await hydrate(container, app);
+  onTestFinished(() => root.unmount());
+  await expect.poll(() => made.style.getPropertyValue('--ui-frozen-1')).toBe('44px');
   // The same row, not a new one.
   expect(row(0)).toBe(first);
   expect(takeConsoleMessages()).toEqual([]);
-  root.unmount();
 });

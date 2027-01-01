@@ -2262,6 +2262,7 @@
     position: absolute;
     inset-block-start: 50%;
     inset-inline-start: 100%;
+    inline-size: max-content;
     white-space: nowrap;
     translate: 0 -50%;
   }
@@ -4232,7 +4233,13 @@
     flex: none;
     align-items: center;
     justify-content: center;
+    max-inline-size: 100%;
     white-space: nowrap;
+  }
+
+  [data-slot='saved-views-label'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* The small buttons of these parts are smaller than a finger or a shaking hand can hit in some designs. */

@@ -62,6 +62,9 @@ describe.each(designs)('FunnelChart in $id', (design) => {
     await expect.poll(() => cutWords(slot('chart-plot'))).toEqual([]);
     expect(slots('funnel-chart-loss')[1]!.textContent).toBe('0\u00A0%');
     expect(widths('funnel-chart-bar')[0]).toBeGreaterThan(40);
+    expect(slots('funnel-chart-value')[0]!.getBoundingClientRect().right).toBeLessThanOrEqual(
+      slot('chart-plot').getBoundingClientRect().right,
+    );
     await screen.unmount();
     await renderIn(design, chart, { locale: 'de-DE', strings: words, direction: 'rtl' });
     await expect.poll(() => cutWords(slot('chart-plot'))).toEqual([]);
@@ -72,6 +75,7 @@ describe.each(designs)('FunnelChart in $id', (design) => {
     ].map((part) => part.getBoundingClientRect());
     expect(bar!.right).toBeCloseTo(plot!.right, 0);
     expect(number!.right).toBeLessThanOrEqual(bar!.left + 1);
+    expect(number!.left).toBeGreaterThanOrEqual(plot!.left);
   });
 
   test('the keys and the pointer go through the steps, and choose one', async () => {

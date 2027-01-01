@@ -201,8 +201,11 @@ describe.each(designs)('Columns of a DataTable in $id', (design) => {
     }
     // On a cell that stays nothing moves.
     scroller.scrollLeft = 300;
-    head('Customer').querySelector('button')!.focus();
+    const customer = head('Customer').querySelector('button')!;
+    const next = head('Customer').querySelectorAll('button')[1]!;
+    customer.focus({ preventScroll: true });
     await userEvent.keyboard('{ArrowRight}');
+    expect(document.activeElement).toBe(next);
     expect(scroller.scrollLeft).toBe(300);
     await choose('City', 'Do not keep in view');
     expect(heads().filter((cell) => cell.dataset['frozen'])).toHaveLength(0);

@@ -182,7 +182,7 @@ export function SavedViews({
               onClick={() => onValueChange(view.id)}
             >
               {view.icon}
-              {view.label}
+              <span data-slot="saved-views-label">{view.label}</span>
               {view.count === undefined ? null : (
                 <span data-slot="saved-views-count">{numberFormatter(locale).format(view.count)}</span>
               )}
