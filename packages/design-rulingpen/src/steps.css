@@ -214,10 +214,6 @@
     /* The line above the balloons says the name there. */
     @media (max-width: 40rem) {
       [data-slot='steps'][data-orientation='horizontal'] [data-slot='steps-step'] {
-        min-inline-size: max(36px, var(--ui-target-size));
-        justify-content: center;
-        padding-inline: 6px;
-
         > [data-slot='steps-label'] {
           position: absolute;
           overflow: hidden;
@@ -260,6 +256,34 @@
 
         border-color: CanvasText;
         background: Canvas;
+      }
+    }
+
+    /* The numbers of a phone: as wide as a finger needs while there is room, and never less than the number. */
+    @media (max-width: 40rem) {
+      [data-slot='steps']:not([data-orientation='vertical'], [data-layout='list']) > [data-slot='steps-list'] {
+        column-gap: 0;
+
+        /* All as wide, and never wider than a number with its line. */
+        &:not(:has(> :nth-child(9))) > [data-slot='steps-item'] {
+          flex: 1 1 0;
+          max-inline-size: max-content;
+        }
+
+        > [data-slot='steps-item'] {
+          gap: 0;
+
+          > [data-slot='steps-step'][data-slot] {
+            justify-content: center;
+            inline-size: max(36px, var(--ui-target-size));
+            min-inline-size: 24px;
+            padding-inline: 0;
+          }
+
+          &:not(:last-child)::after {
+            flex-shrink: 99;
+          }
+        }
       }
     }
   }

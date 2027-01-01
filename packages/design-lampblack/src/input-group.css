@@ -17,6 +17,11 @@
 
       &[data-placement='inline'] {
         margin-inline: 1px;
+
+        /* Small drawings, each with 24 px to press. */
+        [data-slot='icon-button'] {
+          min-inline-size: 24px;
+        }
       }
 
       /* A line of tools below the words, without a hair: the box is small enough. */
@@ -57,6 +62,7 @@
     }
 
     [data-slot='input-group-text'] {
+      min-inline-size: calc(var(--_inset) + 1em);
       padding-inline: var(--_inset) 0;
       color: var(--ui-color-text-secondary);
 
