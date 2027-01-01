@@ -10,6 +10,7 @@ import {
   MenuSeparator,
   MenuSub,
 } from '@helico-tech/ui';
+import { SortableList } from '@helico-tech/ui/tree';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -267,4 +268,33 @@ describe.each(designs)('Menu in $id', (design) => {
     await expect.poll(() => slots('menu').length).toBe(0);
     await expect.element(page.getByRole('button', { name: 'Eider' })).toHaveFocus();
   });
+});
+
+test('stays open after the first press after a drag, for which Safari sends no pointerdown', async () => {
+  const screen = await renderIn(
+    designs.at(-1)!,
+    <>
+      <SortableList
+        aria-label="Stops"
+        items={['Veldhaven', 'Sundholm', 'Marsk']}
+        getKey={(stop) => stop}
+        getName={(stop) => stop}
+        renderItem={(stop) => stop}
+        onReorder={() => {}}
+      />
+      <Menu trigger={<Button>Actions</Button>}>
+        <MenuItem>Print</MenuItem>
+      </Menu>
+    </>,
+  );
+  const actions = screen.getByRole('button', { name: 'Actions' });
+  const button = actions.element();
+  await screen.getByRole('button', { name: 'Move Veldhaven' }).dropTo(screen.getByText('Marsk', { exact: true }));
+  // As long as a person presses.
+  await actions.click({ delay: 150 });
+  await settle();
+  expect(button.getAttribute('aria-expanded')).toBe('true');
+  await actions.click({ delay: 150, force: true });
+  await settle();
+  expect(button.getAttribute('aria-expanded')).toBe('false');
 });

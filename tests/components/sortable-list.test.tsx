@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { pressTab, renderIn, slot, slots } from '../support/render';
+import { pressTab, renderIn, settle, slot, slots } from '../support/render';
 
 function Stops(props: Partial<SortableListProps<string>>): React.ReactElement {
   const [stops, setStops] = React.useState(['Veldhaven', 'Sundholm', 'Marsk']);
@@ -95,6 +95,44 @@ describe.each(designs)('SortableList in $id', (design) => {
 
 describe('SortableList', () => {
   const plain = designs.at(-1)!;
+  const handleOf = (stop: string): HTMLElement =>
+    document.querySelector<HTMLElement>(`button[aria-label="Move ${stop}"]`)!;
+
+  test('opens its menu with the first press after a drag, for which Safari sends no pointerdown', async () => {
+    const screen = await renderIn(plain, <Stops canMove={() => true} />);
+    await screen
+      .getByRole('button', { name: 'Move Veldhaven' })
+      .dropTo(screen.getByText('Marsk', { exact: true }), { targetPosition: { x: 120, y: 2 } });
+    // As long as a person presses.
+    await screen.getByRole('button', { name: 'Move Marsk' }).click({ delay: 150 });
+    await settle();
+    expect(handleOf('Marsk').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  test('opens its menu when the button goes up, also without a pointerdown', async () => {
+    await renderIn(plain, <Stops />);
+    const handle = handleOf('Veldhaven');
+    const send = (type: string): boolean =>
+      handle.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, detail: 1 }));
+    send('mousedown');
+    await settle();
+    expect(handle.getAttribute('aria-expanded')).toBe('false');
+    send('mouseup');
+    send('click');
+    await settle();
+    expect(handle.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  test('opens its menu with an arrow after a drag', async () => {
+    const screen = await renderIn(plain, <Stops />);
+    await screen
+      .getByRole('button', { name: 'Move Veldhaven' })
+      .dropTo(screen.getByText('Marsk', { exact: true }), { targetPosition: { x: 120, y: 2 } });
+    expect(order()).toEqual(['Sundholm', 'Veldhaven', 'Marsk']);
+    handleOf('Veldhaven').focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.element(screen.getByRole('menuitem', { name: 'Move to the end' })).toBeVisible();
+  });
 
   test('moves nothing until the app does, and tells it the whole new order', async () => {
     const onReorder = vi.fn();

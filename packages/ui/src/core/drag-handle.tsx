@@ -56,14 +56,15 @@ export function DragHandle({
 }: DragHandleProps): React.ReactElement {
   const { direction, strings } = useDesign();
   const [open, setOpen] = React.useState(false);
-  // The menu wants to open when the button goes down. Here that can be the start of a drag, so it waits for the click.
+  // The menu wants to open when the button goes down. Here that can be the start of a drag, so it waits for the click. Not
+  // `pointerdown`: Safari leaves it out of the first press after a drag.
   const press = React.useRef<{ wasOpen: boolean } | null>(null);
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- The button in it is the control.
     <span
       ref={ref}
       data-slot={slot}
-      onPointerDownCapture={(event) => {
+      onMouseDownCapture={(event) => {
         if (isOnHandle(event)) press.current = { wasOpen: open };
       }}
       onClickCapture={(event) => {
@@ -73,6 +74,8 @@ export function DragHandle({
       }}
       // Before the button hears it, which opens its menu with an arrow.
       onKeyDownCapture={(event) => {
+        // A drag ends without a click.
+        press.current = null;
         const step = stepOfKey(event, orientation, direction);
         if (!step || disabled || open) return;
         event.preventDefault();

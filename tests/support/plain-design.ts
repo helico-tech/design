@@ -83,12 +83,17 @@ const special: Record<string, string> = {
   'sidebar-width': '200px',
   'inspector-width': '200px',
   'target-size': '24px',
+  'text-ui-md': '14px',
+  'leading-ui-md': '20px',
 };
 
 const tokens = Object.entries(publicTokens).map(
   ([name, type]) => `--ui-${name}: ${special[name] ?? valueOfType[type]};`,
 );
 const sheet = new CSSStyleSheet();
-const own = 'color: var(--ui-color-text); font-family: var(--ui-font-sans);';
+/** A wrong name gives no error in CSS, only the font of the browser, and that is another one on each computer. */
+const token = (name: keyof typeof publicTokens): string => `var(--ui-${name})`;
+const font = `${token('weight-regular')} ${token('text-ui-md')} / ${token('leading-ui-md')} ${token('font-ui')}`;
+const own = `color: ${token('color-text')}; font: ${font}; font-variant-numeric: tabular-nums;`;
 sheet.replaceSync(`@layer theme { [data-design='plain'] { ${tokens.join(' ')} ${own} } }`);
 document.adoptedStyleSheets.push(sheet);
