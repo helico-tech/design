@@ -180,17 +180,18 @@ function AxisTitle({ axis, of }: { axis: 'x' | 'y'; of: ChartAxis | undefined })
 function LineNames({
   along,
   limits,
-  lines = [],
+  lines,
 }: {
   along: 'x' | 'y';
   limits: readonly ChartLine[];
   lines: readonly ChartLine[] | undefined;
 }): React.ReactElement | null {
-  if (limits.length + lines.length === 0) return null;
+  const all = [...limits, ...(lines ?? [])];
+  if (all.length === 0) return null;
   const across = along === 'x' ? 'y' : 'x';
   return (
     <div data-slot="chart-lines">
-      {[...limits, ...lines].map(({ label, tone = 'neutral' }, index) => (
+      {all.map(({ label, tone = 'neutral' }, index) => (
         <span
           // oxlint-disable-next-line react/no-array-index-key -- Two lines may have one name.
           key={`${index} ${label}`}
