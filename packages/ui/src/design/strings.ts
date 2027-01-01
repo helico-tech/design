@@ -238,6 +238,29 @@ export interface UiStrings {
   loadFailed: string;
   /** Of a cell that people edited. */
   notSaved: string;
+  asyncEmpty: string;
+  asyncError: string;
+  asyncReady: string;
+  asyncStale: string;
+  discardChanges: string;
+  fieldArrayAdd: string;
+  fieldArrayRemove: string;
+  fieldArrayRemoveButton: string;
+  navRailCount: string;
+  navRailMore: string;
+  floatingPanelName: string;
+  panelMinimize: string;
+  panelRestore: string;
+  saveChanges: string;
+  saveComplete: string;
+  changesNotSaved: string;
+  shortcutSheet: string;
+  shortcutSearch: string;
+  shortcutEmpty: string;
+  stepProgress: string;
+  steps: string;
+  unsavedChanges: string;
+  unsavedCount: string;
   /** The button to drag by, which also opens a menu that does the same. */
   moveName: string;
   moveUp: string;
@@ -489,6 +512,29 @@ export const englishStrings: UiStrings = {
   loadMore: 'Load more',
   loadFailed: 'Could not load this',
   notSaved: 'Not saved: {reason}',
+  asyncEmpty: 'Nothing here yet',
+  asyncError: 'Could not load content',
+  asyncReady: 'Content ready',
+  asyncStale: 'This content may be out of date',
+  discardChanges: 'Discard changes',
+  fieldArrayAdd: 'Add',
+  fieldArrayRemove: 'Remove {name}',
+  fieldArrayRemoveButton: 'Remove',
+  navRailCount: '{name}, {count}',
+  navRailMore: 'More',
+  floatingPanelName: 'panel',
+  panelMinimize: 'Minimize panel',
+  panelRestore: 'Restore panel',
+  saveChanges: 'Save changes',
+  saveComplete: 'Saved',
+  changesNotSaved: 'Changes were not saved',
+  shortcutSheet: 'Keyboard shortcuts',
+  shortcutSearch: 'Search shortcuts',
+  shortcutEmpty: 'No shortcuts found',
+  stepProgress: 'Step {step} of {total}',
+  steps: 'Steps',
+  unsavedChanges: 'Unsaved changes',
+  unsavedCount: 'Unsaved changes: {count}',
   moveName: 'Move {name}',
   moveUp: 'Move up',
   moveDown: 'Move down',

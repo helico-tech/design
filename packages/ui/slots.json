@@ -119,6 +119,32 @@
       "states": []
     },
     {
+      "name": "async-boundary",
+      "slots": [
+        "async-boundary",
+        "async-boundary-content",
+        "async-boundary-skeleton",
+        "async-boundary-empty",
+        "async-boundary-error",
+        "async-boundary-refreshing",
+        "async-boundary-stale",
+        "async-boundary-updated"
+      ],
+      "axes": {
+        "status": [
+          "ready",
+          "loading",
+          "refreshing",
+          "empty",
+          "error",
+          "stale"
+        ]
+      },
+      "states": [
+        "loading"
+      ]
+    },
+    {
       "name": "autocomplete",
       "slots": [
         "autocomplete-input",
@@ -1200,6 +1226,27 @@
       ]
     },
     {
+      "name": "field-array",
+      "slots": [
+        "field-array",
+        "field-array-row",
+        "field-array-fields",
+        "field-array-name",
+        "field-array-remove",
+        "field-array-add"
+      ],
+      "axes": {
+        "layout": [
+          "rows",
+          "cards"
+        ]
+      },
+      "states": [
+        "disabled",
+        "dragging"
+      ]
+    },
+    {
       "name": "field-frame",
       "slots": [
         "field-frame"
@@ -1278,6 +1325,42 @@
         "focus",
         "open",
         "invalid"
+      ]
+    },
+    {
+      "name": "floating-panel",
+      "slots": [
+        "floating-panel",
+        "floating-panel-header",
+        "floating-panel-title",
+        "floating-panel-move",
+        "floating-panel-minimize",
+        "floating-panel-close",
+        "floating-panel-body",
+        "floating-panel-resize"
+      ],
+      "axes": {
+        "anchor": [
+          "window",
+          "element",
+          "selection"
+        ],
+        "size": [
+          "md",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "dragging",
+        "focus"
+      ],
+      "attributes": {
+        "minimized": [],
+        "sized": []
+      },
+      "optional": [
+        "sized"
       ]
     },
     {
@@ -1626,6 +1709,34 @@
       ]
     },
     {
+      "name": "inspector",
+      "slots": [
+        "inspector",
+        "inspector-title",
+        "inspector-body",
+        "inspector-empty",
+        "inspector-section",
+        "inspector-property",
+        "inspector-mixed"
+      ],
+      "axes": {
+        "density": [
+          "compact",
+          "regular"
+        ],
+        "columns": [
+          "one",
+          "two"
+        ]
+      },
+      "states": [
+        "empty"
+      ],
+      "attributes": {
+        "mixed": []
+      }
+    },
+    {
       "name": "item",
       "structural": [
         "item-group-list",
@@ -1908,6 +2019,31 @@
       ]
     },
     {
+      "name": "nav-rail",
+      "slots": [
+        "nav-rail",
+        "nav-rail-list",
+        "nav-rail-item",
+        "nav-rail-icon",
+        "nav-rail-label",
+        "nav-rail-count",
+        "nav-rail-more"
+      ],
+      "axes": {
+        "side": [
+          "start",
+          "end",
+          "bottom"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected"
+      ]
+    },
+    {
       "name": "number-field",
       "slots": [
         "number-field",
@@ -1987,6 +2123,38 @@
       },
       "states": [
         "complete"
+      ]
+    },
+    {
+      "name": "overflow-list",
+      "structural": [
+        "overflow-list-name",
+        "overflow-list-probe"
+      ],
+      "slots": [
+        "overflow-list",
+        "overflow-list-item",
+        "overflow-list-content",
+        "overflow-list-name",
+        "overflow-list-more",
+        "overflow-list-count",
+        "overflow-list-probe",
+        "overflow-list-popup"
+      ],
+      "axes": {
+        "from": [
+          "end",
+          "start"
+        ]
+      },
+      "states": [
+        "open"
+      ],
+      "attributes": {
+        "offstage": []
+      },
+      "optional": [
+        "offstage"
       ]
     },
     {
@@ -2296,6 +2464,31 @@
       ]
     },
     {
+      "name": "save-bar",
+      "slots": [
+        "save-bar",
+        "save-bar-actions",
+        "save-bar-message",
+        "save-bar-error"
+      ],
+      "axes": {
+        "placement": [
+          "bottom",
+          "top"
+        ]
+      },
+      "states": [
+        "loading",
+        "complete"
+      ],
+      "attributes": {
+        "standalone": []
+      },
+      "optional": [
+        "standalone"
+      ]
+    },
+    {
       "name": "saved-views",
       "structural": [
         "saved-views-label"
@@ -2490,6 +2683,55 @@
       },
       "optional": [
         "labelled"
+      ]
+    },
+    {
+      "name": "shortcut-sheet",
+      "slots": [
+        "shortcut-sheet",
+        "shortcut-sheet-search",
+        "shortcut-sheet-group",
+        "shortcut-sheet-title",
+        "shortcut-sheet-list",
+        "shortcut-sheet-row",
+        "shortcut-sheet-name",
+        "shortcut-sheet-keys",
+        "shortcut-sheet-key",
+        "shortcut-sheet-empty"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
+      "name": "show-more",
+      "structural": [
+        "show-more-measure"
+      ],
+      "slots": [
+        "show-more",
+        "show-more-preview",
+        "show-more-measure",
+        "show-more-trigger",
+        "show-more-expand",
+        "show-more-collapse",
+        "show-more-panel",
+        "show-more-content"
+      ],
+      "axes": {
+        "unit": [
+          "height",
+          "lines",
+          "items"
+        ]
+      },
+      "states": [
+        "open"
+      ],
+      "attributes": {
+        "rich": []
+      },
+      "optional": [
+        "rich"
       ]
     },
     {
@@ -3026,6 +3268,37 @@
       ]
     },
     {
+      "name": "steps",
+      "slots": [
+        "steps",
+        "steps-summary",
+        "steps-list",
+        "steps-item",
+        "steps-step",
+        "steps-number",
+        "steps-label"
+      ],
+      "axes": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "layout": [
+          "line",
+          "list",
+          "numbers"
+        ]
+      },
+      "states": [
+        "hover",
+        "focus",
+        "disabled",
+        "complete",
+        "selected",
+        "invalid"
+      ]
+    },
+    {
       "name": "switch",
       "slots": [
         "switch",
@@ -3136,6 +3409,30 @@
         "sorted",
         "pressable"
       ]
+    },
+    {
+      "name": "table-of-contents",
+      "slots": [
+        "table-of-contents",
+        "table-of-contents-list",
+        "table-of-contents-item",
+        "table-of-contents-link"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "focus",
+        "selected"
+      ],
+      "attributes": {
+        "level": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      }
     },
     {
       "name": "tabs",
