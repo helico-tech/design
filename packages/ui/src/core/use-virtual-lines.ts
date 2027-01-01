@@ -107,7 +107,9 @@ export function useVirtualLines({
     if (!isVirtual) return;
     const { shouldAdjustScrollPositionOnItemSizeChange: before } = virtualizer;
     virtualizer.shouldAdjustScrollPositionOnItemSizeChange = () => false;
-    for (const element of virtualizer.elementsCache.values()) virtualizer.measureElement(element);
+    // A copy: a line that got another key goes out of the map and comes back at its end, and this would never stop.
+    const elements = Array.from(virtualizer.elementsCache.values());
+    for (const element of elements) virtualizer.measureElement(element);
     virtualizer.shouldAdjustScrollPositionOnItemSizeChange = before;
   }, [isVirtual, virtualizer]);
   // Once, or the bar at the side would jump all the time when lines have different heights. The first line is why it stops.
