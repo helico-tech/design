@@ -2,7 +2,84 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a row of a Mac does not react to the pointer before it is pressed */
+
+    /* The contents of a document, as in the sidebar of an app that shows one. */
     [data-slot='table-of-contents'] {
+      min-inline-size: 0;
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+    }
+
+    [data-slot='table-of-contents-list'] {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    [data-slot='table-of-contents-item'] {
+      --_deep: 0px;
+
+      min-inline-size: 0;
+
+      &[data-level='3'] {
+        --_deep: 14px;
+      }
+
+      &[data-level='4'] {
+        --_deep: 28px;
+      }
+
+      &[data-level='5'] {
+        --_deep: 42px;
+      }
+
+      &[data-level='6'] {
+        --_deep: 56px;
+      }
+    }
+
+    [data-slot='table-of-contents-link'] {
+      display: flex;
+      align-items: center;
+      min-block-size: var(--ui-target-size);
+      padding-block: 3px;
+      padding-inline: calc(8px + var(--_deep)) 8px;
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text);
+      cursor: default;
+      outline: none;
+      overflow-wrap: anywhere;
+      text-decoration: none;
+
+      [data-level]:not([data-level='2']) > & {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &:active {
+        background: var(--ui-color-hover);
+      }
+
+      [data-level] > &[data-selected] {
+        background: var(--ui-color-selected);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      @media (forced-colors: active) {
+        [data-level] > &[data-selected] {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+        }
+      }
     }
   }
 }

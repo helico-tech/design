@@ -3,6 +3,39 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='overflow-list'] {
+      gap: 4px;
+      /* One height for all of a line. Were they only put in the middle of it, they would count as more lines. */
+      align-items: stretch;
+
+      /* The last ones stay, so they stand at the end, where the button points away from. */
+      &[data-from='start'] {
+        justify-content: flex-end;
+      }
+
+      /* The button stays pressed while its list is there. */
+      &[data-open] > [data-slot='overflow-list-more'] > [data-slot='button'] {
+        background: var(--cup-face-press);
+      }
+    }
+
+    /* @unstyled overflow-list-content: what the app puts in it has the looks */
+    [data-slot='overflow-list-item']:not([data-offstage]),
+    [data-slot='overflow-list-more']:not([data-offstage]) {
+      display: flex;
+      align-items: center;
+    }
+
+    [data-slot='overflow-list-count'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='overflow-list-popup'] > ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
     }
   }
 }

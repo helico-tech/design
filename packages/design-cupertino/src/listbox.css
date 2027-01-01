@@ -2,7 +2,110 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a row of a Mac does not react to the pointer before it is pressed */
+
+    /* A list in a well, with the square corners and the line of a table in a window. */
     [data-slot='listbox'] {
+      overflow: clip;
+      background: var(--ui-color-surface);
+      box-shadow: 0 0 0 1px var(--ui-color-border);
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      &:is([data-look='focus'], :has([data-slot='option']:is(:focus-visible, [data-look='focus']))) {
+        border-radius: 1px;
+        outline: var(--cup-focus-outline);
+        outline-offset: 0;
+      }
+
+      &[data-disabled] {
+        background: var(--cup-field-off);
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-readonly] {
+        background: none;
+        box-shadow: 0 0 0 0.5px var(--ui-color-border);
+      }
+
+      &[data-invalid] {
+        box-shadow: 0 0 0 1px var(--ui-color-danger-text);
+        outline-color: color-mix(in srgb, var(--ui-color-danger-text) 60%, transparent);
+      }
+
+      /* In a panel that is a box already. */
+      &[data-frame='plain'] {
+        background: none;
+
+        &:not([data-invalid]) {
+          box-shadow: none;
+        }
+      }
+    }
+
+    [data-slot='listbox-search'] {
+      padding: 5px 6px;
+      border-block-end: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='listbox-line'][data-divided] {
+      margin-block-start: 5px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      padding-block-start: 5px;
+    }
+
+    /* The choice is grey while the keys are somewhere else, and the row that they are on is blue. */
+    [data-slot='listbox'] [data-slot='option'] {
+      &[data-look='focus'] {
+        background: var(--cup-menu-selected);
+        color: var(--ui-color-on-accent);
+      }
+
+      &[data-selected]:not([data-highlighted], [data-look='focus'], [data-disabled]) {
+        background: var(--ui-color-selection-unfocused);
+        color: var(--ui-color-on-selection-unfocused);
+      }
+
+      &:is([data-look='focus'], [data-selected]) {
+        > :is([data-slot='option-icon'], [data-slot='option-end']),
+        > [data-slot='option-text'] > [data-slot='option-description'] {
+          color: inherit;
+        }
+      }
+    }
+
+    [data-slot='listbox-footer'] {
+      padding: 5px 8px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-raised);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='listbox'] {
+        border: 1px solid ButtonBorder;
+
+        &[data-invalid] {
+          border-width: 2px;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+
+        &:is([data-look='focus'], :has([data-slot='option']:is(:focus-visible, [data-look='focus']))) {
+          outline-color: Highlight;
+        }
+      }
+
+      [data-slot='listbox'] [data-slot='option'][data-look='focus'] {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
     }
   }
 }
