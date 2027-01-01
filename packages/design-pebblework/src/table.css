@@ -380,7 +380,8 @@
         border-radius: var(--_corner);
       }
 
-      [data-slot='table-row']:not(:last-of-type > :last-child) > [data-slot='table-cell'] {
+      /* The body of a table for work is in parts. */
+      [data-slot='table-body'] > :not(:where(:last-child) > :last-child) > [data-slot='table-cell'] {
         border-block-end: 1px solid CanvasText;
       }
 
