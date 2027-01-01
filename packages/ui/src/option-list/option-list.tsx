@@ -291,7 +291,8 @@ export interface LoadedOptions<Item> {
 
 /**
  * Asks for the options of a search. Waits until people stop typing, and forgets the answer to an old question. `source`
- * tells apart what is asked, for a component that asks several: the options of one never show for another.
+ * tells apart what is asked, for a component that asks several: the options of one never show for another. Another `load`
+ * alone starts nothing, because most apps write it as a new function in each render.
  */
 export function useLoadedOptions<Item>(
   load: ((query: string, signal: AbortSignal) => Promise<readonly Item[]>) | undefined,
@@ -306,9 +307,10 @@ export function useLoadedOptions<Item>(
     source,
   });
   const isSame = loaded.source === source;
+  const hasLoader = load !== undefined;
   const ask = React.useEffectEvent((signal: AbortSignal) => load?.(query, signal));
   const isFirst = !isSame || loaded.query === null;
-  const wanted = active && load !== undefined && (!isSame || loaded.query !== query || loaded.state === 'failed');
+  const wanted = active && hasLoader && (!isSame || loaded.query !== query || loaded.state === 'failed');
   React.useEffect(() => {
     if (!wanted) return;
     const control = new AbortController();
@@ -339,8 +341,19 @@ export function useLoadedOptions<Item>(
     };
     // Not `wanted`: a search that failed is asked again when people type or open it again, and not at once.
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [active, query, source]);
+  }, [active, query, source, hasLoader]);
   if (!load) return { entries: [], state: 'ready' };
   if (!isSame) return { entries: [], state: 'loading' };
   return { entries: loaded.entries, state: loaded.query === query ? loaded.state : 'loading' };
+}
+
+/** Tells the app when people see the list come or go. They can also ask for one that has nothing in it, and see none. */
+export function useOpenNews(open: boolean, onOpenChange: ((open: boolean) => void) | undefined): void {
+  const told = React.useRef(open);
+  const tell = React.useEffectEvent(() => onOpenChange?.(open));
+  React.useEffect(() => {
+    if (told.current === open) return;
+    told.current = open;
+    tell();
+  }, [open]);
 }

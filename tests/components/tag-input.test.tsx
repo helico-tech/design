@@ -279,4 +279,163 @@ describe.each(designs)('TagInput in $id', (design) => {
     await pressTab();
     expect(tags()).toHaveLength(2);
   });
+
+  test('takes the suggestion that people choose, whatever the others are called', async () => {
+    const onValueChange = vi.fn();
+    const items = [
+      { value: 'a', label: 'b' },
+      { value: 'b', label: 'Blue' },
+    ];
+    await renderIn(design, <TagInput aria-label="Tags" items={items} onValueChange={onValueChange} />);
+    await userEvent.click(input());
+    await userEvent.keyboard('blu');
+    await page.getByRole('option', { name: 'Blue' }).click();
+    await expect.poll(tags).toEqual(['Blue']);
+    expect(onValueChange.mock.calls).toEqual([[['b']]]);
+  });
+
+  test('stops a form that comes with a wrong tag, also at the first try', async () => {
+    const onSubmit = vi.fn((event: React.SyntheticEvent) => event.preventDefault());
+    const onFormSubmit = vi.fn();
+    const screen = await renderIn(
+      design,
+      <>
+        <form onSubmit={onSubmit}>
+          <TagInput aria-label="Tags" name="tags" defaultValue={['bad']} validate={mail} />
+          <Button type="submit">Send</Button>
+        </form>
+        <Form onFormSubmit={onFormSubmit}>
+          <Field label="Report goes to" name="tags">
+            <TagInput defaultValue={['bad']} validate={mail} />
+          </Field>
+          <Button type="submit">Report</Button>
+        </Form>
+      </>,
+    );
+    await screen.getByRole('button', { name: 'Send' }).click();
+    await screen.getByRole('button', { name: 'Report' }).click();
+    await settle();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    await expect.element(screen.getByRole('combobox', { name: 'Report goes to' })).toHaveFocus();
+  });
+
+  test.each(['browser', 'library'])('sends what still stands in the field of a form of the %s', async (kind) => {
+    const sent = vi.fn();
+    const field = (
+      <Field label="Tags" name="tags" required>
+        <TagInput validate={mail} maxTags={2} />
+      </Field>
+    );
+    const onSubmit = (event: React.SyntheticEvent): void => {
+      event.preventDefault();
+      sent({ tags: entries() });
+    };
+    await renderIn(
+      design,
+      kind === 'browser' ? <form onSubmit={onSubmit}>{field}</form> : <Form onFormSubmit={sent}>{field}</Form>,
+    );
+    const form = document.querySelector('form')!;
+    input().focus();
+    await userEvent.keyboard('a@b.example');
+    form.requestSubmit();
+    await expect.poll(() => sent.mock.calls.map(([values]) => values)).toEqual([{ tags: ['a@b.example'] }]);
+    expect(tags()).toEqual(['a@b.example']);
+    // A wrong one stops the form and says why.
+    await userEvent.keyboard('kai');
+    form.requestSubmit();
+    await expect.poll(tags).toEqual(['a@b.example', 'kai']);
+    await expect.poll(() => slot('tag-input-message').textContent).toBe('kai: no address');
+    await settle();
+    expect(sent).toHaveBeenCalledOnce();
+    await page.getByRole('button', { name: 'Remove kai' }).click();
+    input().focus();
+    // So does one that has no room.
+    await userEvent.keyboard('c@d.example,e@f.example');
+    form.requestSubmit();
+    await expect.poll(() => slot('tag-input-message').textContent).toBe('No more than 2');
+    await settle();
+    expect(input().value).toBe('e@f.example');
+    expect(sent).toHaveBeenCalledOnce();
+  });
+
+  test('leaves the keys of an input method alone', async () => {
+    await renderIn(design, <TagInput aria-label="Tags" defaultValue={['one', 'two']} />);
+    input().focus();
+    // No browser lets a test type with an input method in all of them.
+    const press = (init: KeyboardEventInit): boolean =>
+      input().dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true, ...init }),
+      );
+    input().dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    press({ isComposing: true, keyCode: 229 });
+    press({ isComposing: true, keyCode: 229 });
+    input().dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    // Safari sends the last one after the end.
+    press({ keyCode: 229 });
+    await settle();
+    expect(tags()).toEqual(['one', 'two']);
+    expect(document.querySelector('[data-marked]')).toBeNull();
+    await userEvent.keyboard('{Backspace}{Backspace}');
+    await expect.poll(tags).toEqual(['one']);
+  });
+
+  test('keeps pasted texts apart that had no room', async () => {
+    await renderIn(design, <TagInput aria-label="Tags" maxTags={3} defaultValue={['one', 'two']} />);
+    input().focus();
+    pasteText('three, four, five');
+    await expect.poll(tags).toEqual(['one', 'two', 'three']);
+    await page.getByRole('button', { name: 'Remove one' }).click();
+    await page.getByRole('button', { name: 'Remove two' }).click();
+    input().focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(tags).toEqual(['three', 'four', 'five']);
+    expect(input().value).toBe('');
+  });
+
+  test('takes words that JavaScript also knows', async () => {
+    await renderIn(design, <TagInput aria-label="Tags" />);
+    input().focus();
+    await userEvent.keyboard('constructor{Enter}');
+    await expect.poll(tags).toEqual(['constructor']);
+    await expect.element(page.getByRole('button', { name: 'Remove constructor' })).toBeVisible();
+  });
+
+  test('marks the wrong one of two with the same name', async () => {
+    const items = [
+      { value: 'x', label: 'Same' },
+      { value: 'y', label: 'Same' },
+    ];
+    const validate = (tag: string): string | null => (tag === 'y' ? 'closed' : null);
+    await renderIn(design, <TagInput aria-label="Tags" items={items} defaultValue={['x', 'y']} validate={validate} />);
+    expect(slots('combobox-chip').map((chip) => 'invalid' in chip.dataset)).toEqual([false, true]);
+  });
+
+  test('says that it is open when people see a list, and asks another source again', async () => {
+    const onOpenChange = vi.fn();
+    const loadItems = vi.fn((query: string) => Promise.resolve(query ? labels : []));
+    let change: (source: string) => void = () => undefined;
+    function Sources(): React.ReactElement {
+      const [source, setSource] = React.useState('a');
+      change = setSource;
+      return (
+        <TagInput
+          aria-label="Tags"
+          source={source}
+          loadItems={(query) => loadItems(query)}
+          onOpenChange={onOpenChange}
+        />
+      );
+    }
+    await renderIn(design, <Sources />);
+    await userEvent.click(input());
+    await expect.poll(() => loadItems.mock.calls.length).toBe(1);
+    await settle();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await userEvent.keyboard('u');
+    await expect.poll(() => onOpenChange.mock.calls).toEqual([[true]]);
+    expect(slots('combobox-popup')).toHaveLength(1);
+    change('b');
+    await expect.poll(() => loadItems.mock.calls.length).toBe(3);
+  });
 });

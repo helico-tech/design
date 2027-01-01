@@ -5,6 +5,7 @@ import * as React from 'react';
 import type { ChoiceOption } from '../core/choice-option';
 import { useControlSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
+import { isForInputMethod } from '../core/keys';
 import { fill } from '../core/locale';
 import { foldText } from '../core/match';
 import { useFormValue } from '../core/use-controlled';
@@ -44,6 +45,11 @@ interface ComboboxCommonProps<Value extends string>
    * `signal` ends when the answer is no longer wanted. The old options stay until the new ones are there.
    */
   loadItems?: (query: string, signal: AbortSignal) => Promise<readonly Entry<Value>[]>;
+  /**
+   * Which source `loadItems` asks, when that can change: the id of a customer, for example. With another one the old
+   * options go away and it asks again. Another function alone does nothing.
+   */
+  source?: string;
   /** Options that are chosen and that `items` or `loadItems` may not give, so that their label shows. */
   knownOptions?: readonly ChoiceOption<Value>[];
   /** People can also give a value of their own. Its `value` is the text that they typed. */
@@ -86,6 +92,7 @@ const listOf = <Value extends string>(
 export function Combobox<Value extends string = string>({
   items,
   loadItems,
+  source,
   knownOptions,
   creatable = false,
   empty,
@@ -136,7 +143,7 @@ export function Combobox<Value extends string = string>({
     setQuery('');
   });
 
-  const loaded = useLoadedOptions<Entry<string>>(loadItems, query, open);
+  const loaded = useLoadedOptions<Entry<string>>(loadItems, query, open, source);
   const isLoading = loaded.state === 'loading';
   // What was chosen when the list opened. Not what is chosen now: a row would jump away from under the pointer.
   const [chosenBefore, setChosenBefore] = React.useState(chosen);
@@ -268,6 +275,8 @@ export function Combobox<Value extends string = string>({
             aria-describedby={describedBy}
             onKeyDown={(event) => {
               onKeyDown?.(event);
+              // Base UI looks at Backspace before that, and takes away what was chosen last.
+              if (isForInputMethod(event)) event.preventBaseUIHandler();
               // Base UI empties a closed field with Escape, and all tags with it. That key closes things, and nobody
               // expects to lose something with it.
               if (event.key === 'Escape' && !open) event.preventBaseUIHandler();

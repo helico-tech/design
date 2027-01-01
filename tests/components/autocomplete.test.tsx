@@ -224,4 +224,97 @@ describe.each(designs)('Autocomplete in $id', (design) => {
       .toBeLessThanOrEqual(8);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
   });
+
+  test('tells once what people took with the keys, and not again when they go on', async () => {
+    const onSelect = vi.fn();
+    await renderIn(
+      design,
+      <>
+        <Autocomplete aria-label="Port" mode="both" items={ports} onSelect={onSelect} />
+        <Button>Next</Button>
+      </>,
+    );
+    await userEvent.click(input());
+    await userEvent.keyboard('sund');
+    await expect.poll(labels).toEqual(['Sundholm', 'Sundby']);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(() => input().value).toBe('Sundholm');
+    await userEvent.keyboard('{Enter}');
+    expect(onSelect).toHaveBeenCalledOnce();
+    await pressTab();
+    expect(document.activeElement?.textContent).toBe('Next');
+    await settle();
+    expect(onSelect.mock.calls).toEqual([[ports[1]]]);
+  });
+
+  test.each(['email', 'search', 'tel', 'text', 'url'] as const)('goes to both ends of its %s', async (type) => {
+    const errors: string[] = [];
+    const listen = (event: ErrorEvent): void => {
+      event.preventDefault();
+      errors.push(event.message);
+    };
+    window.addEventListener('error', listen);
+    await renderIn(design, <Autocomplete aria-label="Port" type={type} items={ports} defaultValue="kai" />);
+    input().focus();
+    await userEvent.keyboard('{Home}{End}x');
+    await settle();
+    window.removeEventListener('error', listen);
+    expect(errors).toEqual([]);
+    expect(input().value).toContain('x');
+  });
+
+  test('asks a loader that comes later at once, and another source again', async () => {
+    const answers: { from: string; give: () => void; signal: AbortSignal }[] = [];
+    const from =
+      (name: string) =>
+      (_query: string, signal: AbortSignal): Promise<typeof ports> =>
+        new Promise((resolve) => {
+          answers.push({ from: name, give: () => resolve([{ value: name, label: name }]), signal });
+        });
+    let change: (props: { source?: string; name?: string }) => void = () => undefined;
+    function Late(): React.ReactElement {
+      const [{ source, name }, setProps] = React.useState<{ source?: string; name?: string }>({});
+      change = setProps;
+      // A new function in each render, as most apps have it.
+      return <Autocomplete aria-label="Port" defaultOpen source={source} loadItems={name ? from(name) : undefined} />;
+    }
+    await renderIn(design, <Late />);
+    await settle();
+    change({ name: 'one' });
+    await expect.poll(() => answers.map((answer) => answer.from)).toEqual(['one']);
+    // The same source again is no reason to ask.
+    change({ name: 'one' });
+    await settle();
+    expect(answers).toHaveLength(1);
+    change({ name: 'two', source: 'two' });
+    await expect.poll(() => answers.map((answer) => answer.from)).toEqual(['one', 'two']);
+    expect(answers[0]!.signal.aborted).toBe(true);
+    answers[1]!.give();
+    await expect.poll(labels).toEqual(['two']);
+    answers[0]!.give();
+    await settle();
+    expect(labels()).toEqual(['two']);
+    change({ name: 'three', source: 'three' });
+    await expect.poll(labels).toEqual([]);
+  });
+
+  test('says that it is open when people see a list', async () => {
+    const onOpenChange = vi.fn();
+    let answer: (items: typeof ports) => void = () => undefined;
+    const loadItems = (): Promise<typeof ports> =>
+      new Promise((resolve) => {
+        answer = resolve;
+      });
+    await renderIn(design, <Autocomplete aria-label="Port" loadItems={loadItems} onOpenChange={onOpenChange} />);
+    await userEvent.click(input());
+    await userEvent.keyboard('s');
+    await expect.poll(() => slots('autocomplete-spinner').length).toBe(1);
+    await settle();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    answer(ports);
+    await expect.poll(() => slots('combobox-popup').length).toBe(1);
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
 });

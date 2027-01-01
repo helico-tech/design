@@ -701,4 +701,20 @@ describe.each(designs)('Combobox in $id', (design) => {
     expect(slot('field-frame').getBoundingClientRect().height).toBe(height);
     expect(isInside(slot('combobox-chip'), slot('field-frame'))).toBe(true);
   });
+
+  test('leaves the keys of an input method alone', async () => {
+    const two = [
+      { value: 'a', label: 'One' },
+      { value: 'b', label: 'Two' },
+    ];
+    await renderIn(design, <Combobox aria-label="Ships" multiple items={two} defaultValue={['a', 'b']} />);
+    const input = slot('combobox-input');
+    input.focus();
+    input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, isComposing: true, keyCode: 229 }),
+    );
+    await settle();
+    expect(slots('combobox-chip')).toHaveLength(2);
+  });
 });

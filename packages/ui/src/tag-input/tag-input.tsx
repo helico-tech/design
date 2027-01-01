@@ -3,9 +3,11 @@
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
+import { flushSync } from 'react-dom';
 import type { ChoiceOption } from '../core/choice-option';
 import { useControlSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
+import { isForInputMethod } from '../core/keys';
 import { fill, numberFormatter, useLocale } from '../core/locale';
 import { useFormValue } from '../core/use-controlled';
 import { useFormReset } from '../core/use-form-reset';
@@ -25,6 +27,7 @@ import {
   OptionStatus,
   searchOptions,
   useLoadedOptions,
+  useOpenNews,
 } from '../option-list/option-list';
 
 type Entry = ChoiceOption | OptionGroup;
@@ -51,9 +54,15 @@ export interface TagInputProps
   items?: readonly Entry[];
   /** Asks for suggestions for the words in the field, as in an `Autocomplete`. */
   loadItems?: (query: string, signal: AbortSignal) => Promise<readonly Entry[]>;
+  /**
+   * Which source `loadItems` asks, when that can change: the id of a customer, for example. With another one the old
+   * suggestions go away and it asks again. Another function alone does nothing.
+   */
+  source?: string;
   /** Name in a submitted form. There is one entry for each tag. */
   name?: string;
   defaultOpen?: boolean;
+  /** People see the list come or go. There is none as long as there are no suggestions. */
   onOpenChange?: (open: boolean) => void;
 }
 
@@ -70,9 +79,9 @@ const without = (entries: readonly Entry[], tags: ReadonlySet<string>): readonly
   });
 
 /**
- * Several short texts that people make up: addresses, labels, words to look for. Enter, a comma and leaving the field make
- * a tag, and a pasted list becomes many. To choose out of a list use `Combobox` with `multiple`. Put it in a `Field`, or
- * give it `aria-label`. It has a message of its own below it, so it does not go in an `InputGroup`.
+ * Several short texts that people make up: addresses, labels, words to look for. Enter, a comma, leaving the field and
+ * sending the form make a tag, and a pasted list becomes many. To choose out of a list use `Combobox` with `multiple`. Put
+ * it in a `Field`, or give it `aria-label`. It has a message of its own below it, so it does not go in an `InputGroup`.
  */
 export function TagInput({
   value: valueProp,
@@ -82,6 +91,7 @@ export function TagInput({
   maxTags = Infinity,
   items,
   loadItems,
+  source,
   name,
   form,
   placeholder,
@@ -110,7 +120,7 @@ export function TagInput({
   const controlSize = useControlSize(size);
   const disabled = useDisabled(ownDisabled || field?.disabled);
   const [input, setInput] = React.useState<HTMLInputElement | null>(null);
-  const hidden = React.useRef<HTMLInputElement>(null);
+  const [hidden, setHidden] = React.useState<HTMLInputElement | null>(null);
   const highlighted = React.useRef(false);
   const [text, setText] = React.useState('');
   const [wanted, setWanted] = React.useState(defaultOpen);
@@ -129,47 +139,53 @@ export function TagInput({
     setWanted(false);
   });
 
-  const loaded = useLoadedOptions<Entry>(loadItems, text, wanted);
-  const [seen, setSeen] = React.useState<Readonly<Record<string, string>>>({});
+  const loaded = useLoadedOptions<Entry>(loadItems, text, wanted, source);
+  const [seen, setSeen] = React.useState<ReadonlyMap<string, string>>(new Map());
   const all = loadItems ? loaded.entries : (items ?? none);
   const known = flatOptions(all);
-  const labelOf = (tag: string): string => seen[tag] ?? known.find(({ value }) => value === tag)?.label ?? tag;
+  const labelOf = (tag: string): string => seen.get(tag) ?? known.find(({ value }) => value === tag)?.label ?? tag;
   const chosen = new Set(tags.map(same));
   const entries = without(loadItems ? all : searchOptions(all, text), chosen);
   const options = flatOptions(entries);
+  const isRequired = required ?? field?.required ?? false;
   const isFull = tags.length >= maxTags;
   const open = wanted && options.length > 0 && !isFull;
+  useOpenNews(open, onOpenChange);
   // The same list as long as it says the same: for Base UI another one is a change, which takes messages away.
   const shown = JSON.stringify(tags.map((tag) => ({ value: tag, label: labelOf(tag) })));
   const selected = React.useMemo(() => JSON.parse(shown) as { value: string; label: string }[], [shown]);
 
   // One line for each reason, with all tags that have it.
   const wrong = new Map<string, string[]>();
+  const wrongTags = new Set<string>();
   for (const { value, label } of selected) {
     const reason = validate?.(value);
-    if (reason) wrong.set(reason, [...(wrong.get(reason) ?? []), label]);
+    if (!reason) continue;
+    wrong.set(reason, [...(wrong.get(reason) ?? []), label]);
+    wrongTags.add(value);
   }
-  const isWrong = (label: string): boolean => [...wrong.values()].some((labels) => labels.includes(label));
   const wrongLines = [...wrong].map(([reason, labels]) => fill(strings.tagWrong, { names: labels.join(', '), reason }));
   const lines = refusal ? [...wrongLines, refusal] : wrongLines;
   const describedBy = useDescribedBy(ownDescribedBy, lines.length > 0 && messageId);
   /** A text that could not become a tag is not in the value, so a form must not go out as if it was. */
   const obstacle = [...wrongLines, ...(text && refusal ? [refusal] : [])].join('. ');
 
-  /** Makes tags of these texts. What does not fit any more stays in the field as text. */
-  const add = (texts: readonly string[], rest = ''): void => {
+  /** Makes tags of these texts and suggestions. What does not fit any more stays in the field as text. */
+  const add = (given: readonly (ChoiceOption | string)[], rest = ''): void => {
     const next = [...tags];
     const names: string[] = [];
     const repeated: string[] = [];
     const left: string[] = [];
     const have = new Set(chosen);
-    const labels: Record<string, string> = {};
-    for (const one of texts.map(clean)) {
+    const labels = new Map(seen);
+    for (const item of given) {
+      const one = clean(typeof item === 'string' ? item : item.label);
       if (one === '') continue;
       // Who types the whole name of a suggestion means that one.
-      const option = known.find(
-        (item) => !item.disabled && [item.value, item.label].some((its) => same(its) === same(one)),
-      );
+      const option =
+        typeof item === 'string'
+          ? known.find((its) => !its.disabled && [its.value, its.label].some((words) => same(words) === same(one)))
+          : item;
       const tag = option?.value ?? one;
       if (have.has(same(tag))) repeated.push(one);
       else if (next.length >= maxTags) left.push(one);
@@ -177,7 +193,7 @@ export function TagInput({
         have.add(same(tag));
         next.push(tag);
         names.push(option?.label ?? tag);
-        if (option) labels[tag] = option.label;
+        if (option) labels.set(tag, option.label);
       }
     }
     const why = [
@@ -188,7 +204,7 @@ export function TagInput({
       const reason = validate?.(next[tags.length + index]!);
       return reason ? [fill(strings.tagWrong, { names: label, reason })] : [];
     });
-    setSeen((last) => ({ ...last, ...labels }));
+    setSeen(labels);
     setTags(next);
     setText([...left, ...(rest ? [rest] : [])].join(', '));
     setRefusal(why);
@@ -199,6 +215,27 @@ export function TagInput({
         .join('. '),
     );
   };
+  /** Only texts that did not fit have a comma in the field. They are still as many as they were. */
+  const addDraft = (): void => add(text.split(','));
+  const addBeforeSubmit = React.useEffectEvent((event: SubmitEvent): void => {
+    const sent = hidden?.form;
+    if (!sent || event.target !== sent || !text.trim() || disabled || readOnly) return;
+    flushSync(addDraft);
+    // The browser has looked at the fields before this event, and does not know the new tags. `Form` still does that.
+    const { submitter } = event;
+    const isFree = submitter !== null && 'formNoValidate' in submitter && submitter.formNoValidate === true;
+    if (sent.noValidate || isFree || sent.reportValidity()) return;
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  React.useEffect(() => {
+    if (!hidden) return;
+    const { ownerDocument } = hidden;
+    // Before all others, because they read what is in the form.
+    const listen = (event: SubmitEvent): void => addBeforeSubmit(event);
+    ownerDocument.addEventListener('submit', listen, { capture: true });
+    return () => ownerDocument.removeEventListener('submit', listen, { capture: true });
+  }, [hidden]);
   const remove = (gone: readonly string[]): void => {
     setTags(tags.filter((tag) => !gone.includes(tag)));
     setRefusal('');
@@ -221,10 +258,10 @@ export function TagInput({
         multiple
         value={selected}
         onValueChange={(next) => {
-          const values = next.map(({ value }) => value);
-          const gone = tags.filter((tag) => !values.includes(tag));
+          const values = new Set(next.map(({ value }) => value));
+          const gone = tags.filter((tag) => !values.has(tag));
           if (gone.length > 0) remove(gone);
-          else add(values.filter((value) => !tags.includes(value)));
+          else add(next.filter(({ value }) => !tags.includes(value)));
         }}
         isItemEqualToValue={(a, b) => a.value === b.value}
         itemToStringLabel={({ label }) => label}
@@ -245,12 +282,13 @@ export function TagInput({
         onItemHighlighted={(option) => {
           highlighted.current = option !== undefined;
         }}
-        inputRef={hidden}
+        inputRef={setHidden}
         name={name}
         form={form}
         disabled={disabled}
         readOnly={readOnly}
-        required={required ?? field?.required}
+        // A text that is not a tag yet becomes one when the form goes out, so nothing is missing.
+        required={isRequired && text.trim() === ''}
         open={open}
         onOpenChange={(next, details) => {
           // Who takes one often takes more.
@@ -259,7 +297,6 @@ export function TagInput({
             return;
           }
           setWanted(next);
-          if (next !== wanted) onOpenChange?.(next);
         }}
       >
         <Obstacle input={hidden} message={obstacle} />
@@ -280,7 +317,7 @@ export function TagInput({
               <BaseCombobox.Chip
                 key={value}
                 data-slot="combobox-chip"
-                data-invalid={isWrong(label) ? '' : undefined}
+                data-invalid={wrongTags.has(value) ? '' : undefined}
                 data-marked={hasMark && index === selected.length - 1 ? '' : undefined}
               >
                 <span data-slot="combobox-chip-label">{label}</span>
@@ -304,12 +341,13 @@ export function TagInput({
               data-slot="combobox-input"
               placeholder={tags.length > 0 ? undefined : placeholder}
               aria-invalid={invalid || wrong.size > 0 || undefined}
+              aria-required={isRequired || undefined}
               aria-describedby={describedBy}
               onBlur={(event) => {
                 onBlur?.(event);
                 setMark(false);
                 // Who goes to another window comes back to go on typing.
-                if (event.currentTarget !== document.activeElement && text && !readOnly) add([text]);
+                if (event.currentTarget !== document.activeElement && text && !readOnly) addDraft();
               }}
               onPaste={(event) => {
                 onPaste?.(event);
@@ -325,13 +363,15 @@ export function TagInput({
               }}
               onKeyDown={(event) => {
                 onKeyDown?.(event);
-                if (event.defaultPrevented || disabled || readOnly || event.nativeEvent.isComposing) return;
+                // Base UI looks at Backspace before that, and takes the last tag away.
+                if (isForInputMethod(event)) event.preventBaseUIHandler();
+                if (event.defaultPrevented || disabled || readOnly || isForInputMethod(event)) return;
                 // Base UI empties a closed field with Escape, and all tags with it.
                 if (event.key === 'Escape' && !open) event.preventBaseUIHandler();
                 if (event.key === 'Enter' && text.trim() && !(open && highlighted.current)) {
                   event.preventDefault();
                   event.preventBaseUIHandler();
-                  add([text]);
+                  addDraft();
                   setWanted(false);
                 }
                 if (event.key === 'Backspace' && event.currentTarget.value === '') {
@@ -389,15 +429,9 @@ export function TagInput({
 
 /**
  * Keeps a form from going out. In the root and not beside it, so that the input knows it before Base UI asks: effects of
- * what is inside run first.
+ * what is inside run first. The input itself comes later in the root, so it is state and not a ref.
  */
-function Obstacle({
-  input,
-  message,
-}: {
-  input: React.RefObject<HTMLInputElement | null>;
-  message: string;
-}): React.ReactElement | null {
-  React.useLayoutEffect(() => input.current?.setCustomValidity(message), [input, message]);
+function Obstacle({ input, message }: { input: HTMLInputElement | null; message: string }): React.ReactElement | null {
+  React.useLayoutEffect(() => input?.setCustomValidity(message), [input, message]);
   return null;
 }
