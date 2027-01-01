@@ -13,6 +13,7 @@ import {
 } from '@helico-tech/ui';
 import { Mail, Paperclip, Send } from 'lucide-react';
 import { lookOf, Matrix, Panel, Specimen } from '../../kit/matrix';
+import { useSpecimenWidth } from './specimen-width';
 
 const periods = [
   { value: 'month', label: 'per month' },
@@ -60,10 +61,11 @@ function Example({ label, kind, state = 'rest', group }: ExampleProps): React.Re
 }
 
 export default function InputGroupKit(): React.ReactElement {
+  const width = useSpecimenWidth(320);
   return (
     <>
       <Panel title="Real use">
-        <Specimen width={320}>
+        <Specimen width={width}>
           <Stack>
             <Field label="Address of the site" description="People find your timetable here.">
               <InputGroup>
@@ -118,7 +120,7 @@ export default function InputGroupKit(): React.ReactElement {
         )}
       </Matrix>
       <Panel title="A line of its own" note="Above or below the input, in the order in which people read.">
-        <Specimen width={320}>
+        <Specimen width={width}>
           <InputGroup>
             <InputGroupAddon placement="block">
               <InputGroupText>Only for the harbour office</InputGroupText>

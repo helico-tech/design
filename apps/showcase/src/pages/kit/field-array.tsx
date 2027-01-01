@@ -1,6 +1,7 @@
 import { Field, FieldArray, type FieldArrayProps, TextField } from '@helico-tech/ui';
 import * as React from 'react';
 import { ForceLook, Panel, Specimen } from '../../kit/matrix';
+import { useSpecimenWidth } from './specimen-width';
 
 const first = [{ id: 'first' }, { id: 'second' }];
 
@@ -35,14 +36,20 @@ function Travelers({
 }
 
 export default function FieldArrayKit(): React.ReactElement {
+  const width = useSpecimenWidth(480);
+  const cards = useSpecimenWidth(320);
   return (
     <Panel title="A booking for several people">
-      <Travelers />
-      <Specimen width={320}>
+      <Specimen width={width}>
+        <Travelers />
+      </Specimen>
+      <Specimen width={cards}>
         <Travelers layout="cards" disabled />
       </Specimen>
       <ForceLook only={0} look="dragging" slot="sortable-list-item">
-        <Travelers />
+        <Specimen width={width}>
+          <Travelers />
+        </Specimen>
       </ForceLook>
     </Panel>
   );
