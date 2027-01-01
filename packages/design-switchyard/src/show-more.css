@@ -3,6 +3,90 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='show-more'] {
+      /* The text goes away towards the button that brings the rest. */
+      &:not([data-open]):is([data-unit='height'], [data-unit='lines']):has(> [data-slot='show-more-trigger'])
+        > [data-slot='show-more-preview'] {
+        mask: linear-gradient(black calc(100% - var(--_fade)), transparent);
+      }
+
+      --_fade: 32px;
+
+      /* Whole lines: only the last one goes. */
+      &[data-unit='lines'] {
+        --_fade: 0.9lh;
+      }
+
+      /* More things of a list: the button stands on its own line, as one of them. */
+      &[data-unit='items'] > [data-slot='show-more-trigger'] {
+        margin-block-start: 8px;
+      }
+    }
+
+    /* @unstyled show-more-content: its words are those of the page */
+
+    [data-slot='show-more-trigger'] {
+      position: relative;
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      min-block-size: max(28px, var(--ui-target-size));
+      margin-block-start: 4px;
+      margin-inline: -8px;
+      padding-inline: 8px;
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-link);
+      cursor: pointer;
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+      user-select: none;
+
+      /* An arrow down, and up when it is open. */
+      &::after {
+        inline-size: 6px;
+        block-size: 6px;
+        border: solid currentcolor;
+        border-width: 0 1.5px 1.5px 0;
+        rotate: 45deg;
+        translate: 0 -2px;
+        content: '';
+      }
+
+      /* What it opens stands right below it. */
+      &[data-panel-open]:not(:last-child) {
+        margin-block-end: 4px;
+      }
+
+      &[data-panel-open]::after {
+        rotate: 225deg;
+        translate: 0 1px;
+      }
+
+      &:hover {
+        background: var(--ui-color-hover);
+      }
+
+      &:active {
+        background: var(--ui-color-active);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* @unstyled show-more-expand: the button gives it its letters */
+    /* @unstyled show-more-collapse: the button gives it its letters */
+
+    [data-slot='show-more-panel'] {
+      overflow: clip;
+      block-size: var(--collapsible-panel-height);
+      transition: block-size var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        block-size: 0;
+      }
     }
   }
 }
