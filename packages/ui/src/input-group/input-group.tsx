@@ -55,6 +55,12 @@ export function InputGroup({
     setTexts((all) => [...all, text].toSorted(inOrder));
     return () => setTexts((all) => all.filter((other) => other !== text));
   }, []);
+  // Texts with a `key` can change places without a new one among them.
+  React.useLayoutEffect(() => {
+    const sorted = texts.toSorted(inOrder);
+    // oxlint-disable-next-line react/set-state-in-effect -- Only the page knows the order, and it seldom changes.
+    if (sorted.some((text, index) => text !== texts[index])) setTexts(sorted);
+  }, [children, texts]);
   const describedBy = texts.map(({ id }) => id).join(' ');
   const context = React.useMemo(() => ({ report: setField, describedBy }), [describedBy]);
   return (

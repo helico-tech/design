@@ -23,6 +23,7 @@ import {
   OptionStatus,
   searchOptions,
   useLoadedOptions,
+  useOpenNews,
 } from '../option-list/option-list';
 
 type Entry = ChoiceOption | OptionGroup;
@@ -51,6 +52,11 @@ export interface AutocompleteProps
    * is no longer wanted. The old ones stay until the new ones are there.
    */
   loadItems?: (query: string, signal: AbortSignal) => Promise<readonly Entry[]>;
+  /**
+   * Which source `loadItems` asks, when that can change: the id of a customer, for example. With another one the old
+   * suggestions go away and it asks again. Another function alone does nothing.
+   */
+  source?: string;
   /** The text in the field, which may be anything. */
   value?: string;
   defaultValue?: string;
@@ -69,6 +75,7 @@ export interface AutocompleteProps
   /** Name in a submitted form. */
   name?: string;
   defaultOpen?: boolean;
+  /** People see the list come or go. There is none as long as there are no suggestions. */
   onOpenChange?: (open: boolean) => void;
 }
 
@@ -81,6 +88,7 @@ const none: readonly never[] = [];
 export function Autocomplete({
   items,
   loadItems,
+  source,
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -132,13 +140,14 @@ export function Autocomplete({
     onSelect?.(option);
   };
 
-  const loaded = useLoadedOptions<Entry>(loadItems, value, wanted);
+  const loaded = useLoadedOptions<Entry>(loadItems, value, wanted, source);
   const entries = React.useMemo(() => {
     const all = loadItems ? loaded.entries : (items ?? none);
     return firstOf(loadItems || mode === 'inline' ? all : searchOptions(all, value), limit);
   }, [loadItems, loaded.entries, items, mode, value, limit]);
   const options = React.useMemo(() => flatOptions(entries), [entries]);
   const open = wanted && options.length > 0;
+  useOpenNews(open, onOpenChange);
   const isLoading = wanted && loaded.state === 'loading';
 
   return (
@@ -161,7 +170,6 @@ export function Autocomplete({
       onOpenChange={(next, { reason }) => {
         if (!next && (reason === 'outside-press' || reason === 'focus-out')) keepWritten();
         setWanted(next);
-        if (next !== wanted) onOpenChange?.(next);
       }}
     >
       <FieldFrame
@@ -195,6 +203,9 @@ export function Autocomplete({
             onKeyDown?.(event);
             // Base UI empties a closed field with Escape. That key closes things, and nobody expects to lose words with it.
             if (event.key === 'Escape' && !open) event.preventBaseUIHandler();
+            // Base UI puts the cursor there, and an input for an address of mail does not let it. The browser can.
+            const isEdge = event.key === 'Home' || event.key === 'End';
+            if (isEdge && event.currentTarget.selectionStart === null) event.preventBaseUIHandler();
           }}
         />
         {isLoading ? (
@@ -222,7 +233,11 @@ export function Autocomplete({
                   data-slot="option"
                   value={option}
                   disabled={option.disabled}
-                  onClick={() => onSelect?.(option)}
+                  onClick={() => {
+                    // It is taken now, and not again when people leave the field.
+                    written.current = undefined;
+                    onSelect?.(option);
+                  }}
                 >
                   <OptionContent option={option} query={mode === 'inline' ? '' : value} />
                 </BaseAutocomplete.Item>

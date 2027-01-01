@@ -208,6 +208,15 @@ function Editor({
   });
   React.useLayoutEffect(() => begin(), []);
 
+  /** What is saved can be done after this editor is gone. Then there may be another one, with other words in it. */
+  const isGone = React.useRef(false);
+  React.useLayoutEffect(() => {
+    isGone.current = false;
+    return () => {
+      isGone.current = true;
+    };
+  }, []);
+
   const close = (): void => onClose(input.current !== null && input.current === document.activeElement);
   const settle = (reason: string): void => {
     isBusy.current = false;
@@ -232,6 +241,7 @@ function Editor({
       if (answer instanceof Promise) {
         setSaving(true);
         answer = await answer;
+        if (isGone.current) return;
       }
       settle(answer ?? '');
       if (!answer) close();

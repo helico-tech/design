@@ -73,7 +73,7 @@ function afterLoss(lost: string, before: Lines, now: Lines): string | undefined 
 /**
  * One tab stop for all lines, and the arrow keys in it. The line with the focus must stay in the page: give `place.index` to
  * `useVirtualLines` as one to keep. When the line is gone, also with others around it, the focus goes to the first one after it
- * that is left.
+ * that is left. When all are gone it waits for new ones, at the scroller when that is in sight.
  */
 export function useLineFocus({
   count,
@@ -113,6 +113,8 @@ export function useLineFocus({
 
   /** Whether the focus was in here. React takes a line away without a word about it. */
   const hadFocus = React.useRef(false);
+  /** All lines were gone, and there is none in the page yet. */
+  const wasEmpty = React.useRef(false);
   /** The line that must get the focus. It is there only in the next render. */
   const wanted = React.useRef<string | null>(null);
   const arrival = React.useRef({ until: -Infinity, top: 0 });
@@ -143,7 +145,10 @@ export function useLineFocus({
     }
     const line = activeKey === undefined ? undefined : elements.current.get(activeKey);
     const focused = document.activeElement;
-    const isLost = hadFocus.current && (focused === null || focused === document.body);
+    const isWaiting = wasEmpty.current && focused === scroller;
+    const isLost = hadFocus.current && (focused === null || focused === document.body || isWaiting);
+    if (count === 0) wasEmpty.current = true;
+    else if (line) wasEmpty.current = false;
     if (line && (wanted.current === null ? isLost : wanted.current === activeKey)) {
       const target = focusOf(line);
       // Not `focus()` alone: it puts the line in the middle, and that makes every step a jump.

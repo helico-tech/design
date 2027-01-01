@@ -208,4 +208,25 @@ describe.each(designs)('InputGroup in $id', (design) => {
     expect(html).not.toContain('style=');
     expect(html.match(/data-slot="field-frame"/g)).toHaveLength(1);
   });
+
+  test('describes in the new order when words change places', async () => {
+    let turn = (): void => undefined;
+    function Price(): React.ReactElement {
+      const [words, setWords] = React.useState(['per month', 'excluding tax']);
+      turn = () => setWords(words.toReversed());
+      return (
+        <InputGroup>
+          <TextField aria-label="Price" />
+          {words.map((text) => (
+            <InputGroupText key={text}>{text}</InputGroupText>
+          ))}
+        </InputGroup>
+      );
+    }
+    const screen = await renderIn(design, <Price />);
+    const price = screen.getByRole('textbox', { name: 'Price' });
+    await expect.element(price).toHaveAccessibleDescription('per month excluding tax');
+    turn();
+    await expect.element(price).toHaveAccessibleDescription('excluding tax per month');
+  });
 });

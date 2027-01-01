@@ -10,6 +10,7 @@ import {
   Tabs,
   TextField,
 } from '@helico-tech/ui';
+import { Listbox } from '@helico-tech/ui/list';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -223,5 +224,88 @@ describe.each(designs)('ErrorSummary in $id', (design) => {
     expect(document.activeElement).toBe(document.body);
     expect(summary().hidden).toBe(false);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
+  });
+
+  test('lists the errors that a page comes with, and leaves the focus where it is', async () => {
+    const errors = { ship: 'No ship has this name' };
+    await renderIn(
+      design,
+      <Form errors={errors}>
+        <ErrorSummary />
+        <Field label="Ship" name="ship">
+          <TextField />
+        </Field>
+      </Form>,
+    );
+    await expect.poll(lines).toEqual(['Ship: No ship has this name']);
+    expect(summary().hidden).toBe(false);
+    await settle();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  test('goes to the options of a list, and not to the field that searches in it', async () => {
+    await renderIn(
+      design,
+      <Form>
+        <ErrorSummary />
+        <Field label="Quay" name="quay" required>
+          <Listbox searchable items={[{ value: '1', label: 'Quay 1' }]} />
+        </Field>
+        <Button type="submit">Send</Button>
+      </Form>,
+    );
+    await send();
+    await expect.poll(lines).toHaveLength(1);
+    await follow(/^Quay/);
+    await expect.element(page.getByRole('option', { name: 'Quay 1' })).toHaveFocus();
+  });
+
+  test('forgets a field that is gone', async () => {
+    let show: (fields: readonly string[]) => void = () => undefined;
+    function Parts(): React.ReactElement {
+      const [fields, setFields] = React.useState<readonly string[]>(['Ship', 'Quay']);
+      show = setFields;
+      return (
+        <Form>
+          <ErrorSummary />
+          {fields.map((label) => (
+            <Field key={label} label={label} name={label} required>
+              <TextField />
+            </Field>
+          ))}
+          <Button type="submit">Send</Button>
+        </Form>
+      );
+    }
+    await renderIn(design, <Parts />);
+    await send();
+    await expect.poll(lines).toHaveLength(2);
+    show(['Quay']);
+    await expect.poll(lines).toHaveLength(1);
+    expect(lines()[0]).toMatch(/^Quay/);
+    await follow(/^Quay/);
+    await expect.element(page.getByRole('textbox', { name: 'Quay' })).toHaveFocus();
+    show([]);
+    await expect.poll(() => summary().hidden).toBe(true);
+  });
+
+  test('stays when the app stops a reset', async () => {
+    await renderIn(
+      design,
+      <Form onReset={(event) => event.preventDefault()}>
+        <ErrorSummary />
+        <Field label="Ship" name="ship" required>
+          <TextField />
+        </Field>
+        <Button type="submit">Send</Button>
+        <Button type="reset">Again</Button>
+      </Form>,
+    );
+    await send();
+    await expect.poll(() => summary().hidden).toBe(false);
+    await page.getByRole('button', { name: 'Again' }).click();
+    await settle();
+    expect(summary().hidden).toBe(false);
+    expect(lines()).toHaveLength(1);
   });
 });

@@ -1,10 +1,10 @@
-import { DesignProvider, Field, SecretField } from '@helico-tech/ui';
+import { Button, DesignProvider, Field, Form, SecretField, TextField } from '@helico-tech/ui';
 import * as React from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { pressTab, renderIn, slot, slots } from '../support/render';
+import { pressTab, renderIn, settle, slot, slots } from '../support/render';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -153,5 +153,94 @@ describe.each(designs)('SecretField in $id', (design) => {
     const box = input().getBoundingClientRect();
     expect(box.width).toBeGreaterThan(60);
     expect(slot('input-group-addon').getBoundingClientRect().right).toBeLessThanOrEqual(box.left + 1);
+  });
+
+  test('shows only the secret that people asked for, and not one that comes in its place', async () => {
+    const answers: ((secret: string) => void)[] = [];
+    const ask = (): Promise<string> => new Promise((resolve) => void answers.push(resolve));
+    const first = (): Promise<string> => ask();
+    const second = (): Promise<string> => ask();
+    const write = vi.spyOn(navigator.clipboard, 'write').mockImplementation(async ([item]) => {
+      await item!.getType('text/plain');
+    });
+    let change: (value: string | (() => Promise<string>)) => void = () => undefined;
+    const onCopy = vi.fn();
+    function Token(): React.ReactElement {
+      const [held, setHeld] = React.useState<{ value: string | (() => Promise<string>) }>({ value: first });
+      change = (value) => setHeld({ value });
+      return <SecretField aria-label="Token" value={held.value} onCopy={onCopy} />;
+    }
+    const screen = await renderIn(design, <Token />);
+    const show = screen.getByRole('button', { name: 'Show Token' });
+    const isBusy = (): string | null => show.element().getAttribute('aria-busy');
+    await show.click();
+    await expect.poll(isBusy).toBe('true');
+    await screen.getByRole('button', { name: 'Copy Token' }).click();
+    await expect.poll(() => answers.length).toBe(2);
+    change(second);
+    // They can ask for the new one at once.
+    await expect.poll(isBusy).not.toBe('true');
+    await show.click();
+    await expect.poll(() => answers.length).toBe(3);
+    answers[0]!('old');
+    answers[1]!('old');
+    await settle();
+    expect(input().value).toBe('•'.repeat(12));
+    await expect.poll(isBusy).toBe('true');
+    expect(write).toHaveBeenCalledOnce();
+    expect(onCopy).not.toHaveBeenCalled();
+    answers[2]!('new');
+    await expect.poll(() => input().value).toBe('new');
+    change('9c0de7');
+    await expect.poll(() => input().value).toBe('•'.repeat(12));
+    expect(document.documentElement.outerHTML).not.toContain('9c0de7');
+    await expect.element(show).toBeVisible();
+  });
+
+  test('keeps a renewed one hidden, also when the app has it before all is done', async () => {
+    let done = (): void => undefined;
+    function Token(): React.ReactElement {
+      const [value, setValue] = React.useState('one');
+      const renew = (): Promise<void> => {
+        setValue('two');
+        return new Promise((resolve) => {
+          done = resolve;
+        });
+      };
+      return <SecretField aria-label="Token" value={value} onRotate={renew} />;
+    }
+    const screen = await renderIn(design, <Token />);
+    await screen.getByRole('button', { name: 'Show Token' }).click();
+    await expect.poll(() => input().value).toBe('one');
+    const renew = screen.getByRole('button', { name: 'Renew Token' });
+    await renew.click();
+    await expect.element(renew).toHaveAttribute('aria-busy', 'true');
+    expect(input().value).toBe('•'.repeat(12));
+    done();
+    await expect.poll(said).toBe('Token: renewed');
+    expect(input().value).toBe('•'.repeat(12));
+  });
+
+  test('never goes into a form, also not in a field with a name', async () => {
+    const onFormSubmit = vi.fn();
+    const field = (
+      <Form onFormSubmit={onFormSubmit}>
+        <Field label="Token" name="token">
+          <SecretField value="4f9a1c" />
+        </Field>
+        <Field label="Ship" name="ship">
+          <TextField defaultValue="Mette" />
+        </Field>
+        <Button type="submit">Send</Button>
+      </Form>
+    );
+    expect(renderToString(<DesignProvider design={design}>{field}</DesignProvider>)).not.toContain('name="token"');
+    const screen = await renderIn(design, field);
+    await screen.getByRole('button', { name: 'Show Token' }).click();
+    await expect.element(screen.getByRole('textbox', { name: 'Token' })).toHaveValue('4f9a1c');
+    expect([...new FormData(document.querySelector('form')!)]).toEqual([['ship', 'Mette']]);
+    await screen.getByRole('button', { name: 'Send' }).click();
+    await expect.poll(() => onFormSubmit.mock.calls.length).toBe(1);
+    expect(onFormSubmit.mock.calls[0]![0]).toEqual({ ship: 'Mette' });
   });
 });
