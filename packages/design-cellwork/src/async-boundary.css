@@ -3,6 +3,64 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='async-boundary'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--cw-half);
+      min-inline-size: 0;
+    }
+
+    /* @unstyled async-boundary-empty: the empty state in it has its own look */
+    /* @unstyled async-boundary-error: the message in it has its own look */
+    /* @unstyled async-boundary-skeleton: its dots are those of `Skeleton` */
+
+    /* What is old still stands there, in the quieter ink. What comes back new keeps its place. */
+    [data-slot='async-boundary-content'] {
+      [data-status='stale'] > & {
+        color: var(--ui-color-text-secondary);
+      }
+
+      [data-status='loading'] > & {
+        color: var(--ui-color-text-tertiary);
+      }
+
+      :is([data-status='ready'], [data-status='refreshing']) > & {
+        color: var(--ui-color-text);
+      }
+
+      /* A message in place of the content has half a line around it, as in a box. */
+      :is([data-status='empty'], [data-status='error']) > & {
+        padding-block: var(--cw-half);
+      }
+    }
+
+    /* A line of dots, and the word at its start: work is going on behind it. */
+    [data-slot='async-boundary-refreshing'] {
+      display: flex;
+      gap: var(--cw-cell);
+      align-items: center;
+      color: var(--ui-color-info-text);
+
+      [data-loading] > &::after {
+        flex: 1;
+        block-size: var(--cw-line);
+        background: radial-gradient(circle, currentcolor 0.75px, transparent 1.25px) left center / var(--cw-cell)
+          var(--cw-cell) repeat-x;
+        content: '';
+      }
+    }
+
+    [data-slot='async-boundary-stale'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--cw-cell);
+      align-items: center;
+      padding-inline-start: var(--cw-cell);
+      border-inline-start: var(--cw-cell) solid var(--ui-color-warning-text);
+      color: var(--ui-color-warning-text);
+    }
+
+    [data-slot='async-boundary-updated'] {
+      font-variant-numeric: tabular-nums;
     }
   }
 }
