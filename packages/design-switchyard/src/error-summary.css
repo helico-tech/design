@@ -2,7 +2,60 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The box is a banner. The ring stands around all of it when the page brings people here. */
     [data-slot='error-summary'] {
+      border-radius: var(--ui-radius-lg);
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='error-summary-list'] {
+      gap: 4px;
+      margin-block-start: 4px;
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='error-summary-item'] {
+      gap: 8px;
+
+      /* A lamp for what is still to do, where the tick comes. */
+      &:not([data-complete])::before {
+        flex: none;
+        box-sizing: border-box;
+        inline-size: 6px;
+        block-size: 6px;
+        margin-inline: 4px;
+        translate: 0 -2px;
+        border: 3px solid var(--sy-danger-line);
+        border-radius: var(--ui-radius-full);
+        content: '';
+      }
+
+      /* Done: still there, and out of the way. */
+      &[data-complete] {
+        color: var(--sy-strong-secondary);
+
+        > [data-slot='link'] {
+          color: inherit;
+        }
+      }
+    }
+
+    [data-slot='error-summary-icon'] {
+      inline-size: var(--ui-icon-sm);
+      block-size: var(--ui-icon-sm);
+      translate: 0 2px;
+      color: var(--ui-color-success-text);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='error-summary-item']:not([data-complete])::before {
+        border-color: CanvasText;
+      }
     }
   }
 }

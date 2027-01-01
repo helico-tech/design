@@ -2,7 +2,109 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The parts that come and go stand around the content, so that the content itself stays where it is. */
     [data-slot='async-boundary'] {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-sm);
+      min-inline-size: 0;
+
+      /* A line along the upper edge, on which a short train goes up and down. */
+      &[data-status='refreshing'][data-loading]::before {
+        position: absolute;
+        z-index: 1;
+        inset-block-start: -2px;
+        inset-inline: 0;
+        block-size: 2px;
+        border-radius: 1px;
+        background: linear-gradient(90deg, transparent, var(--ui-color-brand) 30% 70%, transparent) 50% 0 / 40% 100%
+          no-repeat var(--ui-color-separator);
+        content: '';
+      }
+
+      /* As high as a few rows, so that the page does not jump when they come. */
+      &:is([data-status='empty'], [data-status='error']) > [data-slot='async-boundary-content'] {
+        display: grid;
+        align-content: center;
+        min-block-size: calc(var(--ui-row) * 4);
+      }
+
+      &[data-status='loading'] > [data-slot='async-boundary-content'] {
+        min-block-size: var(--ui-row);
+      }
+    }
+
+    [data-slot='async-boundary-content'] {
+      min-inline-size: 0;
+    }
+
+    [data-slot='async-boundary-skeleton'] {
+      padding-block: 2px;
+    }
+
+    /* @unstyled async-boundary-empty: the empty state in it has the looks */
+
+    [data-slot='async-boundary-error'] {
+      border-radius: var(--ui-radius-xl);
+      outline: 1px solid var(--sy-danger-line);
+      outline-offset: -1px;
+    }
+
+    /* On the line above the content: it moves nothing, and covers no words. */
+    [data-slot='async-boundary-refreshing'] {
+      position: absolute;
+      z-index: 2;
+      inset-block-end: calc(100% - 4px);
+      inset-inline-end: 0;
+      padding: 2px 8px;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-control);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+      pointer-events: none;
+    }
+
+    /* Old content is a signal at caution: a strip above it, with a lamp. */
+    [data-slot='async-boundary-stale'] {
+      [data-status='stale'] > & {
+        order: -1;
+      }
+
+      padding: 5px 10px 5px 12px;
+      border-inline-start: 3px solid var(--ui-color-warning);
+      border-radius: 2px var(--ui-radius-md) var(--ui-radius-md) 2px;
+      background: var(--ui-color-warning-tint);
+      color: var(--ui-color-warning-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &:dir(rtl) {
+        border-radius: var(--ui-radius-md) 2px 2px var(--ui-radius-md);
+      }
+    }
+
+    [data-slot='async-boundary-updated'] {
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='async-boundary-refreshing'] {
+        border: 1px solid CanvasText;
+      }
+
+      [data-slot='async-boundary-stale'] {
+        border-color: CanvasText;
+      }
+
+      [data-slot='async-boundary'][data-status='refreshing'][data-loading]::before {
+        background: Highlight;
+        forced-color-adjust: none;
+      }
     }
   }
 }
