@@ -233,7 +233,10 @@ describe.each(designs)('Table in $id', (design) => {
     // A long press sends no event of the other button in every browser.
     const cell = screen.getByText('Kråkvik').element();
     sayTouch('touchstart', cell, { x: left + 20, y: bottom });
-    await expect.element(page.getByRole('menuitem', { name: 'Sail with Zilvermeeuw' })).toBeVisible();
+    // Half a second of the usual one is the press itself, which is too little on a busy computer.
+    await expect
+      .element(page.getByRole('menuitem', { name: 'Sail with Zilvermeeuw' }), { timeout: 5000 })
+      .toBeVisible();
   });
 
   test('without rows the menu is that of the browser', async () => {
