@@ -26,6 +26,12 @@ function wayOnFrom(part: Element): () => { next: HTMLElement; place: HTMLElement
 
 const isFocusLost = (): boolean => (document.activeElement ?? document.body) === document.body;
 
+/** When the whole app goes away with the part, the focus is for what else is on the page. Call it while the part is there. */
+const appOf = (part: Element): (() => boolean) => {
+  const app = part.closest('[data-design]');
+  return () => app === null || app.isConnected;
+};
+
 /**
  * A button can take away the part of the page that it stands in: the cross of a message, "Try again". The focus would then
  * be nowhere, and people with a keyboard would start again at the top. It goes to the next stop, or to the page or dialog
@@ -47,10 +53,11 @@ export function useFocusAfterRemoval<Part extends HTMLElement>(
       const focused = document.activeElement;
       if (!focused || !part.contains(focused)) return;
       const wayOn = wayOnFrom(part);
+      const isAppThere = appOf(part);
       const byKeyboard = focused.matches(':focus-visible');
       queueMicrotask(() => {
         // In development React also does this once at the start. And the app may know a better place.
-        if (part.isConnected || !isFocusLost()) return;
+        if (part.isConnected || !isAppThere() || !isFocusLost()) return;
         const { next, place } = wayOn();
         // A finger that closes a message does not ask for the keys on the screen.
         const opensKeys = !byKeyboard && next.matches('input, textarea');
@@ -70,6 +77,7 @@ export function useFocusAfterMenu(from: () => Element | null | undefined): void 
   const open = React.useEffectEvent(() => from() ?? document.activeElement ?? document.body);
   React.useLayoutEffect(() => {
     const opener = open();
+    const isAppThere = appOf(opener);
     const wayOn = wayOnFrom(opener);
     return () => {
       // The first one is that of Base UI, which knows more places, and leaves the focus where the app has put it. A popup
@@ -77,7 +85,7 @@ export function useFocusAfterMenu(from: () => Element | null | undefined): void 
       queueMicrotask(() =>
         queueMicrotask(() =>
           requestAnimationFrame(() => {
-            if (!opener.isConnected && isFocusLost()) wayOn().next.focus();
+            if (!opener.isConnected && isAppThere() && isFocusLost()) wayOn().next.focus();
           }),
         ),
       );

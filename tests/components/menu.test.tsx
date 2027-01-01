@@ -14,7 +14,7 @@ import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { holdFrames, pressTab, renderIn, settle, slot, slots } from '../support/render';
+import { holdFrames, pressTab, renderIn, settle, settleSize, slot, slots } from '../support/render';
 
 /** As the link of a router. */
 const RouterLink = ({ to, children, ...props }: React.ComponentProps<'a'> & { to: string }): React.ReactElement => (
@@ -161,6 +161,26 @@ describe.each(designs)('Menu in $id', (design) => {
     await expect.poll(() => onOpenChange.mock.calls).toEqual([[true]]);
     await settle();
     expect(slots('menu')).toHaveLength(0);
+  });
+
+  test('leaves the focus alone when the app around it goes away', async () => {
+    const other = document.createElement('button');
+    document.body.append(other);
+    try {
+      const screen = await renderIn(
+        design,
+        <Menu trigger={<Button>Actions</Button>}>
+          <MenuItem>Print</MenuItem>
+        </Menu>,
+      );
+      await screen.getByRole('button', { name: 'Actions' }).click();
+      await expect.poll(() => slots('menu').length).toBe(1);
+      await screen.unmount();
+      await settleSize();
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      other.remove();
+    }
   });
 
   test('scrolls a long list inside a small window', async () => {
