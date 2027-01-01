@@ -1,8 +1,41 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='tag-input'] {
+      gap: 8px;
+
+      [data-slot='combobox-chip'][data-invalid] {
+        background: var(--ui-color-danger-tint);
+        color: var(--ui-color-danger-text);
+        text-decoration: underline wavy 1px;
+        text-underline-offset: 2px;
+      }
+
+      /* The next Backspace takes it away: pressed in already. */
+      [data-slot='combobox-chip'][data-marked] {
+        border-radius: 4px;
+        background: var(--pb-tonal-on);
+        color: var(--pb-on-tonal-on);
+        text-decoration: line-through;
+
+        @media (forced-colors: active) {
+          outline: 3px solid Highlight;
+        }
+      }
+    }
+
+    [data-slot='tag-input-message'] {
+      gap: 6px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        flex: none;
+        align-self: flex-start;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
     }
   }
 }

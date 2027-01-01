@@ -1,8 +1,98 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* What is not ready says so at the edge. The content itself stays as it is, or nothing here stands still. */
     [data-slot='async-boundary'] {
+      position: relative;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      /* As high as a row, so that the first content does not push the page down by much. */
+      &[data-status='loading'] {
+        min-block-size: var(--ui-row);
+      }
+
+      &[data-loading] {
+        cursor: progress;
+      }
+
+      /* Words of an app stand where those of an empty state stand. */
+      &:is([data-status='empty'], [data-status='error']) > [data-slot='async-boundary-content'] {
+        text-align: center;
+      }
+
+      /* Room for the note, when there is less than a row of content. */
+      &[data-status='refreshing'][data-loading] {
+        min-block-size: 24px;
+      }
+
+      &[data-status='stale'] > [data-slot='async-boundary-content'] {
+        margin-block-end: var(--ui-space-sm);
+      }
+    }
+
+    [data-slot='async-boundary-skeleton'] {
+      padding-block: 3px;
+    }
+
+    [data-slot='async-boundary-empty'] {
+      color: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='async-boundary-error'] {
+      color: var(--ui-color-danger-text);
+
+      > [data-slot='empty-state'] {
+        color: var(--ui-color-text);
+      }
+    }
+
+    /* It lies over the end of the content, so that nothing moves when it comes and goes. */
+    [data-slot='async-boundary-refreshing'] {
+      position: absolute;
+      z-index: 1;
+      inset-block-end: 0;
+      inset-inline-end: 0;
+      padding: 3px 9px;
+      border: 1px solid var(--ui-color-border);
+      border-radius: var(--ui-radius-full);
+      background: var(--lb-overlay-high);
+      box-shadow: var(--ui-shadow-raised);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+      pointer-events: none;
+    }
+
+    /* Quiet words with a mark in the colour of a warning. */
+    [data-slot='async-boundary-stale'] {
+      position: relative;
+      padding-inline-start: 14px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &::before {
+        position: absolute;
+        inset-block-start: calc((var(--ui-leading-ui-sm) - 8px) / 2);
+        inset-inline-start: 0;
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 50%;
+        background: var(--lb-glyph-yellow);
+        content: '';
+
+        @media (forced-colors: active) {
+          background: CanvasText;
+          forced-color-adjust: none;
+        }
+      }
+    }
+
+    [data-slot='async-boundary-updated'] {
+      color: var(--ui-color-text);
+      font-variant-numeric: tabular-nums;
     }
   }
 }

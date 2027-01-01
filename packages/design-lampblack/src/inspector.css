@@ -1,8 +1,121 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* A dense column of names and values, with a hair between its parts. */
     [data-slot='inspector'] {
+      --_pad: var(--ui-space-md);
+
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-density='regular'] {
+        --_pad: var(--ui-space-lg);
+      }
+    }
+
+    [data-slot='inspector-title'] {
+      flex: none;
+      margin: 0;
+      padding: 11px var(--_pad);
+      border-block-end: 1px solid var(--ui-color-separator);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+
+      [data-empty] > & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='inspector-body'] {
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-sm);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='inspector-empty'] {
+      padding: var(--ui-space-xl) var(--_pad);
+      color: var(--ui-color-text-secondary);
+      text-align: center;
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='inspector-section'] {
+      padding: 6px var(--_pad);
+
+      + [data-slot='inspector-section'] {
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      [data-slot='collapsible-content'] {
+        padding-block: 2px 8px;
+      }
+    }
+
+    /* @unstyled inspector empty: its title and its words are quiet */
+    [data-slot='inspector-property'] {
+      min-inline-size: 0;
+      padding-block: 2px;
+
+      [data-density='regular'] & {
+        padding-block: 4px;
+      }
+
+      > [data-slot='field'][data-orientation][data-appearance='form'] {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        column-gap: var(--ui-space-sm);
+        min-block-size: 0;
+
+        > [data-slot='field-label'] {
+          color: var(--ui-color-text-secondary);
+          font-weight: var(--ui-weight-regular);
+        }
+
+        > [data-slot='field-description'] {
+          grid-area: 2 / 2;
+        }
+
+        > [data-slot='field-control'] {
+          grid-row: 1;
+        }
+
+        > [data-slot='field-error'] {
+          grid-area: 3 / 2;
+        }
+
+        > [data-slot='field-label'] {
+          align-self: center;
+        }
+      }
+
+      /* Two beside each other have no room for the name at the side. */
+      [data-columns='two'] & > [data-slot='field'][data-orientation][data-appearance='form'] {
+        display: block;
+
+        > [data-slot='field-label'] {
+          margin-block-end: 2px;
+          font-size: var(--ui-text-ui-sm);
+          line-height: var(--ui-leading-ui-sm);
+        }
+      }
+
+      /* More than one value: an edge that is not whole. */
+      &[data-mixed] :is([data-slot='field-frame'], [data-slot='select-trigger']) {
+        border-style: dashed;
+      }
+    }
+
+    [data-slot='inspector'][data-columns='two'] [data-slot='collapsible-content'] {
+      gap: 4px var(--ui-space-md);
+    }
+
+    [data-slot='inspector-mixed'] {
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-medium);
     }
   }
 }

@@ -1,8 +1,103 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A block of stones for each group, one for each thing that people can do. */
     [data-slot='shortcut-sheet'] {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 20px;
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='shortcut-sheet-search'] {
+      grid-column: 1 / -1;
+    }
+
+    [data-slot='shortcut-sheet-group'] {
+      min-inline-size: 0;
+    }
+
+    [data-slot='shortcut-sheet-title'] {
+      margin: 0 0 8px;
+      padding-inline: 16px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='shortcut-sheet-list'] {
+      display: grid;
+      gap: var(--pb-gap);
+      margin: 0;
+      padding: 0;
+    }
+
+    [data-slot='shortcut-sheet-row'] {
+      gap: 4px 12px;
+      box-sizing: border-box;
+      min-block-size: var(--ui-row);
+      padding: 8px 12px 8px 16px;
+      border: 1px solid transparent;
+      border-radius: var(--pb-radius-inner);
+      /* Lighter than the sheet in the light, and darker in the dark. */
+      background: color-mix(in srgb, var(--ui-color-canvas) 65%, var(--ui-color-overlay));
+
+      &:dir(rtl) {
+        padding-inline: 16px 12px;
+      }
+
+      &:first-child {
+        border-start-start-radius: var(--ui-radius-lg);
+        border-start-end-radius: var(--ui-radius-lg);
+      }
+
+      &:last-child {
+        border-end-start-radius: var(--ui-radius-lg);
+        border-end-end-radius: var(--ui-radius-lg);
+      }
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
+    }
+
+    [data-slot='shortcut-sheet-name'] {
+      min-inline-size: 0;
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='shortcut-sheet-keys'] {
+      display: inline-flex;
+      gap: 3px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: 20px;
+    }
+
+    /* The keys of `Kbd`. */
+    [data-slot='shortcut-sheet-key'] {
+      min-inline-size: 1lh;
+      padding-inline: 5px;
+      outline: 1px solid transparent;
+      outline-offset: -1px;
+      border-radius: 6px;
+      background: var(--ui-color-active);
+      color: var(--ui-color-text);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      text-align: center;
+
+      @media (forced-colors: active) {
+        outline-color: CanvasText;
+      }
+    }
+
+    [data-slot='shortcut-sheet-empty'] {
+      grid-column: 1 / -1;
+      padding-block: 24px;
+      color: var(--ui-color-text-secondary);
+      text-align: center;
     }
   }
 }

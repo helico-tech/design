@@ -1,8 +1,94 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Parts of a form with a hair between them. They move as the rows of a list, and do not light up as those. */
     [data-slot='field-array'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      > [data-slot='sortable-list'] {
+        gap: 0;
+
+        > [data-slot='sortable-list-item'] {
+          align-items: flex-start;
+          padding: var(--ui-space-md) 0;
+          border-radius: 0;
+          background: none;
+
+          + [data-slot='sortable-list-item'] {
+            border-block-start: 1px solid var(--ui-color-separator);
+          }
+
+          /* Its fields reach the edge, so the frame stands outside them. */
+          &[data-dragging] {
+            outline: 1px dashed var(--ui-color-border-control);
+            outline-offset: 2px;
+            border-radius: var(--ui-radius-md);
+            box-shadow: none;
+          }
+
+          > [data-slot='sortable-list-handle'] {
+            /* Beside the name of the part, which is a line of text. */
+            margin-block: calc((var(--ui-leading-ui-md) - var(--ui-target-size)) / 2);
+          }
+
+          > [data-slot='sortable-list-content'] {
+            font-weight: inherit;
+          }
+        }
+      }
+
+      &[data-layout='cards'] > [data-slot='sortable-list'] {
+        gap: var(--ui-space-sm);
+
+        > [data-slot='sortable-list-item'] {
+          padding: var(--ui-space-md) var(--ui-space-md) var(--ui-space-md) var(--ui-space-sm);
+          border: 1px solid var(--ui-color-border);
+          border-radius: var(--ui-radius-lg);
+          background: var(--ui-color-raised);
+
+          &:dir(rtl) {
+            padding-inline: var(--ui-space-sm) var(--ui-space-md);
+          }
+
+          /* In the middle of the gap between two cards. */
+          &[data-target]::before {
+            inset-block-start: -6px;
+          }
+
+          &[data-target][data-edge='after']::before {
+            inset-block: auto -6px;
+          }
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='field-array-row'] {
+      gap: var(--ui-space-md);
+
+      [data-dragging] > [data-slot='sortable-list-content'] > & {
+        opacity: 0.6;
+      }
+    }
+
+    /* On a phone the button to remove it goes below the fields. */
+    [data-slot='field-array-fields'] {
+      flex-basis: min(100%, 200px);
+    }
+
+    [data-slot='field-array-name'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='field-array-remove'] {
+      margin-inline-start: auto;
+    }
+
+    [data-slot='field-array-add'] {
+      margin-block-start: var(--ui-space-md);
     }
   }
 }

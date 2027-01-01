@@ -1,8 +1,113 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* The stones of a choice list, in the box of a field. What is chosen is a pill. */
     [data-slot='listbox'] {
+      border: 1px solid var(--ui-color-border-control);
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-raised);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-readonly] {
+        border-color: var(--ui-color-border);
+        background: none;
+      }
+
+      &[data-disabled] {
+        border-color: transparent;
+        background: var(--ui-color-selected);
+        color: var(--ui-color-text-disabled);
+
+        @media (forced-colors: active) {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+
+      /* One line of 2 px, as around a wrong field. */
+      &[data-invalid] {
+        outline: 2px solid var(--ui-color-danger);
+        outline-offset: -2px;
+
+        @media (forced-colors: active) {
+          outline-width: 3px;
+        }
+      }
+
+      /* On a stone that is its box already. */
+      &[data-frame='plain'] {
+        border-color: transparent;
+        background: none;
+      }
+
+      [data-slot='option-list'] {
+        outline: none;
+      }
+
+      [data-slot='option'] {
+        transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+        &:is(:hover, [data-look='hover']):not([data-disabled], [data-selected], [data-highlighted]) {
+          background: var(--ui-color-hover);
+        }
+
+        &[data-selected]:is(:hover, [data-look='hover']):not([data-disabled]) {
+          background: color-mix(in srgb, currentcolor var(--pb-veil-hover), var(--ui-color-selection-focused));
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px solid var(--ui-color-focus);
+          outline-offset: -3px;
+        }
+      }
+
+      &[data-disabled] [data-slot='option'] {
+        background: none;
+
+        &[data-selected] {
+          background: var(--ui-color-active);
+        }
+      }
+
+      &[data-readonly] [data-slot='option']:hover:not([data-selected]) {
+        background: none;
+      }
+    }
+
+    [data-slot='listbox-search'] {
+      padding: 7px 7px 3px;
+    }
+
+    /* Two blocks with sand between them. The air is in the line: the script counts with its height. */
+    [data-slot='listbox-line'][data-divided] {
+      padding-block-start: 10px;
+      background: linear-gradient(var(--ui-color-active) 0 0) 0 4px / 100% var(--pb-gap) no-repeat;
+
+      @media (forced-colors: active) {
+        border-block-start: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='listbox-footer'] {
+      padding: 10px 16px;
+      border-block-start: var(--pb-gap) solid var(--ui-color-active);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    /* The grounds are gone here, so the one under the pointer gets an edge. */
+    @media (forced-colors: active) {
+      [data-slot='listbox']
+        [data-slot='option']:is(:hover, [data-look='hover']):not(:focus-visible, [data-look='focus'], [data-disabled]) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
     }
   }
 }

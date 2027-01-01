@@ -1,8 +1,72 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A block of red stones, one for each wrong answer. One that is right turns green. The banner in it has the ground. */
     [data-slot='error-summary'] {
+      border-radius: var(--ui-radius-lg);
+      outline: none;
+
+      &:is(:focus, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='error-summary-list'] {
+      gap: var(--pb-gap);
+      margin-block: 8px 2px;
+    }
+
+    [data-slot='error-summary-item'] {
+      --ui-color-link: currentcolor;
+
+      gap: 8px;
+      padding: 6px 12px;
+      outline: 1px solid transparent;
+      outline-offset: -1px;
+      border-radius: var(--pb-radius-inner);
+      background: color-mix(in srgb, var(--ui-color-danger-text) 9%, var(--ui-color-danger-tint));
+      color: var(--ui-color-text);
+
+      &:first-child {
+        border-start-start-radius: var(--ui-radius-md);
+        border-start-end-radius: var(--ui-radius-md);
+      }
+
+      &:last-child {
+        border-end-start-radius: var(--ui-radius-md);
+        border-end-end-radius: var(--ui-radius-md);
+      }
+
+      &[data-complete] {
+        background: var(--ui-color-success-tint);
+        color: var(--ui-color-success-text);
+
+        > [data-slot='link'] {
+          --_line: 0px;
+
+          &:is(:hover, :focus-visible) {
+            --_line: 2px;
+          }
+        }
+      }
+
+      @media (forced-colors: active) {
+        outline-color: CanvasText;
+      }
+    }
+
+    /* Behind the words, so that they keep their place. */
+    [data-slot='error-summary-icon'] {
+      order: 1;
+      align-self: flex-start;
+      margin-inline-start: auto;
+
+      > [data-slot='icon'] {
+        --pb-line: 2.6;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-md);
+      }
     }
   }
 }
