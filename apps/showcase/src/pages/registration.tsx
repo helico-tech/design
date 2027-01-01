@@ -127,7 +127,7 @@ function StepFields({
             onRemove={(id) => change({ people: draft.people.filter((person) => person.id !== id) })}
             renderItem={({ id, name }, index) => (
               <Field
-                label={`Name for attendee ${index + 1}`}
+                label={`Badge name ${index + 1}`}
                 name={`attendee-${id}`}
                 required
                 validate={needed('Enter a name for the badge.')}
