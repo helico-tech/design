@@ -1,8 +1,99 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
-    [data-slot='input-group'] {
+    /* Words in the box are quiet. What people press in it is a stone of its own, with the same air on all sides. */
+    [data-slot='field-frame']:has(
+        > [data-slot='input-group-addon'][data-placement='block']
+      )[data-kind][data-appearance] {
+      block-size: auto;
+
+      > [data-slot='text-field-input'] {
+        block-size: calc(var(--_h) - 2px);
+      }
+    }
+
+    [data-slot='input-group-addon'] {
+      gap: 8px;
+      color: var(--ui-color-text-secondary);
+
+      &[data-placement='inline']:has(
+          > :is([data-slot='button'], [data-slot='icon-button'], [data-slot='select-trigger'])
+        ) {
+        margin-inline: 4px;
+
+        [data-size='md'] > &,
+        [data-size='lg'] > & {
+          margin-inline: 7px;
+        }
+      }
+
+      &[data-placement='block'] {
+        padding: 7px;
+
+        > [data-slot='input-group-text'] {
+          flex: 1 1 0;
+          max-inline-size: none;
+          padding-inline: 8px;
+          font-size: var(--ui-text-ui-md);
+          line-height: var(--ui-leading-ui-md);
+        }
+      }
+
+      > :is(svg, [data-slot='icon']) {
+        flex: none;
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+        margin-inline: calc(var(--_inset) - 1px) 0;
+      }
+
+      :is([data-size='xs'], [data-size='sm'], [data-appearance='cell'], [data-appearance='chip'])
+        > &
+        > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      /* A choice in the box is a button of the second tone, and no field in a field. */
+      &[data-placement]
+        > [data-slot='select-trigger'][data-appearance][data-size]:not([data-invalid], [data-disabled]) {
+        --_edge: transparent;
+        --_face: var(--pb-tonal);
+
+        max-inline-size: 100%;
+        margin-inline: 0;
+        padding-inline: 12px 8px;
+        border-radius: calc(var(--_h) * 0.5);
+        color: var(--pb-on-tonal);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+
+        @media (forced-colors: active) {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='input-group-addon']:has(> :is(svg, [data-slot='icon'])) + [data-slot='text-field-input'] {
+      padding-inline-start: 8px;
+    }
+
+    [data-slot='input-group-text'] {
+      padding-inline: var(--_inset) 0;
+      color: var(--ui-color-text-secondary);
+
+      /* The words of the field go on where these stop. */
+      + [data-slot='text-field-input'] {
+        padding-inline-start: 2px;
+      }
+
+      [data-slot='text-field-input'] ~ & {
+        padding-inline: 0 var(--_inset);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
     }
   }
 }
