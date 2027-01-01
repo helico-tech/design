@@ -237,6 +237,17 @@ describe.each(designs)('BarList in $id', (design) => {
     ]);
   });
 
+  test('negative values show their numbers without bars', async () => {
+    const losses = [
+      { id: 'a', label: 'Small loss', value: -1 },
+      { id: 'b', label: 'Big loss', value: -10 },
+    ];
+    await renderIn(design, <BarList label="Balances" items={losses} />);
+    expect(parts()).toEqual(['0', '0']);
+    expect(slots('bar-list-bar').map((bar) => bar.checkVisibility())).toEqual([false, false]);
+    expect(slots('bar-list-value').map((value) => value.textContent)).toEqual(['-1', '-10']);
+  });
+
   test('one broken value does not take the bars of the others', async () => {
     await renderIn(design, <BarList label="Routes" items={[...items, { id: 'x', label: 'X', value: Number.NaN }]} />);
     expect(parts()).toEqual(['1', '0.25', '0', '0']);

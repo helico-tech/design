@@ -18,6 +18,7 @@ export interface BarListItem {
   id: string;
   /** Its name. People hear it in the buttons beside it, so it is a string. */
   label: string;
+  /** Negative values are written, but have no bar. */
   value: number | null;
   /** Only when the colour says something, as in a chart beside it. */
   color?: SeriesColor;
@@ -60,7 +61,7 @@ export function BarList({
   const locale = useLocale();
   const listId = React.useId();
   const [isOpen, setOpen] = React.useState(false);
-  const max = ownMax ?? extentOf(items.map(({ value }) => value))?.[1] ?? 0;
+  const max = Math.max(0, ownMax ?? extentOf(items.map(({ value }) => value))?.[1] ?? 0);
   const isCut = limit !== undefined && items.length > limit;
   const shown = isCut && !isOpen ? items.slice(0, limit) : items;
   return (
@@ -140,7 +141,7 @@ function Row({
       data-pressable={isPressable ? '' : undefined}
       data-selected={selected ? '' : undefined}
     >
-      <span {...bar} data-slot="bar-list-bar" aria-hidden="true" />
+      <span {...bar} data-slot="bar-list-bar" aria-hidden="true" hidden={(value ?? 0) < 0} />
       <span data-slot="bar-list-label">{name}</span>
       {onInclude || onExclude ? (
         <span data-slot="bar-list-actions">

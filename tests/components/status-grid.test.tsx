@@ -50,6 +50,19 @@ describe.each(designs)('StatusGrid in $id', (design) => {
     expect(line()).toBe('1 Failed|11 OK');
   });
 
+  test('focus goes to the next cell if the activated cell disappears', async () => {
+    const grid = (left: readonly StatusCell[]) => (
+      <StatusGrid label="Engines" groups={[{ id: 'all', cells: left }]} onSelect={remove} />
+    );
+    const remove = vi.fn();
+    const screen = await renderAgainIn(design, grid(cells.slice(0, 3)));
+    await pressTab();
+    await userEvent.keyboard('{ArrowRight}{Enter}');
+    expect(remove).toHaveBeenCalledExactlyOnceWith('1');
+    await screen.rerender(grid([cells[0]!, cells[2]!]));
+    await expect.poll(focused).toBe('Engine 2, OK');
+  });
+
   test('what is wrong has a sign and is counted, the worst first', async () => {
     const all: StatusCell[] = [
       { id: 'x', label: 'Engine x', status: 'off' },

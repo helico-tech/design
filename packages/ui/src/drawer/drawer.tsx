@@ -16,7 +16,8 @@ import type { drawerSpec } from './drawer.spec';
 
 export type DrawerSide = (typeof drawerSpec.axes.side)[number];
 
-export interface DrawerProps extends Omit<DialogProps, 'finalFocus' | 'size'> {
+export interface DrawerProps extends Omit<DialogProps, 'finalFocus' | 'initialFocus' | 'size'> {
+  initialFocus?: React.ComponentProps<typeof BaseDrawer.Popup>['initialFocus'];
   /** On a phone it is always a sheet at the bottom. */
   side?: DrawerSide;
   size?: (typeof drawerSpec.axes.size)[number];

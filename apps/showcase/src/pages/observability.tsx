@@ -67,7 +67,10 @@ export default function Observability(): React.ReactElement {
   const [filterText] = useQueryState('filter', '');
   // What the server does with the log: `failed` and `loading`.
   const [state, setState] = useQueryState('state', '');
-  const [heldAt, setHeldAt] = React.useState<number | null>(liveText === 'off' ? nightStart : null);
+  const isLive = liveText !== 'off';
+  const [stoppedAt, setStoppedAt] = React.useState<number | null>(null);
+  if (isLive && stoppedAt !== null) setStoppedAt(null);
+  const heldAt = isLive ? null : (stoppedAt ?? nightStart);
   const [busy, setBusy] = React.useState(false);
   const [searching, setSearching] = React.useState(false);
   const isLog = tab === 'logs';
@@ -94,8 +97,7 @@ export default function Observability(): React.ReactElement {
     setDetailsOpen(true);
   };
   const toggleLive = (): void => {
-    const isLive = heldAt === null;
-    setHeldAt(isLive ? Math.floor(nightNow() / second) * second : null);
+    if (isLive) setStoppedAt(Math.floor(nightNow() / second) * second);
     setLive(isLive ? 'off' : 'on');
   };
   const readLog = (wanted: readonly Filter[]): void => {

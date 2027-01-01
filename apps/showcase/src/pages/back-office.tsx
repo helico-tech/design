@@ -280,7 +280,6 @@ export default function BackOffice(): React.ReactElement {
   const [state, setState] = useQueryState('state', '');
   const [given] = React.useState(customers);
   const [fields] = React.useState(() => fieldsFor(given));
-  const [index] = React.useState(() => new Map(given.map((one) => [one.id, words(one)])));
 
   /* ---- Views, and what is in the address ---- */
 
@@ -361,6 +360,7 @@ export default function BackOffice(): React.ReactElement {
       }),
     [given, changes],
   );
+  const index = React.useMemo(() => new Map(rows.map((one) => [one.id, words(one)])), [rows]);
   const [busy, setBusy] = React.useState(state === 'slow');
   const load = async (): Promise<void> => {
     setBusy(true);

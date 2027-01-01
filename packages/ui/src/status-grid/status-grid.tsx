@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import { useFocusAfterRemoval } from '../core/focus';
+import { useOwnElement } from '../core/use-own-element';
 import { hasContent } from '../core/has-content';
 import { numberFormatter, useLocale } from '../core/locale';
 import { type Status, statusSigns } from '../core/status';
@@ -84,6 +86,7 @@ export function StatusGrid({
   size = 'md',
   selected,
   onSelect,
+  ref,
   ...props
 }: StatusGridProps): React.ReactElement {
   const { strings, direction } = useDesign();
@@ -91,7 +94,8 @@ export function StatusGrid({
   const [last, setLast] = React.useState<string | null>(null);
   const all = groups.flatMap(({ cells }) => cells);
   // One stop for the whole grid: where people were, or the open one, or the first.
-  const known = new Set(all.map(({ id }) => id));
+  const known = new Map(all.map(({ id }, index) => [id, index]));
+  const [root, setRoot] = useOwnElement(ref);
   const stop = [last, selected].find((id) => typeof id === 'string' && known.has(id)) ?? all[0]?.id;
   const word = (status: Status): string => strings[statusSigns[status].word];
 
@@ -120,6 +124,7 @@ export function StatusGrid({
       role="group"
       aria-label={label}
       {...props}
+      ref={setRoot}
       data-slot="status-grid"
       data-size={size}
       onPointerLeave={(event) => {
@@ -164,7 +169,13 @@ export function StatusGrid({
                   </span>
                 );
               return (
-                <li key={id}>
+                <CellItem
+                  key={id}
+                  focusNext={() => {
+                    const remaining = root?.querySelectorAll<HTMLElement>('[data-slot="status-grid-cell"]');
+                    return remaining?.[Math.min(known.get(id)!, remaining.length - 1)];
+                  }}
+                >
                   {onSelect ? (
                     <button
                       type="button"
@@ -180,7 +191,7 @@ export function StatusGrid({
                       {sign}
                     </span>
                   )}
-                </li>
+                </CellItem>
               );
             })}
           </ul>
@@ -193,6 +204,17 @@ export function StatusGrid({
       )}
     </div>
   );
+}
+
+function CellItem({
+  children,
+  focusNext,
+}: {
+  children: React.ReactNode;
+  focusNext: () => HTMLElement | undefined;
+}): React.ReactElement {
+  const ref = useFocusAfterRemoval<HTMLLIElement>(undefined, focusNext);
+  return <li ref={ref}>{children}</li>;
 }
 
 /** How many there are of each, or the words of one block. Both keep their room, so nothing below the grid moves. */

@@ -30,6 +30,20 @@ async function inBars(page: Page): Promise<number> {
   return sum;
 }
 
+test('review: Back restores the stopped picture from the address', async ({ page }) => {
+  await open(page, '/observability', { design: designs[0]!, live: 'off', service: 'ticket-api' });
+  const live = page.getByRole('button', { name: 'Live', exact: true });
+  await expect(live).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Read its log' }).click();
+  await expect(grid(page)).toBeVisible();
+  await live.click();
+  await expect(live).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
+  await expect(page).toHaveURL(/live=off/);
+  await expect(live).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText(/^Stopped at /)).toBeVisible();
+});
+
 for (const design of designs) {
   test.describe(design, () => {
     test('see what is wrong, and find the cause in the log', async ({ page }) => {

@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { makeMail } from '../../apps/showcase/src/data/mail';
 import { designs, expect, open, test } from './showcase';
 
 const list = (page: Page): Locator => page.getByRole('grid', { name: 'Inbox' });
@@ -12,6 +13,18 @@ async function press(page: Page, key: string, times: number): Promise<void> {
   // oxlint-disable-next-line no-await-in-loop -- Keys come one after the other.
   for (let step = 0; step < times; step += 1) await page.keyboard.press(key);
 }
+
+test('review: undo restores an open message to unread', async ({ page }) => {
+  const message = makeMail(50_000).find((one) => one.box === 'inbox' && one.unread)!;
+  await open(page, '/mail', { design: designs[0]!, message: message.id });
+  const read = page.getByRole('button', { name: 'Mark as read', exact: true });
+  const unread = page.getByRole('button', { name: 'Mark as unread', exact: true });
+  await read.click();
+  await expect(unread).toBeVisible();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(read).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`message=${message.id}`));
+});
 
 for (const design of designs) {
   test.describe(design, () => {

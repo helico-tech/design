@@ -70,7 +70,13 @@ export function SavedViews({
   const { strings } = useDesign();
   const locale = useLocale();
   const current = views.find(({ id }) => id === value);
-  const [naming, setNaming] = React.useState<'new' | 'rename' | null>(null);
+  const [nameRequest, setNaming] = React.useState<'new' | { id: string } | null>(null);
+  const rename =
+    typeof nameRequest === 'object' && nameRequest
+      ? views.find(({ id, fixed }) => id === nameRequest.id && !fixed)
+      : undefined;
+  const naming = nameRequest === 'new' ? 'new' : rename ? 'rename' : null;
+  if (nameRequest !== null && naming === null) setNaming(null);
   const ids = views.map(({ id }) => id);
   const moved = useMoved();
   const move = (step: 'down' | 'up'): void => {
@@ -102,8 +108,8 @@ export function SavedViews({
         {strings.viewShare}
       </MenuItem>
     ),
-    isOwn && onRename && (
-      <MenuItem key="rename" onClick={() => setNaming('rename')}>
+    current && isOwn && onRename && (
+      <MenuItem key="rename" onClick={() => setNaming({ id: current.id })}>
         {strings.viewRename}
       </MenuItem>
     ),
@@ -156,7 +162,7 @@ export function SavedViews({
   const options = (
     <IconButton
       size="sm"
-      label={fill(strings.viewMenu, { name: current?.label ?? strings.views })}
+      label={fill(strings.viewMenu, { name: rename?.label ?? current?.label ?? strings.views })}
       icon={<Icon name="more" />}
     />
   );
@@ -193,11 +199,11 @@ export function SavedViews({
       {naming === null ? null : (
         <NameForm
           trigger={options}
-          name={naming === 'rename' ? (current?.label ?? '') : ''}
+          name={rename?.label ?? ''}
           onClose={() => setNaming(null)}
           onName={(name) => {
             if (naming === 'new') onSaveNew?.(name);
-            else if (current) onRename?.(current.id, name);
+            else if (rename) onRename?.(rename.id, name);
           }}
         />
       )}

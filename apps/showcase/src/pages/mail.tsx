@@ -166,7 +166,10 @@ export default function MailPage(): React.ReactElement {
     const [first] = ids;
     if (first === undefined || first === allFolders) return;
     setSelection({ mode: 'include', ids: new Set(ids) });
-    if (ids.length === 1) open(first);
+    if (ids.length === 1) {
+      showMessage(first);
+      setPane('message');
+    }
   });
 
   /* ---- Mailboxes ---- */
@@ -246,9 +249,12 @@ export default function MailPage(): React.ReactElement {
   React.useLayoutEffect(() => {
     latest.current = note;
   });
-  function open(id: string): void {
+  function showMessage(id: string): void {
     clearTimeout(timer.current);
     setMessageId(id);
+  }
+  function open(id: string): void {
+    showMessage(id);
     latest.current([id], { unread: false });
   }
   const openSoon = (id: string): void => {

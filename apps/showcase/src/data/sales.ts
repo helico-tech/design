@@ -541,13 +541,26 @@ export function askSales(question: SalesQuestion): SalesAnswer {
   const kindOf = (id: string, label: string, share: (route: Route) => number): SalesPart => ({
     id,
     label,
-    value: Math.round(
-      routeSales.reduce(
-        (sum, { route }) => sum + tallyTickets(route, chosen, first, last) * share(salesRoutes[route]!),
-        0,
-      ),
+    value: routeSales.reduce(
+      (sum, { route }) => sum + tallyTickets(route, chosen, first, last) * share(salesRoutes[route]!),
+      0,
     ),
   });
+  const kinds = [
+    kindOf('adult', 'Adult', ({ cars }) => (cars ? 0.47 : 0.63)),
+    kindOf('car', 'Car and driver', ({ cars }) => (cars ? 0.24 : 0)),
+    kindOf('child', 'Child', () => 0.13),
+    kindOf('bicycle', 'With a bicycle', ({ cars }) => (cars ? 0.07 : 0.13)),
+    kindOf('pass', 'Season ticket', ({ cars }) => (cars ? 0.09 : 0.11)),
+  ];
+  // Rounding the kinds separately could gain or lose tickets.
+  const left = total.tickets - kinds.reduce((sum, { value }) => sum + Math.floor(value), 0);
+  const extra = new Set(
+    kinds
+      .toSorted((one, other) => (other.value % 1) - (one.value % 1))
+      .slice(0, left)
+      .map(({ id }) => id),
+  );
   const digital = chosen.filter((channel) => channels[channel]!.id === 'website' || channels[channel]!.id === 'app');
   const funnelOf = (start: number, end: number): number[] => {
     const paid = routes.reduce((sum, route) => sum + tallyTickets(route, digital, start, end), 0) / 2.3;
@@ -602,19 +615,16 @@ export function askSales(question: SalesQuestion): SalesAnswer {
     rush: rushSum!.map((row, weekday) =>
       row.map((sum, clock) => (rushCount![weekday]![clock] ? Math.round(sum / rushCount![weekday]![clock]) : null)),
     ),
-    kinds: [
-      kindOf('adult', 'Adult', ({ cars }) => (cars ? 0.47 : 0.63)),
-      kindOf('car', 'Car and driver', ({ cars }) => (cars ? 0.24 : 0)),
-      kindOf('child', 'Child', () => 0.13),
-      kindOf('bicycle', 'With a bicycle', ({ cars }) => (cars ? 0.07 : 0.13)),
-      kindOf('pass', 'Season ticket', ({ cars }) => (cars ? 0.09 : 0.11)),
-    ],
-    funnel: ['Looked for a crossing', 'Chose one', 'Filled in the names', 'Paid'].map((label, index) => ({
-      id: String(index),
-      label,
-      value: steps[index]!,
-      compare: stepsBefore ? stepsBefore[index]! : null,
-    })),
+    kinds: kinds.map(({ id, label, value }) => ({ id, label, value: Math.floor(value) + (extra.has(id) ? 1 : 0) })),
+    funnel:
+      digital.length === 0
+        ? []
+        : ['Looked for a crossing', 'Chose one', 'Filled in the names', 'Paid'].map((label, index) => ({
+            id: String(index),
+            label,
+            value: steps[index]!,
+            compare: stepsBefore ? stepsBefore[index]! : null,
+          })),
     comeBack: { months, values: comingBack(routes) },
     watch,
     troubles: troubles.toSorted((one, other) => other.time - one.time),

@@ -112,6 +112,14 @@ describe.each(designs)('Heatmap in $id', (design) => {
     expect(slots('heatmap-scale-step')).toHaveLength(6);
   });
 
+  test('values beyond the columns do not set the colour scale', async () => {
+    const screen = await renderAgainIn(design, <Week columns={['08', '09']} rows={['Mon']} values={[[1, 5, 1000]]} />);
+    expect(steps()).toEqual(['1', '6']);
+    expect(slots('heatmap-scale-label').map((label) => label.textContent)).toEqual(['1', '5']);
+    await screen.rerender(<Week columns={['08', '09']} rows={['Mon']} values={[[null, null, 1000]]} />);
+    await expect.element(screen.getByText('No data')).toBeVisible();
+  });
+
   test('without one value it says so, and does not draw empty cells', async () => {
     const screen = await renderAgainIn(design, <Week values={[[null, null], [Number.NaN]]} />);
     await expect.element(screen.getByText('No data')).toBeVisible();

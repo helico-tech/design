@@ -22,6 +22,21 @@ const rest = {
 } as const;
 
 describe.each(designs)('ScatterChart in $id', (design) => {
+  test('keeps the selected mark when the series becomes a cloud', async () => {
+    const many = Array.from({ length: 401 }, (_, id) => ({
+      id: String(id),
+      label: String(id),
+      x: id % 100,
+      y: id / 5,
+      series: 'a',
+    }));
+    const screen = await renderAgainIn(design, <ScatterChart {...rest} points={many.slice(0, 400)} selected="1" />);
+    expect(slots('scatter-point').filter((mark) => mark.hasAttribute('data-selected'))).toHaveLength(1);
+    await screen.rerender(<ScatterChart {...rest} points={many} selected="1" />);
+    expect(slots('scatter-cloud')).toHaveLength(1);
+    expect(slot('scatter-point')).toHaveAttribute('data-selected', '');
+  });
+
   test('finds the nearest point, and the keys go from left to right', async () => {
     const choose = vi.fn();
     await renderIn(

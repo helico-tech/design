@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { makeCustomers } from '../../apps/showcase/src/data/customers';
 import { designs, expect, open, test } from './showcase';
 
 /** With groups it is a tree of rows. */
@@ -22,6 +23,23 @@ async function tabTo(page: Page, target: Locator, key: 'Shift+Tab' | 'Tab' = 'Ta
   /* oxlint-enable no-await-in-loop */
   throw new Error('The keyboard does not come there.');
 }
+
+test('review: finds a customer by the contact just saved', async ({ page }) => {
+  const customer = makeCustomers(5000).find((one) => one.status === 'active')!;
+  await open(page, '/back-office', { design: designs[0]!, q: customer.id });
+  await table(page).getByRole('gridcell', { name: customer.contact, exact: true }).dblclick();
+  const editor = page.locator('[data-slot="data-table-editor"]').getByRole('textbox');
+  const contact = 'New contact for the test';
+  await editor.fill(contact);
+  await editor.press('Enter');
+  const cell = table(page).getByRole('gridcell', { name: contact, exact: true });
+  await expect(cell).toBeVisible();
+  const search = page.getByRole('searchbox', { name: 'Search customers' });
+  await search.fill(contact);
+  await expect(cell).toBeVisible();
+  await search.fill(customer.contact);
+  await expect(cell).toHaveCount(0);
+});
 
 for (const design of designs) {
   test.describe(design, () => {

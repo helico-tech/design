@@ -33,15 +33,30 @@ export interface SidePanelProps extends Omit<React.ComponentProps<'aside'>, 'tit
  */
 export function SidePanel({ open, ...props }: SidePanelProps): React.ReactElement | null {
   const isPhone = usePhone();
-  if (isPhone) return <PanelInDrawer open={open} {...props} />;
-  return open ? <PanelBeside {...props} /> : null;
+  // Only a move of an open panel changes this: true if it held focus, false if focus was outside.
+  const moveFocusRef = React.useRef<boolean | null>(null);
+  React.useLayoutEffect(() => {
+    if (!open) moveFocusRef.current = null;
+  }, [open]);
+  if (isPhone) return <PanelInDrawer open={open} {...props} moveFocusRef={moveFocusRef} />;
+  return open ? <PanelBeside {...props} moveFocusRef={moveFocusRef} /> : null;
 }
 
-function PanelInDrawer({ open, ...props }: SidePanelProps): React.ReactElement {
-  const { onClose, title, description, actions, children, footer, side: _, size: __, ...rest } = props;
+type PanelFocus = { moveFocusRef: React.RefObject<boolean | null> };
+
+function PanelInDrawer({ open, moveFocusRef, ...props }: SidePanelProps & PanelFocus): React.ReactElement {
+  const { onClose, title, description, actions, children, footer, side: _, size: __, ref, ...rest } = props;
+  const content = React.useRef<HTMLElement>(null);
+  const drawer = (): HTMLElement | null | undefined => content.current?.closest<HTMLElement>('[data-slot="drawer"]');
   /** The row that opened it. In a narrow `SplitView` the focus leaves that row before the drawer looks where it was. */
   const cameFrom = React.useRef<Element | null>(null);
   const wasOpen = React.useRef(false);
+  React.useLayoutEffect(
+    () => () => {
+      if (wasOpen.current && drawer()?.contains(document.activeElement)) moveFocusRef.current = true;
+    },
+    [moveFocusRef],
+  );
   React.useLayoutEffect(() => {
     if (open && !wasOpen.current) cameFrom.current = document.activeElement;
     wasOpen.current = open;
@@ -55,18 +70,34 @@ function PanelInDrawer({ open, ...props }: SidePanelProps): React.ReactElement {
       title={title}
       description={description}
       footer={footer}
+      initialFocus={(type) => {
+        const keep = moveFocusRef.current;
+        moveFocusRef.current = null;
+        if (keep === false) return false;
+        if (keep === true) return drawer()?.querySelector<HTMLElement>(':scope > [data-slot="icon-button"]') ?? true;
+        return type === 'touch' ? (drawer() ?? true) : true;
+      }}
       finalFocus={() => {
         const back = cameFrom.current;
         return back instanceof HTMLElement && back.isConnected && back !== document.body ? back : true;
       }}
     >
       {/* What the app gives to the panel, such as a `ref`, an `id` or `onFocus`, belongs to its content here. */}
-      <section {...rest}>
+      <PanelContent {...rest} ref={ref} panelRef={content}>
         {hasContent(actions) ? <div data-slot="side-panel-actions">{actions}</div> : null}
         {children}
-      </section>
+      </PanelContent>
     </Drawer>
   );
+}
+
+function PanelContent({
+  ref,
+  panelRef,
+  ...props
+}: React.ComponentProps<'section'> & { panelRef: React.RefObject<HTMLElement | null> }): React.ReactElement {
+  React.useImperativeHandle(ref, () => panelRef.current!, [panelRef]);
+  return <section {...props} ref={panelRef} />;
 }
 
 function PanelBeside({
@@ -81,11 +112,13 @@ function PanelBeside({
   onKeyDown,
   onFocus,
   ref,
+  moveFocusRef,
   ...props
-}: Omit<SidePanelProps, 'open'>): React.ReactElement {
+}: Omit<SidePanelProps, 'open'> & PanelFocus): React.ReactElement {
   const { strings } = useDesign();
   const titleId = React.useId();
   const panelRef = React.useRef<HTMLElement>(null);
+  const heading = React.useRef<HTMLHeadingElement>(null);
   /** Where people were before they came in here: the panel can stay open while they go to another row. */
   const cameFrom = React.useRef<Element | null>(null);
 
@@ -93,16 +126,20 @@ function PanelBeside({
   React.useLayoutEffect(() => {
     cameFrom.current = document.activeElement;
     const element = panelRef.current;
+    // The drawer queues its own return of focus when it goes away. Take over after that.
+    if (moveFocusRef.current) queueMicrotask(() => heading.current?.focus());
+    moveFocusRef.current = null;
     return () => {
       // It is still in the page here.
-      if (!element?.contains(document.activeElement)) return;
+      moveFocusRef.current = element?.contains(document.activeElement) ?? false;
+      if (!moveFocusRef.current) return;
       queueMicrotask(() => {
-        if (element.isConnected || document.activeElement !== document.body) return;
+        if (element?.isConnected || document.activeElement !== document.body) return;
         const back = cameFrom.current;
         if (back instanceof HTMLElement && back.isConnected) back.focus();
       });
     };
-  }, []);
+  }, [moveFocusRef]);
   // When that is gone too. After the effect above, which goes first.
   const lastRef = useFocusAfterRemoval(ref);
 
@@ -134,7 +171,7 @@ function PanelBeside({
       }}
     >
       <div data-slot="side-panel-header">
-        <h2 id={titleId} data-slot="side-panel-title">
+        <h2 id={titleId} data-slot="side-panel-title" ref={heading} tabIndex={-1}>
           {title}
         </h2>
         {hasContent(description) ? <div data-slot="side-panel-description">{description}</div> : null}
