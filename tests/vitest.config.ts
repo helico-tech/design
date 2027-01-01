@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config';
 import { baseUiParts } from '../tools/design-build/src/base-ui.ts';
 import { fencePlugin } from '../tools/design-build/src/fence.ts';
 import { withWebKit } from './support/browsers.ts';
-import { emulateMedia, movePointerAway } from './support/commands.ts';
+import { emulateMedia, movePointerAway, pointer } from './support/commands.ts';
 
 const browserOptions: PlaywrightProviderOptions = {
   actionTimeout: 5_000,
@@ -60,7 +60,7 @@ export default defineConfig({
             screenshotFailures: false,
             viewport: { width: 1200, height: 800 },
             provider: playwright(browserOptions),
-            commands: { emulateMedia, movePointerAway },
+            commands: { emulateMedia, movePointerAway, pointer },
             instances: [
               { browser: 'chromium' },
               ...(withWebKit ? [{ browser: 'webkit' } as const] : []),

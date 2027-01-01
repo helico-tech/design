@@ -7,6 +7,25 @@ import { renderIn, settleSize, slot } from '../support/render';
 const items = ['Norvik', 'Sundholm', 'Veldhaven', 'Tarnby', 'Springhaven'];
 
 describe.each(designs)('OverflowList in $id', (design) => {
+  test('focuses the matching visible action when an open popup no longer needs to fit', async () => {
+    const screen = await renderIn(
+      design,
+      <div style={{ width: 170 }}>
+        <OverflowList
+          items={items}
+          getKey={(item) => item}
+          getName={(item) => item}
+          renderItem={(item) => <Button>{item}</Button>}
+        />
+      </div>,
+    );
+    await screen.getByRole('button', { name: /more/ }).click();
+    const entry = screen.getByRole('dialog').getByRole('button', { name: items[3] });
+    (entry.element() as HTMLElement).focus();
+    slot('overflow-list').parentElement!.style.width = '750px';
+    await expect.poll(() => screen.getByRole('dialog').query()).toBeNull();
+    await expect.element(screen.getByRole('button', { name: items[3] })).toHaveFocus();
+  });
   test('fits from the start in RTL and offers the whole list and a keyboard-accessible popup', async () => {
     await page.viewport(320, 600);
     const screen = await renderIn(

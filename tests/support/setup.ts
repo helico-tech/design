@@ -9,6 +9,7 @@ import { undressed, wearAll } from './designs';
 declare module 'vitest/internal/browser' {
   interface BrowserCommands {
     emulateMedia: (media: EmulatedMedia) => Promise<void>;
+    pointer: (...args: ['move', number, number] | ['down' | 'up']) => Promise<void>;
     movePointerAway: () => Promise<void>;
   }
 }
