@@ -51,6 +51,7 @@ export default function ChartFrameKit(): React.ReactElement {
         <Specimen width={480}>
           <ChartFrame
             {...frame}
+            height={240}
             y={{ ...frame.y, title: 'Tickets' }}
             label="Tickets per day"
             description="Tickets sold in the last seven days"

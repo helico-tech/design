@@ -16,7 +16,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 import { designs, packagedDesigns } from '../support/designs';
 import { cutWords } from '../support/fit';
-import { isShown, pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import { isShown, pressTab, renderAgainIn, renderIn, settle, settleSize, slot, slots } from '../support/render';
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 const sold: Record<string, (number | null)[]> = { deck: [10, 20, null, 40, 50], cabin: [1, 2, 3, 4, 5] };
@@ -95,7 +95,7 @@ describe.each(designs)('ChartFrame in $id', (design) => {
     const draw = vi.fn(() => null);
     await renderIn(design, <Chart>{draw}</Chart>);
     // The font may come later, and then the labels are measured again.
-    await settle();
+    await settleSize();
     const before = draw.mock.calls.length;
     const { width } = plot().getBoundingClientRect();
     await userEvent.hover(plot(), { position: { x: width * 0.7, y: 40 } });
@@ -243,7 +243,7 @@ describe.each(designs)('room for ChartFrame in $id', (design) => {
       { locale: 'de' },
     );
     slot('chart').parentElement!.style.width = '320px';
-    await settle();
+    await settleSize();
     const labels = [...document.querySelectorAll<HTMLElement>('[data-slot="chart-axis"][data-axis="y"] > *')];
     expect(labels.map((label) => label.textContent)).toEqual(german);
     for (const label of labels) {
@@ -263,7 +263,7 @@ describe.each(designs)('room for ChartFrame in $id', (design) => {
       />,
     );
     slot('chart').parentElement!.style.width = '320px';
-    await settle();
+    await settleSize();
     const { left, right } = boxOf(slot('chart'));
     for (const name of ['chart-legend-item', 'chart-tools'] as const) {
       for (const element of slots(name)) {
@@ -280,8 +280,19 @@ describe.each(designs)('room for ChartFrame in $id', (design) => {
     const words = 'Höchstzulässige Verspätung laut Beförderungsbedingungen';
     await renderIn(design, <Chart thresholds={[{ value: 30, label: words }]} />);
     slot('chart').parentElement!.style.width = '320px';
-    await settle();
+    await settleSize();
     expectInPlot(slot('chart-threshold-label'));
+  });
+
+  test('the words of a limit have room above a low plot, on a phone', async () => {
+    const words = 'Höchstzulässige Verspätung laut Beförderungsbedingungen';
+    await renderIn(design, <Chart height={130} thresholds={[{ value: 30, label: words }]} />);
+    slot('chart').parentElement!.style.width = '320px';
+    await settleSize();
+    const [name, chart] = [boxOf(slot('chart-line-name')), boxOf(slot('chart'))];
+    expect(name.right).toBeLessThanOrEqual(chart.right + 1);
+    expect(name.bottom).toBeLessThanOrEqual(boxOf(plot()).top);
+    expect(boxOf(plot()).height).toBeGreaterThan(40);
   });
 
   test.each([3, 30, 57])('the words of a limit at %d stay in the plot when bars lie', async (value) => {
@@ -296,7 +307,7 @@ describe.each(designs)('room for ChartFrame in $id', (design) => {
       />,
     );
     slot('chart').parentElement!.style.width = '320px';
-    await settle();
+    await settleSize();
     expectInPlot(slot('chart-threshold-label'));
   });
 });

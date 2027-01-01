@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { commands, server } from 'vitest/browser';
 import { packagedDesigns } from '../support/designs';
 import { difference, pixels } from '../support/paint';
-import { renderIn, slot, slots } from '../support/render';
+import { renderIn, settleSize, slot, slots } from '../support/render';
 
 /**
  * Tables and what stands above them in forced colours, which take every background away: a state must also be painted, and
@@ -50,8 +50,8 @@ const picker = <ColumnPicker defaultOpen columns={columns} value={{}} onValueCha
 
 describe.runIf(server.browser === 'chromium').each(packagedDesigns)('forced colours in $id', (design) => {
   beforeEach(() => commands.emulateMedia({ forcedColors: 'active' }));
-  const show = (part: React.ReactElement): ReturnType<typeof renderIn> =>
-    renderIn(design, <div style={{ width: 300, padding: 8 }}>{part}</div>);
+  const show = (part: React.ReactElement, width = 300): ReturnType<typeof renderIn> =>
+    renderIn(design, <div style={{ width, padding: 8 }}>{part}</div>);
 
   test.each([
     ['table-row', 'data-selected', table],
@@ -77,7 +77,9 @@ describe.runIf(server.browser === 'chromium').each(packagedDesigns)('forced colo
     ['column-picker-item', 'before', picker],
     ['column-picker-item', 'after', picker],
   ])('show where something lands: %s %s', async (name, edge, part) => {
-    await show(part);
+    // Wide enough for columns beside each other: nobody can move them in a table of blocks.
+    await show(part, 640);
+    await settleSize();
     const one = slots(name).at(-1)!;
     // The line may lie on the edge of the part, so what is around it is in the picture.
     const around = one.parentElement!;

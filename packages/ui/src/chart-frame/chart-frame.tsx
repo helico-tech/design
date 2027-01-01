@@ -127,7 +127,7 @@ const noSeries: readonly string[] = [];
  * Fewer pixels than this, and a name at a line hides too much of the data. Above the plot it makes that lower still, so this
  * never goes to and fro.
  */
-const lowPlot = 140;
+const lowPlot = 130;
 
 /** A chart without axes still has a plot, from 0 to 1. */
 const plainAxis: ChartAxis = { type: 'number', min: 0, max: 1 };

@@ -3,7 +3,7 @@ import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs, packagedDesigns } from '../support/designs';
-import { renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import { renderAgainIn, renderIn, settle, settleSize, slot, slots } from '../support/render';
 
 function Chart(props: Partial<BarChartProps>): React.ReactElement {
   return (
@@ -81,7 +81,7 @@ describe.each(designs)('numbers at the bars in $id', (design) => {
   test.each(['horizontal', 'vertical'] as const)('have room at the end of the longest bar, %s', async (orientation) => {
     await renderIn(design, <Chart showValues orientation={orientation} series={amounts} />);
     slot('chart').parentElement!.style.width = '320px';
-    await settle();
+    await settleSize();
     expect(slots('bar-chart-value').map((value) => value.textContent)).toEqual(['100,000', '72,500', '-40,000']);
     expectReadable();
     const plot = slot('chart-plot').getBoundingClientRect();

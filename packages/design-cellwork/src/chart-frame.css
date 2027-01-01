@@ -227,6 +227,7 @@
     }
 
     [data-slot='chart-line-name'] {
+      gap: calc(var(--cw-cell) / 2);
       --_ink: var(--ui-color-text);
 
       &::before {
