@@ -1,6 +1,6 @@
 'use client';
 
-import type * as React from 'react';
+import * as React from 'react';
 import type { Step } from '../core/steps';
 import { useControlled } from '../core/use-controlled';
 import { useDesign } from '../design/provider';
@@ -32,6 +32,8 @@ export function Steps({
   const [active, setActive] = useControlled(current, defaultCurrent ?? steps[0]?.id, (id) => {
     if (id !== undefined) onStepChange?.(id);
   });
+  // It can stop being interactive when it becomes the current one. The focus is on it, so it stays a button.
+  const [chosen, setChosen] = React.useState<string>();
   const position = steps.findIndex(({ id }) => id === active);
   return (
     <div {...props} data-slot="steps" data-orientation={orientation} data-layout={layout}>
@@ -73,12 +75,14 @@ export function Steps({
                 <a {...part} href={href}>
                   {content}
                 </a>
-              ) : interactive || id === active ? (
+              ) : interactive || (id === active && id === chosen) ? (
                 <button
                   {...part}
                   type="button"
                   onClick={() => {
-                    if (id !== active) setActive(id);
+                    if (id === active) return;
+                    setChosen(id);
+                    setActive(id);
                   }}
                 >
                   {content}

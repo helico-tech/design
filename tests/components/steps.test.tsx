@@ -52,6 +52,22 @@ describe.each(designs)('Steps in $id', (design) => {
     expect(slot('steps').scrollWidth).toBeLessThanOrEqual(320);
   });
 
+  test('a list that only shows how far people are has nothing to press', async () => {
+    const screen = await renderIn(
+      design,
+      <Steps
+        current="b"
+        steps={[
+          { id: 'a', label: 'Route', complete: true },
+          { id: 'b', label: 'Travelers' },
+        ]}
+      />,
+    );
+    await expect.element(screen.getByText('Travelers', { exact: true })).toBeVisible();
+    expect(screen.container.querySelectorAll('button, a, [tabindex]')).toHaveLength(0);
+    expect(screen.container.querySelector('[aria-current="step"]')!.textContent).toContain('Travelers');
+  });
+
   test('a controlled step requests a change without taking it', async () => {
     const change = vi.fn();
     const view = (current: string): React.ReactElement => (
