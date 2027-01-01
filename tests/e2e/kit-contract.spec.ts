@@ -62,8 +62,9 @@ for (const design of designs) {
       browserName,
     }) => {
       test.skip(browserName === 'webkit', 'only Chromium paints with these colours');
-      // Every design in every other one: 72 chosen buttons and two pictures of each, six times as many as elsewhere.
-      if (name === 'design-root') test.slow();
+      // Two pictures of everything that is chosen take most of the usual 30 seconds, also on a computer that does nothing
+      // else. Every design in every other one has six times as many: 72 buttons.
+      test.setTimeout(name === 'design-root' ? 240_000 : 90_000);
       await page.emulateMedia({ forcedColors: 'active' });
       await open(page, `/kit/${name}`, { design });
       const same: string[] = [];
@@ -78,6 +79,8 @@ for (const design of designs) {
       browserName,
     }) => {
       test.skip(browserName !== 'chromium', 'one engine is enough to find a rule that is not there');
+      // As above: it looks at each part in each state.
+      test.setTimeout(90_000);
       await open(page, `/kit/${name}`, { design });
       const known = (['invalid', 'disabled', 'hover', 'active'] as const).filter((state) => states.includes(state));
       const changed = new Set<string>();
