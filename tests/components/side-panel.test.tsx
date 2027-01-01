@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { renderAgainIn, renderIn, slot } from '../support/render';
+import { renderAgainIn, renderIn, settle, slot } from '../support/render';
 
 function Page(props: Partial<SidePanelProps>): React.ReactElement {
   const [open, setOpen] = React.useState(false);
@@ -45,6 +45,41 @@ describe.each(designs)('SidePanel in $id', (design) => {
       const screen = await renderIn(design, <Page />);
       await screen.getByRole('button', { name: 'Meridiaan' }).click();
       await expect.element(screen.getByRole('dialog', { name: 'Details' })).toBeVisible();
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  });
+
+  test('moves focus into the new panel when the window changes width', async () => {
+    try {
+      await page.viewport(390, 700);
+      const screen = await renderIn(design, <Page />);
+      await screen.getByRole('button', { name: 'Meridiaan' }).click();
+      await screen.getByRole('button', { name: 'Captain' }).click();
+      await page.viewport(1280, 720);
+      const panel = screen.getByRole('complementary', { name: 'Details' });
+      await expect.element(panel).toBeVisible();
+      await expect.poll(() => panel.element().contains(document.activeElement)).toBe(true);
+      await page.viewport(390, 700);
+      const drawer = screen.getByRole('dialog', { name: 'Details' });
+      await expect.element(drawer).toBeVisible();
+      await expect.poll(() => drawer.element().contains(document.activeElement)).toBe(true);
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  });
+
+  test('does not take focus from outside on a narrower window', async () => {
+    try {
+      const screen = await renderIn(design, <Page />);
+      const opener = screen.getByRole('button', { name: 'Meridiaan' });
+      await opener.click();
+      await expect.element(opener).toHaveFocus();
+      const focused = opener.element();
+      await page.viewport(390, 700);
+      await expect.element(screen.getByRole('dialog', { name: 'Details' })).toBeVisible();
+      await settle();
+      expect(document.activeElement).toBe(focused);
     } finally {
       await page.viewport(1280, 720);
     }
