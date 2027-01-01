@@ -32,6 +32,8 @@ interface WrongField {
   message: string;
 }
 
+/** A list gives the focus on to one of its options, so it is no stop of Tab itself. */
+const wrongControl = '[tabindex="-1"][aria-invalid="true"]:not(:disabled, [aria-hidden="true"], [inert], [inert] *)';
 const wrongFields = '[data-slot="field"][data-invalid]';
 const textIn = (element: Element | null): string =>
   [...(element?.childNodes ?? [])]
@@ -58,7 +60,10 @@ function placeOf(field: string, root: ParentNode): Element | null {
 function goTo(place: Element): void {
   openPartsAround(place);
   const all = [...(place.matches(tabStops) ? [place as HTMLElement] : place.querySelectorAll<HTMLElement>(tabStops))];
-  const control = all.find((one) => one.getAttribute('aria-invalid') === 'true') ?? all[0];
+  const control =
+    all.find((one) => one.getAttribute('aria-invalid') === 'true') ??
+    place.querySelector<HTMLElement>(wrongControl) ??
+    all[0];
   // With its label, and not under a bar that stays at the top.
   place.scrollIntoView({ block: 'center', inline: 'nearest' });
   control?.focus({ preventScroll: true });
@@ -110,8 +115,8 @@ export function ErrorSummary({ errors, title, ref, ...props }: ErrorSummaryProps
     const onSubmit = ({ target }: Event): void => {
       if (target === form) countSubmit();
     };
-    const onReset = ({ target }: Event): void => {
-      if (target === form) setFound([]);
+    const onReset = ({ target, defaultPrevented }: Event): void => {
+      if (target === form && !defaultPrevented) setFound([]);
     };
     // On the document: by then React has heard of it, and the fields know whether they are right.
     const { ownerDocument } = form;
@@ -123,9 +128,9 @@ export function ErrorSummary({ errors, title, ref, ...props }: ErrorSummaryProps
     };
   }, [form]);
 
-  // After a submit, and when a server has answered. Not in the first render: a page does not take the focus by itself.
+  // After a submit, and when a server has answered. A page that comes with errors does not take the focus by itself.
   const known = React.useRef({ submits, answer, isShown });
-  const look = React.useEffectEvent((): void => {
+  const look = React.useEffectEvent((takesFocus: boolean): void => {
     if (!root) return;
     const fields = reads && form ? readFields(form) : [];
     if (reads) {
@@ -135,7 +140,7 @@ export function ErrorSummary({ errors, title, ref, ...props }: ErrorSummaryProps
         setRight(new Set());
       });
     }
-    if (reads ? fields.length === 0 : !isShown) return;
+    if (!takesFocus || (reads ? fields.length === 0 : !isShown)) return;
     root.focus({ preventScroll: true });
     root.scrollIntoView({ block: 'nearest' });
   });
@@ -148,15 +153,27 @@ export function ErrorSummary({ errors, title, ref, ...props }: ErrorSummaryProps
     const hasErrors = !reads && isShown && !before.isShown;
     if (!hasSubmit && !hasAnswer && !hasErrors) return;
     // `Form` puts the focus in the first wrong field, in an effect that is later than this one.
-    queueMicrotask(look);
+    queueMicrotask(() => look(true));
   }, [submits, answer, reads, isShown]);
+
+  const lookAtStart = React.useEffectEvent((): void => {
+    if (reads && answer !== undefined) queueMicrotask(() => look(false));
+  });
+  React.useEffect(() => {
+    if (form) lookAtStart();
+  }, [form]);
 
   React.useEffect(() => {
     if (!form || found.length === 0) return;
-    const observer = new MutationObserver(() =>
-      setRight(new Set(found.flatMap(({ element }) => (element.matches(wrongFields) ? [] : [element])))),
-    );
-    observer.observe(form, { subtree: true, attributes: true, attributeFilter: ['data-invalid'] });
+    const observer = new MutationObserver(() => {
+      // A field that is gone asks for nothing any more, and nobody can go there.
+      if (!found.every(({ element }) => form.contains(element)))
+        setFound(found.filter(({ element }) => form.contains(element)));
+      const now = found.map(({ element }) => element).filter((element) => !element.matches(wrongFields));
+      // The same set as long as the same fields are in it: a form with a long list changes often.
+      setRight((last) => (now.length === last.size && now.every((one) => last.has(one)) ? last : new Set(now)));
+    });
+    observer.observe(form, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-invalid'] });
     return () => observer.disconnect();
   }, [form, found]);
 
