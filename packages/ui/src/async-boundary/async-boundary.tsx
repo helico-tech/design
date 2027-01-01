@@ -70,6 +70,7 @@ class CatchContent extends React.Component<CatchProps, CatchState> {
   }
 }
 
+/** Content that comes from a server: it shows that it is loading, empty, old or failed, and catches what fails while it is drawn. */
 export function AsyncBoundary({ ref, ...props }: AsyncBoundaryProps): React.ReactElement {
   return <CatchContent {...props} contentRef={ref} />;
 }

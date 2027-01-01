@@ -30,6 +30,7 @@ export interface NavRailProps extends Omit<React.ComponentProps<'nav'>, 'childre
   side?: (typeof navRailSpec.axes.side)[number];
 }
 
+/** The few main places of an app as icons with a name, along a side, and along the bottom on a phone. */
 export function NavRail({
   items,
   label,

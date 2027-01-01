@@ -65,6 +65,7 @@ function barForFocus(doc: Document): HTMLElement | undefined {
   return bars.length === 1 ? bars[0] : undefined;
 }
 
+/** Says that there are changes that are not saved, with the buttons to save or discard them. */
 export function SaveBar({
   dirty,
   saving = false,

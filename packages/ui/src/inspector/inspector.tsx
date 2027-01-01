@@ -17,6 +17,7 @@ export interface InspectorProps extends Omit<React.ComponentProps<'aside'>, 'tit
   density?: (typeof inspectorSpec.axes.density)[number];
 }
 
+/** The properties of what people selected, in groups that fold, beside the page. */
 export function Inspector({
   title,
   empty,
