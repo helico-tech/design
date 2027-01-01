@@ -333,6 +333,22 @@ describe('List', () => {
     expect(document.activeElement).toBe(input);
   });
 
+  test('keeps the words in a row that gets another place', async () => {
+    const show = (items: readonly Customer[]): React.ReactElement =>
+      list({ items, renderItem: ({ name }) => ({ title: name, actions: <input aria-label={name} /> }) });
+    const [first, ...rest] = customers.slice(0, 31);
+    const screen = await renderAgainIn(plain, show(rest));
+    const input = slots('list-item')[7]!.querySelector('input')!;
+    input.focus();
+    await userEvent.keyboard('Hello');
+    for (const items of [[first!, ...rest], rest.toReversed()]) {
+      // oxlint-disable-next-line no-await-in-loop -- One order after the other.
+      await screen.rerender(show(items));
+      expect(input.isConnected).toBe(true);
+      expect(input.value).toBe('Hello');
+    }
+  });
+
   test('begins a range again after the app gave up the choice', async () => {
     const onSelectionChange = vi.fn<(selection: IdSet) => void>();
     const show = (selection: IdSet): React.ReactElement =>

@@ -53,6 +53,9 @@ const linesInPart = 4;
  * look at every cell of the table again, because of rules such as `[data-slot='menu-group'] + [data-slot='menu-group']`
  * anywhere in the page: it asks that for each `data-slot` that stands before another one. So a part has none, and the
  * first and the last part are always room, also when that is 0 pixels high.
+ *
+ * With few lines they are all in one part, or a line that gets another place would be made again, with the words that
+ * people type in it. When there come more than `minimum`, that part stays as it is until nobody sees any of its lines.
  */
 export function useVirtualLines({
   count,
@@ -71,6 +74,13 @@ export function useVirtualLines({
   const isVirtual = count > (isPrinting ? Math.max(minimum, mostPrinted) : minimum);
   const [average, setAverage] = React.useState<{ of: number; size: number }>();
   const size = average?.of === estimate ? average.size : estimate;
+  const shown = React.useRef<readonly LinePart[]>([]);
+  // oxlint-disable-next-line react-hooks/refs -- What is in the page now decides what may stay in it.
+  const inPage = hydrated && scroller ? shown.current : [];
+  const whole = Math.min(
+    count,
+    partOf(linesOf(inPage[0]?.id === 'start' ? inPage[1] : inPage[0]) + linesInPart - 1) * linesInPart,
+  );
   // oxlint-disable-next-line react/incompatible-library -- That is why this hook is not compiled.
   const virtualizer = useVirtualizer({
     count,
@@ -84,6 +94,8 @@ export function useVirtualLines({
       const wanted = new Set(keep.filter((index) => index >= 0 && index < count).map(partOf));
       for (let part = partOf(Math.max(0, startIndex - overscan)); part <= partOf(endIndex + overscan); part += 1)
         wanted.add(part);
+      if (Math.min(...wanted) * linesInPart < whole)
+        for (let part = 0; part * linesInPart < whole; part += 1) wanted.add(part);
       return [...wanted]
         .toSorted((a, b) => a - b)
         .flatMap((part) => indexesUpTo(linesInPart).map((place) => part * linesInPart + place))
@@ -131,25 +143,24 @@ export function useVirtualLines({
 
   const { measureElement: measure } = virtualizer;
   const items = isVirtual ? virtualizer.getVirtualItems() : [];
-  const shown = React.useRef<readonly LinePart[]>([]);
-  // oxlint-disable-next-line react-hooks/refs -- What is in the page now decides what may stay in it.
-  const parts = partsOf(count, isVirtual, items, hydrated && scroller ? shown.current : [], () =>
-    virtualizer.getTotalSize(),
-  );
+  const parts = isVirtual
+    ? virtualParts(count, items, inPage, whole, () => virtualizer.getTotalSize())
+    : count <= minimum && inPage.every(({ id }) => id === 'all')
+      ? allParts(count, count)
+      : allParts(count, whole);
   React.useLayoutEffect(() => {
     shown.current = parts;
   });
   return { parts, measure, isVirtual };
 }
 
-function partsOf(
+function virtualParts(
   count: number,
-  isVirtual: boolean,
   items: readonly VirtualItem[],
   before: readonly LinePart[],
+  whole: number,
   totalSize: () => number,
 ): readonly LinePart[] {
-  if (!isVirtual) return wholeParts(count);
   // It gives no lines before it knows the height of the place, and then all of them would go away and come back. So those that
   // are in the page stay, or there are as many as in the HTML of a server.
   if (items.length === 0) {
@@ -158,7 +169,7 @@ function partsOf(
       const indexes = part.indexes.filter((index) => index < count);
       return indexes.length > 0 ? [{ ...part, indexes }] : [];
     });
-    return same.some(({ kind }) => kind === 'lines') ? same : wholeParts(Math.min(first, count));
+    return same.some(({ kind }) => kind === 'lines') ? same : allParts(Math.min(first, count), 0);
   }
   const parts: LinePart[] = [{ kind: 'space', id: 'start', size: 0 }];
   let [end, next] = [0, 0];
@@ -168,7 +179,7 @@ function partsOf(
   };
   for (const { index, start, end: itsEnd } of items) {
     if (index !== next) leaveRoom(start - end, `before-${partOf(index)}`);
-    const id = `part-${partOf(index)}`;
+    const id = index < whole ? 'all' : `part-${partOf(index)}`;
     const last = parts.at(-1);
     if (last?.kind === 'lines' && last.id === id)
       parts[parts.length - 1] = { ...last, indexes: [...last.indexes, index] };
@@ -182,12 +193,19 @@ function partsOf(
 const partOf = (index: number): number => Math.floor(index / linesInPart);
 const indexesUpTo = (count: number): number[] => Array.from({ length: count }, (_, index) => index);
 
-/** The first `count` lines. In the same parts as when only some of them are in the page, or every line is made again then. */
-const wholeParts = (count: number): LinePart[] =>
-  indexesUpTo(Math.ceil(count / linesInPart)).map((part) => ({
-    kind: 'lines',
+/** How many lines are in the part that has all of them, if this is that one. */
+const linesOf = (part: LinePart | undefined): number =>
+  part?.kind === 'lines' && part.id === 'all' ? part.indexes.length : 0;
+
+/** `count` lines, of which the first `whole` are in one part. */
+function allParts(count: number, whole: number): LinePart[] {
+  const parts = indexesUpTo(Math.ceil(count / linesInPart)).map((part) => ({
+    kind: 'lines' as const,
     id: `part-${part}`,
     indexes: indexesUpTo(linesInPart)
       .map((place) => part * linesInPart + place)
-      .filter((index) => index < count),
+      .filter((index) => index >= whole && index < count),
   }));
+  const rest = parts.filter(({ indexes }) => indexes.length > 0);
+  return whole > 0 ? [{ kind: 'lines', id: 'all', indexes: indexesUpTo(whole) }, ...rest] : rest;
+}

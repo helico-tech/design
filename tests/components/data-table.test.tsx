@@ -342,6 +342,21 @@ test('keeps its rows, their fields and its place when it goes above 50 rows, and
   isSame();
 });
 
+test('keeps the words in a detail when its row gets another place', async () => {
+  const [first, ...rest] = customers.slice(0, 31);
+  const detail = { renderDetail: ({ id }: Customer) => <input aria-label={id} />, defaultOpen: only(rest[6]!.id) };
+  const screen = await renderAgainIn(designs[0]!, table({ rows: rest, ...detail }));
+  const input = screen.getByRole('textbox').element() as HTMLInputElement;
+  input.focus();
+  await userEvent.keyboard('Hello');
+  for (const rows of [[first!, ...rest], rest.toReversed(), rest]) {
+    // oxlint-disable-next-line no-await-in-loop -- One order after the other.
+    await screen.rerender(table({ rows, ...detail }));
+    expect(input.isConnected).toBe(true);
+    expect(input.value).toBe('Hello');
+  }
+});
+
 test('hears a key only when the app leaves it', async () => {
   const onKeyDown = vi.fn((event: React.KeyboardEvent) => {
     if (event.key === 'ArrowUp') event.preventDefault();
