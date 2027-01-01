@@ -64,6 +64,9 @@ const words: Record<FilterTest, readonly [one: keyof UiStrings, several: keyof U
   notEmpty: ['filterNotEmpty', 'filterNotEmpty'],
 };
 
+const isSame = (one: Filter, other: Filter): boolean =>
+  one.field === other.field && one.test === other.test && String(one.values) === String(other.values);
+
 /**
  * The filters of a list as chips. Each part of a chip can be changed by itself. All of them must be true. The value is plain
  * data: `filtersToText` makes it short for the address. For values with counts beside the list use `FacetList`.
@@ -79,9 +82,12 @@ export function FilterBar({
 }: FilterBarProps): React.ReactElement {
   const { strings } = useDesign();
   const [value, setValue] = useControlled(valueProp, defaultValue, onValueChange);
-  // The one that has no value yet. Its place is the end.
-  const [draft, setDraft] = React.useState<Filter | null>(null);
-  const all = draft ? [...value, draft] : value;
+  // The one that has no value yet. It stands in the place of the filter that it comes from, or at the end.
+  const [draft, setDraft] = React.useState<{ filter: Filter; from: Filter | null } | null>(null);
+  const from = draft?.from;
+  // -1 when there is none, or when the app took away the one that it comes from.
+  const draftAt = draft ? (from ? value.findIndex((one) => isSame(one, from)) : value.length) : -1;
+  const all = draft && draftAt !== -1 ? value.toSpliced(draftAt, from ? 1 : 0, draft.filter) : value;
   // The names of values that a server gave, for the chip after the list is closed.
   const [labels] = React.useState(() => new Map<string, string>());
   const [root, setRoot] = useOwnElement(ref);
@@ -100,14 +106,19 @@ export function FilterBar({
   });
   const change = (index: number, next: Filter | null): void => {
     if (next === null) lost.current = index;
-    const isDraft = index === value.length;
-    if (isDraft) {
-      if (next && !isWholeFilter(next)) setDraft(next);
-      else {
-        setDraft(null);
-        if (next) setValue([...value, next]);
-      }
-    } else setValue(value.flatMap((one, place) => (place === index ? (next ?? []) : one)));
+    const isDraft = index === draftAt;
+    if (next && !isWholeFilter(next)) {
+      setDraft({ filter: next, from: isDraft ? draft!.from : value[index]! });
+      return;
+    }
+    if (isDraft) setDraft(null);
+    if (index < value.length) setValue(value.flatMap((one, place) => (place === index ? (next ?? []) : one)));
+    else if (next) setValue([...value, next]);
+  };
+  /** People went away without a value. So there is nothing to ask, and what they changed is as it was. */
+  const leave = (index: number): void => {
+    lost.current = index;
+    setDraft(null);
   };
   return (
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A `fieldset` is for a form.
@@ -123,8 +134,10 @@ export function FilterBar({
             field={field}
             filter={filter}
             isNew={index === value.length}
+            isDraft={index === draftAt}
             labels={labels}
             onChange={(next) => change(index, next)}
+            onLeave={() => leave(index)}
           />
         ) : null;
       })}
@@ -139,7 +152,9 @@ export function FilterBar({
           <MenuItem
             key={id}
             icon={icon}
-            onClick={() => setDraft({ field: id, test: (tests ?? filterTests[kind])[0] ?? 'is', values: [] })}
+            onClick={() =>
+              setDraft({ filter: { field: id, test: (tests ?? filterTests[kind])[0] ?? 'is', values: [] }, from: null })
+            }
           >
             {label}
           </MenuItem>
@@ -167,15 +182,20 @@ function Chip({
   field,
   filter,
   isNew,
+  isDraft,
   labels,
   onChange,
+  onLeave,
 }: {
   field: FilterField;
   filter: Filter;
   isNew: boolean;
+  /** The app does not know it yet, because it has no value. */
+  isDraft: boolean;
   labels: Map<string, string>;
   /** `null` takes it away. */
   onChange: (filter: Filter | null) => void;
+  onLeave: () => void;
 }): React.ReactElement {
   const { strings } = useDesign();
   const locale = useLocale();
@@ -183,7 +203,7 @@ function Chip({
   const [isOpen, setOpen] = React.useState(isNew);
   /** Whether the press that closes the popover is on this chip: then people want to change another part of it. */
   const isPressed = React.useRef(false);
-  const isDraftOpen = isNew && isOpen;
+  const isDraftOpen = isDraft && isOpen;
   React.useEffect(() => {
     if (!isDraftOpen) return;
     isPressed.current = false;
@@ -230,7 +250,14 @@ function Chip({
           value={filter.test}
           onValueChange={(test) => {
             const next = test as FilterTest;
-            onChange({ ...filter, test: next, values: next === 'empty' || next === 'notEmpty' ? [] : filter.values });
+            const changed = {
+              ...filter,
+              test: next,
+              values: next === 'empty' || next === 'notEmpty' ? [] : filter.values,
+            };
+            onChange(changed);
+            // The app hears of it when it has a value.
+            if (!isDraft && !isWholeFilter(changed)) setOpen(true);
           }}
         >
           {tests.map((test) => (
@@ -248,8 +275,7 @@ function Chip({
           open={isOpen}
           onOpenChange={(next) => {
             setOpen(next);
-            // People went away without a value, so there is nothing to ask.
-            if (!next && isNew && !isPressed.current) onChange(null);
+            if (!next && isDraft && !isPressed.current) onLeave();
           }}
           trigger={
             <button
@@ -268,7 +294,9 @@ function Chip({
             nameOf={nameOf}
             onDone={(values) => {
               setOpen(false);
-              onChange(values.length === 0 ? null : { ...filter, values });
+              if (values.length > 0) onChange({ ...filter, values });
+              else if (isDraft) onLeave();
+              else onChange(null);
             }}
           />
         </Popover>

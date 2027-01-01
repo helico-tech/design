@@ -75,7 +75,7 @@ describe.each(designs)('FilterBar in $id', (design) => {
     await expect.element(text).toHaveFocus();
     // Without a value it is what it was.
     await userEvent.keyboard('{Escape}');
-    await expect.element(button('is empty')).toBeVisible();
+    await expect.element(button('is empty')).toHaveFocus();
     expect(onValueChange).not.toHaveBeenCalled();
     await change('is empty', 'contains');
     await expect.element(text).toHaveFocus();

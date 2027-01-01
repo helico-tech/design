@@ -131,11 +131,13 @@ describe.each(designs)('PanelGrid in $id', (design) => {
     const third: PanelPlace = { id: 'c', column: 0, row: 8, width: 4, height: 2 };
     const gone: PanelPlace = { id: 'gone', column: 0, row: 20, width: 3, height: 3 };
     const board = (layout: readonly PanelPlace[]): React.ReactElement => (
-      <Board layout={layout}>
-        <Panel id="a" title="First" />
-        <Panel id="b" title="Second" />
-        {layout.some(({ id }) => id === 'c') ? <Panel id="c" title="Third" /> : null}
-      </Board>
+      <div style={{ width: 900 }}>
+        <PanelGrid editable label="Numbers" layout={layout} onLayoutChange={tell}>
+          <Panel id="a" title="First" />
+          <Panel id="b" title="Second" />
+          {layout.some(({ id }) => id === 'c') ? <Panel id="c" title="Third" /> : null}
+        </PanelGrid>
+      </div>
     );
     const screen = await renderAgainIn(design, board(start));
     const drag = dragFrom(slots('panel-handle')[0]!);

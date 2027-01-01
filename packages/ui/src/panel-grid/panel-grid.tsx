@@ -28,6 +28,8 @@ export interface PanelGridProps extends Omit<React.ComponentProps<'div'>, 'child
   children?: React.ReactNode;
 }
 
+type PanelChange = Partial<Omit<PanelPlace, 'id'>>;
+
 export interface PanelGridContextValue {
   placeOf: (id: string) => PanelPlace | undefined;
   editable: boolean;
@@ -75,13 +77,11 @@ export function PanelGrid({
   const [layout, setLayout] = useControlled<readonly PanelPlace[]>(ownLayout, defaultLayout, (next) =>
     onLayoutChange?.([...next]),
   );
-  const [draft, setDraft] = React.useState<{ id: string; layout: readonly PanelPlace[] } | null>(null);
+  // Only what people do to the panel, and not a layout: the app can change the others while they drag.
+  const [draft, setDraft] = React.useState<{ id: string; change: PanelChange } | null>(null);
   const [said, setSaid] = React.useState('');
   const stopDrag = React.useRef<(() => void) | null>(null);
   const stepped = React.useRef<HTMLElement | null>(null);
-  // A drag takes seconds, and the function that it began with may know an old state of the app.
-  const setLatest = React.useRef(setLayout);
-
   const panels = React.Children.toArray(children).filter((child) =>
     React.isValidElement<{ id?: string }>(child),
   ) as React.ReactElement<{ id: string }>[];
@@ -94,7 +94,9 @@ export function PanelGrid({
     .filter((id) => !known.some((place) => place.id === id))
     .map((id, index) => ({ id, column: 0, row: end + index * 4, width: Math.ceil(columns / 2), height: 4 }));
   const settled = settleLayout([...known, ...missing], columns);
-  const shown = draft?.layout ?? settled;
+  const shown = draft ? placePanel(settled, draft.id, draft.change, columns) : settled;
+  // A drag takes seconds, and the function that it began with knows an old state of the app.
+  const latest = React.useRef({ settled, absent, setLayout });
   // The order of the elements is the order that people see, so that Tab goes the same way. Not during a drag: an element that
   // gets another place in the page loses the pointer. It keeps the focus: React sees to that.
   const order = new Map(inOrder(settled).map(({ id }, index) => [id, index]));
@@ -103,7 +105,7 @@ export function PanelGrid({
   React.useEffect(() => () => stopDrag.current?.(), []);
   // The keys can move a panel out of the window, and then people would not see where they are.
   React.useLayoutEffect(() => {
-    setLatest.current = setLayout;
+    latest.current = { settled, absent, setLayout };
     stepped.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     stepped.current = null;
   });
@@ -152,25 +154,26 @@ export function PanelGrid({
         return { x: clientX - left, y: clientY - top };
       };
       const from = placeOf(event);
-      let last = settled;
+      let change: PanelChange = {};
       const move = (to: PointerEvent): void => {
         if (to.pointerId !== pointerId) return;
         const at = placeOf(to);
         const across = Math.round((at.x - from.x) / column) * (direction === 'rtl' ? -1 : 1);
         const down = Math.round((at.y - from.y) / row);
-        const change =
-          kind === 'move'
-            ? { column: start.column + across, row: start.row + down }
-            : { width: start.width + across, height: start.height + down };
-        last = placePanel(settled, id, change, columns);
-        setDraft({ id, layout: last });
+        // Back where it began is no change, also when the app has moved it since.
+        if (across === 0 && down === 0) change = {};
+        else if (kind === 'move') change = { column: start.column + across, row: start.row + down };
+        else change = { width: start.width + across, height: start.height + down };
+        setDraft({ id, change });
       };
       const finish = (keep: boolean): void => {
         stopDrag.current?.();
         setDraft(null);
-        if (!keep || sameLayout(last, settled)) return;
-        tell(last, id, name);
-        setLatest.current([...last, ...absent]);
+        const now = latest.current;
+        const next = placePanel(now.settled, id, change, columns);
+        if (!keep || !next.some((one) => one.id === id) || sameLayout(next, now.settled)) return;
+        tell(next, id, name);
+        now.setLayout([...next, ...now.absent]);
       };
       const drop = (up: PointerEvent): void => {
         if (up.pointerId === pointerId) finish(true);

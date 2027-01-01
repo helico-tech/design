@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Divider } from '../core/divider';
+import { useFocusAfterRemoval } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { fill } from '../core/locale';
 import { ScrollPart } from '../core/scroll-part';
@@ -131,11 +132,11 @@ export function SplitView({
   const growing = panes.findIndex(({ size }) => size === undefined);
   const wide = panes[growing]?.id;
   // The pane with the focus can go away: on a phone, or when the app folds it. Then the next key would start at the top.
-  const before = React.useRef({ shown, folded: '' });
+  const before = React.useRef({ shown, wide, folded: '' });
   const nowFolded = folded.join(' ');
   React.useLayoutEffect(() => {
     const last = before.current;
-    before.current = { shown, folded: nowFolded };
+    before.current = { shown, wide, folded: nowFolded };
     if (last.shown === shown && last.folded === nowFolded) return;
     // A folded pane has no place at all. One behind another keeps its place, and nobody sees it.
     const isGone = (element: Element | null | undefined): boolean =>
@@ -152,6 +153,13 @@ export function SplitView({
       .find((element) => element && !isGone(element));
     next?.focus({ preventScroll: true });
   }, [root, shown, nowFolded, wide]);
+  /**
+   * When the app takes a pane away: the large one, or on a phone the one that shows. This runs later, when both are known.
+   */
+  const instead = (): HTMLElement | undefined =>
+    [before.current.wide, before.current.shown]
+      .map((id) => elements.current.get(id ?? ''))
+      .find((element) => element?.checkVisibility({ visibilityProperty: true }));
 
   // What the browser made of the sizes: the design gives the first ones, and a small window makes panes smaller.
   const [seen, setSeen] = React.useState<Readonly<Record<string, number>>>({});
@@ -227,6 +235,7 @@ export function SplitView({
                 if (element) elements.current.set(id, element);
                 else elements.current.delete(id);
               }}
+              instead={instead}
               back={
                 previous && orientation === 'horizontal' ? (
                   <IconButton
@@ -252,6 +261,7 @@ function Pane({
   isShown,
   isFolded,
   onElement,
+  instead,
   back,
 }: {
   pane: SplitPane;
@@ -259,9 +269,11 @@ function Pane({
   isShown: boolean;
   isFolded: boolean;
   onElement: (element: HTMLElement | null) => void;
+  /** Where the focus goes when this pane is gone. */
+  instead: () => HTMLElement | undefined;
   back: React.ReactNode;
 }): React.ReactElement {
-  const ref = React.useRef<HTMLElement>(null);
+  const ref = useFocusAfterRemoval<HTMLElement>(undefined, instead);
   const give = React.useEffectEvent(onElement);
   React.useLayoutEffect(() => {
     give(ref.current);
