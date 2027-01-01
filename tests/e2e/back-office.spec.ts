@@ -281,21 +281,44 @@ for (const design of designs) {
         await list.evaluate((box) => {
           box.scrollTop = 4000;
         });
-        // The rows of the new place come a moment after the list has scrolled.
-        const nameBelow = (): Promise<string> =>
-          table(page)
-            .getByRole('rowheader')
-            .evaluateAll((cells) => cells.find((cell) => cell.getBoundingClientRect().top > 420)?.textContent ?? '');
-        await expect.poll(nameBelow).not.toBe('');
-        const place = await list.evaluate((box) => box.scrollTop);
-        const name = await nameBelow();
-        await table(page).getByRole('button', { name, exact: true }).click();
+        // Virtual rows outside the scrollport already exist. Choose a visible button, or clicking it scrolls first.
+        const visibleName = (): Promise<string> =>
+          list.evaluate((box) => {
+            const { top, bottom } = box.getBoundingClientRect();
+            const style = getComputedStyle(box);
+            return (
+              [...box.querySelectorAll('button[data-slot="table-link"]')].find((button) => {
+                const rect = button.getBoundingClientRect();
+                return (
+                  rect.top >= top + Number.parseFloat(style.scrollPaddingBlockStart) &&
+                  rect.bottom <= bottom - Number.parseFloat(style.scrollPaddingBlockEnd)
+                );
+              })?.textContent ?? ''
+            );
+          });
+        await expect.poll(visibleName).not.toBe('');
+        const name = await visibleName();
+        const customer = table(page).getByRole('button', { name, exact: true });
+        const [place, target] = await Promise.all([
+          list.evaluate((box) => box.scrollTop),
+          customer.evaluate((button) => {
+            const { top, left, height, width: buttonWidth } = button.getBoundingClientRect();
+            const [x, y] = [left + buttonWidth / 2, top + height / 2];
+            return { x, y, top, reachable: button.contains(document.elementFromPoint(x, y)) };
+          }),
+        ]);
+        // A locator click may scroll even a visible button before delivering pointer input.
+        expect(target.reachable).toBe(true);
+        await page.mouse.click(target.x, target.y);
         const details = page.getByRole('dialog', { name });
         await expect(details.getByRole('tab', { name: /^Payments/ })).toBeVisible();
         await details.getByRole('button', { name: 'Close' }).click();
         await expect(details).toBeHidden();
         // They are where they were.
         expect(Math.abs((await list.evaluate((box) => box.scrollTop)) - place)).toBeLessThan(80);
+        expect(
+          Math.abs((await customer.evaluate((button) => button.getBoundingClientRect().top)) - target.top),
+        ).toBeLessThanOrEqual(1);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
       });
     }

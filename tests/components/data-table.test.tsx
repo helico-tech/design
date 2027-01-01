@@ -15,6 +15,7 @@ import {
   renderAgainIn,
   renderIn,
   settle,
+  settleSize,
   slot,
   slots,
 } from '../support/render';
@@ -259,6 +260,22 @@ describe.each(designs)('DataTable in $id', (design) => {
     await expect.element(screen.getByRole('rowheader', { name: '-5.1', exact: true })).toBeVisible();
     await expect.element(screen.getByRole('gridcell', { name: '12.50', exact: true })).toBeVisible();
   });
+});
+
+test('keeps a visible customer in place when the old focus rows are replaced with space', async () => {
+  const pebblework = designs.find(({ id }) => id === 'pebblework')!;
+  await renderIn(
+    pebblework,
+    table({ columns: customerColumns.slice(0, 5), rows: customers.slice(0, 200), narrow: 'blocks' }, 320),
+  );
+  scroller().scrollTop = 5000;
+  await settleSize();
+  expect(row(0)).not.toBeNull();
+  const customer = slots('table-row').find(isInView)!;
+  const before = customer.getBoundingClientRect().top;
+  customer.focus({ preventScroll: true });
+  await expect.poll(() => row(0)).toBeNull();
+  expect(Math.abs(customer.getBoundingClientRect().top - before)).toBeLessThanOrEqual(1);
 });
 
 test('says how many are chosen, also when that is everything on the server', async () => {

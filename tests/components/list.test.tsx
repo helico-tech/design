@@ -80,6 +80,29 @@ describe.each(designs)('List in $id', (design) => {
     expect(place()).toBe('3');
   });
 
+  test('does not adjust scroll while row resize notifications are being delivered', async () => {
+    await renderIn(design, list());
+    await settleSize();
+    const root = slot('list');
+    root.scrollTop = 4000;
+    await settleSize();
+    const row = root.querySelector<HTMLElement>('[data-index="0"]')!;
+    const top = () => root.scrollTop;
+    const before = top();
+    const height = row.getBoundingClientRect().height;
+    const delivered = new Promise<number>((resolve) => {
+      const observer = new ResizeObserver(() => {
+        if (row.getBoundingClientRect().height <= height) return;
+        observer.disconnect();
+        resolve(top());
+      });
+      observer.observe(row);
+    });
+    row.style.minBlockSize = `${height + 40}px`;
+    expect(await delivered).toBe(before);
+    await expect.poll(top).toBe(before + 40);
+  });
+
   test('chooses what the keys go to, and more with Shift', async () => {
     const onSelectionChange = vi.fn<(selection: IdSet) => void>();
     const onItemPress = vi.fn<(item: Customer) => void>();

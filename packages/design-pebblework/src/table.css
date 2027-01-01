@@ -309,7 +309,7 @@
           background: linear-gradient(var(--_veil, transparent) 0 0) var(--_ground, var(--ui-color-surface));
         }
 
-        > tbody > tr {
+        > tbody > tr:not([data-slot='data-table-space']) {
           margin-block-end: var(--pb-gap);
 
           &[data-selected] {

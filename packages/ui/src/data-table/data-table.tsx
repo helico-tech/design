@@ -551,6 +551,7 @@ export function DataTable<Row>({
     scroller,
     // A block has its name and a line for each value.
     estimate: isBlocks ? rowSize + 24 * Math.max(1, shown.length - 1) : rowSize,
+    includeMargins: isBlocks,
     keep: [place.index],
   });
 

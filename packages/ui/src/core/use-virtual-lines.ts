@@ -16,6 +16,8 @@ export interface VirtualLinesOptions {
   scroller: HTMLElement | null;
   /** The height of a line before anything is measured, in pixels. After that it is the average of the first lines. */
   estimate: number;
+  /** Include the non-collapsing block margins of a line when leaving space in its place. */
+  includeMargins?: boolean;
   /** Lines that stay in the page wherever people scroll: the one with the focus, the one that is dragged. */
   keep?: readonly number[];
   /** Up to this many all of them are in the page, and the browser can find words in them and print them. */
@@ -43,6 +45,12 @@ const first = 24;
 const mostPrinted = 1000;
 /** Even, so that `:nth-child` in a design gives the same lines another ground wherever people are. */
 const linesInPart = 4;
+
+const measureWithMargins: VirtualizerOptions<HTMLElement, HTMLElement>['measureElement'] = (element, entry) => {
+  const { marginBlockStart, marginBlockEnd } = getComputedStyle(element);
+  const height = entry?.borderBoxSize[0]?.blockSize ?? element.getBoundingClientRect().height;
+  return height + Number.parseFloat(marginBlockStart) + Number.parseFloat(marginBlockEnd);
+};
 
 /**
  * Where a key has brought a list. Lines that are measured later make the list scroll by itself, and the place goes along. So
@@ -75,6 +83,7 @@ export function useVirtualLines({
   keyAt,
   scroller,
   estimate,
+  includeMargins = false,
   keep = [],
   minimum = 50,
   follow = false,
@@ -102,6 +111,9 @@ export function useVirtualLines({
     estimateSize: () => size,
     getItemKey: keyAt,
     overscan: 6,
+    // Applying a new size moves scroll space and can resize the observed list itself.
+    useAnimationFrameWithResizeObserver: true,
+    ...(includeMargins ? { measureElement: measureWithMargins } : {}),
     scrollToFn,
     ...(follow || holdPlace ? { anchorTo: 'end' as const, followOnAppend: follow } : {}),
     rangeExtractor: ({ startIndex, endIndex, overscan }) => {
