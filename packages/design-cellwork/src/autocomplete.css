@@ -2,7 +2,25 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    [data-slot='autocomplete'] {
+    /* The same as the input of a text field. */
+    [data-slot='autocomplete-input'] {
+      block-size: calc(var(--cw-line) - 2px);
+      /* Not on the scope: a design inside this one would inherit it. */
+      caret-shape: block;
+      outline: none;
+      scroll-margin-block: calc(var(--cw-half) + 4px);
+
+      [data-appearance='chip'] > & {
+        field-sizing: content;
+        min-inline-size: 6ch;
+        max-inline-size: 32ch;
+      }
+    }
+
+    [data-slot='autocomplete-spinner'] {
+      inline-size: calc(2 * var(--cw-cell));
+      margin-inline-start: var(--cw-cell);
+      color: var(--ui-color-info-text);
     }
   }
 }
