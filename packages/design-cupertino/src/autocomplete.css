@@ -2,7 +2,43 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
-    [data-slot='autocomplete'] {
+    [data-slot='autocomplete-input'] {
+      block-size: 100%;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+
+      /* The well is lower than its letters: without this the end of a g is cut off. */
+      [data-size='xs'] > & {
+        block-size: calc(100% + 4px);
+        margin-block: -2px;
+      }
+
+      &:disabled {
+        --ui-color-text-placeholder: currentColor;
+
+        opacity: 1;
+        -webkit-text-fill-color: currentColor;
+      }
+
+      /* Below 16 px a phone zooms in on every field that gets the focus. */
+      @media (pointer: coarse) {
+        font-size: max(16px, 1em);
+      }
+    }
+
+    [data-slot='autocomplete-spinner'] {
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+
+      [data-size='xs'] > & > [data-slot='icon'] {
+        inline-size: 9px;
+        block-size: 9px;
+      }
     }
   }
 }

@@ -2,7 +2,89 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
-    [data-slot='input-group'] {
+    /* One well. Words and icons stand in it in grey, without compartments. */
+    [data-slot='input-group-addon'] {
+      gap: 2px;
+      color: var(--ui-color-text-secondary);
+
+      > :is(svg, [data-slot='icon']) {
+        flex: none;
+        inline-size: 14px;
+        block-size: 14px;
+
+        [data-size='xs'] > * > & {
+          inline-size: 9px;
+          block-size: 9px;
+        }
+
+        [data-size='sm'] > * > & {
+          inline-size: var(--ui-icon-sm);
+          block-size: var(--ui-icon-sm);
+        }
+      }
+
+      /* A letter that nobody sees: with an icon alone the field would stand higher than the name beside it. */
+      &[data-placement='inline']:has(> svg:only-child, > [data-slot='icon']:only-child)::before {
+        inline-size: 0;
+        margin-inline-end: -2px;
+        content: '\200b';
+      }
+
+      /* A button in it stands 1.5 px from the edge, as it does from above. */
+      &[data-placement='inline']:last-child:has(> [data-slot='button'], > [data-slot='select-trigger']) {
+        margin-inline-end: -1.5px;
+      }
+
+      /* A strip along the well, for what people do with the words in it. */
+      &[data-placement='block'] {
+        gap: 6px;
+        min-block-size: 26px;
+        padding: 4px;
+
+        &:first-child {
+          border-block-end: 1px solid var(--ui-color-separator);
+        }
+
+        &:not(:first-child) {
+          border-block-start: 1px solid var(--ui-color-separator);
+        }
+
+        > [data-slot='button']:last-child {
+          margin-inline-start: auto;
+        }
+      }
+
+      &[data-disabled] {
+        color: inherit;
+      }
+    }
+
+    /* A long text has its parts below each other already. Wrapping would put the strip beside it. */
+    [data-slot='field-frame'][data-kind='area']:has(> [data-slot='input-group-addon'][data-placement='block']) {
+      flex-wrap: nowrap;
+
+      > [data-slot='input-group-addon'] {
+        flex: none;
+      }
+    }
+
+    [data-slot='input-group-text'] {
+      /* As wide as its words while there is room, or a sign such as that of a currency is cut off. */
+      min-inline-size: min(1em, 100%);
+      color: var(--ui-color-text-secondary);
+      cursor: default;
+      user-select: none;
+      -webkit-user-select: none;
+
+      [data-placement='block'] > & {
+        max-inline-size: none;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      [data-disabled] & {
+        color: inherit;
+      }
     }
   }
 }
