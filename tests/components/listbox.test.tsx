@@ -265,4 +265,66 @@ describe.each(designs)('Listbox in $id', (design) => {
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => onOpenChange.mock.calls.length).toBe(1);
   });
+
+  test('goes back to no choice with the form, when the app holds the value and says so', async () => {
+    const onValueChange = vi.fn();
+    function Controlled(): React.ReactElement {
+      const [value, setValue] = React.useState<string | null>(null);
+      return (
+        <form>
+          <Listbox
+            aria-label="Ship"
+            items={ships}
+            value={value}
+            defaultValue={null}
+            onValueChange={(next) => {
+              onValueChange(next);
+              setValue(next);
+            }}
+          />
+          <Button type="reset">Again</Button>
+        </form>
+      );
+    }
+    const screen = await renderIn(design, <Controlled />);
+    await userEvent.click(option('Aurora'));
+    await expect.poll(chosen).toEqual(['Aurora']);
+    await screen.getByRole('button', { name: 'Again' }).click();
+    await expect.poll(chosen).toEqual([]);
+    expect(onValueChange.mock.calls).toEqual([['a'], [null]]);
+  });
+
+  test('keeps the keys when its options go away and come back', async () => {
+    let fill: (items: typeof ships) => void = () => undefined;
+    function Late(): React.ReactElement {
+      const [items, setItems] = React.useState(ships);
+      fill = setItems;
+      return (
+        <>
+          <Listbox aria-label="Ship" items={items} />
+          <Button>Next</Button>
+        </>
+      );
+    }
+    await renderIn(design, <Late />);
+    await pressTab();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect.poll(focused).toBe('Borealis');
+    fill([]);
+    // The list itself has the focus now, or nothing has it in a design that does not show an empty one.
+    await expect.poll(() => slots('option').length).toBe(0);
+    fill(ships);
+    await expect.poll(focused).toBe('Borealis');
+    await userEvent.keyboard('{ArrowUp}');
+    await expect.poll(focused).toBe('Aurora');
+    // Who went on meanwhile stays there.
+    fill([]);
+    await expect.poll(() => slots('option').length).toBe(0);
+    const next = page.getByRole('button', { name: 'Next' });
+    next.element().focus();
+    fill(ships);
+    await expect.poll(() => slots('option').length).toBe(5);
+    await settle();
+    await expect.element(next).toHaveFocus();
+  });
 });

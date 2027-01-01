@@ -59,8 +59,11 @@ export interface ListboxOneProps<Value extends string = string> extends ListboxC
   multiple?: false;
   value?: Value | null;
   defaultValue?: Value | null;
-  /** The arrow keys choose too, as in a group of radio buttons. */
-  onValueChange?: (value: Value) => void;
+  /**
+   * The arrow keys choose too, as in a group of radio buttons. It is `null` only after a reset of the form, when
+   * `defaultValue` is `null`.
+   */
+  onValueChange?: (value: Value | null) => void;
 }
 
 export interface ListboxSeveralProps<Value extends string = string> extends ListboxCommonProps<Value> {
@@ -142,7 +145,7 @@ export function Listbox<Value extends string = string>({
     none,
     (next) => {
       if (multiple) (onValueChange as ListboxSeveralProps<Value>['onValueChange'])?.([...next]);
-      else if (next[0] !== undefined) (onValueChange as ListboxOneProps<Value>['onValueChange'])?.(next[0]);
+      else (onValueChange as ListboxOneProps<Value>['onValueChange'])?.(next[0] ?? null);
     },
   );
   useFormReset(root, () => {
