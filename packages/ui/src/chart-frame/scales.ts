@@ -124,10 +124,14 @@ export function makeScale(axis: ChartAxis, { size, reversed, room, locale, timeZ
   const scale = scaleLinear().domain([low, high]);
   if (!axis.exact) scale.nice(count);
   const [before, after] = axis.pad ?? [0, 0];
-  // In a chart that is too small for the words, the marks are more important.
-  if (before + after > 0 && before + after < size / 2) {
-    const pixel = (high - low) / (size - before - after);
+  // Keep at least a quarter of the plot for the marks, even with numbers at both ends.
+  if (before + after > 0 && before + after < size * 0.75) {
     const [start = low, end = high] = scale.domain();
+    const pixel = Math.max(
+      (high - low) / (size - before - after),
+      (end - low) / (size - before),
+      (high - start) / (size - after),
+    );
     scale.domain([Math.min(start, low - pixel * before), Math.max(end, high + pixel * after)]);
   }
   const [min = 0, max = 1] = scale.domain();

@@ -94,6 +94,64 @@ describe.each(designs)('numbers at the bars in $id', (design) => {
     }
   });
 
+  test.each([
+    ['horizontal', 'ltr'],
+    ['horizontal', 'rtl'],
+    ['vertical', 'ltr'],
+    ['vertical', 'rtl'],
+  ] as const)(
+    'keeps formatted values at both axis ends in the plot on a phone, %s %s',
+    async (orientation, direction) => {
+      await renderIn(
+        design,
+        <div style={{ width: 390 }}>
+          <BarChart
+            label="Balance"
+            title="Route"
+            names={['Norvik', 'Skarholm']}
+            series={[{ id: 'a', label: 'A', values: [10_000, -10_000] }]}
+            showValues
+            orientation={orientation}
+            min={-10_000}
+            max={10_000}
+            format={{ style: 'currency', currency: 'USD' }}
+          />
+        </div>,
+        { direction },
+      );
+      await settleSize();
+      const plot = slot('chart-plot').getBoundingClientRect();
+      const values = slots('bar-chart-value');
+      expect(values.map((value) => value.textContent)).toEqual(['US$10,000.00', '-US$10,000.00']);
+      const outside = values.map((value) => {
+        expect(value.checkVisibility({ visibilityProperty: true })).toBe(true);
+        const box = value.getBoundingClientRect();
+        return Math.max(plot.left - box.left, box.right - plot.right, plot.top - box.top, box.bottom - plot.bottom);
+      });
+      expect(outside.map((value) => Math.max(0, value))).toEqual([0, 0]);
+    },
+  );
+
+  test('omits a number that cannot fit beside its bar, but keeps it in the tooltip', async () => {
+    await renderIn(
+      design,
+      <Chart
+        showValues
+        orientation="horizontal"
+        series={[{ id: 'a', label: 'A', values: [10_000, -10_000] }]}
+        format={{ minimumFractionDigits: 40 }}
+      />,
+    );
+    slot('chart').parentElement!.style.width = '390px';
+    await settleSize();
+    expect(
+      slots('bar-chart-value').filter((value) => value.checkVisibility({ visibilityProperty: true })),
+    ).toHaveLength(0);
+    slot('chart-plot').focus();
+    await userEvent.keyboard('{Home}');
+    expect(slot('chart-tooltip-value').textContent).toBe(`10,000.${'0'.repeat(40)}`);
+  });
+
   test('go when the bars are too thin for them', async () => {
     const names = Array.from({ length: 24 }, (_, index) => `Route ${index}`);
     await renderIn(

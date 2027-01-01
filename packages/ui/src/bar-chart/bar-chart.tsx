@@ -70,7 +70,9 @@ export function BarChart({
     const limits = (thresholds ?? []).map(({ value }) => value);
     const [low, high] = extentOf(...ends, limits, [0]) ?? [0, 1];
     const [least, most] = [Math.min(0, min ?? low), Math.max(0, max ?? high)];
-    const room = hasWords ? (isLying ? words.width : words.height) : 0;
+    const length = isLying ? words.width : words.height;
+    // The plot uses whole pixels, but the bars and their words can end between pixels.
+    const room = hasWords && length > 0 ? Math.ceil(length) + 1 : 0;
     return { type: 'number', min: least, max: most, format, pad: [least < 0 ? room : 0, most > 0 ? room : 0] };
   };
   return (
@@ -134,8 +136,9 @@ function MeasureValues({
     const values = ref.current?.parentElement?.querySelectorAll<HTMLElement>('[data-slot="bar-chart-value"]') ?? [];
     let { width, height } = noRoom;
     for (const value of values) {
-      width = Math.max(width, value.offsetWidth);
-      height = Math.max(height, value.offsetHeight);
+      const box = value.getBoundingClientRect();
+      width = Math.max(width, box.width);
+      height = Math.max(height, box.height);
     }
     onMeasure((before) =>
       width > before.width || height > before.height
@@ -204,6 +207,13 @@ function Bars({
             : { left: side, top: near, width: width - gap, height: length },
         );
         const isWhole = isInPlot(plot, isLying ? end : 0, isLying ? 0 : end);
+        const towardStart = isLying ? value < 0 !== plot.mirrored : value >= 0;
+        const [before, after] = isLying
+          ? [box.left, plot.width - box.left - box.width]
+          : [box.top, plot.height - box.top - box.height];
+        const free = towardStart ? before : after;
+        const wordLength = (isLying ? words?.width : words?.height) ?? 0;
+        const fits = wordLength > 0 && free >= wordLength + 0.5;
         const isCovered = above.some((list) => (value < 0 ? (list[index] ?? 0) < 0 : (list[index] ?? 0) > 0));
         return (
           <span
@@ -218,7 +228,8 @@ function Bars({
             style={boxStyle(plot, box)}
           >
             {hasRoom && isWhole ? (
-              <span data-slot="bar-chart-value">
+              // Keep its size available for measurement even when the chart cannot show it.
+              <span data-slot="bar-chart-value" style={fits ? undefined : { visibility: 'hidden' }}>
                 <FormattedNumber value={value} format={format} />
               </span>
             ) : null}
