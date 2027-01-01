@@ -1207,7 +1207,8 @@
           "search",
           "area",
           "number",
-          "tags"
+          "tags",
+          "code"
         ]
       },
       "optional": [
@@ -1882,10 +1883,21 @@
     {
       "name": "otp-field",
       "slots": [
-        "otp-field"
+        "otp-field",
+        "otp-field-input",
+        "otp-field-separator"
       ],
-      "axes": {},
-      "states": []
+      "axes": {
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ]
+      },
+      "states": [
+        "complete"
+      ]
     },
     {
       "name": "pagination",
@@ -1966,10 +1978,22 @@
     {
       "name": "password-field",
       "slots": [
-        "password-field"
+        "password-field",
+        "password-field-toggle",
+        "password-field-toggle-icon",
+        "password-field-toggle-word",
+        "password-field-hint",
+        "password-field-rules",
+        "password-field-rule"
       ],
       "axes": {},
-      "states": []
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "disabled",
+        "complete"
+      ]
     },
     {
       "name": "pie-chart",
@@ -2270,10 +2294,17 @@
     {
       "name": "secret-field",
       "slots": [
-        "secret-field"
+        "secret-field",
+        "secret-field-error"
       ],
       "axes": {},
-      "states": []
+      "states": [],
+      "attributes": {
+        "revealed": []
+      },
+      "optional": [
+        "revealed"
+      ]
     },
     {
       "name": "segmented-control",

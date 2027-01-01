@@ -22,8 +22,8 @@ export interface FieldFrameOptions {
 }
 
 export interface FieldFrameProps extends FieldFrameOptions {
-  /** `tags` grows with what is chosen in it. */
-  kind: 'area' | 'number' | 'search' | 'tags' | 'text';
+  /** `tags` grows with what is chosen in it. `code` is a box for one character. */
+  kind: 'area' | 'code' | 'number' | 'search' | 'tags' | 'text';
   /** A press next to the text gives it the focus. */
   input: HTMLElement | null;
   children: React.ReactNode;

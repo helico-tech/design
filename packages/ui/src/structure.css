@@ -430,6 +430,61 @@
     white-space: nowrap;
   }
 
+  [data-slot='password-field'],
+  [data-slot='secret-field'] {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  [data-slot='password-field-toggle'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-slot='password-field-toggle-icon'] {
+    display: inline-flex;
+  }
+
+  /* The icon stays beside the first line of the words. */
+  [data-slot='password-field-hint'],
+  [data-slot='password-field-rule'],
+  [data-slot='secret-field-error'] {
+    display: flex;
+    align-items: baseline;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='password-field-rules'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* No wider than its boxes, so that it stands where the other fields start. They give way on a phone. */
+  [data-slot='otp-field'] {
+    display: flex;
+    align-items: center;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+
+    > [data-slot='field-frame'] {
+      flex: 0 1 auto;
+      inline-size: var(--ui-control-lg);
+    }
+  }
+
+  [data-slot='otp-field-input'] {
+    inline-size: 100%;
+    block-size: 100%;
+    text-align: center;
+  }
+
   /*
    * A `Select` with a name has an input for the form that nobody sees, and a label can be there for screen readers only. They
    * stay here, or they make the whole page wider.
