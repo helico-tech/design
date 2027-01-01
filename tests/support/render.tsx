@@ -1,5 +1,7 @@
 import { type DesignDefinition, DesignProvider, type DesignProviderProps } from '@helico-tech/ui';
+import { useEffect } from 'react';
 import type * as React from 'react';
+import { hydrateRoot, type Root } from 'react-dom/client';
 import { vi } from 'vitest';
 import { type Locator, server, userEvent } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
@@ -108,6 +110,23 @@ export const settle = (milliseconds = 100): Promise<void> =>
   new Promise((resolve) => {
     setTimeout(resolve, milliseconds);
   });
+
+function Started({ onStart, children }: { onStart: () => void; children: React.ReactNode }): React.ReactNode {
+  useEffect(onStart, [onStart]);
+  return children;
+}
+
+/**
+ * Lets React take over the HTML of a server, and waits until it has. Good HTML looks the same before and after, so on a
+ * busy computer a test that waits for a fixed time can be done before React has begun, and has then proved nothing.
+ */
+export async function hydrate(container: Element, tree: React.ReactNode): Promise<Root> {
+  let root: Root;
+  await new Promise<void>((resolve) => {
+    root = hydrateRoot(container, <Started onStart={resolve}>{tree}</Started>);
+  });
+  return root!;
+}
 
 const nextFrame = (): Promise<void> =>
   new Promise((resolve) => {

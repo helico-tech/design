@@ -44,12 +44,13 @@ jobs:
       - run: pnpm ci:code
       # Before a push a Mac runs everything in Chromium and Firefox with `pnpm run ci`, and WebKit in Docker with
       # `pnpm webkit`. This machine has two processors and private minutes, so it runs only WebKit again: every component
-      # test, and every page and task of the apps. Not the 1000 tests that open the page of one component. "Run workflow" on
-      # GitHub does it all. Do that before a release.
+      # test, and every page and task of the apps. Not the 1000 tests that open the page of one component, and not in
+      # Lampblack, Pebblework and Switchyard, which the Mac has done before the push: the owner decided this, because all six
+      # take more than an hour. "Run workflow" on GitHub does it all. Do that before a release.
       - if: github.event_name != 'workflow_dispatch'
-        run: pnpm test --project tools --project 'components (webkit)'
+        run: pnpm test --project tools --project 'components (webkit)' -t '^(?!.*\b(lampblack|pebblework|switchyard)\b)'
       - if: github.event_name != 'workflow_dispatch'
-        run: pnpm e2e --project webkit --grep-invert ' kit [a-z-]+(,| does)|the kit page of|people can see|shows by itself'
+        run: pnpm e2e --project webkit --grep-invert ' kit [a-z-]+(,| does)|the kit page of|people can see|shows by itself|(lampblack|pebblework|switchyard)[ :]'
       - if: github.event_name == 'workflow_dispatch'
         run: pnpm test
       - if: github.event_name == 'workflow_dispatch'
