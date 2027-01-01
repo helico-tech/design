@@ -325,22 +325,23 @@ const questionNames = ['range', 'from', 'to', 'filter'] as const;
 
 // ---- The board ---------------------------------------------------------------------------------------------------------
 
+/** On a screen of 1080 px people see the first three rows of panels: the charts on top are wide, and need less height. */
 const startLayout: readonly PanelPlace[] = [
-  { id: 'main', column: 0, row: 0, width: 7, height: 4 },
-  { id: 'delays', column: 7, row: 0, width: 5, height: 4 },
-  { id: 'watch-1', column: 0, row: 4, width: 3, height: 2 },
-  { id: 'watch-2', column: 3, row: 4, width: 3, height: 2 },
-  { id: 'watch-3', column: 6, row: 4, width: 3, height: 2 },
-  { id: 'watch-4', column: 9, row: 4, width: 3, height: 2 },
-  { id: 'reasons', column: 0, row: 6, width: 4, height: 4 },
-  { id: 'crossings', column: 4, row: 6, width: 4, height: 4 },
-  { id: 'routes', column: 8, row: 6, width: 4, height: 7 },
-  { id: 'channels', column: 0, row: 10, width: 5, height: 3 },
-  { id: 'offices', column: 5, row: 10, width: 3, height: 3 },
-  { id: 'rush', column: 0, row: 13, width: 7, height: 4 },
-  { id: 'kinds', column: 7, row: 13, width: 5, height: 4 },
-  { id: 'funnel', column: 0, row: 17, width: 5, height: 5 },
-  { id: 'back', column: 5, row: 17, width: 7, height: 5 },
+  { id: 'main', column: 0, row: 0, width: 7, height: 3 },
+  { id: 'delays', column: 7, row: 0, width: 5, height: 3 },
+  { id: 'watch-1', column: 0, row: 3, width: 3, height: 2 },
+  { id: 'watch-2', column: 3, row: 3, width: 3, height: 2 },
+  { id: 'watch-3', column: 6, row: 3, width: 3, height: 2 },
+  { id: 'watch-4', column: 9, row: 3, width: 3, height: 2 },
+  { id: 'reasons', column: 0, row: 5, width: 4, height: 4 },
+  { id: 'crossings', column: 4, row: 5, width: 4, height: 4 },
+  { id: 'routes', column: 8, row: 5, width: 4, height: 7 },
+  { id: 'channels', column: 0, row: 9, width: 5, height: 3 },
+  { id: 'offices', column: 5, row: 9, width: 3, height: 3 },
+  { id: 'rush', column: 0, row: 12, width: 7, height: 4 },
+  { id: 'kinds', column: 7, row: 12, width: 5, height: 4 },
+  { id: 'funnel', column: 0, row: 16, width: 5, height: 5 },
+  { id: 'back', column: 5, row: 16, width: 7, height: 5 },
 ];
 
 const clocks = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, '0'));

@@ -141,18 +141,19 @@ test.describe('the numbers', () => {
     await expect(chart(page, 'Ticket sales per day')).toBeVisible();
   });
 
-  test('at 1920 by 1080 at least eight panels are on the screen, and only a part of the app scrolls', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    await open(page, '/analytics', { design });
-    // With their name and something of what is in them.
-    const seen = await page
-      .locator('[data-slot="panel"]')
-      .evaluateAll((panels) => panels.filter((panel) => panel.getBoundingClientRect().top < innerHeight - 80).length);
-    expect(seen).toBeGreaterThanOrEqual(8);
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(1080);
-  });
+  for (const one of designs)
+    test(`at 1920 by 1080 at least eight panels are on the screen in ${one}, and only a part of the app scrolls`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await open(page, '/analytics', { design: one });
+      // With their name and something of what is in them.
+      const seen = await page
+        .locator('[data-slot="panel"]')
+        .evaluateAll((panels) => panels.filter((panel) => panel.getBoundingClientRect().top < innerHeight - 80).length);
+      expect(seen).toBeGreaterThanOrEqual(8);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(1080);
+    });
 
   test('on a phone all panels are below each other', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
