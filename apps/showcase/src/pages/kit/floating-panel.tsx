@@ -1,6 +1,7 @@
 import { Button, FloatingPanel, Text, type FloatingPanelProps } from '@helico-tech/ui';
 import * as React from 'react';
 import { Panel } from '../../kit/matrix';
+import { PressOnce } from '../../kit/press';
 import { Scene } from '../../kit/scene';
 
 function Example({
@@ -43,6 +44,7 @@ export default function FloatingPanelKit(): React.ReactElement {
       <Scene id="floating-panel/window" height={320} />
       <Scene id="floating-panel/element" height={320} width={390} />
       <Scene id="floating-panel/selection" height={320} />
+      <Scene id="floating-panel/minimized" height={320} width={390} />
     </>
   );
 }
@@ -51,4 +53,9 @@ export const scenes = {
   window: () => <Example defaultOpen />,
   element: () => <Example defaultOpen anchor="element" size="sm" />,
   selection: () => <Example defaultOpen anchor="selection" size="lg" />,
+  minimized: () => (
+    <PressOnce name="Minimize panel">
+      <Example defaultOpen size="sm" />
+    </PressOnce>
+  ),
 };

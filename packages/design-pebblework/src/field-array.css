@@ -49,12 +49,13 @@
       }
     }
 
+    /* On its way. Its words stay as clear as before: people read which one they hold. */
+    [data-slot='sortable-list-item'][data-dragging] [data-slot='field-array-name'] {
+      color: var(--ui-color-accent-text);
+    }
+
     [data-slot='field-array-row'] {
       gap: 12px;
-
-      [data-dragging] > [data-slot='sortable-list-content'] > & {
-        opacity: 0.6;
-      }
     }
 
     /* On a phone the button to remove it goes below the fields. */

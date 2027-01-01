@@ -68,10 +68,6 @@
 
     [data-slot='field-array-row'] {
       gap: var(--ui-space-md);
-
-      [data-dragging] > [data-slot='sortable-list-content'] > & {
-        opacity: 0.6;
-      }
     }
 
     /* On a phone the button to remove it goes below the fields. */

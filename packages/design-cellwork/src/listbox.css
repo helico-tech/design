@@ -84,12 +84,9 @@
         }
 
         > [data-slot='listbox-search'] ~ [data-slot='option-list'] {
-          padding-block: calc(var(--cw-half) / 2 - 1px);
+          /* With the line above it, a whole half line. */
+          padding-block: calc(var(--cw-half) / 2 - 1px) calc(var(--cw-half) / 2);
         }
-      }
-
-      &:has(> [data-slot='listbox'] > [data-slot='listbox-footer']) {
-        padding-block-end: 0;
       }
     }
 

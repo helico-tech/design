@@ -58,6 +58,10 @@ export default function ErrorSummaryKit(): React.ReactElement {
             <ErrorSummary errors={errors.slice(0, 1)} />
           </ForceLook>
         </Specimen>
+        {/* In an app only a submit brings the focus to it. Here Tab does too, to see the real ring. */}
+        <Specimen width={width}>
+          <ErrorSummary errors={errors.slice(0, 1)} title="Tab brings you here" tabIndex={0} />
+        </Specimen>
       </Panel>
       <Panel title="On the way">
         <Scene id="error-summary/sent" height={720} />

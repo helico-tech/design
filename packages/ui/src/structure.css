@@ -282,6 +282,11 @@
     overflow-wrap: anywhere;
   }
 
+  /* A name that only a screen reader gets stays inside its step, or a page with a table scrolls sideways. */
+  [data-slot='steps-step'] {
+    position: relative;
+  }
+
   [data-slot='steps-summary'] {
     display: none;
   }
@@ -365,6 +370,20 @@
 
     [data-slot='steps-summary'] {
       display: block;
+    }
+
+    /* Only the numbers show, so they stay in one row. The lines between them give up their room first. */
+    [data-slot='steps']:not([data-orientation='vertical'], [data-layout='list']) > [data-slot='steps-list'] {
+      flex-wrap: nowrap;
+
+      /* More than one row can hold: without lines, or one would end in nothing. */
+      &:has(> :nth-child(9)) {
+        flex-wrap: wrap;
+
+        > [data-slot='steps-item']::after {
+          display: none;
+        }
+      }
     }
 
     [data-slot='nav-rail'] {
@@ -715,7 +734,8 @@
   /* On a phone the words may not take the room of what people type. */
   [data-slot='input-group-text'] {
     flex: 0 1 auto;
-    min-inline-size: 0;
+    /* One sign, such as that of a currency, never gives up its room. With air of its own a design adds that. */
+    min-inline-size: min(1em, 100%);
     max-inline-size: 50%;
     overflow: hidden;
     text-overflow: ellipsis;

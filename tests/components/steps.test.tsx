@@ -64,4 +64,16 @@ describe.each(designs)('Steps in $id', (design) => {
     await screen.rerender(view('travelers'));
     await expect.element(screen.getByRole('button', { name: 'Travelers' })).toHaveAttribute('aria-current', 'step');
   });
+
+  test('wraps many steps on a phone without lines that lead nowhere', async () => {
+    await page.viewport(320, 700);
+    const many = Array.from({ length: 14 }, (_, index) => ({ id: `${index}`, label: `Step ${index}` }));
+    await renderIn(design, <Steps steps={many} defaultCurrent="0" />);
+    const items = [...document.querySelectorAll('[data-slot="steps-item"]')];
+    expect(new Set(items.map((one) => one.getBoundingClientRect().top)).size).toBeGreaterThan(1);
+    if (design.id !== 'plain') {
+      for (const item of items) expect(getComputedStyle(item, '::after').display).toBe('none');
+    }
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
+  });
 });

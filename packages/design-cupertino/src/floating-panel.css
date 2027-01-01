@@ -36,7 +36,8 @@
     }
 
     [data-slot='floating-panel-header'] {
-      gap: 2px;
+      /* From middle to middle the small buttons stand 24 px apart. */
+      gap: 4px;
       min-block-size: 28px;
       padding: 2px 4px;
       border-block-end: 1px solid var(--ui-color-separator);

@@ -35,6 +35,11 @@
         margin-inline-end: -1.5px;
       }
 
+      /* Small drawings, each with 24 px to press. */
+      &[data-placement='inline'] [data-slot='icon-button'] {
+        min-inline-size: 24px;
+      }
+
       /* A strip along the well, for what people do with the words in it. */
       &[data-placement='block'] {
         gap: 6px;
@@ -69,8 +74,6 @@
     }
 
     [data-slot='input-group-text'] {
-      /* As wide as its words while there is room, or a sign such as that of a currency is cut off. */
-      min-inline-size: min(1em, 100%);
       color: var(--ui-color-text-secondary);
       cursor: default;
       user-select: none;

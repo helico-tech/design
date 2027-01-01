@@ -65,6 +65,7 @@ function track(
   );
 }
 
+/** Links to the headings of a long page, with a mark at the one that people read. */
 export function TableOfContents({
   items,
   content,

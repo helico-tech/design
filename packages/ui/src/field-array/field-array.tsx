@@ -39,6 +39,7 @@ export interface FieldArrayProps<Item extends FieldArrayItem> extends Omit<React
   renderItem: (item: Item, index: number) => React.ReactNode;
 }
 
+/** A group of fields that people repeat, such as one for each traveler: they add, remove and move them. */
 export function FieldArray<Item extends FieldArrayItem>({
   items,
   label,

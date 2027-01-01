@@ -106,7 +106,7 @@ export function OverflowList<Item>({
     },
   });
   const button = (
-    <li role="presentation" data-slot="overflow-list-more" data-offstage="">
+    <li data-slot="overflow-list-more" data-offstage="">
       <Popover
         aria-label={countLabel}
         open={open && count > 0}

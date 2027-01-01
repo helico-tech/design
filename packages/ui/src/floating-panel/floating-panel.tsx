@@ -29,7 +29,7 @@ export interface FloatingPanelProps extends Omit<React.ComponentProps<'div'>, 't
   onPositionChange?: (position: FloatingPanelPosition) => void;
   resizable?: boolean;
   minimizable?: boolean;
-  anchor?: (typeof floatingPanelSpec.axes.anchor)[number];
+  anchor?: (typeof floatingPanelSpec.attributes.anchor)[number];
   /** An element to follow, or the selected object with `anchor="selection"`. Without it, selection follows selected text. */
   anchorRef?: React.RefObject<HTMLElement | null>;
   size?: (typeof floatingPanelSpec.axes.size)[number];

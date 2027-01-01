@@ -367,6 +367,15 @@ export function Listbox<Value extends string = string>({
   );
 }
 
+/** How far the chosen option is out of sight, from the middle of the list. 0 when all of it is in sight. */
+function wayToChosen(list: HTMLElement): number {
+  const option = list.querySelector('[data-slot="option"][aria-selected="true"]');
+  if (!option) return 0;
+  const box = list.getBoundingClientRect();
+  const own = option.getBoundingClientRect();
+  return own.top >= box.top && own.bottom <= box.bottom ? 0 : own.top - box.top - (box.height - own.height) / 2;
+}
+
 /**
  * Brings the chosen option in sight without a scroll of the page, and keeps it there while the real heights of the lines
  * above it come in. Until people scroll themselves.
@@ -378,20 +387,23 @@ function useChosenInView(list: HTMLElement | null, wanted: boolean): void {
     const touch = (): void => {
       wasTouched.current = true;
     };
+    // A screen reader scrolls without any of the other events. What this does itself leaves the option in sight.
+    const scroll = (): void => {
+      if (wayToChosen(list) !== 0) touch();
+    };
     const events = ['pointerdown', 'touchstart', 'wheel'];
     for (const event of events) list.addEventListener(event, touch, { passive: true });
+    // Before the list draws its new lines, and goes back to the option.
+    list.addEventListener('scroll', scroll, { passive: true, capture: true });
     return () => {
       for (const event of events) list.removeEventListener(event, touch);
+      list.removeEventListener('scroll', scroll, { capture: true });
     };
   }, [list]);
   React.useLayoutEffect(() => {
-    if (!wanted || wasTouched.current) return;
-    const option = list?.querySelector('[data-slot="option"][aria-selected="true"]');
-    if (!list || !option) return;
-    const box = list.getBoundingClientRect();
-    const own = option.getBoundingClientRect();
-    if (own.top >= box.top && own.bottom <= box.bottom) return;
-    list.scrollBy({ top: own.top - box.top - (box.height - own.height) / 2, behavior: 'instant' });
+    if (!wanted || wasTouched.current || !list) return;
+    const top = wayToChosen(list);
+    if (top !== 0) list.scrollBy({ top, behavior: 'instant' });
   });
 }
 

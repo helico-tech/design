@@ -79,6 +79,7 @@
     }
 
     [data-slot='input-group-text'] {
+      min-inline-size: calc(var(--_inset) + 1em);
       padding-inline: var(--_inset) 0;
       color: var(--ui-color-text-secondary);
 

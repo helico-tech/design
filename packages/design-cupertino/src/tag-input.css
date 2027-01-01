@@ -10,7 +10,7 @@
     [data-slot='tag-input'] [data-slot='combobox-chip'] {
       &[data-invalid]:not(:focus, [data-marked]) {
         background: var(--ui-color-danger-tint);
-        color: var(--ui-color-danger-text);
+        color: var(--cup-danger-face-text);
 
         > [data-slot='combobox-chip-remove'] {
           color: inherit;
