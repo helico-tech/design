@@ -119,6 +119,14 @@
       "states": []
     },
     {
+      "name": "autocomplete",
+      "slots": [
+        "autocomplete"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "avatar",
       "slots": [
         "avatar",
@@ -1096,6 +1104,14 @@
       ]
     },
     {
+      "name": "error-summary",
+      "slots": [
+        "error-summary"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "facet-list",
       "slots": [
         "facet-list",
@@ -1529,6 +1545,30 @@
       ]
     },
     {
+      "name": "inline-edit",
+      "slots": [
+        "inline-edit"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
+      "name": "input-group",
+      "slots": [
+        "input-group-addon",
+        "input-group-text"
+      ],
+      "axes": {
+        "placement": [
+          "inline",
+          "block"
+        ]
+      },
+      "states": [
+        "disabled"
+      ]
+    },
+    {
       "name": "item",
       "structural": [
         "item-group-list",
@@ -1707,6 +1747,14 @@
       ]
     },
     {
+      "name": "listbox",
+      "slots": [
+        "listbox"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "menu",
       "structural": [
         "menu-item-key"
@@ -1832,6 +1880,14 @@
       ]
     },
     {
+      "name": "otp-field",
+      "slots": [
+        "otp-field"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "pagination",
       "structural": [
         "pagination-list"
@@ -1906,6 +1962,14 @@
         "editable",
         "narrow"
       ]
+    },
+    {
+      "name": "password-field",
+      "slots": [
+        "password-field"
+      ],
+      "axes": {},
+      "states": []
     },
     {
       "name": "pie-chart",
@@ -2202,6 +2266,14 @@
         "overflow-y-start",
         "overflow-y-end"
       ]
+    },
+    {
+      "name": "secret-field",
+      "slots": [
+        "secret-field"
+      ],
+      "axes": {},
+      "states": []
     },
     {
       "name": "segmented-control",
@@ -3018,6 +3090,14 @@
       "optional": [
         "color"
       ]
+    },
+    {
+      "name": "tag-input",
+      "slots": [
+        "tag-input"
+      ],
+      "axes": {},
+      "states": []
     },
     {
       "name": "text",

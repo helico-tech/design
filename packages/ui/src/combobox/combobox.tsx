@@ -12,6 +12,7 @@ import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
 import { FieldContext } from '../field/field-context';
 import { FieldFrame, type FieldFrameOptions } from '../field-frame/field-frame';
+import { useDescribedBy } from '../field-frame/input-group-context';
 import { Icon } from '../icons/icon';
 import { layerProps } from '../layer/layer';
 import {
@@ -149,6 +150,7 @@ export function Combobox<Value extends string = string>({
   className,
   style,
   'data-look': look,
+  'aria-describedby': ownDescribedBy,
   defaultOpen,
   onOpenChange,
   onKeyDown,
@@ -157,6 +159,7 @@ export function Combobox<Value extends string = string>({
 }: ComboboxProps<Value>): React.ReactElement {
   const { portal, strings } = useDesign();
   const field = React.useContext(FieldContext);
+  const describedBy = useDescribedBy(ownDescribedBy);
   const controlSize = useControlSize(size);
   const disabled = useDisabled(ownDisabled || field?.disabled);
   const [input, setInput] = React.useState<HTMLInputElement | null>(null);
@@ -307,6 +310,7 @@ export function Combobox<Value extends string = string>({
             // Beside tags there is no room for it, and nobody asks any more what to choose.
             placeholder={multiple && selected.length > 0 ? undefined : placeholder}
             aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
             onKeyDown={(event) => {
               onKeyDown?.(event);
               // Base UI empties a closed field with Escape, and all tags with it. That key closes things, and nobody

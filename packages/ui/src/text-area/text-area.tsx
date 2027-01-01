@@ -7,6 +7,7 @@ import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
 import { FieldContext } from '../field/field-context';
 import { FieldFrame, type FieldFrameOptions } from '../field-frame/field-frame';
+import { useDescribedBy } from '../field-frame/input-group-context';
 
 export interface TextAreaProps
   extends
@@ -48,7 +49,7 @@ export function TextArea({
   style,
   ref,
   'data-look': look,
-  'aria-describedby': describedBy,
+  'aria-describedby': ownDescribedBy,
   ...props
 }: TextAreaProps): React.ReactElement {
   const { strings } = useDesign();
@@ -56,6 +57,7 @@ export function TextArea({
   const [input, setInput] = React.useState<HTMLTextAreaElement | null>(null);
   const [typed, setTyped] = React.useState(defaultValue);
   const countId = React.useId();
+  const describedBy = useDescribedBy(ownDescribedBy, showCount && countId);
   const blocked = useDisabled(disabled || field?.disabled);
   useFormReset(input, () => setTyped(defaultValue));
 
@@ -100,7 +102,7 @@ export function TextArea({
         required={required ?? field?.required}
         maxLength={maxLength}
         aria-invalid={invalid || undefined}
-        aria-describedby={[describedBy, showCount ? countId : undefined].filter(Boolean).join(' ') || undefined}
+        aria-describedby={describedBy}
         value={value}
         defaultValue={value === undefined ? defaultValue : undefined}
         onValueChange={(next) => {

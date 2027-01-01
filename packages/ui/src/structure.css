@@ -398,6 +398,38 @@
     block-size: var(--ui-icon-md);
   }
 
+  [data-slot='input-group-addon'] {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-inline-size: 0;
+
+    &[data-placement='block'] {
+      flex: 1 0 100%;
+      inline-size: 100%;
+    }
+
+    /* As wide as its words, and not as the group. */
+    > [data-slot='select-trigger'] {
+      inline-size: auto;
+    }
+  }
+
+  [data-slot='field-frame']:has(> [data-slot='input-group-addon'][data-placement='block']) {
+    flex-wrap: wrap;
+  }
+
+  /* On a phone the words may not take the room of what people type. */
+  [data-slot='input-group-text'] {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /*
    * A `Select` with a name has an input for the form that nobody sees, and a label can be there for screen readers only. They
    * stay here, or they make the whole page wider.
