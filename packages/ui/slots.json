@@ -1107,10 +1107,16 @@
     {
       "name": "error-summary",
       "slots": [
-        "error-summary"
+        "error-summary",
+        "error-summary-list",
+        "error-summary-item",
+        "error-summary-icon"
       ],
       "axes": {},
-      "states": []
+      "states": [
+        "focus",
+        "complete"
+      ]
     },
     {
       "name": "facet-list",

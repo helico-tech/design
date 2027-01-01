@@ -497,6 +497,24 @@
     overflow-wrap: anywhere;
   }
 
+  /* The place that gets the focus. What people see is the banner in it. */
+  [data-slot='error-summary'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='error-summary-item'] {
+    display: flex;
+    align-items: baseline;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='error-summary-icon'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-slot='error-summary-list'],
   [data-slot='password-field-rules'] {
     display: flex;
     flex-direction: column;
