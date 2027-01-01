@@ -1186,6 +1186,27 @@
       ]
     },
     {
+      "name": "field-array",
+      "slots": [
+        "field-array",
+        "field-array-row",
+        "field-array-fields",
+        "field-array-name",
+        "field-array-remove",
+        "field-array-add"
+      ],
+      "axes": {
+        "layout": [
+          "rows",
+          "cards"
+        ]
+      },
+      "states": [
+        "disabled",
+        "dragging"
+      ]
+    },
+    {
       "name": "field-frame",
       "slots": [
         "field-frame"
@@ -1553,6 +1574,34 @@
         "focus",
         "open"
       ]
+    },
+    {
+      "name": "inspector",
+      "slots": [
+        "inspector",
+        "inspector-title",
+        "inspector-body",
+        "inspector-empty",
+        "inspector-section",
+        "inspector-property",
+        "inspector-mixed"
+      ],
+      "axes": {
+        "density": [
+          "compact",
+          "regular"
+        ],
+        "columns": [
+          "one",
+          "two"
+        ]
+      },
+      "states": [
+        "empty"
+      ],
+      "attributes": {
+        "mixed": []
+      }
     },
     {
       "name": "item",
@@ -2173,6 +2222,25 @@
       "axes": {},
       "states": [
         "empty"
+      ]
+    },
+    {
+      "name": "save-bar",
+      "slots": [
+        "save-bar",
+        "save-bar-actions",
+        "save-bar-message",
+        "save-bar-error"
+      ],
+      "axes": {
+        "placement": [
+          "bottom",
+          "top"
+        ]
+      },
+      "states": [
+        "loading",
+        "complete"
       ]
     },
     {
@@ -2931,6 +2999,37 @@
       },
       "optional": [
         "status"
+      ]
+    },
+    {
+      "name": "steps",
+      "slots": [
+        "steps",
+        "steps-summary",
+        "steps-list",
+        "steps-item",
+        "steps-step",
+        "steps-number",
+        "steps-label"
+      ],
+      "axes": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "layout": [
+          "line",
+          "list",
+          "numbers"
+        ]
+      },
+      "states": [
+        "hover",
+        "focus",
+        "disabled",
+        "complete",
+        "selected",
+        "invalid"
       ]
     },
     {
