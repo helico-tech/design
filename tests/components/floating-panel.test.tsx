@@ -1,10 +1,43 @@
-import { Button, FloatingPanel } from '@helico-tech/ui';
+import { Button, createToastQueue, FloatingPanel, Toaster } from '@helico-tech/ui';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
 import { renderAgainIn, renderIn, settleSize, slot } from '../support/render';
 
 describe.each(designs)('FloatingPanel in $id', (design) => {
+  test('F6 goes from the page through the panels and toasts, then back', async () => {
+    const queue = createToastQueue();
+    const screen = await renderIn(
+      design,
+      <>
+        <Toaster queue={queue} />
+        <Button>Page field</Button>
+        <FloatingPanel title="Cargo" defaultOpen>
+          Manifest
+        </FloatingPanel>
+        <FloatingPanel title="People" defaultOpen>
+          Passenger list
+        </FloatingPanel>
+      </>,
+    );
+    queue('Crossing saved', { duration: 'stay' });
+    await expect.element(screen.getByText('Crossing saved')).toBeVisible();
+    const pageField = screen.getByRole('button', { name: 'Page field' });
+    (pageField.element() as HTMLElement).focus();
+    await userEvent.keyboard('{F6}');
+    await expect.element(screen.getByRole('button', { name: 'Move Cargo' })).toHaveFocus();
+    await userEvent.keyboard('{F6}');
+    await expect.element(screen.getByRole('button', { name: 'Move People' })).toHaveFocus();
+    await userEvent.keyboard('{F6}');
+    expect(slot('toast-viewport')).toBe(document.activeElement);
+    await userEvent.keyboard('{F6}');
+    await expect.element(pageField).toHaveFocus();
+    await userEvent.keyboard('{Shift>}{F6}{/Shift}');
+    expect(slot('toast-viewport')).toBe(document.activeElement);
+    await userEvent.keyboard('{Shift>}{F6}{/Shift}');
+    await expect.element(screen.getByRole('button', { name: 'Move People' })).toHaveFocus();
+  });
+
   test('requests changes without moving a controlled position', async () => {
     await page.viewport(720, 600);
     const change = vi.fn();

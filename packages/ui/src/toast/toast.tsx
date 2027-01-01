@@ -101,7 +101,8 @@ export interface ToasterProps {
 }
 
 /**
- * The place of the messages. F6 brings the keyboard there and back. Put one in the app, inside the `DesignProvider` and not
+ * The place of the messages. F6 brings the keyboard there and back. When floating panels are open, F6 visits them first.
+ * Put one in the app, inside the `DesignProvider` and not
  * in a page: the messages in it go when it goes, without `onClose`.
  */
 export function Toaster({ queue = appQueue, limit = 3 }: ToasterProps): React.ReactElement {

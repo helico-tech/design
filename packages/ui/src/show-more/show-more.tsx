@@ -2,6 +2,8 @@
 
 import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible';
 import * as React from 'react';
+import { tabStops } from '../core/focus';
+import { useControlled } from '../core/use-controlled';
 import { useCssVariables } from '../core/use-css-variables';
 import { useDesign } from '../design/provider';
 
@@ -14,8 +16,8 @@ interface ShowMoreControl extends Omit<React.ComponentProps<'div'>, 'children'> 
 export type ShowMoreProps = ShowMoreControl &
   (
     | {
-        /** The plain text to shorten without breaking its meaning or moving interactive children. */
-        children: string;
+        /** Paragraphs, links or Prose can remain mounted as they are shortened. Find-in-page only expands plain text. */
+        children: React.ReactNode;
         /** Maximum preview height in CSS pixels. */
         maxHeight?: number;
         /** Maximum lines in place of a height. */
@@ -32,7 +34,10 @@ export type ShowMoreProps = ShowMoreControl &
       }
   );
 
-/** A preview followed by a disclosure. A closed remainder is searchable where the browser supports it. */
+// Rich text can also contain native disclosures and app-supplied tab stops.
+const richStops = `${tabStops}, :is(summary, audio[controls], video[controls], iframe, [contenteditable]:not([contenteditable="false"]), [tabindex]):not([tabindex^="-"], [inert], [inert] *)`;
+
+/** A preview followed by a disclosure. A closed plain-text remainder is searchable where the browser supports it. */
 export function ShowMore({
   children,
   maxHeight,
@@ -44,21 +49,70 @@ export function ShowMore({
   ...props
 }: ShowMoreProps): React.ReactElement {
   const { strings } = useDesign();
-  const text = count === undefined;
-  const unit = text ? (lines === undefined ? 'height' : 'lines') : 'items';
-  const items = text ? [] : React.Children.toArray(children);
+  const bySize = count === undefined;
+  const plain = bySize && typeof children === 'string';
+  const rich = bySize && !plain;
+  const [expanded, setExpanded] = useControlled(open, defaultOpen ?? false, onOpenChange);
+  const richId = React.useId();
+  const unit = bySize ? (lines === undefined ? 'height' : 'lines') : 'items';
+  const items = bySize ? [] : React.Children.toArray(children);
   const visible = Math.max(0, Math.floor(count ?? 0));
   const preview = useCssVariables<HTMLDivElement>({
-    '--ui-preview-height': text && lines === undefined ? Math.max(0, maxHeight ?? 96) : null,
+    '--ui-preview-height': bySize && lines === undefined ? Math.max(0, maxHeight ?? 96) : null,
     '--ui-preview-lines': lines === undefined ? null : Math.max(1, Math.floor(lines)),
   });
   const trigger = React.useRef<HTMLButtonElement>(null);
   const sample = React.useRef<HTMLSpanElement>(null);
+  const richContent = React.useRef<HTMLDivElement>(null);
+  const [richClipped, setRichClipped] = React.useState(true);
+  React.useLayoutEffect(() => {
+    const frame = preview.ref.current;
+    const content = richContent.current;
+    if (!rich || !frame || !content) return;
+    // The server can't tell which controls fit. Until the first measurement the preview has no tab stops.
+    content.inert = false;
+    if (expanded) return;
+    const hidden = new Set<HTMLElement>();
+    const measure = (): void => {
+      const bottom = frame.getBoundingClientRect().bottom + 0.5;
+      const clipped = content.getBoundingClientRect().bottom > bottom;
+      setRichClipped(clipped);
+      if (clipped) {
+        for (const part of content.querySelectorAll<HTMLElement>(richStops)) {
+          if (![...part.getClientRects()].some((box) => box.bottom > bottom)) continue;
+          if (part.contains(part.ownerDocument.activeElement)) trigger.current?.focus({ preventScroll: true });
+          part.inert = true;
+          hidden.add(part);
+        }
+      }
+      for (const part of hidden) {
+        if (clipped && part.isConnected && [...part.getClientRects()].some((box) => box.bottom > bottom)) continue;
+        part.inert = false;
+        hidden.delete(part);
+      }
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    observer.observe(content);
+    const mutations = new MutationObserver(measure);
+    mutations.observe(content, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['href', 'tabindex', 'disabled', 'hidden'],
+    });
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+      for (const part of hidden) part.inert = false;
+    };
+  }, [rich, expanded, preview.ref, children, maxHeight, lines]);
   const [cut, setCut] = React.useState<{ source: string; visible: number }>();
   React.useLayoutEffect(() => {
     const element = preview.ref.current;
     const full = sample.current;
-    if (!text || !element || !full || typeof children !== 'string') return;
+    if (!plain || !element || !full || typeof children !== 'string') return;
     const measure = (): void => {
       if (!element.getClientRects().length) return;
       const limit = Number.parseFloat(getComputedStyle(element).maxBlockSize);
@@ -88,22 +142,41 @@ export function ShowMore({
     const observer = new ResizeObserver(measure);
     observer.observe(full);
     return () => observer.disconnect();
-  }, [text, preview.ref, children, maxHeight, lines]);
+  }, [plain, preview.ref, children, maxHeight, lines]);
 
   const limit = cut?.source === children ? cut?.visible : undefined;
   const toggles =
-    text && typeof children === 'string' ? limit === undefined || limit < children.length : items.length > visible;
+    plain && typeof children === 'string'
+      ? limit === undefined || limit < children.length
+      : rich
+        ? richClipped
+        : items.length > visible;
+  const button = toggles ? (
+    <BaseCollapsible.Trigger
+      ref={trigger}
+      data-slot="show-more-trigger"
+      {...(rich ? { 'aria-controls': richId } : {})}
+      onClick={() => trigger.current?.focus({ preventScroll: true })}
+    >
+      <span data-slot="show-more-expand">{strings.expand}</span>
+      <span data-slot="show-more-collapse">{strings.showLess}</span>
+    </BaseCollapsible.Trigger>
+  ) : null;
   return (
     <BaseCollapsible.Root
       {...props}
       data-slot="show-more"
       data-unit={unit}
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange && ((next) => onOpenChange(next))}
+      data-rich={rich ? '' : undefined}
+      open={expanded}
+      onOpenChange={(next) => setExpanded(next)}
     >
-      <div {...preview} data-slot="show-more-preview">
-        {text && typeof children === 'string' ? (
+      <div {...preview} data-slot="show-more-preview" id={rich ? richId : undefined}>
+        {rich ? (
+          <div ref={richContent} inert={!expanded} data-slot="show-more-content">
+            {children}
+          </div>
+        ) : plain && typeof children === 'string' ? (
           <>
             {children.slice(0, limit)}
             <span ref={sample} data-slot="show-more-measure" aria-hidden="true">
@@ -114,20 +187,11 @@ export function ShowMore({
           items.slice(0, visible)
         )}
       </div>
-      {toggles ? (
-        <>
-          <BaseCollapsible.Trigger
-            ref={trigger}
-            data-slot="show-more-trigger"
-            onClick={() => trigger.current?.focus({ preventScroll: true })}
-          >
-            <span data-slot="show-more-expand">{strings.expand}</span>
-            <span data-slot="show-more-collapse">{strings.showLess}</span>
-          </BaseCollapsible.Trigger>
-          <BaseCollapsible.Panel hiddenUntilFound data-slot="show-more-panel">
-            <div data-slot="show-more-content">{text ? children : items.slice(visible)}</div>
-          </BaseCollapsible.Panel>
-        </>
+      {button}
+      {!rich && toggles ? (
+        <BaseCollapsible.Panel hiddenUntilFound data-slot="show-more-panel">
+          <div data-slot="show-more-content">{bySize ? children : items.slice(visible)}</div>
+        </BaseCollapsible.Panel>
       ) : null}
     </BaseCollapsible.Root>
   );

@@ -2302,6 +2302,12 @@
       "states": [
         "loading",
         "complete"
+      ],
+      "attributes": {
+        "standalone": []
+      },
+      "optional": [
+        "standalone"
       ]
     },
     {
@@ -2527,6 +2533,12 @@
       },
       "states": [
         "open"
+      ],
+      "attributes": {
+        "rich": []
+      },
+      "optional": [
+        "rich"
       ]
     },
     {

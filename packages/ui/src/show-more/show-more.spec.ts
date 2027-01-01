@@ -12,5 +12,7 @@ export const showMoreSpec = {
   ],
   axes: { unit: ['height', 'lines', 'items'] },
   states: ['open'],
+  attributes: { rich: [] },
+  optional: ['rich'],
   structural: ['show-more-measure'],
 } as const;

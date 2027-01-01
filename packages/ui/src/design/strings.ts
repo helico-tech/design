@@ -210,6 +210,7 @@ export interface UiStrings {
   panelMinimize: string;
   panelRestore: string;
   saveChanges: string;
+  saveComplete: string;
   saveFailed: string;
   shortcutSheet: string;
   shortcutSearch: string;
@@ -455,6 +456,7 @@ export const englishStrings: UiStrings = {
   panelMinimize: 'Minimize panel',
   panelRestore: 'Restore panel',
   saveChanges: 'Save changes',
+  saveComplete: 'Saved',
   saveFailed: 'Changes were not saved',
   shortcutSheet: 'Keyboard shortcuts',
   shortcutSearch: 'Search shortcuts',

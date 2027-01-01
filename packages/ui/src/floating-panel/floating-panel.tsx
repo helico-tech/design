@@ -3,7 +3,7 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import * as React from 'react';
 import { LayerBoundary } from '../core/boundaries';
-import { tabStops } from '../core/focus';
+import { isPageStop, moveBetweenFocusAreas, pageStop } from '../core/focus-areas';
 import { ScrollPart } from '../core/scroll-part';
 import { useControlled } from '../core/use-controlled';
 import { useOwnElement } from '../core/use-own-element';
@@ -94,7 +94,6 @@ export function FloatingPanel({
   const [box, bind] = useOwnElement<HTMLDivElement>(undefined);
   React.useImperativeHandle(ref, () => box!, [box]);
   const [dock, setDock] = React.useState({ x: place.x, y: place.y });
-  const moveButton = React.useRef<HTMLButtonElement>(null);
   const opener = React.useRef<HTMLButtonElement>(null);
   const previous = React.useRef<HTMLElement | null>(null);
   const grab = React.useRef<{ id: number; x: number; y: number; rect: PanelBox } | null>(null);
@@ -133,33 +132,19 @@ export function FloatingPanel({
   }, [box, open, anchor, anchorRef]);
 
   const restorePage = (): void => {
-    const fallback = [...document.querySelectorAll<HTMLElement>(tabStops)].find(
-      (part) => !part.closest('[data-slot="floating-panel"]') && part.getClientRects().length > 0,
-    );
-    const focus = previous.current?.isConnected
-      ? previous.current
-      : opener.current?.isConnected
-        ? opener.current
-        : fallback;
+    const focus =
+      [previous.current, opener.current].find((item) => item?.isConnected && isPageStop(item)) ??
+      pageStop(box?.ownerDocument ?? document);
     focus?.focus({ preventScroll: true });
   };
-  const pageKey = React.useEffectEvent((event: KeyboardEvent) => {
-    const focus = document.activeElement;
-    if (!box || !open || event.defaultPrevented || event.key !== 'F6' || event.altKey || event.ctrlKey || event.metaKey)
-      return;
-    if (box.contains(focus)) restorePage();
-    else {
-      if (focus?.closest('[data-slot="floating-panel"]')) return;
-      previous.current = focus instanceof HTMLElement && focus !== document.body ? focus : null;
-      moveButton.current?.focus({ preventScroll: true });
-    }
-    event.preventDefault();
-  });
   React.useEffect(() => {
-    const listen = (event: KeyboardEvent): void => pageKey(event);
-    window.addEventListener('keydown', listen);
-    return () => window.removeEventListener('keydown', listen);
-  }, []);
+    if (!box || !open) return;
+    const doc = box.ownerDocument;
+    const listen = (event: KeyboardEvent): void => moveBetweenFocusAreas(event, doc);
+    // Take the turn before Base UI's toast-only F6 listener. Other listeners see defaultPrevented.
+    doc.defaultView?.addEventListener('keydown', listen, true);
+    return () => doc.defaultView?.removeEventListener('keydown', listen, true);
+  }, [box, open]);
 
   // Use layout coordinates even while a design changes the visual transform during opening.
   const layoutBox = (element: HTMLElement): PanelBox => ({
@@ -248,7 +233,6 @@ export function FloatingPanel({
               <BaseDialog.Title data-slot="floating-panel-title">{title}</BaseDialog.Title>
               <button
                 {...handle('move')}
-                ref={moveButton}
                 data-slot="floating-panel-move"
                 aria-label={strings.panelMove.replace('{name}', () => name)}
               >

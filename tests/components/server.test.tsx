@@ -68,6 +68,12 @@ const facts = (
     <Collapsible title="Cargo">Nothing</Collapsible>
     <ShowMore lines={2}>{'Passenger check-in is beside the ticket booth. '.repeat(5)}</ShowMore>
     <ShowMore maxHeight={37}>{'Leave by the north ramp after the bell. '.repeat(6)}</ShowMore>
+    <ShowMore maxHeight={38}>
+      <p>Use the lift by the ticket hall.</p>
+      <p>
+        <a href="#ramp">North ramp</a>
+      </p>
+    </ShowMore>
     <DescriptionList items={[{ label: 'Cars', value: <FormattedNumber value={1234.5} /> }]} />
     <ScrollArea scrolls="both">Short</ScrollArea>
     <Table

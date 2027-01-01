@@ -175,7 +175,15 @@
     overflow: clip;
   }
 
-  [data-slot='show-more']:not([data-unit='items'])[data-open] > [data-slot='show-more-preview'],
+  [data-slot='show-more'][data-rich][data-open] > [data-slot='show-more-preview'] {
+    max-block-size: none;
+  }
+
+  [data-slot='show-more'][data-rich] [data-slot='show-more-content'] {
+    display: flow-root;
+  }
+
+  [data-slot='show-more']:not([data-unit='items'], [data-rich])[data-open] > [data-slot='show-more-preview'],
   [data-slot='show-more-trigger']:not([data-panel-open]) > [data-slot='show-more-collapse'],
   [data-slot='show-more-trigger'][data-panel-open] > [data-slot='show-more-expand'] {
     display: none;
@@ -193,6 +201,18 @@
 
   [data-slot='shortcut-sheet-row'] {
     justify-content: space-between;
+  }
+
+  [data-slot='save-bar'][data-standalone],
+  [data-slot='save-bar']:not([data-standalone]) > [data-slot='save-bar-actions'] {
+    position: sticky;
+    z-index: 1;
+    inset-block-end: 0;
+  }
+
+  [data-slot='save-bar'][data-standalone][data-placement='top'],
+  [data-slot='save-bar']:not([data-standalone])[data-placement='top'] > [data-slot='save-bar-actions'] {
+    inset-block: 0 auto;
   }
 
   [data-slot='field-array-row'] {
