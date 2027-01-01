@@ -70,10 +70,11 @@ export default function InlineEditKit(): React.ReactElement {
   );
 }
 
+/** Held open: with several frames in a page only one has the focus, and the others would close. */
 function Editing(props: Partial<React.ComponentProps<typeof InlineEdit>>): React.ReactElement {
   return (
     <Specimen width={320}>
-      <InlineEdit label="Name of the quay" value="Nordkai 12" onCommit={never} defaultEditing {...props} />
+      <InlineEdit label="Name of the quay" value="Nordkai 12" onCommit={never} editing {...props} />
     </Specimen>
   );
 }
