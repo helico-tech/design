@@ -34,7 +34,7 @@ import { afterEach, expect, test } from 'vitest';
 import { packagedDesigns } from '../support/designs';
 import { fields } from '../support/field-parts';
 import { reading } from '../support/new-parts';
-import { renderIn, settle } from '../support/render';
+import { renderIn, settle, settleSize } from '../support/render';
 import { takeConsoleMessages } from '../support/setup';
 import { work } from '../support/work-parts';
 
@@ -196,7 +196,8 @@ test.each(packagedDesigns)('looks the same after a server and a strict content p
 test.each(packagedDesigns)('fields look the same after a server and a strict content policy in $id', async (design) => {
   const parts = <div style={{ width: 400 }}>{fields}</div>;
   const screen = await renderIn(design, parts);
-  await settle();
+  // A long list first learns how much of it is in sight.
+  await settleSize();
   const wanted = placesIn(screen.container);
   await screen.unmount();
 
