@@ -194,4 +194,16 @@ describe.each(designs)('OtpField in $id', (design) => {
     );
     expect(html.match(/data-slot="otp-field-input"/g)).toHaveLength(6);
   });
+
+  test('has one place for a code that a phone fills in, and all of a message fits there', async () => {
+    await renderIn(
+      design,
+      <Field label="Code" name="code">
+        <OtpField />
+      </Field>,
+    );
+    const targets = [...document.querySelectorAll<HTMLInputElement>('input[autocomplete="one-time-code"]')];
+    expect(targets).toEqual([boxes()[0]]);
+    expect(targets[0]!.maxLength).toBeGreaterThanOrEqual('1-2-3-4-5-6'.length);
+  });
 });

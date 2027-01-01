@@ -57,7 +57,8 @@ function startsOf(groups: readonly number[] = []): ReadonlySet<number> {
 
 /**
  * A code from a message or an app, with a box for each character. Tab stops at it once, and a paste fills all of it. Put it
- * in a `Field`, or give it `aria-label`. For a password or a PIN that people choose use `PasswordField`.
+ * in a `Field`, or give it `aria-label`. A screen reader hears one group with that name, and in it a text field for each
+ * character. For a password or a PIN that people choose use `PasswordField`.
  */
 export function OtpField({
   length = 6,
@@ -128,6 +129,8 @@ export function OtpField({
         value={value}
         onValueChange={change}
         mask={mask}
+        // For the hidden input, which takes no more than `length` characters. Only the first box asks for a code.
+        autoComplete="off"
         name={name}
         disabled={disabled}
         readOnly={readOnly}
@@ -156,7 +159,9 @@ export function OtpField({
                 data-slot="otp-field-input"
                 autoCapitalize={kind === 'digits' ? undefined : 'characters'}
                 // Some phones and password managers fill in the code as it is in the message, with a space in the middle.
-                {...(index === 0 ? { maxLength: 2 * length, 'aria-labelledby': named } : {})}
+                {...(index === 0
+                  ? { autoComplete: 'one-time-code', maxLength: 2 * length, 'aria-labelledby': named }
+                  : {})}
                 {...(index > 0
                   ? {
                       'aria-label': fill(strings.codePlace, {
