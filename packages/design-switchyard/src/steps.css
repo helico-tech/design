@@ -2,7 +2,266 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* Stations on a line. What is behind is filled, where people are has the lamp, and what comes is open. */
     [data-slot='steps'] {
+      --_station: 24px;
+      --_track: var(--ui-color-border);
+
+      min-inline-size: 0;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      @media (forced-colors: active) {
+        --_track: CanvasText;
+      }
+    }
+
+    [data-slot='steps-summary'] {
+      margin-block-end: 8px;
+      color: var(--sy-text-strong);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='steps-list'] {
+      gap: 4px 0;
+
+      [data-layout='list'] > & {
+        gap: 1px;
+      }
+    }
+
+    [data-slot='steps-item'] {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-inline-size: 0;
+
+      /* The track to the next one. */
+      [data-layout]:not([data-layout='list'], [data-orientation='vertical']) > * > &:not(:last-child) {
+        flex: 1 1 auto;
+
+        &::after {
+          flex: 1;
+          min-inline-size: 12px;
+          block-size: 2px;
+          margin-inline: 4px;
+          border-radius: 1px;
+          background: var(--_track);
+          forced-color-adjust: none;
+          content: '';
+        }
+      }
+
+      [data-orientation='vertical']:not([data-layout='list']) > * > &:not(:last-child) {
+        padding-block-end: 16px;
+
+        &::after {
+          position: absolute;
+          inset-block: calc(max(32px, var(--ui-target-size)) / 2 + var(--_station) / 2 + 3px)
+            calc((max(32px, var(--ui-target-size)) - var(--_station)) / -2 + 3px);
+          inset-inline-start: calc(4px + var(--_station) / 2 - 1px);
+          inline-size: 2px;
+          border-radius: 1px;
+          background: var(--_track);
+          forced-color-adjust: none;
+          content: '';
+        }
+      }
+    }
+
+    [data-slot='steps-step'] {
+      --_face: var(--ui-color-surface);
+      --_edge: var(--ui-color-border-control);
+      --_sign: var(--ui-color-text-secondary);
+
+      gap: 8px;
+      min-block-size: max(32px, var(--ui-target-size));
+      padding-inline: 4px 8px;
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-medium);
+      text-align: start;
+      text-decoration: none;
+
+      [data-layout='list'] > * > * > & {
+        inline-size: 100%;
+        min-block-size: max(var(--sy-sidebar-row), var(--ui-target-size));
+      }
+
+      [data-layout='numbers'] > * > * > & {
+        justify-content: center;
+        min-inline-size: max(32px, var(--ui-target-size));
+        padding-inline: 4px;
+      }
+
+      &:is(a, button) {
+        cursor: pointer;
+      }
+
+      &:is(a, button):is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(a, button):active {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+
+      &[data-complete] {
+        --_face: var(--sy-inverse);
+        --_edge: var(--sy-inverse);
+        --_sign: var(--sy-on-inverse);
+
+        color: var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        --_face: var(--ui-color-surface);
+        --_edge: var(--ui-color-brand);
+        --_sign: var(--ui-color-brand-text);
+
+        color: var(--sy-text-strong);
+        font-weight: var(--ui-weight-strong);
+
+        [data-layout='list'] > * > * > & {
+          background: var(--ui-color-selected);
+        }
+      }
+
+      &[data-invalid] {
+        --_face: var(--ui-color-danger-tint);
+        --_edge: var(--sy-danger-line);
+        --_sign: var(--ui-color-danger-text);
+
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-disabled] {
+        --_face: transparent;
+        --_edge: var(--ui-color-border);
+        --_sign: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      @media (forced-colors: active) {
+        &:is(a, button):is(:hover, [data-look='hover']) {
+          outline: 1px solid Highlight;
+          outline-offset: -1px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid Highlight;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='steps-number'] {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      inline-size: var(--_station);
+      block-size: var(--_station);
+      border: 1px solid var(--_edge);
+      border-radius: var(--ui-radius-full);
+      background: var(--_face);
+      color: var(--_sign);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      line-height: 1;
+
+      [data-selected] > & {
+        border-width: 2px;
+      }
+
+      /* A tick in the place of the number. */
+      [data-complete]:not([data-selected], [data-invalid]) > & {
+        font-size: 0;
+
+        &::before {
+          inline-size: 5px;
+          block-size: 9px;
+          border: solid currentcolor;
+          border-width: 0 2px 2px 0;
+          rotate: 45deg;
+          translate: 0 -1px;
+          content: '';
+        }
+      }
+
+      [data-invalid] > & {
+        font-size: 0;
+
+        &::before {
+          font-size: 13px;
+          content: '!' / '';
+        }
+      }
+
+      @media (forced-colors: active) {
+        [data-complete]:not([data-selected], [data-invalid], [data-disabled]) > & {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+          background: CanvasText;
+          color: Canvas;
+        }
+
+        [data-selected] > & {
+          border-width: 3px;
+          border-color: Highlight;
+        }
+
+        [data-disabled] > & {
+          border-color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='steps-label'] {
+      min-inline-size: 0;
+
+      /* Still there for a screen reader, and for the one that is open. */
+      [data-layout='numbers'] [data-slot='steps-step']:not([data-selected]) > & {
+        position: absolute;
+        overflow: hidden;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        block-size: 1px;
+      }
+    }
+
+    /* The name of the step stands above the line there, and the others have no room. */
+    @media (max-width: 40rem) {
+      [data-slot='steps']:not([data-orientation='vertical'], [data-layout='list']) [data-slot='steps-label'] {
+        position: absolute;
+        overflow: hidden;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        block-size: 1px;
+      }
+
+      [data-slot='steps']:not([data-orientation='vertical'], [data-layout='list']) [data-slot='steps-step'] {
+        justify-content: center;
+        min-inline-size: max(32px, var(--ui-target-size));
+        padding-inline: 2px;
+      }
+
+      [data-slot='steps']:not([data-orientation='vertical'], [data-layout='list']) [data-slot='steps-item']::after {
+        margin-inline: 1px;
+      }
     }
   }
 }

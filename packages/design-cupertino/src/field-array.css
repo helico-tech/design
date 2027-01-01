@@ -2,7 +2,99 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The rows are those of a sortable list: one box with hairlines, as in the settings of a Mac. */
     [data-slot='field-array'] {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-inline-size: 0;
+
+      [data-slot='sortable-list-content'] {
+        padding-block: 7px 9px;
+      }
+
+      /* The grip stands beside the line that people type on. */
+      &[data-layout='rows'] [data-slot='sortable-list-handle'] {
+        align-self: end;
+        block-size: var(--ui-target-size);
+        margin-block-end: calc(11px + (var(--ui-control-md) - var(--ui-target-size)) / 2);
+      }
+
+      /* Each one a box of its own. */
+      &[data-layout='cards'] {
+        [data-slot='sortable-list'] {
+          gap: 10px;
+          background: none;
+          box-shadow: none;
+          outline: none;
+        }
+
+        [data-slot='sortable-list-item'] {
+          align-items: start;
+          padding: 4px 12px 5px 8px;
+          border-radius: var(--ui-radius-lg);
+          background: var(--ui-color-surface);
+          box-shadow: 0 0 0 0.5px var(--ui-color-border);
+
+          &:dir(rtl) {
+            padding-inline: 8px 12px;
+          }
+
+          &::before {
+            content: none;
+          }
+
+          @media (forced-colors: active) {
+            outline: 1px solid CanvasText;
+          }
+        }
+
+        [data-slot='sortable-list-handle'] {
+          block-size: var(--ui-target-size);
+          margin-block-start: calc(7px + (var(--ui-leading-ui-md) - var(--ui-target-size)) / 2);
+        }
+      }
+
+      [data-slot='sortable-list-item'][data-dragging] [data-slot='field-array-row'] {
+        opacity: 0.6;
+      }
+    }
+
+    [data-slot='field-array-row'] {
+      gap: 8px;
+    }
+
+    [data-slot='field-array-fields'] {
+      /* Less than this, and the button goes below it. */
+      flex-basis: 140px;
+    }
+
+    [data-slot='field-array-name'] {
+      font-variant-numeric: tabular-nums;
+
+      [data-slot='field-array'][data-layout='rows'] & {
+        color: var(--ui-color-text-secondary);
+        font-size: var(--ui-text-ui-sm);
+        font-weight: var(--ui-weight-regular);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      [data-slot='field-array'][data-disabled] & {
+        color: var(--ui-color-text-disabled);
+
+        @media (forced-colors: active) {
+          color: GrayText;
+        }
+      }
+    }
+
+    /* Push buttons stand 1 px higher in their box than the well of a field. */
+    [data-slot='field-array-remove'] {
+      display: inline-flex;
+    }
+
+    [data-slot='field-array-add'] {
+      display: flex;
     }
   }
 }

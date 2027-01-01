@@ -2,7 +2,117 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The list of a Select that lies open on the page, in the box of a field. */
     [data-slot='listbox'] {
+      --_edge: var(--ui-color-border-control);
+
+      overflow: clip;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-lg);
+      background: var(--sy-control);
+      box-shadow: 0 0 0 1px var(--_edge);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &:is([data-look='focus'], :has([data-slot='option']:is(:focus-visible, [data-look='focus']))) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+
+      &[data-readonly] {
+        --_edge: var(--ui-color-separator);
+
+        background: var(--ui-color-raised);
+      }
+
+      &[data-disabled] {
+        --_edge: var(--ui-color-separator);
+
+        background: var(--ui-color-sunken);
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-invalid] {
+        --_edge: var(--sy-danger-line);
+
+        border-color: var(--_edge);
+        outline-color: var(--_edge);
+      }
+
+      /* In a panel that is a box already. */
+      &[data-frame='plain'] {
+        border-radius: var(--ui-radius-sm);
+        background: none;
+        box-shadow: none;
+
+        &[data-invalid] {
+          box-shadow: 0 0 0 1px var(--_edge);
+        }
+      }
+    }
+
+    [data-slot='listbox-search'] {
+      padding: 5px;
+      border-block-end: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='listbox-line'][data-divided] {
+      margin-block-start: 3px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      padding-block-start: 3px;
+    }
+
+    /* The pointer does not move the focus here, so what it is on looks another way than where the keys are. */
+    [data-slot='listbox']:not([data-disabled], [data-readonly])
+      [data-slot='option']:is(:hover, [data-look='hover']):not([data-highlighted], [data-disabled]) {
+      background: var(--ui-color-hover);
+    }
+
+    [data-slot='listbox'] [data-slot='option'][data-look='focus'] {
+      background: var(--ui-color-selected);
+    }
+
+    /* It stays when the focus is gone, so the choice has a ground of its own. */
+    [data-slot='listbox']
+      [data-slot='option'][data-selected]:not([data-highlighted], [data-look='focus'], [data-disabled]) {
+      background: var(--ui-color-accent-tint);
+      color: var(--ui-color-accent-text);
+    }
+
+    [data-slot='listbox-footer'] {
+      padding: 8px 11px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-raised);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='listbox'] {
+        border-color: ButtonBorder;
+
+        &[data-invalid] {
+          outline: 1px solid ButtonBorder;
+          outline-offset: 0;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+
+        &:is([data-look='focus'], :has([data-slot='option']:focus-visible)) {
+          outline: 2px solid Highlight;
+        }
+      }
+
+      [data-slot='listbox']:not([data-disabled], [data-readonly])
+        [data-slot='option']:is(:hover, [data-look='hover']):not([data-highlighted], [data-disabled]) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
     }
   }
 }

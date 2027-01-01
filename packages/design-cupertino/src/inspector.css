@@ -2,7 +2,125 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* Facts and controls on the ground of the window, beside the white of the work. Names end where the controls begin. */
     [data-slot='inspector'] {
+      --_pad: 12px;
+      --_row: 6px;
+
+      border-inline-start: 1px solid var(--cup-sidebar-line);
+      background: var(--ui-color-canvas);
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      &[data-density='regular'] {
+        --_pad: 16px;
+        --_row: 10px;
+      }
+
+      /* The pane around it has the line already. */
+      [data-slot='split-pane-body'] > & {
+        border: 0;
+      }
+    }
+
+    [data-slot='inspector-title'] {
+      padding: 9px var(--_pad);
+      border-block-end: 1px solid var(--ui-color-separator);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+      overflow-wrap: anywhere;
+    }
+
+    [data-slot='inspector-body'] {
+      flex: 1;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* As "No Selection" in the inspectors of a Mac: large, grey and in the middle. */
+    [data-slot='inspector-empty'] {
+      display: grid;
+      place-items: center;
+      min-block-size: calc(var(--ui-row) * 4);
+      padding: var(--_pad);
+      color: var(--ui-color-text-secondary);
+      text-align: center;
+      text-wrap-style: pretty;
+
+      [data-slot='inspector'][data-empty] & {
+        block-size: 100%;
+      }
+    }
+
+    [data-slot='inspector-section'] {
+      padding-inline: var(--_pad);
+
+      &:not(:last-child) {
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+
+      [data-slot='collapsible-content'] {
+        padding-block: 0 10px;
+        padding-inline-start: 0;
+      }
+    }
+
+    [data-slot='inspector-property'] {
+      min-inline-size: 0;
+      padding-block: calc(var(--_row) / 2);
+
+      > [data-slot='field'][data-orientation='horizontal'] {
+        grid-template-columns: minmax(0, 76px) minmax(0, 1fr);
+        column-gap: 8px;
+      }
+
+      [data-slot='field-label'] {
+        font-size: var(--ui-text-ui-sm);
+      }
+
+      /* Two columns leave no room for a name beside its control. */
+      [data-columns='two'] & > [data-slot='field'][data-orientation='horizontal'] {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 3px;
+
+        > [data-slot='field-label'] {
+          grid-row: auto;
+          text-align: start;
+        }
+
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+          grid-column: 1;
+          margin-block-start: 0;
+        }
+      }
+
+      /* More than one value: the well is not filled in. */
+      &[data-mixed] [data-slot='field-frame']:not(:focus-within, [data-look='focus'], [data-disabled]) {
+        background: var(--cup-field-off);
+      }
+    }
+
+    [data-slot='inspector'][data-columns='two'] [data-slot='collapsible-content'] {
+      column-gap: 12px;
+    }
+
+    [data-slot='inspector-mixed'] {
+      color: var(--ui-color-text);
+      font-weight: var(--ui-weight-medium);
+
+      /* The dash of a checkbox with more than one value: drawn, so that nobody hears it. */
+      &::before {
+        content: '';
+        display: inline-block;
+        inline-size: 7px;
+        margin-inline-end: 4px;
+        border-block-start: 1.5px solid currentcolor;
+        vertical-align: 0.3em;
+      }
     }
   }
 }

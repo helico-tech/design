@@ -2,7 +2,111 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
-    [data-slot='input-group'] {
+    /* Words get a compartment of their own, as in a field. What people press stands as far from the edge as from above. */
+    [data-slot='input-group-addon'] {
+      gap: 4px;
+      padding-inline: 3px;
+      color: var(--ui-color-text-secondary);
+
+      /* An icon alone stands in the field. */
+      > :is(svg, [data-slot='icon']) {
+        flex: none;
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+
+      /* A letter that nobody sees: with an icon alone the field would stand higher than the name beside it. */
+      &[data-placement='inline']:has(> svg:only-child, > [data-slot='icon']:only-child)::before {
+        inline-size: 0;
+        margin-inline-end: -4px;
+        content: '\200b';
+      }
+
+      &[data-placement='inline']:has(> svg:only-child, > [data-slot='icon']:only-child) {
+        padding-inline: calc(var(--_inset) - 2px) 0;
+      }
+
+      &[data-placement='inline']:not(:first-child):has(> svg:only-child, > [data-slot='icon']:only-child) {
+        padding-inline: 0 calc(var(--_inset) - 2px);
+      }
+
+      /* A strip along the field, for what people do with the words in it. */
+      &[data-placement='block'] {
+        gap: 8px;
+        min-block-size: calc(var(--_h) + 2px);
+        padding-block: 3px;
+        padding-inline: calc(var(--_inset) - 2px) 3px;
+
+        &:first-child {
+          border-block-end: 1px solid var(--ui-color-separator);
+        }
+
+        &:not(:first-child) {
+          border-block-start: 1px solid var(--ui-color-separator);
+        }
+
+        > [data-slot='button']:last-child {
+          margin-inline-start: auto;
+        }
+      }
+
+      &[data-disabled] {
+        color: inherit;
+      }
+    }
+
+    /* A long text has its parts below each other already. Wrapping would put the strip beside it. */
+    [data-slot='field-frame'][data-kind='area']:has(> [data-slot='input-group-addon'][data-placement='block']) {
+      flex-wrap: nowrap;
+
+      > [data-slot='input-group-addon'] {
+        flex: none;
+      }
+    }
+
+    [data-slot='input-group-text'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-slot='field-frame'] > & {
+        align-content: center;
+        align-self: stretch;
+        /* One sign, such as that of a currency, never gives up its room. */
+        min-inline-size: calc(2 * var(--_inset) + 1.5em);
+        padding-inline: var(--_inset);
+        background: var(--ui-color-raised);
+        text-align: center;
+
+        &:first-child {
+          border-inline-end: 1px solid var(--ui-color-separator);
+          border-start-start-radius: inherit;
+          border-end-start-radius: inherit;
+        }
+
+        &:not(:first-child) {
+          border-inline-start: 1px solid var(--ui-color-separator);
+        }
+
+        &:last-child {
+          border-start-end-radius: inherit;
+          border-end-end-radius: inherit;
+        }
+      }
+
+      [data-disabled] & {
+        color: inherit;
+      }
+
+      [data-placement='block'] > & {
+        max-inline-size: none;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    /* The choice has a line before it, or its words read on from those of the field. */
+    [data-slot='input-group-addon'][data-placement='inline']:not(:first-child):has(> [data-slot='select-trigger']) {
+      align-self: stretch;
+      border-inline-start: 1px solid var(--ui-color-separator);
     }
   }
 }

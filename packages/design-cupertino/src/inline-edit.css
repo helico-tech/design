@@ -2,7 +2,139 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: words on a Mac do not react to the pointer, which turns into a cursor for text */
+
+    /* The words stand where those of the plain field stand that comes in their place, so nothing moves when people start. */
     [data-slot='inline-edit'] {
+      --_h: var(--ui-control-md);
+      --_line: var(--ui-leading-ui-md);
+      /* The letters in a well stand half a pixel above the middle. */
+      --_up: 0.5px;
+
+      gap: 8px;
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--_line) var(--ui-font-ui);
+
+      &[data-size='xs'] {
+        --_h: var(--ui-control-xs);
+        --_line: var(--ui-leading-ui-xs);
+
+        font-size: var(--ui-text-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        --_h: var(--ui-control-sm);
+        --_line: var(--ui-leading-ui-sm);
+
+        font-size: var(--ui-text-ui-sm);
+      }
+
+      /* The title of a page. */
+      &[data-size='lg'] {
+        --_h: var(--ui-control-lg);
+        --_line: var(--ui-leading-ui-xl);
+        --_up: 0px;
+
+        font-size: var(--ui-text-ui-xl);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* The field for a finger has larger letters, and the words it takes the place of too. */
+      @media (pointer: coarse) {
+        &:not([data-size='lg']) {
+          --_line: var(--ui-leading-ui-lg);
+
+          font-size: 16px;
+        }
+      }
+
+      &[data-editing] {
+        gap: 3px;
+      }
+
+      &[data-trigger='button'] {
+        gap: 6px;
+      }
+    }
+
+    [data-slot='inline-edit-value'] {
+      /* What people can press is higher than the ground that lights up. Nothing may stick out of it, so this is an edge. */
+      --_out: max(0px, (var(--ui-target-size) - var(--_h)) / 2);
+
+      box-sizing: content-box;
+      min-block-size: var(--_line);
+      margin-block: calc(-1 * var(--_out));
+      margin-inline: -4px;
+      padding-block: max(0px, (var(--_h) - var(--_line)) / 2 - var(--_up))
+        max(0px, (var(--_h) - var(--_line)) / 2 + var(--_up));
+      padding-inline: 4px;
+      border-block: var(--_out) solid transparent;
+      border-radius: calc(var(--ui-radius-sm) + 1px) / calc(var(--ui-radius-sm) + var(--_out));
+      background-clip: padding-box;
+      color: var(--ui-color-text);
+      cursor: default;
+      outline: none;
+
+      &[data-empty] {
+        color: var(--ui-color-text-placeholder);
+      }
+
+      [data-trigger='press'] > &:not([data-disabled], :disabled) {
+        cursor: text;
+
+        /* A finger shows no cursor, so there a line says it. */
+        @media (pointer: coarse) {
+          text-decoration: underline 1px var(--ui-color-border-control);
+          text-underline-offset: 0.25em;
+        }
+      }
+
+      /* Only the keyboard starts it, so the pointer finds plain words. */
+      [data-trigger='keys'] > & {
+        cursor: inherit;
+      }
+
+      [data-trigger='press'] > &:is(:active, [data-look='active']):not([data-disabled], :disabled) {
+        background-color: var(--ui-color-active);
+      }
+
+      /* Inside the ground, and not around the edge that nobody sees. */
+      &:is(:focus-visible, [data-look='focus']) {
+        box-shadow: inset 0 0 0 2px var(--ui-color-focus);
+      }
+
+      [data-disabled] > &,
+      &:disabled {
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+      }
+
+      @media (forced-colors: active) {
+        border-color: Canvas;
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid Highlight;
+        }
+
+        [data-disabled] > &,
+        &:disabled {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='inline-edit-error'] {
+      gap: 4px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        align-self: start;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        margin-block-start: 1px;
+      }
     }
   }
 }

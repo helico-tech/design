@@ -2,7 +2,85 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A well for each sign, higher than wide. */
     [data-slot='otp-field'] {
+      --_gap: 6px;
+      --_wide: 28px;
+      --_high: 34px;
+      --_sign: 17px;
+
+      gap: var(--_gap);
+
+      &[data-size='xs'] {
+        --_gap: 4px;
+        --_wide: 20px;
+        --_high: 22px;
+        --_sign: 11px;
+      }
+
+      &[data-size='sm'] {
+        --_gap: 4px;
+        --_wide: 24px;
+        --_high: 28px;
+        --_sign: 13px;
+      }
+
+      &[data-size='lg'] {
+        --_gap: 8px;
+        --_wide: 36px;
+        --_high: 44px;
+        --_sign: 22px;
+      }
+
+      @media (pointer: coarse) {
+        &[data-size] {
+          --_gap: 6px;
+          --_wide: 44px;
+          --_high: 50px;
+          --_sign: 22px;
+        }
+      }
+
+      > [data-slot='field-frame'][data-size] {
+        inline-size: var(--_wide);
+        min-inline-size: 0;
+        block-size: var(--_high);
+        padding: 0;
+      }
+
+      /* All of them are there: one calm row of stronger lines. */
+      &[data-complete]
+        > [data-slot='field-frame']:not([data-invalid], :has([data-invalid]), [data-disabled], [data-readonly]) {
+        box-shadow:
+          var(--cup-edge-field),
+          0 0 0 1px var(--ui-color-border-control);
+      }
+    }
+
+    [data-slot='otp-field-input'] {
+      padding: 0;
+      outline: none;
+      font-size: var(--_sign);
+      font-variant-numeric: tabular-nums;
+      user-select: text;
+      -webkit-user-select: text;
+
+      &:disabled {
+        opacity: 1;
+        -webkit-text-fill-color: currentColor;
+      }
+    }
+
+    [data-slot='otp-field-separator'] {
+      flex: none;
+      inline-size: 7px;
+      block-size: 1px;
+      background: var(--ui-color-text-secondary);
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
     }
   }
 }
