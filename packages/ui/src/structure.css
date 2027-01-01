@@ -379,8 +379,8 @@
   }
 
   /* The clear button of the component replaces the one of the browser. */
-  [data-slot='text-field-input']::-webkit-search-cancel-button,
-  [data-slot='text-field-input']::-webkit-search-decoration {
+  :is([data-slot='text-field-input'], [data-slot='autocomplete-input'])::-webkit-search-cancel-button,
+  :is([data-slot='text-field-input'], [data-slot='autocomplete-input'])::-webkit-search-decoration {
     display: none;
   }
 
@@ -396,6 +396,147 @@
   :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix']) > svg {
     inline-size: var(--ui-icon-md);
     block-size: var(--ui-icon-md);
+  }
+
+  [data-slot='input-group-addon'] {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-inline-size: 0;
+
+    &[data-placement='block'] {
+      flex: 1 0 100%;
+      inline-size: 100%;
+    }
+
+    /* As wide as its words, and not as the group. */
+    > [data-slot='select-trigger'] {
+      inline-size: auto;
+    }
+  }
+
+  [data-slot='field-frame']:has(> [data-slot='input-group-addon'][data-placement='block']) {
+    flex-wrap: wrap;
+  }
+
+  /* On a phone the words may not take the room of what people type. */
+  [data-slot='input-group-text'] {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='password-field'],
+  [data-slot='secret-field'],
+  [data-slot='tag-input'] {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /* As wide as its words, and the field in its place as wide as there is room. */
+  [data-slot='inline-edit'] {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    vertical-align: top;
+
+    &[data-editing] {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      inline-size: 100%;
+    }
+  }
+
+  [data-slot='inline-edit-value'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    [data-multiline] > & {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+  }
+
+  [data-slot='inline-edit-spinner'] {
+    display: inline-flex;
+  }
+
+  [data-slot='password-field-toggle'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-slot='password-field-toggle-icon'] {
+    display: inline-flex;
+  }
+
+  /* The icon stays beside the first line of the words. */
+  [data-slot='password-field-hint'],
+  [data-slot='password-field-rule'],
+  [data-slot='secret-field-error'],
+  [data-slot='inline-edit-error'],
+  [data-slot='tag-input-message'] {
+    display: flex;
+    align-items: baseline;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The place that gets the focus. What people see is the banner in it. */
+  [data-slot='error-summary'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='error-summary-item'] {
+    display: flex;
+    align-items: baseline;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='error-summary-icon'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-slot='error-summary-list'],
+  [data-slot='password-field-rules'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* No wider than its boxes, so that it stands where the other fields start. They give way on a phone. */
+  [data-slot='otp-field'] {
+    display: flex;
+    align-items: center;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+
+    > [data-slot='field-frame'] {
+      flex: 0 1 auto;
+      inline-size: var(--ui-control-lg);
+    }
+  }
+
+  [data-slot='otp-field-input'] {
+    inline-size: 100%;
+    block-size: 100%;
+    text-align: center;
   }
 
   /*
@@ -5405,6 +5546,17 @@
     min-inline-size: 0;
   }
 
+  [data-slot='autocomplete-input'] {
+    flex: 1;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+  }
+
+  [data-slot='autocomplete-spinner'] {
+    display: inline-flex;
+    flex: none;
+  }
+
   [data-slot='combobox-input'] {
     flex: 1;
     /* Beside the last tag while there is room for a word. */
@@ -5524,6 +5676,35 @@
     contain-intrinsic-block-size: auto 32px;
     cursor: default;
     user-select: none;
+  }
+
+  [data-slot='listbox'] {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-block-size: 340px;
+
+    &[data-fill] {
+      block-size: 100%;
+      max-block-size: none;
+    }
+
+    > [data-slot='option-list'] {
+      position: relative;
+      /* The script keeps the place itself. */
+      overflow-anchor: none;
+    }
+
+    /* Only what people see is in the page already, and the script must know how high a line is. */
+    [data-slot='option'] {
+      content-visibility: visible;
+    }
+  }
+
+  [data-slot='listbox-search'],
+  [data-slot='listbox-footer'] {
+    flex: none;
   }
 
   [data-slot='option-indicator'],

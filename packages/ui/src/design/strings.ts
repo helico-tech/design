@@ -139,6 +139,48 @@ export interface UiStrings {
   noValue: string;
   /** What a screen reader calls a number field. */
   numberField: string;
+  /** The words of the fields that hide, check or split what people type, in one block. */
+  /** On the button of a `PasswordField`, where a design shows a word and no icon. */
+  reveal: string;
+  conceal: string;
+  /** The names of the buttons. `{name}` is the label of the field. */
+  revealName: string;
+  concealName: string;
+  copyName: string;
+  renewName: string;
+  /** Said after the press. */
+  revealed: string;
+  concealed: string;
+  renewed: string;
+  renewFailed: string;
+  /** In place of the label, when a field has none that is text. */
+  password: string;
+  secret: string;
+  capsLock: string;
+  passwordStrength: string;
+  /** Behind a rule for a password, for people who do not see its icon. */
+  ruleMet: string;
+  ruleNotMet: string;
+  /** One box of an `OtpField`. */
+  codePlace: string;
+  /** Said by a `TagInput`. */
+  tagsAdded: string;
+  tagRemoved: string;
+  /** Why it did not take a tag. */
+  tagRepeated: string;
+  tagLimit: string;
+  /** What is wrong with these tags. */
+  tagWrong: string;
+  /** After the first Backspace, which only marks the last tag. */
+  tagMarked: string;
+  /** Opens an `InlineEdit`. */
+  editName: string;
+  save: string;
+  saving: string;
+  /** In an `InlineEdit`, when the app says nothing better. */
+  saveFailed: string;
+  /** Above an `ErrorSummary`. */
+  errorSummary: string;
   /** After the label of a field that may stay empty. */
   optional: string;
   /** Said after a search. Not "12 results", or a language needs another word for one. */
@@ -383,6 +425,34 @@ export const englishStrings: UiStrings = {
   notifications: 'Messages',
   noValue: 'No value',
   numberField: 'Number field',
+  reveal: 'Show',
+  conceal: 'Hide',
+  revealName: 'Show {name}',
+  concealName: 'Hide {name}',
+  copyName: 'Copy {name}',
+  renewName: 'Renew {name}',
+  revealed: '{name}: visible',
+  concealed: '{name}: hidden',
+  renewed: '{name}: renewed',
+  renewFailed: 'Could not renew this',
+  password: 'password',
+  secret: 'secret',
+  capsLock: 'Caps Lock is on',
+  passwordStrength: 'Strength',
+  ruleMet: 'done',
+  ruleNotMet: 'not yet',
+  codePlace: 'Character {place} of {count}',
+  tagsAdded: 'Added: {names}',
+  tagRemoved: 'Removed: {names}',
+  tagRepeated: '“{text}” is there already',
+  tagLimit: 'No more than {count}',
+  tagWrong: '{names}: {reason}',
+  tagMarked: '{name}: press Backspace again to remove it',
+  editName: 'Edit {name}',
+  save: 'Save',
+  saving: 'Saving',
+  saveFailed: 'Could not save this',
+  errorSummary: 'Some answers are not right yet',
   optional: 'optional',
   optionCount: 'Results: {count}',
   pageOf: 'Page {page} of {count}',

@@ -3,6 +3,7 @@
 import { Form as BaseForm } from '@base-ui/react/form';
 import * as React from 'react';
 import { flushSync } from 'react-dom';
+import { FormErrorsContext } from './form-errors-context';
 
 export interface FormProps extends Omit<
   React.ComponentProps<typeof BaseForm>,
@@ -34,27 +35,29 @@ export function Form({ errors, onReset, ...props }: FormProps): React.ReactEleme
   const [answer, setAnswer] = React.useState({ errors, isOld: false });
   if (answer.errors !== errors) setAnswer({ errors, isOld: false });
   return (
-    <BaseForm
-      {...props}
-      errors={answer.isOld ? undefined : errors}
-      data-slot="form"
-      // React also brings the events of a form in a dialog that was opened from this one.
-      render={({ onSubmit, ...formProps }) => (
-        <form
-          {...formProps}
-          onSubmit={(event) => {
-            if (event.target !== event.currentTarget) return;
-            // Base UI would not send a form that still has a message, also when people can change nothing about it.
-            if (errors) flushSync(() => setAnswer({ errors, isOld: true }));
-            onSubmit?.(event);
-          }}
-          onReset={(event) => {
-            if (event.target !== event.currentTarget) return;
-            onReset?.(event);
-            if (!event.defaultPrevented) setAnswer({ errors, isOld: true });
-          }}
-        />
-      )}
-    />
+    <FormErrorsContext value={errors}>
+      <BaseForm
+        {...props}
+        errors={answer.isOld ? undefined : errors}
+        data-slot="form"
+        // React also brings the events of a form in a dialog that was opened from this one.
+        render={({ onSubmit, ...formProps }) => (
+          <form
+            {...formProps}
+            onSubmit={(event) => {
+              if (event.target !== event.currentTarget) return;
+              // Base UI would not send a form that still has a message, also when people can change nothing about it.
+              if (errors) flushSync(() => setAnswer({ errors, isOld: true }));
+              onSubmit?.(event);
+            }}
+            onReset={(event) => {
+              if (event.target !== event.currentTarget) return;
+              onReset?.(event);
+              if (!event.defaultPrevented) setAnswer({ errors, isOld: true });
+            }}
+          />
+        )}
+      />
+    </FormErrorsContext>
   );
 }

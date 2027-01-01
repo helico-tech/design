@@ -1,4 +1,5 @@
 import {
+  Autocomplete,
   Button,
   Checkbox,
   CheckboxGroup,
@@ -6,14 +7,18 @@ import {
   Field,
   Form,
   NumberField,
+  OtpField,
+  PasswordField,
   RadioGroup,
   SegmentedControl,
   Select,
   Slider,
   Switch,
+  TagInput,
   TextArea,
   TextField,
 } from '@helico-tech/ui';
+import { Listbox } from '@helico-tech/ui/list';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
@@ -36,6 +41,12 @@ const controls: [name: string, role: string, control: React.ReactElement][] = [
   ['Switch', 'switch', <Switch key="" />],
   ['SegmentedControl', 'radio', <SegmentedControl key="" items={ports} />],
   ['Slider', 'slider', <Slider key="" />],
+  ['PasswordField', 'password', <PasswordField key="" />],
+  ['OtpField', 'textbox', <OtpField key="" />],
+  ['Autocomplete', 'combobox', <Autocomplete key="" items={ports} />],
+  ['TagInput', 'combobox', <TagInput key="" />],
+  ['Listbox', 'option', <Listbox key="" items={ports} />],
+  ['Listbox with several values', 'option', <Listbox key="" multiple items={ports} />],
 ];
 
 const messages = (): (string | null)[] => slots('field-error-text').map((text) => text.textContent);

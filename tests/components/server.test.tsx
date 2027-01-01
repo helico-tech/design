@@ -31,6 +31,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, expect, test } from 'vitest';
 import { packagedDesigns } from '../support/designs';
+import { fields } from '../support/field-parts';
 import { reading } from '../support/new-parts';
 import { renderIn, settle } from '../support/render';
 import { takeConsoleMessages } from '../support/setup';
@@ -179,6 +180,29 @@ test.each(packagedDesigns)('looks the same after a server and a strict content p
   await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);
   expect(container.querySelector('[data-slot="text-area-count"]')!.textContent).toBe('4Characters: 4');
   // React only sees that the HTML is not what it made: in a real browser the blocked styles are still there to read.
+  for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
+  root.unmount();
+});
+
+test.each(packagedDesigns)('fields look the same after a server and a strict content policy in $id', async (design) => {
+  const parts = <div style={{ width: 400 }}>{fields}</div>;
+  const screen = await renderIn(design, parts);
+  await settle();
+  const wanted = placesIn(screen.container);
+  await screen.unmount();
+
+  const container = document.createElement('div');
+  document.body.prepend(container);
+  added.push(container);
+  container.innerHTML = renderToString(page(design, parts));
+  expect(container.innerHTML, 'a secret that nobody asked for').not.toContain('sk-1234');
+  for (const element of container.querySelectorAll('[style]')) element.removeAttribute('style');
+  container.querySelector<HTMLElement>('[data-slot="design-root"] > div, [data-design] > div')!.style.width = '400px';
+  for (const input of container.querySelectorAll('input[aria-hidden="true"]'))
+    expect(getComputedStyle(input).clipPath).toBe('inset(50%)');
+
+  const root = hydrateRoot(container, page(design, parts));
+  await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);
   for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
   root.unmount();
 });

@@ -20,6 +20,8 @@ export interface LineFocusOptions {
   scroller: HTMLElement | null;
   /** The first tab stop is the last line, for a list that is read from its end. */
   startsAtEnd?: boolean;
+  /** The first tab stop until people go to another line: the chosen one. */
+  startsAt?: number;
   /**
    * What people type to go to a line. Leave it out when single letters do something else, such as E for archive. Without a
    * choice of the app nobody expects both.
@@ -80,6 +82,7 @@ export function useLineFocus({
   direction,
   scroller,
   startsAtEnd = false,
+  startsAt,
   textAt,
   onKey,
   onMove,
@@ -96,7 +99,7 @@ export function useLineFocus({
   }, []);
 
   // A sort or a filter moves the line, and the keys go with it.
-  let index = Math.min(active.index, count - 1);
+  let index = Math.min(active.key === undefined ? (startsAt ?? active.index) : active.index, count - 1);
   if (active.key !== undefined && index >= 0 && keyAt(index) !== active.key) {
     for (let place = 0; place < count; place += 1) {
       if (keyAt(place) !== active.key) continue;

@@ -1,10 +1,23 @@
 import * as React from 'react';
 
-/** Types in the search field once, right after it appears, for a scene that shows what is found. */
-export function TypeOnce({ text, children }: { text: string; children: React.ReactNode }): React.ReactNode {
+/**
+ * Types in the search field once, right after it appears, for a scene that shows what is found. Or in the first input with
+ * this `slot`.
+ */
+export function TypeOnce({
+  text,
+  slot,
+  children,
+}: {
+  text: string;
+  slot?: string;
+  children: React.ReactNode;
+}): React.ReactNode {
   React.useEffect(() => {
     const type = (): boolean => {
-      const input = document.querySelector<HTMLInputElement>('input[role="combobox"][aria-expanded="true"]');
+      const input = document.querySelector<HTMLInputElement>(
+        slot ? `input[data-slot='${slot}']` : 'input[role="combobox"][aria-expanded="true"]',
+      );
       if (!input) return false;
       // React only notices a change that goes through the setter of the browser, and Base UI asks how people typed.
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, text);
@@ -22,6 +35,6 @@ export function TypeOnce({ text, children }: { text: string; children: React.Rea
       clearTimeout(timer);
       observer.disconnect();
     };
-  }, [text]);
+  }, [text, slot]);
   return children;
 }
