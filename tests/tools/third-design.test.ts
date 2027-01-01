@@ -63,7 +63,8 @@ test('a new folder is a new design: tokens, checks, types, bundle and registry n
     expect(fingerprint(path.join(repo.dir, kept)), kept).toBe(fingerprint(path.join(root, kept)));
   }
   expect(repo.read('packages/ui/slots.json')).toBe(readFileSync(path.join(root, 'packages/ui/slots.json'), 'utf8'));
-}, 60_000);
+  // It makes, checks, types and bundles a whole design, which takes a minute on GitHub.
+}, 240_000);
 
 test('the check says what a new design still misses', async () => {
   const added = specs.find(({ name }) => name === 'button')!;

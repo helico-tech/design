@@ -69,7 +69,8 @@ const valueOfType: Record<TokenType, string> = {
   cubicBezier: 'linear',
   dimension: '16px',
   duration: '0ms',
-  fontFamily: 'monospace',
+  // Not that of the system: it has other widths on each computer.
+  fontFamily: "'JetBrains Mono Variable', monospace",
   fontWeight: '400',
   shadow: 'none',
 };
