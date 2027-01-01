@@ -32,6 +32,10 @@ describe.each(designs)('NavRail in $id', (design) => {
     await settings.click();
     await expect.element(more).toHaveAttribute('data-selected', '');
     await expect.element(more).toHaveFocus();
+    await expect.element(more).toHaveAccessibleDescription('Current page: Settings');
+    await userEvent.keyboard('{Enter}');
+    await expect.element(settings).toHaveAttribute('aria-current', 'page');
+    await userEvent.keyboard('{Escape}');
     await page.viewport(1000, 620);
     await settleSize();
     await expect.element(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');

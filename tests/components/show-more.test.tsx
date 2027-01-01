@@ -5,6 +5,66 @@ import { designs } from '../support/designs';
 import { isShown, pressTab, renderAgainIn, renderIn, settleSize, slot } from '../support/render';
 
 describe.each(designs)('ShowMore in $id', (design) => {
+  test.each(['Short', <p key="short">Short</p>])(
+    'omits the toggle when initially open and nothing is clipped (%s)',
+    async (children) => {
+      const screen = await renderIn(
+        design,
+        <ShowMore defaultOpen maxHeight={96}>
+          {children}
+        </ShowMore>,
+      );
+      await settleSize();
+      expect(screen.getByRole('button', { name: 'Show less' }).query()).toBeNull();
+      const preview = slot('show-more-preview');
+      expect(preview.firstChild?.textContent).toBe('Short');
+      expect(preview.getBoundingClientRect().height).toBeGreaterThan(0);
+    },
+  );
+
+  test('keeps the collapse control in view after removing a long expansion above it', async () => {
+    await page.viewport(520, 600);
+    const screen = await renderIn(
+      design,
+      <div style={{ height: 450, overflow: 'auto', overflowAnchor: 'none' }}>
+        <div style={{ height: 400 }} />
+        <ShowMore defaultOpen maxHeight={80}>
+          <div style={{ height: 2100 }}>Long notes</div>
+        </ShowMore>
+        <div style={{ height: 900 }} />
+      </div>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Show less' }).element();
+    await expect.poll(() => trigger.getClientRects().length).toBeGreaterThan(0);
+    (trigger as HTMLElement).focus();
+    trigger.scrollIntoView({ block: 'center' });
+    const before = trigger.getBoundingClientRect().top;
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => trigger.getBoundingClientRect().top).toBeCloseTo(before, 0);
+  });
+
+  test('keeps the final uppercase letter that fits the preview', async () => {
+    const note = 'A'.repeat(100);
+    await renderIn(
+      design,
+      <div style={{ width: '50ch', fontFamily: 'monospace' }}>
+        <ShowMore lines={1}>{note}</ShowMore>
+      </div>,
+    );
+    const preview = slot('show-more-preview');
+    const words = slot('show-more-measure').firstChild!;
+    const range = document.createRange();
+    range.setStart(words, 0);
+    range.setEnd(words, 1);
+    const top = range.getBoundingClientRect().top;
+    const fits = Array.from({ length: note.length }).findIndex((_, i) => {
+      range.setStart(words, i);
+      range.setEnd(words, i + 1);
+      return range.getBoundingClientRect().top > top + 1;
+    });
+    expect(fits).toBeGreaterThan(0);
+    await expect.poll(() => preview.firstChild?.textContent?.length).toBe(fits);
+  });
   test('keeps focus on the control when closing a list with the keyboard', async () => {
     const screen = await renderIn(
       design,

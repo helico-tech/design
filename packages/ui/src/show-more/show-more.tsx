@@ -2,6 +2,7 @@
 
 import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible';
 import * as React from 'react';
+import { scrollParent } from '../core/scroll-parent';
 import { tabStops } from '../core/focus';
 import { useControlled } from '../core/use-controlled';
 import { useCssVariables } from '../core/use-css-variables';
@@ -16,7 +17,7 @@ interface ShowMoreControl extends Omit<React.ComponentProps<'div'>, 'children'> 
 export type ShowMoreProps = ShowMoreControl &
   (
     | {
-        /** Paragraphs, links or Prose can remain mounted as they are shortened. Find-in-page only expands plain text. */
+        /** Paragraphs, links or Prose stay mounted. Links in the clipped part can only be used after opening. Find-in-page only expands plain text. */
         children: React.ReactNode;
         /** Maximum preview height in CSS pixels. */
         maxHeight?: number;
@@ -65,19 +66,29 @@ export function ShowMore({
   const sample = React.useRef<HTMLSpanElement>(null);
   const richContent = React.useRef<HTMLDivElement>(null);
   const [richClipped, setRichClipped] = React.useState(true);
+  const closeAt = React.useRef<number | null>(null);
+  React.useLayoutEffect(() => {
+    const button = trigger.current;
+    if (expanded || closeAt.current === null || !button) return;
+    const top = closeAt.current;
+    closeAt.current = null;
+    scrollParent(button)?.scrollBy({ top: button.getBoundingClientRect().top - top, behavior: 'instant' });
+  }, [expanded]);
   React.useLayoutEffect(() => {
     const frame = preview.ref.current;
     const content = richContent.current;
     if (!rich || !frame || !content) return;
     // The server can't tell which controls fit. Until the first measurement the preview has no tab stops.
     content.inert = false;
-    if (expanded) return;
     const hidden = new Set<HTMLElement>();
     const measure = (): void => {
-      const bottom = frame.getBoundingClientRect().bottom + 0.5;
+      const frameTop = frame.getBoundingClientRect().top;
+      const limit = Number.parseFloat(getComputedStyle(frame, '::before').blockSize);
+      if (!frame.getClientRects().length || !Number.isFinite(limit)) return;
+      const bottom = frameTop + limit + 0.5;
       const clipped = content.getBoundingClientRect().bottom > bottom;
       setRichClipped(clipped);
-      if (clipped) {
+      if (clipped && !expanded) {
         for (const part of content.querySelectorAll<HTMLElement>(richStops)) {
           if (![...part.getClientRects()].some((box) => box.bottom > bottom)) continue;
           if (part.contains(part.ownerDocument.activeElement)) trigger.current?.focus({ preventScroll: true });
@@ -115,7 +126,7 @@ export function ShowMore({
     if (!plain || !element || !full || typeof children !== 'string') return;
     const measure = (): void => {
       if (!element.getClientRects().length) return;
-      const limit = Number.parseFloat(getComputedStyle(element).maxBlockSize);
+      const limit = Number.parseFloat(getComputedStyle(element, '::before').blockSize);
       if (!Number.isFinite(limit)) return;
       const box = full.getBoundingClientRect();
       let low = 0;
@@ -133,7 +144,7 @@ export function ShowMore({
           else high = end - 1;
         }
       }
-      if (low < children.length && /[\\uD800-\\uDBFF]/u.test(children[low - 1] ?? '')) low -= 1;
+      if (low < children.length && /[\uD800-\uDBFF]/u.test(children[low - 1] ?? '')) low -= 1;
       setCut((current) =>
         current?.source === children && current.visible === low ? current : { source: children, visible: low },
       );
@@ -169,7 +180,12 @@ export function ShowMore({
       data-unit={unit}
       data-rich={rich ? '' : undefined}
       open={expanded}
-      onOpenChange={(next) => setExpanded(next)}
+      onOpenChange={(next) => {
+        if (!next && trigger.current?.contains(document.activeElement)) {
+          closeAt.current = trigger.current.getBoundingClientRect().top;
+        }
+        setExpanded(next);
+      }}
     >
       <div {...preview} data-slot="show-more-preview" id={rich ? richId : undefined}>
         {rich ? (
@@ -178,7 +194,7 @@ export function ShowMore({
           </div>
         ) : plain && typeof children === 'string' ? (
           <>
-            {children.slice(0, limit)}
+            {expanded && toggles ? null : children.slice(0, limit)}
             <span ref={sample} data-slot="show-more-measure" aria-hidden="true">
               {children}
             </span>

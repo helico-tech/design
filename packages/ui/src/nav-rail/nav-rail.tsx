@@ -1,7 +1,8 @@
 'use client';
 
-import type * as React from 'react';
+import * as React from 'react';
 import { useControlled } from '../core/use-controlled';
+import { useOwnElement } from '../core/use-own-element';
 import { usePhone } from '../core/use-phone';
 import { useDesign } from '../design/provider';
 import { Icon } from '../icons/icon';
@@ -25,7 +26,7 @@ export interface NavRailProps extends Omit<React.ComponentProps<'nav'>, 'childre
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  /** A phone docks this to the viewport bottom. Leave clearance beneath the page's scrolling content. */
+  /** A phone docks this to the viewport bottom. */
   side?: (typeof navRailSpec.axes.side)[number];
 }
 
@@ -36,15 +37,32 @@ export function NavRail({
   defaultValue,
   onValueChange,
   side = 'start',
+  ref,
   ...props
 }: NavRailProps): React.ReactElement {
-  const { strings, locale } = useDesign();
+  const { strings, locale, scope } = useDesign();
   const phone = usePhone();
+  const [rail, bind] = useOwnElement(ref);
+  React.useLayoutEffect(() => {
+    if (!phone || !rail || !scope) return;
+    const measure = (): void => {
+      scope.style.setProperty('--ui-nav-rail-clearance', `${rail.getBoundingClientRect().height}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(rail);
+    return () => {
+      observer.disconnect();
+      scope.style.removeProperty('--ui-nav-rail-clearance');
+    };
+  }, [phone, rail, scope]);
   const [active, setActive] = useControlled(value, defaultValue, (next) => {
     if (next !== undefined) onValueChange?.(next);
   });
   const direct = phone && items.length > 5 ? items.slice(0, 4) : items;
   const more = items.slice(direct.length);
+  const currentId = React.useId();
+  const currentInMore = more.find((item) => item.value === active);
   const number = new Intl.NumberFormat(locale);
   const nameOf = ({ label: name, count }: NavRailItem): string =>
     count === undefined
@@ -52,7 +70,7 @@ export function NavRail({
       : strings.navRailCount.replace('{name}', () => name).replace('{count}', number.format(count));
 
   return (
-    <nav {...props} data-slot="nav-rail" data-side={phone ? 'bottom' : side} aria-label={label}>
+    <nav {...props} ref={bind} data-slot="nav-rail" data-side={phone ? 'bottom' : side} aria-label={label}>
       <ul role="list" data-slot="nav-rail-list">
         {direct.map((item) => {
           const { value: id, label: name, count, icon, href } = item;
@@ -101,7 +119,8 @@ export function NavRail({
                 <button
                   type="button"
                   data-slot="nav-rail-more"
-                  data-selected={more.some(({ value: id }) => id === active) ? '' : undefined}
+                  data-selected={currentInMore ? '' : undefined}
+                  aria-describedby={currentInMore ? currentId : undefined}
                 >
                   <span data-slot="nav-rail-icon" aria-hidden="true">
                     <Icon name="more" />
@@ -112,16 +131,31 @@ export function NavRail({
             >
               {more.map((item) =>
                 item.href === undefined ? (
-                  <MenuItem key={item.value} icon={item.icon} onClick={() => setActive(item.value)}>
+                  <MenuItem
+                    aria-current={item.value === active ? 'page' : undefined}
+                    key={item.value}
+                    icon={item.icon}
+                    onClick={() => setActive(item.value)}
+                  >
                     {nameOf(item)}
                   </MenuItem>
                 ) : (
-                  <MenuLinkItem key={item.value} icon={item.icon} href={item.href}>
+                  <MenuLinkItem
+                    aria-current={item.value === active ? 'page' : undefined}
+                    key={item.value}
+                    icon={item.icon}
+                    href={item.href}
+                  >
                     {nameOf(item)}
                   </MenuLinkItem>
                 ),
               )}
             </Menu>
+            {currentInMore ? (
+              <span id={currentId} hidden>
+                {strings.navRailCurrent.replace('{name}', () => nameOf(currentInMore))}
+              </span>
+            ) : null}
           </li>
         ) : null}
       </ul>
