@@ -28,6 +28,17 @@ describe.each(designs)('FacetList in $id', (design) => {
     expect(onValueChange).toHaveBeenLastCalledWith({ city: { exclude: ['Veldhaven'] } });
   });
 
+  test('has all counts in one column, also of a value that is left out', async () => {
+    await renderIn(
+      design,
+      <div style={{ width: 240 }}>
+        <FacetList facets={facets} defaultValue={{ city: { include: ['Veldhaven'], exclude: ['Marsk'] } }} />
+      </div>,
+    );
+    const ends = slots('facet-list-count').map((count) => Math.round(count.getBoundingClientRect().right));
+    expect(new Set(ends).size, ends.join(', ')).toBe(1);
+  });
+
   test('shows the first ones, and always those that are on', async () => {
     const screen = await renderIn(
       design,

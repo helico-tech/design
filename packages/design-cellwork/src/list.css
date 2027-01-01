@@ -147,16 +147,21 @@
       }
     }
 
-    /* Nobody has read it: an amber cell before the name. */
-    [data-slot='list-item'][data-unread] [data-slot='list-item-title']::before {
-      display: inline-block;
-      box-sizing: border-box;
-      inline-size: var(--cw-cell);
-      block-size: 10px;
-      margin-inline-end: var(--cw-cell);
-      border: 1px solid var(--cw-accent-line);
-      background: var(--ui-color-accent);
-      content: '';
+    /* Nobody has read it: an amber block in the third cell, so that all names begin at one place. */
+    [data-slot='list-item'][data-unread] > [data-slot='list-item-content'] {
+      position: relative;
+
+      &::before {
+        position: absolute;
+        inset-block-start: calc(var(--cw-line) / 2 - 5px);
+        inset-inline-start: calc(1px - var(--cw-cell));
+        box-sizing: border-box;
+        inline-size: 6px;
+        block-size: 10px;
+        border: 1px solid var(--cw-accent-line);
+        background: var(--ui-color-accent);
+        content: '';
+      }
     }
 
     :is([data-slot='list-item-meta'], [data-slot='list-item-description']) {

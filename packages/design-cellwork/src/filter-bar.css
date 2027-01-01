@@ -77,6 +77,21 @@
       min-inline-size: calc(6 * var(--cw-cell));
     }
 
+    /* Six letters for the name and for the value, and how they compare whole: on the smallest phone that is two lines. */
+    @media (width < 22.5rem) {
+      [data-slot='filter-bar-chip'] {
+        flex-wrap: wrap;
+      }
+
+      :is([data-slot='filter-bar-field'], [data-slot='filter-bar-value']) {
+        flex: 1 1 calc(6 * var(--cw-cell));
+      }
+
+      [data-slot='filter-bar-remove'] {
+        margin-inline-start: auto;
+      }
+    }
+
     [data-slot='filter-bar-value'] {
       font-weight: var(--ui-weight-strong);
 

@@ -2,7 +2,7 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    /* A line of words on a bar: whole cells of a soft ground behind the letters, and a dark edge where it ends. */
+    /* A line of words on a bar: whole cells of a soft ground behind the letters, and a dark foot where it ends. */
     [data-slot='bar-list'] {
       gap: var(--cw-half);
       /* Whole cells, or the longest bar is wider than its list. */
@@ -47,21 +47,25 @@
     }
 
     [data-slot='bar-list-bar'] {
+      &:dir(rtl) {
+        --_end: left;
+      }
+
       &::before {
         position: absolute;
         inset-block: 3px;
         inset-inline-start: 0;
         box-sizing: border-box;
-        /* The edge stands between two letters. */
-        inline-size: calc(round(up, 100%, var(--cw-cell)) + 1px);
-        border-inline-end: 2px solid var(--_ink);
-        background: var(--_soft);
+        inline-size: round(up, 100%, var(--cw-cell));
+        /* Below the letters, or it reads as one of them. */
+        background:
+          linear-gradient(var(--_ink) 0 0) var(--_end, right) bottom / var(--cw-cell) 3px no-repeat,
+          var(--_soft);
         content: '';
       }
     }
 
     [data-slot='bar-list-label'] {
-      hyphens: auto;
       padding: calc(var(--cw-half) / 2) var(--cw-cell);
     }
 

@@ -2443,6 +2443,7 @@
 
   [data-slot='bar-list-label'] {
     min-inline-size: 0;
+    hyphens: auto;
     overflow-wrap: anywhere;
   }
 
@@ -4124,23 +4125,10 @@
     overflow-wrap: anywhere;
   }
 
+  /* The button has its room in every row, also where a design hides it until the pointer comes: the numbers stand in one column. */
   [data-slot='facet-list-count'],
   [data-slot='facet-list-exclude'] {
     flex: none;
-  }
-
-  /* With a pointer the button comes in the place of the number, so that a name has the room. A finger sees both. */
-  @media (hover: hover) {
-    [data-slot='facet-list-value']:not([data-struck]) > [data-slot='facet-list-exclude'] {
-      position: absolute;
-      inset-inline-end: 0;
-    }
-
-    [data-slot='facet-list-value']:is(:hover, :has(:focus-visible), [data-look]):not([data-struck])
-      > [data-slot='facet-list-count'] {
-      pointer-events: none;
-      opacity: 0;
-    }
   }
 
   [data-slot='facet-list-bar'] {

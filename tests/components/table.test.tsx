@@ -330,6 +330,17 @@ describe.each(designs)('Table in $id', (design) => {
     await screen.unmount();
   });
 
+  test('on a phone the arrow stands behind each name that sorts, also of numbers', async () => {
+    await renderIn(design, table({}, 320));
+    expect(slots('table-sort')).toHaveLength(2);
+    for (const button of slots('table-sort')) {
+      const words = document.createRange();
+      words.selectNodeContents(button.firstChild!);
+      const arrow = button.querySelector('svg')!.getBoundingClientRect();
+      expect(arrow.left, button.textContent).toBeGreaterThanOrEqual(words.getBoundingClientRect().right - 1);
+    }
+  });
+
   test('leaves out columns that have no room, and makes blocks of rows on a phone', async () => {
     const screen = await renderAgainIn(design, table({}, 600));
     expect(screen.getByText('Kråkvik').elements()[0]!.getBoundingClientRect().width).toBe(0);

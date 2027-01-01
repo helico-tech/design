@@ -48,6 +48,24 @@ const german = {
 };
 
 describe.each(designs)('List in $id', (design) => {
+  test('begins all names at one place, read or not', async () => {
+    const renderItem: ListProps<Customer>['renderItem'] = ({ id, name, city }) => ({
+      title: name,
+      description: city,
+      unread: id === customers[0]!.id,
+    });
+    await renderIn(design, list({ renderItem }));
+    const starts = slots('list-item-title')
+      .slice(0, 2)
+      .map((title) => {
+        const words = document.createRange();
+        // The last of it: before the name are words that only a screen reader says.
+        words.selectNodeContents(title.lastChild!);
+        return Math.round(words.getBoundingClientRect().left);
+      });
+    expect(starts[0]).toBe(starts[1]);
+  });
+
   test('has only the rows on the screen, and keeps the focus when people scroll away', async () => {
     await renderIn(design, list());
     expect(slots('list-item').length).toBeLessThan(60);

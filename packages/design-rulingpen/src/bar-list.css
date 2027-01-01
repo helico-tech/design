@@ -53,8 +53,6 @@
     }
 
     [data-slot='bar-list-label'] {
-      hyphens: auto;
-
       [data-pressable] > & {
         padding-inline-start: 4px;
       }

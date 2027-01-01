@@ -11,7 +11,7 @@
       scrollbar-width: none;
       scroll-padding-inline: calc(2 * var(--cw-cell));
 
-      /* Dots in the last cell: there is more. */
+      /* A point in the last cells says which way there is more. Dots would look as the menu beside them. */
       &[data-overflow-start]::before,
       &[data-overflow-end]::after {
         position: sticky;
@@ -19,15 +19,17 @@
         flex: none;
         inline-size: calc(2 * var(--cw-cell));
         margin-inline: 0 calc(-2 * var(--cw-cell));
-        background:
-          radial-gradient(circle, var(--ui-color-text) 1px, transparent 1.4px) 0 50% / var(--cw-cell) var(--cw-cell)
-            repeat-x,
-          var(--cw-ground);
-        content: '';
+        background: var(--cw-ground);
+        font-weight: var(--ui-weight-strong);
+        text-align: center;
+        content: '›';
+        content: '›' / '';
       }
 
       &[data-overflow-start]::before {
         inset-inline-start: 0;
+        content: '‹';
+        content: '‹' / '';
       }
 
       &[data-overflow-end]::after {

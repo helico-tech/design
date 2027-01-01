@@ -214,6 +214,27 @@
       line-height: var(--ui-leading-ui-sm);
     }
 
+    /* A small light in the margin of what nobody has read, so that all names begin at one place. */
+    [data-slot='list-item'][data-unread] > [data-slot='list-item-content'] {
+      position: relative;
+
+      &::before {
+        position: absolute;
+        inset-block-start: calc(var(--_pad) + var(--ui-leading-ui-md) / 2 - 3.5px);
+        inset-inline-start: -10px;
+        inline-size: 7px;
+        block-size: 7px;
+        border-radius: 50%;
+        background: var(--ui-color-accent);
+        content: '';
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: CanvasText;
+        }
+      }
+    }
+
     /* Icons are quiet, so that the eye reads names. */
     [data-slot='list-item-media'] {
       color: var(--_name, var(--ui-color-text-tertiary));
@@ -229,25 +250,8 @@
       font-weight: var(--ui-weight-medium);
       line-height: var(--ui-leading-ui-md);
 
-      /* A small light before the name of what nobody has read. */
       [data-unread] & {
         font-weight: var(--ui-weight-strong);
-
-        &::before {
-          display: inline-block;
-          inline-size: 7px;
-          block-size: 7px;
-          margin-inline-end: 7px;
-          border-radius: 50%;
-          background: var(--ui-color-accent);
-          vertical-align: 1px;
-          content: '';
-
-          @media (forced-colors: active) {
-            forced-color-adjust: none;
-            background: CanvasText;
-          }
-        }
       }
     }
 

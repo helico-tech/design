@@ -123,17 +123,18 @@ export function FunnelChart({
                 width: `calc((100% - ${room}ch) * ${part})`,
               });
               if (one.id === 'compare') {
-                return <span key={step.id} data-slot="funnel-chart-compare" style={place(0.74, 0.1)} />;
+                return <span key={step.id} data-slot="funnel-chart-compare" style={place(0.7, 0.1)} />;
               }
               return (
                 <React.Fragment key={step.id}>
                   {/* Between this bar and the one before it, so that nobody asks which two it compares. */}
                   {index > 0 ? (
-                    <span data-slot="funnel-chart-loss" style={{ ...place(0, 0.34), width: '100%' }}>
+                    <span data-slot="funnel-chart-loss" style={{ ...place(0, 0.3), width: '100%' }}>
                       <bdi>{sayLeft(index, plot.width)}</bdi>
                     </span>
                   ) : null}
-                  <span data-slot="funnel-chart-bar" style={place(0.36, 0.36)}>
+                  {/* Its middle is that of the band, where the name of the step stands. */}
+                  <span data-slot="funnel-chart-bar" style={place(0.32, 0.36)}>
                     <span data-slot="funnel-chart-value">
                       <FormattedNumber value={value} format={format} />
                     </span>
