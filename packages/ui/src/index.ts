@@ -43,6 +43,7 @@ export * from './facet-list';
 export * from './field';
 export * from './field-array';
 export * from './fieldset';
+export * from './file-button';
 export * from './file-icon';
 export * from './filter-bar';
 export * from './floating-panel';

@@ -6,6 +6,7 @@ export interface UiStrings {
       string
     >
   >;
+  chooseFiles: string;
   back: string;
   breadcrumbs: string;
   cancel: string;
@@ -374,6 +375,7 @@ export const englishStrings: UiStrings = {
     archive: 'Archive',
     font: 'Font',
   },
+  chooseFiles: 'Choose files',
   back: 'Back',
   breadcrumbs: 'Breadcrumbs',
   cancel: 'Cancel',

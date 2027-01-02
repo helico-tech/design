@@ -1309,6 +1309,18 @@
       ]
     },
     {
+      "name": "file-button",
+      "structural": [
+        "file-button-input"
+      ],
+      "slots": [
+        "file-button",
+        "file-button-input"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "file-icon",
       "slots": [
         "file-icon"
