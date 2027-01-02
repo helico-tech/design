@@ -10,6 +10,7 @@ import { fullYear, highestOf, latinDigits, lowestOf } from '../core/date-text';
 import { isForInputMethod } from '../core/keys';
 import { numberFormatter, useLocale } from '../core/locale';
 import { useDesign } from '../design/provider';
+import type { dateFieldSpec } from './date-field.spec';
 import { type DateParts, valueTextOf } from './use-date-parts';
 
 export interface DatePartsInputProps extends Omit<React.ComponentProps<'div'>, 'children' | 'ref'> {
@@ -274,7 +275,7 @@ export function DatePartsInput({
       role="group"
       aria-describedby={[props['aria-describedby'], state.zone !== '' && zoneId].filter(Boolean).join(' ') || undefined}
       dir={layout.direction}
-      data-slot="date-field-parts"
+      data-slot={'date-field-parts' satisfies (typeof dateFieldSpec.slots)[number]}
       onFocus={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) onEnter?.();
       }}

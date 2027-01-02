@@ -19,6 +19,15 @@ test('has one item for each design, and one for each component in it', () => {
   expect(items).toHaveLength(expected.length);
 });
 
+test('each date control brings the shared message stylesheet', () => {
+  for (const { id } of designPackages()) {
+    for (const component of ['calendar', 'date-field', 'date-range-picker', 'slot-picker', 'time-range-picker']) {
+      const item = items.find(({ name }) => name === `${id}-${component}`)!;
+      expect(item.css).toHaveProperty([`@import "./components/helico/${id}/field-message.css"`]);
+    }
+  }
+});
+
 test('the same file is the same in every item, so that a later install changes nothing', () => {
   const contents = new Map<string, string>();
   for (const { files } of items) {
@@ -120,7 +129,23 @@ describe('refuses an item that would not be complete', () => {
     if (inButton) repo.write(button, `${before}\n${inScope(inButton)}\n`);
     const { code, output } = await repo.run('node', ['tools/registry/src/build.ts']);
     repo.write(button, before);
+    repo.write(file, original);
     expect(code).toBe(1);
     expect(output).toContain(message);
+  });
+
+  test('a slot drawn by a dependency but not in an included spec', async () => {
+    const icon = 'packages/ui/src/icons/icon.tsx';
+    const before = repo.read(icon);
+    repo.write(
+      icon,
+      `${before}\nexport const orphan = () => <i data-slot={"orphan-slot" satisfies string} />;\nexport const borrowed = { 'data-slot': 'select' };\nexport const dynamic = (suffix: string) => <i data-slot={"dynamic-" + suffix} />;\n`,
+    );
+    const { code, output } = await repo.run('node', ['tools/registry/src/build.ts']);
+    repo.write(icon, before);
+    expect(code).toBe(1);
+    expect(output).toContain('icons/icon.tsx draws data-slot="orphan-slot", which no included spec declares');
+    expect(output).toContain('icons/icon.tsx draws data-slot="select", which no included spec declares');
+    expect(output).not.toContain('dynamic-');
   });
 });

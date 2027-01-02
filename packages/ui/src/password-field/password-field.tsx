@@ -11,6 +11,7 @@ import { useDescribedBy } from '../field-frame/input-group-context';
 import { Icon } from '../icons/icon';
 import { InputGroup, InputGroupAddon } from '../input-group/input-group';
 import { Meter, type MeterTone } from '../meter/meter';
+import type { textFieldSpec } from '../text-field/text-field.spec';
 
 export interface PasswordStrength {
   /** From 0 to `max`, by the measure of the app. */
@@ -118,7 +119,7 @@ export function PasswordField({
                 if (typeof ref === 'function') return ref(element);
                 if (ref) ref.current = element;
               }}
-              data-slot="text-field-input"
+              data-slot={'text-field-input' satisfies (typeof textFieldSpec.slots)[number]}
               autoComplete={autoComplete}
               readOnly={readOnly}
               required={required ?? field?.required}

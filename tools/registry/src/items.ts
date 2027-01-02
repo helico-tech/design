@@ -135,11 +135,14 @@ function buildDesign({ id, dir }: DesignPackage, specs: readonly ComponentSpec[]
     return `${folder}/${id}/${name === tokensCss ? 'tokens.css' : name}`;
   };
 
-  const codeOfSpec = new Map(
+  const fileOfSpec = new Map(
     readdirSync(uiSrc, { recursive: true, encoding: 'utf8' })
       .filter((name) => name.endsWith('.spec.ts'))
-      .map((name) => [path.basename(name, '.spec.ts'), path.join(uiSrc, name.replace(/\.spec\.ts$/, '.tsx'))] as const)
-      .filter(([, file]) => existsSync(file)),
+      .map((name) => {
+        const contract = path.join(uiSrc, name);
+        const code = contract.replace(/\.spec\.ts$/, '.tsx');
+        return [path.basename(name, '.spec.ts'), { contract, code: existsSync(code) ? code : undefined }] as const;
+      }),
   );
   const components = readdirSync(uiSrc)
     .filter((name) => existsSync(path.join(uiSrc, name, `${name}.spec.ts`)))
@@ -169,21 +172,29 @@ function buildDesign({ id, dir }: DesignPackage, specs: readonly ComponentSpec[]
     const modules = closure(component ? [...base, path.join(uiSrc, component, 'index.ts')] : base);
     const files = new Set(modules.map(({ file }) => file));
 
-    // The specs without a component of their own name are those of the provider, which every item has.
+    // A module can share a contract without importing that component's implementation.
+    // The provider specs have no matching component and go in every item.
     const ownSpecs = specs.filter((spec) => {
-      const code = codeOfSpec.get(spec.name);
-      return !code || files.has(code);
+      const { contract, code } = fileOfSpec.get(spec.name)!;
+      return !code || files.has(code) || files.has(contract);
     });
     const leftOut = new Set(specs.filter((spec) => !ownSpecs.includes(spec)).map((spec) => `${spec.name}.css`));
     const attributes = attributesIn([...files]);
     const sheets = [structure, ...designSheets.filter((sheet) => !leftOut.has(sheet.name))];
+    const slots = new Set(ownSpecs.flatMap((spec) => spec.slots));
     const gaps = findGaps(
       sheets,
       designSheets.filter((sheet) => leftOut.has(sheet.name)),
-      new Set(ownSpecs.flatMap((spec) => spec.slots)),
+      slots,
       // `[data-region='topBar']` is an app shell, also when its slot is not in the selector.
       allAttributes.filter((attribute) => !attributes.includes(attribute)),
     );
+    for (const { file, slots: drawn } of modules) {
+      for (const slot of drawn) {
+        if (!slots.has(slot))
+          gaps.push(`${path.relative(uiSrc, file)} draws data-slot="${slot}", which no included spec declares`);
+      }
+    }
     if (gaps.length > 0) throw new Error(`${name} would not be complete.\n${gaps.map((gap) => `  ${gap}`).join('\n')}`);
 
     const packages = [...new Set(modules.flatMap((module) => module.packages))].filter(

@@ -7,6 +7,7 @@ import { useDesign } from '../design/provider';
 import { Drawer } from '../drawer/drawer';
 import { Popover } from '../popover/popover';
 import { Tooltip } from '../tooltip/tooltip';
+import type { datePickerSpec } from './date-picker.spec';
 
 export interface DateLayerPreset {
   label: string;
@@ -58,7 +59,7 @@ export function DateLayer({
     },
   }));
   const content = (
-    <div ref={body} data-slot="date-picker-body">
+    <div ref={body} data-slot={'date-picker-body' satisfies (typeof datePickerSpec.slots)[number]}>
       {presets.length > 0 ? (
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A `fieldset` has a layout of its own.
         <div role="group" aria-label={strings.datePresets} data-slot="date-picker-presets">
