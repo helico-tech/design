@@ -518,3 +518,23 @@ test('another key for the same files counts from then on', async () => {
   await userEvent.click(item('File 2'), { force: true });
   expect(onSelectionChange.mock.calls).toEqual([[only('bf1')]]);
 });
+
+test('a new name that the search hides leaves the keys at the file that took its place', async () => {
+  function Searched(): React.ReactElement {
+    const [names, setNames] = React.useState<Record<string, string>>({});
+    const items = ten.map(({ id, name }) => ({ id, name: names[id] ?? name }));
+    return (
+      <Grid
+        items={items.filter(({ name }) => name.startsWith('File'))}
+        rename={{ onCommit: async ({ id }, name) => setNames({ ...names, [id]: name }) }}
+      />
+    );
+  }
+  await renderIn(design, <Searched />);
+  await userEvent.click(item('File 4'));
+  await userEvent.keyboard('{F2}');
+  await userEvent.keyboard('Plan{Enter}');
+  await expect.poll(focused).toBe('File 5');
+  await userEvent.keyboard('{ArrowRight}');
+  expect(focused()).toBe('File 6');
+});
