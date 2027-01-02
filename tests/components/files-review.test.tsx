@@ -755,7 +755,7 @@ describe.each(designs)('Files review in $id', (design) => {
     await screen.rerender(<ImageField key="oversized" crop onReject={refused} defaultValue={source} maxSize={1} />);
     await screen.getByRole('button', { name: 'Crop picture' }).click();
     await screen.getByRole('button', { name: 'Apply crop' }).click();
-    await expect.poll(() => slot('image-field-message').textContent, { timeout: 4000 }).toBe('This file is too large.');
+    await expect.poll(() => slot('field-message').textContent, { timeout: 4000 }).toBe('This file is too large.');
     expect(refused.mock.lastCall?.[0]?.[0]).toMatchObject({ reason: 'size' });
     expect(refused.mock.lastCall?.[0]?.[0]?.file.size).toBeGreaterThan(1);
     const dialog = screen.getByRole('dialog');

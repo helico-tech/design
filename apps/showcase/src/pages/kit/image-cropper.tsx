@@ -15,14 +15,7 @@ export default function ImageCropperKit(): React.ReactElement {
         {(shape, state) => (
           <Specimen width={320}>
             <ForceLook look={state} slot="crop-frame image-cropper">
-              <ImageCropper
-                shape={shape}
-                src={harbourAfter.src}
-                alt={harbourAfter.alt}
-                onCrop={nothing}
-                zoom={1.35}
-                data-look={state}
-              />
+              <ImageCropper shape={shape} src={harbourAfter.src} alt={harbourAfter.alt} onCrop={nothing} zoom={1.35} />
             </ForceLook>
           </Specimen>
         )}
