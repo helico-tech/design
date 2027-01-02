@@ -103,7 +103,9 @@ describe.each(designs)('Dropzone in $id', (design) => {
     expect(onFiles.mock.calls).toEqual([[[good]], [[good]]]);
     await choose(new File(['no'], 'report.txt', { type: 'text/plain' }));
     expect(onReject).toHaveBeenCalledTimes(1);
-    await expect.element(screen.getByRole('status')).toHaveTextContent('report.txt: This kind of file is not accepted.');
+    await expect
+      .element(screen.getByRole('status'))
+      .toHaveTextContent('report.txt: This kind of file is not accepted.');
     opened.mockClear();
     await screen.rerender(<Page off />);
     await userEvent.click(screen.getByRole('button', { name: 'Upload' }));

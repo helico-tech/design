@@ -428,7 +428,7 @@ describe.each(designs)('Files review in $id', (design) => {
       .element(screen.getByRole('progressbar', { name: `Uploading ${name}` }))
       .toHaveAttribute('aria-valuenow', '47');
     await expect.poll(() => slots('file-icon').length).toBe(1);
-    expect(slots('attachment-extension')).toHaveLength(0);
+    expect(slot('attachment-end').textContent).toBe('meeting');
   });
 
   test('the carousel honours defaults, controlled refusal and bursts of navigation', async () => {

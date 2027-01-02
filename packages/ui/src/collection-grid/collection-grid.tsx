@@ -5,6 +5,7 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import * as React from 'react';
 import { Checkbox } from '../checkbox/checkbox';
+import { cutName } from '../core/cut-name';
 import { hasContent } from '../core/has-content';
 import { firstChosen, type IdSet, nothing } from '../core/id-set';
 import { makeLines } from '../core/lines';
@@ -33,7 +34,10 @@ import { useHoldFirst } from './use-hold-first';
 export interface CollectionGridItemContent {
   /** A picture or an icon. Give a picture no words of its own: the name says what it is. */
   media: React.ReactNode;
-  /** Another look of the name, such as with a `Highlight`. */
+  /**
+   * Another look of the name, such as with a `Highlight`. Of a text the middle is cut out where there is no room, so that people
+   * can tell "Report 1.pdf" from "Report 2.pdf". Of something else the end is cut off.
+   */
   title?: React.ReactNode;
   /** One short fact, such as a size or a date. */
   description?: React.ReactNode;
@@ -529,6 +533,21 @@ function GroupRow({
   );
 }
 
+function ItemName({ children: name }: { children: string }): React.ReactElement {
+  const { start, end } = cutName(name);
+  if (!end) return <>{name}</>;
+  return (
+    <>
+      <bdi data-slot="collection-grid-name" title={name} aria-hidden="true">
+        <span>{start}</span>
+        <span>{end}</span>
+      </bdi>
+      {/* A browser reads two boxes as two words. */}
+      <span data-visually-hidden="">{name}</span>
+    </>
+  );
+}
+
 function GridItem({
   itemKey,
   row,
@@ -618,7 +637,7 @@ function GridItem({
       <div role="gridcell">
         <div data-slot="collection-grid-media">{media}</div>
         <div id={`${id}-title`} data-slot="collection-grid-title">
-          {editor ?? title}
+          {editor ?? (typeof title === 'string' ? <ItemName>{title}</ItemName> : title)}
         </div>
         {hasContent(description) ? <div data-slot="collection-grid-description">{description}</div> : null}
       </div>

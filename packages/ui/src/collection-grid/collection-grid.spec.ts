@@ -10,6 +10,8 @@ export const collectionGridSpec = {
     'collection-grid-select',
     'collection-grid-media',
     'collection-grid-title',
+    // A long name in two parts, so that its end stays.
+    'collection-grid-name',
     'collection-grid-description',
     // What people draw with the pointer to choose what is in it.
     'collection-grid-box',
@@ -29,5 +31,5 @@ export const collectionGridSpec = {
     fill: [],
   },
   optional: ['index', 'fill', 'pressable', 'renaming'],
-  structural: ['collection-grid-space'],
+  structural: ['collection-grid-space', 'collection-grid-name'],
 } as const;

@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Button } from '../button/button';
+import { cutName } from '../core/cut-name';
 import { useDisabled } from '../core/disabled-context';
 import { useFocusAfterRemoval } from '../core/focus';
 import { fill, numberFormatter, useLocale } from '../core/locale';
@@ -88,9 +89,7 @@ export function Attachment({
   const field = useFieldControl('group', undefined, false);
   const blocked = useDisabled(field?.disabled);
   const part = useFocusAfterRemoval(ref);
-  const dot = name.lastIndexOf('.');
-  const tail = name.slice(dot + 1);
-  const extension = dot > 0 && /^[\p{L}\p{N}]{1,12}$/u.test(tail) ? '.' + tail : '';
+  const { start, end } = cutName(name);
   const [failedSrc, setFailedSrc] = React.useState<string>();
   const running = status === 'uploading' || status === 'processing';
   const percent =
@@ -126,8 +125,8 @@ export function Attachment({
       )}
       <div data-slot="attachment-details">
         <bdi data-slot="attachment-name" title={name}>
-          <span data-slot="attachment-stem">{name.slice(0, name.length - extension.length)}</span>
-          {extension && <span data-slot="attachment-extension">{extension}</span>}
+          <span data-slot="attachment-start">{start}</span>
+          {end && <span data-slot="attachment-end">{end}</span>}
         </bdi>
         {size !== undefined && (
           <span data-slot="attachment-size">

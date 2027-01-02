@@ -256,6 +256,35 @@ describe.each(designs)('CollectionGrid in $id', (design) => {
     expect(chosen()).toEqual(files(1));
   });
 
+  test('shows the end of names that differ only there, on two lines', async () => {
+    const names = [
+      'Mooring winch 0001.svg',
+      'Mooring winch 0002.svg',
+      'Rietgans starboard shell plating thickness survey – forward section 0002 A.svg',
+      'Rietgans starboard shell plating thickness survey – forward section 0002 B.svg',
+    ];
+    await renderIn(
+      design,
+      <Grid
+        items={names.map((name, index) => ({ id: `f${index}`, name }))}
+        renderItem={() => ({ media: '' })}
+        itemSize={100}
+      />,
+    );
+    const ends = slots('collection-grid-name').map((name) => {
+      const [start, end] = [...name.children] as [HTMLElement, HTMLElement];
+      expect(end.scrollWidth).toBeLessThanOrEqual(end.clientWidth);
+      const title = name.parentElement!.getBoundingClientRect();
+      expect(end.getBoundingClientRect().bottom).toBeLessThanOrEqual(title.bottom + 1);
+      expect(end.getBoundingClientRect().top).toBeGreaterThanOrEqual(title.top);
+      expect(title.height).toBeLessThan(3 * start.getBoundingClientRect().height);
+      return end.textContent;
+    });
+    expect(ends).toEqual(['0001.svg', '0002.svg', '0002 A.svg', '0002 B.svg']);
+    // People who hear the page get the name once, and whole.
+    for (const name of names) expect(page.getByRole('row', { name, exact: true }).elements()).toHaveLength(1);
+  });
+
   test('starts a new row for each group', async () => {
     const of = ({ id }: File): string => (Number(id.slice(1)) < 4 ? 'May' : 'June');
     await renderIn(design, <Grid items={ten.slice(0, 7)} groups={{ of }} />);

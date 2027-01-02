@@ -148,8 +148,8 @@
     {
       "name": "attachment",
       "structural": [
-        "attachment-stem",
-        "attachment-extension"
+        "attachment-start",
+        "attachment-end"
       ],
       "slots": [
         "attachment",
@@ -157,8 +157,8 @@
         "attachment-preview",
         "attachment-details",
         "attachment-name",
-        "attachment-stem",
-        "attachment-extension",
+        "attachment-start",
+        "attachment-end",
         "attachment-size",
         "attachment-announcement",
         "attachment-actions",
@@ -822,7 +822,8 @@
     {
       "name": "collection-grid",
       "structural": [
-        "collection-grid-space"
+        "collection-grid-space",
+        "collection-grid-name"
       ],
       "slots": [
         "collection-grid",
@@ -832,6 +833,7 @@
         "collection-grid-select",
         "collection-grid-media",
         "collection-grid-title",
+        "collection-grid-name",
         "collection-grid-description",
         "collection-grid-box",
         "collection-grid-more",
