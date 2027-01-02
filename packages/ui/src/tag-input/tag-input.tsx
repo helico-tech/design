@@ -4,6 +4,7 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
 import { flushSync } from 'react-dom';
+import type { comboboxSpec } from '../combobox/combobox.spec';
 import type { ChoiceOption } from '../core/choice-option';
 import { useControlSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
@@ -312,7 +313,10 @@ export function TagInput({
           style={style}
           data-look={look}
         >
-          <BaseCombobox.Chips data-slot="combobox-chips" data-size={controlSize}>
+          <BaseCombobox.Chips
+            data-slot={'combobox-chips' satisfies (typeof comboboxSpec.slots)[number]}
+            data-size={controlSize}
+          >
             {selected.map(({ value, label }, index) => (
               <BaseCombobox.Chip
                 key={value}

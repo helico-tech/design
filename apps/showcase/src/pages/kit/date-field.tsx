@@ -20,6 +20,14 @@ export default function DateFieldKit(): React.ReactElement {
             <Field label="End of the season" error="The harbour is closed from November.">
               <DateField now={now} defaultValue="2026-11-14" />
             </Field>
+            <Field label="Watch" description="The second 2:30 of the night that the clocks go back.">
+              <DateField
+                now={now}
+                granularity="minute"
+                timeZone="Europe/Amsterdam"
+                defaultValue="2026-10-25T02:30+01:00"
+              />
+            </Field>
           </Stack>
         </Specimen>
       </Panel>

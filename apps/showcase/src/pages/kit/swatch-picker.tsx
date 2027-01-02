@@ -9,8 +9,8 @@ export default function SwatchPickerKit(): React.ReactElement {
     <Matrix title="Named palettes" rows={['circle', 'square']} columns={['md', 'sm']}>
       {(shape, size) => (
         <Specimen width={240}>
-          <ForceLook look="hover" slot="swatch-option" only={0}>
-            <ForceLook look="focus" slot="swatch-option" only={1}>
+          <ForceLook look={shape === 'circle' ? 'hover' : 'rest'} slot="swatch-option" only={0}>
+            <ForceLook look={shape === 'circle' ? 'focus' : 'rest'} slot="swatch-option" only={1}>
               <SwatchPicker
                 aria-label="Paint"
                 shape={shape}

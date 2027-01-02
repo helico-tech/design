@@ -2,7 +2,156 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* @unstyled dropzone-instructions disabled: it takes the grey of the place */
+
+    /* A free place in the yard: its dots, and a dashed line around it. The dots go away behind the words. */
     [data-slot='dropzone'] {
+      --_edge: var(--ui-color-border-control);
+      --_ground: var(--ui-color-surface);
+      --_dot: var(--sy-dot);
+      --_text: var(--ui-color-text-secondary);
+      --_gap: 12px;
+      --_pad: 24px;
+
+      display: flex;
+      flex-direction: column;
+      gap: var(--_gap);
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 0;
+      padding: var(--_pad);
+      border: 1px dashed var(--_edge);
+      border-radius: var(--ui-radius-xl);
+      background:
+        radial-gradient(closest-side, var(--_ground) 45%, transparent),
+        radial-gradient(circle, var(--_dot) 1px, transparent 1.5px) center / 16px 16px,
+        var(--_ground);
+      color: var(--_text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      text-align: center;
+      transition: border-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &[data-size='xs'] {
+        --_pad: 8px;
+        --_gap: 6px;
+
+        border-radius: var(--ui-radius-lg);
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        --_pad: 14px;
+        --_gap: 8px;
+
+        border-radius: var(--ui-radius-lg);
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_pad: 48px;
+        --_gap: 16px;
+
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_edge: var(--ui-color-text-secondary);
+      }
+
+      /* A paste comes in here while the focus is in it. */
+      &:is(:has(:focus-visible), [data-look='focus']) {
+        --_edge: var(--ui-color-focus);
+      }
+
+      &[data-invalid] {
+        --_edge: var(--sy-danger-line);
+      }
+
+      &[data-disabled] {
+        --_edge: var(--ui-color-border);
+        --_ground: var(--ui-color-raised);
+        --_dot: transparent;
+        --_text: var(--ui-color-text-disabled);
+      }
+
+      /* The whole page takes files, and this is only its button. */
+      &[data-scope='page'] {
+        --_pad: 0px;
+
+        align-items: flex-start;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        text-align: start;
+      }
+
+      &[data-target]:not([data-scope='page']) {
+        --_edge: var(--ui-color-accent);
+        --_ground: var(--ui-color-accent-tint);
+        --_dot: var(--ui-color-accent);
+        --_text: var(--ui-color-accent-text);
+
+        border-style: solid;
+        box-shadow: 0 0 0 1px var(--ui-color-accent);
+      }
+
+      @media (forced-colors: active) {
+        &[data-disabled] {
+          --_edge: GrayText;
+          --_text: GrayText;
+        }
+
+        &[data-invalid] {
+          border-width: 2px;
+        }
+
+        &[data-target]:not([data-scope='page']) {
+          outline: 3px solid Highlight;
+        }
+      }
+    }
+
+    [data-slot='dropzone-instructions'] {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      overflow-wrap: anywhere;
+      text-wrap-style: balance;
+    }
+
+    /* The same place, as large as the window. */
+    [data-slot='dropzone-page'] {
+      padding: 24px;
+      background:
+        linear-gradient(var(--ui-color-accent-tint) 0 0) center / calc(100% - 32px) calc(100% - 32px) no-repeat,
+        color-mix(in srgb, var(--ui-color-canvas) 85%, transparent);
+      outline: 2px dashed var(--ui-color-accent);
+      outline-offset: -16px;
+      color: var(--ui-color-accent-text);
+      font-size: var(--ui-text-ui-xl);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-xl);
+      text-align: center;
+
+      @media (forced-colors: active) {
+        outline-color: Highlight;
+      }
+    }
+
+    [data-slot='dropzone-message'] {
+      max-inline-size: 100%;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      overflow-wrap: anywhere;
+
+      /* Without words it takes no room, but it stays for who hears the page. */
+      &:empty {
+        margin-block-start: calc(-1 * var(--_gap));
+      }
     }
   }
 }

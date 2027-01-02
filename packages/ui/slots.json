@@ -1204,8 +1204,7 @@
         "date-field",
         "date-field-parts",
         "date-field-part",
-        "date-field-literal",
-        "date-field-message"
+        "date-field-literal"
       ],
       "axes": {},
       "states": [
@@ -1614,6 +1613,14 @@
       "optional": [
         "kind"
       ]
+    },
+    {
+      "name": "field-message",
+      "slots": [
+        "field-message"
+      ],
+      "axes": {},
+      "states": []
     },
     {
       "name": "fieldset",
@@ -3391,7 +3398,8 @@
       "slots": [
         "slot-picker",
         "slot-picker-days",
-        "slot-picker-times"
+        "slot-picker-times",
+        "slot-picker-chosen"
       ],
       "axes": {},
       "states": [

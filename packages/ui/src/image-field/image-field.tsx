@@ -4,6 +4,7 @@ import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
 import { Button } from '../button/button';
 import { useDisabled } from '../core/disabled-context';
+import { FieldMessage } from '../core/field-message/field-message';
 import { useFocusAfterRemoval } from '../core/focus';
 import { fill } from '../core/locale';
 import { useFormValue } from '../core/use-controlled';
@@ -60,11 +61,12 @@ function RemovePicture({
   instead: () => HTMLElement | null;
   disabled: boolean;
 }): React.ReactElement {
+  const { strings } = useDesign();
   const part = useFocusAfterRemoval<HTMLSpanElement>(undefined, instead);
   return (
     <span data-slot="image-field-remove" ref={part}>
-      <Button size="sm" disabled={disabled} onClick={onRemove}>
-        {label}
+      <Button size="sm" disabled={disabled} onClick={onRemove} aria-label={label}>
+        {strings.imageRemove}
       </Button>
     </span>
   );
@@ -176,6 +178,7 @@ export function ImageField({
   };
 
   const linkedButton = React.useId();
+  const messageId = React.useId();
   const chooserText = current ? strings.imageReplace : strings.imageChoose;
   const previewAlt = alt ?? (file ? file.name : strings.imagePreview);
   return (
@@ -237,7 +240,7 @@ export function ImageField({
             </Button>
           )}
           <RemovePicture
-            label={fill(strings.remove, { name: previewAlt })}
+            label={fill(strings.remove, { name: file?.name ?? (previewAlt || strings.imagePreview) })}
             disabled={blocked || Boolean(loading)}
             onRemove={() => {
               close();
@@ -293,7 +296,8 @@ export function ImageField({
               }}
             />
           )}
-          <output data-slot="image-field-message">{error || (busy ? strings.loading : '')}</output>
+          <output data-slot="image-field-message">{busy ? strings.loading : ''}</output>
+          <FieldMessage id={messageId} text={error} obstacle={error} />
         </Dialog>
       )}
     </div>

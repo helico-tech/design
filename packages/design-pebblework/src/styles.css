@@ -134,6 +134,7 @@
 @import './design-root.css';
 @import './field.css';
 @import './field-frame.css';
+@import './field-message.css';
 @import './text-field.css';
 @import './text-area.css';
 @import './number-field.css';

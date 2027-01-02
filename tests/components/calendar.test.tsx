@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { hydrate, pressTab, renderAgainIn, renderIn, settle, slots } from '../support/render';
+import { hydrate, pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
 
 const now = '2026-03-29T09:41';
 const english = { locale: 'en-GB' };
@@ -281,5 +281,79 @@ describe.each(designs)('Calendar in $id', (design) => {
     day('Thursday 12 March').click();
     await settle();
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  test('keeps the focus on a day when its month comes late, or when the clock goes to the next one', async () => {
+    const calendar = (month: string): React.ReactElement => (
+      <Calendar key="late" aria-label="Departure" now={now} month={month} defaultValue="2026-03-31" />
+    );
+    const screen = await renderAgainIn(design, calendar('2026-03'), english);
+    day('Tuesday 31 March').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    // The app has not answered yet.
+    expect(focused()).toBe('Tuesday 31 March 2026');
+    await screen.rerender(calendar('2026-04'));
+    await expect.poll(focused).toBe('Wednesday 1 April 2026');
+
+    const clock = (time: string): React.ReactElement => <Calendar key="clock" aria-label="Departure" now={time} />;
+    await screen.rerender(clock('2026-03-31T23:59'));
+    day('Tuesday 31 March').focus();
+    await screen.rerender(clock('2026-04-01T00:00'));
+    await expect.poll(focused).toMatch(/^Wednesday 1 April 2026/);
+  });
+
+  test('a month that comes late does not take the focus from somewhere else', async () => {
+    const page = (month: string): React.ReactElement => (
+      <>
+        <Calendar aria-label="Departure" now={now} month={month} defaultValue="2026-03-31" />
+        <input aria-label="Name" />
+      </>
+    );
+    const screen = await renderAgainIn(design, page('2026-03'), english);
+    day('Tuesday 31 March').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    (screen.getByRole('textbox', { name: 'Name' }).element() as HTMLElement).focus();
+    await screen.rerender(page('2026-04'));
+    await settle();
+    await expect.element(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+  });
+
+  test('forgets the start of a range that people cannot choose any more', async () => {
+    const onValueChange = vi.fn();
+    const calendar = (min?: string): React.ReactElement => (
+      <Calendar mode="range" aria-label="Stay" now={now} min={min} onValueChange={onValueChange} />
+    );
+    const screen = await renderAgainIn(design, calendar(), english);
+    await userEvent.click(day('Sunday 29 March'));
+    await screen.rerender(calendar('2026-03-30'));
+    await userEvent.click(day('Tuesday 31 March'));
+    expect(onValueChange).not.toHaveBeenCalled();
+    await userEvent.click(day('Monday 30 March'));
+    expect(onValueChange.mock.calls).toEqual([[{ from: '2026-03-30', to: '2026-03-31' }]]);
+  });
+
+  test('opens in the nearest month that has days to choose', async () => {
+    await renderIn(
+      design,
+      <Calendar aria-label="Departure" now={now} value="2026-01-15" min="2026-03-01" max="2026-04-30" />,
+      english,
+    );
+    expect(title()).toBe('March 2026');
+    expect(
+      document.querySelector('[data-slot="calendar-day"][tabindex="0"]')!.getAttribute('aria-disabled'),
+    ).toBeNull();
+  });
+
+  test('a day that cannot be is wrong, and does not go out', async () => {
+    await renderIn(
+      design,
+      <form>
+        <Calendar aria-label="Departure" name="day" now={now} value="2026-02-31" />
+      </form>,
+      english,
+    );
+    expect(slot('field-message').textContent).toBe('This date does not exist');
+    expect(document.querySelector('form')!.checkValidity()).toBe(false);
+    expect(sent('day')).toBe('');
   });
 });

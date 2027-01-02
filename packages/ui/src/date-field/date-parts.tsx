@@ -7,8 +7,10 @@ import * as React from 'react';
 import { flushSync } from 'react-dom';
 import type { DatePart, Piece } from '../core/date-text';
 import { fullYear, highestOf, latinDigits, lowestOf } from '../core/date-text';
+import { isForInputMethod } from '../core/keys';
 import { numberFormatter, useLocale } from '../core/locale';
 import { useDesign } from '../design/provider';
+import type { dateFieldSpec } from './date-field.spec';
 import { type DateParts, valueTextOf } from './use-date-parts';
 
 export interface DatePartsInputProps extends Omit<React.ComponentProps<'div'>, 'children' | 'ref'> {
@@ -68,7 +70,12 @@ export function DatePartsInput({
   const { layout, values } = state;
   const is12 = layout.periods !== null;
   /** What people type in a part, until it is complete. */
-  const [typing, setTyping] = React.useState<{ part: DatePart; text: string } | null>(null);
+  const [typed, setTyped] = React.useState<{ part: DatePart; text: string; round: number } | null>(null);
+  // After a reset of the form it is gone.
+  const typing = typed?.round === state.round ? typed : null;
+  const setTyping = (next: { part: DatePart; text: string } | null): void =>
+    setTyped(next && { ...next, round: state.round });
+  const zoneId = React.useId();
   const group = React.useRef<HTMLDivElement>(null);
   /** After React has drawn: the part that gets the focus, with all of its text marked. */
   const wanted = React.useRef<DatePart | 'edge' | null>(null);
@@ -106,8 +113,19 @@ export function DatePartsInput({
       state.setPart(part, part === 'year' && digits.length < 3 ? fullYear(Number(digits)) : Number(digits));
   };
 
+  /** A whole date, or whatever it is. */
+  const take = (text: string): void => {
+    setTyping(null);
+    if (state.paste(text)) wanted.current = layout.parts.at(-1)!;
+  };
+
   const type = (part: DatePart, raw: string): void => {
     const before = typing?.part === part ? typing.text : undefined;
+    // Nobody types two numbers in one part: a browser or a password manager filled in the whole date.
+    if (/\d\D+\d/.test(latinDigits(raw, locale))) {
+      take(raw);
+      return;
+    }
     if (raw === '') {
       setTyping(null);
       state.setPart(part, undefined);
@@ -136,6 +154,8 @@ export function DatePartsInput({
       }
       return;
     }
+    // That is no digit more, but a number from somewhere else.
+    if (digits.length > length + 1) return;
     // The text was not marked, so this digit starts a new one.
     if (digits.length > length) digits = digits.slice(length);
     const value = Number(digits);
@@ -151,7 +171,7 @@ export function DatePartsInput({
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>, part: DatePart): void => {
-    if (event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (isForInputMethod(event) || event.altKey || event.ctrlKey || event.metaKey) return;
     const { key, currentTarget: input } = event;
     if (key === 'Enter') {
       // The form goes out after this, with what people typed last.
@@ -238,11 +258,11 @@ export function DatePartsInput({
           if (isReadOnly) return;
           const text = event.clipboardData.getData('text/plain');
           const digits = latinDigits(text.trim(), locale);
-          setTyping(null);
           // One number is for this part.
-          if (/^\d{1,2}$/.test(digits) || (part === 'year' && /^\d{4}$/.test(digits)))
+          if (/^\d{1,2}$/.test(digits) || (part === 'year' && /^\d{4}$/.test(digits))) {
+            setTyping(null);
             state.setPart(part, Number(digits));
-          else if (state.paste(text)) wanted.current = layout.parts.at(-1)!;
+          } else take(text);
         }}
       />
     );
@@ -253,8 +273,9 @@ export function DatePartsInput({
       {...props}
       ref={group}
       role="group"
+      aria-describedby={[props['aria-describedby'], state.zone !== '' && zoneId].filter(Boolean).join(' ') || undefined}
       dir={layout.direction}
-      data-slot="date-field-parts"
+      data-slot={'date-field-parts' satisfies (typeof dateFieldSpec.slots)[number]}
       onFocus={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) onEnter?.();
       }}
@@ -280,6 +301,12 @@ export function DatePartsInput({
           )}
         </span>
       ))}
+      {state.zone === '' ? null : (
+        <span id={zoneId} data-slot="date-field-literal">
+          {' '}
+          {state.zone}
+        </span>
+      )}
     </div>
   );
 }

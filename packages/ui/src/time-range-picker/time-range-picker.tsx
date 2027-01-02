@@ -5,8 +5,10 @@ import { Button } from '../button/button';
 import { ButtonGroup } from '../button-group/button-group';
 import { Calendar } from '../calendar/calendar';
 import type { ControlSize } from '../core/control-size';
+import { type DateRange, readUnit, writeUnit } from '../core/day';
 import { useDisabled } from '../core/disabled-context';
-import { FieldMessage } from '../core/field-value';
+import { FieldMessage } from '../core/field-message/field-message';
+import { isForInputMethod } from '../core/keys';
 import { fill, useLocale } from '../core/locale';
 import {
   isLonger,
@@ -20,8 +22,9 @@ import {
 } from '../core/time-range';
 import { useControlled } from '../core/use-controlled';
 import { useWallNow } from '../core/use-wall-now';
-import { nameOfZone, toInstant, toWallTime } from '../core/zone';
+import { isBefore, momentOfText, nameOfZone, toInstant, toWallTime } from '../core/zone';
 import { DateField } from '../date-field/date-field';
+import { nameOfText } from '../date-field/use-date-parts';
 import { DateLayer } from '../date-picker/date-layer';
 import { useDesign } from '../design/provider';
 import { Field } from '../field/field';
@@ -53,9 +56,9 @@ export interface TimeRangePickerProps extends Omit<
   live?: boolean;
   defaultLive?: boolean;
   onLiveChange?: (live: boolean) => void;
-  /** The longest period that people can fill in, such as `P31D`. */
+  /** The longest period that people can choose, such as `P31D`. A day is one of the calendar, also when the clocks change. */
   limit?: string;
-  /** How far the data goes back. */
+  /** How far the data goes back. No period starts before it. */
   min?: string;
   timeZone?: string;
   /** `2026-03-29T09:41`. Leave it out to follow the clock. */
@@ -106,23 +109,33 @@ export function TimeRangePicker({
     'last' in range
       ? (presets.find((preset) => preset.label && writeTimeRange(preset.value) === range.last)?.label ??
         fill(strings.rangeLast, { length: nameOfLength(range.last, locale) }))
-      : nameOfRange(range, locale, now);
+      : nameOfRange(range, locale, now, timeZone);
   const moment = Date.parse((now && toInstant(now, timeZone)) || '');
   const hasClock = !Number.isNaN(moment);
+
+  /** Why a quick choice is off. */
+  const problemOf = (range: TimeRange): string => {
+    if (!hasClock) return '';
+    const moments = momentsOfRange(range, moment, timeZone);
+    if (!moments) return strings.dateWrong;
+    if (limit && isLonger(range, limit, moment, timeZone))
+      return fill(strings.rangeTooLong, { length: nameOfLength(limit, locale) });
+    const isEarly = min !== undefined && moments.from < (momentOfText(min, timeZone) ?? moments.from);
+    return isEarly ? fill(strings.dateEarly, { date: nameOfText(min, 'minute', locale, '') }) : '';
+  };
 
   const change = (next: TimeRange): void => {
     setValue(next);
     if (!('last' in next) && live) setLive(false);
   };
   const shift = (step: -1 | 1): void => {
-    const next = hasClock ? shiftRange(value, step, moment, timeZone) : null;
+    const next = hasClock ? shiftRange(value, step, moment, timeZone, min) : null;
     if (!next) return;
     change(next);
     // The focus stays on the arrow, so nobody would hear where it went.
     setSaid(nameOf(next));
   };
-  const earlier = hasClock ? shiftRange(value, -1, moment, timeZone) : null;
-  const canGoBack = earlier !== null && (min === undefined || earlier.to > min);
+  const canGoBack = hasClock && shiftRange(value, -1, moment, timeZone, min) !== null;
   const canGoOn = hasClock && shiftRange(value, 1, moment, timeZone) !== null;
 
   return (
@@ -150,6 +163,7 @@ export function TimeRangePicker({
           presets={presets.map((preset) => ({
             label: preset.label ?? nameOf(preset.value),
             isOn: writeTimeRange(preset.value) === writeTimeRange(value),
+            problem: problemOf(preset.value),
             onPress: () => {
               change(preset.value);
               setOpen(false);
@@ -204,24 +218,39 @@ interface OwnRangeProps extends Pick<TimeRangePickerProps, 'limit' | 'min' | 'no
   onApply: (range: TimeRange) => void;
 }
 
-/** Two days with their times, for a period of their own. It starts from the one that the page shows. */
+type Ends = readonly [from: string | null, to: string | null];
+
+/** The last day of a period. At midnight it ended the day before. */
+function lastDayOf(to: string): string {
+  const day = readUnit(to.slice(0, 10), 'day');
+  return day !== null && to.slice(10, 16) === 'T00:00' ? writeUnit(day - 1, 'day') : to.slice(0, 10);
+}
+
+/** Two days with their times, for a period of their own. They follow the one that the page shows until people change them. */
 function OwnRange({ value, moment, now, timeZone, limit, min, onApply }: OwnRangeProps): React.ReactElement {
   const { strings } = useDesign();
   const locale = useLocale();
-  const [[from, to], setEnds] = React.useState<readonly [string | null, string | null]>(() => {
-    const moments = moment === null ? null : momentsOfRange(value, moment, timeZone);
-    return moments ? [toWallTime(moments.from, timeZone), toWallTime(moments.to, timeZone)] : [null, null];
-  });
+  const own = React.useRef<HTMLDivElement>(null);
+  const [changed, setEnds] = React.useState<Ends | null>(null);
+  const moments = moment === null ? null : momentsOfRange(value, moment, timeZone);
+  const [from, to]: Ends =
+    changed ?? (moments ? [toWallTime(moments.from, timeZone), toWallTime(moments.to, timeZone)] : [null, null]);
   const [isTried, setTried] = React.useState(false);
   const messageId = React.useId();
   const problem = ((): string => {
     if (!from || !to) return strings.dateIncomplete;
-    if (from >= to) return strings.dateOrder;
+    if (!isBefore(from, to, timeZone)) return strings.dateOrder;
     if (limit && moment !== null && isLonger({ from, to }, limit, moment, timeZone))
       return fill(strings.rangeTooLong, { length: nameOfLength(limit, locale) });
     return '';
   })();
   const apply = (): void => {
+    // A field that is wrong gets the focus, and says why. As a form does it.
+    const wrong = [...(own.current?.querySelectorAll('input') ?? [])].find(({ validity }) => !validity.valid);
+    if (wrong) {
+      wrong.focus();
+      return;
+    }
     setTried(true);
     if (from && to && problem === '') onApply({ from, to });
   };
@@ -230,6 +259,15 @@ function OwnRange({ value, moment, now, timeZone, limit, min, onApply }: OwnRang
   React.useLayoutEffect(() => {
     latest.current = apply;
   });
+  /** Midnight, or the first time of a day on which the clocks skip it. */
+  const startOf = (day: string): string => toWallTime(toInstant(`${day}T00:00`, timeZone) ?? '', timeZone) ?? '';
+  const chooseDays = (days: DateRange): void => {
+    const start = startOf(days.from);
+    setEnds([
+      min?.includes('T') && isBefore(start, min, timeZone) ? min : start,
+      startOf(writeUnit(readUnit(days.to, 'day')! + 1, 'day')),
+    ]);
+  };
   const field = (end: 'from' | 'to'): React.ReactElement => (
     <Field label={end === 'from' ? strings.dateFrom : strings.dateTo}>
       <DateField
@@ -245,9 +283,10 @@ function OwnRange({ value, moment, now, timeZone, limit, min, onApply }: OwnRang
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Enter in one of its fields is the button.
     <div
+      ref={own}
       data-slot="time-range-picker-own"
       onKeyDown={(event) => {
-        if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return;
+        if (event.key !== 'Enter' || isForInputMethod(event) || !(event.target instanceof HTMLInputElement)) return;
         event.preventDefault();
         latest.current();
       }}
@@ -260,9 +299,9 @@ function OwnRange({ value, moment, now, timeZone, limit, min, onApply }: OwnRang
         now={now}
         timeZone={timeZone}
         defaultMonth={to?.slice(0, 7)}
-        value={from && to && from <= to ? { from: from.slice(0, 10), to: to.slice(0, 10) } : null}
-        // Whole days: until the last minute of the last one.
-        onValueChange={(days) => days && setEnds([`${days.from}T00:00`, `${days.to}T23:59`])}
+        value={from && to && isBefore(from, to, timeZone) ? { from: from.slice(0, 10), to: lastDayOf(to) } : null}
+        // Whole days: until the midnight after the last one.
+        onValueChange={(days) => days && chooseDays(days)}
       />
       {field('from')}
       {field('to')}

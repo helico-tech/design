@@ -15,7 +15,7 @@ const times = (): string[] => slots('radio-option-label').map(({ textContent }) 
 const day = (text: string): HTMLElement => slots('calendar-day').find(({ textContent }) => textContent === text)!;
 const part = (name: string): string =>
   document.querySelector(`[data-slot="slot-picker-times"] [data-slot="${name}"]`)!.textContent;
-const message = (): string => slots('date-field-message')[0]?.textContent ?? '';
+const message = (): string => slots('field-message')[0]?.textContent ?? '';
 
 describe.each(designs)('SlotPicker in $id', (design) => {
   test('starts at the first day with a free time, and chooses a day and a time', async () => {
@@ -124,7 +124,7 @@ describe.each(designs)('SlotPicker in $id', (design) => {
     await userEvent.keyboard('{ArrowDown}');
     await send.click();
     await expect.poll(() => onFormSubmit.mock.calls).toEqual([[{ slot: '2026-03-30T09:30' }]]);
-    await screen.rerender(form(at('2026-03-30', '09:00')));
+    await screen.rerender(form([...at('2026-03-30', '09:00'), { start: '2026-03-30T09:30', taken: true }]));
     await send.click();
     await expect.poll(() => slot('field-error').textContent).toBe('The time that you chose is no longer free');
     expect(onFormSubmit).toHaveBeenCalledOnce();
@@ -145,5 +145,83 @@ describe.each(designs)('SlotPicker in $id', (design) => {
       );
     expect(draw()).not.toContain('role="radio"');
     expect(draw('Europe/Amsterdam')).toContain('09:00');
+  });
+
+  test('a slot that is taken is taken, also while others are on their way', async () => {
+    const form = (list: readonly Slot[], loading = false): React.ReactElement => (
+      <form>
+        <SlotPicker
+          aria-label="Boarding"
+          name="slot"
+          slots={list}
+          loading={loading}
+          now={now}
+          defaultValue="2026-03-30T09:30"
+        />
+      </form>
+    );
+    const isValid = (): boolean => document.querySelector('form')!.checkValidity();
+    const screen = await renderAgainIn(design, form(monday), british);
+    expect(isValid()).toBe(true);
+    await screen.rerender(form([...monday, { start: '2026-03-30T09:30', taken: true }], true));
+    expect(isValid()).toBe(false);
+    expect(message()).toBe('The time that you chose is no longer free');
+    // Left out after that, it is still taken.
+    await screen.rerender(form(at('2026-03-30', '09:00')));
+    expect(isValid()).toBe(false);
+    await screen.rerender(form(monday));
+    expect(isValid()).toBe(true);
+  });
+
+  test('keeps the chosen one in words when the list goes to another month', async () => {
+    const onMonthChange = vi.fn();
+    const form = (list: readonly Slot[]): React.ReactElement => (
+      <form>
+        <SlotPicker
+          aria-label="Boarding"
+          name="slot"
+          slots={list}
+          now={now}
+          defaultValue="2026-03-30T09:30"
+          onMonthChange={onMonthChange}
+        />
+      </form>
+    );
+    const screen = await renderAgainIn(design, form(monday), british);
+    expect(slots('slot-picker-chosen')).toHaveLength(0);
+    await screen.getByRole('button', { name: 'Next: April 2026' }).click();
+    expect(onMonthChange.mock.calls).toEqual([['2026-04']]);
+    await screen.rerender(form(at('2026-04-02', '14:00', '15:00')));
+    expect(message()).toBe('');
+    expect(slot('slot-picker-chosen').textContent).toMatch(/Monday,? 30 March 2026.*09:30/);
+    expect(part('field-label')).toMatch(/2 April/);
+    expect(times()).toEqual(['14:00', '15:00']);
+    expect(document.querySelector('form')!.checkValidity()).toBe(true);
+    expect(new FormData(document.querySelector('form')!).get('slot')).toBe('2026-03-30T09:30');
+    await screen.getByText('15:00').click();
+    await expect.poll(() => slots('slot-picker-chosen')).toHaveLength(0);
+  });
+
+  test('goes to the day of a slot that the app chooses', async () => {
+    const picker = (value: string): React.ReactElement => (
+      <SlotPicker aria-label="Boarding" slots={all} now={now} value={value} />
+    );
+    const screen = await renderAgainIn(design, picker('2026-03-30T09:30'), british);
+    await screen.rerender(picker('2026-04-02T14:00'));
+    await expect.element(screen.getByRole('radio', { name: '14:00' })).toBeChecked();
+    expect(part('field-label')).toMatch(/2 April/);
+  });
+
+  test('a slot over the night that the clocks go back says both offsets, and one that cannot be is wrong', async () => {
+    const screen = await renderAgainIn(
+      design,
+      <SlotPicker aria-label="Call" slots={[{ start: '2026-10-25T00:45:00Z' }]} duration={30} now={now} />,
+      british,
+    );
+    expect(times()).toEqual(['02:45 GMT+2 – 02:15 GMT+1']);
+    await screen.rerender(
+      <SlotPicker key="wrong" aria-label="Call" slots={monday} now={now} value="2026-02-31T09:00" />,
+    );
+    expect(message()).toBe('This date does not exist');
   });
 });

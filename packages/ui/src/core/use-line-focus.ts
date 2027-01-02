@@ -273,7 +273,7 @@ export function useLineFocus({
     const isInControl = target !== line && target !== focusOf(line);
     const place = { index, cell };
     if (isInControl) {
-      if (key === 'Escape') {
+      if (key === 'Escape' && !isForInputMethod(event)) {
         event.preventDefault();
         event.stopPropagation();
         focusOf(line).focus({ preventScroll: true });

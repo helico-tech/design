@@ -30,6 +30,8 @@ function subscribe(listener: () => void): () => void {
     document.removeEventListener('visibilitychange', onVisible);
   };
 }
+/** Nobody looks at the clock for a time that is fixed. */
+const zero = (): number => 0;
 const still = (): (() => void) => () => undefined;
 
 function read(): number {
@@ -42,6 +44,11 @@ const readOnServer = (): number => Math.floor(Date.now() / step) * step;
 
 /** The time in milliseconds, of now or `fixed`. It moves on by itself unless it is `fixed`. */
 export function useNow(fixed?: number): number {
-  const now = React.useSyncExternalStore(fixed === undefined ? subscribe : still, read, readOnServer);
+  const isMoving = fixed === undefined;
+  const now = React.useSyncExternalStore(
+    isMoving ? subscribe : still,
+    isMoving ? read : zero,
+    isMoving ? readOnServer : zero,
+  );
   return fixed ?? now;
 }

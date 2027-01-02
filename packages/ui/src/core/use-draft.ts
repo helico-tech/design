@@ -23,6 +23,8 @@ export function useDraft<Draft>(
   const [held, setHeld] = React.useState<Held<Draft> | null>(null);
   // The app took it. From now on another value, also the one before, is news of the app.
   if (held && held.was !== held.stands && value === held.stands) setHeld({ ...held, was: held.stands });
+  // And a third value is news at once. The draft does not come back with the value that it was made from.
+  if (held && value !== held.stands && value !== held.was) setHeld(null);
   const isNow = held !== null && (value === held.stands || value === held.was);
   return [
     isNow ? held.draft : null,

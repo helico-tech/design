@@ -8,6 +8,6 @@ import { toWallTime } from './zone';
  */
 export function useWallNow(fixed: string | undefined, timeZone: string | undefined): string | undefined {
   const isHydrated = useHydrated();
-  const now = useNow(fixed === undefined ? undefined : 0);
+  const now = useNow(fixed === undefined && isHydrated ? undefined : 0);
   return fixed ?? (isHydrated ? (toWallTime(now, timeZone) ?? undefined) : undefined);
 }

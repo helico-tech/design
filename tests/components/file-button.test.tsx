@@ -16,6 +16,7 @@ describe.each(designs)('FileButton in $id', (design) => {
       </form>,
     );
     const input = slot('file-button-input') as HTMLInputElement;
+    expect(input.offsetParent).toBe(slot('file-button'));
     const open = vi.spyOn(input, 'click').mockImplementation(() => {});
     const file = new File(['report'], 'report.txt', { type: 'text/plain' });
     await pressTab();

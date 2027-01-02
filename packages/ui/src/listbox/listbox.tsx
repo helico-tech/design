@@ -8,6 +8,7 @@ import * as React from 'react';
 import type { ChoiceOption } from '../core/choice-option';
 import { useDisabled } from '../core/disabled-context';
 import { hasId, only } from '../core/id-set';
+import { isForInputMethod } from '../core/keys';
 import { isPressOn } from '../core/pressed-line';
 import { useChoice } from '../core/use-choice';
 import { useFormValue } from '../core/use-controlled';
@@ -283,7 +284,7 @@ export function Listbox<Value extends string = string>({
                 value={query}
                 onValueChange={setQuery}
                 onKeyDown={(event) => {
-                  if (event.nativeEvent.isComposing || (event.key !== 'ArrowDown' && event.key !== 'Enter')) return;
+                  if (isForInputMethod(event) || (event.key !== 'ArrowDown' && event.key !== 'Enter')) return;
                   // It is no field of the form, so Enter does not send it.
                   event.preventDefault();
                   if (lines.length > 0) moveTo(place.index);
