@@ -1,1 +1,1 @@
-export * from './file-icon';
+export { FileIcon, type FileIconProps, type FileKind } from './file-icon';

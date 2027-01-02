@@ -2,6 +2,7 @@
 
 import type * as React from 'react';
 import { useDesign } from '../design/provider';
+import { useFieldControl } from '../field/field-context';
 import type { fileIconSpec } from './file-icon.spec';
 
 export type FileKind = (typeof fileIconSpec.attributes.kind)[number];
@@ -32,9 +33,14 @@ const suffixes = new Map<string, FileKind>(
   ).flatMap(([kind, list]) => list.split(' ').map((ext) => [ext, kind] as const)),
 );
 
+export function kindFromExtension(name: string): FileKind | undefined {
+  return name.includes('.') ? suffixes.get(name.split('.').at(-1)!.toLowerCase()) : undefined;
+}
+
 function kindOf(name = '', type = ''): FileKind {
+  const ext = kindFromExtension(name);
+  if (ext) return ext;
   const mime = type.toLowerCase().split(';')[0]!.trim();
-  const ext = name.includes('.') ? suffixes.get(name.split('.').at(-1)!.toLowerCase()) : undefined;
   if (mime.startsWith('image/')) return 'picture';
   if (mime.startsWith('audio/')) return 'sound';
   if (mime.startsWith('video/')) return 'video';
@@ -42,9 +48,9 @@ function kindOf(name = '', type = ''): FileKind {
   if (/spreadsheet|excel|\/csv$|tab-separated/.test(mime)) return 'table';
   if (/presentation|powerpoint/.test(mime)) return 'slides';
   if (/zip|\/x-tar|\/x-rar/.test(mime)) return 'archive';
+  if (/pdf|word/.test(mime)) return 'text';
   if (/json|javascript|xml|\/html$|\/css$/.test(mime)) return 'code';
-  if (mime.startsWith('text/') || /pdf|word/.test(mime)) return ext ?? 'text';
-  return ext ?? 'unknown';
+  return mime.startsWith('text/') ? 'text' : 'unknown';
 }
 
 const marks: Record<FileKind, string> = {
@@ -85,10 +91,12 @@ export function FileIcon({
   ...props
 }: FileIconProps): React.ReactElement {
   const { strings } = useDesign();
+  const field = useFieldControl('group', undefined, false);
   return (
     <span
       {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': strings[kindLabels[kind]] })}
       {...props}
+      aria-describedby={props['aria-describedby'] ?? (decorative ? undefined : field?.describedBy)}
       data-slot="file-icon"
       data-kind={kind}
       data-size={size}
