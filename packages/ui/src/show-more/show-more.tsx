@@ -137,8 +137,8 @@ export function ShowMore({
       }
     };
     measure();
+    // Not the frame: `measure` sets its height, and the browser would report a loop.
     const observer = new ResizeObserver(measure);
-    observer.observe(frame);
     observer.observe(content);
     const mutations = new MutationObserver(measure);
     mutations.observe(content, {
