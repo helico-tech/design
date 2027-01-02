@@ -28,7 +28,8 @@ export default function ImageCropperKit(): React.ReactElement {
         )}
       </Matrix>
       <Panel title="Image unavailable">
-        <ImageCropper src="data:image/png;base64,broken" onCrop={nothing} />
+        {/* The HTML loads successfully but cannot be decoded as an image. */}
+        <ImageCropper src="/index.html" onCrop={nothing} />
       </Panel>
     </>
   );
