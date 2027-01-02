@@ -55,6 +55,9 @@ export interface UiStrings {
   fileRejectType: string;
   fileRejectSize: string;
   fileRejectCount: string;
+  fileRejectFolder: string;
+  attachmentStatusName: string;
+  attachmentSelected: string;
   back: string;
   breadcrumbs: string;
   cancel: string;
@@ -465,6 +468,9 @@ export const englishStrings: UiStrings = {
   fileRejectType: 'This kind of file is not accepted.',
   fileRejectSize: 'This file is too large.',
   fileRejectCount: 'Choose only one file.',
+  fileRejectFolder: 'This folder could not be accepted.',
+  attachmentStatusName: '{status} {name}',
+  attachmentSelected: 'Selected',
   back: 'Back',
   breadcrumbs: 'Breadcrumbs',
   cancel: 'Cancel',
