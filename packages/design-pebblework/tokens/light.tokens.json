@@ -971,6 +971,26 @@
         "components": [0.8274509803921568, 0.8274509803921568, 0.7764705882352941]
       }
     },
+    "black": {
+      "$type": "color",
+      "$description": "Lies on pictures and colours of people, so it is the same in light and dark.",
+      "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 1 }
+    },
+    "white": {
+      "$type": "color",
+      "$description": "Lies on pictures and colours of people, so it is the same in light and dark.",
+      "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 1 }
+    },
+    "picture": {
+      "$type": "color",
+      "$description": "Below a picture that lets the page through: both black and white drawings can be seen on it.",
+      "$value": { "colorSpace": "oklch", "components": [0.85, 0.02, 105], "alpha": 1 }
+    },
+    "hue": {
+      "$type": "color",
+      "$description": "Where the line of all hues begins and ends. The browser makes the rest.",
+      "$value": { "colorSpace": "srgb", "components": [1, 0, 0], "alpha": 1 }
+    },
     "badge": {
       "$type": "color",
       "$value": {

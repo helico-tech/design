@@ -1,8 +1,55 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
-    [data-slot='date-field'] {
+    /* Each part is a place of its own, with the same air around it, so the words stand where those of a text field stand. */
+    [data-slot='date-field-parts'] {
+      padding-inline: calc(var(--_inset) - 3px);
+      font-variant-numeric: tabular-nums;
+
+      [data-slot='date-range-picker-fields'] > & {
+        padding-inline: 0;
+      }
+    }
+
+    [data-slot='date-field-part'] {
+      /* Enough to hit a small number, and not its neighbour. A quarter is only one digit. */
+      min-inline-size: 22px;
+      padding: 1px 3px;
+      border-radius: 3px;
+      outline: none;
+
+      &[data-unit='quarter'] {
+        min-inline-size: 24px;
+      }
+
+      /* The ground of the part says that it is chosen. That of its text would lie on top of it. */
+      &::selection {
+        background: transparent;
+      }
+
+      &:is(:focus, [data-look='focus']) {
+        --ui-color-text-placeholder: var(--ui-color-on-selection-focused);
+
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+      }
+    }
+
+    [data-slot='date-field-literal'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] & {
+        color: inherit;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='date-field-part']:is(:focus, [data-look='focus']) {
+        --ui-color-text-placeholder: HighlightText;
+
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
     }
   }
 }

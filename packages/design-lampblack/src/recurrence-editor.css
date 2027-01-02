@@ -1,8 +1,68 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
     [data-slot='recurrence-editor'] {
+      gap: 12px;
+    }
+
+    /* The days of the week are words in the place of an icon, and as wide as the word is in each language. */
+    [data-slot='recurrence-editor'] [data-slot='toggle'][data-icon-only] {
+      inline-size: auto;
+      min-inline-size: var(--_size);
+      padding-inline: 7px;
+    }
+
+    [data-slot='recurrence-editor'] [data-slot='toggle-icon'] {
+      inline-size: auto;
+    }
+
+    /* The rule as people would say it, and below it what comes of it. It stays good to read when the editor is off. */
+    [data-slot='recurrence-editor-summary'] {
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+      text-wrap-style: pretty;
+
+      [data-slot='recurrence-editor'][data-disabled] & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='recurrence-editor-dates'] {
+      margin-block-start: 2px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='recurrence-editor-others'] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 8px;
+      padding: 7px 7px 7px 11px;
+      border-radius: 8px;
+      background: var(--ui-color-warning-tint);
+      color: var(--ui-color-warning-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &:dir(rtl) {
+        padding: 7px 11px 7px 7px;
+      }
+
+      [data-slot='recurrence-editor'][data-disabled] & {
+        background: var(--ui-color-selected);
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='recurrence-editor-others'] {
+        border: 1px solid CanvasText;
+      }
     }
   }
 }
