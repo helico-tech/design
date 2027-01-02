@@ -19,9 +19,16 @@ test('has one item for each design, and one for each component in it', () => {
   expect(items).toHaveLength(expected.length);
 });
 
-test('each date control brings the shared message stylesheet', () => {
+test('controls that draw shared field messages bring their stylesheet', () => {
   for (const { id } of designPackages()) {
-    for (const component of ['calendar', 'date-field', 'date-range-picker', 'slot-picker', 'time-range-picker']) {
+    for (const component of [
+      'calendar',
+      'date-field',
+      'date-range-picker',
+      'image-field',
+      'slot-picker',
+      'time-range-picker',
+    ]) {
       const item = items.find(({ name }) => name === `${id}-${component}`)!;
       expect(item.css).toHaveProperty([`@import "./components/helico/${id}/field-message.css"`]);
     }

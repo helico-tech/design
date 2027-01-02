@@ -49,6 +49,28 @@ describe.each(designs)('ImageField in $id', (design) => {
     }
   });
 
+  test('distinguishes an oversized crop from its loading status', async () => {
+    const file = await imageFile();
+    let finish!: () => void;
+    const encode = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => {
+      finish = () => callback(file);
+    });
+    try {
+      const screen = await renderIn(design, <ImageField crop defaultValue={harbourBefore.src} maxSize={1} />);
+      await screen.getByRole('button', { name: 'Crop picture' }).click();
+      await screen.getByRole('button', { name: 'Apply crop' }).click();
+      await expect.poll(() => slot('image-field-message').textContent).toBe('Loading');
+      expect(document.querySelector('[data-slot="field-message"]')).toBeNull();
+      finish();
+      await expect
+        .poll(() => document.querySelector('[data-slot="field-message"]')?.textContent)
+        .toBe('This file is too large.');
+      expect(slot('image-field-message')).toBeEmptyDOMElement();
+    } finally {
+      encode.mockRestore();
+    }
+  });
+
   test('does not publish an encoded crop after a newer picture has arrived', async () => {
     const file = await imageFile();
     let finish!: () => void;
