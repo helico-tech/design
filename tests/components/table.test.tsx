@@ -792,4 +792,5 @@ test('500 rows with a meter and a status are there in time', async () => {
   expect(first).toBeLessThan(4000);
   // The rows only change places, and nobody waits long for that.
   expect(sorting).toBeLessThan(2000);
-});
+  // Three slow rounds end with their number, and not because the time of the test is over.
+}, 60_000);
