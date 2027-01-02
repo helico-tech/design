@@ -2,14 +2,22 @@ import '../../apps/showcase/src/showcase.css';
 import { ForceLook } from '../../apps/showcase/src/kit/matrix';
 import { scenes as autocomplete } from '../../apps/showcase/src/pages/kit/autocomplete';
 import { scenes as errors } from '../../apps/showcase/src/pages/kit/error-summary';
+import CollectionGridKit from '../../apps/showcase/src/pages/kit/collection-grid';
 import FieldArrayKit from '../../apps/showcase/src/pages/kit/field-array';
 import { scenes as inlineEdit } from '../../apps/showcase/src/pages/kit/inline-edit';
 import InspectorKit from '../../apps/showcase/src/pages/kit/inspector';
 import SaveBarKit from '../../apps/showcase/src/pages/kit/save-bar';
-import { describe, expect, test } from 'vitest';
-import { page } from 'vitest/browser';
+import ImageCropperKit from '../../apps/showcase/src/pages/kit/image-cropper';
+import { describe, expect, test, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
 import { renderIn, settleSize } from '../support/render';
+
+// Scene pages are separate documents; these tests exercise the specimens on this page.
+vi.mock(import('../../apps/showcase/src/kit/scene'), async (original) => ({
+  ...(await original()),
+  Scene: () => <></>,
+}));
 
 const Editing = inlineEdit.editing;
 const Sent = errors.sent;
@@ -31,6 +39,34 @@ test('a change inside ForceLook does not rewrite a state that is already set', a
   await Promise.resolve();
   expect(observer.takeRecords()).toHaveLength(0);
   observer.disconnect();
+});
+
+test('file specimens show icons and pictures, and the size slider enlarges the pictures', async () => {
+  const screen = await renderIn(designs[0]!, <CollectionGridKit />);
+  const real = screen.getByRole('region', { name: 'Real use' }).element();
+  const states = screen.getByRole('region', { name: 'States' }).element();
+  for (const section of [real, states]) {
+    expect(section.querySelector('[data-slot="collection-grid-media"] [data-slot="file-icon"]')).not.toBeNull();
+    expect(section.querySelector('[data-slot="collection-grid-media"] > img')).not.toBeNull();
+  }
+  const height = () => real.querySelector('[data-slot="collection-grid-media"] > img')!.getBoundingClientRect().height;
+  const before = height();
+  (screen.getByRole('slider', { name: 'Size of the pictures' }).element() as HTMLElement).focus();
+  await userEvent.keyboard('{End}');
+  await expect.poll(height).toBeGreaterThan(before + 5);
+  expect(real.querySelector('[data-slot="file-icon"]')).toHaveAttribute('data-size', 'xl');
+});
+
+test('the resting crop frame and resize handle can take real keyboard focus', async () => {
+  const screen = await renderIn(designs[0]!, <ImageCropperKit />);
+  const rest = screen.container.querySelector('[data-cell="free/rest"]')!;
+  await expect.poll(() => rest.querySelector('[data-slot="crop-resize"]')).not.toBeNull();
+  for (const name of ['crop-frame', 'crop-resize']) {
+    const part = rest.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
+    expect(part.closest('[data-look]')).toBeNull();
+    part.focus();
+    expect(part).toHaveFocus();
+  }
 });
 
 describe.each(designs)('Form kit specimens in $id', (design) => {
