@@ -210,7 +210,7 @@ describe.each(designs)('CollectionGrid in $id', (design) => {
     expect(document.querySelector('[data-slot="collection-grid-box"]')).toBeNull();
     await pointer('pointermove', to.x, to.y);
     await expect.poll(chosen).toEqual(files(5, 8));
-    expect(slot('collection-grid-box').getBoundingClientRect().width).toBeGreaterThan(30);
+    await expect.poll(() => slot('collection-grid-box').getBoundingClientRect().width).toBeGreaterThan(30);
     const further = middle(item('File 4'));
     await pointer('pointermove', further.x, further.y);
     await expect.poll(chosen).toEqual(files(4, 5, 7, 8));
@@ -345,4 +345,20 @@ test('the browser makes the columns in the HTML of a server', async () => {
   expect(errors).toEqual([]);
   expect(slots('collection-grid-item').length).toBeGreaterThan(12);
   root.unmount();
+});
+
+test('a finger opens with one press, and draws no box', async () => {
+  allowScriptedPointer();
+  const onOpen = vi.fn();
+  await renderIn(design, <Grid selectionMode="multiple" onOpen={onOpen} />);
+  const from = middle(item('File 0'));
+  const to = middle(item('File 4'));
+  await pointer('pointerdown', from.x, from.y, { pointerType: 'touch' });
+  await pointer('pointermove', to.x, to.y, { pointerType: 'touch' });
+  await settle();
+  expect(document.querySelector('[data-slot="collection-grid-box"]')).toBeNull();
+  await pointer('pointerup', to.x, to.y, { pointerType: 'touch' });
+  item('File 0').click();
+  await expect.poll(chosen).toEqual(files(0));
+  expect(onOpen).toHaveBeenCalledTimes(1);
 });

@@ -9,10 +9,13 @@ export interface FollowedLines {
   /** Of the line where the keys are. */
   key: () => string | undefined;
   element: () => HTMLElement | undefined;
-  /** Goes on over lines that are not accepted, such as the name of a group. */
-  canGo: (step: LineStep, accepts: Accepts) => boolean;
-  /** As if people pressed the key in the list, so the choice goes along. The focus stays where it is. */
-  go: (step: LineStep, accepts: Accepts) => void;
+  /** From the line with this key, over lines that are not accepted, such as the name of a group. */
+  canGo: (step: LineStep, from: string, accepts: Accepts) => boolean;
+  /**
+   * As if people pressed the key in the list, so the choice goes along. The focus stays where it is. Gives the key of the line
+   * that it went to.
+   */
+  go: (step: LineStep, from: string, accepts: Accepts) => string | undefined;
 }
 
 /** What shows more about the line where the keys are, such as `QuickLook`. */

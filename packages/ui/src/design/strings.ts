@@ -126,6 +126,8 @@ export interface UiStrings {
   moreOptions: string;
   /** After the words of a `Link` that is `external`. */
   newWindow: string;
+  /** In a `QuickLook`: the other one is `previousItem`. */
+  nextItem: string;
   /** The links of a `Pagination`: the other one is `previousPage`. */
   nextPage: string;
   /** `{text}` is what people searched for. */
@@ -192,6 +194,7 @@ export interface UiStrings {
   pages: string;
   /** In place of an `Image` that did not come. */
   pictureMissing: string;
+  previousItem: string;
   previousPage: string;
   /** The second handle of a range. `{label}` is the name of the slider. */
   rangeEnd: string;
@@ -447,6 +450,7 @@ export const englishStrings: UiStrings = {
   moreItems: '{count} more',
   moreOptions: 'More options',
   newWindow: 'opens in a new window',
+  nextItem: 'Next',
   nextPage: 'Next page',
   noMatches: 'Nothing found for “{text}”',
   noOptions: 'Nothing to choose',
@@ -488,6 +492,7 @@ export const englishStrings: UiStrings = {
   pageOf: 'Page {page} of {count}',
   pages: 'Pages',
   pictureMissing: 'This picture could not be loaded',
+  previousItem: 'Previous',
   previousPage: 'Previous page',
   rangeEnd: '{label}, end',
   rangeStart: '{label}, start',

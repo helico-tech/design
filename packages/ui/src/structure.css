@@ -341,6 +341,44 @@
     flex: none;
   }
 
+  /* As high for each thing, or the buttons below it would go away from under the pointer. */
+  [data-slot='quick-look'] {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-inline-size: 0;
+    outline: none;
+  }
+
+  [data-slot='quick-look-preview'] {
+    flex: 1 1 min(56dvh, 36rem);
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    [data-slot='floating-panel'] & {
+      flex-basis: min(40dvh, 18rem);
+    }
+
+    :is(img, video) {
+      max-inline-size: 100%;
+    }
+  }
+
+  [data-slot='quick-look-bar'] {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  [data-slot='quick-look-actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
   [data-slot='floating-panel-title'] {
     flex: 1;
   }

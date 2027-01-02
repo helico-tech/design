@@ -2440,6 +2440,26 @@
       ]
     },
     {
+      "name": "quick-look",
+      "slots": [
+        "quick-look",
+        "quick-look-preview",
+        "quick-look-bar",
+        "quick-look-actions"
+      ],
+      "axes": {},
+      "states": [],
+      "attributes": {
+        "mode": [
+          "dialog",
+          "peek"
+        ]
+      },
+      "optional": [
+        "mode"
+      ]
+    },
+    {
       "name": "radio-group",
       "slots": [
         "radio-group",

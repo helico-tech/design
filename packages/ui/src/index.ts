@@ -75,6 +75,7 @@ export * from './password-field';
 export * from './popover';
 export * from './progress';
 export * from './prose';
+export * from './quick-look';
 export * from './radio-group';
 export * from './range-indicator';
 export * from './relative-time';

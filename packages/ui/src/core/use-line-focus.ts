@@ -194,11 +194,13 @@ export function useLineFocus({
   });
 
   const follower = React.useContext(LineFollowerContext);
-  const stepTo = (step: LineStep, accepts: (key: string) => boolean): number | undefined => {
+  const stepTo = (step: LineStep, from: string, accepts: (key: string) => boolean): number | undefined => {
     const by = { next: 1, previous: -1, ArrowDown: 0, ArrowUp: 0 }[step];
-    let next = by === 0 ? after(step, index, 1) : index + by;
-    if (next === undefined || next === index) return undefined;
-    const way = Math.sign(next - index);
+    const named = from === activeKey ? index : placeOf(from, { count, keyAt });
+    const start = named === -1 ? index : named;
+    let next = by === 0 ? after(step, start, 1) : start + by;
+    if (next === undefined || next === start) return undefined;
+    const way = Math.sign(next - start);
     while (next >= 0 && next < count && !accepts(keyAt(next))) next += way;
     return next >= 0 && next < count ? next : undefined;
   };
@@ -208,13 +210,14 @@ export function useLineFocus({
       const line = activeKey === undefined ? undefined : elements.current.get(activeKey);
       return line && focusOf(line);
     },
-    canGo: (step, accepts) => stepTo(step, accepts) !== undefined,
-    go: (step, accepts) => {
-      const next = stepTo(step, accepts);
-      if (next === undefined) return;
+    canGo: (...given) => stepTo(...given) !== undefined,
+    go: (...given) => {
+      const next = stepTo(...given);
+      if (next === undefined) return undefined;
       shown.current = keyAt(next);
       setActive({ key: keyAt(next), index: next, cell });
       onMove?.(next, { extend: false });
+      return keyAt(next);
     },
   };
   const latest = React.useRef(now);
