@@ -68,11 +68,6 @@
       [data-disabled] & {
         color: inherit;
       }
-
-      /* The name of the zone, a word behind the time. */
-      [data-slot='date-field-parts'] > & {
-        margin-inline-start: 0.35em;
-      }
     }
   }
 }

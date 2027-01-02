@@ -223,7 +223,7 @@ export function SlotPicker({
       obstacle={message}
       focus={() => focusFirst(root)}
     >
-      {(group) => (
+      {(group, input) => (
         <div
           {...props}
           ref={setRoot}
@@ -245,6 +245,7 @@ export function SlotPicker({
             if (!event.currentTarget.contains(event.relatedTarget)) group.onBlur();
           }}
         >
+          {input}
           <FieldContext value={null}>
             {/* Each half is a field of its own, or it would take the label and the errors of the one around it. */}
             <BaseField.Root data-slot="slot-picker-days">
@@ -287,7 +288,7 @@ export function SlotPicker({
                       value={value}
                       onValueChange={setValue}
                       disabled={disabled}
-                      invalid={isGone && shownStarts.has(value)}
+                      invalid={group.invalid || (isGone && shownStarts.has(value))}
                     />
                   </Field>
                   {fresh.length > 0 ? (

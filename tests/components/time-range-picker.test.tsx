@@ -15,6 +15,12 @@ const isOpen = (): boolean =>
   document.querySelector(':is([data-slot="popover"], [data-slot="drawer"])[data-open]') !== null;
 
 describe.each(designs)('TimeRangePicker in $id', (design) => {
+  test('keeps the announcement out of the surrounding scroll area', async () => {
+    await renderIn(design, <TimeRangePicker now={now} />, british);
+    const root = slot('time-range-picker');
+    expect(root.querySelector('output')!.offsetParent).toBe(root);
+  });
+
   test('"Last 3 hours" stays that in the value', async () => {
     const onValueChange = vi.fn();
     const screen = await renderIn(design, <TimeRangePicker now={now} onValueChange={onValueChange} />, british);
