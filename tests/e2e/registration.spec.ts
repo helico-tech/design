@@ -114,9 +114,9 @@ for (const design of designs) {
     test('registration with only keys at 320 pixels, reading from right to left', async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 780 });
       await page.goto(address('/registration', { design, dir: 'rtl' }));
-      await expect(heading(page)).toBeFocused();
-      await page.keyboard.press('Tab');
-      await page.keyboard.type('Adi Reed');
+      // A link to this page moves no focus: only the next step does.
+      await expect(heading(page)).not.toBeFocused();
+      await typeAt(page, field(page, 'Contact name'), 'Adi Reed');
       await expect(field(page, 'Contact name')).toHaveValue('Adi Reed');
       await typeAt(page, field(page, 'Email address'), 'adi@example.test');
       await page.keyboard.press('Enter');
