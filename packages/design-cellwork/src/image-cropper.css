@@ -3,6 +3,162 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='image-cropper'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--cw-half);
+    }
+
+    [data-slot='crop-stage'] {
+      overflow: clip;
+      min-block-size: 24px;
+      outline: 1px solid var(--ui-color-border);
+      background: var(--ui-color-sunken);
+
+      /* A dot for each letter that could stand there. */
+      [data-slot='image-cropper'][data-loading] > & {
+        min-block-size: calc(6 * var(--cw-line));
+        outline-style: dotted;
+        background: radial-gradient(circle, var(--ui-color-border) 1px, transparent 1.4px) 0 0 / var(--cw-cell)
+          var(--cw-half);
+      }
+
+      [data-slot='image-cropper'][data-invalid] > & {
+        min-block-size: calc(6 * var(--cw-line));
+        outline: 2px solid var(--ui-color-danger);
+      }
+    }
+
+    /* Amber, for what people choose, between two dark lines: it is seen on light and on dark. */
+    [data-slot='crop-frame'] {
+      --_frame: var(--ui-color-accent);
+      --_by: var(--ui-color-on-accent);
+      --_ring: 0 0 0 0 transparent;
+
+      border: 2px solid var(--_frame);
+      outline: none;
+      box-shadow:
+        inset 0 0 0 1px var(--_by),
+        var(--_ring),
+        0 0 0 1px var(--_by),
+        0 0 0 9999px var(--ui-color-scrim);
+      cursor: move;
+
+      /* The cell in the middle of a square and of a circle. */
+      [data-slot='image-cropper']:is([data-shape='square'], [data-shape='circle']) &::after {
+        position: absolute;
+        box-sizing: border-box;
+        inset: calc(50% - var(--cw-half) / 2) calc(50% - var(--cw-cell) / 2);
+        border: 1px solid var(--_by);
+        background: var(--_frame);
+        content: '';
+        pointer-events: none;
+      }
+
+      [data-slot='image-cropper'][data-shape='circle'] & {
+        border-radius: 50%;
+      }
+
+      /* While it moves, lines at each third help to place it. */
+      [data-slot='image-cropper'][data-dragging] &::before {
+        --_third:
+          transparent calc(100% / 3 - 1px), var(--_frame) 0 calc(100% / 3), var(--_by) 0 calc(100% / 3 + 1px),
+          transparent 0 calc(200% / 3 - 1px), var(--_frame) 0 calc(200% / 3), var(--_by) 0 calc(200% / 3 + 1px),
+          transparent 0;
+
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--_third)), linear-gradient(var(--_third));
+        content: '';
+        pointer-events: none;
+      }
+
+      /* Inside, because the picture ends where the frame can end. */
+      &:is(:focus-visible, [data-look='focus']) {
+        --_ring:
+          inset 0 0 0 3px var(--cw-ground), inset 0 0 0 5px var(--ui-color-focus), inset 0 0 0 6px var(--cw-ground);
+      }
+    }
+
+    /* A block in the corner that makes it larger. For a finger the place to press is larger than the block. */
+    [data-slot='crop-resize'] {
+      --_face: var(--ui-color-accent);
+
+      background: none;
+      border: 0;
+      color: var(--ui-color-on-accent);
+      cursor: nwse-resize;
+      outline: none;
+
+      &::before {
+        position: absolute;
+        box-sizing: border-box;
+        inset-block-end: 0;
+        inset-inline-end: 0;
+        inline-size: 24px;
+        block-size: 24px;
+        border: 1px solid;
+        background: var(--_face);
+        content: '';
+      }
+
+      &::after {
+        position: absolute;
+        box-sizing: border-box;
+        inset-block-end: 5px;
+        inset-inline-end: 5px;
+        inline-size: 10px;
+        block-size: 10px;
+        border: solid;
+        border-width: 0;
+        border-block-end-width: 2px;
+        border-inline-end-width: 2px;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-accent-hover);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::before {
+        outline: 2px solid;
+        outline-offset: -4px;
+        box-shadow: 0 0 0 2px var(--cw-ground);
+      }
+    }
+
+    [data-slot='crop-message'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-slot='image-cropper'][data-invalid] > & {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='crop-controls'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--cw-half);
+
+      > [data-slot='button'] {
+        justify-self: end;
+      }
+    }
+
+    [data-slot='crop-numbers'] {
+      gap: var(--cw-half) var(--cw-cell);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='crop-frame'] {
+        --cw-ground: Canvas;
+        --ui-color-accent: CanvasText;
+        --ui-color-accent-hover: CanvasText;
+        --ui-color-on-accent: Canvas;
+        --ui-color-focus: Highlight;
+
+        forced-color-adjust: none;
+      }
     }
   }
 }

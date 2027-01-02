@@ -3,6 +3,168 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='carousel'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: calc(var(--cw-half) / 2);
+      color: var(--ui-color-text);
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='carousel-controls'] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+
+      [data-controls='buttons'] > & {
+        justify-content: flex-end;
+      }
+
+      [data-controls='dots'] > & {
+        justify-content: flex-start;
+      }
+
+      /* `[<] # - - [>]`: the places between the two buttons. */
+      [data-controls='both'] > & {
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        column-gap: var(--cw-cell);
+
+        > [data-slot='icon-button']:first-child {
+          order: -1;
+        }
+
+        > [data-slot='icon-button'] {
+          order: 1;
+        }
+      }
+    }
+
+    /* One box in another is one too many, so the places have no brackets. */
+    [data-slot='carousel-dots'] {
+      display: flex;
+      flex-wrap: wrap;
+
+      > [data-slot='button']:not(:active, [data-look='active']) {
+        --_line: transparent;
+      }
+
+      > [data-slot='button'] {
+        min-inline-size: max(3 * var(--cw-cell), var(--ui-target-size));
+        padding-inline: 0;
+      }
+    }
+
+    /* A cell for each place, and an amber block for where people are. */
+    [data-slot='carousel-dot'] {
+      box-sizing: border-box;
+      display: block;
+      inline-size: var(--cw-cell);
+      block-size: var(--cw-half);
+      margin-inline: auto;
+      border: 1px solid currentcolor;
+      font-size: 0;
+
+      &[data-current] {
+        inline-size: calc(2 * var(--cw-cell));
+        block-size: 14px;
+        border-color: var(--cw-accent-line);
+        background: var(--ui-color-accent);
+
+        [data-slot='button'][data-disabled] & {
+          border-color: currentcolor;
+          background: currentcolor;
+        }
+      }
+    }
+
+    /* The frame is an outline: a border would move the slides by its own width. Half a cell of ink at a side: there is
+       more. */
+    [data-slot='carousel-viewport'] {
+      --_more: var(--ui-color-border);
+
+      outline: 1px solid var(--ui-color-border);
+      outline-offset: -1px;
+      scrollbar-width: none;
+
+      /* Room for it, or a box around the carousel cuts it off. */
+      [data-orientation='horizontal'] > & {
+        margin-inline: calc(var(--cw-cell) / 2);
+      }
+
+      &[data-overflow-start] {
+        --_before: calc(var(--cw-cell) / -2) 0 var(--_more);
+
+        &:dir(rtl) {
+          --_before: calc(var(--cw-cell) / 2) 0 var(--_more);
+        }
+      }
+
+      &[data-overflow-end] {
+        --_after: calc(var(--cw-cell) / 2) 0 var(--_more);
+
+        &:dir(rtl) {
+          --_after: calc(var(--cw-cell) / -2) 0 var(--_more);
+        }
+      }
+
+      &:is([data-overflow-start], [data-overflow-end]) {
+        box-shadow: var(--_before, 0 0 transparent), var(--_after, 0 0 transparent);
+      }
+
+      /* Without buttons only the scroll bar says that there is more. */
+      [data-controls='none'] > & {
+        scrollbar-width: thin;
+      }
+
+      [data-slot='carousel'][data-disabled] > & {
+        --_more: var(--ui-color-text-disabled);
+
+        outline: 1px dotted var(--ui-color-text-disabled);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: 0;
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+
+      @media (forced-colors: active) {
+        scrollbar-width: thin;
+      }
+    }
+
+    [data-slot='carousel-item'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--cw-half);
+      align-items: flex-start;
+      box-sizing: border-box;
+      block-size: 100%;
+      padding: var(--cw-half) calc(2 * var(--cw-cell));
+
+      [data-slot='carousel'][data-disabled] > * > * > & {
+        opacity: 0.5;
+      }
+
+      [data-slot='carousel-slide'] + [data-slot='carousel-slide'] > & {
+        border-inline-start: 1px solid var(--ui-color-separator);
+      }
+
+      [data-orientation='vertical'] > * > [data-slot='carousel-slide'] + [data-slot='carousel-slide'] > & {
+        border-block-start: 1px solid var(--ui-color-separator);
+        border-inline-start: 0;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='carousel-dot'][data-current] {
+        forced-color-adjust: none;
+        border-color: Highlight;
+        background: Highlight;
+      }
     }
   }
 }
