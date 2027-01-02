@@ -10,6 +10,11 @@
       &[data-size='lg'] {
         inline-size: 400px;
       }
+
+      /* As wide as what is in it, such as a calendar. */
+      &[data-size='fit'] {
+        inline-size: fit-content;
+      }
     }
 
     [data-slot='popover-header'] {

@@ -103,6 +103,22 @@
         --lb-fade-right: 16px;
       }
 
+      /* And above and below, where it goes down. */
+      [data-orientation='vertical'] > &:is([data-overflow-start], [data-overflow-end]) {
+        --_from: 0px;
+        --_to: 0px;
+
+        mask: linear-gradient(to bottom, transparent, black var(--_from) calc(100% - var(--_to)), transparent);
+      }
+
+      [data-orientation='vertical'] > &[data-overflow-start][data-overflow-start] {
+        --_from: 16px;
+      }
+
+      [data-orientation='vertical'] > &[data-overflow-end][data-overflow-end] {
+        --_to: 16px;
+      }
+
       &:focus-visible {
         outline: 2px solid var(--ui-color-focus);
         outline-offset: 0;

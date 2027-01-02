@@ -1,8 +1,33 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* As the error of a field. */
     [data-slot='field-message'] {
+      align-items: flex-start;
+      gap: 6px;
+      margin-block-start: var(--ui-space-xs);
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+
+      /* These have room between their parts already. */
+      :is(
+          [data-slot='calendar'],
+          [data-slot='slot-picker'],
+          [data-slot='time-range-picker-own'],
+          [data-slot='image-field']
+        )
+        > *
+        > & {
+        margin-block-start: 0;
+      }
     }
   }
 }
