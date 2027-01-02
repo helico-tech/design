@@ -2,9 +2,9 @@
 
 import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
+import { isForInputMethod } from '../core/keys';
 import { type ControlSize, useControlSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
-import { isForInputMethod } from '../core/keys';
 import { fill } from '../core/locale';
 import { useControlled } from '../core/use-controlled';
 import { useDesign } from '../design/provider';

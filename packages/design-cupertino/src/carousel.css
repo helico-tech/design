@@ -1,0 +1,161 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The cards, and below them the arrows with the dots between them. */
+    [data-slot='carousel'] {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+      min-inline-size: 0;
+
+      &[data-controls='dots'] {
+        gap: 4px;
+      }
+
+      &[data-controls='both'] {
+        gap: 6px;
+      }
+
+      &[data-controls='none'] {
+        gap: 0;
+      }
+
+      /* Up and down stand beside what they move. */
+      &[data-orientation='vertical'] {
+        flex-direction: row-reverse;
+      }
+    }
+
+    [data-slot='carousel-controls'] {
+      display: flex;
+      flex: none;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+
+      /* The dots stand between the arrows. */
+      > [data-slot='icon-button']:first-child {
+        order: -1;
+      }
+
+      > [data-slot='icon-button']:nth-child(2) {
+        order: 1;
+      }
+
+      [data-orientation='vertical'] > & {
+        flex-direction: column;
+      }
+    }
+
+    [data-slot='carousel-dots'] {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+
+      /* Only the dot is seen, but what people press is as large as any other button. */
+      > [data-slot='button'] {
+        inline-size: var(--ui-target-size);
+        block-size: var(--ui-target-size);
+        padding: 0;
+      }
+
+      [data-orientation='vertical'] > * > & {
+        flex-direction: column;
+      }
+    }
+
+    [data-slot='carousel-dot'] {
+      display: block;
+      inline-size: 7px;
+      block-size: 7px;
+      overflow: hidden;
+      border-radius: 50%;
+      background: var(--ui-color-border-control);
+      color: transparent;
+      font-size: 0;
+
+      &[data-current] {
+        inline-size: 8px;
+        block-size: 8px;
+        background: var(--ui-color-text-secondary);
+      }
+
+      [data-disabled] > &,
+      [data-disabled] & {
+        opacity: 0.5;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        border: 1px solid CanvasText;
+        background: Canvas;
+
+        &[data-current] {
+          background: CanvasText;
+        }
+      }
+    }
+
+    [data-slot='carousel-viewport'] {
+      flex: 1 1 auto;
+      border-radius: 8px;
+      outline: none;
+      scrollbar-width: none;
+
+      /* As in the tabs, it fades where there is more. */
+      &:is([data-overflow-start], [data-overflow-end]):not(:focus-visible) {
+        --_left: 0px;
+        --_right: 0px;
+
+        mask: linear-gradient(to right, transparent, black var(--_left) calc(100% - var(--_right)), transparent);
+      }
+
+      &:is([data-overflow-start]:dir(ltr), [data-overflow-end]:dir(rtl)):not(:focus-visible) {
+        --_left: 24px;
+      }
+
+      &:is([data-overflow-end]:dir(ltr), [data-overflow-start]:dir(rtl)):not(:focus-visible) {
+        --_right: 24px;
+      }
+
+      &:focus-visible {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+    }
+
+    /* A card. One with only a picture in it is the picture. */
+    [data-slot='carousel-item'] {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+      block-size: 100%;
+      margin-inline: 3px;
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--cup-card);
+      box-shadow: inset 0 0 0 0.5px var(--ui-color-border);
+
+      &:has(> [data-slot='image']:only-child) {
+        align-items: stretch;
+        padding: 0;
+      }
+
+      [data-orientation='vertical'] > * > * > & {
+        block-size: calc(100% - 6px);
+        margin: 3px;
+      }
+
+      [data-slot='carousel'][data-disabled] & {
+        opacity: 0.5;
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+      }
+    }
+  }
+}

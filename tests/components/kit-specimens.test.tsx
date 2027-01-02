@@ -1,4 +1,5 @@
 import '../../apps/showcase/src/showcase.css';
+import { ForceLook } from '../../apps/showcase/src/kit/matrix';
 import { scenes as autocomplete } from '../../apps/showcase/src/pages/kit/autocomplete';
 import { scenes as errors } from '../../apps/showcase/src/pages/kit/error-summary';
 import FieldArrayKit from '../../apps/showcase/src/pages/kit/field-array';
@@ -13,6 +14,24 @@ import { renderIn, settleSize } from '../support/render';
 const Editing = inlineEdit.editing;
 const Sent = errors.sent;
 const Open = autocomplete.open;
+
+test('a change inside ForceLook does not rewrite a state that is already set', async () => {
+  const screen = await renderIn(
+    designs[0]!,
+    <ForceLook slot="slider-thumb" look="dragging">
+      <span data-slot="slider-thumb" />
+    </ForceLook>,
+  );
+  const target = screen.container.querySelector('[data-slot="slider-thumb"]')!;
+  expect(target).toHaveAttribute('data-dragging');
+  const observer = new MutationObserver(() => {});
+  observer.observe(target, { attributeFilter: ['data-dragging'] });
+  target.append(document.createElement('span'));
+  // ForceLook's observer runs at the microtask checkpoint.
+  await Promise.resolve();
+  expect(observer.takeRecords()).toHaveLength(0);
+  observer.disconnect();
+});
 
 describe.each(designs)('Form kit specimens in $id', (design) => {
   test('fits non-matrix examples on a phone and keeps the complete and editing examples readable', async () => {

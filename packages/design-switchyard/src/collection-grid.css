@@ -1,0 +1,215 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* @unstyled empty: the words that say it have the looks */
+
+    /* Cards on a sheet, each with a hairline around it. The chosen one is live, as a row of a list. */
+    [data-slot='collection-grid'] {
+      padding: 12px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: var(--ui-shadow-raised);
+      color: var(--ui-color-text);
+      scroll-padding-block: 12px;
+
+      &[data-fill] {
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      &[data-layout='edge'] {
+        padding: 2px;
+      }
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    /* A strip with the name of what is below it. */
+    [data-slot='collection-grid-group'] {
+      margin-block-end: 8px;
+      padding: 7px 12px;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-raised);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='collection-grid-item'] {
+      --_ground: transparent;
+      --_veil: transparent;
+      --_edge: var(--ui-color-border);
+
+      border-radius: var(--ui-radius-lg);
+      background: linear-gradient(var(--_veil) 0 0) var(--_ground);
+      box-shadow: inset 0 0 0 1px var(--_edge);
+      outline: none;
+
+      &[data-pressable] {
+        cursor: pointer;
+      }
+
+      [data-layout='edge'] > & {
+        border-radius: 0;
+      }
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &[data-pressable]:is(:active, [data-look='active']) {
+        --ui-color-text-secondary: var(--sy-strong-secondary);
+        --_veil: var(--ui-color-active);
+      }
+
+      &[data-pressable]:not([data-selected]):is(:hover, :active, [data-look='hover'], [data-look='active']) {
+        --_edge: var(--ui-color-border-control);
+      }
+
+      &[data-selected] {
+        --ui-color-text-secondary: var(--sy-strong-secondary);
+        --_ground: var(--ui-color-selected);
+        --_edge: var(--ui-color-brand);
+      }
+
+      &[data-disabled] {
+        --_edge: var(--ui-color-separator);
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      /* Between the pictures there is room for the ring, and no more. */
+      [data-layout='edge'] > &:is(:focus-visible, [data-look='focus']) {
+        outline-offset: 0;
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+
+        &[data-disabled] {
+          outline: 1px dashed GrayText;
+          color: GrayText;
+        }
+
+        &[data-selected] {
+          outline: 2px solid Highlight;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px double CanvasText;
+          outline-offset: 0;
+        }
+      }
+    }
+
+    /* On a ground of its own, for below it lies a picture. */
+    [data-slot='collection-grid-select'] {
+      padding: 4px;
+      border-radius: var(--ui-radius-md);
+      background: color-mix(in srgb, var(--ui-color-surface) 85%, transparent);
+    }
+
+    [data-slot='collection-grid-media'] {
+      position: relative;
+      color: var(--ui-color-text-secondary);
+
+      [data-layout='icons'] > * > * > & {
+        padding: 10px 10px 4px;
+      }
+
+      /* The picture fills the top of the card, up to its edge. */
+      [data-layout='tiles'] > * > * > & {
+        margin: 1px 1px 0;
+        border-start-start-radius: calc(var(--ui-radius-lg) - 1px);
+        border-start-end-radius: calc(var(--ui-radius-lg) - 1px);
+        background: var(--ui-color-raised);
+      }
+
+      [data-layout='edge'] > * > * > & {
+        background: var(--ui-color-raised);
+      }
+
+      /* The lamp lies over the picture, with a line of white between them. */
+      [data-layout='edge'] > * > * > &::after {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(var(--_veil) 0 0);
+        content: '';
+        pointer-events: none;
+      }
+
+      [data-layout='edge'] > [data-selected] > * > &::after {
+        box-shadow:
+          inset 0 0 0 3px var(--ui-color-brand),
+          inset 0 0 0 4px var(--sy-picture-light);
+      }
+
+      [data-disabled] > * > & {
+        opacity: 0.45;
+      }
+    }
+
+    [data-slot='collection-grid-title'] {
+      /* No margin at the sides: the dots of a name that is cut off lie in this room. */
+      margin-block: 6px 8px;
+      padding-inline: 10px;
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-renaming] > * > & {
+        padding-inline: 6px;
+      }
+    }
+
+    [data-slot='collection-grid-description'] {
+      margin-block: -6px 8px;
+      padding-inline: 10px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='collection-grid-box'] {
+      border: 1px solid var(--ui-color-accent);
+      border-radius: 2px;
+      background: var(--ui-color-selection-range);
+
+      @media (forced-colors: active) {
+        border: 2px dashed Highlight;
+      }
+    }
+
+    [data-slot='collection-grid-more'] {
+      padding: 8px 16px;
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      > [role='alert'] {
+        margin-inline-end: 10px;
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='collection-grid-empty'] {
+      padding: 16px;
+    }
+  }
+}

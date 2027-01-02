@@ -1,0 +1,159 @@
+import { Button, EmptyState, type IdSet, only, Slider, Stack } from '@helico-tech/ui';
+import { CollectionGrid, type CollectionGridProps } from '@helico-tech/ui/list';
+import { Container, FileText, Image, Ship } from 'lucide-react';
+import * as React from 'react';
+import { ForceLook, Matrix, Panel, Specimen } from '../../kit/matrix';
+import { Scene } from '../../kit/scene';
+
+interface Drawing {
+  id: string;
+  name: string;
+  size: string;
+  icon: React.ReactElement;
+  year: string;
+}
+const icons = [<FileText key="text" />, <Image key="image" />, <Ship key="ship" />, <Container key="container" />];
+const words = ['Quay plan', 'Crane north', 'Bridge at night', 'Loading list for the train of Monday morning'];
+const makeDrawings = (count: number): Drawing[] =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `d${index}`,
+    name: `${words[index % 4]!} ${index + 1}.pdf`,
+    size: `${((index * 37) % 90) + 2} kB`,
+    icon: icons[index % 4]!,
+    year: index < 5 ? '2026' : '2025',
+  }));
+const many = makeDrawings(10_000);
+const few = many.slice(0, 4);
+const layouts = ['icons', 'tiles', 'edge'] as const;
+const nameWithoutEnd = (name: string): readonly [number, number] => [0, name.lastIndexOf('.')];
+
+function Drawings(props: Partial<CollectionGridProps<Drawing>>): React.ReactElement {
+  return (
+    <CollectionGrid<Drawing>
+      label="Drawings"
+      items={few}
+      getKey={({ id }) => id}
+      getName={({ name }) => name}
+      renderItem={({ icon, size }) => ({ media: icon, description: size })}
+      itemSize={96}
+      {...props}
+    />
+  );
+}
+
+function Library(): React.ReactElement {
+  const [items, setItems] = React.useState(many);
+  const [itemSize, setItemSize] = React.useState(112);
+  const [selection, setSelection] = React.useState<IdSet>(only('d1', 'd2'));
+  return (
+    <Stack gap="sm">
+      <Slider aria-label="Size of the pictures" min={72} max={240} value={itemSize} onValueChange={setItemSize} />
+      <Specimen width={720} height={420}>
+        <Drawings
+          items={items}
+          itemSize={itemSize}
+          fill
+          selectionMode="multiple"
+          selection={selection}
+          onSelectionChange={setSelection}
+          onOpen={() => {}}
+          rename={{
+            onCommit: ({ id }, name) =>
+              setItems(items.map((one) => (one.id === id ? Object.assign({}, one, { name }) : one))),
+            validate: (_, name) => (name.trim() === '' ? 'A file needs a name' : null),
+            selectRange: nameWithoutEnd,
+          }}
+        />
+      </Specimen>
+    </Stack>
+  );
+}
+
+export default function CollectionGridKit(): React.ReactElement {
+  return (
+    <>
+      <Panel
+        title="Real use"
+        note="10,000 files. Draw a box from anywhere, also past the edge. F2 gives a file another name."
+      >
+        <Library />
+      </Panel>
+      <Matrix title="States" rows={layouts} columns={['rest', 'hover', 'active', 'focus', 'disabled']}>
+        {(layout, state) => (
+          <Specimen width={240}>
+            <ForceLook slot="collection-grid-item" look={state} only={1}>
+              <Drawings layout={layout} selectionMode="multiple" isDisabled={() => state === 'disabled'} />
+            </ForceLook>
+          </Specimen>
+        )}
+      </Matrix>
+      <Matrix title="Chosen" rows={layouts} columns={['rest', 'hover', 'focus', 'boxes']}>
+        {(layout, state) => (
+          <Specimen width={240}>
+            <ForceLook slot="collection-grid-item" look={state} only={1}>
+              <Drawings
+                layout={layout}
+                selectionMode="multiple"
+                boxes={state === 'boxes'}
+                defaultSelection={only('d1', 'd2')}
+              />
+            </ForceLook>
+          </Specimen>
+        )}
+      </Matrix>
+      <Panel title="Groups">
+        <Specimen width={480}>
+          <Drawings items={many.slice(0, 9)} layout="tiles" groups={{ of: ({ year }) => year }} />
+        </Specimen>
+      </Panel>
+      <Panel title="A new name, and a box that people draw">
+        <Specimen width={320}>
+          <DrawnBox />
+        </Specimen>
+        <Scene id="collection-grid/renaming" height={240} />
+      </Panel>
+      <Panel title="More to come">
+        <Specimen width={320}>
+          <Drawings more="ready" total={40} />
+        </Specimen>
+        <Specimen width={320}>
+          <Drawings more="loading" total={40} />
+        </Specimen>
+        <Specimen width={320}>
+          <Drawings more="failed" total={40} />
+        </Specimen>
+      </Panel>
+      <Panel title="Nothing in it">
+        <Specimen width={320}>
+          <Drawings items={[]} loading />
+        </Specimen>
+        <Specimen width={320}>
+          <Drawings items={[]} empty={<EmptyState title="No drawings" actions={<Button>Upload</Button>} />} />
+        </Specimen>
+      </Panel>
+    </>
+  );
+}
+
+/** The box is there only while a button is down, so the page holds one. */
+function DrawnBox(): React.ReactElement {
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const box = document.createElement('div');
+    box.setAttribute('data-slot', 'collection-grid-box');
+    Object.assign(box.style, { left: '20px', top: '20px', width: '150px', height: '60px' });
+    ref.current?.append(box);
+    return () => box.remove();
+  }, []);
+  return <Drawings ref={ref} selectionMode="multiple" defaultSelection={only('d0', 'd1')} />;
+}
+
+export const scenes = {
+  renaming: () => (
+    <Specimen width={320}>
+      <ForceLook slot="field-frame text-field-input" look="focus">
+        <Drawings renaming="d1" rename={{ onCommit: () => {}, selectRange: nameWithoutEnd }} />
+      </ForceLook>
+    </Specimen>
+  ),
+};

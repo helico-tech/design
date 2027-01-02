@@ -146,6 +146,54 @@
       }
     },
     {
+      "name": "attachment",
+      "structural": [
+        "attachment-stem",
+        "attachment-extension"
+      ],
+      "slots": [
+        "attachment",
+        "attachment-group",
+        "attachment-preview",
+        "attachment-details",
+        "attachment-name",
+        "attachment-stem",
+        "attachment-extension",
+        "attachment-size",
+        "attachment-announcement",
+        "attachment-actions",
+        "attachment-retry",
+        "attachment-remove"
+      ],
+      "axes": {
+        "status": [
+          "ready",
+          "waiting",
+          "uploading",
+          "processing",
+          "failed"
+        ],
+        "layout": [
+          "row",
+          "tile",
+          "chip"
+        ],
+        "tone": [
+          "neutral",
+          "warning",
+          "danger"
+        ]
+      },
+      "states": [
+        "hover",
+        "focus",
+        "selected",
+        "loading",
+        "invalid",
+        "struck"
+      ]
+    },
+    {
       "name": "autocomplete",
       "slots": [
         "autocomplete-input",
@@ -520,6 +568,41 @@
       ]
     },
     {
+      "name": "carousel",
+      "structural": [
+        "carousel-slide"
+      ],
+      "slots": [
+        "carousel",
+        "carousel-controls",
+        "carousel-dots",
+        "carousel-dot",
+        "carousel-viewport",
+        "carousel-slide",
+        "carousel-item"
+      ],
+      "axes": {
+        "controls": [
+          "buttons",
+          "dots",
+          "both",
+          "none"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      "states": [
+        "disabled"
+      ],
+      "attributes": {
+        "current": [],
+        "overflow-start": [],
+        "overflow-end": []
+      }
+    },
+    {
       "name": "chart-frame",
       "structural": [
         "chart-size",
@@ -737,6 +820,95 @@
       ]
     },
     {
+      "name": "collection-grid",
+      "structural": [
+        "collection-grid-space"
+      ],
+      "slots": [
+        "collection-grid",
+        "collection-grid-space",
+        "collection-grid-group",
+        "collection-grid-item",
+        "collection-grid-select",
+        "collection-grid-media",
+        "collection-grid-title",
+        "collection-grid-description",
+        "collection-grid-box",
+        "collection-grid-more",
+        "collection-grid-empty"
+      ],
+      "axes": {
+        "layout": [
+          "icons",
+          "tiles",
+          "edge"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected",
+        "disabled",
+        "loading",
+        "empty"
+      ],
+      "attributes": {
+        "pressable": [],
+        "renaming": [],
+        "index": [
+          "*"
+        ],
+        "fill": []
+      },
+      "optional": [
+        "index",
+        "fill",
+        "pressable",
+        "renaming"
+      ]
+    },
+    {
+      "name": "color-field",
+      "slots": [
+        "color-field",
+        "color-field-swatch",
+        "color-field-error"
+      ],
+      "axes": {},
+      "states": [
+        "open"
+      ],
+      "attributes": {
+        "empty": []
+      }
+    },
+    {
+      "name": "color-picker",
+      "slots": [
+        "color-picker",
+        "color-area",
+        "color-area-point",
+        "color-sliders",
+        "color-picker-error"
+      ],
+      "axes": {},
+      "states": [
+        "dragging"
+      ],
+      "attributes": {
+        "format": [
+          "hex",
+          "rgb",
+          "hsl",
+          "oklch"
+        ]
+      },
+      "optional": [
+        "format"
+      ]
+    },
+    {
       "name": "column-picker",
       "slots": [
         "column-picker",
@@ -809,6 +981,34 @@
       ],
       "axes": {},
       "states": []
+    },
+    {
+      "name": "compare-slider",
+      "structural": [
+        "compare-before",
+        "compare-after",
+        "compare-control",
+        "compare-track"
+      ],
+      "slots": [
+        "compare-slider",
+        "compare-before",
+        "compare-after",
+        "compare-control",
+        "compare-track",
+        "compare-thumb"
+      ],
+      "axes": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      "states": [
+        "focus",
+        "dragging",
+        "disabled"
+      ]
     },
     {
       "name": "confirm-dialog",
@@ -1211,6 +1411,34 @@
       ]
     },
     {
+      "name": "dropzone",
+      "slots": [
+        "dropzone",
+        "dropzone-instructions",
+        "dropzone-page",
+        "dropzone-message"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ],
+        "scope": [
+          "area",
+          "page"
+        ]
+      },
+      "states": [
+        "hover",
+        "focus",
+        "disabled",
+        "invalid",
+        "target"
+      ]
+    },
+    {
       "name": "empty-state",
       "structural": [
         "empty-state-actions"
@@ -1406,6 +1634,52 @@
       "states": [
         "disabled",
         "invalid"
+      ]
+    },
+    {
+      "name": "file-button",
+      "structural": [
+        "file-button-input"
+      ],
+      "slots": [
+        "file-button",
+        "file-button-input"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
+      "name": "file-icon",
+      "slots": [
+        "file-icon"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg",
+          "xl"
+        ]
+      },
+      "states": [],
+      "attributes": {
+        "kind": [
+          "unknown",
+          "folder",
+          "picture",
+          "sound",
+          "video",
+          "text",
+          "table",
+          "slides",
+          "code",
+          "archive",
+          "font"
+        ]
+      },
+      "optional": [
+        "kind"
       ]
     },
     {
@@ -1739,6 +2013,63 @@
       "attributes": {
         "flush": []
       }
+    },
+    {
+      "name": "image-cropper",
+      "structural": [
+        "crop-image"
+      ],
+      "slots": [
+        "image-cropper",
+        "crop-stage",
+        "crop-image",
+        "crop-frame",
+        "crop-resize",
+        "crop-message",
+        "crop-controls",
+        "crop-numbers"
+      ],
+      "axes": {
+        "shape": [
+          "free",
+          "square",
+          "circle"
+        ]
+      },
+      "states": [
+        "focus",
+        "dragging",
+        "loading",
+        "invalid"
+      ]
+    },
+    {
+      "name": "image-field",
+      "slots": [
+        "image-field",
+        "image-field-preview",
+        "image-field-empty",
+        "image-field-actions",
+        "image-field-remove",
+        "image-field-message"
+      ],
+      "axes": {
+        "shape": [
+          "square",
+          "circle",
+          "wide"
+        ]
+      },
+      "states": [
+        "loading",
+        "invalid"
+      ],
+      "attributes": {
+        "filled": []
+      },
+      "optional": [
+        "filled"
+      ]
     },
     {
       "name": "info-tip",
@@ -2489,6 +2820,26 @@
         "dl",
         "dt",
         "dd"
+      ]
+    },
+    {
+      "name": "quick-look",
+      "slots": [
+        "quick-look",
+        "quick-look-preview",
+        "quick-look-bar",
+        "quick-look-actions"
+      ],
+      "axes": {},
+      "states": [],
+      "attributes": {
+        "mode": [
+          "dialog",
+          "peek"
+        ]
+      },
+      "optional": [
+        "mode"
       ]
     },
     {
@@ -3426,6 +3777,38 @@
         "complete",
         "selected",
         "invalid"
+      ]
+    },
+    {
+      "name": "swatch-picker",
+      "slots": [
+        "swatch-picker",
+        "swatch-option",
+        "swatch-color",
+        "swatch-mark"
+      ],
+      "axes": {
+        "shape": [
+          "circle",
+          "square"
+        ],
+        "size": [
+          "md",
+          "sm"
+        ]
+      },
+      "states": [
+        "hover",
+        "focus",
+        "disabled",
+        "checked"
+      ],
+      "attributes": {
+        "none": [],
+        "unchecked": []
+      },
+      "optional": [
+        "unchecked"
       ]
     },
     {

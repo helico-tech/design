@@ -6,14 +6,14 @@ import { fencePlugin } from '../../tools/design-build/src/fence.ts';
 import { designPackages } from '../../tools/design-build/src/paths.ts';
 
 /**
- * Everything comes from our own origin, as in the strictest app that uses these packages. The dev server is left out:
+ * Everything comes from our own origin except image previews of files people choose. The dev server is left out:
  * it puts CSS in <style> elements to update it without a reload.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
   "style-src 'self'",
   "script-src 'self'",
-  "img-src 'self'",
+  "img-src 'self' blob:",
   "font-src 'self'",
   "connect-src 'self'",
   "frame-src 'self'",

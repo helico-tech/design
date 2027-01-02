@@ -1,5 +1,64 @@
 /** Text that components say by themselves. Pass translations to `DesignProvider strings`. */
 export interface UiStrings {
+  cropPreview: string;
+  cropMove: string;
+  cropResize: string;
+  cropX: string;
+  cropY: string;
+  cropWidth: string;
+  cropHeight: string;
+  cropZoom: string;
+  cropApply: string;
+  imageLoadFailed: string;
+  imagePreview: string;
+  imageChoose: string;
+  imageReplace: string;
+  imageRemove: string;
+  imageDrop: string;
+  imageCrop: string;
+  imageCropFailed: string;
+  carouselRole: string;
+  carouselSlideRole: string;
+  carouselSlide: string;
+  carouselSlides: string;
+  carouselPrevious: string;
+  carouselNext: string;
+  compareImages: string;
+  colorChoose: string;
+  colorValue: string;
+  colorHue: string;
+  colorSaturation: string;
+  colorBrightness: string;
+  colorOpacity: string;
+  colorInvalid: string;
+  colorSwatches: string;
+  colorEyedropper: string;
+  swatchNone: string;
+  attachmentReady: string;
+  attachmentWaiting: string;
+  attachmentUploading: string;
+  attachmentProcessing: string;
+  attachmentFailed: string;
+  attachmentRetry: string;
+  fileKindUnknown: string;
+  fileKindFolder: string;
+  fileKindPicture: string;
+  fileKindSound: string;
+  fileKindVideo: string;
+  fileKindText: string;
+  fileKindTable: string;
+  fileKindSlides: string;
+  fileKindCode: string;
+  fileKindArchive: string;
+  fileKindFont: string;
+  chooseFiles: string;
+  dropFiles: string;
+  fileRejectType: string;
+  fileRejectSize: string;
+  fileRejectCount: string;
+  fileRejectFolder: string;
+  attachmentStatusName: string;
+  attachmentSelected: string;
   back: string;
   breadcrumbs: string;
   /** The two buttons of a `Calendar`. `{name}` is the month, the year or the years where they go to. */
@@ -221,11 +280,15 @@ export interface UiStrings {
   moreOptions: string;
   /** After the words of a `Link` that is `external`. */
   newWindow: string;
+  /** In a `QuickLook`: the other one is `previousItem`. */
+  nextItem: string;
   /** The links of a `Pagination`: the other one is `previousPage`. */
   nextPage: string;
   /** `{text}` is what people searched for. */
   noMatches: string;
   noOptions: string;
+  /** What a screen reader calls the field for a new name of something in a `CollectionGrid`. */
+  itemName: string;
   /** In a `Table` without rows, when the app says nothing better. */
   noRows: string;
   /** The place on the screen with every `toast`. F6 goes there. */
@@ -285,6 +348,7 @@ export interface UiStrings {
   pages: string;
   /** In place of an `Image` that did not come. */
   pictureMissing: string;
+  previousItem: string;
   previousPage: string;
   /** The second handle of a range. `{label}` is the name of the slider. */
   rangeEnd: string;
@@ -450,6 +514,65 @@ export interface UiStrings {
 }
 
 export const englishStrings: UiStrings = {
+  cropPreview: 'Picture to crop',
+  cropMove: 'Move crop frame',
+  cropResize: 'Resize crop frame',
+  cropX: 'Crop left edge',
+  cropY: 'Crop top edge',
+  cropWidth: 'Crop width',
+  cropHeight: 'Crop height',
+  cropZoom: 'Crop zoom',
+  cropApply: 'Apply crop',
+  imageLoadFailed: 'The picture could not be loaded.',
+  imagePreview: 'Picture',
+  imageChoose: 'Choose a picture',
+  imageReplace: 'Replace picture',
+  imageRemove: 'Remove',
+  imageDrop: 'Drop a picture here',
+  imageCrop: 'Crop picture',
+  imageCropFailed: 'The picture could not be cropped.',
+  carouselRole: 'carousel',
+  carouselSlideRole: 'slide',
+  carouselSlide: '{index} of {total}',
+  carouselSlides: 'Slides',
+  carouselPrevious: 'Previous slide',
+  carouselNext: 'Next slide',
+  compareImages: 'Reveal the second image',
+  colorChoose: 'Choose a colour',
+  colorValue: 'Colour value',
+  colorHue: 'Hue',
+  colorSaturation: 'Saturation',
+  colorBrightness: 'Brightness',
+  colorOpacity: 'Opacity',
+  colorInvalid: 'Enter a colour in hex, rgb, hsl or oklch.',
+  colorSwatches: 'Named colours',
+  colorEyedropper: 'Pick a colour from the screen',
+  swatchNone: 'No colour',
+  attachmentReady: 'Ready',
+  attachmentWaiting: 'Waiting',
+  attachmentUploading: 'Uploading',
+  attachmentProcessing: 'Processing',
+  attachmentFailed: 'Upload failed',
+  attachmentRetry: 'Retry {name}',
+  fileKindUnknown: 'Unknown file',
+  fileKindFolder: 'Folder',
+  fileKindPicture: 'Picture',
+  fileKindSound: 'Sound',
+  fileKindVideo: 'Video',
+  fileKindText: 'Text',
+  fileKindTable: 'Table',
+  fileKindSlides: 'Slides',
+  fileKindCode: 'Code',
+  fileKindArchive: 'Archive',
+  fileKindFont: 'Font',
+  chooseFiles: 'Choose files',
+  dropFiles: 'Drop files here',
+  fileRejectType: 'This kind of file is not accepted.',
+  fileRejectSize: 'This file is too large.',
+  fileRejectCount: 'Choose only one file.',
+  fileRejectFolder: 'This folder could not be accepted.',
+  attachmentStatusName: '{status} {name}',
+  attachmentSelected: 'Selected',
   back: 'Back',
   breadcrumbs: 'Breadcrumbs',
   calendarPrevious: 'Previous: {name}',
@@ -615,9 +738,11 @@ export const englishStrings: UiStrings = {
   moreItems: '{count} more',
   moreOptions: 'More options',
   newWindow: 'opens in a new window',
+  nextItem: 'Next',
   nextPage: 'Next page',
   noMatches: 'Nothing found for “{text}”',
   noOptions: 'Nothing to choose',
+  itemName: 'Name',
   noRows: 'Nothing here yet',
   notifications: 'Messages',
   noValue: 'No value',
@@ -655,6 +780,7 @@ export const englishStrings: UiStrings = {
   pageOf: 'Page {page} of {count}',
   pages: 'Pages',
   pictureMissing: 'This picture could not be loaded',
+  previousItem: 'Previous',
   previousPage: 'Previous page',
   rangeEnd: '{label}, end',
   rangeStart: '{label}, start',

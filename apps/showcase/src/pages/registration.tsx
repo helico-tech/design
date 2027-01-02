@@ -325,7 +325,11 @@ export default function Registration(): React.ReactElement {
   React.useEffect(() => {
     document.title = `${title} - ${forum.name}`;
   }, [title]);
+  // To the title of the next step, but not when people only just arrive.
+  const seenTitle = React.useRef(title);
   React.useLayoutEffect(() => {
+    if (seenTitle.current === title) return;
+    seenTitle.current = title;
     if (window.self === window.top) titleRef.current?.focus();
   }, [title]);
   React.useEffect(() => {

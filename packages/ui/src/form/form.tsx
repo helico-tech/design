@@ -31,13 +31,38 @@ export interface FormProps extends Omit<
 }
 
 /** Fields that are sent together. Without it, `validate` and `required` of a `Field` show messages but stop nothing. */
-export function Form({ errors, onReset, ...props }: FormProps): React.ReactElement {
+export function Form({ errors, onReset, onFormSubmit, ...props }: FormProps): React.ReactElement {
   const [answer, setAnswer] = React.useState({ errors, isOld: false });
   if (answer.errors !== errors) setAnswer({ errors, isOld: false });
+  const nativeForm = React.useRef<HTMLFormElement>(null);
   return (
     <FormErrorsContext value={errors}>
       <BaseForm
         {...props}
+        ref={nativeForm}
+        onFormSubmit={
+          onFormSubmit &&
+          ((values, details) => {
+            const sent = { ...values };
+            for (const control of Array.from(nativeForm.current?.elements ?? [])) {
+              if (
+                !(control instanceof HTMLInputElement) ||
+                control.type !== 'file' ||
+                !control.name ||
+                control.matches(':disabled')
+              )
+                continue;
+              const files = Array.from(control.files ?? []);
+              Object.defineProperty(sent, control.name, {
+                value: control.multiple ? files : (files[0] ?? null),
+                enumerable: true,
+                configurable: true,
+                writable: true,
+              });
+            }
+            onFormSubmit(sent, details);
+          })
+        }
         errors={answer.isOld ? undefined : errors}
         data-slot="form"
         // React also brings the events of a form in a dialog that was opened from this one.

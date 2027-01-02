@@ -1,0 +1,117 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A white line with a round handle, as in the editor of Photos. Both lie on a picture, so each has a dark edge. */
+    [data-slot='compare-slider'] {
+      --_face: var(--cup-picture-light);
+      --_sign: var(--cup-picture-dark);
+      --_shade: color-mix(in srgb, var(--cup-picture-dark) 45%, transparent);
+
+      cursor: ew-resize;
+
+      &[data-orientation='vertical'] {
+        cursor: ns-resize;
+      }
+
+      &[data-disabled] {
+        --_sign: color-mix(in srgb, var(--cup-picture-dark) 30%, var(--cup-picture-light));
+        --_face: color-mix(in srgb, var(--cup-picture-dark) 12%, var(--cup-picture-light));
+
+        cursor: default;
+      }
+
+      @media (forced-colors: active) {
+        --_face: Canvas;
+        --_sign: CanvasText;
+        --_shade: CanvasText;
+
+        &[data-disabled] {
+          --_sign: GrayText;
+          --_shade: GrayText;
+        }
+      }
+    }
+
+    /* A picture with holes hides the other one too. */
+    :is([data-slot='compare-before'], [data-slot='compare-after']) {
+      border-radius: 8px;
+      background: var(--ui-color-surface);
+    }
+
+    [data-slot='compare-thumb'] {
+      display: grid;
+      place-items: center;
+      background: linear-gradient(to right, var(--_shade) 1px, var(--_face) 1px 3px, var(--_shade) 3px) center / 4px
+        100% no-repeat;
+
+      [data-orientation='vertical'] > * > * > & {
+        background: linear-gradient(var(--_shade) 1px, var(--_face) 1px 3px, var(--_shade) 3px) center / 100% 4px
+          no-repeat;
+      }
+
+      /* The handle, and the two arrows on it. */
+      &::before,
+      &::after {
+        grid-area: 1 / 1;
+        content: '';
+      }
+
+      &::before {
+        inline-size: 24px;
+        block-size: 24px;
+        border-radius: 50%;
+        background: var(--_face);
+        box-shadow:
+          0 0 0 1px var(--_shade),
+          0 1px 4px var(--_shade);
+      }
+
+      &::after {
+        inline-size: 14px;
+        block-size: 8px;
+        background: var(--_sign);
+        clip-path: polygon(0 50%, 36% 0, 36% 100%, 0 50%, 100% 50%, 64% 0, 64% 100%, 100% 50%);
+      }
+
+      [data-orientation='vertical'] > * > * > &::after {
+        rotate: 90deg;
+      }
+
+      @media (pointer: coarse) {
+        &::before {
+          inline-size: 36px;
+          block-size: 36px;
+        }
+      }
+
+      &[data-dragging],
+      [data-slot='compare-slider'][data-dragging] & {
+        --_face: color-mix(in srgb, var(--cup-picture-dark) 10%, var(--cup-picture-light));
+
+        &::before {
+          scale: 0.92;
+        }
+      }
+
+      &:is(:has(:focus-visible), [data-look='focus'])::before {
+        outline: var(--cup-focus-outline);
+        outline-offset: 1px;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+
+        &[data-dragging],
+        [data-slot='compare-slider'][data-dragging] & {
+          --_face: Highlight;
+          --_sign: HighlightText;
+        }
+
+        &:is(:has(:focus-visible), [data-look='focus'])::before {
+          outline: 3px solid Highlight;
+        }
+      }
+    }
+  }
+}

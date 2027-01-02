@@ -55,6 +55,220 @@
     display: none;
   }
 
+  [data-slot='crop-stage'] {
+    position: relative;
+    user-select: none;
+  }
+
+  [data-slot='crop-image'] {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  [data-slot='crop-frame'] {
+    position: absolute;
+    touch-action: none;
+    left: calc(100% * var(--ui-crop-x, 0));
+    top: calc(100% * var(--ui-crop-y, 0));
+    width: calc(100% * var(--ui-crop-width, 0));
+    height: calc(100% * var(--ui-crop-height, 0));
+  }
+
+  [data-slot='crop-resize'] {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+
+    @media (pointer: coarse) {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+  }
+
+  [data-slot='crop-numbers'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :is([data-slot='file-button'], [data-slot='carousel']) {
+    position: relative;
+  }
+
+  [data-slot='carousel-viewport'] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(100% / var(--ui-carousel-per-view, 1));
+    min-inline-size: 0;
+    overflow: auto hidden;
+    scroll-snap-type: inline mandatory;
+  }
+
+  [data-slot='carousel'][data-orientation='vertical'] > [data-slot='carousel-viewport'] {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-auto-rows: calc(100% / var(--ui-carousel-per-view, 1));
+    block-size: var(--ui-carousel-height, 18rem);
+    overflow: hidden auto;
+    scroll-snap-type: block mandatory;
+  }
+
+  [data-slot='carousel'][data-disabled] > [data-slot='carousel-viewport'] {
+    overflow: hidden;
+  }
+
+  [data-slot='carousel-slide'] {
+    scroll-snap-align: start;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  [data-slot='compare-slider'] {
+    position: relative;
+  }
+
+  :is([data-slot='compare-before'], [data-slot='compare-after']) {
+    display: block;
+    inline-size: 100%;
+    user-select: none;
+  }
+
+  [data-slot='compare-after'] {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    object-fit: cover;
+    clip-path: inset(0 calc(100% - 100% * var(--ui-compare-reveal, 0.5)) 0 0);
+
+    &:dir(rtl) {
+      clip-path: inset(0 0 0 calc(100% - 100% * var(--ui-compare-reveal, 0.5)));
+    }
+
+    [data-slot='compare-slider'][data-orientation='vertical'] > & {
+      clip-path: inset(calc(100% - 100% * var(--ui-compare-reveal, 0.5)) 0 0);
+    }
+  }
+
+  [data-slot='compare-control'] {
+    position: absolute;
+    inset: 0;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  [data-slot='compare-control'][data-orientation='vertical'] {
+    touch-action: pan-x;
+  }
+
+  [data-slot='compare-track'],
+  [data-slot='compare-thumb'] {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  [data-slot='compare-thumb'] {
+    position: absolute;
+  }
+
+  [data-slot='compare-slider'][data-orientation='horizontal'] [data-slot='compare-thumb'] {
+    inset-inline-start: calc(100% * var(--ui-compare-reveal, 0.5));
+    top: 50%;
+    translate: -50% -50%;
+    inline-size: 24px;
+
+    &:dir(rtl) {
+      translate: 50% -50%;
+    }
+
+    @media (pointer: coarse) {
+      inline-size: 44px;
+    }
+  }
+
+  [data-slot='compare-slider'][data-orientation='vertical'] [data-slot='compare-thumb'] {
+    bottom: calc(100% * var(--ui-compare-reveal, 0.5));
+    left: 50%;
+    translate: -50% 50%;
+    block-size: 24px;
+
+    @media (pointer: coarse) {
+      block-size: 44px;
+    }
+  }
+
+  [data-slot='color-area'] {
+    position: relative;
+    min-block-size: 7rem;
+    aspect-ratio: 2;
+    touch-action: none;
+  }
+
+  [data-slot='color-area-point'] {
+    position: absolute;
+    left: calc(100% * var(--ui-color-x, 0));
+    top: calc(100% * var(--ui-color-y, 0));
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  [data-slot='swatch-picker'] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  [data-slot='swatch-option'] {
+    display: inline-grid;
+    grid-template: 'swatch';
+    place-items: center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+
+    @media (pointer: coarse) {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+  }
+
+  :is([data-slot='swatch-color'], [data-slot='swatch-mark']) {
+    grid-area: swatch;
+    pointer-events: none;
+  }
+
+  [data-slot='attachment-details'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='attachment-name'] {
+    display: flex;
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+
+  [data-slot='attachment-stem'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-slot='attachment-extension'] {
+    flex: none;
+  }
+
+  [data-slot='dropzone-page'] {
+    position: fixed;
+    /* Above page content, below the portal where dialogs and menus open. */
+    z-index: 999;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   /*
    * For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. A path without room
    * still says which page is open.
@@ -339,6 +553,44 @@
   [data-slot='floating-panel-header'],
   [data-slot='floating-panel-resize'] {
     flex: none;
+  }
+
+  /* As high for each thing, or the buttons below it would go away from under the pointer. */
+  [data-slot='quick-look'] {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-inline-size: 0;
+    outline: none;
+  }
+
+  [data-slot='quick-look-preview'] {
+    flex: 1 1 min(56dvh, 36rem);
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    [data-slot='floating-panel'] & {
+      flex-basis: min(40dvh, 18rem);
+    }
+
+    :is(img, video) {
+      max-inline-size: 100%;
+    }
+  }
+
+  [data-slot='quick-look-bar'] {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  [data-slot='quick-look-actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-inline-start: auto;
   }
 
   [data-slot='floating-panel-title'] {
@@ -4433,6 +4685,146 @@
     text-align: center;
   }
 
+  /*
+   * The browser makes the columns, and the script reads them. The room below an item is a margin, so that the script can leave as
+   * much room for a row that is not in the page.
+   */
+  [data-slot='collection-grid'] {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--ui-item-size, 120) * 1px)), 1fr));
+    /* Not `auto`: with more rows than room that is only the least height of an item. */
+    grid-auto-rows: max-content;
+    align-content: start;
+    column-gap: var(--ui-space-sm);
+    overflow: hidden auto;
+    /* The script keeps the place itself. */
+    overflow-anchor: none;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-block-size: 100dvh;
+    outline: none;
+    /* People draw a box over it. */
+    user-select: none;
+
+    &[data-fill] {
+      block-size: 100%;
+      max-block-size: none;
+    }
+
+    &[data-layout='edge'] {
+      column-gap: var(--ui-space-2xs);
+    }
+
+    > :not([data-slot='collection-grid-item'], [data-slot='collection-grid-box']) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  [data-slot='collection-grid-item'] {
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: var(--ui-target-size);
+    margin-block-end: var(--ui-space-sm);
+
+    [data-layout='edge'] > & {
+      margin-block-end: var(--ui-space-2xs);
+    }
+
+    > [role='gridcell']:not([data-slot]) {
+      display: flex;
+      flex-direction: column;
+      block-size: 100%;
+      min-inline-size: 0;
+    }
+  }
+
+  [data-slot='collection-grid-select'] {
+    position: absolute;
+    inset-block-start: var(--ui-space-xs);
+    inset-inline-start: var(--ui-space-xs);
+    z-index: 1;
+  }
+
+  [data-slot='collection-grid-media'] {
+    flex: none;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    overflow: hidden;
+    block-size: calc(var(--ui-item-size, 120) * 0.6px);
+
+    [data-layout='tiles'] > * > * > & {
+      block-size: auto;
+      aspect-ratio: 4 / 3;
+    }
+
+    [data-layout='edge'] > * > * > & {
+      block-size: auto;
+      aspect-ratio: 1;
+    }
+
+    > :is(img, video) {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+    }
+
+    :is([data-layout='tiles'], [data-layout='edge']) > * > * > & > :is(img, video) {
+      object-fit: cover;
+    }
+  }
+
+  /* Two lines, and the field for another name takes what it needs. */
+  [data-slot='collection-grid-title'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+
+    [data-slot='collection-grid-item']:not([data-renaming]) & {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    [data-layout='icons'] > * > * > & {
+      text-align: center;
+    }
+  }
+
+  [data-slot='collection-grid-description'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    [data-layout='icons'] > * > * > & {
+      text-align: center;
+    }
+  }
+
+  /* Only for people who hear the page, until the name is a field. */
+  [data-layout='edge']
+    > [data-slot='collection-grid-item']:not([data-renaming])
+    :is([data-slot='collection-grid-title'], [data-slot='collection-grid-description']) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-slot='collection-grid-box'] {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  [data-slot='collection-grid-more'] {
+    text-align: center;
+  }
+
   [data-slot='tree-item'] > [role='gridcell'] {
     display: flex;
     align-items: center;
@@ -6363,13 +6755,13 @@
     }
 
     /* The same for lists and trees. */
-    :is([data-slot='list'], [data-slot='tree']) {
+    :is([data-slot='list'], [data-slot='tree'], [data-slot='collection-grid']) {
       overflow: visible;
       block-size: auto;
       max-block-size: none;
     }
 
-    :is([data-slot='list-space'], [data-slot='tree-space']) {
+    :is([data-slot='list-space'], [data-slot='tree-space'], [data-slot='collection-grid-space']) {
       display: none;
     }
 

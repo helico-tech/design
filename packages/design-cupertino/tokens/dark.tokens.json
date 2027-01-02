@@ -1331,6 +1331,21 @@
     }
   },
   "cup": {
+    "picture-light": {
+      "$type": "color",
+      "$description": "What lies on a picture, such as a handle. The same in light and dark: the picture does not change either",
+      "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 1, "hex": "#ffffff" }
+    },
+    "picture-dark": {
+      "$type": "color",
+      "$description": "The shade and the edge around what lies on a picture",
+      "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 1, "hex": "#000000" }
+    },
+    "hue-start": {
+      "$type": "color",
+      "$description": "Where the circle of hues starts and ends",
+      "$value": { "colorSpace": "srgb", "components": [1, 0, 0], "alpha": 1, "hex": "#ff0000" }
+    },
     "face": {
       "$type": "color",
       "$value": {

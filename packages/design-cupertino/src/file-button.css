@@ -1,0 +1,7 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled file-button: the button in it has the looks and the states */
+  }
+}

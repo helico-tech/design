@@ -1,0 +1,143 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a well of a Mac does not react to the pointer, only to what people drag over it */
+    /* @unstyled dropzone-instructions disabled: it takes the grey of the well */
+
+    /* A shallow well with a dashed edge. Over it, files light it up as they do any place of a Mac that takes them. */
+    [data-slot='dropzone'] {
+      --_edge: var(--ui-color-border-control);
+      --_gap: 10px;
+      --_pad: 16px;
+      --_text: var(--ui-color-text-secondary);
+
+      display: flex;
+      flex-direction: column;
+      gap: var(--_gap);
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 0;
+      padding: var(--_pad);
+      border: 1px dashed var(--_edge);
+      border-radius: var(--ui-radius-xl);
+      background: var(--cup-card-sunken);
+      color: var(--_text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      text-align: center;
+
+      &[data-size='xs'] {
+        --_pad: 6px;
+        --_gap: 5px;
+
+        border-radius: var(--ui-radius-lg);
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        --_pad: 10px;
+        --_gap: 6px;
+
+        border-radius: 8px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_pad: 32px;
+        --_gap: 14px;
+
+        font-size: var(--ui-text-ui-lg);
+        line-height: var(--ui-leading-ui-lg);
+      }
+
+      /* A paste comes in here while the focus is in it. */
+      &:is(:has(:focus-visible), [data-look='focus']) {
+        --_edge: var(--ui-color-focus);
+      }
+
+      &[data-invalid] {
+        --_edge: var(--ui-color-danger-text);
+      }
+
+      &[data-disabled] {
+        --_edge: var(--ui-color-border);
+        --_text: var(--ui-color-text-disabled);
+
+        background: none;
+      }
+
+      /* The whole page takes files, and this is only its button. */
+      &[data-scope='page'] {
+        --_pad: 0px;
+
+        align-items: flex-start;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        text-align: start;
+      }
+
+      &[data-target]:not([data-scope='page']) {
+        --_edge: var(--ui-color-accent);
+        --_text: var(--ui-color-text);
+
+        border-style: solid;
+        background: var(--ui-color-accent-tint);
+        box-shadow: 0 0 0 2px var(--ui-color-accent);
+      }
+
+      @media (forced-colors: active) {
+        &[data-disabled] {
+          --_edge: GrayText;
+          --_text: GrayText;
+        }
+
+        &[data-invalid] {
+          border-width: 2px;
+        }
+
+        &[data-target]:not([data-scope='page']) {
+          outline: 3px solid Highlight;
+        }
+      }
+    }
+
+    [data-slot='dropzone-instructions'] {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      overflow-wrap: anywhere;
+      text-wrap-style: balance;
+    }
+
+    [data-slot='dropzone-page'] {
+      padding: 24px;
+      border: 4px solid var(--ui-color-accent);
+      background: color-mix(in srgb, var(--ui-color-canvas) 88%, transparent);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-2xl);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-2xl);
+      text-align: center;
+
+      @media (forced-colors: active) {
+        border-color: Highlight;
+      }
+    }
+
+    [data-slot='dropzone-message'] {
+      max-inline-size: 100%;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      overflow-wrap: anywhere;
+
+      /* Without words it takes no room, but it stays for who hears the page. */
+      &:empty {
+        margin-block-start: calc(-1 * var(--_gap));
+      }
+    }
+  }
+}

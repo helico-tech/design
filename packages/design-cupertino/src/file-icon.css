@@ -1,0 +1,58 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A sheet of paper with a folded corner, and a folder in the blue of a Mac. The colour of the words decides, also in a chosen row. */
+    [data-slot='file-icon'] {
+      position: relative;
+      isolation: isolate;
+      inline-size: 1em;
+      block-size: 1em;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-icon-md);
+      line-height: 1;
+      vertical-align: -0.2em;
+
+      /* The ground of the drawing, which is only lines. */
+      &::before {
+        position: absolute;
+        z-index: -1;
+        inset: 8.4% 21% 8.4%;
+        background: var(--cup-tile);
+        clip-path: polygon(0 0, 64% 0, 100% 25%, 100% 100%, 0 100%);
+        content: '';
+      }
+
+      /* Large lines are thick, so they are lighter, as the picture of an empty place. */
+      &:is([data-size='lg'], [data-size='xl']) {
+        color: var(--ui-color-gray-line);
+      }
+
+      &[data-kind='folder'] {
+        color: var(--ui-color-blue-line);
+
+        &::before {
+          inset: 21% 8.4%;
+          background: color-mix(in srgb, currentColor 22%, transparent);
+          clip-path: polygon(0 0, 35% 0, 50% 21%, 100% 21%, 100% 100%, 0 100%);
+        }
+      }
+
+      &[data-size='xs'] {
+        font-size: var(--ui-icon-sm);
+      }
+
+      &[data-size='sm'] {
+        font-size: 14px;
+      }
+
+      &[data-size='lg'] {
+        font-size: 32px;
+      }
+
+      &[data-size='xl'] {
+        font-size: 56px;
+      }
+    }
+  }
+}

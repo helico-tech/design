@@ -1,0 +1,127 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A thin line with a grip, as between two panes. It lies on a picture, so it is white with a dark edge. */
+    [data-slot='compare-slider'] {
+      --_face: var(--sy-picture-light);
+      --_sign: color-mix(in srgb, var(--sy-picture-dark) 65%, var(--sy-picture-light));
+      --_shade: color-mix(in srgb, var(--sy-picture-dark) 45%, transparent);
+
+      cursor: ew-resize;
+
+      &[data-orientation='vertical'] {
+        cursor: ns-resize;
+      }
+
+      &[data-disabled] {
+        --_sign: color-mix(in srgb, var(--sy-picture-dark) 25%, var(--sy-picture-light));
+        --_face: color-mix(in srgb, var(--sy-picture-dark) 12%, var(--sy-picture-light));
+
+        cursor: default;
+      }
+
+      @media (forced-colors: active) {
+        --_face: Canvas;
+        --_sign: CanvasText;
+        --_shade: CanvasText;
+
+        &[data-disabled] {
+          --_sign: GrayText;
+          --_shade: GrayText;
+        }
+      }
+    }
+
+    /* A picture with holes hides the other one too. */
+    :is([data-slot='compare-before'], [data-slot='compare-after']) {
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+    }
+
+    [data-slot='compare-thumb'] {
+      --_wide: 14px;
+      --_high: 36px;
+
+      display: grid;
+      place-items: center;
+      background: linear-gradient(to right, var(--_shade) 1px, var(--_face) 1px 3px, var(--_shade) 3px) center / 4px
+        100% no-repeat;
+
+      [data-orientation='vertical'] > * > * > & {
+        --_wide: 36px;
+        --_high: 14px;
+
+        background: linear-gradient(var(--_shade) 1px, var(--_face) 1px 3px, var(--_shade) 3px) center / 100% 4px
+          no-repeat;
+      }
+
+      @media (pointer: coarse) {
+        --_wide: 20px;
+        --_high: 48px;
+
+        [data-orientation='vertical'] > * > * > & {
+          --_wide: 48px;
+          --_high: 20px;
+        }
+      }
+
+      /* The grip, and two lines to hold it by. */
+      &::before,
+      &::after {
+        grid-area: 1 / 1;
+        content: '';
+      }
+
+      &::before {
+        inline-size: var(--_wide);
+        block-size: var(--_high);
+        border-radius: var(--ui-radius-md);
+        background: var(--_face);
+        box-shadow: 0 0 0 1px var(--_shade);
+      }
+
+      &::after {
+        inline-size: 5px;
+        block-size: 14px;
+        border: solid var(--_sign);
+        border-width: 0 1.5px;
+      }
+
+      [data-orientation='vertical'] > * > * > &::after {
+        rotate: 90deg;
+      }
+
+      &[data-dragging],
+      [data-slot='compare-slider'][data-dragging] & {
+        --_face: var(--ui-color-accent);
+        --_sign: var(--ui-color-on-accent);
+        --_shade: var(--sy-picture-light);
+      }
+
+      &:is(:has(:focus-visible), [data-look='focus'])::before {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+        box-shadow:
+          0 0 0 1px var(--_shade),
+          0 0 0 2px var(--sy-picture-light),
+          0 0 0 5px var(--sy-picture-light);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+
+        &[data-dragging],
+        [data-slot='compare-slider'][data-dragging] & {
+          --_face: Highlight;
+          --_sign: HighlightText;
+          --_shade: CanvasText;
+        }
+
+        &:is(:has(:focus-visible), [data-look='focus'])::before {
+          outline: 3px solid Highlight;
+        }
+      }
+    }
+  }
+}

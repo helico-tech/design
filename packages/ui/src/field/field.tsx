@@ -50,6 +50,7 @@ export function Field({
   name: ownName,
   invalid,
   disabled: ownDisabled,
+  validate,
   ...props
 }: FieldProps): React.ReactElement {
   const containerOrientation = React.useContext(FieldOrientationContext);
@@ -61,11 +62,26 @@ export function Field({
     setControls((all) => [...all, one]);
     return () => setControls((all) => all.filter((other) => other !== one));
   }, []);
-  const { kind: control = 'text', missing, isSent = true } = controls[0] ?? {};
+  const { kind: control = 'text', missing, isSent = true, readValue } = controls[0] ?? {};
   const name = typeof label === 'string' ? label : undefined;
+  const labelId = React.useId();
+  const descriptionId = React.useId();
+  const errorId = React.useId();
+  const describedBy = [description ? descriptionId : '', errorId].filter(Boolean).join(' ');
+  const wrong = invalid ?? (error ? true : undefined);
   const context = React.useMemo(
-    () => ({ appearance, required, disabled, name, registerControl }),
-    [appearance, required, disabled, name, registerControl],
+    () => ({
+      appearance,
+      required,
+      disabled,
+      name,
+      registerControl,
+      formName: ownName,
+      labelId,
+      describedBy,
+      invalid: wrong,
+    }),
+    [appearance, required, disabled, name, registerControl, ownName, labelId, describedBy, wrong],
   );
   const labelAsText = control === 'button' || control === 'group';
 
@@ -75,13 +91,15 @@ export function Field({
         {...props}
         name={isSent ? ownName : undefined}
         disabled={disabled}
-        invalid={invalid ?? (error ? true : undefined)}
+        invalid={wrong}
+        validate={validate && ((value, all) => validate(readValue ? readValue() : value, all))}
         data-slot="field"
         data-orientation={orientation ?? containerOrientation}
         data-appearance={appearance}
         data-control={control}
       >
         <BaseField.Label
+          id={labelId}
           data-slot="field-label"
           nativeLabel={!labelAsText}
           render={labelAsText ? <div /> : undefined}
@@ -96,11 +114,12 @@ export function Field({
         </BaseField.Label>
         <div data-slot="field-control">{children}</div>
         {description ? (
-          <BaseField.Description data-slot="field-description" render={<div />}>
+          <BaseField.Description id={descriptionId} data-slot="field-description" render={<div />}>
             {description}
           </BaseField.Description>
         ) : null}
         <BaseField.Error
+          id={errorId}
           data-slot="field-error"
           match={error ? true : undefined}
           render={({ children: message, ...errorProps }) => (
