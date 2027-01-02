@@ -46,7 +46,7 @@ of months and days, their order, 12 or 24 hours and the first day of the week co
 | Component | Decided |
 | --- | --- |
 | `FileButton` | A button with a real file input, that a form can also send. The same file can be chosen twice in a row |
-| `Dropzone` | Drop, paste and press give the same `onFiles`, and refused files `onReject` with the reason in words. A drag over a child does not flicker. `scope="page"` shows only while files are dragged. It always has a button |
+| `Dropzone` | Drop, paste and press give the same `onFiles`, and refused files `onReject` with the reason in words. A drag over a child does not flicker. `scope="page"` shows only while files are dragged. An area always has a button; a page shows one of its own, which opens the chooser with `inputRef` |
 | `Attachment` | Takes `StatusProps` and a progress. A name is cut in the middle and keeps its extension. Progress is said now and then, not with each percent. Retry and remove do not lose the focus |
 | `ImageField` | Value is a file or an address. Frees its object URLs. Opens `ImageCropper` in a dialog when `crop` is set |
 | `ImageCropper` | The frame is moved and sized with pointer, two fingers, keys and numbers. `onCrop` gives the rectangle in pixels of the picture, and a helper makes a `Blob`. Follows the rotation in the file |

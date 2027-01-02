@@ -6,7 +6,8 @@ import { useDisabled } from '../core/disabled-context';
 import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
 import { FieldContext } from '../field/field-context';
-import { FileButton } from '../file-button/file-button';
+import { FileButton, FileInput } from '../file-button/file-button';
+import { useOwnElement } from '../core/use-own-element';
 import { kindFromExtension } from '../file-icon/file-icon';
 
 export interface FileRejection {
@@ -25,7 +26,14 @@ export interface DropzoneProps extends Omit<React.ComponentProps<'div'>, 'onDrop
   /** The native input sends the last accepted batch, not a queue of earlier batches. */
   name?: string;
   required?: boolean;
+  /**
+   * `page` takes what people drop anywhere on the page, and is only there while files hang over it. It has no button, so the
+   * page shows one, or nobody can choose files with the keyboard: a `FileButton` with the same `onFiles`, or a button that
+   * calls `inputRef.current.click()`.
+   */
   scope?: 'area' | 'page';
+  /** The field of the browser, which nobody sees. `click()` opens the chooser, with the rules of this dropzone. */
+  inputRef?: React.Ref<HTMLInputElement>;
   size?: ControlSize;
   disabled?: boolean;
   invalid?: boolean;
@@ -126,7 +134,7 @@ async function directoryFiles(entry: FileSystemDirectoryEntry): Promise<File[]> 
   return files;
 }
 
-/** Drop, paste while focused here, or open the native chooser. */
+/** Drop, paste while focused here, or open the native chooser. For a whole page see `scope`. */
 export function Dropzone({
   accept,
   maxSize,
@@ -135,6 +143,7 @@ export function Dropzone({
   name,
   required,
   scope = 'area',
+  inputRef,
   size,
   disabled,
   invalid,
@@ -155,7 +164,7 @@ export function Dropzone({
   const writing = React.useRef(false);
   const [target, setTarget] = React.useState(false);
   const [error, setError] = React.useState('');
-  const [input, setInput] = React.useState<HTMLInputElement | null>(null);
+  const [input, setInput] = useOwnElement(inputRef);
   useFormReset(input, () => {
     sequence.current++;
     latest.current = [];
@@ -287,11 +296,25 @@ export function Dropzone({
   const isTarget = target && !blocked && !loading;
   const messageId = React.useId();
   const wrong = invalid || field?.invalid || !!error;
+  const chooser = {
+    inputRef: setInput,
+    accept,
+    multiple,
+    folder,
+    name,
+    required,
+    loading,
+    onFiles: (files: File[]) => {
+      if (writing.current) return;
+      sequence.current++;
+      take(files, [], true);
+    },
+  };
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- The keyboard focuses the real chooser directly.
     <div
       {...props}
-      role={props.role ?? 'group'}
+      role={props.role ?? (scope === 'area' ? 'group' : undefined)}
       aria-disabled={blocked || undefined}
       data-slot="dropzone"
       data-scope={scope}
@@ -347,30 +370,23 @@ export function Dropzone({
       ) : (
         <div data-slot="dropzone-instructions">{children ?? strings.dropFiles}</div>
       )}
-      <FileButton
-        inputRef={setInput}
-        accept={accept}
-        multiple={multiple}
-        folder={folder}
-        name={name}
-        required={required}
-        aria-label={props['aria-label']}
-        aria-labelledby={props['aria-labelledby']}
-        aria-invalid={wrong || undefined}
-        aria-describedby={
-          [props['aria-describedby'], error ? messageId : undefined].filter(Boolean).join(' ') || undefined
-        }
-        onFiles={(files) => {
-          if (writing.current) return;
-          sequence.current++;
-          take(files, [], true);
-        }}
-        disabled={blocked}
-        loading={loading}
-        size={controlSize}
-      >
-        {buttonLabel}
-      </FileButton>
+      {scope === 'page' ? (
+        <FileInput {...chooser} disabled={blocked} />
+      ) : (
+        <FileButton
+          {...chooser}
+          aria-label={props['aria-label']}
+          aria-labelledby={props['aria-labelledby']}
+          aria-invalid={wrong || undefined}
+          aria-describedby={
+            [props['aria-describedby'], error ? messageId : undefined].filter(Boolean).join(' ') || undefined
+          }
+          disabled={blocked}
+          size={controlSize}
+        >
+          {buttonLabel}
+        </FileButton>
+      )}
       <output id={messageId} data-slot="dropzone-message">
         {error}
       </output>
