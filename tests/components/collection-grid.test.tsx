@@ -1,10 +1,20 @@
-import { Button, type DesignDefinition, DesignProvider, type IdSet, only } from '@helico-tech/ui';
+import {
+  Button,
+  type DesignDefinition,
+  DesignProvider,
+  FileIcon,
+  IconButton,
+  type IdSet,
+  Menu,
+  MenuItem,
+  only,
+} from '@helico-tech/ui';
 import { CollectionGrid, type CollectionGridProps } from '@helico-tech/ui/list';
 import * as React from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { designs } from '../support/designs';
+import { designs, packagedDesigns } from '../support/designs';
 import { hydrate, pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
 import { takeConsoleMessages } from '../support/setup';
 
@@ -209,6 +219,69 @@ describe.each(designs)('CollectionGrid in $id', (design) => {
     expect(chosen()).toEqual([]);
   });
 
+  test('shows the menu of an item only while people are at it, and it moves nothing', async () => {
+    const onOpen = vi.fn();
+    const grid = (hasMenu: boolean): React.ReactElement => (
+      <Grid
+        items={ten.slice(0, 3)}
+        selectionMode="multiple"
+        boxes
+        onOpen={onOpen}
+        renderItem={({ name }) => ({
+          media: '',
+          actions: hasMenu && (
+            <Menu trigger={<IconButton label={`More for ${name}`} icon={<svg />} tooltip={false} />}>
+              <MenuItem>Download</MenuItem>
+            </Menu>
+          ),
+        })}
+      />
+    );
+    const places = (): number[] =>
+      slots('collection-grid-title').flatMap((one) => {
+        const { top, left, height } = one.getBoundingClientRect();
+        return [top, left, height];
+      });
+    const screen = await renderAgainIn(design, grid(false));
+    expect(document.querySelector('[data-slot="collection-grid-actions"]')).toBeNull();
+    const before = places();
+    await screen.rerender(grid(true));
+    expect(places()).toEqual(before);
+
+    const shown = (): string[] =>
+      slots('collection-grid-actions').flatMap((one) =>
+        getComputedStyle(one).opacity === '1' ? [nameOf(one.closest('[role="row"]'))!] : [],
+      );
+    await userEvent.unhover(slot('collection-grid'));
+    await expect.poll(shown).toEqual([]);
+    const own = item('File 1').getBoundingClientRect();
+    const box = item('File 1').querySelector('[data-slot="collection-grid-select"]')!.getBoundingClientRect();
+    const menu = item('File 1').querySelector('[data-slot="collection-grid-actions"]')!.getBoundingClientRect();
+    expect(menu.left).toBeGreaterThanOrEqual(box.right);
+    expect(own.right - menu.right).toBeLessThanOrEqual(16);
+    expect(menu.top - own.top).toBeLessThanOrEqual(16);
+
+    await userEvent.hover(item('File 1'));
+    await expect.poll(shown).toEqual(files(1));
+    await userEvent.click(page.getByRole('button', { name: 'More for File 1' }));
+    await expect.element(page.getByRole('menuitem', { name: 'Download' })).toBeVisible();
+    // The pointer is in the menu now.
+    await userEvent.hover(page.getByRole('menuitem', { name: 'Download' }));
+    expect(shown()).toEqual(files(1));
+    await userEvent.keyboard('{Escape}');
+    expect(onOpen).not.toHaveBeenCalled();
+    await expect.poll(() => document.querySelector('[role="menu"]')).toBeNull();
+
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select File 2' }));
+    await userEvent.unhover(slot('collection-grid'));
+    await expect.poll(shown).toContain('File 2');
+    // From the box to its item, and then the choice goes.
+    await userEvent.keyboard('{Escape}{Escape}{Home}');
+    await expect.poll(focused).toBe('File 0');
+    await expect.poll(shown).toEqual(files(0));
+    expect(chosen()).toEqual([]);
+  });
+
   test('a box that people draw chooses, and Escape gives the old choice back', async () => {
     allowScriptedPointer();
     await renderIn(design, <Grid selectionMode="multiple" />);
@@ -316,6 +389,24 @@ describe.each(designs)('CollectionGrid in $id', (design) => {
 });
 
 const [design] = designs as [DesignDefinition];
+
+test.each(packagedDesigns)(
+  'the icon of a file fills its place in $id, and follows the size of the items',
+  async (one) => {
+    const grid = (itemSize: number): React.ReactElement => (
+      <Grid itemSize={itemSize} renderItem={({ name }) => ({ media: <FileIcon name={name} decorative /> })} />
+    );
+    const screen = await renderAgainIn(one, grid(100));
+    for (const itemSize of [100, 200]) {
+      // oxlint-disable-next-line no-await-in-loop -- One size after the other.
+      await screen.rerender(grid(itemSize));
+      const place = slots('collection-grid-media')[0]!.getBoundingClientRect();
+      const icon = slots('file-icon')[0]!.getBoundingClientRect();
+      expect(icon.height).toBeGreaterThan(place.height * 0.7);
+      expect(icon.height).toBeLessThanOrEqual(place.height + 1);
+    }
+  },
+);
 
 test('a box scrolls at the edge, and has what went out of the page', async () => {
   allowScriptedPointer();

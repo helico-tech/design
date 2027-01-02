@@ -5,6 +5,7 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import * as React from 'react';
 import { Checkbox } from '../checkbox/checkbox';
+import { ControlSizeProvider } from '../core/control-size';
 import { cutName } from '../core/cut-name';
 import { hasContent } from '../core/has-content';
 import { firstChosen, type IdSet, nothing } from '../core/id-set';
@@ -41,6 +42,11 @@ export interface CollectionGridItemContent {
   title?: React.ReactNode;
   /** One short fact, such as a size or a date. */
   description?: React.ReactNode;
+  /**
+   * One `IconButton`, or a `Menu` with one, in a corner over the item. With a pointer it shows only while people are at the item.
+   * The same actions must also be somewhere that people find without it, such as in a `ContextMenu`.
+   */
+  actions?: React.ReactNode;
 }
 
 export interface CollectionGridGroups<Item> {
@@ -557,7 +563,7 @@ function GridItem({
   register,
   measure,
   name,
-  content: { media, title = name, description },
+  content: { media, title = name, description, actions },
   groupId,
   selectId,
   disabled,
@@ -641,6 +647,11 @@ function GridItem({
         </div>
         {hasContent(description) ? <div data-slot="collection-grid-description">{description}</div> : null}
       </div>
+      {hasContent(actions) ? (
+        <div role="gridcell" data-slot="collection-grid-actions">
+          <ControlSizeProvider size="sm">{actions}</ControlSizeProvider>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -1,5 +1,17 @@
-import { Button, EmptyState, FileIcon, type IdSet, only, Slider, Stack } from '@helico-tech/ui';
+import {
+  Button,
+  EmptyState,
+  FileIcon,
+  IconButton,
+  type IdSet,
+  Menu,
+  MenuItem,
+  only,
+  Slider,
+  Stack,
+} from '@helico-tech/ui';
 import { CollectionGrid, type CollectionGridProps } from '@helico-tech/ui/list';
+import { Ellipsis } from 'lucide-react';
 import * as React from 'react';
 import { harbourAfter, harbourBefore } from '../../data/file-demo';
 import { ForceLook, Matrix, Panel, Specimen } from '../../kit/matrix';
@@ -49,6 +61,11 @@ function Drawings({ itemSize = 96, ...props }: Partial<CollectionGridProps<Drawi
           <FileIcon name={name} size={iconSize} decorative />
         ),
         description: size,
+        actions: (
+          <Menu trigger={<IconButton label={`More actions for ${name}`} icon={<Ellipsis />} />}>
+            <MenuItem>Download</MenuItem>
+          </Menu>
+        ),
       })}
       itemSize={itemSize}
       {...props}
@@ -89,7 +106,7 @@ export default function CollectionGridKit(): React.ReactElement {
     <>
       <Panel
         title="Real use"
-        note="10,000 files. Draw a box from anywhere, also past the edge. F2 gives a file another name."
+        note="10,000 files. The menu of a file shows while you are at it. Draw a box from anywhere, also past the edge. F2 gives a file another name."
       >
         <Library />
       </Panel>

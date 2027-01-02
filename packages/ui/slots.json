@@ -832,6 +832,7 @@
         "collection-grid-item",
         "collection-grid-select",
         "collection-grid-media",
+        "collection-grid-actions",
         "collection-grid-title",
         "collection-grid-name",
         "collection-grid-description",

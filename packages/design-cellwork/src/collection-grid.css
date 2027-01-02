@@ -132,6 +132,15 @@
       }
     }
 
+    /* Also on a picture, light or dark. */
+    [data-slot='collection-grid-actions'] {
+      background: var(--cw-ground);
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
     [data-slot='collection-grid-media'] {
       color: var(--ui-color-text-secondary);
 
@@ -151,8 +160,8 @@
         opacity: 0.45;
       }
 
-      > [data-slot='file-icon'] {
-        --_size: calc(var(--ui-item-size, 120) * 0.35px);
+      > [data-slot='file-icon'][data-size] {
+        --_size: calc(var(--ui-item-size, 120) * 0.6px);
       }
     }
 

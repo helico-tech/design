@@ -9,6 +9,8 @@ export const collectionGridSpec = {
     // The box in a corner of an item.
     'collection-grid-select',
     'collection-grid-media',
+    // Buttons over the other corner, such as a menu. They show while people are at the item, and always for a finger.
+    'collection-grid-actions',
     'collection-grid-title',
     // A long name in two parts, so that its end stays.
     'collection-grid-name',
