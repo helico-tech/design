@@ -178,7 +178,7 @@
         --_size: 40px;
 
         align-self: center;
-        margin-block: 32px;
+        margin-block: 42px 22px;
 
         /* Below the larger buttons. */
         @media (pointer: coarse) {
