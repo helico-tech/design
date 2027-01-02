@@ -34,10 +34,6 @@
       font-size: var(--ui-text-ui-xs);
       font-weight: var(--ui-weight-medium);
       line-height: var(--ui-leading-ui-xs);
-
-      [data-slot='calendar'][data-disabled] & {
-        color: var(--ui-color-text-disabled);
-      }
     }
 
     [data-slot='calendar-weekday'] {
@@ -188,12 +184,6 @@
     }
 
     @media (forced-colors: active) {
-      :is([data-slot='calendar-weekday'], [data-slot='calendar-week']) {
-        [data-slot='calendar'][data-disabled] & {
-          color: GrayText;
-        }
-      }
-
       /* Two lines for the ground. They are dashed until people have chosen the last day. */
       [data-slot='calendar-cell'][data-range]::before {
         border-block: 1px dashed CanvasText;

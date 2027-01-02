@@ -17,7 +17,7 @@
       inline-size: auto;
     }
 
-    /* The rule as people would say it, and below it what comes of it. */
+    /* The rule as people would say it, and below it what comes of it. It stays good to read when the editor is off. */
     [data-slot='recurrence-editor-summary'] {
       font-size: var(--ui-text-ui-md);
       font-weight: var(--ui-weight-strong);
@@ -25,7 +25,7 @@
       text-wrap-style: pretty;
 
       [data-slot='recurrence-editor'][data-disabled] & {
-        color: var(--ui-color-text-disabled);
+        color: var(--ui-color-text-secondary);
       }
     }
 
@@ -36,10 +36,6 @@
       font-variant-numeric: tabular-nums;
       line-height: var(--ui-leading-ui-sm);
       text-wrap-style: pretty;
-
-      [data-slot='recurrence-editor'][data-disabled] & {
-        color: var(--ui-color-text-disabled);
-      }
     }
 
     [data-slot='recurrence-editor-others'] {
@@ -61,23 +57,13 @@
 
       [data-slot='recurrence-editor'][data-disabled] & {
         background: var(--ui-color-selected);
-        color: var(--ui-color-text-disabled);
+        color: var(--ui-color-text-secondary);
       }
     }
 
     @media (forced-colors: active) {
       [data-slot='recurrence-editor-others'] {
         border: 1px solid CanvasText;
-      }
-
-      :is(
-        [data-slot='recurrence-editor-summary'],
-        [data-slot='recurrence-editor-dates'],
-        [data-slot='recurrence-editor-others']
-      ) {
-        [data-slot='recurrence-editor'][data-disabled] & {
-          color: GrayText;
-        }
       }
     }
   }
