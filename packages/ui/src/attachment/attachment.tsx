@@ -124,7 +124,7 @@ export function Attachment({
         <FileIcon name={name} type={type} decorative />
       )}
       <div data-slot="attachment-details">
-        <bdi data-slot="attachment-name" title={name} aria-label={name}>
+        <bdi data-slot="attachment-name" title={name}>
           <span data-slot="attachment-stem">{name.slice(0, name.length - extension.length)}</span>
           {extension && <span data-slot="attachment-extension">{extension}</span>}
         </bdi>
@@ -140,7 +140,7 @@ export function Attachment({
         {selected && <span data-visually-hidden="">{strings.attachmentSelected}</span>}
         {struck && <span data-visually-hidden="">{struck}</span>}
         <output data-slot="attachment-announcement">
-          {label}
+          {statusText}
           {running && estimate ? ' · ' + estimate : ''}
         </output>
         {running && <Progress aria-label={label} value={percent} showValue="none" />}

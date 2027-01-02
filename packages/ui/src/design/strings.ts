@@ -13,6 +13,7 @@ export interface UiStrings {
   imagePreview: string;
   imageChoose: string;
   imageReplace: string;
+  imageRemove: string;
   imageDrop: string;
   imageCrop: string;
   imageCropFailed: string;
@@ -524,6 +525,7 @@ export const englishStrings: UiStrings = {
   imagePreview: 'Picture',
   imageChoose: 'Choose a picture',
   imageReplace: 'Replace picture',
+  imageRemove: 'Remove',
   imageDrop: 'Drop a picture here',
   imageCrop: 'Crop picture',
   imageCropFailed: 'The picture could not be cropped.',

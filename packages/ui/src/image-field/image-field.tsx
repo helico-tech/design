@@ -60,11 +60,12 @@ function RemovePicture({
   instead: () => HTMLElement | null;
   disabled: boolean;
 }): React.ReactElement {
+  const { strings } = useDesign();
   const part = useFocusAfterRemoval<HTMLSpanElement>(undefined, instead);
   return (
     <span data-slot="image-field-remove" ref={part}>
-      <Button size="sm" disabled={disabled} onClick={onRemove}>
-        {label}
+      <Button size="sm" disabled={disabled} onClick={onRemove} aria-label={label}>
+        {strings.imageRemove}
       </Button>
     </span>
   );
@@ -237,7 +238,7 @@ export function ImageField({
             </Button>
           )}
           <RemovePicture
-            label={fill(strings.remove, { name: previewAlt })}
+            label={fill(strings.remove, { name: file?.name ?? (previewAlt || strings.imagePreview) })}
             disabled={blocked || Boolean(loading)}
             onRemove={() => {
               close();

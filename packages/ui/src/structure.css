@@ -93,6 +93,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  :is([data-slot='file-button'], [data-slot='carousel']) {
+    position: relative;
+  }
+
   [data-slot='carousel-viewport'] {
     display: grid;
     grid-auto-flow: column;
@@ -253,6 +257,8 @@
 
   [data-slot='dropzone-page'] {
     position: fixed;
+    /* Above page content, below the portal where dialogs and menus open. */
+    z-index: 999;
     inset: 0;
     display: grid;
     place-items: center;
@@ -267,7 +273,6 @@
    * For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. A path without room
    * still says which page is open.
    */
-  [data-slot='compare-thumb'] > input[type='range'],
   [data-visually-hidden],
   [data-slot='breadcrumbs'][data-collapsed] [data-slot='breadcrumbs-item'][data-selected]:not([data-kept]) {
     position: absolute;

@@ -112,8 +112,8 @@ export function FileIcon({
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        {kind !== 'folder' && <path d="M5 2h9l5 5v15H5zM14 2v5h5" />}
-        <path d={marks[kind]} />
+        {kind !== 'folder' && <path d="M5 2h9l5 5v15H5zM14 2v5h5" vectorEffect="non-scaling-stroke" />}
+        <path d={marks[kind]} vectorEffect="non-scaling-stroke" />
       </svg>
     </span>
   );

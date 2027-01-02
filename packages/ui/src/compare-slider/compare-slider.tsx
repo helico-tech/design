@@ -83,6 +83,7 @@ export function CompareSlider({
           <BaseSlider.Thumb
             data-slot="compare-thumb"
             data-look={look}
+            inputRef={(input) => input?.setAttribute('data-visually-hidden', '')}
             style={{
               position: undefined,
               insetInlineStart: undefined,

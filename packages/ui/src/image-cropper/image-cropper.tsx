@@ -8,6 +8,7 @@ import { Button } from '../button/button';
 import { useCssVariables } from '../core/use-css-variables';
 import { useDisabled } from '../core/disabled-context';
 import { useDesign } from '../design/provider';
+import { Field } from '../field/field';
 import { FieldContext, useFieldControl } from '../field/field-context';
 import { NumberField } from '../number-field/number-field';
 import { Slider } from '../slider/slider';
@@ -298,6 +299,7 @@ function Cropper({
                   min={1}
                   max={8}
                   step={0.1}
+                  format={{ style: 'percent', maximumFractionDigits: 0 }}
                   disabled={blocked}
                   value={zoomValue}
                   showValue
@@ -315,19 +317,19 @@ function Cropper({
                 />
                 <div data-slot="crop-numbers">
                   {(Object.keys(names) as (keyof CropRect)[]).map((part) => (
-                    <NumberField
-                      key={part}
-                      aria-label={names[part]}
-                      disabled={blocked}
-                      min={part === 'x' || part === 'y' ? 0 : 1}
-                      value={frame[part]}
-                      size="sm"
-                      onValueChange={(next) => {
-                        if (next === null) return;
-                        const sizing = part === 'width' || part === 'height';
-                        setFrame({ ...frame, [part]: next }, sizing ? part : undefined, sizing);
-                      }}
-                    />
+                    <Field key={part} label={names[part]}>
+                      <NumberField
+                        disabled={blocked}
+                        min={part === 'x' || part === 'y' ? 0 : 1}
+                        value={frame[part]}
+                        size="sm"
+                        onValueChange={(next) => {
+                          if (next === null) return;
+                          const sizing = part === 'width' || part === 'height';
+                          setFrame({ ...frame, [part]: next }, sizing ? part : undefined, sizing);
+                        }}
+                      />
+                    </Field>
                   ))}
                 </div>
                 <Button variant="primary" disabled={blocked} onClick={() => onCrop(frame)}>
