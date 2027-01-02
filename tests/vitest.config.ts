@@ -30,14 +30,7 @@ export default defineConfig({
       {
         ssr: { resolve: { conditions: ['@helico-tech/source', ...defaultServerConditions] } },
         // They calculate whole designs. On a Mac that is busy with other work that can take longer than 5 seconds.
-        // First and apart: beside them the browsers get half a computer, and a test that guards a speed fails for nothing.
-        test: {
-          name: 'tools',
-          include: ['tools/**/*.test.ts'],
-          environment: 'node',
-          testTimeout: 30_000,
-          sequence: { groupOrder: 0 },
-        },
+        test: { name: 'tools', include: ['tools/**/*.test.ts'], environment: 'node', testTimeout: 30_000 },
       },
       {
         plugins: [react()],
@@ -60,7 +53,6 @@ export default defineConfig({
         test: {
           name: 'components',
           include: ['components/**/*.test.tsx'],
-          sequence: { groupOrder: 1 },
           setupFiles: ['support/setup.ts'],
           browser: {
             enabled: true,

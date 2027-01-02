@@ -48,7 +48,12 @@ jobs:
       # Lampblack, Pebblework and Switchyard, which the Mac has done before the push: the owner decided this, because all six
       # take more than an hour. "Run workflow" on GitHub does it all. Do that before a release.
       - if: github.event_name != 'workflow_dispatch'
-        run: pnpm test --project tools --project 'components (webkit)' -t '^(?!.*\b(lampblack|pebblework|switchyard)\b)'
+        # Three times and not once: beside other tests the browser gets half a computer, and the test that guards how fast a
+        # table is fails for nothing. So that one runs alone.
+        run: |
+          pnpm test --project tools -t '^(?!.*\b(lampblack|pebblework|switchyard)\b)'
+          pnpm test --project 'components (webkit)' components/table.test.tsx -t 'are there in time$'
+          pnpm test --project 'components (webkit)' -t '^(?!.*(\b(lampblack|pebblework|switchyard)\b|are there in time$))'
       - if: github.event_name != 'workflow_dispatch'
         run: pnpm e2e --project webkit --grep-invert ' kit [a-z-]+(,| does)|the kit page of|people can see|shows by itself|(lampblack|pebblework|switchyard)[ :]'
       - if: github.event_name == 'workflow_dispatch'
