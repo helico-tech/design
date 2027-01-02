@@ -3,6 +3,7 @@
 import { Radio } from '@base-ui/react/radio';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import * as React from 'react';
+import { colorText, parseColor } from '../color-picker/color';
 import { type ChoiceSize, useChoiceSize } from '../core/control-size';
 import { useCssVariables } from '../core/use-css-variables';
 import { useDisabled } from '../core/disabled-context';
@@ -32,6 +33,12 @@ export interface SwatchPickerProps extends Omit<
   allowNone?: boolean;
   shape?: 'circle' | 'square';
   size?: ChoiceSize;
+}
+
+function equivalent(a: string, b: string): boolean {
+  const x = parseColor(a);
+  const y = parseColor(b);
+  return Boolean(x && y && colorText(x.rgb, 'rgb', true) === colorText(y.rgb, 'rgb', true));
 }
 
 function SwatchOption({ value, label, disabled }: Swatch): React.ReactElement {
@@ -82,6 +89,9 @@ export function SwatchPicker({
     [ref],
   );
   useFormReset(element, reset);
+  const selected =
+    colors.find((one) => one.value === picked)?.value ??
+    (picked === null ? null : (colors.find((one) => equivalent(one.value, picked))?.value ?? picked));
   return (
     <RadioGroup
       {...props}
@@ -91,7 +101,7 @@ export function SwatchPicker({
       data-size={controlSize}
       disabled={blocked}
       required={required ?? field?.required}
-      value={picked ?? (allowNone ? '' : null)}
+      value={selected ?? (allowNone ? '' : null)}
       onValueChange={(next) => setPicked(next === '' ? null : next)}
     >
       {colors.map((one) => (
