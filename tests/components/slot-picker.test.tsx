@@ -15,7 +15,7 @@ const times = (): string[] => slots('radio-option-label').map(({ textContent }) 
 const day = (text: string): HTMLElement => slots('calendar-day').find(({ textContent }) => textContent === text)!;
 const part = (name: string): string =>
   document.querySelector(`[data-slot="slot-picker-times"] [data-slot="${name}"]`)!.textContent;
-const message = (): string => slots('date-field-message')[0]?.textContent ?? '';
+const message = (): string => slots('field-message')[0]?.textContent ?? '';
 
 describe.each(designs)('SlotPicker in $id', (design) => {
   test('starts at the first day with a free time, and chooses a day and a time', async () => {

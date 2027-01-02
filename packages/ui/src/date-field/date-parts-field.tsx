@@ -3,7 +3,8 @@
 import * as React from 'react';
 import { useDisabled } from '../core/disabled-context';
 import type { DisabledDates } from '../core/day';
-import { FieldMessage, FieldValue } from '../core/field-value';
+import { FieldMessage } from '../core/field-message/field-message';
+import { FieldValue } from '../core/field-value';
 import { useFormReset } from '../core/use-form-reset';
 import { FieldContext } from '../field/field-context';
 import { FieldFrame, type FieldFrameOptions } from '../field-frame/field-frame';

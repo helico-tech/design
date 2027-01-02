@@ -352,7 +352,7 @@ describe.each(designs)('Calendar in $id', (design) => {
       </form>,
       english,
     );
-    expect(slot('date-field-message').textContent).toBe('This date does not exist');
+    expect(slot('field-message').textContent).toBe('This date does not exist');
     expect(document.querySelector('form')!.checkValidity()).toBe(false);
     expect(sent('day')).toBe('');
   });

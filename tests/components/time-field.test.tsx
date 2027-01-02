@@ -14,7 +14,7 @@ const shown = (): string =>
   parts()
     .map(({ value }) => value || '_')
     .join(' ');
-const message = (): string => slots('date-field-message')[0]?.textContent ?? '';
+const message = (): string => slots('field-message')[0]?.textContent ?? '';
 
 describe.each(designs)('TimeField in $id', (design) => {
   test('takes a time by the clock of the language', async () => {
@@ -68,7 +68,7 @@ describe.each(designs)('TimeField in $id', (design) => {
     await expect
       .element(screen.getByRole('group', { name: 'Night', exact: true }))
       .toHaveAccessibleDescription('This time does not exist: the clocks go forward over it');
-    expect(slots('date-field-message')).toHaveLength(1);
+    expect(slots('field-message')).toHaveLength(1);
   });
 
   test('has a list of times, which a letter or an arrow goes through', async () => {

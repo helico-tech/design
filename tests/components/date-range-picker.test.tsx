@@ -13,7 +13,7 @@ const shown = (): string =>
     .map(({ value }) => value || '_')
     .join(' ');
 const place = (): number => parts().indexOf(document.activeElement as HTMLInputElement);
-const message = (): string => slots('date-field-message')[0]?.textContent ?? '';
+const message = (): string => slots('field-message')[0]?.textContent ?? '';
 const day = (text: string): HTMLElement => slots('calendar-day').find(({ textContent }) => textContent === text)!;
 const isOpen = (): boolean =>
   document.querySelector(':is([data-slot="popover"], [data-slot="drawer"])[data-open]') !== null;

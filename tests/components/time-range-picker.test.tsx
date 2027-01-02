@@ -10,7 +10,7 @@ import { renderAgainIn, renderIn, settle, slot, slots } from '../support/render'
 const now = '2026-03-29T09:41';
 const british = { locale: 'en-GB', timeZone: 'Europe/Amsterdam' };
 const parts = (): HTMLInputElement[] => slots('date-field-part') as HTMLInputElement[];
-const message = (): string => slots('date-field-message')[0]?.textContent ?? '';
+const message = (): string => slots('field-message')[0]?.textContent ?? '';
 const isOpen = (): boolean =>
   document.querySelector(':is([data-slot="popover"], [data-slot="drawer"])[data-open]') !== null;
 

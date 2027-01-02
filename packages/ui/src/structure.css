@@ -1055,7 +1055,7 @@
   [data-slot='secret-field-error'],
   [data-slot='inline-edit-error'],
   [data-slot='tag-input-message'],
-  [data-slot='date-field-message'] {
+  [data-slot='field-message'] {
     display: flex;
     align-items: baseline;
     min-inline-size: 0;

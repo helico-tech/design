@@ -8,8 +8,6 @@ export const dateFieldSpec = {
     'date-field-part',
     // What stands between two parts, such as a slash.
     'date-field-literal',
-    // What is wrong, with an icon. It looks as the error of a field.
-    'date-field-message',
   ],
   axes: {},
   states: ['focus'],

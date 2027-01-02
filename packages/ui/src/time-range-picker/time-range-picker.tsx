@@ -7,7 +7,7 @@ import { Calendar } from '../calendar/calendar';
 import type { ControlSize } from '../core/control-size';
 import { type DateRange, readUnit, writeUnit } from '../core/day';
 import { useDisabled } from '../core/disabled-context';
-import { FieldMessage } from '../core/field-value';
+import { FieldMessage } from '../core/field-message/field-message';
 import { isForInputMethod } from '../core/keys';
 import { fill, useLocale } from '../core/locale';
 import {

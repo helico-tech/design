@@ -16,7 +16,7 @@ const shown = (): string =>
     .map(({ value }) => value || '_')
     .join(' ');
 const place = (): number => parts().indexOf(document.activeElement as HTMLInputElement);
-const message = (): string => slots('date-field-message')[0]?.textContent ?? '';
+const message = (): string => slots('field-message')[0]?.textContent ?? '';
 const sent = (name: string): unknown => new FormData(document.querySelector('form')!).get(name);
 
 describe.each(designs)('DateField in $id', (design) => {

@@ -133,7 +133,7 @@ describe.each(designs)('RecurrenceEditor in $id', (design) => {
     await expect.poll(() => onFormSubmit.mock.calls).toEqual([[{ rule: 'FREQ=DAILY;UNTIL=20260402T215959Z' }]]);
     (slots('date-field-part')[1] as HTMLElement).focus();
     await userEvent.keyboard('3');
-    expect(slot('date-field-message').textContent).toBe('Choose 31 Mar 2026 or later');
+    expect(slot('field-message').textContent).toBe('Choose 31 Mar 2026 or later');
     expect(slot('recurrence-editor-dates').textContent).toBe('There are no more dates');
     await send.click();
     await settle();
