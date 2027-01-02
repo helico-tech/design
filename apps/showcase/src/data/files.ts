@@ -8,7 +8,7 @@ export interface Entry {
   folder?: Folder;
 }
 
-interface Folder {
+export interface Folder {
   id: string;
   name: string;
   parent?: Folder;
@@ -21,8 +21,8 @@ export const today = '2027-03-31';
 export const root = { id: 'root', name: 'Files', count: 0 } satisfies Folder;
 export const photos = { id: 'photos', name: 'Inspection photos', parent: root, count: 10_000 } satisfies Folder;
 const drawings = { id: 'drawings', name: 'Ship drawings', parent: root, count: 8_000 } satisfies Folder;
-const reports = { id: 'reports', name: 'Survey reports', parent: root, count: 6_984 } satisfies Folder;
-const restricted = { id: 'restricted', name: 'Crew records', parent: root, count: 0, denied: true } satisfies Folder;
+const reports = { id: 'reports', name: 'Survey reports', parent: root, count: 6_982 } satisfies Folder;
+const restricted = { id: 'restricted', name: 'Crew records', parent: root, count: 1, denied: true } satisfies Folder;
 export const topFolders = [photos, drawings, reports, restricted] as const;
 
 const sections = [
@@ -40,7 +40,12 @@ const sections = [
   'Measurements',
 ];
 const deep = sections.reduce<Folder[]>((path, name, index) => {
-  path.push({ id: `survey-${index + 1}`, name, parent: path.at(-1) ?? root, count: 0 });
+  path.push({
+    id: `survey-${index + 1}`,
+    name,
+    parent: path.at(-1) ?? root,
+    count: index === sections.length - 1 ? 1 : 0,
+  });
   return path;
 }, []);
 export const folders = new Map<string, Folder>([root, ...topFolders, ...deep].map((folder) => [folder.id, folder]));
@@ -61,11 +66,15 @@ const extent = (folder: Folder, index: number): Entry => {
   const revision = String(Math.floor(index / subjects.length) + 1).padStart(4, '0');
   const ext = folder.id === photos.id ? 'svg' : folder.id === drawings.id ? 'pdf' : 'csv';
   const name =
-    index === 8
-      ? `Rietgans starboard shell plating ultrasonic thickness survey – forward section ${revision} A.${ext}`
-      : index === 9
-        ? `Rietgans starboard shell plating ultrasonic thickness survey – forward section ${revision} B.${ext}`
-        : `${subject} ${revision}.${ext}`;
+    folder.id === restricted.id
+      ? 'Crew roster confidential.csv'
+      : folder.id === 'survey-12'
+        ? 'Frame 28 measurements.csv'
+        : index === 8
+          ? `Rietgans starboard shell plating ultrasonic thickness survey – forward section ${revision} A.${ext}`
+          : index === 9
+            ? `Rietgans starboard shell plating ultrasonic thickness survey – forward section ${revision} B.${ext}`
+            : `${subject} ${revision}.${ext}`;
   const date = new Date(Date.UTC(2027, 2, 31 - (index % 90))).toISOString().slice(0, 10);
   return {
     id: `${folder.id}-${index + 1}`,
@@ -79,6 +88,13 @@ const extent = (folder: Folder, index: number): Entry => {
         : {}),
   };
 };
+
+/** Children of a restricted folder are never part of a search. */
+export function* searchableFolders(folder: Folder): Generator<Folder> {
+  if (folder.denied) return;
+  yield folder;
+  for (const child of folders.values()) if (child.parent === folder) yield* searchableFolders(child);
+}
 
 const lists = new Map<string, readonly Entry[]>();
 /** Only make the entries of folders people visit, and keep their identities when the view changes. */
