@@ -137,7 +137,7 @@ for (const design of designs) {
       ).toBeVisible();
       await search.fill('Frame 28 measurements');
       await expect(
-        fileRow(page, 'Frame 28 measurements.csv').getByRole('gridcell', { name: 'Measurements' }),
+        fileRow(page, 'Frame 28 measurements.csv').getByRole('gridcell', { name: 'Measurements', exact: true }),
       ).toBeVisible();
       await search.fill('Crew roster confidential');
       await expect(page.getByRole('heading', { name: 'No files match' })).toBeVisible();
@@ -288,7 +288,7 @@ for (const design of designs) {
       await page.setViewportSize({ width: 390, height: 700 });
       await open(page, '/files', { design });
       const row = fileRow(page, 'Vehicle deck 0001.svg');
-      await row.getByRole('button', { name: 'Vehicle deck 0001.svg' }).click();
+      await row.getByRole('button', { name: 'Vehicle deck 0001.svg', exact: true }).click();
       const preview = page.getByRole('dialog', { name: 'Vehicle deck 0001.svg' });
       await expect(preview).toBeVisible();
       await expect

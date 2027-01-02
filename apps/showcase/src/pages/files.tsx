@@ -85,7 +85,8 @@ const previewActions = (close: () => void): React.ReactElement => <Button onClic
 function useFileFocus(folderId: string, view: string) {
   const list = React.useRef<HTMLDivElement>(null);
   const frame = React.useRef(0);
-  const focusWhenLost = React.useCallback((): void => {
+  const destination = React.useRef<string | null>(null);
+  const focusWhenLost = React.useCallback((requested = false): void => {
     cancelAnimationFrame(frame.current);
     const until = performance.now() + 700;
     function tryFocus(): void {
@@ -94,7 +95,7 @@ function useFileFocus(folderId: string, view: string) {
         frame.current = requestAnimationFrame(tryFocus);
         return;
       }
-      if (current !== document.body || !list.current) return;
+      if ((!requested && current !== document.body) || !list.current) return;
       const target =
         list.current.querySelector<HTMLElement>('[role="row"][tabindex="0"], [data-slot="empty-state"][tabindex]') ??
         list.current;
@@ -106,13 +107,19 @@ function useFileFocus(folderId: string, view: string) {
   React.useLayoutEffect(() => {
     const before = previous.current;
     previous.current = { folderId, view };
-    if (before.folderId !== folderId || before.view !== view) focusWhenLost();
+    if (before.folderId !== folderId || before.view !== view) {
+      focusWhenLost(destination.current === folderId);
+      destination.current = null;
+    }
   }, [folderId, view, focusWhenLost]);
   React.useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const attach = React.useCallback((element: HTMLDivElement | null) => {
     list.current = element;
   }, []);
-  return { attach, focusWhenLost };
+  const focusInFolder = (id: string): void => {
+    destination.current = id;
+  };
+  return { attach, focusWhenLost, focusInFolder };
 }
 
 export default function FilesPage(): React.ReactElement {
@@ -130,7 +137,7 @@ export default function FilesPage(): React.ReactElement {
   const [commands, setCommands] = React.useState(false);
   const search = React.useRef<HTMLInputElement>(null);
   useSearchKey(search);
-  const { attach, focusWhenLost } = useFileFocus(folderId, view);
+  const { attach, focusWhenLost, focusInFolder } = useFileFocus(folderId, view);
   const [pushedPreview, setPushedPreview] = React.useState<{ step: number | undefined; before: string } | null>(null);
 
   const [uploads, setUploads] = React.useState<Readonly<Record<string, readonly Entry[]>>>({});
@@ -284,7 +291,17 @@ export default function FilesPage(): React.ReactElement {
         tabIndex={-1}
         kind={folder ? 'no-access' : 'error'}
         title={folder ? 'You don’t have access to this folder' : 'Folder not found'}
-        actions={<Button onClick={() => goTo((parent ?? root).id)}>Back to files</Button>}
+        actions={
+          <Button
+            onClick={() => {
+              const id = (parent ?? root).id;
+              focusInFolder(id);
+              goTo(id);
+            }}
+          >
+            Back to files
+          </Button>
+        }
       >
         {folder ? 'Only the crewing team can open Crew records.' : 'It may have moved, or the link may be incorrect.'}
       </EmptyState>
