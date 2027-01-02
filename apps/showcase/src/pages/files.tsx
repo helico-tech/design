@@ -1,22 +1,17 @@
 import {
   AppShell,
   Button,
-  Container,
   countIds,
-  DescriptionList,
   Dialog,
   DialogClose,
   Dropzone,
   EmptyState,
   Field,
-  FileIcon,
   Form,
   FormSection,
-  Image,
   type IdSet,
   nothing,
   QuickLook,
-  RelativeTime,
   Select,
   Sidebar,
   SidebarItem,
@@ -25,23 +20,30 @@ import {
   StatusBar,
   StatusBarItem,
   type TableSort,
-  Text,
   TextField,
   Toolbar,
   ToolbarButton,
-  VisuallyHidden,
 } from '@helico-tech/ui';
 import { type DateRange, DateRangePicker } from '@helico-tech/ui/date';
-import { CollectionGrid, type CollectionGridItemContent } from '@helico-tech/ui/list';
 import { SplitView } from '@helico-tech/ui/split-view';
-import { DataTable, type DataTableColumn } from '@helico-tech/ui/table';
 import { FileStack, FolderOpen, Images, LayoutGrid, ListFilter, ListTree, Upload, Waves } from 'lucide-react';
 import * as React from 'react';
-import { type Entry, fileNameKey, folders, photos, readFolder, root, today, topFolders } from '../data/files';
-import { kilobytes } from '../data/formats';
+import {
+  type Entry,
+  fileNameKey,
+  type Folder,
+  folders,
+  photos,
+  readFolder,
+  root,
+  searchableFolders,
+  today,
+  topFolders,
+} from '../data/files';
 import { plainWords } from '../data/plain-words';
-import { addressOf, followLink, navigate, useAddress, useQueryState, useShowcase } from '../settings';
+import { addressOf, navigate, useAddress, useQueryState, useShowcase } from '../settings';
 import { AccountMenu } from './parts/account';
+import { fileColumns, FileListing, filePreview, idOf, type ListedFile, nameOf } from './parts/file-listing';
 import { useFileUploads } from './parts/file-uploads';
 import { Palette } from './parts/palette';
 import { useSearchKey } from './parts/search-key';
@@ -66,12 +68,6 @@ const presets = [
 ];
 const byName = new Intl.Collator('en-GB', { numeric: true, sensitivity: 'base' });
 const number = new Intl.NumberFormat('en-GB');
-const fileSize = new Intl.NumberFormat('en-GB', kilobytes);
-const idOf = ({ id }: Entry): string => id;
-const nameOf = ({ name }: Entry): string => name;
-const sizeOf = ({ bytes }: Entry): number => bytes ?? 0;
-const changedOf = ({ changed }: Entry): string => changed;
-const filesNone: readonly Entry[] = [];
 
 function rangeOf(text: string): DateRange | null {
   if (!/^\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}$/.test(text)) return null;
@@ -82,94 +78,46 @@ function rangeOf(text: string): DateRange | null {
     : null;
 }
 
-function FileName({ name }: { name: string }): React.ReactElement {
-  const letters = Array.from(name);
-  return letters.length <= 36 ? (
-    <Text variant="label" render={<bdi />}>
-      {name}
-    </Text>
-  ) : (
-    <>
-      <Text variant="label" render={<bdi />} aria-hidden="true" title={name}>
-        {letters.slice(0, 20).join('')}…{letters.slice(-15).join('')}
-      </Text>
-      <VisuallyHidden>{name}</VisuallyHidden>
-    </>
-  );
-}
+const historyStep = (): number | undefined => (history.state as { step?: number } | null)?.step;
+const previewActions = (close: () => void): React.ReactElement => <Button onClick={close}>Back to files</Button>;
 
-function EntryIcon({ entry, large = false }: { entry: Entry; large?: boolean }): React.ReactElement {
-  return (
-    <FileIcon name={entry.name} kind={entry.folder ? 'folder' : undefined} size={large ? 'lg' : 'sm'} decorative />
-  );
-}
-
-function When({ day }: { day: string }): React.ReactElement {
-  return <RelativeTime date={day} mode="date" format={{ dateStyle: 'medium' }} timeZone="UTC" />;
-}
-
-const columns: readonly DataTableColumn<Entry>[] = [
-  {
-    id: 'name',
-    header: 'Name',
-    rowHeader: true,
-    sortBy: nameOf,
-    minSize: 160,
-    cell: (entry) => (
-      <Stack direction="row" align="center" gap="xs">
-        <EntryIcon entry={entry} />
-        <FileName name={entry.name} />
-      </Stack>
-    ),
-  },
-  { id: 'changed', header: 'Changed', sortBy: changedOf, size: 125, cell: ({ changed }) => <When day={changed} /> },
-  {
-    id: 'size',
-    header: 'Size',
-    sortBy: sizeOf,
-    size: 90,
-    align: 'end',
-    cell: ({ bytes }) => (bytes === undefined ? '—' : fileSize.format(bytes / 1000)),
-  },
-];
-const drawIcon = (entry: Entry): CollectionGridItemContent => ({
-  media: <EntryIcon entry={entry} large />,
-  title: <FileName name={entry.name} />,
-});
-const drawGallery = (entry: Entry): CollectionGridItemContent => ({
-  media: entry.picture ? (
-    <Image src={entry.picture} width={1600} height={900} alt="" />
-  ) : (
-    <EntryIcon entry={entry} large />
-  ),
-  title: <FileName name={entry.name} />,
-  description: entry.remote ? 'Not downloaded' : <When day={entry.changed} />,
-});
-
-const drawPreviewActions = (close: () => void): React.ReactElement => <Button onClick={close}>Back to files</Button>;
-
-function filePreview(entry: Entry): React.ReactElement {
-  return (
-    <Stack gap="md">
-      {entry.picture ? (
-        <Image src={entry.picture} width={1600} height={900} alt={entry.name.replace(/\.svg$/, '')} />
-      ) : (
-        <EntryIcon entry={entry} large />
-      )}
-      {entry.remote && <Text>This file has not been downloaded.</Text>}
-      <DescriptionList
-        items={[
-          { label: 'Changed', value: <When day={entry.changed} /> },
-          { label: 'Size', value: entry.bytes === undefined ? 'Folder' : fileSize.format(entry.bytes / 1000) },
-        ]}
-      />
-    </Stack>
-  );
+/** A new folder or view replaces the old list. Only fill the gap it leaves, never move focus from another control. */
+function useFileFocus(folderId: string, view: string) {
+  const list = React.useRef<HTMLDivElement>(null);
+  const frame = React.useRef(0);
+  const focusWhenLost = React.useCallback((): void => {
+    cancelAnimationFrame(frame.current);
+    const until = performance.now() + 700;
+    function tryFocus(): void {
+      const current = document.activeElement;
+      if (current?.closest('[data-ending-style]') && performance.now() < until) {
+        frame.current = requestAnimationFrame(tryFocus);
+        return;
+      }
+      if (current !== document.body || !list.current) return;
+      const target =
+        list.current.querySelector<HTMLElement>('[role="row"][tabindex="0"], [data-slot="empty-state"][tabindex]') ??
+        list.current;
+      target.focus({ preventScroll: true });
+    }
+    frame.current = requestAnimationFrame(tryFocus);
+  }, []);
+  const previous = React.useRef({ folderId, view });
+  React.useLayoutEffect(() => {
+    const before = previous.current;
+    previous.current = { folderId, view };
+    if (before.folderId !== folderId || before.view !== view) focusWhenLost();
+  }, [folderId, view, focusWhenLost]);
+  React.useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  const attach = React.useCallback((element: HTMLDivElement | null) => {
+    list.current = element;
+  }, []);
+  return { attach, focusWhenLost };
 }
 
 export default function FilesPage(): React.ReactElement {
   const { settings } = useShowcase();
-  const { path } = useAddress();
+  const { path, search: addressQuery } = useAddress();
   const [folderId] = useQueryState('folder', photos.id);
   const [viewId, setView] = useQueryState('view', 'list');
   const [fileId, setFile] = useQueryState('open', '');
@@ -182,39 +130,46 @@ export default function FilesPage(): React.ReactElement {
   const [commands, setCommands] = React.useState(false);
   const search = React.useRef<HTMLInputElement>(null);
   useSearchKey(search);
+  const { attach, focusWhenLost } = useFileFocus(folderId, view);
+  const [pushedPreview, setPushedPreview] = React.useState<{ step: number | undefined; before: string } | null>(null);
 
   const [uploads, setUploads] = React.useState<Readonly<Record<string, readonly Entry[]>>>({});
   const [names, setNames] = React.useState<Readonly<Record<string, string>>>({});
-  const [renaming, setRenaming] = React.useState<Entry | null>(null);
-  const [newName, setNewName] = React.useState('');
-  const entries = React.useMemo(() => {
-    if (!folder || folder.denied) return filesNone;
-    const contents = [...readFolder(folder), ...(uploads[folder.id] ?? [])];
-    for (const [index, entry] of contents.entries()) {
-      const name = names[entry.id];
-      if (name !== undefined) contents[index] = { ...entry, name };
-    }
-    return contents;
-  }, [folder, uploads, names]);
-  const byId = React.useMemo(() => new Map(entries.map((entry) => [entry.id, entry])), [entries]);
-  const active = React.useRef(new Map<string, string>());
-  const remember = (id: string): void => {
-    active.current.set(folderId, id);
-  };
-  const [start, setStart] = React.useState<{ folder: string; id: string | undefined }>();
-  const switchView = (id: string): void => {
-    if (id === view) return;
-    setStart({ folder: folderId, id: active.current.get(folderId) });
-    setView(id);
-  };
+  const contents = React.useCallback(
+    (location: Folder): readonly ListedFile[] => {
+      if (location.denied) return [];
+      const entries: ListedFile[] = [];
+      for (const entry of [...readFolder(location), ...(uploads[location.id] ?? [])]) {
+        entries.push({ ...entry, location, name: names[entry.id] ?? entry.name });
+      }
+      return entries;
+    },
+    [names, uploads],
+  );
+  const uploadsUI = useFileUploads(folder, contents, (destination, added) => {
+    setUploads((before) => ({ ...before, [destination.id]: [...(before[destination.id] ?? []), ...added] }));
+  });
+
+  const [places, setPlaces] = React.useState<Readonly<Record<string, string>>>({});
+  const remember = (id: string): void =>
+    setPlaces((before) => (before[folderId] === id ? before : { ...before, [folderId]: id }));
   const [choice, setChoice] = React.useState<{ folder: string; value: IdSet }>({ folder: folderId, value: nothing });
   const selection = choice.folder === folderId ? choice.value : nothing;
   const choose = (value: IdSet): void => setChoice({ folder: folderId, value });
 
-  const wanted = plainWords(React.useDeferredValue(query));
+  const deferred = React.useDeferredValue(query);
+  const wanted = plainWords(deferred);
+  const searching = wanted !== '';
   const range = React.useMemo(() => rangeOf(rangeText), [rangeText]);
+  const entries = React.useMemo(() => {
+    if (!folder || folder.denied) return [];
+    if (!searching) return contents(folder);
+    return Array.from(searchableFolders(folder)).flatMap((one) =>
+      contents(one).filter((entry) => !entry.folder?.denied),
+    );
+  }, [folder, contents, searching]);
   const [column, direction] = order.split(':');
-  const sortedBy = columns.find(({ id }) => id === column)?.sortBy;
+  const sortedBy = fileColumns.find(({ id }) => id === column)?.sortBy;
   const sort = React.useMemo<TableSort | null>(
     () =>
       sortedBy && column && (direction === 'ascending' || direction === 'descending') ? { column, direction } : null,
@@ -230,53 +185,95 @@ export default function FilesPage(): React.ReactElement {
       return sort.direction === 'descending' ? -compared : compared;
     });
   }, [entries, sortedBy, sort]);
-  const isSearching = wanted !== '';
   const searchWords = React.useMemo(
-    () => (isSearching ? ordered.map((entry) => plainWords(entry.name)) : null),
-    [ordered, isSearching],
+    () => (searching ? ordered.map(({ name }) => plainWords(name)) : null),
+    [ordered, searching],
   );
   const shown = React.useMemo(() => {
-    if (!wanted && !range) return ordered;
+    if (!searching && !range) return ordered;
     return ordered.filter((entry, index) => {
       if (range && !entry.folder && (entry.changed < range.from || entry.changed > range.to)) return false;
       return !wanted || (searchWords?.[index]?.includes(wanted) ?? false);
     });
-  }, [ordered, range, wanted, searchWords]);
-  const shownIds = React.useMemo(() => new Set(shown.map(idOf)), [shown]);
-  // Quick Look uses the same item objects as the table and grid, and only walks previewable files.
+  }, [ordered, range, wanted, searchWords, searching]);
+  const byId = React.useMemo(() => new Map(shown.map((entry) => [entry.id, entry])), [shown]);
+  // Quick Look and both collections need the same item objects.
   const look = React.useMemo(() => shown.filter((entry) => !entry.folder), [shown]);
   const openEntry = byId.get(fileId);
-  const openFile = openEntry && !openEntry.folder && shownIds.has(fileId) ? fileId : null;
+  const openFile = openEntry && !openEntry.folder ? fileId : null;
+  const hasOpen = new URLSearchParams(addressQuery).has('open');
+  const discardOpen = React.useEffectEvent(() => setFile(''));
+  React.useEffect(() => {
+    if (hasOpen && !openFile && query === deferred) discardOpen();
+  }, [hasOpen, openFile, query, deferred]);
 
   const folderAddress = (id: string): string =>
     addressOf(path, { folder: id === photos.id ? null : id, open: null, q: null });
   const goTo = (id: string): void => {
-    if (id !== folderId) navigate(folderAddress(id));
+    if (id === folderId) return;
+    if (folder?.parent?.id === id) setPlaces((before) => ({ ...before, [id]: folderId }));
+    navigate(folderAddress(id));
   };
-  const inspect = (entry: Entry): void => {
+  const followFolder = (id: string, event: React.MouseEvent): void => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.shiftKey
+    )
+      return;
+    event.preventDefault();
+    goTo(id);
+  };
+  const openPreview = (id: string): void => {
+    const before = addressOf(path, { open: null });
+    navigate(addressOf(path, { open: id }));
+    setPushedPreview({ step: historyStep(), before });
+  };
+  const closePreview = (): void => {
+    const opened = pushedPreview;
+    if (opened && opened.step === historyStep() && opened.before === addressOf(path, { open: null })) history.back();
+    else setFile('');
+  };
+  const inspect = (entry: ListedFile): void => {
+    remember(entry.id);
     if (entry.folder) goTo(entry.folder.id);
-    else navigate(addressOf(path, { open: entry.id }));
+    else openPreview(entry.id);
   };
-  const uploadsUI = useFileUploads(folderId, entries, (id, added) => {
-    setUploads((before) => ({ ...before, [id]: [...(before[id] ?? []), ...added] }));
-  });
-  const canWrite = Boolean(folder && !folder.denied);
-  const invalidName = (entry: Entry, name: string): string | undefined => {
+
+  const [renaming, setRenaming] = React.useState<ListedFile | null>(null);
+  const [newName, setNewName] = React.useState('');
+  const startRename = React.useCallback(
+    (entry: ListedFile): void => {
+      if (entry.folder) return;
+      setRenaming(entry);
+      setNewName(entry.name);
+    },
+    [setRenaming, setNewName],
+  );
+  const invalidName = (entry: ListedFile, name: string): string | undefined => {
     const next = name.trim();
     if (!next || next === '.' || next === '..' || /[/\\]/.test(next)) return 'Enter a file name without slashes.';
     const key = fileNameKey(next);
-    if (entries.some((other) => other.id !== entry.id && fileNameKey(other.name) === key))
+    if (contents(entry.location).some((other) => other.id !== entry.id && fileNameKey(other.name) === key))
       return 'A file with this name already exists.';
+    if (uploadsUI.reserves(entry.location, key)) return 'An upload is already using this name.';
   };
-  const rename = (entry: Entry, name: string): void => setNames((before) => ({ ...before, [entry.id]: name.trim() }));
-
+  const canWrite = Boolean(folder && !folder.denied);
   const parent = folder?.parent;
   const crumbs = [];
   for (let ancestor = folder; ancestor; ancestor = ancestor.parent) {
+    const id = ancestor.id;
     crumbs.unshift(
       ancestor === folder
         ? { label: ancestor.name }
-        : { label: ancestor.name, href: folderAddress(ancestor.id), onClick: followLink },
+        : {
+            label: ancestor.name,
+            href: folderAddress(id),
+            onClick: (event: React.MouseEvent) => followFolder(id, event),
+          },
     );
   }
   const clear = (): void => navigate(addressOf(path, { q: null, range: null }), { replace: true });
@@ -284,15 +281,17 @@ export default function FilesPage(): React.ReactElement {
     !folder || folder.denied ? (
       <EmptyState
         level={2}
+        tabIndex={-1}
         kind={folder ? 'no-access' : 'error'}
         title={folder ? 'You don’t have access to this folder' : 'Folder not found'}
         actions={<Button onClick={() => goTo((parent ?? root).id)}>Back to files</Button>}
       >
         {folder ? 'Only the crewing team can open Crew records.' : 'It may have moved, or the link may be incorrect.'}
       </EmptyState>
-    ) : wanted || range ? (
+    ) : searching || range ? (
       <EmptyState
         level={2}
+        tabIndex={-1}
         kind="no-results"
         title="No files match"
         actions={<Button onClick={clear}>Clear filters</Button>}
@@ -300,81 +299,19 @@ export default function FilesPage(): React.ReactElement {
     ) : (
       <EmptyState
         level={2}
+        tabIndex={-1}
         title="This folder is empty"
         actions={<Button onClick={uploadsUI.open}>Upload files</Button>}
       />
     );
   const count = `${number.format(shown.length)} ${shown.length === 1 ? 'entry' : 'entries'}`;
   const selected = countIds(selection, entries.length);
-  const closePreview = (): void => setFile('');
-  const defaultActiveId = (start?.folder === folderId ? start.id : undefined) ?? openFile ?? undefined;
-  const onListKey = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (!event.currentTarget.contains(event.target as Node) || event.defaultPrevented) return;
-    if (event.key === 'F2' && view === 'list') {
-      const id = active.current.get(folderId);
-      const entry = id && byId.get(id);
-      if (!entry || entry.folder) return;
-      event.preventDefault();
-      setNewName(entry.name);
-      setRenaming(entry);
-    }
-  };
-  const fileList =
-    view === 'list' ? (
-      <DataTable
-        key={folderId}
-        label="Files in this folder"
-        columns={columns}
-        rows={shown}
-        getRowId={idOf}
-        fill
-        rowHeight="sm"
-        empty={empty}
-        selectable
-        selection={selection}
-        onSelectionChange={choose}
-        defaultActiveId={defaultActiveId}
-        onActiveIdChange={remember}
-        onRowPress={inspect}
-        onKeyDown={onListKey}
-        sort={sort}
-        sortRows={false}
-        onSortChange={(next) => setOrder(`${next.column}:${next.direction}`)}
-      />
-    ) : (
-      <CollectionGrid
-        key={`${folderId}:${view}`}
-        label={view === 'icons' ? 'File icons' : 'File gallery'}
-        items={shown}
-        getKey={idOf}
-        getName={nameOf}
-        renderItem={view === 'icons' ? drawIcon : drawGallery}
-        itemSize={view === 'icons' ? 100 : 180}
-        layout={view === 'icons' ? 'icons' : 'tiles'}
-        selectionMode="multiple"
-        boxes
-        selection={selection}
-        onSelectionChange={choose}
-        defaultActiveId={defaultActiveId}
-        onActiveIdChange={remember}
-        onOpen={inspect}
-        rename={{
-          validate: invalidName,
-          onCommit: (entry, name) => {
-            if (entry.folder) return 'This folder cannot be renamed.';
-            rename(entry, name);
-          },
-          selectRange: (name) => [0, Math.max(0, name.lastIndexOf('.')) || name.length],
-        }}
-        fill
-        empty={empty}
-      />
-    );
+  const activeId = places[folderId];
 
   return (
     <AppShell
       product={{ name: 'Veldhaven Ferries', icon: <Waves /> }}
-      title="Files"
+      title={folder?.name ?? 'Files'}
       breadcrumbs={crumbs.length ? crumbs : [{ label: 'Files' }]}
       history={{ onBack: () => history.back(), onForward: () => history.forward() }}
       search={
@@ -398,7 +335,7 @@ export default function FilesPage(): React.ReactElement {
                 icon={<FolderOpen />}
                 selected={folderId === one.id}
                 href={folderAddress(one.id)}
-                onClick={followLink}
+                onClick={(event) => followFolder(one.id, event)}
               >
                 {one.id === root.id ? 'All folders' : one.name}
               </SidebarItem>
@@ -409,7 +346,7 @@ export default function FilesPage(): React.ReactElement {
       views={
         <Toolbar label="File views">
           {views.map(({ id, label, icon }) => (
-            <ToolbarButton key={id} icon={icon} pressed={view === id} onClick={() => switchView(id)}>
+            <ToolbarButton key={id} icon={icon} pressed={view === id} onClick={() => setView(id)}>
               {label}
             </ToolbarButton>
           ))}
@@ -450,16 +387,33 @@ export default function FilesPage(): React.ReactElement {
                 current={openFile}
                 open={openFile !== null}
                 onCurrentChange={(id) => {
-                  if (id === null) return;
-                  if (openFile === null) navigate(addressOf(path, { open: id }));
-                  else setFile(id);
+                  if (id) {
+                    if (openFile) setFile(id);
+                    else openPreview(id);
+                  }
                 }}
                 onOpenChange={(open) => {
-                  if (!open) setFile('');
+                  if (!open) closePreview();
                 }}
-                actions={drawPreviewActions.bind(null, closePreview)}
+                actions={previewActions.bind(null, closePreview)}
               >
-                {fileList}
+                <FileListing
+                  key={`${folderId}:${view}`}
+                  view={view}
+                  files={shown}
+                  searching={searching}
+                  selection={selection}
+                  onSelectionChange={choose}
+                  defaultActiveId={byId.has(activeId ?? '') ? activeId : (openFile ?? undefined)}
+                  onActiveIdChange={remember}
+                  rootRef={attach}
+                  active={byId.get(activeId ?? '')}
+                  open={inspect}
+                  rename={startRename}
+                  empty={empty}
+                  sort={sort}
+                  onSortChange={(next) => setOrder(`${next.column}:${next.direction}`)}
+                />
               </QuickLook>
             ),
             footer: (
@@ -469,7 +423,12 @@ export default function FilesPage(): React.ReactElement {
                     <output>{count}</output>
                   </StatusBarItem>
                 }
-                end={selected > 0 ? <StatusBarItem>{number.format(selected)} selected</StatusBarItem> : null}
+                end={
+                  <>
+                    {selected > 0 && <StatusBarItem>{number.format(selected)} selected</StatusBarItem>}
+                    {uploadsUI.status}
+                  </>
+                }
               />
             ),
           },
@@ -504,35 +463,36 @@ export default function FilesPage(): React.ReactElement {
         onOpenChange={(open) => {
           if (!open) setRenaming(null);
         }}
+        onOpenChangeComplete={(open) => {
+          if (!open) focusWhenLost();
+        }}
       >
         {renaming && (
-          <Container padding="none">
-            <Form
-              onFormSubmit={() => {
-                rename(renaming, newName);
-                setRenaming(null);
-              }}
-            >
-              <FormSection title="New name">
-                <Field name="name" label="File name" required validate={() => invalidName(renaming, newName)}>
-                  <TextField
-                    value={newName}
-                    onValueChange={setNewName}
-                    onFocus={(event) => {
-                      const end = event.currentTarget.value.lastIndexOf('.');
-                      event.currentTarget.setSelectionRange(0, end > 0 ? end : event.currentTarget.value.length);
-                    }}
-                  />
-                </Field>
-                <Stack direction="row" gap="sm" wrap>
-                  <DialogClose>Cancel</DialogClose>
-                  <Button type="submit" variant="primary">
-                    Save name
-                  </Button>
-                </Stack>
-              </FormSection>
-            </Form>
-          </Container>
+          <Form
+            onFormSubmit={() => {
+              setNames((before) => ({ ...before, [renaming.id]: newName.trim() }));
+              setRenaming(null);
+            }}
+          >
+            <FormSection title="New name">
+              <Field name="name" label="File name" required validate={() => invalidName(renaming, newName)}>
+                <TextField
+                  value={newName}
+                  onValueChange={setNewName}
+                  onFocus={(event) => {
+                    const end = event.currentTarget.value.lastIndexOf('.');
+                    event.currentTarget.setSelectionRange(0, end > 0 ? end : event.currentTarget.value.length);
+                  }}
+                />
+              </Field>
+              <Stack direction="row" gap="sm" wrap>
+                <DialogClose>Cancel</DialogClose>
+                <Button type="submit" variant="primary">
+                  Save name
+                </Button>
+              </Stack>
+            </FormSection>
+          </Form>
         )}
       </Dialog>
       <Palette
@@ -549,7 +509,7 @@ export default function FilesPage(): React.ReactElement {
                 id,
                 label: `${label} view`,
                 icon,
-                onSelect: () => switchView(id),
+                onSelect: () => setView(id),
               })),
             ],
           },
