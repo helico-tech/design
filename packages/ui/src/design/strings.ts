@@ -10,6 +10,12 @@ export interface UiStrings {
   cropZoom: string;
   cropApply: string;
   imageLoadFailed: string;
+  imagePreview: string;
+  imageChoose: string;
+  imageReplace: string;
+  imageDrop: string;
+  imageCrop: string;
+  imageCropFailed: string;
   carouselRole: string;
   carouselSlideRole: string;
   carouselSlide: string;
@@ -414,6 +420,12 @@ export const englishStrings: UiStrings = {
   cropZoom: 'Crop zoom',
   cropApply: 'Apply crop',
   imageLoadFailed: 'The picture could not be loaded.',
+  imagePreview: 'Picture',
+  imageChoose: 'Choose a picture',
+  imageReplace: 'Replace picture',
+  imageDrop: 'Drop a picture here',
+  imageCrop: 'Crop picture',
+  imageCropFailed: 'The picture could not be cropped.',
   carouselRole: 'carousel',
   carouselSlideRole: 'slide',
   carouselSlide: '{index} of {total}',
