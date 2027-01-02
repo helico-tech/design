@@ -45,7 +45,8 @@ async function bundle(source: string, target: string): Promise<number> {
   // and `base` would come last. With the whole line at the top the order is fixed wherever the file is imported.
   const output = Buffer.concat([
     Buffer.from('@layer theme, base, components, utilities;\n\n'),
-    Buffer.from(fence(code.toString())),
+    // Without the space in front of the lines it is a tenth lighter.
+    Buffer.from(fence(code.toString()).replaceAll(/\n\s+/g, '\n')),
   ]);
   mkdirSync(path.dirname(to), { recursive: true });
   writeFileSync(to, output);

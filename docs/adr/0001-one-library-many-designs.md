@@ -41,7 +41,8 @@ the single property `color-scheme`.
 
 The build writes `@scope` as selectors (`tools/design-build/src/fence.ts`). Browsers look for a scope before they look at
 the slot, for each rule and each element, and in WebKit a list of 200 options then took over a second to open. A test
-compares the selectors with the browser's own `@scope`. It costs about 5% more CSS after compression.
+compares the selectors with the browser's own `@scope`. Rules in a rule become rules of their own, and all rules of a design
+stand in one fence: both cost time for each element of a page, also of a page without that component.
 
 **Order is decided by cascade layers**, `theme, base, components, utilities`: tokens, structure of `ui`, the design, the
 app. This is also the order of Tailwind 4, so an app can use both.

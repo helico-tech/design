@@ -166,6 +166,45 @@ test.each([
   expect(fenced).not.toMatch(/\*(?::where\([^+~]*\))? \+/);
 });
 
+// Each of these was measured: see the top of `fence.ts`. A second fence, or a `&` that stands for a rule, costs time for each
+// element of every page, also of pages that have none of these components.
+test('is one fence around plain rules, whatever the number of files', () => {
+  const css = fence(
+    [
+      block('x', `[data-slot='button'] { color: red; &:hover { color: blue } > svg { color: green } top: 0 }`),
+      block('x', `[data-slot='icon'], [data-slot='text'] { @media (min-width: 1px) { &[data-size] { color: red } } }`),
+    ].join('\n'),
+  );
+  style.textContent = css;
+  const [layer, ...others] = [...style.sheet!.cssRules] as CSSLayerBlockRule[];
+  const fences = [...layer!.cssRules] as CSSStyleRule[];
+  expect(others).toEqual([]);
+  expect(fences).toHaveLength(1);
+  const rules = [...fences[0]!.cssRules].map((rule) =>
+    rule instanceof CSSMediaRule ? rule.cssRules[0]! : rule,
+  ) as CSSStyleRule[];
+  expect(rules.map(({ selectorText }) => selectorText.replaceAll('"', `'`))).toEqual([
+    `[data-slot='button']&`,
+    `[data-slot='button']:hover&`,
+    `[data-slot='button']:where(:not([data-design])) > svg&`,
+    `[data-slot='button']&`,
+    `[data-slot='icon'][data-size]&, [data-slot='text'][data-size]&`,
+  ]);
+  for (const rule of rules) expect([...rule.cssRules]).toEqual([]);
+});
+
+test('a rule in a list weighs as much as the heaviest one, and both sides of a `+` can be another one', () => {
+  const outer = `[data-slot='icon'], [data-slot='text'] [data-slot='button']`;
+  expectSame(
+    block('x', `${outer} { & { outline-offset: 7px } } [data-slot='text'] > [data-slot] { outline-offset: 3px }`),
+    'outline-offset',
+  );
+  expectSame(
+    block('x', `[data-slot='icon'], [data-slot='button'] { & + & { outline-offset: 7px } }`),
+    'outline-offset',
+  );
+});
+
 test('keeps an animation that is written inside the block', () => {
   const css = fence(block('x', `[data-slot='button'] { animation: slide 1s } @keyframes slide { to { opacity: 0 } }`));
   style.textContent = css;
