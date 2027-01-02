@@ -1,8 +1,115 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* A thin white line with a dark hair on both sides, so that it is seen on every picture, and a small grip on it. */
     [data-slot='compare-slider'] {
+      --_grip: 28px;
+      --_edge: color-mix(in srgb, var(--lb-black) 60%, transparent);
+
+      min-inline-size: 0;
+    }
+
+    /* A drawing that lets the page through would show the other one behind it. */
+    :is([data-slot='compare-before'], [data-slot='compare-after']) {
+      border-radius: var(--ui-radius-lg);
+      background: var(--lb-picture);
+    }
+
+    [data-slot='compare-thumb'] {
+      cursor: ew-resize;
+
+      &::before,
+      &::after {
+        position: absolute;
+        background: var(--lb-knob);
+        content: '';
+      }
+
+      &::before {
+        inset-block: 0;
+        inset-inline: calc(50% - 1px);
+        /* Not at the ends, where it would stick out of the picture. */
+        box-shadow:
+          1px 0 var(--_edge),
+          -1px 0 var(--_edge);
+      }
+
+      &::after {
+        inset-block: calc(50% - var(--_grip) / 2);
+        inset-inline: calc(50% - 4px);
+        border-radius: 4px;
+        box-shadow: 0 0 0 1px var(--_edge);
+        transition: inset var(--ui-duration-fast) var(--ui-ease-standard);
+      }
+
+      [data-orientation='vertical'] & {
+        cursor: ns-resize;
+
+        &::before {
+          inset-block: calc(50% - 1px);
+          inset-inline: 0;
+          box-shadow:
+            0 1px var(--_edge),
+            0 -1px var(--_edge);
+        }
+
+        &::after {
+          inset-block: calc(50% - 4px);
+          inset-inline: calc(50% - var(--_grip) / 2);
+        }
+      }
+
+      /* Longer under the hand. */
+      &:is([data-dragging], [data-look='dragging']),
+      &:hover {
+        --_grip: 40px;
+      }
+
+      /* White around the ring, or a dark picture would hide it. */
+      &:has(:focus-visible),
+      &[data-look='focus'] {
+        &::after {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: 2px;
+          box-shadow:
+            0 0 0 1px var(--_edge),
+            0 0 0 6px var(--lb-knob),
+            0 0 0 7px var(--_edge);
+        }
+      }
+
+      /* Only the line is left: there is nothing to take. */
+      &[data-disabled] {
+        cursor: default;
+
+        &::before {
+          opacity: 0.6;
+        }
+
+        &::after {
+          content: none;
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='compare-thumb'] {
+        --_edge: CanvasText;
+
+        &::before,
+        &::after {
+          background: Canvas;
+          forced-color-adjust: none;
+        }
+
+        &:has(:focus-visible),
+        &[data-look='focus'] {
+          &::after {
+            background: Highlight;
+            outline-color: Highlight;
+            box-shadow: 0 0 0 6px Canvas;
+          }
+        }
+      }
     }
   }
 }

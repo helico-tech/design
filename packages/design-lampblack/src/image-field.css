@@ -1,8 +1,110 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* The picture stands in the place where it is dropped, without an edge of its own. */
     [data-slot='image-field'] {
+      --_picture: 72px;
+
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-inline-size: 0;
+
+      /* Beside each other, and below each other for what is as wide as the field. */
+      > [data-slot='dropzone'][data-scope] {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        justify-items: start;
+        gap: 0 12px;
+        padding: 9px;
+        text-align: start;
+
+        > [data-slot='dropzone-instructions'] {
+          margin: 0;
+        }
+
+        > [data-slot='dropzone-message'] {
+          grid-column: 1 / -1;
+        }
+      }
+
+      &[data-shape='wide'] > [data-slot='dropzone'][data-scope] {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 9px;
+
+        > [data-slot='dropzone-instructions'] {
+          inline-size: 100%;
+        }
+      }
+
+      &[data-invalid] > [data-slot='dropzone'] {
+        border-color: var(--ui-color-danger);
+      }
+    }
+
+    :is([data-slot='image-field-preview'], [data-slot='image-field-empty']) {
+      display: block;
+      inline-size: var(--_picture);
+      block-size: var(--_picture);
+      border-radius: var(--ui-radius-md);
+
+      [data-shape='circle'] > * > * > & {
+        border-radius: 50%;
+      }
+
+      [data-shape='wide'] > * > * > & {
+        inline-size: 100%;
+        block-size: auto;
+        aspect-ratio: 16 / 9;
+      }
+    }
+
+    [data-slot='image-field-preview'] {
+      background: var(--lb-picture);
+      object-fit: cover;
+
+      [data-slot='image-field'][data-loading] & {
+        opacity: 0.4;
+      }
+    }
+
+    [data-slot='image-field-empty'] {
+      display: grid;
+      place-items: center;
+      padding: 6px;
+      background: var(--lb-fill);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+      text-align: center;
+      text-wrap-style: balance;
+    }
+
+    [data-slot='image-field-actions'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    [data-slot='image-field-remove'] {
+      display: inline-flex;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+
+    [data-slot='image-field-message'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &:not(:empty) {
+        margin-block-start: 8px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='image-field'][data-invalid] > [data-slot='dropzone'] {
+        border-width: 3px;
+      }
     }
   }
 }
