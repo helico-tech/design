@@ -4,6 +4,7 @@ import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
 import { Button } from '../button/button';
 import { useDisabled } from '../core/disabled-context';
+import { FieldMessage } from '../core/field-message/field-message';
 import { useFocusAfterRemoval } from '../core/focus';
 import { fill } from '../core/locale';
 import { useFormValue } from '../core/use-controlled';
@@ -177,6 +178,7 @@ export function ImageField({
   };
 
   const linkedButton = React.useId();
+  const messageId = React.useId();
   const chooserText = current ? strings.imageReplace : strings.imageChoose;
   const previewAlt = alt ?? (file ? file.name : strings.imagePreview);
   return (
@@ -294,7 +296,8 @@ export function ImageField({
               }}
             />
           )}
-          <output data-slot="image-field-message">{error || (busy ? strings.loading : '')}</output>
+          <output data-slot="image-field-message">{busy ? strings.loading : ''}</output>
+          <FieldMessage id={messageId} text={error} obstacle={error} />
         </Dialog>
       )}
     </div>
