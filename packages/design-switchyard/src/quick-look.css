@@ -2,7 +2,30 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The dialog is the sheet already. Only its picture or text scrolls, above a line with the buttons. */
     [data-slot='quick-look'] {
+      gap: 0;
+    }
+
+    [data-slot='quick-look-preview'] {
+      padding-block-end: 16px;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-sm);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='quick-look-bar'] {
+      gap: 4px;
+      padding-block-start: 12px;
+      border-block-start: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='quick-look-actions'] {
+      gap: 8px;
     }
   }
 }
