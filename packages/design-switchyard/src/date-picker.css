@@ -1,0 +1,54 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='date-picker-body'] {
+      gap: 16px;
+    }
+
+    [data-slot='date-picker-main'] {
+      gap: 16px;
+
+      /* The calendar says how wide it is, and the time below it follows. */
+      > [data-slot='field'] {
+        grid-template-columns: auto minmax(0, 1fr);
+        inline-size: 0;
+        min-inline-size: 100%;
+      }
+    }
+
+    /* A column of its own, with a brand line at the one that is on. */
+    [data-slot='date-picker-presets'] {
+      gap: 2px;
+      align-self: stretch;
+      min-inline-size: 128px;
+      max-inline-size: 200px;
+      padding-inline-end: 14px;
+      border-inline-end: 1px solid var(--ui-color-separator);
+
+      > [data-slot='button'][aria-pressed='true'] {
+        --_face: var(--ui-color-selected);
+
+        box-shadow: inset 2px 0 0 var(--ui-color-brand);
+
+        &:dir(rtl) {
+          box-shadow: inset -2px 0 0 var(--ui-color-brand);
+        }
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+      }
+
+      [data-slot='drawer'] & {
+        gap: 8px;
+        max-inline-size: none;
+        padding: 0 0 16px;
+        border-inline-end: 0;
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+    }
+  }
+}

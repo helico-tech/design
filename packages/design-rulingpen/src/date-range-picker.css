@@ -1,0 +1,12 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='date-range-picker-separator'] {
+      padding-inline: 6px;
+      color: var(--ui-color-text-secondary);
+
+      [data-slot='field-frame'][data-disabled] & {
+        color: inherit;
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>The main engine with its pipes</title>
+  <rect width="1600" height="900" fill="#26343d"/>
+  <path d="M0 740h1600v160H0z" fill="#3d4d55"/><path d="M0 740h1600v16H0z" fill="#576a73"/>
+  <path d="M0 130h1600M0 200h540q60 0 60 60v130" fill="none" stroke="#c9643f" stroke-width="36"/>
+  <path d="M1600 210h-380q-60 0-60 60v120" fill="none" stroke="#7ea9af" stroke-width="36"/>
+  <path d="M260 440h1080v300H260z" fill="#5f9485"/><path d="M260 440h1080v44H260z" fill="#7bb0a0"/>
+  <g fill="#d9dfdc"><path d="M330 350h120v90H330zM530 350h120v90H530zM730 350h120v90H730zM930 350h120v90H930zM1130 350h120v90h-120z"/></g>
+  <g fill="#3f6b60"><path d="M340 540h110v130H340zM530 540h110v130H530zM720 540h110v130H720zM910 540h110v130H910z"/></g>
+  <circle cx="1210" cy="610" r="86" fill="#26343d"/><circle cx="1210" cy="610" r="60" fill="#f4efe6"/><path d="M1210 610l34-38" stroke="#c9643f" stroke-width="12"/>
+  <circle cx="160" cy="330" r="56" fill="none" stroke="#e8a33d" stroke-width="20"/><path d="M160 274v112M104 330h112M160 386v354" stroke="#e8a33d" stroke-width="14"/>
+</svg>

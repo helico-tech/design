@@ -1,0 +1,68 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='color-field'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-inline-size: 0;
+    }
+
+    /* The sample ends where the words begin: as far from the edge. */
+    [data-slot='color-field'] [data-slot='input-group-addon'] {
+      margin-inline-end: -7px;
+    }
+
+    /* A sample of the ink, on hatch when it can be seen through. */
+    [data-slot='color-field-swatch'] {
+      display: block;
+      flex: none;
+      inline-size: 14px;
+      block-size: 14px;
+      border: 1px solid var(--ui-color-border-control);
+      background: linear-gradient(var(--ui-swatch-color, transparent) 0 0), var(--rp-hatch), var(--rp-ground);
+      color: var(--ui-color-border-control);
+      forced-color-adjust: none;
+
+      /* No colour, or none that anybody can read: crossed out, as every empty field. */
+      &[data-empty] {
+        background:
+          linear-gradient(
+            to top right,
+            transparent calc(50% - 0.7px),
+            currentColor calc(50% - 0.5px) calc(50% + 0.5px),
+            transparent calc(50% + 0.7px)
+          ),
+          linear-gradient(
+            to bottom right,
+            transparent calc(50% - 0.7px),
+            currentColor calc(50% - 0.5px) calc(50% + 0.5px),
+            transparent calc(50% + 0.7px)
+          ),
+          var(--rp-ground);
+      }
+
+      [data-slot='color-field'][data-open] & {
+        outline: 2px solid var(--ui-color-border-control);
+        outline-offset: 1px;
+      }
+
+      [data-slot='icon-button'][data-disabled] & {
+        border-color: var(--rp-line-off);
+        color: var(--rp-line-off);
+        opacity: 0.5;
+      }
+
+      @media (forced-colors: active) {
+        --rp-ground: Canvas;
+        --ui-color-border-control: CanvasText;
+      }
+    }
+
+    [data-slot='color-field-error'] {
+      margin-block-start: 9px;
+      padding-inline-start: 13px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+  }
+}

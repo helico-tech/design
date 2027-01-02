@@ -1,0 +1,148 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Cards as stones. The buttons lie above them at the end, and the place in the row is a line of pebbles. */
+    [data-slot='carousel'] {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-inline-size: 0;
+    }
+
+    [data-slot='carousel-controls'] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+
+      [data-slot='carousel'][data-controls='dots'] > & {
+        justify-content: center;
+      }
+
+      [data-slot='carousel'][data-controls='both'] > & {
+        justify-content: flex-start;
+      }
+    }
+
+    [data-slot='carousel-dots'] {
+      display: flex;
+      flex-wrap: wrap;
+
+      [data-slot='carousel'][data-controls='both'] > * > & {
+        margin-inline-start: auto;
+      }
+
+      > [data-slot='button'] {
+        justify-content: center;
+        min-inline-size: var(--ui-target-size);
+        block-size: var(--ui-target-size);
+        padding: 0 2px;
+      }
+    }
+
+    /* The open one is a long pebble, so that its place is seen without its colour. */
+    [data-slot='carousel-dot'] {
+      display: block;
+      inline-size: 8px;
+      block-size: 8px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--ui-color-border-control);
+      color: transparent;
+      font-size: 0;
+      transition: inline-size var(--ui-duration-base) var(--pb-ease-spring);
+
+      &[data-current] {
+        inline-size: 28px;
+        background: var(--ui-color-accent);
+      }
+
+      [data-disabled] & {
+        background: var(--ui-color-text-disabled);
+      }
+
+      @media (forced-colors: active) {
+        background: GrayText;
+        forced-color-adjust: none;
+
+        &[data-current] {
+          background: CanvasText;
+        }
+      }
+    }
+
+    [data-slot='carousel-viewport'] {
+      /* The cards lie 4 px apart, and begin where the line above them begins. */
+      margin-inline: -2px;
+      border-radius: 22px;
+      outline: none;
+      scrollbar-width: none;
+
+      [data-slot='carousel'][data-controls='none'] > & {
+        scrollbar-width: thin;
+      }
+
+      /* Where there is more, the last stone goes under. */
+      &[data-overflow-start] {
+        --_from: 20px;
+      }
+
+      &[data-overflow-end] {
+        --_to: 20px;
+      }
+
+      &:is([data-overflow-start], [data-overflow-end]) {
+        mask: linear-gradient(to right, transparent, black var(--_from, 0px) calc(100% - var(--_to, 0px)), transparent);
+
+        &:dir(rtl) {
+          mask: linear-gradient(
+            to left,
+            transparent,
+            black var(--_from, 0px) calc(100% - var(--_to, 0px)),
+            transparent
+          );
+        }
+
+        [data-orientation='vertical'] > & {
+          mask: linear-gradient(
+            to bottom,
+            transparent,
+            black var(--_from, 0px) calc(100% - var(--_to, 0px)),
+            transparent
+          );
+        }
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+    }
+
+    [data-slot='carousel-item'] {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      block-size: 100%;
+      margin-inline: 2px;
+      padding: var(--pb-stone-pad);
+      border-radius: 20px;
+      background: var(--ui-color-surface);
+
+      [data-slot='carousel'][data-orientation='vertical'] & {
+        block-size: calc(100% - 4px);
+      }
+
+      [data-slot='carousel'][data-disabled] & {
+        opacity: 0.5;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+}

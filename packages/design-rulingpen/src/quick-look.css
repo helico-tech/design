@@ -1,0 +1,28 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='quick-look'] {
+      gap: 10px;
+    }
+
+    /* A sheet on the sheet. What is late or did not come stands in the middle of it. */
+    [data-slot='quick-look-preview'] {
+      padding: 14px 16px;
+      border: 1px solid var(--rp-line-field);
+      background: var(--ui-color-surface);
+      scrollbar-width: thin;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='quick-look-bar'] {
+      gap: 2px;
+    }
+
+    [data-slot='quick-look-actions'] {
+      gap: 8px;
+    }
+  }
+}

@@ -1,0 +1,79 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A drawing on a pebble. Each kind has a tint of its own, and never the green of what people can press. */
+    [data-slot='file-icon'] {
+      --_stone: 32px;
+      --_tint: var(--ui-color-gray-muted);
+      --_ink: var(--ui-color-gray-text);
+
+      display: inline-flex;
+      flex: none;
+      inline-size: var(--_stone);
+      block-size: var(--_stone);
+      border-radius: calc(var(--_stone) * 0.3);
+      background: var(--_tint);
+      color: var(--_ink);
+      padding: calc(var(--_stone) * 0.19);
+
+      &[data-size='xs'] {
+        --_stone: 20px;
+      }
+
+      &[data-size='sm'] {
+        --_stone: 24px;
+      }
+
+      &[data-size='lg'] {
+        --_stone: 48px;
+      }
+
+      &[data-size='xl'] {
+        --_stone: 72px;
+      }
+
+      /* Things in it: a round stone. */
+      &[data-kind='folder'] {
+        --_tint: var(--ui-color-brand-tint);
+        --_ink: var(--ui-color-brand-text);
+
+        border-radius: 50%;
+      }
+
+      &[data-kind='picture'] {
+        --_tint: var(--ui-color-teal-muted);
+        --_ink: var(--ui-color-teal-text);
+      }
+
+      &:is([data-kind='sound'], [data-kind='video']) {
+        --_tint: var(--ui-color-pink-muted);
+        --_ink: var(--ui-color-pink-text);
+      }
+
+      &[data-kind='text'] {
+        --_tint: var(--ui-color-blue-muted);
+        --_ink: var(--ui-color-blue-text);
+      }
+
+      &:is([data-kind='table'], [data-kind='code']) {
+        --_tint: var(--ui-color-purple-muted);
+        --_ink: var(--ui-color-purple-text);
+      }
+
+      &[data-kind='slides'] {
+        --_tint: var(--ui-color-orange-muted);
+        --_ink: var(--ui-color-orange-text);
+      }
+
+      &[data-kind='archive'] {
+        --_tint: var(--ui-color-yellow-muted);
+        --_ink: var(--ui-color-yellow-text);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+}

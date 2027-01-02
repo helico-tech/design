@@ -13,6 +13,7 @@ export interface SourceModule {
   imports: string[];
   /** Packages from npm that it needs, without a path inside them. */
   packages: string[];
+  slots: string[];
 }
 
 const read = (file: string): string => readFileSync(file, 'utf8');
@@ -68,7 +69,9 @@ export function readModule(file: string): SourceModule {
   for (const [, names = ''] of [...code.matchAll(uiImport)].map(([, , found]) => ['', found])) {
     for (const name of listed(names)) imports.add(ownerOf(bareName(name), file));
   }
-  for (const [, specifier = ''] of code.replaceAll(uiImport, '').matchAll(/\b(?:from|import)\s*\(?\s*'([^']+)'/g)) {
+  for (const [, specifier = ''] of code
+    .replaceAll(uiImport, '')
+    .matchAll(/(?<!['\w])(?:from|import)\s*\(?\s*'([^']+)'/g)) {
     if (specifier.startsWith('.')) imports.add(resolveRelative(file, specifier));
     else if (specifier.startsWith(uiName)) {
       throw new Error(
@@ -76,7 +79,15 @@ export function readModule(file: string): SourceModule {
       );
     } else packages.add(packageOf(specifier));
   }
-  return { file, imports: [...imports], packages: [...packages] };
+  // Only literal JSX attributes and object properties, not selectors or computed slot names.
+  const slots = new Set<string>();
+  for (const pattern of [
+    /\sdata-slot\s*=\s*(?:["']([\w-]+)["']|\{\s*["'`]([\w-]+)["'`](?:\s+satisfies\b[^}]+)?\s*\})/g,
+    /["']data-slot["']\s*:\s*["']([\w-]+)["']\s*(?=[,}])/g,
+  ]) {
+    for (const [, direct, wrapped] of code.matchAll(pattern)) slots.add((direct ?? wrapped)!);
+  }
+  return { file, imports: [...imports], packages: [...packages], slots: [...slots] };
 }
 
 /** Everything that the entry files need, themselves included. */

@@ -1,0 +1,11 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* The button in it has the looks. */
+    [data-slot='file-button'] {
+      position: relative;
+      display: inline-flex;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+  }
+}

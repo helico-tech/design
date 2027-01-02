@@ -1055,6 +1055,21 @@
       "$description": "The mark of a warning. The line colour of yellow fades on a chip and on a selected row.",
       "$value": { "colorSpace": "oklch", "components": [0.69, 0.139, 84], "alpha": 1 }
     },
+    "black": {
+      "$type": "color",
+      "$description": "Lies on pictures and colours of people, so it is the same in light and dark.",
+      "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 1 }
+    },
+    "picture": {
+      "$type": "color",
+      "$description": "Below a picture that lets the page through: both black and white drawings can be seen on it.",
+      "$value": { "colorSpace": "oklch", "components": [0.46, 0.006, 290], "alpha": 1 }
+    },
+    "hue": {
+      "$type": "color",
+      "$description": "Where the line of all hues begins and ends. The browser makes the rest.",
+      "$value": { "colorSpace": "srgb", "components": [1, 0, 0], "alpha": 1 }
+    },
     "knob": {
       "$type": "color",
       "$description": "The part that moves in a switch and a slider. Not on-accent, which turns dark on a yellow accent.",

@@ -1,0 +1,45 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* The days, and beside them the times of one of them. */
+    [data-slot='slot-picker'] {
+      gap: 20px 24px;
+    }
+
+    [data-slot='slot-picker-times'] {
+      gap: 12px;
+      font-variant-numeric: tabular-nums;
+
+      > [data-slot='button'] {
+        align-self: start;
+      }
+    }
+
+    /* What people chose elsewhere stays in sight. */
+    [data-slot='slot-picker-chosen'] {
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: var(--ui-color-accent-tint);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      [data-slot='slot-picker'][data-disabled] & {
+        background: var(--ui-color-selected);
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='slot-picker-chosen'] {
+        border: 1px solid Highlight;
+
+        [data-slot='slot-picker'][data-disabled] & {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+    }
+  }
+}

@@ -55,8 +55,15 @@ export function NavRail({
     return () => {
       observer.disconnect();
       scope.style.removeProperty('--ui-nav-rail-clearance');
+      scope.removeAttribute('data-rail');
     };
   }, [phone, rail, scope]);
+  // For `structure.css`. A `:has()` there would ask the whole page again for everything that changes in it. After each
+  // render, because another page of the app can have a shell.
+  React.useLayoutEffect(() => {
+    if (!phone || !scope) return;
+    scope.setAttribute('data-rail', scope.querySelector('[data-slot="app-shell-main"]') ? 'shell' : 'page');
+  });
   const [active, setActive] = useControlled(value, defaultValue, (next) => {
     if (next !== undefined) onValueChange?.(next);
   });

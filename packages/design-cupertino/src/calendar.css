@@ -1,0 +1,300 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled calendar-cell disabled: the day in it shows it */
+
+    /* The small month of a Mac: round days close to each other, and a soft band for what lies between two of them. */
+    [data-slot='calendar'] {
+      gap: 14px 20px;
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* Words stay readable. What people would press is grey. */
+      &[data-disabled] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='calendar-month'] {
+      gap: 4px;
+    }
+
+    [data-slot='calendar-header'] {
+      > [data-slot='button'] {
+        font-size: var(--ui-text-ui-md);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-md);
+      }
+    }
+
+    [data-slot='calendar-grid'] {
+      font-variant-numeric: tabular-nums;
+
+      /* The days stand a little apart, or their names touch each other. */
+      @media not (pointer: coarse) {
+        inline-size: 196px;
+
+        &:has([data-slot='calendar-week']) {
+          inline-size: 224px;
+        }
+      }
+    }
+
+    [data-slot='calendar-weekday'] {
+      padding: 2px 0 4px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    [data-slot='calendar-week'] {
+      padding: 0;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    /* The band goes from one edge of its place to the other, so that two of them join. It ends around the first and last day. */
+    [data-slot='calendar-cell'] {
+      --_band: var(--ui-color-hover);
+
+      position: relative;
+      padding: 0;
+
+      &:has(> [data-selected]) {
+        --_band: var(--ui-color-selection-range);
+      }
+
+      &[data-range]::before {
+        position: absolute;
+        inset: 1px 0;
+        background: var(--_band);
+        content: '';
+      }
+
+      &:is([data-range='start'], [data-range='only'])::before {
+        inset-inline-start: 1px;
+        border-start-start-radius: 999px;
+        border-end-start-radius: 999px;
+      }
+
+      &:is([data-range='end'], [data-range='only'])::before {
+        inset-inline-end: 1px;
+        border-start-end-radius: 999px;
+        border-end-end-radius: 999px;
+      }
+
+      @media (forced-colors: active) {
+        /* Thin dashes while people still choose, and lines around what is chosen. */
+        &[data-range]::before {
+          border: 1px dashed Highlight;
+          border-inline-width: 0;
+        }
+
+        &[data-range]:has(> [data-selected])::before {
+          border-block: 2px solid Highlight;
+        }
+
+        &:is([data-range='start'], [data-range='only'])::before {
+          border-inline-start-width: 1px;
+        }
+
+        &:is([data-range='end'], [data-range='only'])::before {
+          border-inline-end-width: 1px;
+        }
+      }
+    }
+
+    [data-slot='calendar-day'] {
+      --_face: none;
+      --_ring: transparent;
+      --_round: 999px;
+
+      z-index: 0;
+      border-radius: var(--_round);
+      color: inherit;
+      outline: none;
+      cursor: default;
+
+      /* A month or a year is a word, and stands on a tile. */
+      [data-slot='calendar-grid']:not([data-unit='day']) & {
+        --_round: var(--ui-radius-lg);
+
+        &::before {
+          inset-inline: 1px;
+          aspect-ratio: auto;
+        }
+      }
+
+      /* Round, also where its place is wider than it is high: as wide as high, and the day puts it in the middle. */
+      &::before {
+        position: absolute;
+        inset-block: 1px;
+        z-index: -1;
+        aspect-ratio: 1;
+        border: 1px solid var(--_ring);
+        border-radius: var(--_round);
+        background: var(--_face);
+        background-origin: border-box;
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+      }
+
+      &[data-today] {
+        --_ring: var(--ui-color-accent-text);
+
+        color: var(--ui-color-accent-text);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* First the pair: a day that is chosen and not in the middle of a range. */
+      &[data-selected]:not([data-range='middle'] > *) {
+        --_face: linear-gradient(var(--cup-accent-from), var(--cup-accent-to));
+
+        color: var(--cup-accent-face-text);
+
+        &:is(:active, [data-look='active']) {
+          --_face: linear-gradient(var(--cup-accent-press-from), var(--cup-accent-press-to));
+
+          color: var(--cup-accent-face-press-text);
+        }
+
+        /* Today keeps its ring, inside the colour. */
+        [data-unit='day'] &[data-today]::after {
+          position: absolute;
+          inset-block: 3px;
+          aspect-ratio: 1;
+          border: 1px solid currentColor;
+          border-radius: var(--_round);
+          content: '';
+          pointer-events: none;
+        }
+
+        [data-slot='calendar-grid']:not([data-unit='day']) &[data-today]::after {
+          position: absolute;
+          inset: 3px;
+          border: 1px solid currentColor;
+          border-radius: calc(var(--_round) - 2px);
+          content: '';
+          pointer-events: none;
+        }
+      }
+
+      /* While people still choose the last day. */
+      :is([data-range='start'], [data-range='end'], [data-range='only']) > &:not([data-selected]) {
+        --_ring: var(--ui-color-accent);
+      }
+
+      &[data-disabled] {
+        --_face: none;
+
+        color: var(--ui-color-text-disabled);
+
+        &[data-today] {
+          --_ring: var(--ui-color-text-disabled);
+        }
+
+        &[data-selected]:not([data-range='middle'] > *) {
+          --_face: var(--ui-color-selection-unfocused);
+
+          color: var(--ui-color-text-secondary);
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+
+        &::before {
+          outline: 3px solid var(--ui-color-focus);
+        }
+      }
+
+      /* Below 16 px nothing zooms in here, but a finger hides a small number. */
+      @media (pointer: coarse) {
+        font-size: var(--ui-text-ui-lg);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        color: CanvasText;
+
+        &:is(:hover, [data-look='hover']) {
+          --_face: none;
+          --_ring: Highlight;
+        }
+
+        &[data-today] {
+          --_ring: CanvasText;
+
+          color: CanvasText;
+          text-decoration: underline;
+        }
+
+        &[data-selected]:not([data-range='middle'] > *) {
+          --_face: Highlight;
+
+          color: HighlightText;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+          text-decoration: line-through;
+
+          &[data-selected]:not([data-range='middle'] > *) {
+            --_face: Canvas;
+            --_ring: GrayText;
+
+            color: GrayText;
+          }
+        }
+
+        &:is(:focus-visible, [data-look='focus'])::before {
+          outline-color: CanvasText;
+        }
+      }
+    }
+
+    /* Without the keyboard the accent is the face of a plain button, and nobody would see what is chosen. */
+    :scope[data-window='inactive'] [data-slot='calendar-day'][data-selected]:not([data-range='middle'] > *) {
+      --_face: var(--ui-color-selection-unfocused);
+
+      color: var(--ui-color-on-selection-unfocused);
+    }
+
+    /* @unstyled calendar-mark hover: it says the same */
+    [data-slot='calendar-mark'] {
+      inline-size: 4px;
+      block-size: 4px;
+      border-radius: 50%;
+      background: var(--ui-color-orange-line);
+
+      [data-selected] > & {
+        background: currentColor;
+      }
+
+      [data-range='middle'] > * > & {
+        background: var(--ui-color-orange-line);
+      }
+
+      [data-disabled] > & {
+        background: currentColor;
+      }
+
+      @media (forced-colors: active) {
+        background: currentColor;
+      }
+    }
+  }
+}

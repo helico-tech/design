@@ -1,0 +1,179 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    [data-slot='image-cropper'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    [data-slot='crop-stage'] {
+      overflow: clip;
+      min-block-size: 24px;
+      outline: 1px solid var(--ui-color-border-control);
+      background: var(--ui-color-sunken);
+
+      [data-slot='image-cropper'][data-loading] > & {
+        min-block-size: 120px;
+        outline: 1px dashed var(--rp-line-off);
+      }
+
+      /* No picture came: the empty field, crossed out in red. */
+      [data-slot='image-cropper'][data-invalid] > & {
+        --_cross: var(--rp-pencil);
+
+        min-block-size: 120px;
+        outline: var(--rp-line-strong) solid var(--_cross);
+        background:
+          linear-gradient(
+            to top right,
+            transparent calc(50% - 0.6px),
+            var(--_cross) calc(50% - 0.4px) calc(50% + 0.4px),
+            transparent calc(50% + 0.6px)
+          ),
+          linear-gradient(
+            to bottom right,
+            transparent calc(50% - 0.6px),
+            var(--_cross) calc(50% - 0.4px) calc(50% + 0.4px),
+            transparent calc(50% + 0.6px)
+          );
+      }
+    }
+
+    /* What is cut away lies under tracing paper. Ink between two lines of paper is seen on light and on dark. */
+    [data-slot='crop-frame'] {
+      --_ink: var(--ui-color-border-control);
+      --_paper: var(--rp-ground);
+      --_ring: 0 0 0 0 transparent;
+
+      border: 2px solid var(--_ink);
+      outline: none;
+      box-shadow:
+        inset 0 0 0 1px var(--_paper),
+        var(--_ring),
+        0 0 0 1px var(--_paper),
+        0 0 0 9999px var(--ui-color-scrim);
+      cursor: move;
+
+      /* The middle of a square and of a circle has a mark, as on every drawing. */
+      [data-slot='image-cropper']:is([data-shape='square'], [data-shape='circle']) &::after {
+        position: absolute;
+        inset: calc(50% - 7.5px);
+        background:
+          linear-gradient(var(--_ink) 0 0) 50% / 13px 1px no-repeat,
+          linear-gradient(var(--_ink) 0 0) 50% / 1px 13px no-repeat,
+          linear-gradient(var(--_paper) 0 0) 50% / 15px 3px no-repeat,
+          linear-gradient(var(--_paper) 0 0) 50% / 3px 15px no-repeat;
+        content: '';
+        pointer-events: none;
+      }
+
+      [data-slot='image-cropper'][data-shape='circle'] & {
+        border-radius: 50%;
+      }
+
+      /* While it moves, lines at each third help to place it. */
+      [data-slot='image-cropper'][data-dragging] &::before {
+        --_third:
+          transparent calc(100% / 3 - 1px), var(--_ink) 0 calc(100% / 3), var(--_paper) 0 calc(100% / 3 + 1px),
+          transparent 0 calc(200% / 3 - 1px), var(--_ink) 0 calc(200% / 3), var(--_paper) 0 calc(200% / 3 + 1px),
+          transparent 0;
+
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--_third)), linear-gradient(var(--_third));
+        content: '';
+        pointer-events: none;
+      }
+
+      /* Inside, because the picture ends where the frame can end. */
+      &:is(:focus-visible, [data-look='focus']) {
+        --_ring: inset 0 0 0 2px var(--_paper), inset 0 0 0 4px var(--ui-color-focus), inset 0 0 0 5px var(--_paper);
+      }
+    }
+
+    /* The corner that is hatched, as the one of a panel that people can make larger. A finger gets more room than is drawn. */
+    [data-slot='crop-resize'] {
+      --_face: var(--rp-ground);
+
+      background: none;
+      border: 0;
+      color: var(--ui-color-border-control);
+      cursor: nwse-resize;
+      outline: none;
+
+      &::before {
+        position: absolute;
+        box-sizing: border-box;
+        inset-block-end: 0;
+        inset-inline-end: 0;
+        inline-size: 24px;
+        block-size: 24px;
+        border: 1px solid;
+        outline: 1px solid var(--rp-ground);
+        background: var(--_face);
+        content: '';
+      }
+
+      &::after {
+        position: absolute;
+        inset-block-end: 4px;
+        inset-inline-end: 4px;
+        inline-size: 16px;
+        block-size: 16px;
+        background: var(--rp-hatch-dense);
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: linear-gradient(var(--ui-color-active) 0 0) var(--rp-ground);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        --_face: var(--ui-color-focus);
+
+        color: var(--rp-ground);
+
+        &::before {
+          outline: 2px solid var(--rp-ground);
+          outline-offset: -4px;
+        }
+      }
+    }
+
+    [data-slot='crop-message'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-slot='image-cropper'][data-invalid] > & {
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='crop-controls'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+
+      > [data-slot='button'] {
+        justify-self: end;
+      }
+    }
+
+    [data-slot='crop-numbers'] {
+      gap: 8px;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='crop-frame'] {
+        --rp-ground: Canvas;
+        --ui-color-border-control: CanvasText;
+        --ui-color-focus: Highlight;
+
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

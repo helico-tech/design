@@ -1,0 +1,17 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* One box for two dates, with a quiet dash between them. */
+    [data-slot='date-range-picker-fields'] {
+      padding-inline: calc(var(--_inset) - 2px);
+    }
+
+    [data-slot='date-range-picker-separator'] {
+      padding-inline: 4px;
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] & {
+        color: inherit;
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* The quick choices are quiet words, with a hair between them and the calendar. */
+    [data-slot='date-picker-body'] {
+      gap: 12px;
+    }
+
+    [data-slot='date-picker-presets'] {
+      gap: 1px;
+      align-self: stretch;
+      min-inline-size: 128px;
+      padding-inline-end: 11px;
+      border-inline-end: 1px solid var(--ui-color-separator);
+
+      /* The choice that the value is now. */
+      > [data-slot='button'][aria-pressed='true']:not([data-disabled]) {
+        background: var(--lb-fill-active);
+        color: var(--ui-color-text);
+
+        @media (forced-colors: active) {
+          border-color: Highlight;
+        }
+      }
+
+      [data-slot='drawer'] & {
+        inline-size: 100%;
+        padding: 0;
+        border: 0;
+        gap: 4px;
+      }
+    }
+
+    [data-slot='date-picker-main'] {
+      gap: 12px;
+
+      /* On the smallest phones the days give way, not the edge of the drawer. */
+      [data-slot='drawer'] & {
+        max-inline-size: 100%;
+      }
+
+      > [data-slot='field'] {
+        padding-block-start: 12px;
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='color-field'] {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-inline-size: 0;
+    }
+
+    /* The colour well of a Mac, in the end of the field. */
+    [data-slot='color-field-swatch'] {
+      flex: none;
+      inline-size: 22px;
+      block-size: 12px;
+      margin-inline: -4px;
+      border-radius: 3px;
+      background:
+        linear-gradient(var(--ui-swatch-color, transparent) 0 0),
+        repeating-conic-gradient(var(--ui-color-gray-muted) 0 25%, var(--ui-color-surface) 0 50%) 0 0 / 8px 8px;
+      box-shadow: 0 0 0 0.5px var(--ui-color-border-control);
+
+      [data-size='sm'] & {
+        block-size: 10px;
+      }
+
+      [data-size='xs'] & {
+        inline-size: 18px;
+        block-size: 8px;
+        margin-inline: -2px;
+        border-radius: 2px;
+      }
+
+      /* No colour is not white. */
+      &[data-empty] {
+        background: linear-gradient(
+          to top right,
+          transparent calc(50% - 0.75px),
+          currentColor calc(50% - 0.75px) calc(50% + 0.75px),
+          transparent calc(50% + 0.75px)
+        );
+      }
+
+      [data-slot='color-field'][data-open] & {
+        box-shadow:
+          0 0 0 0.5px var(--ui-color-border-control),
+          0 0 0 2px var(--ui-color-accent);
+      }
+
+      [data-disabled] > * > & {
+        opacity: 0.4;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        outline: 1px solid CanvasText;
+
+        &[data-empty] {
+          color: CanvasText;
+        }
+
+        [data-slot='color-field'][data-open] & {
+          outline: 3px solid Highlight;
+        }
+      }
+    }
+
+    [data-slot='color-field-error'] {
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+  }
+}

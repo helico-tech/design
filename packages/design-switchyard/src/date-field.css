@@ -1,0 +1,75 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* Each part is a stop of its own. The one where people are has a tint and a line under it. */
+    [data-slot='date-field-part'] {
+      /* With the sign beside it 24 px, so that nobody presses the month for the day. */
+      min-inline-size: 20px;
+      /* As high as its words, so that the line of the field stays where it is. */
+      padding-block: 0;
+      padding-inline: 2px;
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+      color: inherit;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      line-height: inherit;
+      text-transform: none;
+
+      /* All of a part is chosen when it has the focus: the next key writes over it. */
+      &:is(:focus, [data-look='focus']) {
+        --ui-color-text-placeholder: currentColor;
+
+        background: var(--ui-color-accent-tint);
+        box-shadow: inset 0 -2px 0 var(--ui-color-accent);
+        color: var(--ui-color-accent-text);
+        caret-color: transparent;
+
+        &::selection {
+          background: transparent;
+          color: inherit;
+        }
+      }
+
+      &:read-only:is(:focus, [data-look='focus']) {
+        --ui-color-text-placeholder: currentColor;
+
+        background: var(--ui-color-selection-unfocused);
+        color: var(--ui-color-on-selection-unfocused);
+        box-shadow: none;
+      }
+
+      &:disabled {
+        --ui-color-text-placeholder: currentColor;
+
+        opacity: 1;
+        -webkit-text-fill-color: currentColor;
+      }
+
+      @media (forced-colors: active) {
+        &:is(:focus, [data-look='focus']) {
+          forced-color-adjust: none;
+          background: Highlight;
+          box-shadow: none;
+          color: HighlightText;
+        }
+      }
+    }
+
+    [data-slot='date-field-literal'] {
+      min-inline-size: 4px;
+      text-align: center;
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] & {
+        color: inherit;
+      }
+    }
+
+    /* The words start where those of a text field start. */
+    [data-slot='field-frame'] > [data-slot='date-field-parts'] {
+      padding-inline: calc(var(--_inset) - 2px);
+    }
+  }
+}

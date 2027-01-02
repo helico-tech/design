@@ -1,5 +1,11 @@
 import {
+  Attachment,
   Avatar,
+  Carousel,
+  CarouselItem,
+  ColorField,
+  ColorPicker,
+  CompareSlider,
   BarList,
   Checkbox,
   CheckboxGroup,
@@ -7,7 +13,12 @@ import {
   type DesignDefinition,
   DescriptionList,
   DesignProvider,
+  Dropzone,
+  FileButton,
+  FileIcon,
   FormattedNumber,
+  ImageCropper,
+  ImageField,
   Meter,
   NumberField,
   Progress,
@@ -21,17 +32,21 @@ import {
   Stat,
   StatGroup,
   StatusGrid,
+  SwatchPicker,
   Switch,
   Table,
   TextArea,
 } from '@helico-tech/ui';
 import { Panel, PanelGrid } from '@helico-tech/ui/board';
 import { BarChart, FunnelChart, Heatmap, PieChart, TimeSeriesChart } from '@helico-tech/ui/chart';
+import { Calendar, DateField, RecurrenceEditor, TimeRangePicker } from '@helico-tech/ui/date';
 import * as React from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
+import { harbourBefore, harbourAfter, paints } from '../../apps/showcase/src/data/file-demo';
 import { packagedDesigns } from '../support/designs';
+import { dates } from '../support/date-parts';
 import { fields } from '../support/field-parts';
 import { reading } from '../support/new-parts';
 import { renderIn, settle, settleSize } from '../support/render';
@@ -154,6 +169,25 @@ function placesIn(container: Element): string[] {
   });
 }
 
+const fileControls = (
+  <div style={{ width: 400 }}>
+    <FileIcon name="harbour.png" />
+    <FileButton name="document" accept=".txt" />
+    <Dropzone />
+    <Attachment name="night-ferry.txt" status="uploading" progress={34} />
+    <SwatchPicker aria-label="Paint" colors={paints} defaultValue={paints[0].value} />
+    <ColorPicker defaultValue={paints[1].value} />
+    <ColorField defaultValue={paints[2].value} />
+    <CompareSlider before={harbourBefore} after={harbourAfter} defaultValue={20} />
+    <Carousel label="Quays" itemsPerView={2}>
+      <CarouselItem>North</CarouselItem>
+      <CarouselItem>South</CarouselItem>
+      <CarouselItem>East</CarouselItem>
+    </Carousel>
+    <ImageCropper src={harbourBefore.src} onCrop={() => undefined} />
+    <ImageField defaultValue={harbourAfter.src} />
+  </div>
+);
 const added: HTMLElement[] = [];
 afterEach(() => {
   for (const element of added.splice(0)) element.remove();
@@ -193,6 +227,35 @@ test.each(packagedDesigns)('looks the same after a server and a strict content p
   root.unmount();
 });
 
+test.each(packagedDesigns)(
+  'file controls look the same after a server and strict content policy in $id',
+  async (design) => {
+    const screen = await renderIn(design, fileControls);
+    await expect.poll(() => screen.container.querySelector('[data-slot="crop-frame"]')).not.toBeNull();
+    await settleSize();
+    const wanted = placesIn(screen.container);
+    await screen.unmount();
+
+    const container = document.createElement('div');
+    document.body.prepend(container);
+    added.push(container);
+    container.innerHTML = renderToString(page(design, fileControls));
+    expect(container.querySelector('script')).toBeNull();
+    expect(container.querySelector('input[type="file"]')?.getAttribute('accept')).toBe('.txt');
+    for (const element of container.querySelectorAll('[style]')) element.removeAttribute('style');
+    container.querySelector<HTMLElement>('[data-slot="design-root"] > div, [data-design] > div')!.style.width = '400px';
+    const root = hydrateRoot(container, page(design, fileControls));
+    try {
+      await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);
+      const swatch = container.querySelector<HTMLElement>('[data-slot="swatch-color"]')!;
+      expect(swatch.style.getPropertyValue('--ui-swatch-color')).toBe(paints[0].value);
+      for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
+    } finally {
+      root.unmount();
+    }
+  },
+);
+
 test.each(packagedDesigns)('fields look the same after a server and a strict content policy in $id', async (design) => {
   const parts = <div style={{ width: 400 }}>{fields}</div>;
   const screen = await renderIn(design, parts);
@@ -210,6 +273,49 @@ test.each(packagedDesigns)('fields look the same after a server and a strict con
   container.querySelector<HTMLElement>('[data-slot="design-root"] > div, [data-design] > div')!.style.width = '400px';
   for (const input of container.querySelectorAll('input[aria-hidden="true"]'))
     expect(getComputedStyle(input).clipPath).toBe('inset(50%)');
+
+  const root = hydrateRoot(container, page(design, parts));
+  await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);
+  for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
+  root.unmount();
+});
+
+test('a server never looks at its clock for a date', () => {
+  const spy = vi.spyOn(Date, 'now');
+  const readers: string[] = [];
+  spy.mockImplementation(() => {
+    readers.push(new Error('clock').stack ?? '');
+    return 0;
+  });
+  renderToString(
+    page(
+      packagedDesigns[0]!,
+      <>
+        <Calendar aria-label="Day" />
+        <DateField aria-label="Day" />
+        <TimeRangePicker />
+        <RecurrenceEditor aria-label="Repeat" start="2026-03-31" defaultValue="FREQ=DAILY" />
+      </>,
+    ),
+  );
+  spy.mockRestore();
+  expect(readers.filter((stack) => stack.includes('use-now'))).toEqual([]);
+});
+
+test.each(packagedDesigns)('dates look the same after a server and a strict content policy in $id', async (design) => {
+  const parts = <div style={{ width: 400 }}>{dates}</div>;
+  const screen = await renderIn(design, parts);
+  await settleSize();
+  const wanted = placesIn(screen.container);
+  await screen.unmount();
+
+  const container = document.createElement('div');
+  document.body.prepend(container);
+  added.push(container);
+  container.innerHTML = renderToString(page(design, parts));
+  expect(container.querySelector('script'), 'a script that the policy blocks').toBeNull();
+  for (const element of container.querySelectorAll('[style]')) element.removeAttribute('style');
+  container.querySelector<HTMLElement>('[data-slot="design-root"] > div, [data-design] > div')!.style.width = '400px';
 
   const root = hydrateRoot(container, page(design, parts));
   await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);

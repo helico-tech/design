@@ -1,0 +1,40 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='slot-picker'] {
+      gap: 16px 24px;
+      color: var(--ui-color-text);
+
+      /* Words stay readable. What people would press is grey. */
+      &[data-disabled] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='slot-picker-times'] {
+      gap: 10px;
+
+      > [data-slot='button'] {
+        align-self: flex-start;
+      }
+    }
+
+    /* The choice itself, when the list does not show it. */
+    [data-slot='slot-picker-chosen'] {
+      padding: 8px 10px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-accent-tint);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      [data-disabled] > * > & {
+        background: var(--cup-tile);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+}

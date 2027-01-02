@@ -1,0 +1,149 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Two pictures in one frame, and the amber handle of every slider on the line between them. */
+    [data-slot='compare-slider'] {
+      &::after {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--ui-color-border);
+        content: '';
+        pointer-events: none;
+      }
+
+      &[data-disabled]::after {
+        border-style: dotted;
+        border-color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* A ground of its own, or the first picture would show through the second. */
+    :is([data-slot='compare-before'], [data-slot='compare-after']) {
+      background: var(--ui-color-sunken);
+    }
+
+    /* Dots over what nobody can move now. */
+    [data-slot='compare-slider'][data-disabled] > [data-slot='compare-control'] {
+      background:
+        radial-gradient(circle, var(--ui-color-border) 1px, transparent 1.4px) 0 0 / var(--cw-cell) var(--cw-half),
+        color-mix(in srgb, var(--cw-ground) 60%, transparent);
+    }
+
+    [data-slot='compare-thumb'] {
+      --_ink: var(--ui-color-text);
+      --_face: var(--ui-color-accent);
+      --_edge: var(--cw-accent-line);
+      --_sign: var(--ui-color-on-accent);
+      --_line: 2px;
+
+      cursor: ew-resize;
+      outline: none;
+
+      /* The line has ground at both sides, so that it is seen on light and on dark. */
+      &::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: calc(50% - var(--_line) / 2);
+        outline: 2px solid var(--cw-ground);
+        background: var(--_ink);
+        content: '';
+      }
+
+      /* Three cells and one line, with a point to each side. */
+      &::after {
+        --_to: conic-gradient(from 45deg at 0 50%, var(--_sign) 90deg, transparent 0);
+        --_back: conic-gradient(from 225deg at 100% 50%, var(--_sign) 90deg, transparent 0);
+
+        position: absolute;
+        inset: calc(50% - var(--cw-line) / 2) calc(50% - 1.5 * var(--cw-cell));
+        border: 1px solid var(--_edge);
+        outline: 2px solid var(--cw-ground);
+        background:
+          var(--_back) 3px 50% / 5px 10px no-repeat,
+          var(--_to) calc(100% - 3px) 50% / 5px 10px no-repeat,
+          var(--_face);
+        content: '';
+      }
+
+      &[data-orientation='vertical'] {
+        cursor: ns-resize;
+
+        &::before {
+          inset-block: calc(50% - var(--_line) / 2);
+          inset-inline: 0;
+        }
+
+        &::after {
+          --_to: conic-gradient(from 135deg at 50% 0, var(--_sign) 90deg, transparent 0);
+          --_back: conic-gradient(from 315deg at 50% 100%, var(--_sign) 90deg, transparent 0);
+
+          background:
+            var(--_back) 50% 2px / 10px 5px no-repeat,
+            var(--_to) 50% calc(100% - 2px) / 10px 5px no-repeat,
+            var(--_face);
+        }
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-accent-hover);
+      }
+
+      &[data-dragging] {
+        --_face: var(--ui-color-accent-active);
+        --_line: 4px;
+
+        &::after {
+          box-shadow: 0 0 0 1px var(--ui-color-text);
+        }
+      }
+
+      &:is(:has(:focus-visible), [data-look='focus'])::after {
+        border-color: var(--ui-color-on-accent);
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow:
+          0 0 0 3px var(--ui-color-focus),
+          0 0 0 5px var(--cw-ground);
+      }
+
+      &[data-disabled] {
+        --_ink: var(--ui-color-text-disabled);
+        --_face: var(--cw-ground);
+        --_edge: var(--ui-color-text-disabled);
+        --_sign: var(--ui-color-text-disabled);
+
+        cursor: default;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='compare-thumb'] {
+        --cw-ground: Canvas;
+        --ui-color-text: CanvasText;
+        --_face: ButtonFace;
+        --_edge: ButtonText;
+        --_sign: ButtonText;
+
+        forced-color-adjust: none;
+
+        &:is(:hover, [data-look='hover']) {
+          --_face: ButtonFace;
+        }
+
+        &[data-dragging] {
+          --_face: ButtonText;
+          --_sign: ButtonFace;
+        }
+
+        &:is(:has(:focus-visible), [data-look='focus'])::after {
+          outline: 3px solid Highlight;
+          outline-offset: 1px;
+        }
+
+        &[data-disabled] {
+          --ui-color-text-disabled: GrayText;
+        }
+      }
+    }
+  }
+}

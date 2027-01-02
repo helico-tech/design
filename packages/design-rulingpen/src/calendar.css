@@ -1,0 +1,228 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A table of a drawing: names on a ruled line, numbers in the lettering of a dimension. */
+    [data-slot='calendar'] {
+      gap: var(--ui-space-lg) var(--ui-space-xl);
+      font-size: var(--ui-text-ui-md);
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='calendar-month'] {
+      gap: 6px;
+    }
+
+    [data-slot='calendar-header'] {
+      column-gap: 2px;
+
+      > [data-slot='button'] {
+        font-family: var(--rp-font-lettering);
+        font-size: 16px;
+        font-weight: var(--rp-weight-lettering);
+        letter-spacing: var(--rp-tracking);
+      }
+    }
+
+    /* The grounds of a range lie below all days, and the focus of a day above those beside it. */
+    [data-slot='calendar-grid'] {
+      isolation: isolate;
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='calendar-weekday'] {
+      padding: 0 0 4px;
+      border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='calendar-week'] {
+      padding: 0;
+      border-inline-end: var(--rp-line-regular) solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-regular);
+    }
+
+    /* A range is a band between two lines, closed by a thick line where it starts and where it ends. */
+    [data-slot='calendar-cell'] {
+      position: relative;
+      padding: 0;
+
+      &:is([data-range='start'], [data-range='middle'], [data-range='end'], [data-range='only'])::before {
+        position: absolute;
+        z-index: -1;
+        inset: 2px 0;
+        border-block: var(--rp-line-regular) solid var(--ui-color-border-control);
+        background: var(--ui-color-selected);
+        content: '';
+      }
+
+      &:is([data-range='start'], [data-range='only'])::before {
+        border-inline-start: var(--rp-line-strong) solid var(--ui-color-border-control);
+      }
+
+      &:is([data-range='end'], [data-range='only'])::before {
+        border-inline-end: var(--rp-line-strong) solid var(--ui-color-border-control);
+      }
+    }
+
+    /* The ground ends 2 px from the next week. */
+    [data-slot='calendar-day'] {
+      --_ring: var(--ui-color-border-control);
+
+      padding: 2px 0;
+      border: 0;
+      background: none content-box;
+      color: var(--ui-color-text);
+      cursor: default;
+      font: inherit;
+      transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      &:is(:hover, [data-look='hover']) {
+        background-color: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background-color: var(--ui-color-active);
+      }
+
+      /* Today has a ring, as the number of a part in a drawing. */
+      &[data-today]::before {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        block-size: 24px;
+        inline-size: 24px;
+        margin: auto;
+        border: var(--rp-line-regular) solid var(--_ring);
+        border-radius: 50%;
+        content: '';
+      }
+
+      /* A month, a quarter and a year are words: the ring is as wide as they are. */
+      [data-slot='calendar-grid']:not([data-unit='day']) &[data-today]::before {
+        inline-size: calc(100% - 6px);
+        border-radius: 12px;
+      }
+
+      /* With both ends chosen, also in forced colours. */
+      [data-slot='calendar-cell'][data-range='middle'] > &[data-selected] {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* Inside a range the ground of the range says enough, and the two ends stand out. */
+      [data-slot='calendar-cell']:not([data-range='middle']) > &[data-selected] {
+        --_ring: var(--ui-color-on-accent);
+
+        background-color: var(--ui-color-accent);
+        color: var(--ui-color-on-accent);
+        font-weight: var(--ui-weight-strong);
+
+        &:is(:hover, [data-look='hover']) {
+          background-color: var(--ui-color-accent-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          background-color: var(--ui-color-accent-active);
+        }
+      }
+
+      /* Struck out with one line of the pen. */
+      &[data-disabled][data-slot][data-slot] {
+        --_ring: var(--rp-line-off);
+
+        background-color: transparent;
+        color: var(--ui-color-text-disabled);
+
+        &::after {
+          position: absolute;
+          inset: 0;
+          inline-size: 20px;
+          block-size: var(--rp-line-regular);
+          margin: auto;
+          background: currentColor;
+          content: '';
+          rotate: -35deg;
+        }
+
+        /* With everything off there is nothing to tell apart. */
+        [data-slot='calendar'][data-disabled] &::after {
+          content: none;
+        }
+
+        &[data-selected] {
+          outline: var(--rp-line-strong) dashed var(--rp-line-off);
+          outline-offset: -4px;
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus'])[data-slot][data-slot][data-slot] {
+        z-index: 1;
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+        box-shadow: 0 0 0 1px var(--rp-ground);
+      }
+    }
+
+    /* Something happens then: a filled corner, as the mark of a change. */
+    [data-slot='calendar-mark'] {
+      inset-block: 4px auto;
+      inset-inline: auto 3px;
+      inline-size: 7px;
+      block-size: 7px;
+      margin: 0;
+      background: currentColor;
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+      pointer-events: none;
+
+      &:dir(rtl) {
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='calendar-day'] {
+        &:is(:hover, [data-look='hover']):not([data-disabled]) {
+          outline: 1px dashed Highlight;
+          outline-offset: -3px;
+        }
+
+        [data-slot='calendar-cell']:not([data-range='middle']) > &[data-selected]:not([data-disabled]) {
+          --_ring: HighlightText;
+
+          background-color: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+
+          &:is(:hover, [data-look='hover']) {
+            outline-color: HighlightText;
+          }
+        }
+
+        &[data-disabled][data-slot][data-slot] {
+          color: GrayText;
+        }
+
+        &[data-disabled]::after {
+          background: GrayText;
+        }
+
+        &:is(:focus-visible, [data-look='focus'])[data-slot][data-slot][data-slot] {
+          outline: 2px solid CanvasText;
+          outline-offset: 1px;
+        }
+      }
+
+      [data-slot='calendar-mark'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+
+        [data-slot='calendar-cell']:not([data-range='middle']) > [data-selected]:not([data-disabled]) > & {
+          background: HighlightText;
+        }
+      }
+    }
+  }
+}

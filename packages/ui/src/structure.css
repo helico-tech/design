@@ -55,6 +55,221 @@
     display: none;
   }
 
+  [data-slot='crop-stage'] {
+    position: relative;
+    user-select: none;
+  }
+
+  [data-slot='crop-image'] {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  [data-slot='crop-frame'] {
+    position: absolute;
+    touch-action: none;
+    left: calc(100% * var(--ui-crop-x, 0));
+    top: calc(100% * var(--ui-crop-y, 0));
+    width: calc(100% * var(--ui-crop-width, 0));
+    height: calc(100% * var(--ui-crop-height, 0));
+  }
+
+  [data-slot='crop-resize'] {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+
+    @media (pointer: coarse) {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+  }
+
+  [data-slot='crop-numbers'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :is([data-slot='file-button'], [data-slot='carousel']) {
+    position: relative;
+  }
+
+  [data-slot='carousel-viewport'] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(100% / var(--ui-carousel-per-view, 1));
+    min-inline-size: 0;
+    overflow: auto hidden;
+    scroll-snap-type: inline mandatory;
+  }
+
+  [data-slot='carousel'][data-orientation='vertical'] > [data-slot='carousel-viewport'] {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-auto-rows: calc(100% / var(--ui-carousel-per-view, 1));
+    block-size: var(--ui-carousel-height, 18rem);
+    overflow: hidden auto;
+    scroll-snap-type: block mandatory;
+  }
+
+  [data-slot='carousel'][data-disabled] > [data-slot='carousel-viewport'] {
+    overflow: hidden;
+  }
+
+  [data-slot='carousel-slide'] {
+    scroll-snap-align: start;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  [data-slot='compare-slider'] {
+    position: relative;
+  }
+
+  :is([data-slot='compare-before'], [data-slot='compare-after']) {
+    display: block;
+    inline-size: 100%;
+    user-select: none;
+  }
+
+  [data-slot='compare-after'] {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    object-fit: cover;
+    clip-path: inset(0 calc(100% - 100% * var(--ui-compare-reveal, 0.5)) 0 0);
+
+    &:dir(rtl) {
+      clip-path: inset(0 0 0 calc(100% - 100% * var(--ui-compare-reveal, 0.5)));
+    }
+
+    [data-slot='compare-slider'][data-orientation='vertical'] > & {
+      clip-path: inset(calc(100% - 100% * var(--ui-compare-reveal, 0.5)) 0 0);
+    }
+  }
+
+  [data-slot='compare-control'] {
+    position: absolute;
+    inset: 0;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  [data-slot='compare-control'][data-orientation='vertical'] {
+    touch-action: pan-x;
+  }
+
+  [data-slot='compare-track'],
+  [data-slot='compare-thumb'] {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  [data-slot='compare-thumb'] {
+    position: absolute;
+  }
+
+  [data-slot='compare-slider'][data-orientation='horizontal'] [data-slot='compare-thumb'] {
+    inset-inline-start: calc(100% * var(--ui-compare-reveal, 0.5));
+    top: 50%;
+    translate: -50% -50%;
+    inline-size: 24px;
+
+    &:dir(rtl) {
+      translate: 50% -50%;
+    }
+
+    @media (pointer: coarse) {
+      inline-size: 44px;
+    }
+  }
+
+  [data-slot='compare-slider'][data-orientation='vertical'] [data-slot='compare-thumb'] {
+    bottom: calc(100% * var(--ui-compare-reveal, 0.5));
+    left: 50%;
+    translate: -50% 50%;
+    block-size: 24px;
+
+    @media (pointer: coarse) {
+      block-size: 44px;
+    }
+  }
+
+  [data-slot='color-area'] {
+    position: relative;
+    min-block-size: 7rem;
+    aspect-ratio: 2;
+    touch-action: none;
+  }
+
+  [data-slot='color-area-point'] {
+    position: absolute;
+    left: calc(100% * var(--ui-color-x, 0));
+    top: calc(100% * var(--ui-color-y, 0));
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
+  [data-slot='swatch-picker'] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  [data-slot='swatch-option'] {
+    display: inline-grid;
+    grid-template: 'swatch';
+    place-items: center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+
+    @media (pointer: coarse) {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+  }
+
+  :is([data-slot='swatch-color'], [data-slot='swatch-mark']) {
+    grid-area: swatch;
+    pointer-events: none;
+  }
+
+  [data-slot='attachment-details'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='attachment-name'] {
+    display: flex;
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+
+  [data-slot='attachment-start'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-slot='attachment-end'] {
+    flex: none;
+    white-space: pre;
+  }
+
+  [data-slot='dropzone-page'] {
+    position: fixed;
+    /* Above page content, below the portal where dialogs and menus open. */
+    z-index: 999;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   /*
    * For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. A path without room
    * still says which page is open.
@@ -341,6 +556,44 @@
     flex: none;
   }
 
+  /* As high for each thing, or the buttons below it would go away from under the pointer. */
+  [data-slot='quick-look'] {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-inline-size: 0;
+    outline: none;
+  }
+
+  [data-slot='quick-look-preview'] {
+    flex: 1 1 min(56dvh, 36rem);
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    [data-slot='floating-panel'] & {
+      flex-basis: min(40dvh, 18rem);
+    }
+
+    :is(img, video) {
+      max-inline-size: 100%;
+    }
+  }
+
+  [data-slot='quick-look-bar'] {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  [data-slot='quick-look-actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
   [data-slot='floating-panel-title'] {
     flex: 1;
   }
@@ -355,8 +608,8 @@
   }
 
   @media (max-width: 40rem) {
-    [data-slot='design-root']:has([data-slot='nav-rail']):not(:has([data-slot='app-shell-main']))::after,
-    [data-slot='design-root']:has([data-slot='nav-rail']) [data-slot='app-shell-content']::after {
+    [data-slot='design-root'][data-rail='page']::after,
+    [data-rail='shell'] [data-slot='app-shell-content']::after {
       content: '';
       display: block;
       flex: none;
@@ -802,7 +1055,8 @@
   [data-slot='password-field-rule'],
   [data-slot='secret-field-error'],
   [data-slot='inline-edit-error'],
-  [data-slot='tag-input-message'] {
+  [data-slot='tag-input-message'],
+  [data-slot='field-message'] {
     display: flex;
     align-items: baseline;
     min-inline-size: 0;
@@ -849,6 +1103,259 @@
     inline-size: 100%;
     block-size: 100%;
     text-align: center;
+  }
+
+  [data-slot='date-field'],
+  [data-slot='time-field'],
+  [data-slot='date-picker'],
+  [data-slot='date-range-picker'] {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /* On a narrow place the parts scroll, and the one with the focus comes in view. */
+  [data-slot='date-field-parts'] {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    align-self: stretch;
+    min-inline-size: 0;
+    overflow: auto hidden;
+    scrollbar-width: none;
+
+    > span {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+    }
+  }
+
+  [data-slot='date-field-part'] {
+    flex: none;
+    field-sizing: content;
+    min-inline-size: 1ch;
+    text-align: center;
+
+    /* Without it an input is as wide as twenty letters. */
+    @supports not (field-sizing: content) {
+      inline-size: 2.5ch;
+
+      &[data-unit='year'] {
+        inline-size: 4.5ch;
+      }
+    }
+  }
+
+  [data-slot='date-field-literal'] {
+    white-space: pre;
+  }
+
+  /* The quick choices stand beside the calendar, and above it where there is no room. */
+  [data-slot='date-picker-body'] {
+    display: flex;
+    align-items: flex-start;
+
+    [data-slot='drawer'] & {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+
+  [data-slot='date-picker-main'] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+    /* In a sheet that is narrower, or the month loses both its sides. */
+    max-inline-size: 100%;
+  }
+
+  [data-slot='date-picker-presets'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+
+    > [data-slot='button'] {
+      justify-content: flex-start;
+    }
+
+    [data-slot='drawer'] & {
+      flex-flow: row wrap;
+    }
+  }
+
+  /* Two dates in one frame, next to each other. On a phone there is often no room, and the last one stands below the first. */
+  [data-slot='date-range-picker-fields'] {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    align-self: stretch;
+    row-gap: var(--ui-space-xs);
+    min-inline-size: 0;
+    overflow: auto hidden;
+    scrollbar-width: none;
+
+    > [data-slot='date-field-parts'] {
+      flex: none;
+      align-self: center;
+      overflow: visible;
+    }
+  }
+
+  /* As high as a design says, or as its lines. Only the smallest is lower than its words, and there they scroll. */
+  [data-slot='field-frame']:not([data-size='xs']):has(> [data-slot='date-range-picker-fields']) {
+    min-block-size: min-content;
+
+    /* The button can be a little higher than the frame, and may not make it higher. */
+    > [data-slot='input-group-addon'] {
+      margin-block: calc(-1 * var(--ui-space-xs));
+    }
+  }
+
+  [data-slot='field-frame'][data-size='xs'] > [data-slot='date-range-picker-fields'] {
+    flex-wrap: nowrap;
+  }
+
+  [data-slot='date-range-picker-separator'] {
+    flex: none;
+  }
+
+  /* The period gives way, and its arrows stay. */
+  [data-slot='time-range-picker'] {
+    position: relative;
+    display: inline-flex;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+
+    > [data-slot='button-group'] {
+      min-inline-size: 0;
+    }
+  }
+
+  [data-slot='time-range-picker-own'] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-inline-size: 0;
+  }
+
+  /* The times stand beside the calendar, and below it where there is no room. */
+  [data-slot='slot-picker'] {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    min-inline-size: 0;
+
+    /* Keep the live region present, but only a visible message takes up a row. */
+    > [aria-live] {
+      position: absolute;
+    }
+
+    &:has(> [aria-live] > [data-slot='field-message']:not([data-visually-hidden])) > [aria-live] {
+      position: static;
+      flex-basis: 100%;
+      min-inline-size: 0;
+    }
+  }
+
+  [data-slot='slot-picker-days'] {
+    flex: none;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='slot-picker-times'] {
+    display: flex;
+    flex: 1 1 calc(6 * var(--ui-control-lg));
+    flex-direction: column;
+    align-items: stretch;
+    min-inline-size: 0;
+  }
+
+  [data-slot='recurrence-editor'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Two months stand below each other where there is no room. */
+  [data-slot='calendar'] {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+
+  /* On a line of its own, and never wider than the days. */
+  [data-slot='calendar'] > [aria-live] {
+    inline-size: 0;
+    min-inline-size: 100%;
+  }
+
+  [data-slot='calendar-month'] {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /* The title stays in the middle, also of a month without one of the arrows. */
+  [data-slot='calendar-header'] {
+    display: grid;
+    grid-template-columns: minmax(var(--ui-target-size), 1fr) auto minmax(var(--ui-target-size), 1fr);
+    align-items: center;
+
+    > :last-child {
+      justify-self: end;
+    }
+  }
+
+  [data-slot='calendar-grid'] {
+    /* A day is a target too, also in a design with low controls. */
+    --_day: max(var(--ui-control-md), var(--ui-target-size));
+
+    inline-size: calc(7 * var(--_day));
+    max-inline-size: 100%;
+    border-spacing: 0;
+    table-layout: fixed;
+
+    &:has([data-slot='calendar-week']) {
+      inline-size: calc(8 * var(--_day));
+    }
+  }
+
+  :is([data-slot='calendar-weekday'], [data-slot='calendar-week']) {
+    overflow: hidden;
+    text-align: center;
+  }
+
+  [data-slot='calendar-day'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: var(--_day);
+    user-select: none;
+  }
+
+  /* Below the number, whatever the size of the day. */
+  [data-slot='calendar-mark'] {
+    position: absolute;
+    inset-block-end: var(--ui-space-2xs);
+    inset-inline: 0;
+    margin-inline: auto;
   }
 
   /*
@@ -4211,6 +4718,196 @@
     text-align: center;
   }
 
+  /*
+   * The browser makes the columns, and the script reads them. The room below an item is a margin, so that the script can leave as
+   * much room for a row that is not in the page.
+   */
+  [data-slot='collection-grid'] {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--ui-item-size, 120) * 1px)), 1fr));
+    /* Not `auto`: with more rows than room that is only the least height of an item. */
+    grid-auto-rows: max-content;
+    align-content: start;
+    column-gap: var(--ui-space-sm);
+    overflow: hidden auto;
+    /* The script keeps the place itself. */
+    overflow-anchor: none;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-block-size: 100dvh;
+    outline: none;
+    /* People draw a box over it. */
+    user-select: none;
+
+    &[data-fill] {
+      block-size: 100%;
+      max-block-size: none;
+    }
+
+    &[data-layout='edge'] {
+      column-gap: var(--ui-space-2xs);
+    }
+
+    /* Around one thing. The grid must not see it. */
+    > [data-layout] {
+      display: contents;
+    }
+
+    > [role='row'] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  :is([data-slot='collection-grid-group'], [data-slot='collection-grid-space']) {
+    grid-column: 1 / -1;
+  }
+
+  [data-slot='collection-grid-item'] {
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: var(--ui-target-size);
+    margin-block-end: var(--ui-space-sm);
+
+    [data-layout='edge'] > & {
+      margin-block-end: var(--ui-space-2xs);
+    }
+
+    > [role='gridcell']:not([data-slot]) {
+      display: flex;
+      flex-direction: column;
+      block-size: 100%;
+      min-inline-size: 0;
+    }
+  }
+
+  [data-slot='collection-grid-select'] {
+    position: absolute;
+    inset-block-start: var(--ui-space-xs);
+    inset-inline-start: var(--ui-space-xs);
+    z-index: 1;
+  }
+
+  /* Over the other corner. It takes no room, so a name stays where it is when it comes. */
+  [data-slot='collection-grid-actions'] {
+    position: absolute;
+    inset-block-start: var(--ui-space-xs);
+    inset-inline-end: var(--ui-space-xs);
+    z-index: 1;
+    display: flex;
+
+    /* A finger always sees it. */
+    @media (hover: hover) {
+      [data-slot='collection-grid-item']:not(:hover, :focus-visible, :has(:focus-visible), [data-selected], [data-look])
+        > &:not(:has([data-popup-open])) {
+        opacity: 0;
+      }
+    }
+  }
+
+  [data-slot='collection-grid-media'] {
+    flex: none;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    overflow: hidden;
+    block-size: calc(var(--ui-item-size, 120) * 0.6px);
+
+    [data-layout='tiles'] > * > * > & {
+      block-size: auto;
+      aspect-ratio: 4 / 3;
+    }
+
+    [data-layout='edge'] > * > * > & {
+      block-size: auto;
+      aspect-ratio: 1;
+    }
+
+    > :is(img, video) {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: contain;
+    }
+
+    :is([data-layout='tiles'], [data-layout='edge']) > * > * > & > :is(img, video) {
+      object-fit: cover;
+    }
+  }
+
+  /* Two lines, and the field for another name takes what it needs. */
+  [data-slot='collection-grid-title'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+
+    [data-slot='collection-grid-item']:not([data-renaming]) & {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    [data-layout='icons'] > * > * > & {
+      text-align: center;
+    }
+  }
+
+  /* The start on one line and the end below it, or both on one. The start is cut off where there is no room. */
+  [data-slot='collection-grid-name'] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: left;
+
+    /* A name with Latin letters goes from left to right, also in a page that does not. */
+    [data-slot='collection-grid-item']:dir(rtl) & {
+      justify-content: right;
+    }
+
+    [data-layout='icons'] > * > * > * > & {
+      justify-content: center;
+    }
+
+    > span {
+      flex: none;
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: pre;
+    }
+  }
+
+  [data-slot='collection-grid-description'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    [data-layout='icons'] > * > * > & {
+      text-align: center;
+    }
+  }
+
+  /* Only for people who hear the page, until the name is a field. */
+  [data-layout='edge']
+    > [data-slot='collection-grid-item']:not([data-renaming])
+    :is([data-slot='collection-grid-title'], [data-slot='collection-grid-description']) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-slot='collection-grid-box'] {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  [data-slot='collection-grid-more'] {
+    text-align: center;
+  }
+
   [data-slot='tree-item'] > [role='gridcell'] {
     display: flex;
     align-items: center;
@@ -6141,13 +6838,13 @@
     }
 
     /* The same for lists and trees. */
-    :is([data-slot='list'], [data-slot='tree']) {
+    :is([data-slot='list'], [data-slot='tree'], [data-slot='collection-grid']) {
       overflow: visible;
       block-size: auto;
       max-block-size: none;
     }
 
-    :is([data-slot='list-space'], [data-slot='tree-space']) {
+    :is([data-slot='list-space'], [data-slot='tree-space'], [data-slot='collection-grid-space']) {
       display: none;
     }
 

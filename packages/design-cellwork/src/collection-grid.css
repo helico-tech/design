@@ -1,0 +1,250 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A listing in columns. Chosen is amber with a block at the start, as every row that people chose. */
+    [data-slot='collection-grid'] {
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+
+      /* The old ones can still be read. */
+      &[data-loading] [data-slot='collection-grid-item'] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-empty] [data-slot='collection-grid-empty'] {
+        padding: var(--cw-half) 0;
+      }
+    }
+
+    [data-slot='collection-grid-item'] {
+      --_ground: transparent;
+
+      padding: calc(var(--cw-half) / 2) calc(var(--cw-cell) / 2);
+      background: var(--_ground);
+      outline: none;
+
+      [data-layout='tiles'] > & {
+        padding: 0 0 calc(var(--cw-half) / 2);
+        border: 1px solid var(--ui-color-border);
+      }
+
+      [data-layout='edge'] > & {
+        padding: 0;
+      }
+
+      &[data-pressable] {
+        cursor: default;
+      }
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        --_ground: var(--ui-color-hover);
+      }
+
+      &[data-pressable]:is(:active, [data-look='active']) {
+        --_ground: var(--ui-color-active);
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-selection-range);
+
+        /* On a picture the block needs ground beside it. */
+        &::before {
+          position: absolute;
+          z-index: 1;
+          inset-block: 0;
+          inset-inline-start: 0;
+          border-inline-start: calc(var(--cw-cell) / 2) solid var(--cw-accent-line);
+          content: '';
+          pointer-events: none;
+        }
+
+        &[data-pressable]:is(:hover, [data-look='hover'], [data-look='active']) {
+          --_ground: var(--ui-color-selection-range);
+
+          outline: 1px solid var(--ui-color-text);
+          outline-offset: -1px;
+        }
+      }
+
+      /* A picture without a margin hides its ground, so there an amber frame between two dark lines says it. */
+      [data-layout='edge'] > &:is([data-selected], [data-pressable]:is(:hover, [data-look='hover']))::after {
+        --_frame: var(--cw-ground);
+        --_by: var(--ui-color-text);
+
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--_by);
+        outline: 2px solid var(--_frame);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 3px var(--_by);
+        content: '';
+        pointer-events: none;
+      }
+
+      [data-layout='edge'] > &[data-selected][data-slot][data-slot]::after {
+        --_frame: var(--ui-color-accent);
+        --_by: var(--ui-color-on-accent);
+      }
+
+      [data-layout='edge'] > &[data-pressable]:is(:active, [data-look='active'])::after {
+        position: absolute;
+        inset: 0;
+        border: 3px solid var(--ui-color-text);
+        box-shadow: inset 0 0 0 1px var(--cw-ground);
+        content: '';
+        pointer-events: none;
+      }
+
+      /* Above the picture, which would cover an outline of the item itself. */
+      &:is(:focus-visible, [data-look='focus'])[data-slot]::after {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        border: 0;
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow:
+          inset 0 0 0 1px var(--ui-color-focus),
+          inset 0 0 0 4px var(--ui-color-focus),
+          inset 0 0 0 5px var(--cw-ground);
+        content: '';
+        pointer-events: none;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* A ground of its own on a picture. */
+    [data-slot='collection-grid-select'] {
+      padding: 1px calc(var(--cw-cell) / 2);
+      background: var(--cw-ground);
+
+      [data-selected] > * > & {
+        inset-inline-start: calc(var(--cw-cell) / 2);
+      }
+    }
+
+    /* Also on a picture, light or dark. */
+    [data-slot='collection-grid-actions'] {
+      background: var(--cw-ground);
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='collection-grid-media'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-layout='tiles'] > * > * > & {
+        border-block-end: 1px solid var(--ui-color-separator);
+        background: var(--ui-color-sunken);
+      }
+
+      /* They lie against each other, with a line of ground between them. */
+      [data-layout='edge'] > * > * > & {
+        outline: 1px solid var(--cw-ground);
+        outline-offset: -1px;
+        background: var(--ui-color-sunken);
+      }
+
+      [data-slot='collection-grid-item'][data-disabled] & {
+        opacity: 0.45;
+      }
+
+      > [data-slot='file-icon'][data-size] {
+        --_size: calc(var(--ui-item-size, 120) * 0.6px);
+      }
+    }
+
+    [data-slot='collection-grid-title'] {
+      [data-layout='tiles'] > * > * > & {
+        margin-block-start: calc(var(--cw-half) / 2);
+        padding-inline: var(--cw-cell);
+      }
+
+      [data-selected] > * > & {
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='collection-grid-description'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-layout='tiles'] > * > * > & {
+        padding-inline: var(--cw-cell);
+      }
+
+      [data-disabled] > * > & {
+        color: inherit;
+      }
+    }
+
+    /* A name with a line that runs to the edge, as in a list. */
+    [data-slot='collection-grid-group'] {
+      display: flex;
+      gap: var(--cw-cell);
+      align-items: center;
+      min-block-size: var(--cw-nav-row);
+      margin-block-end: calc(var(--cw-half) / 2);
+      font-weight: var(--ui-weight-strong);
+
+      &::after {
+        flex: 1;
+        min-inline-size: calc(2 * var(--cw-cell));
+        border-block-start: 1px solid var(--ui-color-border);
+        content: '';
+      }
+    }
+
+    [data-slot='collection-grid-box'] {
+      border: 1px solid var(--cw-accent-line);
+      outline: 1px solid var(--cw-ground);
+      background: var(--ui-color-text-selection);
+    }
+
+    [data-slot='collection-grid-more'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 calc(2 * var(--cw-cell));
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--cw-half) / 2);
+      color: var(--ui-color-danger-text);
+    }
+
+    [data-slot='collection-grid-empty'] {
+      min-inline-size: 0;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='collection-grid-item'] {
+        &[data-selected] {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+
+          &::before {
+            border-color: Highlight;
+          }
+        }
+
+        &:is(:focus-visible, [data-look='focus'])[data-slot]::after {
+          outline: 3px solid Highlight;
+          outline-offset: -6px;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
+    }
+  }
+}

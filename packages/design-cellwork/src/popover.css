@@ -14,6 +14,10 @@
         inline-size: calc(50 * var(--cw-cell));
       }
 
+      &[data-size='fit'] {
+        inline-size: auto;
+      }
+
       /* The title rises half a line above the box, and must not lie on what the box is about. */
       &:has(> [data-slot='popover-header']) {
         max-block-size: calc(var(--available-height) - var(--cw-half));
@@ -22,6 +26,14 @@
           margin-block-start: var(--cw-half);
         }
       }
+    }
+
+    /* It opens from a button inside a field, and starts below the line of that field. */
+    [data-slot='popover'][data-side='bottom']:has([data-slot='date-picker-body']):not(
+        :has([data-slot='time-range-picker-own'])
+      ) {
+      max-block-size: calc(var(--available-height) - var(--cw-half));
+      margin-block-start: var(--cw-half);
     }
 
     [data-slot='popover-header'] {

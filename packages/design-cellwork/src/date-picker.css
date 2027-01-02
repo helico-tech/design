@@ -1,0 +1,40 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The quick choices stand in a column of their own, behind a line. */
+    [data-slot='date-picker-body'] {
+      gap: var(--cw-line) calc(2 * var(--cw-cell));
+    }
+
+    [data-slot='date-picker-main'] {
+      gap: var(--cw-half);
+    }
+
+    [data-slot='date-picker-presets'] {
+      align-self: stretch;
+      gap: var(--cw-half);
+      padding-inline-end: calc(2 * var(--cw-cell) - 1px);
+      border-inline-end: 1px solid var(--ui-color-separator);
+
+      [data-slot='drawer'] & {
+        gap: var(--cw-half) var(--cw-cell);
+        padding: 0 0 var(--cw-half);
+        border-block-end: 1px solid var(--ui-color-separator);
+        border-inline-end: 0;
+      }
+
+      /* The chosen one is turned around, as in a list. */
+      > [data-slot='button'][aria-pressed='true'] {
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+
+        @media (forced-colors: active) {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+      }
+    }
+  }
+}

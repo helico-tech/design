@@ -1,0 +1,163 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Sheets beside each other in one frame. */
+    [data-slot='carousel'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      color: var(--ui-color-text);
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='carousel-controls'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      align-items: center;
+
+      [data-controls='buttons'] > & {
+        justify-content: flex-end;
+      }
+
+      [data-controls='dots'] > & {
+        justify-content: center;
+      }
+
+      /* One button at each side, and the places between them. */
+      [data-controls='both'] > & {
+        justify-content: space-between;
+
+        > [data-slot='icon-button']:first-child {
+          order: -1;
+        }
+
+        > [data-slot='icon-button'] {
+          order: 1;
+        }
+      }
+    }
+
+    [data-slot='carousel-dots'] {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+
+      > [data-slot='button'] {
+        min-inline-size: max(26px, var(--ui-target-size));
+        padding-inline: 0;
+      }
+    }
+
+    /* A balloon for each place, and a full one for where people are. */
+    [data-slot='carousel-dot'] {
+      display: block;
+      box-sizing: border-box;
+      inline-size: 10px;
+      block-size: 10px;
+      margin-inline: auto;
+      border: 1px solid currentColor;
+      border-radius: var(--ui-radius-full);
+      font-size: 0;
+
+      &[data-current] {
+        border-width: 5px;
+        outline: 1px solid currentColor;
+        outline-offset: 2px;
+      }
+    }
+
+    /* The frame is an outline: a border would move the slides by its own width. Where there is more, the next sheet lies
+       behind this one. */
+    [data-slot='carousel-viewport'] {
+      --_more: var(--ui-color-border-control);
+
+      outline: 1px solid var(--ui-color-border-control);
+      outline-offset: -1px;
+      scrollbar-width: none;
+
+      /* Room for it, or a box around the carousel cuts it off. */
+      [data-orientation='horizontal'] > & {
+        margin-inline: 4px;
+      }
+
+      &[data-overflow-start] {
+        --_before: -3px 0 var(--rp-ground), -4px 0 var(--_more);
+
+        &:dir(rtl) {
+          --_before: 3px 0 var(--rp-ground), 4px 0 var(--_more);
+        }
+      }
+
+      &[data-overflow-end] {
+        --_after: 3px 0 var(--rp-ground), 4px 0 var(--_more);
+
+        &:dir(rtl) {
+          --_after: -3px 0 var(--rp-ground), -4px 0 var(--_more);
+        }
+      }
+
+      /* One that goes down has the rest above and below it. */
+      [data-orientation='vertical'] > & {
+        margin-block: 4px;
+
+        &[data-overflow-start] {
+          --_before: 0 -3px var(--rp-ground), 0 -4px var(--_more);
+        }
+
+        &[data-overflow-end] {
+          --_after: 0 3px var(--rp-ground), 0 4px var(--_more);
+        }
+      }
+
+      &:is([data-overflow-start], [data-overflow-end]) {
+        box-shadow: var(--_before, 0 0 transparent), var(--_after, 0 0 transparent);
+      }
+
+      /* Without buttons only the scroll bar says that there is more. */
+      [data-controls='none'] > & {
+        scrollbar-width: thin;
+      }
+
+      [data-slot='carousel'][data-disabled] > & {
+        --_more: var(--rp-line-off);
+
+        outline: 1px dashed var(--rp-line-off);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      @media (forced-colors: active) {
+        scrollbar-width: thin;
+      }
+    }
+
+    [data-slot='carousel-item'] {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+      box-sizing: border-box;
+      block-size: 100%;
+      padding: 16px;
+
+      [data-slot='carousel'][data-disabled] > * > * > & {
+        opacity: 0.5;
+      }
+
+      [data-slot='carousel-slide'] + [data-slot='carousel-slide'] > & {
+        border-inline-start: 1px solid var(--ui-color-separator);
+      }
+
+      [data-orientation='vertical'] > * > [data-slot='carousel-slide'] + [data-slot='carousel-slide'] > & {
+        border-block-start: 1px solid var(--ui-color-separator);
+        border-inline-start: 0;
+      }
+    }
+  }
+}

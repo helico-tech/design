@@ -41,6 +41,21 @@ describe.each(designs)('NavRail in $id', (design) => {
     await expect.element(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
   });
 
+  test('keeps room for itself at the end of the page on a phone only', async () => {
+    await page.viewport(320, 620);
+    const roomAfter = (): string => {
+      const { content, blockSize } = getComputedStyle(slot('design-root'), '::after');
+      return content === 'none' ? 'none' : blockSize;
+    };
+    await renderIn(design, <NavRail items={items} label="Workspace" defaultValue="Ships" />);
+    await settleSize();
+    expect(Number.parseFloat(roomAfter())).toBeCloseTo(slot('nav-rail').getBoundingClientRect().height, 0);
+    await page.viewport(1000, 620);
+    await settleSize();
+    expect(roomAfter()).toBe('none');
+    expect(slot('design-root')).not.toHaveAttribute('data-rail');
+  });
+
   test('requests controlled navigation without changing the current item', async () => {
     await page.viewport(1000, 620);
     const change = vi.fn();

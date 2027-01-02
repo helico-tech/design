@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+  <title>The harbour in daylight</title>
+  <rect width="360" height="200" fill="#e1edf0"/>
+  <circle cx="66" cy="48" r="20" fill="#eeb763"/>
+  <path d="M0 130h75l30-50h135l30 50h90v24H0z" fill="#506d6e"/>
+  <path d="M0 148h360v52H0z" fill="#63919d"/>
+  <path d="M12 167h63m37 10h120m24-15h78m-61 23h40" stroke="#bfdce1" stroke-width="2"/>
+</svg>

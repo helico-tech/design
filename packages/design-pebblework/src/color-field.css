@@ -1,0 +1,57 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='color-field'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      min-inline-size: 0;
+    }
+
+    /* The button at the end is a pebble of paint. It becomes a soft square while its picker is open. */
+    [data-slot='color-field-swatch'] {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: 50%;
+      background:
+        linear-gradient(var(--ui-swatch-color, transparent) 0 0),
+        repeating-conic-gradient(var(--pb-picture) 0 25%, var(--pb-white) 0 50%) 0 0 / 8px 8px;
+      box-shadow: inset 0 0 0 1px var(--ui-color-border);
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &[data-empty] {
+        background: linear-gradient(
+          to bottom right,
+          transparent calc(50% - 1.5px),
+          currentColor calc(50% - 1px) calc(50% + 1px),
+          transparent calc(50% + 1.5px)
+        );
+        box-shadow: inset 0 0 0 2px currentColor;
+      }
+
+      [data-slot='color-field'][data-open] & {
+        border-radius: 30%;
+        outline: 2px solid var(--ui-color-text);
+        outline-offset: 2px;
+      }
+
+      [data-slot='icon-button'][data-disabled] & {
+        opacity: 0.5;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+        forced-color-adjust: none;
+      }
+    }
+
+    [data-slot='color-field-error'] {
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+  }
+}

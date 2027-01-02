@@ -7,7 +7,7 @@ import * as React from 'react';
 import { Button } from '../button/button';
 import { DragHandle, stepOfKey, useMoved } from '../core/drag-handle';
 import { hasContent } from '../core/has-content';
-import { hasId, type IdSet, nothing, withIds } from '../core/id-set';
+import { firstChosen, hasId, type IdSet, nothing, withIds } from '../core/id-set';
 import { makeLines, type RowLine } from '../core/lines';
 import { type MoveStep, treeTarget, type TreeTarget, treeTargetAfterStep } from '../core/order';
 import { isPressOn } from '../core/pressed-line';
@@ -217,6 +217,11 @@ export function Tree<Item>({
     keyAt,
     direction,
     scroller: root,
+    startsAt: canChoose ? firstChosen(selection, lines.length, keyAt) : undefined,
+    thingAt: (index) => {
+      const line = lines[index];
+      return line && !isOff(line.row) ? line.row : undefined;
+    },
     textAt: (index) => {
       const line = lines[index];
       return line && getName(line.row);
@@ -231,6 +236,11 @@ export function Tree<Item>({
       }
       const { key } = event;
       if (event.ctrlKey || event.metaKey || event.altKey) {
+        // In a `QuickLook` the space bar alone opens the preview, and this still chooses.
+        if (key === ' ' && canChoose && !event.altKey) {
+          if (!isOff(line.row)) choice.choose(line.key, event.shiftKey ? 'range' : 'toggle');
+          return true;
+        }
         if (selectionMode !== 'multiple' || event.altKey || key.toLowerCase() !== 'a') return false;
         if (choice.share !== 'all') choice.chooseShown();
         return true;

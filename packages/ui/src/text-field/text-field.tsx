@@ -3,6 +3,7 @@
 import { Input as BaseInput } from '@base-ui/react/input';
 import * as React from 'react';
 import { useDisabled } from '../core/disabled-context';
+import { isForInputMethod } from '../core/keys';
 import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
 import { FieldContext } from '../field/field-context';
@@ -110,6 +111,7 @@ export function TextField({
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
+          if (isForInputMethod(event)) return;
           if (event.key !== 'Escape' || event.defaultPrevented || type !== 'search' || !showClear) return;
           // The first Escape empties the search, a second one closes the dialog around it.
           event.preventDefault();

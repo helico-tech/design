@@ -1,0 +1,73 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The date of a Mac: each part takes the colour of a chosen word, and nothing around it moves. */
+    [data-slot='date-field-part'] {
+      /* With the sign beside it 24 px, so that nobody presses the month for the day. */
+      min-inline-size: 20px;
+      /* As high as its words, so that the line of the field stays where it is. */
+      padding-block: 0;
+      padding-inline: 1px;
+      border-radius: 3px;
+      outline: none;
+      color: inherit;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      line-height: inherit;
+      text-transform: none;
+
+      /* All of a part is chosen when it has the focus: the next key writes over it. */
+      &:is(:focus, [data-look='focus']) {
+        --ui-color-text-placeholder: currentColor;
+
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+        caret-color: transparent;
+
+        &::selection {
+          background: transparent;
+          color: inherit;
+        }
+      }
+
+      &:read-only:is(:focus, [data-look='focus']) {
+        --ui-color-text-placeholder: currentColor;
+
+        background: var(--ui-color-selection-unfocused);
+        color: var(--ui-color-on-selection-unfocused);
+      }
+
+      &:disabled {
+        --ui-color-text-placeholder: currentColor;
+
+        opacity: 1;
+        -webkit-text-fill-color: currentColor;
+      }
+
+      /* Below 16 px a phone zooms in on every field that gets the focus. */
+      @media (pointer: coarse) {
+        padding-inline: 3px;
+        font-size: max(16px, 1em);
+      }
+
+      @media (forced-colors: active) {
+        &:is(:focus, [data-look='focus']) {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+      }
+    }
+
+    [data-slot='date-field-literal'] {
+      min-inline-size: 4px;
+      text-align: center;
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] & {
+        color: inherit;
+      }
+    }
+  }
+}

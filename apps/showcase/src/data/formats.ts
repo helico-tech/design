@@ -7,6 +7,8 @@ export const percent: Intl.NumberFormatOptions = { style: 'percent' };
 /** What is left in a tank. */
 export const liters: Intl.NumberFormatOptions = { style: 'unit', unit: 'liter' };
 
+export const kilobytes: Intl.NumberFormatOptions = { style: 'unit', unit: 'kilobyte', maximumFractionDigits: 0 };
+
 export const celsius: Intl.NumberFormatOptions = { style: 'unit', unit: 'celsius' };
 
 /** With the letters of the currency, for amounts in many of them. */

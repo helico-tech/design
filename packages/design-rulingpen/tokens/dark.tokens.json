@@ -860,6 +860,20 @@
         "colorSpace": "srgb",
         "components": [0.7333333333333333, 0.8156862745098039, 0.9490196078431372]
       }
+    },
+    "white": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [1, 1, 1]
+      }
+    },
+    "black": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0, 0, 0]
+      }
     }
   }
 }

@@ -1,0 +1,241 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Each thing is a stone. The one that people chose is lime and rounder, and pressing makes it square. */
+    [data-slot='collection-grid'] {
+      border-radius: var(--ui-radius-lg);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      scrollbar-width: thin;
+
+      /* Or it would cut off the ring of a picture in the corner. */
+      &[data-layout='edge'] {
+        border-radius: var(--pb-radius-inner);
+      }
+    }
+
+    [data-slot='collection-grid-item'] {
+      --_ground: transparent;
+      --_veil: transparent;
+
+      padding: 8px;
+      border-radius: var(--ui-radius-lg);
+      background: linear-gradient(var(--_veil) 0 0) var(--_ground);
+      outline: none;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      /* On top, because a picture covers the ground. */
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        content: '';
+        pointer-events: none;
+      }
+
+      [data-layout='tiles'] > & {
+        --_ground: var(--ui-color-surface);
+
+        padding: 6px 6px 10px;
+        border-radius: 20px;
+      }
+
+      [data-layout='edge'] > & {
+        padding: 0;
+        border-radius: var(--pb-radius-inner);
+      }
+
+      &[data-pressable] {
+        cursor: pointer;
+      }
+
+      &:is(:hover, [data-look='hover']):not([data-disabled]) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &[data-selected][data-selected] {
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--ui-color-on-selection-focused);
+        --_ground: var(--ui-color-selection-focused);
+
+        border-radius: 26px;
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']):not([data-disabled]) {
+        --_veil: var(--ui-color-active);
+
+        &[data-slot][data-slot] {
+          border-radius: var(--ui-radius-sm);
+          transition-duration: var(--ui-duration-fast);
+        }
+      }
+
+      &[data-disabled] {
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::after {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+
+      /* Only pictures: a chosen one is smaller, and lies in a stone of lime. */
+      [data-layout='edge'] > & {
+        &:is(:hover, [data-look='hover'], :active, [data-look='active']):not([data-disabled])::after {
+          background: var(--_veil);
+        }
+
+        &[data-selected] {
+          padding: 8px;
+        }
+      }
+    }
+
+    /* The box lies on a picture, so it has a pebble of its own below it. */
+    [data-slot='collection-grid-select'] {
+      display: grid;
+      place-items: center;
+      inline-size: 28px;
+      block-size: 28px;
+      margin: 4px;
+      border-radius: 50%;
+      background: var(--ui-color-canvas);
+    }
+
+    /* Also on a picture, light or dark. */
+    [data-slot='collection-grid-actions'] {
+      margin: 4px;
+      border-radius: 50%;
+      background: var(--ui-color-canvas);
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='collection-grid-media'] {
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text-secondary);
+
+      [data-slot='collection-grid']:is([data-layout='tiles'], [data-layout='edge']) & {
+        background: var(--ui-color-active);
+      }
+
+      [data-slot='collection-grid'][data-layout='tiles'] & {
+        border-radius: 14px;
+      }
+
+      [data-slot='collection-grid'][data-layout='edge'] & {
+        border-radius: inherit;
+      }
+
+      [data-slot='collection-grid-item'][data-selected] & {
+        border-radius: 18px;
+      }
+
+      [data-slot='collection-grid-item'][data-disabled] & {
+        opacity: 0.45;
+      }
+
+      > [data-slot='file-icon'][data-size] {
+        --_stone: calc(var(--ui-item-size, 120) * 0.54px);
+      }
+    }
+
+    [data-slot='collection-grid-title'] {
+      margin-block-start: 6px;
+      font-weight: var(--ui-weight-strong);
+
+      [data-slot='collection-grid'][data-layout='tiles'] & {
+        margin-block-start: 8px;
+        padding-inline: 8px;
+      }
+    }
+
+    [data-slot='collection-grid-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-xs);
+
+      [data-slot='collection-grid'][data-layout='tiles'] & {
+        padding-inline: 8px;
+      }
+
+      /* Room for the ring of the field with the new name. */
+      [data-slot='collection-grid-item'][data-renaming] & {
+        margin-block-start: 4px;
+      }
+    }
+
+    [data-slot='collection-grid-group'] {
+      display: flex;
+      align-items: center;
+      min-block-size: var(--ui-row-lg);
+      padding-inline: 8px;
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='collection-grid-box'] {
+      border: 2px solid var(--ui-color-accent);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--pb-lime) 30%, transparent);
+    }
+
+    [data-slot='collection-grid-more'] {
+      padding: 12px 16px;
+      color: var(--ui-color-text-secondary);
+
+      > [role='alert'] {
+        margin-inline-end: 12px;
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-medium);
+      }
+    }
+
+    [data-slot='collection-grid-empty'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-slot='collection-grid'][data-empty] & {
+        padding: 48px var(--pb-stone-pad);
+      }
+    }
+
+    /* Older things, until the new ones are there. */
+    [data-slot='collection-grid'][data-loading] [data-slot='collection-grid-item']:not([aria-hidden], [data-selected]) {
+      opacity: 0.6;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='collection-grid-item'] {
+        &[data-selected]::after {
+          border: 3px solid Highlight;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &:is(:focus-visible, [data-look='focus'])::after {
+          outline-color: CanvasText;
+          outline-offset: -6px;
+        }
+      }
+
+      [data-slot='collection-grid-box'] {
+        border-color: Highlight;
+      }
+
+      [data-slot='collection-grid-select'] {
+        border: 1px solid CanvasText;
+      }
+    }
+  }
+}

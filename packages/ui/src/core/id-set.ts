@@ -43,12 +43,21 @@ export const isSameSet = (one: IdSet, other: IdSet): boolean =>
 export const countIds = ({ mode, ids }: IdSet, total: number): number =>
   mode === 'include' ? ids.size : Math.max(0, total - ids.size);
 
+/** The place of the first one that is in the set, for a list that the keys come into. */
+export function firstChosen(set: IdSet, count: number, keyAt: (index: number) => string): number | undefined {
+  if (set.mode === 'include' && set.ids.size === 0) return undefined;
+  for (let index = 0; index < count; index += 1) if (hasId(set, keyAt(index))) return index;
+  return undefined;
+}
+
 /** For the box above a list: whether all, some or none of these are in the set. */
 export function shareOf(set: IdSet, ids: readonly string[]): 'all' | 'none' | 'some' {
-  let count = 0;
-  for (const id of ids) if (hasId(set, id)) count += 1;
-  if (count === 0) return 'none';
-  return count === ids.length ? 'all' : 'some';
+  const [first] = ids;
+  if (first === undefined) return 'none';
+  const isIn = hasId(set, first);
+  // At the first other one it is known.
+  for (const id of ids) if (hasId(set, id) !== isIn) return 'some';
+  return isIn ? 'all' : 'none';
 }
 
 /**

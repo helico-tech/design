@@ -19,6 +19,7 @@ export interface FieldControl {
   missing: string | undefined;
   /** `false` for what never goes along with a form, also when the `Field` has a name. */
   isSent: boolean;
+  readValue?: () => unknown;
 }
 
 export interface FieldContextValue {
@@ -29,6 +30,10 @@ export interface FieldContextValue {
   name: string | undefined;
   /** Called by every control but the text fields. Returns the function that takes it back. */
   registerControl: (control: FieldControl) => () => void;
+  formName?: string;
+  labelId?: string;
+  describedBy?: string;
+  invalid?: boolean;
 }
 
 export const FieldContext: React.Context<FieldContextValue | null> = React.createContext<FieldContextValue | null>(
@@ -36,10 +41,20 @@ export const FieldContext: React.Context<FieldContextValue | null> = React.creat
 );
 
 /** For a control that may stand in a `Field`. */
-export function useFieldControl(kind: ControlKind, missing?: string, isSent = true): FieldContextValue | null {
+export function useFieldControl(
+  kind: ControlKind,
+  missing?: string,
+  isSent = true,
+  readValue?: () => unknown,
+): FieldContextValue | null {
   const field = React.useContext(FieldContext);
   const register = field?.registerControl;
-  React.useLayoutEffect(() => register?.({ kind, missing, isSent }), [register, kind, missing, isSent]);
+  const read = React.useEffectEvent(() => readValue?.());
+  const customValue = readValue !== undefined;
+  React.useLayoutEffect(
+    () => register?.({ kind, missing, isSent, readValue: customValue ? () => read() : undefined }),
+    [register, kind, missing, isSent, customValue],
+  );
   return field;
 }
 

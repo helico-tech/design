@@ -4,6 +4,7 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import type * as React from 'react';
 import { Button, type ButtonProps } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
+import { FocusKeeper, useFocusAfterDialog } from '../core/focus';
 import { ScrollPart } from '../core/scroll-part';
 import { useFirstFocus } from '../core/use-first-focus';
 import { useDesign } from '../design/provider';
@@ -27,6 +28,8 @@ export interface DialogProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Runs once the opening or closing transition is complete. */
+  onOpenChangeComplete?: (open: boolean) => void;
   /** `false` keeps it open on a press outside, for a form that would lose input. Escape still closes it. */
   dismissible?: boolean;
   /** Gets the focus. Default: the first control. */
@@ -49,6 +52,7 @@ export function Dialog({
   open,
   defaultOpen,
   onOpenChange,
+  onOpenChangeComplete,
   dismissible = true,
   initialFocus,
   finalFocus,
@@ -56,11 +60,13 @@ export function Dialog({
   const { design, portal, strings } = useDesign();
   const { presentation, closeButton } = design.options.dialog;
   const firstFocus = useFirstFocus(initialFocus);
+  const focusAfter = useFocusAfterDialog(firstFocus.ref);
   return (
     <BaseDialog.Root
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange && ((next) => onOpenChange(next))}
+      onOpenChangeComplete={onOpenChangeComplete}
       disablePointerDismissal={!dismissible}
     >
       {trigger ? <BaseDialog.Trigger render={trigger} /> : null}
@@ -73,8 +79,9 @@ export function Dialog({
             data-size={size}
             data-presentation={presentation}
             {...firstFocus}
-            finalFocus={finalFocus}
+            finalFocus={finalFocus ?? focusAfter.finalFocus}
           >
+            <FocusKeeper backRef={focusAfter.backRef} />
             <LayerBoundary>
               <div data-slot="dialog-header">
                 <BaseDialog.Title data-slot="dialog-title">{title}</BaseDialog.Title>

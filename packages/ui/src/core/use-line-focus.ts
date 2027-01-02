@@ -1,4 +1,6 @@
 import * as React from 'react';
+import { isForInputMethod } from './keys';
+import { type FollowedLines, LineFollowerContext } from './line-follower';
 import { lineAfterKey, lineWithText } from './line-keys';
 import { giveTabStops, takeTabStops } from './one-tab-stop';
 import { arrivals } from './use-virtual-lines';
@@ -20,15 +22,31 @@ export interface LineFocusOptions {
   scroller: HTMLElement | null;
   /** The first tab stop is the last line, for a list that is read from its end. */
   startsAtEnd?: boolean;
-  /** The first tab stop until people go to another line: the chosen one. */
-  startsAt?: number;
+  /** The first tab stop until people go to another line: the first chosen one, see `firstChosen`. */
+  startsAt?: number | undefined;
+  /** Brings this line into view as the first tab stop, without taking focus. */
+  defaultActiveId?: string | undefined;
+  /** Focus entered another line than the last time. */
+  onActiveIdChange?: ((key: string) => void) | undefined;
   /**
    * What people type to go to a line. Leave it out when single letters do something else, such as E for archive. Without a
    * choice of the app nobody expects both.
    */
   textAt?: ((index: number) => string | undefined) | undefined;
+  /** Where the space bar chooses, also in a `QuickLook`: on the cell of a box. */
+  choosesAt?: (place: LinePlace) => boolean;
   /** The component looks at the key first. It says `true` when it did something. */
   onKey?: (event: React.KeyboardEvent<HTMLElement>, place: LinePlace) => boolean;
+  /**
+   * Where a key goes from a line, for things beside each other. `page` is how many lines fit below each other. Without it the
+   * lines stand below each other. With `accepts` it goes on over the others, and gives `index` when there is none.
+   */
+  after?: (key: string, index: number, page: number, accepts?: (index: number) => boolean) => number | undefined;
+  /**
+   * What the app gave for a line, so that a `QuickLook` around the list can show it. `undefined` for the name of a group and
+   * for what people cannot open. Leave it out where the lines are no things to look at, such as the options of a field.
+   */
+  thingAt?: (index: number) => unknown;
   /** The arrow keys, a letter or a press took the focus to another line. `extend` is with Shift. */
   onMove?: (index: number, how: { extend: boolean }) => void;
 }
@@ -83,10 +101,26 @@ export function useLineFocus({
   scroller,
   startsAtEnd = false,
   startsAt,
+  defaultActiveId,
+  onActiveIdChange,
   textAt,
+  choosesAt,
   onKey,
+  after = (key, from, page, accepts) => {
+    const next = lineAfterKey(key, from, count, page);
+    const way = Math.sign((next ?? from) - from);
+    if (next === undefined || !accepts || way === 0) return next;
+    for (let at = next; at >= 0 && at < count; at += way) if (accepts(at)) return at;
+    return from;
+  },
+  thingAt,
   onMove,
 }: LineFocusOptions): LineFocus {
+  const [initialId] = React.useState(defaultActiveId);
+  const initialIndex = React.useMemo(
+    () => (initialId === undefined ? -1 : placeOf(initialId, { count, keyAt })),
+    [initialId, count, keyAt],
+  );
   const [active, setActive] = React.useState<{ key: string | undefined } & LinePlace>({
     key: undefined,
     index: startsAtEnd ? Infinity : 0,
@@ -99,7 +133,10 @@ export function useLineFocus({
   }, []);
 
   // A sort or a filter moves the line, and the keys go with it.
-  let index = Math.min(active.key === undefined ? (startsAt ?? active.index) : active.index, count - 1);
+  let index = Math.min(
+    active.key === undefined ? (initialIndex >= 0 ? initialIndex : (startsAt ?? active.index)) : active.index,
+    count - 1,
+  );
   if (active.key !== undefined && index >= 0 && keyAt(index) !== active.key) {
     for (let place = 0; place < count; place += 1) {
       if (keyAt(place) !== active.key) continue;
@@ -117,6 +154,10 @@ export function useLineFocus({
   const wasEmpty = React.useRef(false);
   /** The line that must get the focus. It is there only in the next render. */
   const wanted = React.useRef<string | null>(null);
+  /** The line that must only come in sight, because the focus is in what follows this list. */
+  const shown = React.useRef<string | null>(initialId ?? null);
+  /** The last line that `onActiveIdChange` heard of. A sort can give the same one another element, and that gets the focus again. */
+  const said = React.useRef<string | null>(null);
   const arrival = React.useRef({ until: -Infinity, top: 0 });
   const focusOf = (line: HTMLElement): HTMLElement =>
     (cell === null ? null : line.querySelector<HTMLElement>(`:scope > [aria-colindex="${cell + 1}"]`)) ?? line;
@@ -149,10 +190,12 @@ export function useLineFocus({
     const isLost = hadFocus.current && (focused === null || focused === document.body || isWaiting);
     if (count === 0) wasEmpty.current = true;
     else if (line) wasEmpty.current = false;
-    if (line && (wanted.current === null ? isLost : wanted.current === activeKey)) {
+    const isShown = shown.current !== null && shown.current === activeKey;
+    if (scroller && line && (isShown || (wanted.current === null ? isLost : wanted.current === activeKey))) {
       const target = focusOf(line);
       // Not `focus()` alone: it puts the line in the middle, and that makes every step a jump.
-      target.focus({ preventScroll: true });
+      if (!isShown) target.focus({ preventScroll: true });
+      shown.current = null;
       target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       const now = { until: Infinity, top: scroller?.scrollTop ?? 0 };
       arrival.current = now;
@@ -182,14 +225,67 @@ export function useLineFocus({
     }
   });
 
+  const around = React.useContext(LineFollowerContext);
+  const follower = thingAt ? around : null;
+  const placeOfKey = (key: string): number => (key === activeKey ? index : placeOf(key, { count, keyAt }));
+  const now: FollowedLines = {
+    key: () => activeKey,
+    thing: (key) => {
+      const at = placeOfKey(key);
+      return at === -1 ? undefined : thingAt?.(at);
+    },
+    element: () => {
+      const line = activeKey === undefined ? undefined : elements.current.get(activeKey);
+      return line ? focusOf(line) : scroller;
+    },
+    beside: (step, from, accepts) => {
+      const start = placeOfKey(from);
+      if (start === -1) return undefined;
+      const isFree = (at: number): boolean => accepts(thingAt?.(at));
+      let next: number | undefined = start;
+      if (step === 'next')
+        do next += 1;
+        while (next < count && !isFree(next));
+      else if (step === 'previous')
+        do next -= 1;
+        while (next >= 0 && !isFree(next));
+      else next = after(step, start, 1, isFree);
+      return next === undefined || next === start || next < 0 || next >= count ? undefined : keyAt(next);
+    },
+    goTo: (key, chooses) => {
+      const next = placeOfKey(key);
+      if (next === -1) return;
+      shown.current = key;
+      setActive({ key, index: next, cell });
+      if (chooses) onMove?.(next, { extend: false });
+    },
+  };
+  const latest = React.useRef(now);
+  React.useLayoutEffect(() => {
+    latest.current = now;
+  });
+  const [lines] = React.useState<FollowedLines>(() => ({
+    key: () => latest.current.key(),
+    thing: (...given) => latest.current.thing(...given),
+    element: () => latest.current.element(),
+    beside: (...given) => latest.current.beside(...given),
+    goTo: (...given) => latest.current.goTo(...given),
+  }));
+  React.useEffect(() => follower?.connect(lines), [follower, lines]);
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- Others around the line also change where people can go from it.
+  React.useEffect(() => follower?.onPlace(lines), [follower, lines, activeKey, keyAt, count]);
+
   const moveTo = (next: number, nextCell: number | null = cell): void => {
     wanted.current = keyAt(next);
+    shown.current = null;
     setActive({ key: keyAt(next), index: next, cell: nextCell });
   };
   const typing = React.useRef({ text: '', time: -Infinity });
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>): void => {
     const { target, key } = event;
+    // Escape ends the sign that people are writing, and not the field that they write it in.
+    if (isForInputMethod(event)) return;
     // Popups are elsewhere in the page, and React still sends their keys here.
     if (event.defaultPrevented || !(target instanceof HTMLElement) || !scroller?.contains(target)) return;
     const line = activeKey === undefined ? undefined : elements.current.get(activeKey);
@@ -197,7 +293,7 @@ export function useLineFocus({
     const isInControl = target !== line && target !== focusOf(line);
     const place = { index, cell };
     if (isInControl) {
-      if (key === 'Escape') {
+      if (key === 'Escape' && !isForInputMethod(event)) {
         event.preventDefault();
         event.stopPropagation();
         focusOf(line).focus({ preventScroll: true });
@@ -207,14 +303,16 @@ export function useLineFocus({
       if (target.closest(takesKeys) || key === 'Enter' || key === ' ' || event.altKey) return;
     }
     const isTyping = textAt !== undefined && event.timeStamp - typing.current.time < typingPause;
-    if (!(isTyping && key === ' ') && onKey?.(event, place)) {
+    const isJump = event.ctrlKey || event.metaKey;
+    const isInWords = isTyping && key === ' ' && !isJump;
+    const isChoosing = key === ' ' && choosesAt?.(place) === true;
+    if (!isInWords && ((!isChoosing && follower?.onKey(event, lines)) || onKey?.(event, place))) {
       event.preventDefault();
       return;
     }
     if (event.altKey) return;
     const sideways = direction === 'rtl' ? { ArrowLeft: 1, ArrowRight: -1 } : { ArrowLeft: -1, ArrowRight: 1 };
     const step = key === 'ArrowLeft' || key === 'ArrowRight' ? sideways[key] : 0;
-    const isJump = event.ctrlKey || event.metaKey;
     if (step !== 0 && cells > 0 && !isJump) {
       event.preventDefault();
       const next = (cell ?? -1) + step;
@@ -229,7 +327,7 @@ export function useLineFocus({
     // Ctrl or Command with an arrow belongs to the browser or the app.
     if (isJump && key !== 'Home' && key !== 'End') return;
     const page = Math.max(1, Math.floor((scroller.clientHeight * 0.9) / Math.max(1, line.offsetHeight)));
-    const next = lineAfterKey(key, index, count, page);
+    const next = after(key, index, page);
     if (next !== undefined) {
       event.preventDefault();
       if (next !== index) {
@@ -260,6 +358,11 @@ export function useLineFocus({
         for (const [key, element] of elements.current) {
           if (!element.contains(target)) continue;
           hadFocus.current = true;
+          follower?.onFocus(lines, key);
+          // The remembered line can come later, when a filter goes. Then it is one as all others.
+          if (key !== shown.current) shown.current = null;
+          if (key !== said.current) onActiveIdChange?.(key);
+          said.current = key;
           const own = cells > 0 && target.parentElement === element ? target.getAttribute('aria-colindex') : null;
           // A control in the line does not change where the keys are in it.
           const isInside = target !== element && own === null && key === activeKey;

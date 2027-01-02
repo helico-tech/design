@@ -1,0 +1,196 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A place on the sheet where something is laid down: four corners, as around a photograph in an album. */
+    [data-slot='dropzone'] {
+      --_corner: var(--ui-color-border-control);
+      --_line: var(--rp-line-field);
+      --_air: 20px;
+      --_reach: 14px;
+
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      padding: var(--_air);
+      border: 1px solid var(--_line);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      text-align: center;
+
+      &[data-size='xs'] {
+        --_air: 8px;
+        --_reach: 8px;
+
+        gap: 6px;
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        --_air: 14px;
+        --_reach: 10px;
+
+        gap: 8px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      &[data-size='lg'] {
+        --_air: 36px;
+        --_reach: 20px;
+
+        gap: 14px;
+      }
+
+      &::before {
+        --_c: linear-gradient(var(--_corner) 0 0) no-repeat;
+
+        position: absolute;
+        inset: -1px;
+        background:
+          var(--_c) 0 0 / var(--_reach) 2px,
+          var(--_c) 0 0 / 2px var(--_reach),
+          var(--_c) 100% 0 / var(--_reach) 2px,
+          var(--_c) 100% 0 / 2px var(--_reach),
+          var(--_c) 0 100% / var(--_reach) 2px,
+          var(--_c) 0 100% / 2px var(--_reach),
+          var(--_c) 100% 100% / var(--_reach) 2px,
+          var(--_c) 100% 100% / 2px var(--_reach);
+        content: '';
+        pointer-events: none;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      /* A picture that people paste lands here. */
+      &:is(:focus-within, [data-look='focus']) {
+        --_line: var(--ui-color-focus);
+      }
+
+      &[data-invalid] {
+        --_corner: var(--rp-pencil);
+        --_line: var(--rp-pencil);
+      }
+
+      &[data-disabled] {
+        --_corner: transparent;
+        --_line: var(--rp-line-off);
+
+        border-style: dashed;
+        background: none;
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* The line of a section, all around: it says where something lands. */
+      &[data-target] {
+        --_line: transparent;
+        --_long:
+          var(--ui-color-border-control) 0 12px, transparent 0 15px, var(--ui-color-border-control) 0 18px,
+          transparent 0 21px;
+
+        background: var(--ui-color-selected);
+
+        &::before {
+          background:
+            repeating-linear-gradient(90deg, var(--_long)) 0 0 / 100% 2px no-repeat,
+            repeating-linear-gradient(90deg, var(--_long)) 0 100% / 100% 2px no-repeat,
+            repeating-linear-gradient(var(--_long)) 0 0 / 2px 100% no-repeat,
+            repeating-linear-gradient(var(--_long)) 100% 0 / 2px 100% no-repeat;
+        }
+      }
+
+      /* The whole page is the place, so here are only the button and what was refused. */
+      &[data-scope='page'] {
+        display: inline-flex;
+        align-items: flex-start;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: start;
+
+        &::before {
+          content: none;
+        }
+      }
+    }
+
+    [data-slot='dropzone-instructions'] {
+      max-inline-size: 100%;
+      text-wrap-style: balance;
+    }
+
+    /* Tracing paper over the page, with the line of a section along its edge. */
+    [data-slot='dropzone-page'] {
+      --_long: currentColor 0 12px, transparent 0 15px, currentColor 0 18px, transparent 0 21px;
+
+      padding: 32px;
+      background:
+        repeating-linear-gradient(90deg, var(--_long)) 50% 12px / calc(100% - 24px) 2px no-repeat,
+        repeating-linear-gradient(90deg, var(--_long)) 50% calc(100% - 12px) / calc(100% - 24px) 2px no-repeat,
+        repeating-linear-gradient(var(--_long)) 12px 50% / 2px calc(100% - 24px) no-repeat,
+        repeating-linear-gradient(var(--_long)) calc(100% - 12px) 50% / 2px calc(100% - 24px) no-repeat,
+        linear-gradient(var(--ui-color-scrim) 0 0),
+        var(--ui-color-scrim);
+      color: var(--ui-color-text);
+      font-family: var(--rp-font-lettering);
+      font-size: var(--ui-text-ui-2xl);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+      line-height: var(--ui-leading-ui-2xl);
+      text-align: center;
+    }
+
+    [data-slot='dropzone-message'] {
+      max-inline-size: 100%;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      overflow-wrap: anywhere;
+
+      /* It stays in the page, so that a screen reader says what comes in it. */
+      &:empty {
+        margin-block-start: -10px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='dropzone'] {
+        --_corner: CanvasText;
+
+        &::before {
+          forced-color-adjust: none;
+        }
+
+        &[data-invalid] {
+          --_corner: transparent;
+
+          border-width: 3px;
+        }
+
+        &[data-disabled] {
+          --_corner: transparent;
+
+          border-color: GrayText;
+          color: GrayText;
+        }
+
+        &[data-target] {
+          --ui-color-border-control: Highlight;
+
+          border-color: Canvas;
+        }
+      }
+
+      [data-slot='dropzone-page'] {
+        outline: 3px dashed Highlight;
+        outline-offset: -14px;
+        background: Canvas;
+      }
+    }
+  }
+}

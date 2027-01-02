@@ -35,3 +35,17 @@ style again, lowest and highest of four designs:
 Half a second for a table that no app should draw as a whole is not worth a second name for each part of a component. The
 slow cases were pages with the CSS of six designs. The showcase loads one design now, and so do the tests (`wearOnly` in
 `tests/support/designs.ts`). Look again when `DataTable`, which draws only the rows on the screen, feels slow.
+
+## Measured again on 2 January 2027
+
+A table of 500 rows with 10,000 elements, Cellwork, time to draw it once. Each round of 20 components adds about 13% more rules,
+and so about 15% more time in both browsers: WebKit holds every element with a slot against all 1,800 rules that end in only a
+slot. No rule stood out. What the build writes did cost more than it had to, and `fence.ts` now says why at its top.
+
+|          | Before the round | After it | With plain rules in one fence | With `.ui-x` too |
+| -------- | ---------------- | -------- | ----------------------------- | ---------------- |
+| WebKit   | 735 ms           | 863 ms   | 707 ms                        | 126 ms           |
+| Chromium | 490 ms           | 562 ms   | 306 ms                        | 101 ms           |
+
+In WebKit that pays for one round. The next ones add their 15% again, and only a class or another name for each part ends
+that. So decide on this before the rounds after the next one, and not when a page feels slow.

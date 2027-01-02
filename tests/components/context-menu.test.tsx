@@ -51,6 +51,40 @@ describe.each(designs)('ContextMenu in $id', (design) => {
     expect(slot('context-menu').hasAttribute('data-popup-open')).toBe(false);
   });
 
+  test('a fast Escape closes it, and the next keys are for what people open then', async () => {
+    const screen = await renderIn(
+      design,
+      <>
+        <ContextMenu items={<MenuItem>Print</MenuItem>}>SK 112</ContextMenu>
+        <input aria-label="Search" />
+      </>,
+    );
+    const press = (key: string): KeyboardEvent => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(event);
+      return event;
+    };
+    const search = screen.getByRole('textbox', { name: 'Search' }).element() as HTMLElement;
+    const wasHeld = await new Promise<boolean[]>((done) => {
+      const seen = new MutationObserver(() => {
+        if (slots('menu').length === 0) return;
+        seen.disconnect();
+        // The menu is there, and does not have the focus yet.
+        const first = press('Escape').defaultPrevented;
+        search.focus();
+        done([first, press('a').defaultPrevented]);
+      });
+      seen.observe(document.body, { childList: true, subtree: true });
+      screen
+        .getByText('SK 112')
+        .element()
+        .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    });
+    expect(wasHeld).toEqual([true, false]);
+    await expect.poll(() => slots('menu').length).toBe(0);
+    expect(document.activeElement).toBe(search);
+  });
+
   test('is the element of the app, with all that it has', async () => {
     const [ref, onClick] = [vi.fn(), vi.fn()];
     await renderIn(

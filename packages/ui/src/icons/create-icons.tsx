@@ -9,6 +9,12 @@ type Shape =
 const lucide: Record<IconName, readonly Shape[]> = {
   back: [['path', 'm15 18-6-6 6-6']],
   breadcrumbSeparator: [['path', 'm9 18 6-6-6-6']],
+  calendar: [
+    ['path', 'M8 2v4'],
+    ['path', 'M16 2v4'],
+    ['rect', { x: 3, y: 4, width: 18, height: 18, rx: 2 }],
+    ['path', 'M3 10h18'],
+  ],
   chart: [
     ['path', 'M3 3v16a2 2 0 0 0 2 2h16'],
     ['path', 'm19 9-5 5-4-4-3 3'],
@@ -19,6 +25,10 @@ const lucide: Record<IconName, readonly Shape[]> = {
     ['circle', { cx: 12, cy: 12, r: 10 }],
     ['path', 'm15 9-6 6'],
     ['path', 'm9 9 6 6'],
+  ],
+  clock: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['path', 'M12 6v6l4 2'],
   ],
   close: [
     ['path', 'M18 6 6 18'],

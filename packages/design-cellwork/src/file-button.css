@@ -1,0 +1,12 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The button itself is in `button.css`. */
+    [data-slot='file-button'] {
+      position: relative;
+      display: inline-flex;
+      max-inline-size: 100%;
+    }
+  }
+}

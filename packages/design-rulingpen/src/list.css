@@ -169,10 +169,6 @@
       border: 3px solid var(--ui-color-border-control);
       border-radius: var(--ui-radius-full);
       content: '';
-
-      [data-lines='1'] & {
-        inset-block-start: calc(50% - 3px);
-      }
     }
 
     :is([data-slot='list-item-meta'], [data-slot='list-item-description']) {

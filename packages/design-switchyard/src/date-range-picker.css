@@ -1,0 +1,19 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    [data-slot='date-range-picker-separator'] {
+      padding-inline: 8px;
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] & {
+        color: inherit;
+      }
+    }
+
+    /* The words start where those of a text field start. */
+    [data-slot='date-range-picker-fields'] {
+      padding-inline: calc(var(--_inset) - 2px);
+    }
+  }
+}

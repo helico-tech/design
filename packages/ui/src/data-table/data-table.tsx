@@ -7,7 +7,7 @@ import { mergeProps } from '@base-ui/react/merge-props';
 import * as React from 'react';
 import { Checkbox } from '../checkbox/checkbox';
 import { ContextMenu } from '../context-menu/context-menu';
-import { everything, hasId, type IdSet, nothing, withIds } from '../core/id-set';
+import { firstChosen, everything, hasId, type IdSet, nothing, withIds } from '../core/id-set';
 import { type DetailLine, type GroupLine, type Line, makeLines } from '../core/lines';
 import { numberFormatter, useLocale } from '../core/locale';
 import { useMoved } from '../core/drag-handle';
@@ -100,12 +100,19 @@ export interface DataTableProps<Row> extends Omit<React.ComponentProps<'div'>, '
   defaultOpen?: IdSet;
   onOpenChange?: (open: IdSet) => void;
 
-  /** Whether people can choose rows, or which ones. A box stands before each. */
+  /**
+   * Whether people can choose rows, or which ones. A box stands before each. The space bar chooses too, and a press with Ctrl
+   * or Command, but not on the rows of `rowHref`.
+   */
   selectable?: boolean | ((row: Row) => boolean);
   /** Ids. It stays as it is when the rows are sorted or filtered. */
   selection?: IdSet;
   defaultSelection?: IdSet;
   onSelectionChange?: (selection: IdSet) => void;
+  /** Show a remembered item as the first tab stop without taking focus when the view mounts. */
+  defaultActiveId?: string;
+  /** The id of the item that received focus. */
+  onActiveIdChange?: (id: string) => void;
 
   /** Makes each row a link, as in a `Table`. */
   rowHref?: (row: Row) => string | undefined;
@@ -163,7 +170,8 @@ function useIsBlocks(grid: HTMLElement | null, width: number | null, narrow: str
 
 /** Writes where the columns stand that stay in view, and says when something lies below them. */
 function useFrozenColumns(root: HTMLElement | null, scroller: HTMLElement | null, offsets: string): void {
-  React.useLayoutEffect(() => {
+  // Before the rows are measured. All cells inherit these, so after that the browser would do the styles of all of them twice.
+  React.useInsertionEffect(() => {
     if (!root) return;
     const list = offsets.split(' ');
     for (const [index, offset] of list.entries()) root.style.setProperty(`--ui-frozen-${index}`, `${offset}px`);
@@ -343,6 +351,8 @@ export function DataTable<Row>({
   selection: selectionProp,
   defaultSelection = nothing,
   onSelectionChange,
+  defaultActiveId,
+  onActiveIdChange,
   rowHref,
   onRowPress,
   current = null,
@@ -467,7 +477,8 @@ export function DataTable<Row>({
       choice.clear();
       return true;
     }
-    if (isJump) return false;
+    // In a `QuickLook` the space bar alone opens the preview, and with Ctrl it still chooses.
+    if (isJump && !(hasBoxes && key === ' ')) return false;
     const opens = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
     const closes = direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
     if (line.kind === 'detail') return false;
@@ -525,15 +536,23 @@ export function DataTable<Row>({
   const { place, moveTo, register, handlers } = useLineFocus({
     count: lines.length,
     keyAt,
+    defaultActiveId,
+    onActiveIdChange,
     cells: shown.length + boxes,
     direction,
     scroller,
+    startsAt: hasBoxes ? firstChosen(selection, lines.length, keyAt) : undefined,
+    thingAt: (index) => {
+      const line = lines[index];
+      return line?.kind === 'row' ? line.row : undefined;
+    },
     textAt: nameOf
       ? (index) => {
           const line = lines[index];
           return line?.kind === 'row' ? String(nameOf(line.row) ?? '') : undefined;
         }
       : undefined,
+    choosesAt: ({ index, cell }) => hasBoxes && cell === 0 && lines[index]?.kind === 'row',
     onKey,
     onMove: (index, { extend }) => {
       const line = lines[index];
@@ -768,6 +787,17 @@ export function DataTable<Row>({
       ) : null}
     </>
   );
+  /** A press with Ctrl or Command chooses, also on the name, as in a `List`. Only a link keeps what a browser does with it. */
+  const chooseRow = (event: React.MouseEvent<HTMLElement>): void => {
+    if (!(event.ctrlKey || event.metaKey) || !(event.target instanceof Element)) return;
+    const name = event.target.closest('button[data-slot="table-link"]')?.closest('[data-slot="table-row"]');
+    // In what a row shows below itself there can be another table.
+    const element = name?.closest('table') === event.currentTarget ? name : pressedRow(event);
+    const line = lines[Number(element?.getAttribute('data-index') ?? -1)];
+    if (line?.kind !== 'row' || rowHref?.(line.row) !== undefined || !canChoose(line.row)) return;
+    event.stopPropagation();
+    choice.choose(line.key, event.shiftKey ? 'range' : 'toggle');
+  };
   /** A press beside the name is a press on the name. */
   const pressRow = (event: React.MouseEvent<HTMLElement>): void => {
     // A press on a cell that people can change is the first half of a double press.
@@ -789,6 +819,7 @@ export function DataTable<Row>({
   };
   // On the table and not on its body, because that is in parts. All of them look for the row themselves.
   const rowProps: React.ComponentProps<'table'> = {
+    onClickCapture: hasBoxes ? chooseRow : undefined,
     onClick: rowHref || onRowPress ? pressRow : undefined,
     onMouseDown: rowHref ? (event) => event.button === 1 && pressedRow(event) && event.preventDefault() : undefined,
     onAuxClick: rowHref ? (event) => event.button === 1 && pressRow(event) : undefined,

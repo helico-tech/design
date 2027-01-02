@@ -1,7 +1,161 @@
 /** Text that components say by themselves. Pass translations to `DesignProvider strings`. */
 export interface UiStrings {
+  cropPreview: string;
+  cropMove: string;
+  cropResize: string;
+  cropX: string;
+  cropY: string;
+  cropWidth: string;
+  cropHeight: string;
+  cropZoom: string;
+  cropApply: string;
+  imageLoadFailed: string;
+  imagePreview: string;
+  imageChoose: string;
+  imageReplace: string;
+  imageRemove: string;
+  imageDrop: string;
+  imageCrop: string;
+  imageCropFailed: string;
+  carouselRole: string;
+  carouselSlideRole: string;
+  carouselSlide: string;
+  carouselSlides: string;
+  carouselPrevious: string;
+  carouselNext: string;
+  compareImages: string;
+  colorChoose: string;
+  colorValue: string;
+  colorHue: string;
+  colorSaturation: string;
+  colorBrightness: string;
+  colorOpacity: string;
+  colorInvalid: string;
+  colorSwatches: string;
+  colorEyedropper: string;
+  swatchNone: string;
+  attachmentReady: string;
+  attachmentWaiting: string;
+  attachmentUploading: string;
+  attachmentProcessing: string;
+  attachmentFailed: string;
+  attachmentRetry: string;
+  fileKindUnknown: string;
+  fileKindFolder: string;
+  fileKindPicture: string;
+  fileKindSound: string;
+  fileKindVideo: string;
+  fileKindText: string;
+  fileKindTable: string;
+  fileKindSlides: string;
+  fileKindCode: string;
+  fileKindArchive: string;
+  fileKindFont: string;
+  chooseFiles: string;
+  dropFiles: string;
+  fileRejectType: string;
+  fileRejectSize: string;
+  fileRejectCount: string;
+  fileRejectFolder: string;
+  attachmentStatusName: string;
+  attachmentSelected: string;
   back: string;
   breadcrumbs: string;
+  /** The two buttons of a `Calendar`. `{name}` is the month, the year or the years where they go to. */
+  calendarPrevious: string;
+  calendarNext: string;
+  /** Its title is a button that shows the months of a year, and then the years. */
+  calendarWider: string;
+  /** Said after the name of a day. */
+  calendarToday: string;
+  calendarFirst: string;
+  calendarLast: string;
+  calendarWeek: string;
+  /** How a quarter is written. */
+  quarterName: string;
+  /** What is wrong with a date or a time. `{date}` is the limit. */
+  dateWrong: string;
+  timeWrong: string;
+  /** The clocks are put forward over it. */
+  timeSkipped: string;
+  dateEarly: string;
+  dateLate: string;
+  dateOff: string;
+  dateIncomplete: string;
+  /** After a paste of something else. */
+  dateUnreadable: string;
+  /** In place of the value of a part, for people who hear the page. */
+  dateEmpty: string;
+  /** The button that opens a calendar or a list of times. */
+  dateChoose: string;
+  timeChoose: string;
+  /** Beside the calendar: the choices of the app, such as "Tomorrow", and the time of the day. */
+  datePresets: string;
+  dateTime: string;
+  /** The two dates of a range, and what is wrong with them together. */
+  dateFrom: string;
+  dateTo: string;
+  dateOrder: string;
+  rangeChoose: string;
+  /** Of a `TimeRangePicker`. `{length}` is "3 hours" and `{zone}` the name of a time zone. */
+  rangeLast: string;
+  rangeTooLong: string;
+  rangeApply: string;
+  rangeBack: string;
+  rangeForward: string;
+  rangeLive: string;
+  timeZoneNote: string;
+  /** Of a `SlotPicker`. `{count}` is how many, and `{date}` the day. */
+  slotsFound: string;
+  slotsNew: string;
+  slotsEmpty: string;
+  slotTaken: string;
+  /** The chosen one, when it is not among the times in view. */
+  slotChosen: string;
+  /** What is wrong when the chosen one is taken. */
+  slotGone: string;
+  /** The fields of a `RecurrenceEditor`. */
+  repeat: string;
+  repeatNever: string;
+  repeatCustom: string;
+  repeatInterval: string;
+  repeatOn: string;
+  repeatEnd: string;
+  repeatEndNever: string;
+  repeatEndDay: string;
+  repeatEndCount: string;
+  repeatLastDay: string;
+  repeatCount: string;
+  /** Its sentence. The first four are for each one, and the next four for `{count}` of them. */
+  repeatDaily: string;
+  repeatWeekly: string;
+  repeatMonthly: string;
+  repeatYearly: string;
+  repeatDays: string;
+  repeatWeeks: string;
+  repeatMonths: string;
+  repeatYears: string;
+  /** `{rule}` is the sentence so far. `{days}` are weekdays, or a date in a year. */
+  repeatAtDays: string;
+  repeatAtDay: string;
+  repeatAtLastDay: string;
+  repeatAtPlace: string;
+  /** The places in `repeatAtPlace`, and the days to choose: "the second Tuesday". */
+  repeatPlace: string;
+  repeatDay: string;
+  placeFirst: string;
+  placeSecond: string;
+  placeThird: string;
+  placeFourth: string;
+  placeFifth: string;
+  placeLast: string;
+  repeatUntil: string;
+  repeatTimes: string;
+  repeatNext: string;
+  repeatNoNext: string;
+  /** About the parts of a rule that the editor does not know. */
+  repeatOthers: string;
+  repeatOthersRemove: string;
   cancel: string;
   /** `{count}` and `{max}` are replaced by numbers. */
   characterCount: string;
@@ -126,11 +280,15 @@ export interface UiStrings {
   moreOptions: string;
   /** After the words of a `Link` that is `external`. */
   newWindow: string;
+  /** In a `QuickLook`: the other one is `previousItem`. */
+  nextItem: string;
   /** The links of a `Pagination`: the other one is `previousPage`. */
   nextPage: string;
   /** `{text}` is what people searched for. */
   noMatches: string;
   noOptions: string;
+  /** What a screen reader calls the field for a new name of something in a `CollectionGrid`. */
+  itemName: string;
   /** In a `Table` without rows, when the app says nothing better. */
   noRows: string;
   /** The place on the screen with every `toast`. F6 goes there. */
@@ -190,6 +348,7 @@ export interface UiStrings {
   pages: string;
   /** In place of an `Image` that did not come. */
   pictureMissing: string;
+  previousItem: string;
   previousPage: string;
   /** The second handle of a range. `{label}` is the name of the slider. */
   rangeEnd: string;
@@ -355,8 +514,142 @@ export interface UiStrings {
 }
 
 export const englishStrings: UiStrings = {
+  cropPreview: 'Picture to crop',
+  cropMove: 'Move crop frame',
+  cropResize: 'Resize crop frame',
+  cropX: 'Crop left edge',
+  cropY: 'Crop top edge',
+  cropWidth: 'Crop width',
+  cropHeight: 'Crop height',
+  cropZoom: 'Crop zoom',
+  cropApply: 'Apply crop',
+  imageLoadFailed: 'The picture could not be loaded.',
+  imagePreview: 'Picture',
+  imageChoose: 'Choose a picture',
+  imageReplace: 'Replace picture',
+  imageRemove: 'Remove',
+  imageDrop: 'Drop a picture here',
+  imageCrop: 'Crop picture',
+  imageCropFailed: 'The picture could not be cropped.',
+  carouselRole: 'carousel',
+  carouselSlideRole: 'slide',
+  carouselSlide: '{index} of {total}',
+  carouselSlides: 'Slides',
+  carouselPrevious: 'Previous slide',
+  carouselNext: 'Next slide',
+  compareImages: 'Reveal the second image',
+  colorChoose: 'Choose a colour',
+  colorValue: 'Colour value',
+  colorHue: 'Hue',
+  colorSaturation: 'Saturation',
+  colorBrightness: 'Brightness',
+  colorOpacity: 'Opacity',
+  colorInvalid: 'Enter a colour in hex, rgb, hsl or oklch.',
+  colorSwatches: 'Named colours',
+  colorEyedropper: 'Pick a colour from the screen',
+  swatchNone: 'No colour',
+  attachmentReady: 'Ready',
+  attachmentWaiting: 'Waiting',
+  attachmentUploading: 'Uploading',
+  attachmentProcessing: 'Processing',
+  attachmentFailed: 'Upload failed',
+  attachmentRetry: 'Retry {name}',
+  fileKindUnknown: 'Unknown file',
+  fileKindFolder: 'Folder',
+  fileKindPicture: 'Picture',
+  fileKindSound: 'Sound',
+  fileKindVideo: 'Video',
+  fileKindText: 'Text',
+  fileKindTable: 'Table',
+  fileKindSlides: 'Slides',
+  fileKindCode: 'Code',
+  fileKindArchive: 'Archive',
+  fileKindFont: 'Font',
+  chooseFiles: 'Choose files',
+  dropFiles: 'Drop files here',
+  fileRejectType: 'This kind of file is not accepted.',
+  fileRejectSize: 'This file is too large.',
+  fileRejectCount: 'Choose only one file.',
+  fileRejectFolder: 'This folder could not be accepted.',
+  attachmentStatusName: '{status} {name}',
+  attachmentSelected: 'Selected',
   back: 'Back',
   breadcrumbs: 'Breadcrumbs',
+  calendarPrevious: 'Previous: {name}',
+  calendarNext: 'Next: {name}',
+  calendarWider: '{name}, show a longer period',
+  calendarToday: 'today',
+  calendarFirst: 'first day',
+  calendarLast: 'last day',
+  calendarWeek: 'Week {number}',
+  quarterName: 'Q{quarter} {year}',
+  dateWrong: 'This date does not exist',
+  timeWrong: 'This time does not exist',
+  timeSkipped: 'This time does not exist: the clocks go forward over it',
+  dateEarly: 'Choose {date} or later',
+  dateLate: 'Choose {date} or earlier',
+  dateOff: 'This one is not possible',
+  dateIncomplete: 'Fill in every part',
+  dateUnreadable: '“{text}” is not a date or a time',
+  dateEmpty: 'empty',
+  dateChoose: 'Choose a date',
+  timeChoose: 'Choose a time',
+  datePresets: 'Quick choices',
+  dateTime: 'Time',
+  dateFrom: 'From',
+  dateTo: 'To',
+  dateOrder: 'The end is before the start',
+  rangeChoose: 'Choose a period',
+  rangeLast: 'Last {length}',
+  rangeTooLong: 'Choose at most {length}',
+  rangeApply: 'Apply',
+  rangeBack: 'Earlier',
+  rangeForward: 'Later',
+  rangeLive: 'Live',
+  timeZoneNote: 'Times in {zone}',
+  slotsFound: 'Free times on {date}: {count}',
+  slotsNew: 'Show new times: {count}',
+  slotsEmpty: 'No free times',
+  slotTaken: 'No longer free',
+  slotChosen: 'You chose {time}',
+  slotGone: 'The time that you chose is no longer free',
+  repeat: 'Repeat',
+  repeatNever: 'Never',
+  repeatCustom: 'In another way',
+  repeatInterval: 'Every',
+  repeatOn: 'On',
+  repeatEnd: 'Ends',
+  repeatEndNever: 'Never',
+  repeatEndDay: 'On a day',
+  repeatEndCount: 'After a number of times',
+  repeatLastDay: 'The last day',
+  repeatCount: 'times',
+  repeatDaily: 'Every day',
+  repeatWeekly: 'Every week',
+  repeatMonthly: 'Every month',
+  repeatYearly: 'Every year',
+  repeatDays: 'Every {count} days',
+  repeatWeeks: 'Every {count} weeks',
+  repeatMonths: 'Every {count} months',
+  repeatYears: 'Every {count} years',
+  repeatAtDays: '{rule} on {days}',
+  repeatAtDay: '{rule} on day {day}',
+  repeatAtLastDay: '{rule} on the last day',
+  repeatAtPlace: '{rule} on the {place} {weekday}',
+  repeatPlace: 'The {place} {weekday}',
+  repeatDay: 'Day {day}',
+  placeFirst: 'first',
+  placeSecond: 'second',
+  placeThird: 'third',
+  placeFourth: 'fourth',
+  placeFifth: 'fifth',
+  placeLast: 'last',
+  repeatUntil: '{rule}, until {date}',
+  repeatTimes: '{rule}, {count} times',
+  repeatNext: 'Next: {dates}',
+  repeatNoNext: 'There are no more dates',
+  repeatOthers: 'This rule also says “{text}”. It stays in it, but it cannot be changed here.',
+  repeatOthersRemove: 'Remove that part',
   cancel: 'Cancel',
   characterCount: '{count} of {max} characters',
   characterTotal: 'Characters: {count}',
@@ -445,9 +738,11 @@ export const englishStrings: UiStrings = {
   moreItems: '{count} more',
   moreOptions: 'More options',
   newWindow: 'opens in a new window',
+  nextItem: 'Next',
   nextPage: 'Next page',
   noMatches: 'Nothing found for “{text}”',
   noOptions: 'Nothing to choose',
+  itemName: 'Name',
   noRows: 'Nothing here yet',
   notifications: 'Messages',
   noValue: 'No value',
@@ -485,6 +780,7 @@ export const englishStrings: UiStrings = {
   pageOf: 'Page {page} of {count}',
   pages: 'Pages',
   pictureMissing: 'This picture could not be loaded',
+  previousItem: 'Previous',
   previousPage: 'Previous page',
   rangeEnd: '{label}, end',
   rangeStart: '{label}, start',

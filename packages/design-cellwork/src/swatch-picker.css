@@ -1,0 +1,173 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Blocks of colour, three cells wide. The chosen one stands between brackets: `[##]`. */
+    [data-slot='swatch-picker'] {
+      --_wide: calc(3 * var(--cw-cell));
+      --_high: var(--cw-line);
+      --_curve: calc(var(--cw-line) / 2);
+
+      &[data-size='sm'] {
+        --_wide: calc(2 * var(--cw-cell));
+        --_high: 14px;
+      }
+
+      &[data-shape='square'] {
+        --_curve: 0px;
+      }
+    }
+
+    [data-slot='swatch-option'] {
+      --_line: transparent;
+
+      position: relative;
+      inline-size: calc(var(--_wide) + 2 * var(--cw-cell));
+      block-size: var(--cw-nav-row);
+      background:
+        linear-gradient(var(--_line) 0 0) left top 2px / 4px 2px no-repeat,
+        linear-gradient(var(--_line) 0 0) right top 2px / 4px 2px no-repeat,
+        linear-gradient(var(--_line) 0 0) left bottom 2px / 4px 2px no-repeat,
+        linear-gradient(var(--_line) 0 0) right bottom 2px / 4px 2px no-repeat,
+        linear-gradient(var(--_line) 0 0) left / 2px calc(100% - 4px) no-repeat,
+        linear-gradient(var(--_line) 0 0) right / 2px calc(100% - 4px) no-repeat,
+        var(--_face, linear-gradient(transparent 0 0));
+      cursor: pointer;
+      outline: none;
+
+      &[data-checked] {
+        --_line: var(--ui-color-text);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -2px;
+        box-shadow: 0 0 0 1px var(--ui-color-focus);
+      }
+
+      &[data-disabled] {
+        --_face: linear-gradient(transparent 0 0);
+
+        cursor: default;
+
+        &[data-checked] {
+          --_line: var(--ui-color-text-disabled);
+        }
+      }
+    }
+
+    /* The colour that people choose is data. What can be seen through it lies on dots. */
+    [data-slot='swatch-color'] {
+      box-sizing: border-box;
+      inline-size: var(--_wide);
+      block-size: var(--_high);
+      border: 1px solid var(--ui-color-border-control);
+      border-radius: var(--_curve);
+      background:
+        linear-gradient(var(--ui-swatch-color, transparent) 0 0),
+        radial-gradient(circle, var(--ui-color-text) 1px, transparent 1.4px) 0 0 / calc(var(--cw-cell) / 2)
+          calc(var(--cw-half) / 2),
+        var(--cw-ground);
+      color: var(--ui-color-text);
+      forced-color-adjust: none;
+
+      /* No colour: crossed out. */
+      [data-none] > & {
+        background:
+          linear-gradient(
+            to top right,
+            transparent calc(50% - 0.7px),
+            currentcolor calc(50% - 0.5px) calc(50% + 0.5px),
+            transparent calc(50% + 0.7px)
+          ),
+          linear-gradient(
+            to bottom right,
+            transparent calc(50% - 0.7px),
+            currentcolor calc(50% - 0.5px) calc(50% + 0.5px),
+            transparent calc(50% + 0.7px)
+          ),
+          var(--cw-ground);
+      }
+
+      /* Out of stock: a dotted edge, and a line through it with ground at both sides. */
+      [data-disabled] > & {
+        border-style: dotted;
+        border-color: var(--ui-color-text-disabled);
+        background:
+          linear-gradient(var(--cw-ground) 2px, var(--ui-color-text-disabled) 2px 4px, var(--cw-ground) 4px) 50% / 100%
+            6px no-repeat,
+          linear-gradient(var(--ui-swatch-color, transparent) 0 0) padding-box,
+          var(--cw-ground);
+      }
+    }
+
+    /* On a ground of its own, so that it is seen on every colour. */
+    [data-slot='swatch-mark'] {
+      position: relative;
+      display: grid;
+      place-items: center;
+      inline-size: calc(2 * var(--cw-cell));
+      block-size: 14px;
+      color: transparent;
+
+      &[data-checked] {
+        background: var(--cw-ground);
+        color: var(--ui-color-text);
+      }
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      [data-size='sm'] > * > & {
+        inline-size: 10px;
+        block-size: 10px;
+
+        > [data-slot='icon'] {
+          inline-size: 10px;
+          block-size: 10px;
+        }
+      }
+
+      [data-disabled] > &[data-checked] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='swatch-mark'][data-checked] {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+
+      [data-slot='swatch-option'] {
+        &[data-checked] {
+          border: solid Highlight;
+          border-width: 0 3px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px solid Highlight;
+          outline-offset: -1px;
+        }
+      }
+
+      [data-slot='swatch-color'] {
+        --cw-ground: Canvas;
+        --ui-color-text: CanvasText;
+
+        border-color: CanvasText;
+
+        [data-disabled] > & {
+          --ui-color-text-disabled: GrayText;
+        }
+      }
+    }
+  }
+}

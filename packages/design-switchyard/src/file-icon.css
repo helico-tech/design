@@ -1,0 +1,42 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A line icon, as the others. Only a folder has a ground, so that the eye finds what can be opened. */
+    [data-slot='file-icon'] {
+      position: relative;
+      isolation: isolate;
+      inline-size: 1em;
+      block-size: 1em;
+      color: var(--ui-color-text-secondary);
+      font-size: 18px;
+      line-height: 1;
+      vertical-align: -0.25em;
+
+      &[data-kind='folder']::before {
+        position: absolute;
+        z-index: -1;
+        inset: 21% 8.4%;
+        background: color-mix(in srgb, currentColor 24%, transparent);
+        clip-path: polygon(0 0, 35% 0, 50% 21%, 100% 21%, 100% 100%, 0 100%);
+        content: '';
+      }
+
+      &[data-size='xs'] {
+        font-size: var(--ui-icon-sm);
+      }
+
+      &[data-size='sm'] {
+        font-size: var(--ui-icon-md);
+      }
+
+      &[data-size='lg'] {
+        font-size: 28px;
+      }
+
+      &[data-size='xl'] {
+        font-size: 48px;
+      }
+    }
+  }
+}

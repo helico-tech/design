@@ -1,0 +1,39 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* The thing lies in a hollow of the sheet, and the stones to go on lie below it. */
+    [data-slot='quick-look'] {
+      gap: 12px;
+    }
+
+    [data-slot='quick-look-preview'] {
+      padding: var(--pb-stone-pad);
+      border-radius: 20px;
+      background: var(--ui-color-canvas);
+      scrollbar-width: thin;
+
+      [data-slot='floating-panel'] & {
+        padding: 14px 16px;
+        border-radius: 16px;
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='quick-look-bar'] {
+      gap: 4px;
+    }
+
+    [data-slot='quick-look-actions'] {
+      gap: 8px;
+    }
+  }
+}

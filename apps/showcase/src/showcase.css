@@ -205,22 +205,17 @@
   .kit-matrix {
     border-collapse: collapse;
 
-    & th {
+    > :is(thead, tbody) > tr > :is(th, td) {
+      padding-block: var(--ui-space-sm);
+      padding-inline-end: var(--ui-space-lg);
+      vertical-align: middle;
+    }
+
+    > :is(thead, tbody) > tr > th {
       color: var(--ui-color-text-secondary);
       font-weight: var(--ui-weight-regular);
       text-align: start;
       white-space: nowrap;
-    }
-
-    & th,
-    & td {
-      padding: var(--ui-space-sm) var(--ui-space-lg) var(--ui-space-sm) 0;
-      vertical-align: middle;
-    }
-
-    & td:dir(rtl),
-    & th:dir(rtl) {
-      padding: var(--ui-space-sm) 0 var(--ui-space-sm) var(--ui-space-lg);
     }
   }
 
