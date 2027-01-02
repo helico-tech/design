@@ -46,6 +46,13 @@ export interface UiStrings {
   rangeForward: string;
   rangeLive: string;
   timeZoneNote: string;
+  /** Of a `SlotPicker`. `{count}` is how many, and `{date}` the day. */
+  slotsFound: string;
+  slotsNew: string;
+  slotsEmpty: string;
+  slotTaken: string;
+  /** What is wrong when the chosen one is taken. */
+  slotGone: string;
   cancel: string;
   /** `{count}` and `{max}` are replaced by numbers. */
   characterCount: string;
@@ -433,6 +440,11 @@ export const englishStrings: UiStrings = {
   rangeForward: 'Later',
   rangeLive: 'Live',
   timeZoneNote: 'Times in {zone}',
+  slotsFound: 'Free times on {date}: {count}',
+  slotsNew: 'Show new times: {count}',
+  slotsEmpty: 'No free times',
+  slotTaken: 'No longer free',
+  slotGone: 'The time that you chose is no longer free',
   cancel: 'Cancel',
   characterCount: '{count} of {max} characters',
   characterTotal: 'Characters: {count}',

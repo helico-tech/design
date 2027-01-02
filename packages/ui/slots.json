@@ -3020,6 +3020,21 @@
       ]
     },
     {
+      "name": "slot-picker",
+      "structural": [
+        "slot-picker-days"
+      ],
+      "slots": [
+        "slot-picker",
+        "slot-picker-days",
+        "slot-picker-times"
+      ],
+      "axes": {},
+      "states": [
+        "disabled"
+      ]
+    },
+    {
       "name": "sortable-list",
       "slots": [
         "sortable-list",

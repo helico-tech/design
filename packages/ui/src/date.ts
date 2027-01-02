@@ -6,5 +6,6 @@ export * from './calendar';
 export * from './date-field';
 export * from './date-picker';
 export * from './date-range-picker';
+export * from './slot-picker';
 export * from './time-field';
 export * from './time-range-picker';
