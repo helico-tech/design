@@ -3,6 +3,68 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='color-field'] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-inline-size: 0;
+    }
+
+    /* A block of the colour between the brackets of its button. */
+    [data-slot='color-field-swatch'] {
+      box-sizing: border-box;
+      display: block;
+      flex: none;
+      inline-size: 14px;
+      block-size: 14px;
+      border: 1px solid var(--ui-color-border-control);
+      background:
+        linear-gradient(var(--ui-swatch-color, transparent) 0 0),
+        radial-gradient(circle, var(--ui-color-text) 1px, transparent 1.4px) 0 0 / calc(var(--cw-cell) / 2)
+          calc(var(--cw-half) / 2),
+        var(--cw-ground);
+      color: var(--ui-color-text);
+      forced-color-adjust: none;
+
+      /* No colour, or none that anybody can read: crossed out. */
+      &[data-empty] {
+        border-style: dotted;
+        background:
+          linear-gradient(
+            to top right,
+            transparent calc(50% - 0.7px),
+            currentcolor calc(50% - 0.5px) calc(50% + 0.5px),
+            transparent calc(50% + 0.7px)
+          ),
+          linear-gradient(
+            to bottom right,
+            transparent calc(50% - 0.7px),
+            currentcolor calc(50% - 0.5px) calc(50% + 0.5px),
+            transparent calc(50% + 0.7px)
+          ),
+          var(--cw-ground);
+      }
+
+      [data-slot='color-field'][data-open] & {
+        border-color: var(--ui-color-text);
+        outline: 1px solid var(--ui-color-text);
+      }
+
+      [data-slot='icon-button'][data-disabled] & {
+        border-style: dotted;
+        border-color: var(--ui-color-text-disabled);
+        color: var(--ui-color-text-disabled);
+        opacity: 0.5;
+      }
+
+      @media (forced-colors: active) {
+        --cw-ground: Canvas;
+        --ui-color-text: CanvasText;
+        --ui-color-border-control: CanvasText;
+      }
+    }
+
+    [data-slot='color-field-error'] {
+      margin-inline-start: calc(2 * var(--cw-cell));
+      color: var(--ui-color-danger-text);
     }
   }
 }
