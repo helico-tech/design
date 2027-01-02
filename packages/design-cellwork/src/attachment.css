@@ -85,7 +85,10 @@
 
       &:is([data-status='failed'], [data-invalid]) {
         --_line: var(--ui-color-danger);
+      }
 
+      /* A heavier line too, for people who do not see the red. */
+      &[data-invalid] {
         box-shadow: inset 0 0 0 1px var(--_line);
       }
 
@@ -300,7 +303,7 @@
           }
         }
 
-        &:is([data-status='failed'], [data-invalid]) {
+        &[data-invalid] {
           border-width: 3px;
         }
 

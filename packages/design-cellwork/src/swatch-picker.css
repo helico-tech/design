@@ -112,8 +112,12 @@
       place-items: center;
       inline-size: calc(2 * var(--cw-cell));
       block-size: 14px;
-      background: var(--cw-ground);
-      color: var(--ui-color-text);
+      color: transparent;
+
+      &[data-checked] {
+        background: var(--cw-ground);
+        color: var(--ui-color-text);
+      }
 
       > [data-slot='icon'] {
         inline-size: 14px;
@@ -130,12 +134,18 @@
         }
       }
 
-      [data-disabled] > & {
+      [data-disabled] > &[data-checked] {
         color: var(--ui-color-text-disabled);
       }
     }
 
     @media (forced-colors: active) {
+      [data-slot='swatch-mark'][data-checked] {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+
       [data-slot='swatch-option'] {
         &[data-checked] {
           border: solid Highlight;
