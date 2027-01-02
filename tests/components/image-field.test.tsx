@@ -17,6 +17,15 @@ function paste(file: File): void {
 }
 
 describe.each(designs)('ImageField in $id', (design) => {
+  test('keeps the name of the file in Remove without printing it on the button', async () => {
+    const file = await imageFile();
+    const screen = await renderIn(design, <ImageField defaultValue={file} alt="The harbour from the sea" />);
+    const remove = screen.getByRole('button', { name: 'Remove harbour.png', exact: true });
+    await expect.element(remove).toBeVisible();
+    expect(remove.element().textContent).toBe('Remove');
+    await expect.element(remove).not.toHaveAccessibleDescription();
+  });
+
   test('submits a file, frees its preview and restores the original address on reset', async () => {
     const revoke = vi.spyOn(URL, 'revokeObjectURL');
     try {

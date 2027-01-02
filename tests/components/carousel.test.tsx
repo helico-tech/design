@@ -21,6 +21,8 @@ describe.each(designs)('Carousel in $id', (design) => {
         </CarouselItem>
       </Carousel>,
     );
+    const carousel = slot('carousel');
+    expect(carousel.querySelector('output')?.offsetParent).toBe(carousel);
     await expect.poll(() => slots('carousel-slide').map((one) => one.inert)).toEqual([false, true, true]);
     const next = screen.getByRole('button', { name: 'Next slide' });
     (next.element() as HTMLElement).focus();

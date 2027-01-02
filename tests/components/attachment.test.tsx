@@ -14,7 +14,7 @@ describe.each(designs)('Attachment in $id', (design) => {
     expect(slot('attachment-name').textContent).toBe('ferry photograph.png');
     expect(slot('attachment-extension').textContent).toBe('.png');
     const before = slot('attachment-announcement').textContent;
-    expect(before).toContain('20');
+    expect(before).toBe('Uploading · 20%');
     await screen.rerender(<Attachment name="ferry photograph.png" status="uploading" progress={25} />);
     expect(slot('attachment-announcement').textContent).toBe(before);
   });
