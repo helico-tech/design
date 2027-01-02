@@ -2,7 +2,57 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
-    [data-slot='date-picker'] {
+    [data-slot='date-picker-body'] {
+      gap: 14px;
+    }
+
+    [data-slot='date-picker-main'] {
+      gap: 12px;
+
+      /* The calendar says how wide it is, and the time below it follows. */
+      > [data-slot='field'] {
+        grid-template-columns: auto minmax(0, 1fr);
+        inline-size: 0;
+        min-inline-size: 100%;
+      }
+    }
+
+    /* Plain rows beside the calendar, as the list at the side of a panel. */
+    [data-slot='date-picker-presets'] {
+      gap: 2px;
+      align-self: stretch;
+      min-inline-size: 104px;
+      max-inline-size: 180px;
+      padding-inline-end: 12px;
+      border-inline-end: 1px solid var(--ui-color-separator);
+
+      > [data-slot='button'] {
+        block-size: max(var(--ui-control-md), var(--ui-target-size));
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+
+        &[aria-pressed='true'] {
+          --_face: var(--ui-color-selection-focused);
+          --_press: var(--ui-color-selection-focused);
+          --_text: var(--ui-color-on-selection-focused);
+
+          @media (forced-colors: active) {
+            forced-color-adjust: none;
+            background: Highlight;
+            color: HighlightText;
+          }
+        }
+      }
+
+      [data-slot='drawer'] & {
+        gap: 8px;
+        align-self: stretch;
+        justify-content: center;
+        max-inline-size: none;
+        padding: 0 0 12px;
+        border-inline-end: 0;
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
     }
   }
 }

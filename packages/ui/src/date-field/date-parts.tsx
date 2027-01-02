@@ -303,8 +303,7 @@ export function DatePartsInput({
       ))}
       {state.zone === '' ? null : (
         <span id={zoneId} data-slot="date-field-literal">
-          {' '}
-          {state.zone}
+          {`\u00a0${state.zone}`}
         </span>
       )}
     </div>

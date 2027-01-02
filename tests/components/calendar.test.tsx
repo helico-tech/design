@@ -25,6 +25,12 @@ const title = (): string => slots('calendar-grid')[0]!.getAttribute('aria-label'
 const sent = (name: string): unknown => new FormData(document.querySelector('form')!).get(name);
 
 describe.each(designs)('Calendar in $id', (design) => {
+  test('keeps its submitted input inside its own box', async () => {
+    await renderIn(design, <Calendar aria-label="Departure" name="day" now={now} />, english);
+    const input = document.querySelector<HTMLInputElement>('input[name="day"]')!;
+    expect(input.offsetParent).toBe(slot('calendar'));
+  });
+
   test('shows the month of today, starts the week as the language does and chooses a day', async () => {
     const onValueChange = vi.fn();
     const screen = await renderAgainIn(

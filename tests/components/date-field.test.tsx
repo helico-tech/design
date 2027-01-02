@@ -20,6 +20,18 @@ const message = (): string => slots('field-message')[0]?.textContent ?? '';
 const sent = (name: string): unknown => new FormData(document.querySelector('form')!).get(name);
 
 describe.each(designs)('DateField in $id', (design) => {
+  test('shows an error from its Field on the frame', async () => {
+    const screen = await renderIn(
+      design,
+      <Field label="Departure" error="Choose a different day.">
+        <DateField defaultValue="2026-03-29" now={now} />
+      </Field>,
+      british,
+    );
+    await expect.element(screen.getByText('Choose a different day.')).toBeVisible();
+    expect(slot('field-frame').hasAttribute('data-invalid')).toBe(true);
+  });
+
   test('goes on to the next part by itself, in the order of the language', async () => {
     const onValueChange = vi.fn();
     const screen = await renderIn(
@@ -393,7 +405,11 @@ describe.each(designs)('DateField in $id', (design) => {
       british,
     );
     expect(shown()).toBe('25 10 2026 02 30');
-    expect(slot('date-field-parts').textContent).toContain('CET');
+    const zone = slot('date-field-parts').querySelector<HTMLElement>(':scope > [data-slot="date-field-literal"]')!;
+    expect(zone.textContent).toBe('\u00a0CET');
+    if (design.id === 'cupertino' || design.id === 'switchyard') {
+      expect(getComputedStyle(zone).marginInlineStart).toBe('0px');
+    }
     await expect.element(screen.getByRole('group', { name: 'Call' })).toHaveAccessibleDescription(/CET/);
     expect(message()).toBe('');
     expect(sent('call')).toBe('2026-10-25T02:30+01:00');

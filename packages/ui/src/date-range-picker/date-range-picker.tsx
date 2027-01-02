@@ -220,12 +220,12 @@ export function DateRangePicker({
         }}
         inputRef={setInput}
       >
-        {(group) => (
+        {(group, hiddenInput) => (
           <InputGroup size={size} appearance={appearance} className={className} style={style}>
             <FieldFrame
               kind="text"
               input={fields?.querySelector('input') ?? null}
-              invalid={isWrong}
+              invalid={isWrong || group.invalid}
               disabled={disabled}
               readOnly={readOnly}
               data-look={look}
@@ -300,6 +300,7 @@ export function DateRangePicker({
                 />
               </DateLayer>
             </InputGroupAddon>
+            {hiddenInput}
           </InputGroup>
         )}
       </FieldValue>

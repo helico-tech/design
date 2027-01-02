@@ -124,7 +124,7 @@ export function DatePartsField({
         }}
         inputRef={setInput}
       >
-        {(group) => {
+        {(group, hiddenInput) => {
           const isInvalid = isWrong || group.invalid;
           const frame = (
             <FieldFrame
@@ -134,7 +134,7 @@ export function DatePartsField({
               }
               size={size}
               appearance={appearance}
-              invalid={isWrong}
+              invalid={isInvalid}
               disabled={disabled}
               readOnly={readOnly}
               {...(end ? {} : { className, style })}
@@ -155,14 +155,20 @@ export function DatePartsField({
               />
             </FieldFrame>
           );
-          if (!end) return frame;
           return (
-            <InputGroup size={size} appearance={appearance} className={className} style={style}>
-              {frame}
-              <InputGroupAddon>
-                <DatePartsContext value={{ state, isBlocked: disabled || readOnly }}>{end}</DatePartsContext>
-              </InputGroupAddon>
-            </InputGroup>
+            <>
+              {hiddenInput}
+              {end ? (
+                <InputGroup size={size} appearance={appearance} className={className} style={style}>
+                  {frame}
+                  <InputGroupAddon>
+                    <DatePartsContext value={{ state, isBlocked: disabled || readOnly }}>{end}</DatePartsContext>
+                  </InputGroupAddon>
+                </InputGroup>
+              ) : (
+                frame
+              )}
+            </>
           );
         }}
       </FieldValue>

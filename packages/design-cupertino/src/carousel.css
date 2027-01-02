@@ -119,6 +119,24 @@
         --_right: 24px;
       }
 
+      /* One that goes down has more above and below. */
+      [data-orientation='vertical'] > & {
+        &:is([data-overflow-start], [data-overflow-end]):not(:focus-visible) {
+          --_above: 0px;
+          --_below: 0px;
+
+          mask: linear-gradient(to bottom, transparent, black var(--_above) calc(100% - var(--_below)), transparent);
+        }
+
+        &[data-overflow-start]:not(:focus-visible) {
+          --_above: 24px;
+        }
+
+        &[data-overflow-end]:not(:focus-visible) {
+          --_below: 24px;
+        }
+      }
+
       &:focus-visible {
         outline: var(--cup-focus-outline);
         outline-offset: -0.5px;
