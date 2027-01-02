@@ -1,5 +1,5 @@
 import { type DesignDefinition, InlineEdit, only } from '@helico-tech/ui';
-import { List } from '@helico-tech/ui/list';
+import { CollectionGrid, List, Listbox } from '@helico-tech/ui/list';
 import { DataTable } from '@helico-tech/ui/table';
 import { Tree } from '@helico-tech/ui/tree';
 import { expect, test, vi } from 'vitest';
@@ -99,4 +99,42 @@ test.each(Object.entries(withField))('an input method keeps its Escape in a fiel
   await settle();
   expect(document.activeElement).toBe(field);
   expect(onCommit).not.toHaveBeenCalled();
+});
+
+const longLists = {
+  ...withChoice,
+  CollectionGrid: (
+    <CollectionGrid
+      label="Ships"
+      fill
+      items={ships}
+      getKey={getKey}
+      getName={getName}
+      renderItem={() => ({ media: '' })}
+      groups={{ of: ({ id }) => id.slice(0, 3) }}
+    />
+  ),
+  Listbox: <Listbox aria-label="Ships" fill items={ships.map(({ id, name }) => ({ value: id, label: name }))} />,
+};
+// Rules such as `[data-slot='a'] + [data-slot='b']` make Chromium give everything beside it its style again: each step of the
+// keys through 2,000 pictures took 200 ms.
+test.each(Object.entries(longLists))('what comes and goes in a long %s has no slot itself', async (_, list) => {
+  await renderIn(design, <div style={{ height: 300 }}>{list}</div>);
+  await settle();
+  const place = document.querySelector('[data-index]')!.closest('[data-fill]')!;
+  const moved: Element[] = [];
+  const watcher = new MutationObserver((changes) => {
+    for (const { addedNodes, removedNodes } of changes)
+      moved.push(...[...addedNodes, ...removedNodes].filter((node) => node instanceof Element));
+  });
+  watcher.observe(place, { childList: true, subtree: true });
+  const scroller = [place, ...place.querySelectorAll('*')].find((one) => one.scrollHeight > one.clientHeight + 1000)!;
+  for (const top of [200, 400, 800, 4000, 0]) {
+    scroller.scrollTop = top;
+    // oxlint-disable-next-line no-await-in-loop -- One after the other.
+    await settle(50);
+  }
+  watcher.disconnect();
+  expect(moved.length).toBeGreaterThan(5);
+  expect(moved.filter((one) => one.hasAttribute('data-slot'))).toEqual([]);
 });

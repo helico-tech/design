@@ -69,7 +69,7 @@
         --_mark: var(--ui-color-gray-line);
       }
 
-      [data-slot='collection-grid']:focus-within > &[data-selected],
+      [data-slot='collection-grid']:focus-within &[data-selected],
       &[data-selected][data-look='focus'] {
         --_name: var(--ui-color-selection-focused);
         --_ink: var(--ui-color-on-selection-focused);

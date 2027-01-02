@@ -4730,9 +4730,18 @@
       column-gap: var(--ui-space-2xs);
     }
 
-    > :not([data-slot='collection-grid-item'], [data-slot='collection-grid-box']) {
+    /* Around one thing. The grid must not see it. */
+    > [data-layout] {
+      display: contents;
+    }
+
+    > [role='row'] {
       grid-column: 1 / -1;
     }
+  }
+
+  :is([data-slot='collection-grid-group'], [data-slot='collection-grid-space']) {
+    grid-column: 1 / -1;
   }
 
   [data-slot='collection-grid-item'] {

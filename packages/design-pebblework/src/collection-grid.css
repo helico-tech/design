@@ -35,14 +35,14 @@
         pointer-events: none;
       }
 
-      [data-slot='collection-grid'][data-layout='tiles'] > & {
+      [data-layout='tiles'] > & {
         --_ground: var(--ui-color-surface);
 
         padding: 6px 6px 10px;
         border-radius: 20px;
       }
 
-      [data-slot='collection-grid'][data-layout='edge'] > & {
+      [data-layout='edge'] > & {
         padding: 0;
         border-radius: var(--pb-radius-inner);
       }
@@ -85,7 +85,7 @@
       }
 
       /* Only pictures: a chosen one is smaller, and lies in a stone of lime. */
-      [data-slot='collection-grid'][data-layout='edge'] > & {
+      [data-layout='edge'] > & {
         &:is(:hover, [data-look='hover'], :active, [data-look='active']):not([data-disabled])::after {
           background: var(--_veil);
         }
@@ -194,8 +194,7 @@
     }
 
     /* Older things, until the new ones are there. */
-    [data-slot='collection-grid'][data-loading]
-      > [data-slot='collection-grid-item']:not([aria-hidden], [data-selected]) {
+    [data-slot='collection-grid'][data-loading] [data-slot='collection-grid-item']:not([aria-hidden], [data-selected]) {
       opacity: 0.6;
     }
 
