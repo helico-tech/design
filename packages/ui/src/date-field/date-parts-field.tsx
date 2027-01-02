@@ -41,9 +41,15 @@ export interface DisabledDatesProps {
 export interface DatePartsFieldProps
   extends DateFieldCommonProps, DisabledDatesProps, Pick<DatePartsOptions, 'date' | 'max' | 'min' | 'step' | 'unit'> {
   slot: 'date-field' | 'date-picker' | 'time-field';
-  /** After the parts, in the same frame. */
-  end?: (state: DateParts, isBlocked: boolean) => React.ReactNode;
+  /** After the parts, in the same frame. It finds them in `DatePartsContext`. */
+  end?: React.ReactNode;
 }
+
+/** For a calendar or a list beside the parts. `null` outside of a date field. */
+export const DatePartsContext: React.Context<{ state: DateParts; isBlocked: boolean } | null> = React.createContext<{
+  state: DateParts;
+  isBlocked: boolean;
+} | null>(null);
 
 /** A date or time in a frame, with its message and its part of a form. Not for apps. */
 export function DatePartsField({
@@ -153,7 +159,9 @@ export function DatePartsField({
           return (
             <InputGroup size={size} appearance={appearance} className={className} style={style}>
               {frame}
-              <InputGroupAddon>{end(state, disabled || readOnly)}</InputGroupAddon>
+              <InputGroupAddon>
+                <DatePartsContext value={{ state, isBlocked: disabled || readOnly }}>{end}</DatePartsContext>
+              </InputGroupAddon>
             </InputGroup>
           );
         }}

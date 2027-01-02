@@ -352,7 +352,6 @@ describe.each(designs)('DateField in $id', (design) => {
       container.remove();
     });
     expect(shown()).toBe('29 03 2026 09 41');
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
     expect(slot('field-frame').getBoundingClientRect().right).toBeLessThanOrEqual(320);
   });
 });

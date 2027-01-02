@@ -852,7 +852,8 @@
     text-align: center;
   }
 
-  [data-slot='date-field'] {
+  [data-slot='date-field'],
+  [data-slot='time-field'] {
     position: relative;
     display: flex;
     flex: 1;

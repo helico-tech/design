@@ -121,6 +121,7 @@
 @import './text.css';
 @import './text-area.css';
 @import './text-field.css';
+@import './time-field.css';
 @import './time-series-chart.css';
 @import './toast.css';
 @import './toggle.css';

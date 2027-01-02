@@ -27,6 +27,9 @@ export interface UiStrings {
   dateUnreadable: string;
   /** In place of the value of a part, for people who hear the page. */
   dateEmpty: string;
+  /** The button that opens a calendar or a list of times. */
+  dateChoose: string;
+  timeChoose: string;
   cancel: string;
   /** `{count}` and `{max}` are replaced by numbers. */
   characterCount: string;
@@ -399,6 +402,8 @@ export const englishStrings: UiStrings = {
   dateIncomplete: 'Fill in every part',
   dateUnreadable: '“{text}” is not a date or a time',
   dateEmpty: 'empty',
+  dateChoose: 'Choose a date',
+  timeChoose: 'Choose a time',
   cancel: 'Cancel',
   characterCount: '{count} of {max} characters',
   characterTotal: 'Characters: {count}',

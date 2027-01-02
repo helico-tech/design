@@ -3663,6 +3663,15 @@
       "states": []
     },
     {
+      "name": "time-field",
+      "structural": true,
+      "slots": [
+        "time-field"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "time-series-chart",
       "slots": [
         "time-series-area",
