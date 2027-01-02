@@ -5,6 +5,7 @@ import * as React from 'react';
 import { flushSync } from 'react-dom';
 import { useControlSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
+import { isForInputMethod } from '../core/keys';
 import { useFormValue } from '../core/use-controlled';
 import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
@@ -280,7 +281,9 @@ export function NumberField({
           }}
           onKeyDown={(event) => {
             onKeyDown?.(event);
-            if (readOnly || event.defaultPrevented || event.nativeEvent.isComposing) return;
+            // Base UI would take an arrow for a step.
+            if (isForInputMethod(event)) event.preventBaseUIHandler();
+            if (readOnly || event.defaultPrevented || isForInputMethod(event)) return;
             const { key, currentTarget: element } = event;
             if (sum === null) {
               if (key === 'Enter') {

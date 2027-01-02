@@ -3040,7 +3040,8 @@
       "slots": [
         "slot-picker",
         "slot-picker-days",
-        "slot-picker-times"
+        "slot-picker-times",
+        "slot-picker-chosen"
       ],
       "axes": {},
       "states": [

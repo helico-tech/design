@@ -27,10 +27,11 @@ import {
 } from '@helico-tech/ui';
 import { Panel, PanelGrid } from '@helico-tech/ui/board';
 import { BarChart, FunnelChart, Heatmap, PieChart, TimeSeriesChart } from '@helico-tech/ui/chart';
+import { Calendar, DateField, RecurrenceEditor, TimeRangePicker } from '@helico-tech/ui/date';
 import * as React from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { packagedDesigns } from '../support/designs';
 import { dates } from '../support/date-parts';
 import { fields } from '../support/field-parts';
@@ -216,6 +217,28 @@ test.each(packagedDesigns)('fields look the same after a server and a strict con
   await expect.poll(() => placesIn(container), { timeout: 5000 }).toEqual(wanted);
   for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
   root.unmount();
+});
+
+test('a server never looks at its clock for a date', () => {
+  const spy = vi.spyOn(Date, 'now');
+  const readers: string[] = [];
+  spy.mockImplementation(() => {
+    readers.push(new Error('clock').stack ?? '');
+    return 0;
+  });
+  renderToString(
+    page(
+      packagedDesigns[0]!,
+      <>
+        <Calendar aria-label="Day" />
+        <DateField aria-label="Day" />
+        <TimeRangePicker />
+        <RecurrenceEditor aria-label="Repeat" start="2026-03-31" defaultValue="FREQ=DAILY" />
+      </>,
+    ),
+  );
+  spy.mockRestore();
+  expect(readers.filter((stack) => stack.includes('use-now'))).toEqual([]);
 });
 
 test.each(packagedDesigns)('dates look the same after a server and a strict content policy in $id', async (design) => {

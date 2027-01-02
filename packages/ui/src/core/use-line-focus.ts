@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { isForInputMethod } from './keys';
 import { lineAfterKey, lineWithText } from './line-keys';
 import { giveTabStops, takeTabStops } from './one-tab-stop';
 import { arrivals } from './use-virtual-lines';
@@ -197,7 +198,7 @@ export function useLineFocus({
     const isInControl = target !== line && target !== focusOf(line);
     const place = { index, cell };
     if (isInControl) {
-      if (key === 'Escape') {
+      if (key === 'Escape' && !isForInputMethod(event)) {
         event.preventDefault();
         event.stopPropagation();
         focusOf(line).focus({ preventScroll: true });

@@ -152,8 +152,8 @@ export function weekInfoOf(locale: Intl.LocalesArgument, startsOn?: number): Wee
   const region = own.maximize().region ?? '-';
   const first = info ? info.firstDay % 7 : sunday.includes(region) ? 0 : saturday.includes(region) ? 6 : 1;
   const wanted = startsOn ?? first;
-  // The rule of ISO 8601 belongs to a week that starts on Monday.
-  return { first: wanted, minimalDays: wanted === 1 ? 4 : (info?.minimalDays ?? 1) };
+  // Not every browser tells which week is the first one. The rule of ISO 8601 belongs to a week that starts on Monday.
+  return { first: wanted, minimalDays: (wanted === first ? info?.minimalDays : undefined) ?? (wanted === 1 ? 4 : 1) };
 }
 
 /** The number of the week that starts on `start`. */

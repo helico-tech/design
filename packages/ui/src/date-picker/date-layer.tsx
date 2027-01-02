@@ -6,11 +6,14 @@ import { usePhone } from '../core/use-phone';
 import { useDesign } from '../design/provider';
 import { Drawer } from '../drawer/drawer';
 import { Popover } from '../popover/popover';
+import { Tooltip } from '../tooltip/tooltip';
 
 export interface DateLayerPreset {
   label: string;
   /** It is the one that is chosen now. */
   isOn: boolean;
+  /** Why people cannot choose it. */
+  problem?: string;
   onPress: () => void;
 }
 
@@ -60,9 +63,17 @@ export function DateLayer({
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A `fieldset` has a layout of its own.
         <div role="group" aria-label={strings.datePresets} data-slot="date-picker-presets">
           {presets.map((preset) => (
-            <Button key={preset.label} variant="ghost" size="sm" aria-pressed={preset.isOn} onClick={preset.onPress}>
-              {preset.label}
-            </Button>
+            <Tooltip key={preset.label} content={preset.problem} disabled={!preset.problem}>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={preset.isOn}
+                disabled={Boolean(preset.problem)}
+                onClick={preset.onPress}
+              >
+                {preset.label}
+              </Button>
+            </Tooltip>
           ))}
         </div>
       ) : null}

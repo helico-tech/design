@@ -205,7 +205,8 @@ export function DateRangePicker({
       }}
     >
       <FieldValue
-        value={value ?? ''}
+        // A value of the app that cannot be never goes out.
+        value={value !== null && from.sent && to.sent && !isTurned ? value : ''}
         name={name}
         required={required}
         disabled={disabled}
@@ -270,6 +271,11 @@ export function DateRangePicker({
                   return {
                     label: preset.label,
                     isOn: own !== null && textOf(own) === value,
+                    problem: own
+                      ? from.problemWith(own.from) ||
+                        to.problemWith(own.to) ||
+                        (own.from > own.to ? strings.dateOrder : '')
+                      : undefined,
                     onPress: () => own && choose(own),
                   };
                 })}

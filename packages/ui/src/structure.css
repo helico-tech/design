@@ -1012,6 +1012,12 @@
     max-inline-size: 100%;
   }
 
+  /* On a line of its own, and never wider than the days. */
+  [data-slot='calendar'] > [aria-live] {
+    inline-size: 0;
+    min-inline-size: 100%;
+  }
+
   [data-slot='calendar-month'] {
     display: flex;
     flex: 0 1 auto;

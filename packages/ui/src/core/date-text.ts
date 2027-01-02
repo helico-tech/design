@@ -1,4 +1,4 @@
-import { type DateUnit, daysInMonth, readUnit, spanOf, unitOfDay, writeDay, writeUnit } from './day';
+import { type DateUnit, daysInMonth, spanOf, unitOfDay, writeDay, writeUnit } from './day';
 import { dateFormatter, numberFormatter } from './locale';
 import { toWallTime } from './zone';
 
@@ -10,7 +10,10 @@ import { toWallTime } from './zone';
 export type DatePart = 'day' | 'hour' | 'minute' | 'month' | 'period' | 'quarter' | 'year';
 /** `hour` and `minute` have the day before them, and `time` has not. */
 export type TextUnit = DateUnit | 'hour' | 'minute' | 'time';
-export type PartValues = Readonly<Partial<Record<DatePart, number>>>;
+export type PartValues = Readonly<Partial<Record<DatePart, number>>> & {
+  /** `+01:00`, only behind the second time of an hour that comes twice. */
+  readonly offset?: string;
+};
 
 export type Piece =
   | { part: DatePart; /** Zeros in front of it, up to this length. */ length: number }
@@ -103,28 +106,39 @@ export function highestOf(part: DatePart, is12: boolean, { year, month }: PartVa
   return { year: 9999, quarter: 4, month: 12, hour: is12 ? 12 : 23, minute: 59, period: 1 }[part];
 }
 
-/** The parts of a value. What the value does not say, such as the time behind `2026-03-29`, stays open. */
+const shapes: Readonly<Record<DateUnit, readonly [RegExp, readonly DatePart[]]>> = {
+  year: [/^(\d{4})$/, ['year']],
+  quarter: [/^(\d{4})-Q(\d)$/, ['year', 'quarter']],
+  month: [/^(\d{4})-(\d{2})$/, ['year', 'month']],
+  day: [/^(\d{4})-(\d{2})-(\d{2})$/, ['year', 'month', 'day']],
+};
+
+/**
+ * The parts of a value, also of a day that cannot be, so that people see what is wrong. What the value does not say, such as
+ * the time behind `2026-03-29`, stays open. A text that is no such value has no parts.
+ */
 export function partsOfText(text: string | null, unit: TextUnit, is12: boolean): PartValues {
   if (text === null) return {};
   const values: Partial<Record<DatePart, number>> = {};
   const dateUnit = dateUnitOf(unit);
+  const at = text.indexOf('T');
   if (dateUnit) {
-    const index = readUnit(text, dateUnit);
-    if (index === null) return {};
-    const [year, second, third] = writeUnit(index, dateUnit).replace('Q', '').split('-').map(Number);
-    values.year = year;
-    if (dateUnit === 'quarter') values.quarter = second;
-    else if (second !== undefined) values.month = second;
-    if (third !== undefined) values.day = third;
+    const [shape, parts] = shapes[dateUnit];
+    const found = shape.exec(at < 0 ? text : text.slice(0, at));
+    if (!found) return {};
+    parts.forEach((part, index) => {
+      values[part] = Number(found[index + 1]);
+    });
   }
-  const clock = /(?:^|T)([01]\d|2[0-3]):([0-5]\d)/.exec(text);
-  if (hasTime(unit) && clock) {
-    const hour = Number(clock[1]);
-    values.hour = is12 ? hour % 12 || 12 : hour;
-    if (is12) values.period = hour < 12 ? 0 : 1;
-    if (unit !== 'hour') values.minute = Number(clock[2]);
-  }
-  return values;
+  if (!hasTime(unit) || (dateUnit && at < 0)) return values;
+  const clock = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?([+-]\d{2}:\d{2})?/.exec(text.slice(at + 1));
+  if (!clock) return values;
+  const hour = Number(clock[1]);
+  // An hour that cannot be stays as it is.
+  values.hour = is12 && hour < 24 ? hour % 12 || 12 : hour;
+  if (is12) values.period = hour < 12 ? 0 : 1;
+  if (unit !== 'hour') values.minute = Number(clock[2]);
+  return dateUnit && clock[3] ? { ...values, offset: clock[3] } : values;
 }
 
 const pad = (value: number | undefined, length = 2): string => String(value).padStart(length, '0');
@@ -160,7 +174,7 @@ export function textOfParts(
     ...(values.day === undefined ? [] : [pad(values.day)]),
   ].join('-');
   if (unit === 'time') return { state: 'ok', text: clock };
-  return { state: 'ok', text: hasTime(unit) ? `${text}T${clock}` : text };
+  return { state: 'ok', text: hasTime(unit) ? `${text}T${clock}${values.offset ?? ''}` : text };
 }
 
 /** From large to small, as in a value. */

@@ -13,7 +13,7 @@ export interface TimeFieldProps extends DateFieldCommonProps {
   /** The first and the last time that is right, such as `08:00`. */
   min?: string;
   max?: string;
-  /** Minutes between two times of the arrow keys and of the list. People can type every minute. */
+  /** Minutes between two times of the arrow keys and of the list. Both start at `min`. People can type every minute. */
   step?: number;
   /**
    * Adds a button with a list of times. `true` has one for each `step` from `min` to `max`, and without a `step` for each half

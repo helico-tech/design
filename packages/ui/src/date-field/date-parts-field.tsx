@@ -111,7 +111,7 @@ export function DatePartsField({
   return (
     <div {...props} ref={ref} data-slot={slot}>
       <FieldValue
-        value={state.value ?? ''}
+        value={state.sent}
         name={name}
         required={required}
         disabled={disabled}

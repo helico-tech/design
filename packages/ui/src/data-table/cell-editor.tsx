@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { isForInputMethod } from '../core/keys';
 import { fill } from '../core/locale';
 import { useDesign } from '../design/provider';
 import { TextField } from '../text-field/text-field';
@@ -74,7 +75,7 @@ export function CellEditor<Row>({
           }}
           onKeyDown={(event) => {
             // While people choose a character with an input method, Enter belongs to that.
-            if (event.nativeEvent.isComposing) return;
+            if (isForInputMethod(event)) return;
             if (event.key !== 'Enter' && event.key !== 'Escape') return;
             event.preventDefault();
             event.stopPropagation();

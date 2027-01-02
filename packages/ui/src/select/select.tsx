@@ -7,6 +7,7 @@ import type { ChoiceOption } from '../core/choice-option';
 import { type ControlSize, useControlSize } from '../core/control-size';
 import { useFormValue } from '../core/use-controlled';
 import { useDisabled } from '../core/disabled-context';
+import { isOpeningPress, useEarlyKeys } from '../core/early-keys';
 import { useFocusWhenMarked } from '../core/use-focus-when-marked';
 import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
@@ -107,6 +108,7 @@ export function Select<Value extends string = string>({
   });
   useFormReset(element, reset);
 
+  const early = useEarlyKeys<HTMLDivElement>();
   const options = items.flatMap((item) => ('options' in item ? item.options : [item]));
   const { overlapTrigger } = design.options.select;
 
@@ -117,6 +119,10 @@ export function Select<Value extends string = string>({
         setElement(node);
         if (typeof ref === 'function') return ref(node);
         if (ref) ref.current = node;
+      }}
+      onMouseDown={(event) => {
+        props.onMouseDown?.(event);
+        if (isOpeningPress(event)) early.start();
       }}
       data-slot="select-trigger"
       data-size={controlSize}
@@ -140,7 +146,10 @@ export function Select<Value extends string = string>({
       readOnly={readOnly}
       required={required ?? field?.required}
       defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange && ((open) => onOpenChange(open))}
+      onOpenChange={(open) => {
+        if (open) early.start();
+        onOpenChange?.(open);
+      }}
     >
       {toolbar ? <BaseToolbar.Button disabled={disabled} render={trigger} /> : trigger}
       <BaseSelect.Portal container={portal}>
@@ -151,7 +160,7 @@ export function Select<Value extends string = string>({
           sideOffset={4}
           collisionPadding={8}
         >
-          <BaseSelect.Popup {...layerProps('list')} data-slot="select-popup" data-size={controlSize}>
+          <BaseSelect.Popup ref={early.list} {...layerProps('list')} data-slot="select-popup" data-size={controlSize}>
             <BaseSelect.ScrollUpArrow data-slot="select-scroll-arrow">
               <Icon name="scrollUp" />
             </BaseSelect.ScrollUpArrow>

@@ -3,6 +3,7 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import * as React from 'react';
 import type { ButtonTone } from '../button/button';
+import { isOpeningPress, useEarlyKeys } from '../core/early-keys';
 import { KeyCaps, useShownKeys } from '../core/key-caps';
 import { useFocusAfterMenu } from '../core/focus';
 import { useFocusWhenMarked } from '../core/use-focus-when-marked';
@@ -30,18 +31,21 @@ export interface MenuProps {
 export function MenuLayer({
   Positioner = BaseMenu.Positioner,
   opener,
+  list,
   children,
   ...place
 }: React.ComponentProps<typeof BaseMenu.Positioner> & {
   Positioner?: React.ComponentType<React.ComponentProps<typeof BaseMenu.Positioner>>;
   /** The button that it opens from. */
   opener?: React.RefObject<Element | null>;
+  /** From `useEarlyKeys`. */
+  list?: React.Ref<HTMLDivElement>;
 }): React.ReactElement {
   const { portal } = useDesign();
   return (
     <BaseMenu.Portal container={portal}>
       <Positioner collisionPadding={8} {...place} data-slot="menu-positioner">
-        <BaseMenu.Popup {...layerProps('list')} data-slot="menu">
+        <BaseMenu.Popup ref={list} {...layerProps('list')} data-slot="menu">
           <FocusKeeper opener={opener} />
           {children}
         </BaseMenu.Popup>
@@ -66,6 +70,7 @@ export function Menu({
   onOpenChange,
 }: MenuProps): React.ReactElement {
   const button = React.useRef<HTMLButtonElement>(null);
+  const early = useEarlyKeys<HTMLDivElement>();
   return (
     <BaseMenu.Root
       open={open}
@@ -78,11 +83,18 @@ export function Menu({
           details.cancel();
           return;
         }
+        if (next) early.start();
         onOpenChange?.(next);
       }}
     >
-      <BaseMenu.Trigger ref={button} render={trigger} />
-      <MenuLayer opener={button} side={side} align={align} sideOffset={4}>
+      <BaseMenu.Trigger
+        ref={button}
+        render={trigger}
+        onMouseDown={(event) => {
+          if (isOpeningPress(event)) early.start();
+        }}
+      />
+      <MenuLayer opener={button} list={early.list} side={side} align={align} sideOffset={4}>
         {children}
       </MenuLayer>
     </BaseMenu.Root>
@@ -281,15 +293,22 @@ export interface MenuSubProps {
 /** An item that opens a menu beside it. One level deep, and never the only place of something that people use often. */
 export function MenuSub({ label, icon, disabled, defaultOpen, children }: MenuSubProps): React.ReactElement {
   const marked = useFocusWhenMarked();
+  const early = useEarlyKeys<HTMLDivElement>();
   return (
-    <BaseMenu.SubmenuRoot defaultOpen={defaultOpen}>
+    <BaseMenu.SubmenuRoot
+      defaultOpen={defaultOpen}
+      onOpenChange={(next, { event }) => {
+        // Under the mouse it opens without taking the focus.
+        if (next && event.type === 'keydown') early.start();
+      }}
+    >
       <BaseMenu.SubmenuTrigger {...marked} data-slot="menu-item" data-tone="neutral" label={label} disabled={disabled}>
         <Content icon={icon}>{label}</Content>
         <span data-slot="menu-item-arrow">
           <Icon name="disclosure" />
         </span>
       </BaseMenu.SubmenuTrigger>
-      <MenuLayer>{children}</MenuLayer>
+      <MenuLayer list={early.list}>{children}</MenuLayer>
     </BaseMenu.SubmenuRoot>
   );
 }

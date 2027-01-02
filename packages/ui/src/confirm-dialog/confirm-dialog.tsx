@@ -4,6 +4,7 @@ import { AlertDialog } from '@base-ui/react/alert-dialog';
 import * as React from 'react';
 import { Button, type ButtonTone } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
+import { isForInputMethod } from '../core/keys';
 import { useControlled } from '../core/use-controlled';
 import { ScrollPart } from '../core/scroll-part';
 import { layerProps } from '../layer/layer';
@@ -139,7 +140,7 @@ export function ConfirmDialog({
                         autoComplete="off"
                         spellCheck={false}
                         onKeyDown={(event) => {
-                          if (event.key === 'Enter') void confirm();
+                          if (event.key === 'Enter' && !isForInputMethod(event)) void confirm();
                         }}
                       />
                     </Field>
