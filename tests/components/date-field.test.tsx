@@ -320,7 +320,7 @@ describe.each(designs)('DateField in $id', (design) => {
 
   test('an input method writes its digits first and its sign at the end', async () => {
     await renderIn(design, <DateField aria-label="日" granularity="minute" now={now} />, { locale: 'ko-KR' });
-    const period = parts().find(({ dataset }) => dataset['part'] === 'period')!;
+    const period = parts().find(({ dataset }) => dataset['unit'] === 'period')!;
     period.focus();
     const write = (text: string): void => {
       // Past React, as a browser does.

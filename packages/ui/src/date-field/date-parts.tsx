@@ -195,7 +195,7 @@ export function DatePartsInput({
       <input
         key={part}
         data-slot="date-field-part"
-        data-part={part}
+        data-unit={part}
         role="spinbutton"
         inputMode={part === 'period' ? 'text' : 'numeric'}
         autoComplete="off"

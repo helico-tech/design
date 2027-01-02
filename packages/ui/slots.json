@@ -1012,7 +1012,7 @@
         "focus"
       ],
       "attributes": {
-        "part": [
+        "unit": [
           "day",
           "month",
           "quarter",
@@ -1023,7 +1023,7 @@
         ]
       },
       "optional": [
-        "part"
+        "unit"
       ]
     },
     {

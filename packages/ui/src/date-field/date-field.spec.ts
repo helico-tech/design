@@ -14,7 +14,7 @@ export const dateFieldSpec = {
   axes: {},
   states: ['focus'],
   // Which part it is.
-  attributes: { part: ['day', 'month', 'quarter', 'year', 'hour', 'minute', 'period'] },
-  optional: ['part'],
+  attributes: { unit: ['day', 'month', 'quarter', 'year', 'hour', 'minute', 'period'] },
+  optional: ['unit'],
   structural: ['date-field', 'date-field-parts'],
 } as const;

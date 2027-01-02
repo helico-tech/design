@@ -68,7 +68,9 @@ export function readModule(file: string): SourceModule {
   for (const [, names = ''] of [...code.matchAll(uiImport)].map(([, , found]) => ['', found])) {
     for (const name of listed(names)) imports.add(ownerOf(bareName(name), file));
   }
-  for (const [, specifier = ''] of code.replaceAll(uiImport, '').matchAll(/\b(?:from|import)\s*\(?\s*'([^']+)'/g)) {
+  for (const [, specifier = ''] of code
+    .replaceAll(uiImport, '')
+    .matchAll(/(?<!['\w])(?:from|import)\s*\(?\s*'([^']+)'/g)) {
     if (specifier.startsWith('.')) imports.add(resolveRelative(file, specifier));
     else if (specifier.startsWith(uiName)) {
       throw new Error(

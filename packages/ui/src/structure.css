@@ -891,7 +891,7 @@
     @supports not (field-sizing: content) {
       inline-size: 2.5ch;
 
-      &[data-part='year'] {
+      &[data-unit='year'] {
         inline-size: 4.5ch;
       }
     }
