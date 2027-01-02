@@ -99,6 +99,19 @@
         }
       }
 
+      /* One that goes down has the rest above and below it. */
+      [data-orientation='vertical'] > & {
+        margin-block: 4px;
+
+        &[data-overflow-start] {
+          --_before: 0 -3px var(--rp-ground), 0 -4px var(--_more);
+        }
+
+        &[data-overflow-end] {
+          --_after: 0 3px var(--rp-ground), 0 4px var(--_more);
+        }
+      }
+
       &:is([data-overflow-start], [data-overflow-end]) {
         box-shadow: var(--_before, 0 0 transparent), var(--_after, 0 0 transparent);
       }
