@@ -1,8 +1,280 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* A small card with one line for the name and one for the facts. How far it is runs below them as a thin line. */
+    [data-slot='attachment-group'] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: start;
+      gap: 6px;
+      min-inline-size: 0;
+    }
+
     [data-slot='attachment'] {
+      --_edge: var(--ui-color-border);
+      --_face: var(--ui-color-raised);
+      --_veil: transparent;
+      --_picture: 32px;
+
+      position: relative;
+      display: flex;
+      /* Two buttons go below the words when there is no room beside them. */
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      min-inline-size: 0;
+      inline-size: 100%;
+      padding: 7px 8px;
+      border: 1px solid var(--_edge);
+      border-radius: var(--ui-radius-lg);
+      background: linear-gradient(var(--_veil) 0 0) border-box var(--_face);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      outline: none;
+
+      &[data-tone='warning'] {
+        --_face: var(--ui-color-warning-tint);
+      }
+
+      &[data-tone='danger'] {
+        --_face: var(--ui-color-danger-tint);
+      }
+
+      /* It has not begun: a broken line. */
+      &[data-status='waiting'] {
+        border-style: dashed;
+      }
+
+      &[data-selected] {
+        --_edge: var(--ui-color-accent);
+        --_face: var(--ui-color-accent-tint);
+      }
+
+      &[data-invalid] {
+        --_edge: var(--ui-color-danger);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      /* A picture with its name below. */
+      &[data-layout='tile'] {
+        flex-flow: column nowrap;
+        align-items: stretch;
+        gap: 8px;
+        inline-size: 168px;
+        max-inline-size: 100%;
+        padding: 5px 5px 7px;
+      }
+
+      /* In the line of a message. */
+      &[data-layout='chip'] {
+        --_picture: 18px;
+
+        display: inline-flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+        inline-size: auto;
+        max-inline-size: 100%;
+        min-block-size: var(--ui-control-md);
+        padding: 1px 3px 1px 8px;
+        border-radius: 14px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+
+        &:dir(rtl) {
+          padding-inline: 8px 3px;
+        }
+      }
+    }
+
+    /* The picture, and the drawing that stands in its place. */
+    [data-slot='attachment-preview'] {
+      flex: none;
+      inline-size: var(--_picture);
+      block-size: var(--_picture);
+      border-radius: var(--ui-radius-sm);
+      background: var(--lb-picture);
+      object-fit: cover;
+
+      [data-layout='tile'] > & {
+        inline-size: 100%;
+        block-size: 96px;
+        border-radius: var(--ui-radius-md);
+      }
+
+      [data-layout='chip'] > & {
+        margin-inline-start: -3px;
+      }
+    }
+
+    [data-slot='attachment'] > [data-slot='file-icon'] {
+      --_size: var(--_picture);
+
+      padding: calc(var(--_picture) * 0.25);
+      border-radius: var(--ui-radius-sm);
+      background: var(--lb-fill);
+    }
+
+    [data-slot='attachment'][data-layout='tile'] > [data-slot='file-icon'] {
+      inline-size: 100%;
+      block-size: 96px;
+      padding: 30px;
+      border-radius: var(--ui-radius-md);
+    }
+
+    [data-slot='attachment'][data-layout='chip'] > [data-slot='file-icon'] {
+      --_size: var(--ui-icon-sm);
+
+      padding: 0;
+      background: none;
+    }
+
+    /* Not all of it is there yet. */
+    [data-slot='attachment'][data-loading] > [data-slot='file-icon'] {
+      color: var(--ui-color-text-tertiary);
+    }
+
+    [data-slot='attachment-details'] {
+      display: grid;
+      flex: 1 1 130px;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+
+      > [data-slot='progress'] {
+        grid-column: 1 / -1;
+        margin-block: 6px 3px;
+      }
+
+      [data-layout='tile'] > & {
+        flex: none;
+        padding-inline: 4px;
+      }
+
+      [data-layout='chip'] > & {
+        grid-template-columns: minmax(0, auto) auto;
+        column-gap: 6px;
+
+        /* On the lower edge of the chip, or the chip would grow. */
+        > [data-slot='progress'] {
+          position: absolute;
+          inset-block-end: 0;
+          inset-inline: 13px;
+          block-size: 2px;
+          margin: 0;
+        }
+      }
+    }
+
+    [data-slot='attachment-name'] {
+      grid-column: 1 / -1;
+      font-weight: var(--ui-weight-medium);
+
+      [data-struck] & {
+        color: var(--ui-color-text-secondary);
+        text-decoration: line-through;
+      }
+
+      [data-layout='chip'] > * > & {
+        grid-column: 1;
+      }
+    }
+
+    :is([data-slot='attachment-size'], [data-slot='attachment-announcement']) {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+      white-space: nowrap;
+    }
+
+    [data-slot='attachment-size'] {
+      grid-column: 1;
+      margin-inline-end: 8px;
+
+      [data-layout='chip'] > * > & {
+        grid-column: 2;
+        margin-inline-end: 2px;
+        font-size: var(--ui-text-ui-xs);
+      }
+    }
+
+    /* In a chip that failed the button to try again needs the room. */
+    [data-slot='attachment'][data-layout='chip'][data-status='failed'] [data-slot='attachment-size'] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    [data-slot='attachment-announcement'] {
+      grid-column: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      [data-slot='attachment'][data-status='failed'] & {
+        color: var(--ui-color-danger-text);
+      }
+
+      /* What is there says so by itself, and a chip has no room: the line and the edge tell it. */
+      [data-slot='attachment'][data-status='ready'] &,
+      [data-slot='attachment'][data-layout='chip'] & {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        clip-path: inset(50%);
+      }
+    }
+
+    /* The file has arrived and the other side works on it: the line is ink, and no longer the accent. */
+    [data-slot='attachment'][data-status='processing'] [data-slot='progress'] {
+      --_fill: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='attachment'][data-status='uploading'] [data-slot='progress'] {
+      --_fill: var(--ui-color-accent);
+    }
+
+    [data-slot='attachment-actions'] {
+      display: flex;
+      flex: none;
+      margin-inline-start: auto;
+      align-items: center;
+      gap: 4px;
+
+      [data-layout='tile'] > & {
+        justify-content: flex-end;
+        padding-inline-end: 1px;
+      }
+    }
+
+    :is([data-slot='attachment-retry'], [data-slot='attachment-remove']) {
+      display: inline-flex;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='attachment'] {
+        border-color: CanvasText;
+
+        &[data-selected] {
+          border: 2px solid Highlight;
+        }
+
+        &[data-invalid] {
+          border-width: 3px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: Highlight;
+        }
+      }
     }
   }
 }

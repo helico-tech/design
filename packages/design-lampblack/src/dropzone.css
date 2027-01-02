@@ -1,8 +1,173 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* A thin dashed line, as around everything that is still empty here. With files above it the line closes. */
     [data-slot='dropzone'] {
+      --_edge: var(--ui-color-border-control);
+      --_ground: transparent;
+      --_pad: 20px;
+      --_gap: 10px;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 0;
+      padding: var(--_pad);
+      border: 1px dashed var(--_edge);
+      border-radius: var(--ui-radius-lg);
+      background: var(--_ground);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      text-align: center;
+      transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+
+      /* One line for a narrow place. */
+      &:is([data-size='xs'], [data-size='sm']) {
+        flex-flow: row wrap;
+        justify-content: space-between;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+        text-align: start;
+      }
+
+      &[data-size='xs'] {
+        --_pad: 5px 7px 5px 9px;
+        --_gap: 6px;
+
+        border-radius: var(--ui-radius-md);
+
+        &:dir(rtl) {
+          --_pad: 5px 9px 5px 7px;
+        }
+      }
+
+      &[data-size='sm'] {
+        --_pad: 9px 11px;
+        --_gap: 8px;
+      }
+
+      &[data-size='lg'] {
+        --_pad: 44px 24px;
+        --_gap: 14px;
+      }
+
+      /* A press anywhere goes to the button. */
+      &:is(:hover, [data-look='hover']) {
+        --_edge: var(--ui-color-text-secondary);
+        --_ground: var(--lb-fill);
+      }
+
+      &:is(:focus-within, [data-look='focus']) {
+        --_edge: var(--ui-color-focus);
+      }
+
+      &[data-invalid] {
+        --_edge: var(--ui-color-danger);
+      }
+
+      &[data-disabled] {
+        --_edge: var(--ui-color-border);
+        --_ground: transparent;
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      &[data-target] {
+        --_edge: var(--ui-color-accent);
+        --_ground: var(--ui-color-accent-tint);
+
+        border-style: solid;
+        box-shadow: inset 0 0 0 1px var(--_edge);
+        color: var(--ui-color-accent-text);
+      }
+
+      /* Only the button stands in the page. The place to drop is the page itself. */
+      &[data-scope='page'] {
+        align-items: flex-start;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        text-align: start;
+      }
+    }
+
+    [data-slot='dropzone-instructions'] {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      margin-block-end: var(--_gap);
+      text-wrap-style: pretty;
+
+      :is([data-size='xs'], [data-size='sm']) > & {
+        flex: 1 1 auto;
+        margin-block-end: 0;
+        margin-inline-end: var(--_gap);
+      }
+    }
+
+    /* Above everything, for as long as files hang over the page. */
+    [data-slot='dropzone-page'] {
+      z-index: 1000;
+      padding: 24px;
+      background: color-mix(in srgb, var(--ui-color-canvas) 86%, transparent);
+      outline: 2px dashed var(--ui-color-accent);
+      outline-offset: -10px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+      text-align: center;
+    }
+
+    [data-slot='dropzone-message'] {
+      max-inline-size: 100%;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      overflow-wrap: anywhere;
+      text-wrap-style: pretty;
+
+      &:not(:empty) {
+        margin-block-start: 8px;
+      }
+
+      :is([data-size='xs'], [data-size='sm']) > &:not(:empty) {
+        flex-basis: 100%;
+        margin-block-start: 4px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='dropzone'] {
+        border-color: CanvasText;
+
+        &:is(:hover, [data-look='hover'], :focus-within, [data-look='focus']) {
+          border-color: Highlight;
+        }
+
+        &[data-invalid] {
+          border-width: 3px;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+
+        &[data-target] {
+          border: 3px solid Highlight;
+        }
+
+        &[data-scope='page'] {
+          border: 0;
+        }
+      }
+
+      [data-slot='dropzone-page'] {
+        background: Canvas;
+        outline-color: Highlight;
+      }
     }
   }
 }
