@@ -114,21 +114,21 @@ export function ForceLook({ look, slot, only, children }: ForceLookProps): React
     const isState = ['complete', 'dragging', 'loading'].includes(look);
     const isTarget = ['after', 'before', 'inside'].includes(look);
     const value = isState || isTarget ? '' : lookOf(look);
+    if (value === undefined) return;
     const attribute = isTarget ? 'data-target' : isState ? `data-${look}` : 'data-look';
     let parts: Element[] = [];
-    const clear = (): void => {
-      for (const part of parts) {
-        part.removeAttribute(attribute);
-        if (isTarget) part.removeAttribute('data-edge');
-      }
+    const clear = (part: Element): void => {
+      if (part.getAttribute(attribute) === value) part.removeAttribute(attribute);
+      if (isTarget && part.getAttribute('data-edge') === look) part.removeAttribute('data-edge');
     };
     const force = (): void => {
-      clear();
       const all = [...root.querySelectorAll(selector.join(', '))];
-      parts = only === undefined ? all : all.slice(only, only + 1);
+      const next = only === undefined ? all : all.slice(only, only + 1);
+      for (const part of parts) if (!next.includes(part)) clear(part);
+      parts = next;
       for (const part of parts) {
-        if (value !== undefined) part.setAttribute(attribute, value);
-        if (isTarget) part.setAttribute('data-edge', look);
+        if (part.getAttribute(attribute) !== value) part.setAttribute(attribute, value);
+        if (isTarget && part.getAttribute('data-edge') !== look) part.setAttribute('data-edge', look);
       }
     };
     force();
@@ -142,7 +142,7 @@ export function ForceLook({ look, slot, only, children }: ForceLookProps): React
     observer.observe(root, { childList: true, subtree: true, ...(isState ? { attributeFilter: [attribute] } : {}) });
     return () => {
       observer.disconnect();
-      clear();
+      parts.forEach(clear);
     };
   }, [look, slot, only]);
   return (

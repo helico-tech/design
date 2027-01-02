@@ -6,6 +6,16 @@ import { renderIn, slot } from '../support/render';
 import { harbourBefore } from '../../apps/showcase/src/data/file-demo';
 
 describe.each(designs)('ImageCropper in $id', (design) => {
+  test('shows the pixel field labels and rounds zoom to a percentage', async () => {
+    const screen = await renderIn(design, <ImageCropper src={harbourBefore.src} zoom={1.35} onCrop={vi.fn()} />);
+    await expect.element(screen.getByText('Crop left edge', { exact: true })).toBeVisible();
+    await expect.element(screen.getByText('Crop top edge', { exact: true })).toBeVisible();
+    await expect.element(screen.getByText('Crop width', { exact: true })).toBeVisible();
+    await expect.element(screen.getByText('Crop height', { exact: true })).toBeVisible();
+    await expect.element(screen.getByText('135%', { exact: true })).toBeVisible();
+    await expect.element(screen.getByRole('slider', { name: 'Crop zoom' })).toHaveAttribute('aria-valuetext', '135%');
+  });
+
   test('moves and resizes a square in image pixels, independent of reading direction', async () => {
     const onCrop = vi.fn();
     const screen = await renderIn(design, <ImageCropper src={harbourBefore.src} shape="square" onCrop={onCrop} />, {

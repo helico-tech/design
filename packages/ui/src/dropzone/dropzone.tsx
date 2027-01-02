@@ -291,6 +291,8 @@ export function Dropzone({
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- The keyboard focuses the real chooser directly.
     <div
       {...props}
+      role={props.role ?? 'group'}
+      aria-disabled={blocked || undefined}
       data-slot="dropzone"
       data-scope={scope}
       data-size={controlSize}

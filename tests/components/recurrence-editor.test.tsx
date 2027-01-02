@@ -133,7 +133,7 @@ describe.each(designs)('RecurrenceEditor in $id', (design) => {
     await expect.poll(() => onFormSubmit.mock.calls).toEqual([[{ rule: 'FREQ=DAILY;UNTIL=20260402T215959Z' }]]);
     (slots('date-field-part')[1] as HTMLElement).focus();
     await userEvent.keyboard('3');
-    expect(slot('date-field-message').textContent).toBe('Choose 31 Mar 2026 or later');
+    expect(slot('field-message').textContent).toBe('Choose 31 Mar 2026 or later');
     expect(slot('recurrence-editor-dates').textContent).toBe('There are no more dates');
     await send.click();
     await settle();
@@ -180,5 +180,30 @@ describe.each(designs)('RecurrenceEditor in $id', (design) => {
     const screen = await renderIn(design, editor, british);
     await expect.element(screen.getByRole('button', { name: 'Tuesday' })).toBeDisabled();
     await expect.element(screen.getByRole('combobox', { name: 'Repeat' })).toBeDisabled();
+  });
+
+  test('asks nothing about the parts that it does not count itself', async () => {
+    const onValueChange = vi.fn();
+    const editor = (value: string): React.ReactElement => (
+      <RecurrenceEditor aria-label="Repeat" start="2026-07-31" now={now} value={value} onValueChange={onValueChange} />
+    );
+    const screen = await renderAgainIn(design, editor('FREQ=MONTHLY;BYMONTHDAY=31;BYDAY=-1FR'), british);
+    expect(sentence()).toBe('Every month');
+    expect(slots('recurrence-editor-dates')).toHaveLength(0);
+    expect(screen.getByRole('combobox', { name: 'On', exact: true }).elements()).toHaveLength(0);
+    await screen.rerender(editor('FREQ=DAILY;COUNT=3;UNTIL=20260601'));
+    expect(slot('recurrence-editor-others').textContent).toContain('COUNT=3;UNTIL=20260601');
+    expect(screen.getByRole('combobox', { name: 'Ends' }).elements()).toHaveLength(0);
+    await screen.getByRole('button', { name: 'Remove that part' }).click();
+    expect(onValueChange.mock.lastCall![0]).toBe('FREQ=DAILY');
+  });
+
+  test('a date of today that is over is not the next one', async () => {
+    await renderIn(
+      design,
+      <RecurrenceEditor aria-label="Repeat" start="2026-03-28T09:00" now={now} defaultValue="FREQ=DAILY;COUNT=3" />,
+      british,
+    );
+    expect(dates()).toBe('Next: Mon 30 Mar 2026');
   });
 });

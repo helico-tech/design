@@ -2,7 +2,38 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* A sheet of paper in the window, and the arrows below it. */
     [data-slot='quick-look'] {
+      gap: 12px;
+    }
+
+    [data-slot='quick-look-preview'] {
+      padding: 16px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: inset 0 0 0 0.5px var(--ui-color-border);
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      /* Beside a list it is a small window, and the sheet fills most of it. */
+      [data-slot='floating-panel'] & {
+        padding: 12px;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='quick-look-bar'] {
+      gap: 8px;
+    }
+
+    [data-slot='quick-look-actions'] {
+      gap: 8px;
     }
   }
 }

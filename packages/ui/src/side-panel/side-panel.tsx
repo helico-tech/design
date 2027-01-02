@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useFocusAfterRemoval } from '../core/focus';
 import { hasContent } from '../core/has-content';
+import { isForInputMethod } from '../core/keys';
 import { ScrollPart } from '../core/scroll-part';
 import { usePhone } from '../core/use-phone';
 import { useDesign } from '../design/provider';
@@ -165,7 +166,7 @@ function PanelBeside({
         const { target, currentTarget } = event;
         // Popups are elsewhere in the page, and React still sends their keys here.
         if (!(target instanceof Node) || !currentTarget.contains(target)) return;
-        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        if (event.key !== 'Escape' || event.defaultPrevented || isForInputMethod(event)) return;
         event.stopPropagation();
         onClose();
       }}

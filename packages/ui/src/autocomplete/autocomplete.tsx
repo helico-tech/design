@@ -2,6 +2,7 @@
 
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete';
 import * as React from 'react';
+import type { comboboxSpec } from '../combobox/combobox.spec';
 import type { ChoiceOption } from '../core/choice-option';
 import { useControlSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
@@ -222,7 +223,11 @@ export function Autocomplete({
           sideOffset={4}
           collisionPadding={8}
         >
-          <BaseAutocomplete.Popup {...layerProps('list')} data-slot="combobox-popup" data-size={controlSize}>
+          <BaseAutocomplete.Popup
+            {...layerProps('list')}
+            data-slot={'combobox-popup' satisfies (typeof comboboxSpec.slots)[number]}
+            data-size={controlSize}
+          >
             {/* Only heard: how many there are. That the old ones are still there shows in the field. */}
             <OptionStatus state="ready" count={options.length} query={value} />
             <OptionList entries={entries} about={value}>

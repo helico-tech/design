@@ -3,6 +3,7 @@
 import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import type { useRender } from '@base-ui/react/use-render';
 import type * as React from 'react';
+import { useEarlyKeys } from '../core/early-keys';
 import { MenuLayer } from '../menu/menu';
 
 export interface ContextMenuProps extends Omit<React.ComponentProps<'div'>, 'children'> {
@@ -22,10 +23,19 @@ export interface ContextMenuProps extends Omit<React.ComponentProps<'div'>, 'chi
  * bar or a page, because nothing on the screen says that this one is there.
  */
 export function ContextMenu({ items, disabled, onOpenChange, ...props }: ContextMenuProps): React.ReactElement {
+  const early = useEarlyKeys<HTMLDivElement>();
   return (
-    <BaseContextMenu.Root disabled={disabled} onOpenChange={onOpenChange && ((next) => onOpenChange(next))}>
+    <BaseContextMenu.Root
+      disabled={disabled}
+      onOpenChange={(next) => {
+        if (next) early.start();
+        onOpenChange?.(next);
+      }}
+    >
       <BaseContextMenu.Trigger {...props} data-slot="context-menu" />
-      <MenuLayer Positioner={BaseContextMenu.Positioner}>{items}</MenuLayer>
+      <MenuLayer Positioner={BaseContextMenu.Positioner} list={early.list}>
+        {items}
+      </MenuLayer>
     </BaseContextMenu.Root>
   );
 }

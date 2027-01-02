@@ -69,6 +69,11 @@ export default function SlotPickerKit(): React.ReactElement {
           <SlotPicker aria-label="Off" disabled slots={slots} now={now} defaultValue="2026-03-30T13:00" />
         </Specimen>
       </Panel>
+      <Panel title="Chosen in another month" note="The list is about one month, and the chosen time stays.">
+        <Specimen width={720}>
+          <SlotPicker aria-label="Elsewhere" slots={slots} now={now} defaultValue="2026-04-14T10:00" />
+        </Specimen>
+      </Panel>
       <Panel title="On a narrow place">
         <Specimen width={320}>
           <SlotPicker aria-label="Narrow" slots={slots} now={now} />

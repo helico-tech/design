@@ -154,4 +154,25 @@ describe.each(designs)('DatePicker in $id', (design) => {
     await userEvent.click(day('12'));
     await expect.poll(() => onOpenChange.mock.calls).toEqual([[true], [false]]);
   });
+
+  test('the time in the popup says itself what is wrong with it', async () => {
+    const screen = await renderIn(
+      design,
+      <DatePicker
+        aria-label="Call"
+        granularity="minute"
+        now="2026-03-29T09:41"
+        min="2026-03-29T03:30"
+        defaultValue="2026-03-29T04:30"
+        defaultOpen
+      />,
+      { locale: 'en-GB', timeZone: 'Europe/Amsterdam' },
+    );
+    const hour = (): HTMLElement => document.querySelector<HTMLElement>('[data-slot="time-field"] [data-unit="hour"]')!;
+    await expect.poll(hour).toBeTruthy();
+    hour().focus();
+    await userEvent.keyboard('01');
+    expect(hour().getAttribute('aria-invalid')).toBe('true');
+    await expect.element(screen.getByRole('group', { name: 'Time' })).toHaveAccessibleDescription(/03:30 or later/);
+  });
 });

@@ -24,7 +24,8 @@ function wayOnFrom(part: Element): () => { next: HTMLElement; place: HTMLElement
   };
 }
 
-const isFocusLost = (): boolean => (document.activeElement ?? document.body) === document.body;
+/** What had the focus went away, and nothing else got it. */
+export const isFocusLost = (): boolean => (document.activeElement ?? document.body) === document.body;
 
 /** When the whole app goes away with the part, the focus is for what else is on the page. Call it while the part is there. */
 const appOf = (part: Element): (() => boolean) => {

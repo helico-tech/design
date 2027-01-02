@@ -18,7 +18,7 @@ import { dateFormatter, fill, useLocale } from '../core/locale';
 import { useFormValue } from '../core/use-controlled';
 import { useDraft } from '../core/use-draft';
 import { useWallNow } from '../core/use-wall-now';
-import { momentsOf, readWall } from '../core/zone';
+import { hasOffset, isBefore, momentOfText, momentsOf, readWall, shortZone, toWallTime } from '../core/zone';
 import { useDesign } from '../design/provider';
 import type { UiStrings } from '../design/strings';
 
@@ -30,7 +30,7 @@ export interface DatePartsOptions {
   min?: string;
   max?: string;
   disabled?: DisabledDates;
-  /** Minutes between two values of the arrow keys. */
+  /** Minutes between two values of the arrow keys. They count from `min`. */
   step?: number;
   /** The day of a `time`, to know the hour that the clocks skip. */
   date?: string;
@@ -43,6 +43,14 @@ export interface DateParts {
   layout: DateLayout;
   values: PartValues;
   value: string | null;
+  /** What a form sends: the value, or nothing for a value of the app that cannot be. */
+  sent: string;
+  /** The word for the zone, only for the second time of an hour that comes twice. */
+  zone: string;
+  /** Another number after each reset: then nothing counts that people have typed. */
+  round: number;
+  /** What would be wrong with another value, such as a quick choice. Empty when it is right. */
+  problemWith: (text: string) => string;
   /** From a calendar or a list: all parts at once. */
   choose: (value: string | null) => void;
   /** Some parts at once, such as a day without its time. */
@@ -99,9 +107,14 @@ export function useDateParts({
   const [refused, setRefused] = React.useState('');
   const [isLeft, setLeft] = React.useState(false);
 
-  const values = draft ?? partsOfText(value, unit, is12);
+  const [round, setRound] = React.useState(0);
 
-  const change = (next: PartValues): void => {
+  const given = partsOfText(value, unit, is12);
+  const values = draft ?? given;
+  const isClockKnown = now !== undefined || timeZone !== undefined;
+
+  const change = (wanted: PartValues): void => {
+    const next = keepOffset(wanted, unit, layout.parts, timeZone);
     const { text } = textOfParts(next, unit, layout.parts);
     setRefused('');
     hold(next, text);
@@ -112,22 +125,35 @@ export function useDateParts({
   };
 
   const { state, text } = textOfParts(values, unit, layout.parts);
-  let obstacle = refused;
-  if (!refused && state !== 'empty') {
-    if (state === 'wrongDate') obstacle = strings.dateWrong;
-    else if (state === 'wrongTime') obstacle = strings.timeWrong;
-    else if (text === null) obstacle = strings.dateIncomplete;
-    else {
-      const rules = { unit, min, max, disabled, date, timeZone, isClockKnown: now !== undefined };
-      const nameOf = (limit: string): string => nameOfText(limit, unit, locale, strings.quarterName);
-      obstacle = problemOf(text, rules, strings, nameOf) ?? '';
-    }
-  }
+  const rules = { unit, min, max, disabled, date, timeZone, isClockKnown };
+  const nameOf = (limit: string): string => nameOfText(limit, unit, locale, strings.quarterName);
+  const problemIn = (one: ReturnType<typeof textOfParts>): string => {
+    if (one.state === 'empty') return '';
+    if (one.state === 'wrongDate') return strings.dateWrong;
+    if (one.state === 'wrongTime') return strings.timeWrong;
+    if (one.text === null) return strings.dateIncomplete;
+    return problemOf(one.text, rules, strings, nameOf) ?? '';
+  };
+  // The app gave something that is no date at all.
+  const isUnreadable = draft === null && value !== null && state === 'empty';
+  const obstacle =
+    refused || (isUnreadable ? fill(strings.dateUnreadable, { text: value.slice(0, 40) }) : problemIn({ state, text }));
+  const isPossible =
+    textOfParts(given, unit, layout.parts).text !== null && (value === null || !clockProblem(value, rules, strings));
 
   return {
     layout,
     values,
     value,
+    sent: value !== null && isPossible ? value : '',
+    zone: text && hasOffset(text) && isClockKnown ? shortZone(timeZone, momentOfText(text, timeZone) ?? 0, locale) : '',
+    round,
+    problemWith: (one) => {
+      const found = textOfParts(partsOfText(one, unit, is12), unit, layout.parts);
+      // A day without a time leaves the time there is.
+      if (found.state === 'incomplete') return '';
+      return found.state === 'empty' ? strings.dateWrong : problemIn(found);
+    },
     choose: (next) => {
       forget();
       setRefused('');
@@ -139,8 +165,27 @@ export function useDateParts({
       const known = values[part];
       const lowest = lowestOf(part, is12);
       const highest = highestOf(part, is12, values);
-      const size = part === 'minute' ? Math.max(step, isLarge ? largeSteps.minute : 1) : isLarge ? largeSteps[part] : 1;
       const start = known ?? partsOfNow(now, is12)[part] ?? lowest;
+      const hour = is12
+        ? values.hour !== undefined && values.period !== undefined
+          ? (values.hour % 12) + values.period * 12
+          : undefined
+        : values.hour;
+      if (part === 'minute' && step >= 2 && hour !== undefined) {
+        const day =
+          unit === 'time' ? '' : (textOfParts({ ...values, hour: 0, minute: 0 }, 'day', daysOnly).text ?? '-');
+        const time = nextTime(hour * 60 + start, {
+          step: Math.floor(step),
+          direction,
+          isLarge,
+          isKnown: known !== undefined,
+          first: minutesOn(min, day) ?? 0,
+          last: minutesOn(max, day) ?? 1439,
+        });
+        change({ ...values, ...partsOfText(time, 'time', is12) });
+        return;
+      }
+      const size = part === 'minute' ? Math.max(step, isLarge ? largeSteps.minute : 1) : isLarge ? largeSteps[part] : 1;
       // The first press shows where the clock is. In steps, the ones before and after a time that lies between two of them.
       let next = start;
       if (part === 'minute' && size > 1)
@@ -171,6 +216,7 @@ export function useDateParts({
     },
     reset: () => {
       forget();
+      setRound((one) => one + 1);
       setRefused('');
       setLeft(false);
       resetValue();
@@ -180,6 +226,52 @@ export function useDateParts({
     message: state === 'incomplete' && !isLeft && !refused ? '' : obstacle,
     leave: () => setLeft(true),
   };
+}
+
+/** The offset stays for as long as the time is the second one of its hour. */
+function keepOffset(
+  { offset, ...values }: PartValues,
+  unit: TextUnit,
+  parts: readonly DatePart[],
+  timeZone: string | undefined,
+): PartValues {
+  if (offset === undefined) return values;
+  const { text } = textOfParts({ ...values, offset }, unit, parts);
+  const moment = text === null ? null : momentOfText(text, timeZone);
+  return moment !== null && toWallTime(moment, timeZone) === text ? { ...values, offset } : values;
+}
+
+const daysOnly: readonly DatePart[] = ['year', 'month', 'day'];
+
+/** The minutes of a limit on this day: its time, when it has one and is on the same day. */
+function minutesOn(limit: string | undefined, day: string): number | undefined {
+  const [on, time] = limit?.includes('T') ? limit.split('T') : ['', limit];
+  if (on !== day) return undefined;
+  const [, hour, minute] = /^(\d{2}):(\d{2})/.exec(time ?? '') ?? [];
+  return hour === undefined ? undefined : Number(hour) * 60 + Number(minute);
+}
+
+/** The time before or after this one in steps from the first one. After the last one the first one comes again. */
+function nextTime(
+  time: number,
+  {
+    step,
+    direction,
+    isLarge,
+    isKnown,
+    first,
+    last,
+  }: { step: number; direction: number; isLarge: boolean; isKnown: boolean; first: number; last: number },
+): string {
+  const count = Math.max(1, Math.floor((last - first) / step) + 1);
+  const size = isLarge ? Math.max(1, Math.round(largeSteps.minute / step)) : 1;
+  const place = (time - first) / step;
+  let next = direction > 0 ? Math.floor(place) + (isKnown ? size : 0) : Math.ceil(place) - size;
+  // From outside of the limits the first step is to the nearest one.
+  if (place < 0 && direction > 0) next = 0;
+  else if (place > count - 1 && direction < 0) next = count - 1;
+  const minutes = first + (((next % count) + count) % count) * step;
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
 /** An empty part starts from the clock. */
@@ -201,23 +293,34 @@ interface Rules {
   isClockKnown: boolean;
 }
 
+/** What is wrong with a time on that day in its zone: the clocks skip it, or never have that offset then. */
+function clockProblem(text: string, { unit, date, timeZone, isClockKnown }: Rules, strings: UiStrings): string {
+  if (!hasTime(unit) || !isClockKnown) return '';
+  const full = unit === 'time' ? `${date?.slice(0, 10) ?? ''}T${text}` : text;
+  const wall = readWall(full);
+  if (wall === null) return '';
+  const moments = momentsOf(wall, timeZone);
+  if (moments.length === 0) return strings.timeSkipped;
+  return hasOffset(full) && !moments.includes(momentOfText(full, timeZone) ?? Number.NaN) ? strings.timeWrong : '';
+}
+
 /** What is wrong with a date or time that the calendar has. */
 function problemOf(
   text: string,
-  { unit, min, max, disabled, date, timeZone, isClockKnown }: Rules,
+  rules: Rules,
   strings: UiStrings,
   nameOf: (limit: string) => string,
 ): string | undefined {
+  const { unit, min, max, disabled, timeZone } = rules;
   const early = (limit: string): string => fill(strings.dateEarly, { date: nameOf(limit) });
   const late = (limit: string): string => fill(strings.dateLate, { date: nameOf(limit) });
   const dateUnit = dateUnitOf(unit);
   if (hasTime(unit)) {
-    const wall = readWall(unit === 'time' ? `${date?.slice(0, 10) ?? ''}T${text}` : text);
-    if (wall !== null && (isClockKnown || timeZone) && momentsOf(wall, timeZone).length === 0)
-      return strings.timeSkipped;
-    // As text they stand in the order of time. A limit without a time is the whole day.
-    if (min && text < min) return early(min);
-    if (max && text > (dateUnit && !max.includes('T') ? `${max}T24` : max)) return late(max);
+    const problem = clockProblem(text, rules, strings);
+    if (problem) return problem;
+    if (min && isBefore(text, min, timeZone)) return early(min);
+    // A limit without a time is the whole day.
+    if (max && isBefore(dateUnit && !max.includes('T') ? `${max}T24` : max, text, timeZone)) return late(max);
   }
   if (!dateUnit) return undefined;
   const index = readUnit(text.slice(0, hasTime(unit) ? 10 : undefined), dateUnit)!;
