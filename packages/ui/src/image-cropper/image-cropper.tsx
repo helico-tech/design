@@ -2,11 +2,13 @@
 
 /* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- Move and resize are two-dimensional keyboard controls without a native equivalent. */
 
+import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
 import { Button } from '../button/button';
 import { useCssVariables } from '../core/use-css-variables';
 import { useDisabled } from '../core/disabled-context';
 import { useDesign } from '../design/provider';
+import { FieldContext, useFieldControl } from '../field/field-context';
 import { NumberField } from '../number-field/number-field';
 import { Slider } from '../slider/slider';
 import type { CropRect, CropShape } from './crop-image';
@@ -22,6 +24,7 @@ export interface ImageCropperProps extends Omit<React.ComponentProps<'div'>, 'ch
   zoom?: number;
   disabled?: boolean;
   onCrop: (rect: CropRect) => void;
+  onLoadError?: () => void;
 }
 
 type Pixels = Pick<CropRect, 'width' | 'height'>;
@@ -32,15 +35,28 @@ const limited = (value: number, min: number, max: number): number => Math.max(mi
 const distance = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 const between = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
-function fit(next: CropRect, image: Pixels, ratio?: number): CropRect {
+function fit(
+  next: CropRect,
+  image: Pixels,
+  ratio?: number,
+  axis: 'width' | 'height' = 'width',
+  anchor = false,
+): CropRect {
   let width = next.width;
   let height = next.height;
+  const roomWidth = image.width - (anchor ? next.x : 0);
+  const roomHeight = image.height - (anchor ? next.y : 0);
   if (ratio !== undefined) {
-    width = limited(width, 1, Math.min(image.width, image.height * ratio));
-    height = width / ratio;
+    if (axis === 'height') {
+      height = limited(height, 1, Math.min(roomHeight, Math.floor(roomWidth / ratio)));
+      width = height * ratio;
+    } else {
+      width = limited(width, 1, Math.min(roomWidth, Math.floor(roomHeight * ratio)));
+      height = width / ratio;
+    }
   }
-  width = limited(Math.round(width), 1, image.width);
-  height = limited(Math.round(height), 1, image.height);
+  width = limited(Math.round(width), 1, roomWidth);
+  height = limited(Math.round(height), 1, roomHeight);
   return {
     x: limited(Math.round(next.x), 0, image.width - width),
     y: limited(Math.round(next.y), 0, image.height - height),
@@ -62,10 +78,12 @@ function Cropper({
   zoom = 1,
   disabled,
   onCrop,
+  onLoadError,
   ...props
 }: ImageCropperProps): React.ReactElement {
   const { strings } = useDesign();
-  const blocked = useDisabled(disabled);
+  const field = useFieldControl('group', undefined, false);
+  const blocked = useDisabled(disabled || field?.disabled);
   const ratio = shape !== 'free' ? 1 : ownRatio && Number.isFinite(ownRatio) && ownRatio > 0 ? ownRatio : undefined;
   const initialZoom = Number.isFinite(zoom) ? limited(zoom, 1, 8) : 1;
   const [dimensions, setDimensions] = React.useState<Pixels>();
@@ -77,8 +95,9 @@ function Cropper({
   const full = dimensions ? fit({ x: 0, y: 0, ...dimensions }, dimensions, ratio) : undefined;
   const frame =
     dimensions && full
-      ? fit(
-          selection ?? {
+      ? (selection ??
+        fit(
+          {
             x: (dimensions.width - full.width / initialZoom) / 2,
             y: (dimensions.height - full.height / initialZoom) / 2,
             width: full.width / initialZoom,
@@ -86,7 +105,7 @@ function Cropper({
           },
           dimensions,
           ratio,
-        )
+        ))
       : undefined;
   const css = useCssVariables<HTMLDivElement>({
     '--ui-crop-x': frame && dimensions ? frame.x / dimensions.width : 0,
@@ -100,10 +119,17 @@ function Cropper({
     if (width && height)
       setDimensions((prior) => (prior?.width === width && prior.height === height ? prior : { width, height }));
   };
+  const failedOnce = React.useRef(false);
+  const fail = (): void => {
+    if (failedOnce.current) return;
+    failedOnce.current = true;
+    setFailed(true);
+    onLoadError?.();
+  };
   const existingImage = React.useEffectEvent((image: HTMLImageElement): void => {
     if (image.complete) {
       if (image.naturalWidth) load(image);
-      else setFailed(true);
+      else fail();
     }
   });
   const imageRef = React.useRef<HTMLImageElement>(null);
@@ -111,8 +137,8 @@ function Cropper({
     if (imageRef.current) existingImage(imageRef.current);
   }, []);
 
-  const setFrame = (next: CropRect): void => {
-    if (!blocked && dimensions) setSelection(fit(next, dimensions, ratio));
+  const setFrame = (next: CropRect, axis?: 'width' | 'height', anchor = false): void => {
+    if (!blocked && dimensions) setSelection(fit(next, dimensions, anchor ? ratio : undefined, axis, anchor));
   };
   const coords = (event: React.PointerEvent<HTMLDivElement>): Point => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -139,15 +165,21 @@ function Cropper({
     event.preventDefault();
     setFrame(
       resize
-        ? { ...frame, width: frame.width + (dx || (ratio ? dy * ratio : 0)), height: frame.height + dy }
+        ? { ...frame, width: frame.width + dx, height: frame.height + dy }
         : { ...frame, x: frame.x + dx, y: frame.y + dy },
+      dx ? 'width' : 'height',
+      resize,
     );
   };
+  const zoomValue = frame && full ? limited(Math.min(full.width / frame.width, full.height / frame.height), 1, 8) : 1;
   const names = { x: strings.cropX, y: strings.cropY, width: strings.cropWidth, height: strings.cropHeight };
 
   return (
     <div
       {...props}
+      role={field ? 'group' : props.role}
+      aria-labelledby={props['aria-labelledby'] ?? field?.labelId}
+      aria-describedby={props['aria-describedby'] ?? field?.describedBy}
       data-slot="image-cropper"
       data-shape={shape}
       data-dragging={dragging ? '' : undefined}
@@ -186,7 +218,11 @@ function Cropper({
           if (!first || !a) return;
           const { rect } = start;
           if (second && b) {
-            const scale = distance(first, second) / Math.max(distance(a, b), 1);
+            const scale = Math.min(
+              distance(first, second) / Math.max(distance(a, b), 1),
+              dimensions.width / rect.width,
+              dimensions.height / rect.height,
+            );
             const before = between(a, b);
             const after = between(first, second);
             const width = rect.width * scale;
@@ -205,12 +241,15 @@ function Cropper({
                 ? { ...rect, x: rect.x + dx, y: rect.y + dy }
                 : {
                     ...rect,
-                    width: rect.width + (ratio && Math.abs(dy * ratio) > Math.abs(dx) ? dy * ratio : dx),
+                    width: rect.width + dx,
                     height: rect.height + dy,
                   },
+              ratio && Math.abs(dy * ratio) > Math.abs(dx) ? 'height' : 'width',
+              start.mode === 'resize',
             );
           }
         }}
+        onPointerCancel={end}
         onLostPointerCapture={end}
       >
         {!failed && (
@@ -221,7 +260,7 @@ function Cropper({
             draggable={false}
             data-slot="crop-image"
             onLoad={(event) => load(event.currentTarget)}
-            onError={() => setFailed(true)}
+            onError={fail}
           />
         )}
         {frame && (
@@ -250,46 +289,54 @@ function Cropper({
         <output data-slot="crop-message">{failed ? strings.imageLoadFailed : strings.loading}</output>
       )}
       {frame && full && dimensions && (
-        <div data-slot="crop-controls">
-          <Slider
-            aria-label={strings.cropZoom}
-            min={1}
-            max={8}
-            step={0.1}
-            disabled={blocked}
-            value={limited(full.width / frame.width, 1, 8)}
-            showValue
-            onValueChange={(next) => {
-              const width = full.width / next;
-              const height = full.height / next;
-              setFrame({
-                x: frame.x + (frame.width - width) / 2,
-                y: frame.y + (frame.height - height) / 2,
-                width,
-                height,
-              });
-            }}
-          />
-          <div data-slot="crop-numbers">
-            {(Object.keys(names) as (keyof CropRect)[]).map((part) => (
-              <NumberField
-                key={part}
-                aria-label={names[part]}
-                disabled={blocked}
-                min={part === 'x' || part === 'y' ? 0 : 1}
-                value={frame[part]}
-                size="sm"
-                onValueChange={(next) => {
-                  if (next === null) return;
-                  setFrame({ ...frame, [part]: next, ...(part === 'height' && ratio ? { width: next * ratio } : {}) });
-                }}
-              />
-            ))}
-          </div>
-          <Button variant="primary" disabled={blocked} onClick={() => onCrop(frame)}>
-            {strings.cropApply}
-          </Button>
-        </div>
+        <BaseField.Root
+          render={() => (
+            <FieldContext value={null}>
+              <div data-slot="crop-controls">
+                <Slider
+                  aria-label={strings.cropZoom}
+                  min={1}
+                  max={8}
+                  step={0.1}
+                  disabled={blocked}
+                  value={zoomValue}
+                  showValue
+                  onValueChange={(next) => {
+                    const factor = zoomValue / next;
+                    const width = frame.width * factor;
+                    const height = frame.height * factor;
+                    setFrame({
+                      x: frame.x + (frame.width - width) / 2,
+                      y: frame.y + (frame.height - height) / 2,
+                      width,
+                      height,
+                    });
+                  }}
+                />
+                <div data-slot="crop-numbers">
+                  {(Object.keys(names) as (keyof CropRect)[]).map((part) => (
+                    <NumberField
+                      key={part}
+                      aria-label={names[part]}
+                      disabled={blocked}
+                      min={part === 'x' || part === 'y' ? 0 : 1}
+                      value={frame[part]}
+                      size="sm"
+                      onValueChange={(next) => {
+                        if (next === null) return;
+                        const sizing = part === 'width' || part === 'height';
+                        setFrame({ ...frame, [part]: next }, sizing ? part : undefined, sizing);
+                      }}
+                    />
+                  ))}
+                </div>
+                <Button variant="primary" disabled={blocked} onClick={() => onCrop(frame)}>
+                  {strings.cropApply}
+                </Button>
+              </div>
+            </FieldContext>
+          )}
+        />
       )}
     </div>
   );
