@@ -768,6 +768,10 @@ test('500 rows with a meter and a status are there in time', async () => {
     { id: 'load', header: 'Load', cell: ({ seats }) => <Meter aria-label="Load" value={seats ?? 0} max={500} /> },
     { id: 'status', header: 'Status', cell: () => <StatusIcon status="ok">On time</StatusIcon> },
   ];
+  // The first click of a page takes the tool of the test up to a second, which is not the time of a table.
+  const small = await renderAgainIn(packagedDesigns[0]!, table({ rows: many.slice(0, 5), columns: dense }));
+  await small.getByRole('button', { name: 'Ship' }).click();
+  await small.unmount();
   const draw = async () => {
     const start = performance.now();
     const drawn = await renderAgainIn(packagedDesigns[0]!, table({ rows: many, columns: dense }));
