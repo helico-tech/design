@@ -18,6 +18,7 @@ export default function DropzoneKit(): React.ReactElement {
                 <Dropzone
                   size={size}
                   accept="image/*"
+                  tabIndex={size === 'md' && state === 'rest' ? 0 : undefined}
                   data-look={state === 'target' ? 'target' : lookOf(state)}
                   disabled={state === 'disabled'}
                   invalid={state === 'invalid'}

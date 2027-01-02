@@ -1,6 +1,6 @@
 import { CompareSlider } from '@helico-tech/ui';
 import { harbourBefore, harbourAfter } from '../../data/file-demo';
-import { ForceLook, Matrix, Specimen } from '../../kit/matrix';
+import { ForceLook, lookOf, Matrix, Specimen } from '../../kit/matrix';
 
 export default function CompareSliderKit(): React.ReactElement {
   return (
@@ -16,7 +16,7 @@ export default function CompareSliderKit(): React.ReactElement {
               before={harbourBefore}
               after={harbourAfter}
               orientation={orientation}
-              data-look={state}
+              data-look={lookOf(state)}
               disabled={state === 'disabled'}
             />
           </ForceLook>

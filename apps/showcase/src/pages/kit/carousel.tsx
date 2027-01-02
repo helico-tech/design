@@ -15,7 +15,12 @@ export default function CarouselKit(): React.ReactElement {
         {(orientation, controls) => (
           <Specimen width={240}>
             <ForceLook look="focus" slot="icon-button" only={1}>
-              <Carousel label="Quays" orientation={orientation} controls={controls}>
+              <Carousel
+                label="Quays"
+                orientation={orientation}
+                controls={controls}
+                defaultIndex={controls === 'both' ? 1 : 0}
+              >
                 {slides}
               </Carousel>
             </ForceLook>
