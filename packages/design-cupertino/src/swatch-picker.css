@@ -2,7 +2,120 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a control of a Mac does not react to the pointer before it is pressed */
+
+    /* The row of dots of the accent colours in System Settings. */
     [data-slot='swatch-picker'] {
+      --_dot: 16px;
+      --_mark: 10px;
+      --_round: 50%;
+
+      gap: 2px;
+
+      &[data-size='sm'] {
+        --_dot: 13px;
+        --_mark: 9px;
+      }
+
+      &[data-shape='square'] {
+        --_round: 4px;
+      }
+
+      @media (pointer: coarse) {
+        --_dot: 28px;
+        --_mark: 16px;
+
+        gap: 0;
+
+        &[data-size='sm'] {
+          --_dot: 22px;
+          --_mark: 13px;
+        }
+      }
+    }
+
+    [data-slot='swatch-option'] {
+      border-radius: var(--ui-radius-md);
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='swatch-color'] {
+      inline-size: var(--_dot);
+      block-size: var(--_dot);
+      border-radius: var(--_round);
+      background:
+        linear-gradient(var(--ui-swatch-color, transparent) 0 0),
+        repeating-conic-gradient(var(--ui-color-gray-muted) 0 25%, var(--ui-color-surface) 0 50%) 0 0 / 8px 8px;
+      box-shadow: inset 0 0 0 0.5px var(--ui-color-border-control);
+
+      /* Around the chosen one stands a ring, which is seen on each colour. */
+      [data-checked] > & {
+        box-shadow:
+          inset 0 0 0 0.5px var(--ui-color-border-control),
+          0 0 0 1.5px var(--ui-color-canvas),
+          0 0 0 3px var(--ui-color-text-secondary);
+      }
+
+      /* No colour: a white dot with a red line through it. */
+      [data-none] > & {
+        background:
+          linear-gradient(
+            to top right,
+            transparent calc(50% - 1px),
+            var(--ui-color-danger) calc(50% - 1px) calc(50% + 1px),
+            transparent calc(50% + 1px)
+          ),
+          var(--cup-picture-light);
+      }
+
+      [data-disabled] > & {
+        opacity: 0.3;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        outline: 1px solid CanvasText;
+
+        [data-checked] > & {
+          box-shadow:
+            0 0 0 2px Canvas,
+            0 0 0 4px Highlight;
+        }
+
+        [data-disabled] > & {
+          outline: 1px dashed GrayText;
+        }
+      }
+    }
+
+    /* White on a shade of its own, so it is seen on a light colour too. */
+    [data-slot='swatch-mark'] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: calc(var(--_mark) + 2px);
+      block-size: calc(var(--_mark) + 2px);
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--cup-picture-dark) 58%, transparent);
+      color: var(--cup-picture-light);
+
+      > [data-slot='icon'] {
+        inline-size: calc(var(--_mark) - 1px);
+        block-size: calc(var(--_mark) - 1px);
+      }
+
+      &:not([data-checked]) {
+        opacity: 0;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+      }
     }
   }
 }
