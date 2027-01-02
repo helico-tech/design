@@ -2,7 +2,294 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A file on a sheet of its own: a tile with its kind, its name, and below it how far it is. */
     [data-slot='attachment'] {
+      --_edge: var(--ui-color-border);
+      --_ground: var(--ui-color-surface);
+      --_name: var(--ui-color-text);
+
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      padding: 9px 12px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--_ground);
+      box-shadow: 0 0 0 1px var(--_edge);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      outline: none;
+
+      &:is(:hover, [data-look='hover']):not([data-selected]) {
+        --_edge: var(--ui-color-border-control);
+      }
+
+      &[data-tone='warning'] {
+        --_name: var(--ui-color-warning-text);
+      }
+
+      &[data-tone='danger'] {
+        --_name: var(--ui-color-danger-text);
+      }
+
+      /* A reason in red stays red: the line through it says the rest. */
+      &[data-struck]:not([data-tone='danger'], [data-tone='warning']) {
+        --_name: var(--ui-color-text-secondary);
+      }
+
+      /* It is not there yet. */
+      &[data-loading] {
+        --_name: var(--ui-color-text-secondary);
+      }
+
+      &[data-invalid] {
+        --_edge: var(--sy-danger-line);
+
+        box-shadow: 0 0 0 1px var(--_edge);
+      }
+
+      &[data-selected] {
+        --ui-color-text-secondary: var(--sy-strong-secondary);
+        --_edge: var(--ui-color-brand);
+        --_ground: linear-gradient(var(--ui-color-selected) 0 0), var(--ui-color-surface);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &[data-layout='tile'] {
+        flex-flow: column nowrap;
+        gap: 6px;
+        align-items: stretch;
+        inline-size: 152px;
+        padding: 8px;
+        text-align: center;
+      }
+
+      &[data-layout='chip'] {
+        display: inline-flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+        min-block-size: var(--ui-target-size);
+        padding: 3px 4px 3px 8px;
+        border-radius: var(--ui-radius-md);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+
+        &[data-invalid] {
+          border-width: 2px;
+        }
+
+        &[data-selected] {
+          outline: 2px solid Highlight;
+          outline-offset: 1px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px double CanvasText;
+          outline-offset: 1px;
+        }
+      }
+    }
+
+    /* @unstyled attachment-preview loading: the line below the name says how far it is */
+    [data-slot='attachment-preview'] {
+      flex: none;
+      inline-size: 36px;
+      block-size: 36px;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-surface);
+      box-shadow: 0 0 0 1px var(--ui-color-border);
+      object-fit: cover;
+
+      [data-layout='tile'] > & {
+        inline-size: 100%;
+        block-size: 96px;
+      }
+
+      [data-layout='chip'] > & {
+        inline-size: 18px;
+        block-size: 18px;
+        border-radius: 3px;
+      }
+    }
+
+    /* On a small ground, as large as a picture, so that all names begin at one place. */
+    [data-slot='attachment'] > [data-slot='file-icon'] {
+      box-sizing: content-box;
+      padding: 8px;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-raised);
+      font-size: 20px;
+
+      /* The ground takes the place of that of a folder. */
+      &::before {
+        content: none;
+      }
+    }
+
+    [data-slot='attachment'][data-layout='tile'] > [data-slot='file-icon'] {
+      align-self: center;
+      margin-block: calc((96px - 1em) / 2);
+      padding: 0;
+      background: none;
+      font-size: 40px;
+    }
+
+    [data-slot='attachment'][data-layout='chip'] > [data-slot='file-icon'] {
+      padding: 0;
+      background: none;
+      font-size: 16px;
+    }
+
+    /* The name has the first line for itself. The size and what goes on share the second. */
+    [data-slot='attachment-details'] {
+      display: flex;
+      /* With less room the buttons go below the words. */
+      flex: 1 1 96px;
+      flex-wrap: wrap;
+      column-gap: 8px;
+      align-items: baseline;
+
+      /* As the line in the strip of a file that comes in. */
+      > [data-slot='progress'] {
+        flex: 1 0 100%;
+        margin-block-start: 4px;
+        margin-block-end: 2px;
+      }
+
+      [data-layout='tile'] > & {
+        flex: none;
+        justify-content: center;
+      }
+
+      [data-layout='chip'] > & {
+        flex: 1;
+        flex-wrap: nowrap;
+        column-gap: 6px;
+
+        > [data-slot='progress'] {
+          flex: 0 0 40px;
+          grid-template-columns: minmax(0, 1fr);
+          align-self: center;
+          margin-block: 0;
+        }
+      }
+    }
+
+    [data-slot='attachment-name'] {
+      flex: 1 0 100%;
+      color: var(--_name);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-md);
+
+      [data-struck] & {
+        text-decoration: line-through;
+      }
+
+      [data-layout='tile'] & {
+        justify-content: center;
+      }
+
+      [data-layout='chip'] & {
+        flex: 0 1 auto;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+    }
+
+    [data-slot='attachment-size'] {
+      flex: none;
+      font-variant-numeric: tabular-nums;
+
+      /* What goes on needs the room, and a chip has none. */
+      [data-layout='chip'] &,
+      [data-layout='tile']:not([data-status='ready']) &,
+      [data-status='failed'] & {
+        display: none;
+      }
+    }
+
+    /* It says the name again for who hears it, so it may be cut off: what goes on stands first. */
+    [data-slot='attachment-announcement'] {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      [data-status='waiting'] > * > & {
+        font-style: italic;
+      }
+
+      [data-status='uploading'] > * > & {
+        color: var(--ui-color-accent-text);
+      }
+
+      [data-status='processing'] > * > & {
+        color: var(--ui-color-text);
+      }
+
+      [data-status='failed'] > * > & {
+        color: var(--ui-color-danger-text);
+      }
+
+      /* That it is there needs no words, and a chip has no room for them. */
+      [data-status='ready'] > * > &,
+      [data-layout='chip'] > * > & {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        clip-path: inset(50%);
+      }
+    }
+
+    [data-slot='attachment-actions'] {
+      display: flex;
+      flex: none;
+      gap: 8px;
+      align-items: center;
+      margin-inline-start: auto;
+
+      [data-layout='tile'] > & {
+        justify-content: center;
+        margin-inline: 0;
+      }
+    }
+
+    /* @unstyled attachment-retry: the button in it has the looks */
+    [data-slot='attachment-remove'] {
+      display: inline-flex;
+
+      /* In the corner of the tile, on a ground of its own: below it lies a picture. */
+      [data-layout='tile'] > * > & {
+        position: absolute;
+        inset-block-start: 4px;
+        inset-inline-end: 4px;
+        border-radius: var(--ui-radius-full);
+        background: var(--ui-color-surface);
+        box-shadow: var(--ui-shadow-control);
+      }
+    }
+
+    [data-slot='attachment-group'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-inline-size: 0;
+
+      > [data-slot='attachment'][data-layout='row'] {
+        flex: 1 0 100%;
+      }
     }
   }
 }
