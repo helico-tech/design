@@ -1111,6 +1111,34 @@
       ]
     },
     {
+      "name": "dropzone",
+      "slots": [
+        "dropzone",
+        "dropzone-instructions",
+        "dropzone-page",
+        "dropzone-message"
+      ],
+      "axes": {
+        "size": [
+          "md",
+          "xs",
+          "sm",
+          "lg"
+        ],
+        "scope": [
+          "area",
+          "page"
+        ]
+      },
+      "states": [
+        "hover",
+        "focus",
+        "disabled",
+        "invalid",
+        "target"
+      ]
+    },
+    {
       "name": "empty-state",
       "structural": [
         "empty-state-actions"

@@ -37,6 +37,7 @@ export * from './design';
 export * from './dialog';
 export * from './display-options';
 export * from './drawer';
+export * from './dropzone';
 export * from './empty-state';
 export * from './error-summary';
 export * from './facet-list';

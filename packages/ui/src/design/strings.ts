@@ -7,6 +7,8 @@ export interface UiStrings {
     >
   >;
   chooseFiles: string;
+  dropFiles: string;
+  fileReject: Readonly<Record<'type' | 'size' | 'count', string>>;
   back: string;
   breadcrumbs: string;
   cancel: string;
@@ -376,6 +378,12 @@ export const englishStrings: UiStrings = {
     font: 'Font',
   },
   chooseFiles: 'Choose files',
+  dropFiles: 'Drop files here',
+  fileReject: {
+    type: 'This kind of file is not accepted.',
+    size: 'This file is too large.',
+    count: 'Choose only one file.',
+  },
   back: 'Back',
   breadcrumbs: 'Breadcrumbs',
   cancel: 'Cancel',
