@@ -745,6 +745,21 @@
       ]
     },
     {
+      "name": "color-field",
+      "slots": [
+        "color-field",
+        "color-field-swatch",
+        "color-field-error"
+      ],
+      "axes": {},
+      "states": [
+        "open"
+      ],
+      "attributes": {
+        "empty": []
+      }
+    },
+    {
       "name": "color-picker",
       "slots": [
         "color-picker",

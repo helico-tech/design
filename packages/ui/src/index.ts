@@ -18,6 +18,7 @@ export * from './checkbox';
 export * from './checkbox-group';
 export * from './code';
 export * from './collapsible';
+export * from './color-field';
 export * from './color-picker';
 export * from './combobox';
 export * from './command-palette';
