@@ -2,7 +2,123 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Two stones and a bar, as a slider: the gap between the pictures is sand, and the handle a dark pebble in it. */
     [data-slot='compare-slider'] {
+      --_grip: 48px;
+      --_wide: 12px;
+      --_edge: color-mix(in srgb, var(--pb-black) 60%, transparent);
+
+      min-inline-size: 0;
+    }
+
+    /* A drawing that lets the page through would show the other one behind it. */
+    :is([data-slot='compare-before'], [data-slot='compare-after']) {
+      border-radius: var(--ui-radius-lg);
+      background: var(--pb-picture);
+    }
+
+    [data-slot='compare-thumb'] {
+      cursor: ew-resize;
+
+      &::before,
+      &::after {
+        position: absolute;
+        content: '';
+      }
+
+      &::before {
+        inset-block: 0;
+        inset-inline: calc(50% - 3px);
+        background: var(--ui-color-canvas);
+        /* Not at the ends, where it would stick out of the picture. */
+        box-shadow:
+          1px 0 var(--_edge),
+          -1px 0 var(--_edge);
+      }
+
+      &::after {
+        inset-block: calc(50% - var(--_grip) / 2);
+        inset-inline: calc(50% - var(--_wide) / 2);
+        border-radius: 6px;
+        background: var(--ui-color-accent);
+        box-shadow: 0 0 0 4px var(--ui-color-canvas);
+        transition: inset var(--ui-duration-fast) var(--ui-ease-emphasized);
+      }
+
+      &:hover::after {
+        background: var(--ui-color-accent-hover);
+      }
+
+      [data-orientation='vertical'] & {
+        cursor: ns-resize;
+
+        &::before {
+          inset-block: calc(50% - 3px);
+          inset-inline: 0;
+          box-shadow:
+            0 1px var(--_edge),
+            0 -1px var(--_edge);
+        }
+
+        &::after {
+          inset-block: calc(50% - var(--_wide) / 2);
+          inset-inline: calc(50% - var(--_grip) / 2);
+        }
+      }
+
+      /* It gets thin under your finger, as every handle here. */
+      &:is([data-dragging], [data-look='dragging']) {
+        --_wide: 6px;
+
+        &::after {
+          background: var(--ui-color-accent-active);
+        }
+      }
+
+      &:has(:focus-visible),
+      &[data-look='focus'] {
+        &::after {
+          outline: 3px solid var(--ui-color-focus);
+          outline-offset: 4px;
+          box-shadow:
+            0 0 0 4px var(--ui-color-canvas),
+            0 0 0 10px var(--ui-color-canvas);
+        }
+      }
+
+      /* Only the gap is left: there is nothing to take. */
+      &[data-disabled] {
+        cursor: default;
+
+        &::after {
+          content: none;
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='compare-thumb'] {
+        --_edge: CanvasText;
+
+        &::before,
+        &::after {
+          background: Canvas;
+          forced-color-adjust: none;
+        }
+
+        &::after {
+          background: CanvasText;
+          box-shadow: 0 0 0 4px Canvas;
+        }
+
+        &:has(:focus-visible),
+        &[data-look='focus'] {
+          &::after {
+            outline-color: Highlight;
+            box-shadow: 0 0 0 10px Canvas;
+          }
+        }
+      }
     }
   }
 }
