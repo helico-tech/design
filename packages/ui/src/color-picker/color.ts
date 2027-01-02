@@ -11,10 +11,12 @@ const hexadecimal = (n: number): string => byte(n).toString(16).padStart(2, '0')
 const number = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?%?$/i;
 
 function numberPart(text: string, scale: number): number {
+  if (text === 'none') return 0;
   return number.test(text) ? (text.endsWith('%') ? Number(text.slice(0, -1)) / 100 : Number(text) / scale) : NaN;
 }
 
 function huePart(text: string): number {
+  if (text === 'none') return 0;
   const match = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(deg|grad|rad|turn)?$/i.exec(text);
   if (!match) return NaN;
   const n = Number(match[1]);
@@ -57,7 +59,8 @@ function toLch([r, g, b, alpha]: Rgb): Lch {
 
 export function toHsv([r, g, b, alpha]: Rgb): Hsv {
   const high = Math.max(r, g, b);
-  const delta = high - Math.min(r, g, b);
+  const difference = high - Math.min(r, g, b);
+  const delta = difference < 0.00001 ? 0 : difference;
   const h = delta === 0 ? 0 : r === high ? (g - b) / delta : g === high ? (b - r) / delta + 2 : (r - g) / delta + 4;
   return [turn(h * 60), high === 0 ? 0 : delta / high, high, alpha];
 }
@@ -78,7 +81,7 @@ function fromHsl(h: number, s: number, l: number, alpha: number): Rgb {
 /** Absolute CSS colours in the four picker formats; no browser or document needed. */
 export function parseColor(input: string): { rgb: Rgb; lch?: Lch } | null {
   const text = input.trim().toLowerCase();
-  const hex = /^#([\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/.exec(text)?.[1];
+  const hex = /^#?([\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/.exec(text)?.[1];
   if (hex) {
     const full = hex.length < 5 ? Array.from(hex, (digit) => digit + digit).join('') : hex;
     const channel = (index: number): number => Number.parseInt(full.slice(index, index + 2), 16) / 255;
@@ -101,10 +104,10 @@ export function parseColor(input: string): { rgb: Rgb; lch?: Lch } | null {
     return Number.isFinite(r! + g! + b!) ? { rgb: [clamp(r!), clamp(g!), clamp(b!), clamp(alpha)] } : null;
   }
   if (kind?.startsWith('hsl')) {
-    if (!y.endsWith('%') || !z.endsWith('%')) return null;
+    if (comma && (!y.endsWith('%') || !z.endsWith('%'))) return null;
     const h = huePart(x);
-    const s = numberPart(y, 1);
-    const l = numberPart(z, 1);
+    const s = numberPart(y, 100);
+    const l = numberPart(z, 100);
     return Number.isFinite(h + s + l) ? { rgb: fromHsl(h, clamp(s), clamp(l), clamp(alpha)) } : null;
   }
   const l = numberPart(x, 1);

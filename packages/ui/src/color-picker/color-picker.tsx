@@ -1,5 +1,6 @@
 'use client';
 
+import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
 import { Button } from '../button/button';
 import { useCssVariables } from '../core/use-css-variables';
@@ -10,6 +11,7 @@ import { useHydrated } from '../core/use-hydrated';
 import { useOwnElement } from '../core/use-own-element';
 import { useDesign } from '../design/provider';
 import { Field } from '../field/field';
+import { FieldContext, useFieldControl } from '../field/field-context';
 import { Slider } from '../slider/slider';
 import { type Swatch, SwatchPicker } from '../swatch-picker/swatch-picker';
 import { TextField } from '../text-field/text-field';
@@ -33,9 +35,11 @@ export interface ColorPickerProps extends Omit<React.ComponentProps<'div'>, 'chi
   onValueChange?: (value: string) => void;
   format?: ColorFormat;
   alpha?: boolean;
+  /** Use absolute hex, rgb, hsl or oklch values. Other swatches cannot be edited and are disabled here. */
   swatches?: readonly Swatch[];
   eyedropper?: boolean;
   name?: string;
+  required?: boolean;
   disabled?: boolean;
 }
 
@@ -52,12 +56,14 @@ export function ColorPicker({
   swatches,
   eyedropper = true,
   name,
+  required,
   disabled,
   ref,
   ...props
 }: ColorPickerProps): React.ReactElement {
   const { strings } = useDesign();
-  const blocked = useDisabled(disabled);
+  const field = useFieldControl('group');
+  const blocked = useDisabled(disabled || field?.disabled);
   const hydrated = useHydrated();
   const [stored, setStored, reset] = useFormValue(
     valueProp,
@@ -66,7 +72,7 @@ export function ColorPicker({
     onValueChange,
   );
   const parsedValue = parseColor(stored);
-  const value = colorText(parsedValue?.rgb ?? black, format, alpha, parsedValue?.lch);
+  const value = parsedValue ? colorText(parsedValue.rgb, format, alpha, parsedValue.lch) : '';
   const [element, setElement] = React.useState<HTMLDivElement | null>(null);
   const attach = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -117,7 +123,7 @@ export function ColorPicker({
     if (text !== value || !parsedValue) setStored(text);
   };
   const input = draft?.base === value ? draft.text : parsedValue ? value : stored;
-  const wrong = !parseColor(input);
+  const wrong = input.trim() !== '' && !parseColor(input);
   const [textElement, setTextElement] = useOwnElement<HTMLElement>(undefined);
   React.useLayoutEffect(() => {
     if (textElement instanceof HTMLInputElement) textElement.setCustomValidity(wrong ? strings.colorInvalid : '');
@@ -149,6 +155,10 @@ export function ColorPicker({
     <div
       {...props}
       ref={attach}
+      role={field ? 'group' : props.role}
+      aria-labelledby={props['aria-labelledby'] ?? field?.labelId}
+      aria-describedby={[props['aria-describedby'], field?.describedBy].filter(Boolean).join(' ') || undefined}
+      aria-invalid={field?.invalid || wrong || undefined}
       data-slot="color-picker"
       data-format={format}
       data-dragging={dragging ? '' : undefined}
@@ -222,25 +232,31 @@ export function ColorPicker({
           </Field>
         )}
       </div>
-      <TextField
-        ref={setTextElement}
-        aria-label={strings.colorValue}
-        invalid={wrong}
-        aria-describedby={wrong ? errorId : undefined}
-        disabled={blocked}
-        dir="ltr"
-        spellCheck={false}
-        value={input}
-        onValueChange={(text) => {
-          cancelEye();
-          setDraft({ base: value, text });
-        }}
-        onBlur={(event) => commit(event.currentTarget.value)}
-        onKeyDown={(event) => {
-          if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-          event.preventDefault();
-          commit(event.currentTarget.value);
-        }}
+      <BaseField.Root
+        render={() => (
+          <TextField
+            ref={setTextElement}
+            aria-label={strings.colorValue}
+            invalid={wrong}
+            aria-describedby={wrong ? errorId : undefined}
+            disabled={blocked}
+            dir="ltr"
+            spellCheck={false}
+            value={input}
+            onValueChange={(text) => {
+              cancelEye();
+              setDraft({ base: value, text });
+            }}
+            onBlur={(event) => {
+              if (draft?.base === value) commit(event.currentTarget.value);
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              commit(event.currentTarget.value);
+            }}
+          />
+        )}
       />
       {wrong && (
         <span id={errorId} data-slot="color-picker-error">
@@ -248,17 +264,27 @@ export function ColorPicker({
         </span>
       )}
       {swatches?.length ? (
-        <SwatchPicker
-          aria-label={strings.colorSwatches}
-          colors={swatches}
-          disabled={blocked}
-          value={
-            swatches.find((one) => parseColor(one.value) && formattedColor(one.value, format, alpha) === value)
-              ?.value ?? null
-          }
-          onValueChange={(next) => {
-            if (next !== null) commit(next);
-          }}
+        <BaseField.Root
+          render={() => (
+            <FieldContext value={null}>
+              <SwatchPicker
+                aria-label={strings.colorSwatches}
+                colors={swatches.map(({ value: paint, label, disabled: off }) => ({
+                  value: paint,
+                  label,
+                  disabled: off || !parseColor(paint),
+                }))}
+                disabled={blocked}
+                value={
+                  swatches.find((one) => parseColor(one.value) && formattedColor(one.value, format, alpha) === value)
+                    ?.value ?? null
+                }
+                onValueChange={(next) => {
+                  if (next !== null) commit(next);
+                }}
+              />
+            </FieldContext>
+          )}
         />
       ) : null}
       {Eye && (
@@ -271,7 +297,19 @@ export function ColorPicker({
           {strings.colorEyedropper}
         </Button>
       )}
-      {name && <input type="hidden" name={name} value={value} disabled={blocked} />}
+      {(name || field || required) && (
+        <BaseField.Control
+          name={name}
+          value={value}
+          disabled={blocked}
+          required={required ?? field?.required}
+          tabIndex={-1}
+          aria-hidden="true"
+          data-visually-hidden=""
+          readOnly={false}
+          onFocus={() => textElement?.focus()}
+        />
+      )}
     </div>
   );
 }
