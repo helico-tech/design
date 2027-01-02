@@ -39,15 +39,22 @@ export function visibleToggles(frame: Frame, toggles: readonly Toggle[]): Promis
     for (const { label, selector, attribute, instead } of entries) {
       // The smallest first, because one can be the whole page, and to look at all of that takes seconds.
       const found = [...document.querySelectorAll(selector)].slice(0, 12);
-      const sizes = new Map(found.map((element) => [element, element.querySelectorAll('*').length]));
+      // Something around it can change as well, for example the frame of an input.
+      const rootOf = (element: Element): Element =>
+        element.closest('[data-cell], [data-slot="portal-root"], .kit-specimen, .scene') ?? element;
+      const partsIn = (element: Element): number => element.querySelectorAll('*').length;
+      const sizes = new Map(found.map((element) => [element, partsIn(rootOf(element)) + partsIn(element) / 10_000]));
       for (const element of found.toSorted((a, b) => (sizes.get(a) ?? 0) - (sizes.get(b) ?? 0))) {
         const value = element.getAttribute(attribute);
         if (value === null) continue;
-        // Something around it can change as well, for example the frame of an input.
-        const root = element.closest('[data-cell], [data-slot="portal-root"], .kit-specimen, .scene') ?? element;
+        const root = rootOf(element);
         // A pointer is on an element and on what is around it at once, so a forced look goes from both at once.
         const sameLook = attribute === 'data-look' ? root.querySelectorAll(`[data-look="${value}"]`) : [];
-        const changed = new Set([element, ...sameLook]);
+        // A component can say its variant again on elements without a slot right in it, and changes all of them at once.
+        const again = [...element.children].filter(
+          (one) => !one.hasAttribute('data-slot') && one.getAttribute(attribute) === value,
+        );
+        const changed = new Set([element, ...sameLook, ...again]);
         const before = looksOf(root);
         for (const one of changed) {
           if (instead === null) one.removeAttribute(attribute);

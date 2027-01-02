@@ -197,14 +197,20 @@ for (const design of designs) {
         .toBeLessThanOrEqual(1);
       await page.getByRole('button', { name: 'Icons', exact: true }).click();
       const grid = page.getByRole('grid', { name: 'File icons' });
-      await expect(grid.getByText(suffixA, { exact: true })).toBeVisible();
-      await expect(grid.getByText(suffixB, { exact: true })).toBeVisible();
-      expect(
-        await grid
-          .locator('[data-slot="collection-grid-title"]')
-          .filter({ hasText: 'ultrasonic thickness survey' })
-          .allTextContents(),
-      ).toEqual([suffixA, suffixB]);
+      // People see the name in two parts, with its end, and who hears the page gets it whole and once.
+      // oxlint-disable no-await-in-loop -- One name after the other.
+      for (const [name, end] of [
+        [suffixA, '0002 A.svg'],
+        [suffixB, '0002 B.svg'],
+      ] as const) {
+        const shown = grid.getByTitle(name, { exact: true });
+        await expect(shown).toBeVisible();
+        const last = shown.getByText(end, { exact: true });
+        await expect(last).toBeVisible();
+        expect(await last.evaluate((part) => part.scrollWidth - part.clientWidth)).toBeLessThanOrEqual(0);
+        await expect(grid.locator('[data-visually-hidden]').filter({ hasText: name })).toHaveText(name);
+      }
+      // oxlint-enable no-await-in-loop
     });
 
     test('offers Rename on a phone and does not take a name reserved for upload', async ({ page }) => {
