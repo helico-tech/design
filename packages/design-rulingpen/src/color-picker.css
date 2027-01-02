@@ -15,7 +15,9 @@
 
     /* Across it goes from white to the full colour, and down to black. */
     [data-slot='color-area'] {
-      border: 1px solid var(--ui-color-border-control);
+      /* No border: the place of the pointer counts from the edge. */
+      outline: 1px solid var(--ui-color-border-control);
+      outline-offset: -1px;
       background:
         linear-gradient(to top, var(--rp-black), transparent),
         linear-gradient(to right, var(--rp-white), var(--ui-color-hue, transparent));
