@@ -53,6 +53,53 @@ export interface UiStrings {
   slotTaken: string;
   /** What is wrong when the chosen one is taken. */
   slotGone: string;
+  /** The fields of a `RecurrenceEditor`. */
+  repeat: string;
+  repeatNever: string;
+  repeatCustom: string;
+  repeatInterval: string;
+  repeatOn: string;
+  repeatEnd: string;
+  repeatEndNever: string;
+  repeatEndDay: string;
+  repeatEndCount: string;
+  repeatLastDay: string;
+  repeatCount: string;
+  /** After the number of `repeatInterval`. */
+  repeatUnitDays: string;
+  repeatUnitWeeks: string;
+  repeatUnitMonths: string;
+  repeatUnitYears: string;
+  /** Its sentence. The first four are for each one, and the next four for `{count}` of them. */
+  repeatDaily: string;
+  repeatWeekly: string;
+  repeatMonthly: string;
+  repeatYearly: string;
+  repeatDays: string;
+  repeatWeeks: string;
+  repeatMonths: string;
+  repeatYears: string;
+  /** `{rule}` is the sentence so far. `{days}` are weekdays, or a date in a year. */
+  repeatAtDays: string;
+  repeatAtDay: string;
+  repeatAtLastDay: string;
+  repeatAtPlace: string;
+  /** The places in `repeatAtPlace`, and the days to choose: "the second Tuesday". */
+  repeatPlace: string;
+  repeatDay: string;
+  placeFirst: string;
+  placeSecond: string;
+  placeThird: string;
+  placeFourth: string;
+  placeFifth: string;
+  placeLast: string;
+  repeatUntil: string;
+  repeatTimes: string;
+  repeatNext: string;
+  repeatNoNext: string;
+  /** About the parts of a rule that the editor does not know. */
+  repeatOthers: string;
+  repeatOthersRemove: string;
   cancel: string;
   /** `{count}` and `{max}` are replaced by numbers. */
   characterCount: string;
@@ -445,6 +492,47 @@ export const englishStrings: UiStrings = {
   slotsEmpty: 'No free times',
   slotTaken: 'No longer free',
   slotGone: 'The time that you chose is no longer free',
+  repeat: 'Repeat',
+  repeatNever: 'Never',
+  repeatCustom: 'In another way',
+  repeatInterval: 'Every',
+  repeatOn: 'On',
+  repeatEnd: 'Ends',
+  repeatEndNever: 'Never',
+  repeatEndDay: 'On a day',
+  repeatEndCount: 'After a number of times',
+  repeatLastDay: 'The last day',
+  repeatCount: 'times',
+  repeatUnitDays: 'days',
+  repeatUnitWeeks: 'weeks',
+  repeatUnitMonths: 'months',
+  repeatUnitYears: 'years',
+  repeatDaily: 'Every day',
+  repeatWeekly: 'Every week',
+  repeatMonthly: 'Every month',
+  repeatYearly: 'Every year',
+  repeatDays: 'Every {count} days',
+  repeatWeeks: 'Every {count} weeks',
+  repeatMonths: 'Every {count} months',
+  repeatYears: 'Every {count} years',
+  repeatAtDays: '{rule} on {days}',
+  repeatAtDay: '{rule} on day {day}',
+  repeatAtLastDay: '{rule} on the last day',
+  repeatAtPlace: '{rule} on the {place} {weekday}',
+  repeatPlace: 'The {place} {weekday}',
+  repeatDay: 'Day {day}',
+  placeFirst: 'first',
+  placeSecond: 'second',
+  placeThird: 'third',
+  placeFourth: 'fourth',
+  placeFifth: 'fifth',
+  placeLast: 'last',
+  repeatUntil: '{rule}, until {date}',
+  repeatTimes: '{rule}, {count} times',
+  repeatNext: 'Next: {dates}',
+  repeatNoNext: 'There are no more dates',
+  repeatOthers: 'This rule also says “{text}”. It stays in it, but it cannot be changed here.',
+  repeatOthersRemove: 'Remove that part',
   cancel: 'Cancel',
   characterCount: '{count} of {max} characters',
   characterTotal: 'Characters: {count}',

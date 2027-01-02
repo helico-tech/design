@@ -2555,6 +2555,19 @@
       ]
     },
     {
+      "name": "recurrence-editor",
+      "slots": [
+        "recurrence-editor",
+        "recurrence-editor-summary",
+        "recurrence-editor-dates",
+        "recurrence-editor-others"
+      ],
+      "axes": {},
+      "states": [
+        "disabled"
+      ]
+    },
+    {
       "name": "relative-time",
       "slots": [
         "relative-time"

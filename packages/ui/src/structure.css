@@ -993,6 +993,15 @@
     min-inline-size: 0;
   }
 
+  [data-slot='recurrence-editor'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
   /* Two months stand below each other where there is no room. */
   [data-slot='calendar'] {
     position: relative;

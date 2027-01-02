@@ -12,6 +12,7 @@ import {
   writeUnit,
 } from '../../packages/ui/src/core/day.ts';
 import { layoutOf, partsOfText, readPasted, type TextUnit, textOfParts } from '../../packages/ui/src/core/date-text.ts';
+import { nextDates, readRule, writeRule } from '../../packages/ui/src/core/recurrence.ts';
 import {
   isLonger,
   nameOfLength,
@@ -207,5 +208,62 @@ describe('a period', () => {
     const week = { from: '2026-03-25T00:00', to: '2026-04-01T00:00' };
     expect(isLonger(week, 'P7D', 0, timeZone)).toBe(false);
     expect(isLonger(week, 'P6D', 0, timeZone)).toBe(true);
+  });
+});
+
+describe('a rule of iCalendar', () => {
+  const next = (rule: string, start: string, amount?: number, from?: string): string[] | null =>
+    nextDates(readRule(rule)!, start, amount, from);
+
+  test.each([
+    'FREQ=DAILY',
+    'FREQ=WEEKLY;INTERVAL=2;BYDAY=TU',
+    'FREQ=MONTHLY;BYDAY=-1FR;UNTIL=20260529',
+    'FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=4',
+    'FREQ=YEARLY;BYMONTH=3;X-TIDE=HIGH;COUNT=10',
+    'FREQ=WEEKLY;BYDAY=MO,WE;WKST=SU;UNTIL=20260529T080000Z',
+  ])('%s goes to an object and back', (text) => expect(writeRule(readRule(text)!)).toBe(text));
+
+  test('keeps what it does not know, and leaves the dates out then', () => {
+    expect(readRule('RRULE:freq=monthly;byday=MO,TU;BYSETPOS=1;INTERVAL=x')?.others).toEqual([
+      'byday=MO,TU',
+      'BYSETPOS=1',
+      'INTERVAL=x',
+    ]);
+    expect(next('FREQ=MONTHLY;BYSETPOS=1', '2026-01-01')).toBeNull();
+    for (const text of ['', 'FREQ=HOURLY', 'constructor', 'FREQ=constructor']) expect(readRule(text)).toBeNull();
+  });
+
+  test('ends at the end of a day in its zone', () => {
+    const rule = { ...readRule('FREQ=DAILY')!, until: '2026-05-29' };
+    const zone = { hasTime: true, timeZone: 'America/New_York' };
+    expect(writeRule(rule, zone)).toBe('FREQ=DAILY;UNTIL=20260530T035959Z');
+    expect(readRule('FREQ=DAILY;UNTIL=20260530T035959Z', 'America/New_York')?.until).toBe('2026-05-29');
+    expect(writeRule(rule)).toBe('FREQ=DAILY;UNTIL=20260529');
+  });
+
+  test('knows its next dates', () => {
+    expect(next('FREQ=WEEKLY;INTERVAL=2;BYDAY=TU', '2026-03-31')).toEqual(['2026-03-31', '2026-04-14', '2026-04-28']);
+    expect(next('FREQ=WEEKLY;BYDAY=SU,MO', '2026-04-01')).toEqual(['2026-04-05', '2026-04-06', '2026-04-12']);
+    // The example of RFC 5545 about the start of the week.
+    expect(next('FREQ=WEEKLY;INTERVAL=2;COUNT=4;BYDAY=TU,SU;WKST=MO', '1997-08-05', 9)).toEqual([
+      '1997-08-05',
+      '1997-08-10',
+      '1997-08-19',
+      '1997-08-24',
+    ]);
+    expect(next('FREQ=WEEKLY;INTERVAL=2;COUNT=4;BYDAY=TU,SU;WKST=SU', '1997-08-05', 9)).toEqual([
+      '1997-08-05',
+      '1997-08-17',
+      '1997-08-19',
+      '1997-08-31',
+    ]);
+    expect(next('FREQ=MONTHLY', '2026-01-31')).toEqual(['2026-01-31', '2026-03-31', '2026-05-31']);
+    expect(next('FREQ=MONTHLY;BYMONTHDAY=-1', '2026-01-31')).toEqual(['2026-01-31', '2026-02-28', '2026-03-31']);
+    expect(next('FREQ=MONTHLY;BYDAY=2TU', '2026-03-31')).toEqual(['2026-04-14', '2026-05-12', '2026-06-09']);
+    expect(next('FREQ=MONTHLY;BYDAY=-1FR', '2026-03-01')).toEqual(['2026-03-27', '2026-04-24', '2026-05-29']);
+    expect(next('FREQ=YEARLY', '2024-02-29')).toEqual(['2024-02-29', '2028-02-29', '2032-02-29']);
+    expect(next('FREQ=DAILY;COUNT=5', '2026-03-29', 3, '2026-04-01')).toEqual(['2026-04-01', '2026-04-02']);
+    expect(next('FREQ=DAILY;UNTIL=20260330', '2026-03-29')).toEqual(['2026-03-29', '2026-03-30']);
   });
 });
