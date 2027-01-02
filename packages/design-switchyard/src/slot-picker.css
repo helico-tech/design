@@ -3,6 +3,35 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='slot-picker'] {
+      gap: 20px 32px;
+
+      /* Words stay readable. What people would press is grey. */
+      &[data-disabled] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='slot-picker-times'] {
+      gap: 12px;
+
+      > [data-slot='button'] {
+        align-self: flex-start;
+      }
+    }
+
+    /* The choice itself, when the list does not show it. It has the line of all that is chosen here. */
+    [data-slot='slot-picker-chosen'] {
+      padding: 9px 12px;
+      border: 1px solid var(--ui-color-brand);
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-selected);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      [data-disabled] > * > & {
+        border-color: var(--ui-color-border);
+        background: var(--ui-color-sunken);
+      }
     }
   }
 }
