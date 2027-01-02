@@ -26,7 +26,7 @@
 
     /* A day is a whole number of cells wide. */
     [data-slot='calendar-grid'] {
-      --_wide: max(calc(4 * var(--cw-cell)), round(up, var(--ui-target-size), var(--cw-cell)));
+      --_wide: max(calc(4 * var(--cw-cell)), round(down, var(--ui-target-size), var(--cw-cell)));
       --_side: calc((var(--_wide) - 2 * var(--cw-cell)) / 2);
 
       inline-size: calc(7 * var(--_wide));
@@ -107,7 +107,8 @@
 
       [data-slot='calendar-grid'][data-unit='day'] & {
         justify-content: flex-end;
-        padding-inline-end: var(--_side);
+        /* On a small phone a day is not as wide as it wants to be. */
+        padding-inline-end: max(0px, (100% - 2 * var(--cw-cell)) / 2);
       }
 
       &:is(:hover, [data-look='hover']) {

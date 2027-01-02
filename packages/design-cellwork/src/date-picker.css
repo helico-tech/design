@@ -8,6 +8,7 @@
     }
 
     [data-slot='date-picker-main'] {
+      max-inline-size: 100%;
       gap: var(--cw-half);
     }
 
