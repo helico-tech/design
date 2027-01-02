@@ -127,11 +127,6 @@
         background: var(--_name, var(--ui-color-accent));
         content: '';
 
-        [data-lines='1'] > &,
-        [data-lines='1'] & {
-          inset-block-start: calc(50% - 4px);
-        }
-
         @media (forced-colors: active) {
           forced-color-adjust: none;
           background: CanvasText;

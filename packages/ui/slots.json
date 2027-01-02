@@ -2479,6 +2479,15 @@
         "active",
         "focus",
         "selected"
+      ],
+      "attributes": {
+        "rail": [
+          "page",
+          "shell"
+        ]
+      },
+      "optional": [
+        "rail"
       ]
     },
     {

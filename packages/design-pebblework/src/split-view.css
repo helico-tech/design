@@ -20,10 +20,10 @@
         background: var(--ui-color-border);
         content: '';
         transition: inset var(--ui-duration-base) var(--pb-ease-spring);
+      }
 
-        [data-orientation='vertical'] > & {
-          inset: 2px calc(50% - var(--_long) / 2);
-        }
+      [data-orientation='vertical'] > &::before {
+        inset: 2px calc(50% - var(--_long) / 2);
       }
 
       &:is(:hover, [data-look='hover'])::before {

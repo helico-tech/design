@@ -11,4 +11,7 @@ export const navRailSpec = {
   ],
   axes: { side: ['start', 'end', 'bottom'] },
   states: ['hover', 'active', 'focus', 'selected'],
+  // On the element of the design, on a phone only: where `structure.css` keeps room for the rail.
+  attributes: { rail: ['page', 'shell'] },
+  optional: ['rail'],
 } as const;
