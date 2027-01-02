@@ -1,11 +1,13 @@
 'use client';
 
-import type * as React from 'react';
+import * as React from 'react';
 import { Button } from '../button/button';
+import { useDisabled } from '../core/disabled-context';
 import { useFocusAfterRemoval } from '../core/focus';
 import { fill, numberFormatter, useLocale } from '../core/locale';
 import type { StatusProps } from '../core/status';
 import { useDesign } from '../design/provider';
+import { useFieldControl } from '../field/field-context';
 import { FileIcon } from '../file-icon/file-icon';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
@@ -46,16 +48,18 @@ function RetryAttachment({
   children,
   onClick,
   instead,
+  disabled,
 }: {
   label: string;
   children: string;
   onClick: () => void;
   instead: () => HTMLElement | null;
+  disabled: boolean;
 }): React.ReactElement {
   const part = useFocusAfterRemoval<HTMLSpanElement>(undefined, instead);
   return (
     <span ref={part} data-slot="attachment-retry">
-      <Button size="sm" onClick={onClick} aria-label={label}>
+      <Button size="sm" disabled={disabled} onClick={onClick} aria-label={label}>
         {children}
       </Button>
     </span>
@@ -80,19 +84,30 @@ export function Attachment({
 }: AttachmentProps): React.ReactElement {
   const { strings } = useDesign();
   const locale = useLocale();
+  const field = useFieldControl('group', undefined, false);
+  const blocked = useDisabled(field?.disabled);
   const part = useFocusAfterRemoval(ref);
   const dot = name.lastIndexOf('.');
-  const extension = dot > 0 ? name.slice(dot) : '';
+  const tail = name.slice(dot + 1);
+  const extension = dot > 0 && /^[\p{L}\p{N}]{1,12}$/u.test(tail) ? '.' + tail : '';
+  const [failedSrc, setFailedSrc] = React.useState<string>();
   const running = status === 'uploading' || status === 'processing';
   const percent =
     typeof progress === 'number' && Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : null;
   const estimate =
     percent === null ? '' : numberFormatter(locale, { style: 'percent' }).format(Math.floor(percent / 10) / 10);
-  const label = strings[statusLabel[status]];
+  const statusText = strings[statusLabel[status]];
+  const label = status === 'ready' ? statusText : fill(strings.attachmentStatusName, { status: statusText, name });
+  const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
+  const unit =
+    size && Number.isFinite(size) ? Math.min(units.length - 1, Math.max(0, Math.floor(Math.log10(size) / 3))) : 0;
   return (
     <div
       {...props}
       ref={part}
+      role={field ? 'group' : props.role}
+      aria-labelledby={props['aria-labelledby'] ?? field?.labelId}
+      aria-describedby={props['aria-describedby'] ?? field?.describedBy}
       tabIndex={props.tabIndex ?? -1}
       data-slot="attachment"
       data-status={status}
@@ -103,7 +118,11 @@ export function Attachment({
       data-invalid={status === 'failed' ? '' : undefined}
       data-loading={running || status === 'waiting' ? '' : undefined}
     >
-      {src ? <img data-slot="attachment-preview" src={src} alt="" /> : <FileIcon name={name} type={type} decorative />}
+      {src && failedSrc !== src ? (
+        <img key={src} data-slot="attachment-preview" src={src} alt="" onError={() => setFailedSrc(src)} />
+      ) : (
+        <FileIcon name={name} type={type} decorative />
+      )}
       <div data-slot="attachment-details">
         <bdi data-slot="attachment-name" title={name} aria-label={name}>
           <span data-slot="attachment-stem">{name.slice(0, name.length - extension.length)}</span>
@@ -111,9 +130,14 @@ export function Attachment({
         </bdi>
         {size !== undefined && (
           <span data-slot="attachment-size">
-            {numberFormatter(locale, { style: 'unit', unit: 'byte' }).format(size)}
+            {numberFormatter(locale, {
+              style: 'unit',
+              unit: units[unit],
+              maximumFractionDigits: unit === 0 ? 0 : 1,
+            }).format(size / 1000 ** unit)}
           </span>
         )}
+        {selected && <span data-visually-hidden="">{strings.attachmentSelected}</span>}
         {struck && <span data-visually-hidden="">{struck}</span>}
         <output data-slot="attachment-announcement">
           {label}
@@ -126,6 +150,7 @@ export function Attachment({
           {status === 'failed' && onRetry && (
             <RetryAttachment
               onClick={onRetry}
+              disabled={blocked}
               label={fill(strings.attachmentRetry, { name })}
               instead={() => part.current?.querySelector('[data-slot="attachment-remove"] button') ?? part.current}
             >
@@ -137,6 +162,7 @@ export function Attachment({
               <IconButton
                 size="sm"
                 onClick={onRemove}
+                disabled={blocked}
                 label={fill(strings.remove, { name })}
                 icon={<Icon name="close" />}
               />
