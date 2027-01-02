@@ -33,6 +33,11 @@
       cursor: pointer;
       outline: none;
 
+      /* Also the chosen one, which has a ring already. */
+      &:is(:hover, [data-look='hover']):not([data-disabled]) {
+        background: var(--lb-fill);
+      }
+
       &:is(:focus-visible, [data-look='focus']) {
         outline: 2px solid var(--ui-color-focus);
         outline-offset: 0;
@@ -82,9 +87,14 @@
       inline-size: 12px;
       block-size: 12px;
       border-radius: 50%;
+      opacity: 0;
       background: var(--lb-knob);
       box-shadow: var(--lb-edge-knob);
       color: var(--lb-black);
+
+      &[data-checked] {
+        opacity: 1;
+      }
 
       > [data-slot='icon'] {
         --lb-stroke: 3.5;

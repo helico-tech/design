@@ -92,8 +92,13 @@
       inline-size: 18px;
       block-size: 18px;
       border-radius: 58% 42% 48% 52% / 50% 56% 44% 50%;
+      opacity: 0;
       background: var(--ui-color-canvas);
       color: var(--ui-color-text);
+
+      &[data-checked] {
+        opacity: 1;
+      }
 
       > [data-slot='icon'] {
         --pb-line: 3.5;
