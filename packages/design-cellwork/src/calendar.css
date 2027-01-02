@@ -2,7 +2,253 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Every number stands below the last letters of its day, as in the calendar of a terminal. */
     [data-slot='calendar'] {
+      gap: var(--cw-line) calc(3 * var(--cw-cell));
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='calendar-month'] {
+      gap: var(--cw-half);
+    }
+
+    [data-slot='calendar-header'] {
+      column-gap: var(--cw-cell);
+
+      > [data-slot='button'] {
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    /* A day is a whole number of cells wide. */
+    [data-slot='calendar-grid'] {
+      --_wide: max(calc(4 * var(--cw-cell)), round(down, var(--ui-target-size), var(--cw-cell)));
+      --_side: calc((var(--_wide) - 2 * var(--cw-cell)) / 2);
+
+      inline-size: calc(7 * var(--_wide));
+      line-height: var(--cw-line);
+
+      &:has([data-slot='calendar-week']) {
+        inline-size: calc(8 * var(--_wide));
+      }
+    }
+
+    [data-slot='calendar-weekday'] {
+      padding: 0;
+      padding-inline-end: min(var(--_side), var(--cw-cell));
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+      text-align: end;
+    }
+
+    [data-slot='calendar-week'] {
+      padding: 0;
+      padding-inline-end: var(--_side);
+      background: linear-gradient(var(--ui-color-separator) 0 0) calc(100% - 4px) 0 / 1px 100% no-repeat;
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-regular);
+      text-align: end;
+
+      &:dir(rtl) {
+        background-position: 4px 0;
+      }
+    }
+
+    /* A range is a block of marked text, with a thick line where it starts and where it ends. */
+    [data-slot='calendar-cell'] {
+      padding: 0;
+
+      &:is([data-range='start'], [data-range='middle'], [data-range='end'], [data-range='only']) {
+        background: var(--ui-color-selection-range);
+      }
+
+      &:is([data-range='start'], [data-range='only']) {
+        box-shadow: inset 2px 0 var(--cw-accent-line);
+
+        &:dir(rtl) {
+          box-shadow: inset -2px 0 var(--cw-accent-line);
+        }
+      }
+
+      &[data-range='end'] {
+        box-shadow: inset -2px 0 var(--cw-accent-line);
+
+        &:dir(rtl) {
+          box-shadow: inset 2px 0 var(--cw-accent-line);
+        }
+      }
+
+      &[data-range='only'][data-slot] {
+        box-shadow:
+          inset 2px 0 var(--cw-accent-line),
+          inset -2px 0 var(--cw-accent-line);
+      }
+    }
+
+    [data-slot='calendar-day'] {
+      --_line: transparent;
+
+      /* Whole half lines. */
+      block-size: round(up, max(var(--ui-control-md), var(--ui-target-size)), var(--cw-half));
+      padding: 0;
+      border: 0;
+      background:
+        linear-gradient(var(--_line) 0 0) left 2px top calc(50% - 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right 2px top calc(50% - 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left 2px top calc(50% + 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) right 2px top calc(50% + 8px) / 4px 1px no-repeat,
+        linear-gradient(var(--_line) 0 0) left 2px center / 1px 17px no-repeat,
+        linear-gradient(var(--_line) 0 0) right 2px center / 1px 17px no-repeat;
+      color: var(--ui-color-text);
+      cursor: default;
+      font: inherit;
+
+      [data-slot='calendar-grid'][data-unit='day'] & {
+        justify-content: flex-end;
+        /* On a small phone a day is not as wide as it wants to be. */
+        padding-inline-end: max(0px, (100% - 2 * var(--cw-cell)) / 2);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background-color: var(--ui-color-hover);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background-color: var(--ui-color-active);
+      }
+
+      /* Today stands between brackets. */
+      &[data-today] {
+        --_line: var(--ui-color-text);
+      }
+
+      /* With both ends chosen, also in forced colours. */
+      [data-slot='calendar-cell'][data-range='middle'] > &[data-selected] {
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* Inside a range the ground of the range says enough, and the two ends stand out. */
+      [data-slot='calendar-cell']:not([data-range='middle']) > &[data-selected] {
+        background-color: var(--ui-color-accent);
+        box-shadow: inset 0 0 0 1px var(--cw-accent-line);
+        color: var(--ui-color-on-accent);
+        font-weight: var(--ui-weight-strong);
+
+        &[data-today] {
+          --_line: var(--ui-color-on-accent);
+        }
+
+        &:is(:hover, [data-look='hover']) {
+          background-color: var(--ui-color-accent-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          background-color: var(--ui-color-accent-active);
+        }
+      }
+
+      &[data-disabled][data-slot][data-slot] {
+        background-color: transparent;
+        color: var(--ui-color-text-disabled);
+        text-decoration: line-through;
+
+        /* With everything off there is nothing to tell apart. */
+        [data-slot='calendar'][data-disabled] & {
+          text-decoration: none;
+        }
+
+        &[data-today] {
+          --_line: var(--ui-color-text-disabled);
+        }
+
+        &[data-selected] {
+          outline: 1px dotted var(--ui-color-text-disabled);
+          outline-offset: -1px;
+          box-shadow: none;
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus'])[data-slot][data-slot][data-slot] {
+        z-index: 1;
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: 0;
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    /* Something happens then: a bar of one cell below the number. */
+    [data-slot='calendar-mark'] {
+      inset-block-end: 3px;
+      inline-size: calc(2 * var(--cw-cell));
+      block-size: 2px;
+      background: currentColor;
+      pointer-events: none;
+    }
+
+    @media (forced-colors: active) {
+      /* A drawn ground is gone there, so these are borders. */
+      [data-slot='calendar-week'] {
+        border-inline-end: 1px solid CanvasText;
+      }
+
+      [data-slot='calendar-cell'][data-range] {
+        position: relative;
+
+        &::after {
+          position: absolute;
+          inset: 0;
+          border-block: 2px solid Highlight;
+          content: '';
+          pointer-events: none;
+        }
+      }
+
+      [data-slot='calendar-day'] {
+        &:is(:hover, [data-look='hover']):not([data-disabled]) {
+          outline: 1px dashed Highlight;
+          outline-offset: -3px;
+        }
+
+        &[data-today] {
+          border-inline: 2px solid CanvasText;
+        }
+
+        &[data-disabled][data-slot][data-slot] {
+          color: GrayText;
+        }
+
+        [data-slot='calendar-cell']:not([data-range='middle']) > &[data-selected]:not([data-disabled]) {
+          background-color: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+
+          &[data-today] {
+            border-color: HighlightText;
+          }
+
+          &:is(:hover, [data-look='hover']) {
+            outline-color: HighlightText;
+          }
+        }
+
+        &[data-disabled][data-today] {
+          border-color: GrayText;
+        }
+
+        &:is(:focus-visible, [data-look='focus'])[data-slot][data-slot][data-slot] {
+          outline: 2px solid CanvasText;
+          outline-offset: 0;
+        }
+      }
+
+      [data-slot='calendar-mark'] {
+        background: CanvasText;
+        forced-color-adjust: none;
+
+        [data-slot='calendar-cell']:not([data-range='middle']) > [data-selected]:not([data-disabled]) > & {
+          background: HighlightText;
+        }
+      }
     }
   }
 }

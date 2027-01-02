@@ -4,6 +4,7 @@
 @layer theme {
   [data-design='rulingpen'] {
     --rp-bar-strip: 44px;
+    --rp-black: #000000;
     --rp-box: 20px;
     --rp-box-sm: 16px;
     --rp-danger-active: light-dark(#7c1118, #ffccc7);
@@ -40,6 +41,7 @@
     --rp-plain-warning-tint: light-dark(#e3eaf4, #2c4c82);
     --rp-strip: 12px;
     --rp-weight-lettering: 480;
+    --rp-white: #ffffff;
     --ui-color-accent: light-dark(#1f3f77, #ffffff);
     --ui-color-accent-active: light-dark(#0f2347, #c9daf5);
     --ui-color-accent-hover: light-dark(#17315f, #e3ecfa);

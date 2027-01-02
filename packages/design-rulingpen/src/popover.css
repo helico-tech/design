@@ -11,6 +11,10 @@
       &[data-size='lg'] {
         inline-size: 400px;
       }
+
+      &[data-size='fit'] {
+        inline-size: auto;
+      }
     }
 
     [data-slot='popover-header'] {

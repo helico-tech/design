@@ -70,6 +70,14 @@
       }
     }
 
+    /* These have edges of their own, and no line for the name to stand in. */
+    [data-slot='field'][data-orientation='vertical']:has(> [data-slot='field-control'] > [data-slot='toggle-group'])
+      > [data-slot='field-label']:not([data-visually-hidden]) {
+      margin-block-end: 0;
+      background: none;
+      color: var(--ui-color-text-secondary);
+    }
+
     [data-slot='field-required'] {
       margin-inline-start: var(--cw-cell);
       color: var(--ui-color-danger-text);
@@ -103,6 +111,10 @@
       > [data-slot='field-control'] {
       > :is([data-slot='field-frame'], [data-slot='select-trigger']),
       > :is(
+          [data-slot='date-field'],
+          [data-slot='time-field'],
+          [data-slot='date-picker'],
+          [data-slot='date-range-picker'],
           [data-slot='number-field'],
           [data-slot='password-field'],
           [data-slot='secret-field'],
@@ -166,7 +178,7 @@
         --_edge: 1px dotted var(--ui-color-border-control);
       }
 
-      > [data-slot='field-control']:not(:has(> [data-appearance='card'])) {
+      > [data-slot='field-control']:not(:has(> :is([data-appearance='card'], [data-slot='toggle-group']))) {
         min-block-size: var(--cw-field);
         padding: var(--cw-half) calc(2 * var(--cw-cell)) max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half));
 

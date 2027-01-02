@@ -3,6 +3,53 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='recurrence-editor'] {
+      gap: var(--cw-half);
+
+      /* Still words that people read. */
+      &[data-disabled] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* The words stand below those in the boxes. */
+    [data-slot='recurrence-editor-summary'] {
+      padding-inline: calc(2 * var(--cw-cell));
+      font-weight: var(--ui-weight-strong);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='recurrence-editor-dates'] {
+      padding-inline: calc(2 * var(--cw-cell));
+      color: var(--ui-color-text-secondary);
+    }
+
+    /* The days of the week are words in the place of an icon, with a cell at each side. */
+    [data-slot='recurrence-editor'] [data-slot='toggle-group'] > [data-slot='toggle'][data-icon-only][data-variant] {
+      --_inset: 2px;
+
+      inline-size: auto;
+      min-inline-size: max(5 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell)));
+      padding-inline: var(--cw-cell);
+
+      &:not(:last-child) {
+        min-inline-size: calc(max(5 * var(--cw-cell), round(up, var(--ui-target-size), var(--cw-cell))) + 1px);
+        padding-inline-end: calc(var(--cw-cell) + 1px);
+      }
+    }
+
+    [data-slot='recurrence-editor'] [data-slot='toggle-group'] > [data-icon-only] > [data-slot='toggle-icon'] {
+      inline-size: auto;
+    }
+
+    /* What the editor does not know is dotted. */
+    [data-slot='recurrence-editor-others'] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0 calc(2 * var(--cw-cell));
+      padding: calc(var(--cw-half) - 1px) calc(2 * var(--cw-cell) - 1px);
+      border: 1px dotted var(--ui-color-border-control);
     }
   }
 }

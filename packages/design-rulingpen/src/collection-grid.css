@@ -1,8 +1,249 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Figures on a sheet, each with its name below. What people choose gets a thick frame and the hatch of a cut at its foot. */
     [data-slot='collection-grid'] {
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      /* The old ones can still be read. */
+      &[data-loading] [data-slot='collection-grid-item'] {
+        --_line: var(--rp-line-off);
+
+        border-style: dashed;
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-empty] [data-slot='collection-grid-empty'] {
+        padding: 12px 0;
+      }
+    }
+
+    [data-slot='collection-grid-item'] {
+      --_line: transparent;
+      --_ground: transparent;
+      --_foot: 8px;
+
+      padding: 6px 6px calc(var(--_foot) + 6px);
+      border: 1px solid var(--_line);
+      background: var(--_ground);
+      outline: none;
+
+      [data-layout='tiles'] > & {
+        --_line: var(--rp-line-field);
+
+        padding: 0 0 calc(var(--_foot) + 4px);
+      }
+
+      [data-layout='edge'] > & {
+        padding: 0;
+        border: 0;
+      }
+
+      &[data-pressable] {
+        cursor: default;
+      }
+
+      &[data-pressable]:is(:hover, [data-look='hover']) {
+        --_ground: var(--ui-color-hover);
+      }
+
+      &[data-pressable]:is(:active, [data-look='active']) {
+        --_ground: var(--ui-color-active);
+      }
+
+      /* A picture without a margin hides its ground, so there the edge answers: ink with paper beside it. */
+      [data-layout='edge'] > &[data-pressable]:is(:hover, [data-look='hover'])::after {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--ui-color-border-control);
+        box-shadow: inset 0 0 0 1px var(--rp-ground);
+        content: '';
+        pointer-events: none;
+      }
+
+      [data-layout='edge'] > &[data-pressable]:is(:active, [data-look='active'])::after {
+        position: absolute;
+        inset: 0;
+        border: 3px solid var(--ui-color-border-control);
+        box-shadow: inset 0 0 0 1px var(--rp-ground);
+        content: '';
+        pointer-events: none;
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-selected);
+
+        &[data-pressable]:is(:hover, [data-look='hover']) {
+          --_ground: var(--ui-color-active);
+        }
+
+        &::before {
+          position: absolute;
+          z-index: 1;
+          inset: auto -1px -1px;
+          box-sizing: border-box;
+          block-size: calc(var(--_foot) + 3px);
+          border: solid;
+          border-width: 1px 2px 2px;
+          background: var(--rp-hatch), var(--rp-ground);
+          color: var(--ui-color-border-control);
+          content: '';
+          pointer-events: none;
+        }
+
+        [data-layout='edge'] > &::before {
+          inset: auto 0 0;
+        }
+
+        &[data-slot]::after {
+          position: absolute;
+          inset: -1px;
+          border: var(--rp-line-strong) solid var(--ui-color-border-control);
+          content: '';
+          pointer-events: none;
+        }
+
+        [data-layout='edge'] > &[data-slot]::after {
+          inset: 0;
+          box-shadow: inset 0 0 0 1px var(--rp-ground);
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+
+        &[data-selected] {
+          outline-offset: -6px;
+        }
+      }
+
+      /* On a picture the line needs paper around it. */
+      [data-layout='edge'] > &:is(:focus-visible, [data-look='focus'])::after {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        border: 2px solid var(--ui-color-focus);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -6px;
+        box-shadow: inset 0 0 0 2px var(--rp-ground);
+        content: '';
+        pointer-events: none;
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* Paper of its own on a picture. */
+    [data-slot='collection-grid-select'] {
+      padding: 3px;
+      background: var(--rp-ground);
+    }
+
+    [data-slot='collection-grid-media'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-layout='tiles'] > * > * > & {
+        border-block-end: 1px solid var(--ui-color-separator);
+        background: var(--ui-color-sunken);
+      }
+
+      [data-layout='edge'] > * > * > & {
+        background: var(--ui-color-sunken);
+      }
+
+      [data-slot='collection-grid-item'][data-disabled] & {
+        opacity: 0.45;
+      }
+
+      > [data-slot='file-icon'] {
+        --rp-pen: 0.9;
+        --_size: calc(var(--ui-item-size, 120) * 0.42px);
+      }
+    }
+
+    [data-slot='collection-grid-title'] {
+      margin-block-start: 6px;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-layout='tiles'] > * > * > & {
+        padding-inline: 8px;
+      }
+    }
+
+    [data-slot='collection-grid-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-xs);
+
+      [data-layout='tiles'] > * > * > & {
+        padding-inline: 8px;
+      }
+
+      [data-disabled] > * > & {
+        color: inherit;
+      }
+    }
+
+    /* The name of a group, on a line in full ink, as in a list. */
+    [data-slot='collection-grid-group'] {
+      margin-block-end: 8px;
+      padding: 8px 6px 2px;
+      border-block-end: 1px solid var(--ui-color-border-control);
+      font-family: var(--rp-font-lettering);
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+    }
+
+    /* The broken line of what is not final, on paper, so that it is seen on each picture. */
+    [data-slot='collection-grid-box'] {
+      border: 1px dashed var(--ui-color-border-control);
+      outline: 1px solid var(--rp-ground);
+      background: var(--ui-color-text-selection);
+    }
+
+    [data-slot='collection-grid-more'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      color: var(--ui-color-danger-text);
+    }
+
+    [data-slot='collection-grid-empty'] {
+      min-inline-size: 0;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='collection-grid-item'] {
+        --_line: Canvas;
+
+        &[data-selected] {
+          &::before {
+            forced-color-adjust: none;
+            background: Highlight;
+            color: Highlight;
+          }
+
+          &[data-slot]::after {
+            border-color: Highlight;
+          }
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
     }
   }
 }

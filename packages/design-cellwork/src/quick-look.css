@@ -3,6 +3,28 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='quick-look'] {
+      gap: var(--cw-half);
+    }
+
+    /* A page in the window, on the second ground. */
+    [data-slot='quick-look-preview'] {
+      padding: calc(var(--cw-half) - 1px) calc(2 * var(--cw-cell) - 1px);
+      border: 1px solid var(--ui-color-border);
+      background: var(--ui-color-surface);
+      scrollbar-width: thin;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='quick-look-bar'] {
+      gap: 0;
+    }
+
+    [data-slot='quick-look-actions'] {
+      gap: var(--cw-half) var(--cw-cell);
     }
   }
 }

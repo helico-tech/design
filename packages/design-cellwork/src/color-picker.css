@@ -3,6 +3,53 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='color-picker'] {
+      --_point: 14px;
+
+      display: grid;
+      gap: var(--cw-half);
+      justify-items: start;
+      min-inline-size: 0;
+
+      > :is([data-slot='color-area'], [data-slot='color-sliders'], [data-slot='field-frame']) {
+        justify-self: stretch;
+      }
+    }
+
+    /* Across it goes from white to the full colour, and down to black. */
+    [data-slot='color-area'] {
+      outline: 1px solid var(--ui-color-border-control);
+      outline-offset: -1px;
+      background:
+        linear-gradient(to top, var(--cw-black), transparent),
+        linear-gradient(to right, var(--cw-white), var(--ui-color-hue, transparent));
+      cursor: crosshair;
+      forced-color-adjust: none;
+    }
+
+    /* A block with the colour in it, between a line of ink and one of ground, so that it is seen on light and on dark. */
+    [data-slot='color-area-point'] {
+      box-sizing: border-box;
+      inline-size: calc(var(--_point) + 2px);
+      block-size: var(--_point);
+      border: 2px solid var(--cw-black);
+      outline: 2px solid var(--cw-white);
+      background: linear-gradient(var(--ui-color-value, transparent) 0 0), var(--cw-white);
+
+      [data-slot='color-picker'][data-dragging] & {
+        --_point: 22px;
+      }
+    }
+
+    [data-slot='color-sliders'] {
+      display: grid;
+      gap: var(--cw-half);
+      min-inline-size: 0;
+    }
+
+    [data-slot='color-picker-error'] {
+      margin-block-start: calc(-1 * var(--cw-half));
+      margin-inline-start: calc(2 * var(--cw-cell));
+      color: var(--ui-color-danger-text);
     }
   }
 }

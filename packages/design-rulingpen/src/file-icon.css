@@ -1,8 +1,40 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* One pen for every size: a large sheet has more paper, and no thicker line. */
     [data-slot='file-icon'] {
+      --rp-pen: 1.75;
+      --_size: 20px;
+
+      display: inline-flex;
+      flex: none;
+      color: var(--ui-color-text-secondary);
+      inline-size: var(--_size);
+      block-size: var(--_size);
+
+      &[data-size='xs'] {
+        --rp-pen: 2;
+        --_size: 14px;
+      }
+
+      &[data-size='sm'] {
+        --rp-pen: 2;
+        --_size: 16px;
+      }
+
+      &[data-size='lg'] {
+        --rp-pen: 1.1;
+        --_size: 32px;
+      }
+
+      &[data-size='xl'] {
+        --rp-pen: 0.75;
+        --_size: 48px;
+      }
+
+      /* What holds other things is drawn in full ink. */
+      &[data-kind='folder'] {
+        color: var(--ui-color-text);
+      }
     }
   }
 }

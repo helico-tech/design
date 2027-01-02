@@ -1,8 +1,43 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
-    [data-slot='date-picker'] {
+    /* The quick choices stand in a column of their own, behind a line. */
+    [data-slot='date-picker-body'] {
+      gap: 14px;
+    }
+
+    [data-slot='date-picker-main'] {
+      max-inline-size: 100%;
+      gap: 12px;
+    }
+
+    [data-slot='date-picker-presets'] {
+      align-self: stretch;
+      gap: 2px;
+      padding-inline-end: 14px;
+      border-inline-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+
+      [data-slot='drawer'] & {
+        gap: 6px;
+        padding: 0 0 12px;
+        border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+        border-inline-end: 0;
+      }
+
+      > [data-slot='button'][aria-pressed='true'] {
+        background: var(--ui-color-selected);
+        box-shadow: inset 2px 0 var(--ui-color-accent);
+        color: var(--ui-color-text);
+
+        &:dir(rtl) {
+          box-shadow: inset -2px 0 var(--ui-color-accent);
+        }
+
+        @media (forced-colors: active) {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+      }
     }
   }
 }

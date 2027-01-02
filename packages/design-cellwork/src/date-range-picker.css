@@ -2,7 +2,18 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    [data-slot='date-range-picker'] {
+    /* Only the input for the form comes after the button, and nobody sees it. */
+    [data-slot='date-range-picker'] [data-slot='input-group-addon'][data-slot] {
+      margin-inline-end: 0;
+    }
+
+    [data-slot='date-range-picker-separator'] {
+      padding-inline: var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+
+      [data-slot='field-frame'][data-disabled] & {
+        color: inherit;
+      }
     }
   }
 }

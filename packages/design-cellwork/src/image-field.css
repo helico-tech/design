@@ -2,7 +2,142 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A place for one picture, and below it what people can do. */
     [data-slot='image-field'] {
+      --_wide: calc(20 * var(--cw-cell));
+      --_shape: 1;
+      --_curve: 0px;
+
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+
+      /* The picture will be cut in a circle, so people see one. */
+      &[data-shape='circle'] {
+        --_curve: 50%;
+      }
+
+      &[data-shape='wide'] {
+        --_wide: min(100%, 40 * var(--cw-cell));
+        --_shape: 16 / 9;
+      }
+
+      /* The place has the edge, and not also what is around it. */
+      > [data-slot='dropzone'] {
+        inline-size: fit-content;
+        max-inline-size: 100%;
+        padding: 0;
+        border: 0;
+        gap: var(--cw-half);
+
+        &:not([data-target]) {
+          background: none;
+        }
+
+        &::before {
+          content: none;
+        }
+
+        &[data-target] {
+          outline-offset: 2px;
+        }
+
+        > [data-slot='dropzone-instructions'] {
+          inline-size: 100%;
+        }
+      }
+
+      &[data-shape='wide'] > [data-slot='dropzone'] {
+        inline-size: min(100%, 40 * var(--cw-cell));
+      }
+    }
+
+    [data-slot='image-field-preview'],
+    [data-slot='image-field-empty'] {
+      box-sizing: border-box;
+      inline-size: var(--_wide);
+      aspect-ratio: var(--_shape);
+      border: 1px solid var(--ui-color-border-control);
+      border-radius: var(--_curve);
+
+      [data-slot='image-field'] > [data-disabled] & {
+        border-color: var(--ui-color-text-disabled);
+        border-style: dotted;
+      }
+
+      [data-slot='image-field'][data-invalid] & {
+        border: 2px solid var(--ui-color-danger);
+      }
+    }
+
+    [data-slot='image-field-preview'] {
+      display: block;
+      object-fit: cover;
+      background: var(--ui-color-sunken);
+
+      [data-slot='image-field'] > [data-disabled] & {
+        filter: opacity(0.5);
+      }
+
+      /* Dots, where the next picture comes. */
+      [data-slot='image-field'][data-loading] & {
+        border-style: dotted;
+        background: radial-gradient(circle, var(--ui-color-border) 1px, transparent 1.4px) 0 0 / var(--cw-cell)
+          var(--cw-half);
+        filter: opacity(0.5);
+      }
+    }
+
+    [data-slot='image-field-empty'] {
+      display: grid;
+      align-content: center;
+      padding: var(--cw-half) calc(2 * var(--cw-cell) - 1px);
+      border-style: dotted;
+      color: var(--ui-color-text-secondary);
+      text-wrap-style: pretty;
+
+      [data-shape='circle'] > * > * > & {
+        text-align: center;
+      }
+
+      [data-slot='image-field'][data-loading] & {
+        background: radial-gradient(circle, var(--ui-color-border) 1px, transparent 1.4px) 0 0 / var(--cw-cell)
+          var(--cw-half);
+      }
+
+      [data-disabled] > * > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='image-field-actions'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--cw-half) var(--cw-cell);
+      max-inline-size: 100%;
+      padding-block-start: var(--cw-half);
+    }
+
+    [data-slot='image-field-remove'] {
+      display: inline-flex;
+      max-inline-size: 100%;
+
+      > [data-slot='button'] {
+        min-inline-size: 0;
+      }
+    }
+
+    /* Why the picture was not cut, or that it is on its way. */
+    [data-slot='image-field-message'] {
+      display: block;
+      min-block-size: var(--cw-line);
+      margin-inline-start: calc(2 * var(--cw-cell));
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='image-field'][data-invalid] :is([data-slot='image-field-preview'], [data-slot='image-field-empty']) {
+        border-width: 3px;
+      }
     }
   }
 }

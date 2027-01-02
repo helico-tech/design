@@ -1,8 +1,13 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
-    [data-slot='time-range-picker'] {
+    [data-slot='time-range-picker-own'] {
+      gap: 14px;
+    }
+
+    [data-slot='time-range-picker-zone'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
     }
   }
 }

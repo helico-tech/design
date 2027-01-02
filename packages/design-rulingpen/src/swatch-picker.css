@@ -1,8 +1,154 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Samples of ink on the margin of a sheet. A name belongs to each of them, and a screen reader says it. */
     [data-slot='swatch-picker'] {
+      --_size: 24px;
+      --_option: 32px;
+      --_radius: var(--ui-radius-full);
+
+      gap: 2px;
+
+      &[data-size='sm'] {
+        --_size: 18px;
+        --_option: 26px;
+      }
+
+      &[data-shape='square'] {
+        --_radius: 0px;
+      }
+    }
+
+    [data-slot='swatch-option'] {
+      position: relative;
+      inline-size: var(--_option);
+      block-size: var(--_option);
+      cursor: pointer;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+
+      &[data-disabled] {
+        background: none;
+        cursor: default;
+      }
+    }
+
+    /* The colour that people choose is data. What can be seen through it lies on hatch. */
+    [data-slot='swatch-color'] {
+      inline-size: var(--_size);
+      block-size: var(--_size);
+      border: 1px solid var(--ui-color-border-control);
+      border-radius: var(--_radius);
+      background: linear-gradient(var(--ui-swatch-color, transparent) 0 0), var(--rp-hatch), var(--rp-ground);
+      color: var(--ui-color-border-control);
+      forced-color-adjust: none;
+
+      /* No colour: an empty field is crossed out. */
+      [data-none] > & {
+        background:
+          linear-gradient(
+            to top right,
+            transparent calc(50% - 0.7px),
+            currentColor calc(50% - 0.5px) calc(50% + 0.5px),
+            transparent calc(50% + 0.7px)
+          ),
+          linear-gradient(
+            to bottom right,
+            transparent calc(50% - 0.7px),
+            currentColor calc(50% - 0.5px) calc(50% + 0.5px),
+            transparent calc(50% + 0.7px)
+          ),
+          var(--rp-ground);
+      }
+
+      /* A second line around the first. */
+      [data-checked] > & {
+        outline: 2px solid var(--ui-color-border-control);
+        outline-offset: 1px;
+      }
+
+      /* Out of stock: a broken edge, and one line through it with paper at both sides. */
+      [data-disabled] > & {
+        --_strike: linear-gradient(
+          to top right,
+          transparent calc(50% - 2.2px),
+          var(--rp-ground) calc(50% - 2px) calc(50% - 0.8px),
+          currentColor calc(50% - 0.6px) calc(50% + 0.6px),
+          var(--rp-ground) calc(50% + 0.8px) calc(50% + 2px),
+          transparent calc(50% + 2.2px)
+        );
+
+        border-style: dashed;
+        border-color: var(--rp-line-off);
+        background: var(--_strike), linear-gradient(var(--ui-swatch-color, transparent) 0 0), var(--rp-ground);
+        color: var(--rp-line-off);
+        outline-color: var(--rp-line-off);
+      }
+    }
+
+    /* On paper of its own, as the number of a part, so that it is seen on every colour. */
+    [data-slot='swatch-mark'] {
+      position: relative;
+      display: grid;
+      place-items: center;
+      inline-size: 14px;
+      block-size: 14px;
+      border-radius: var(--_radius);
+      color: transparent;
+
+      &[data-checked] {
+        background: var(--rp-ground);
+        color: var(--ui-color-text);
+      }
+
+      > [data-slot='icon'] {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+
+      [data-size='sm'] > * > & {
+        inline-size: 12px;
+        block-size: 12px;
+      }
+
+      [data-disabled] > &[data-checked] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='swatch-mark'][data-checked] {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
+      }
+
+      [data-slot='swatch-color'] {
+        --rp-ground: Canvas;
+
+        border-color: CanvasText;
+        color: CanvasText;
+
+        [data-checked] > & {
+          outline-color: Highlight;
+        }
+
+        [data-disabled] > & {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+
+      [data-slot='swatch-option']:is(:focus-visible, [data-look='focus']) {
+        outline-color: Highlight;
+      }
     }
   }
 }

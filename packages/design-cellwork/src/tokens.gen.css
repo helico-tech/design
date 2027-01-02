@@ -5,6 +5,7 @@
   [data-design='cellwork'] {
     --cw-accent-line: light-dark(#1a1c1a, #ffc24b);
     --cw-bar-gap: 10px;
+    --cw-black: #000000;
     --cw-cell: 8px;
     --cw-field: 40px;
     --cw-half: 10px;
@@ -31,6 +32,7 @@
     --cw-rev-warning: light-dark(#ffc24b, #5f4200);
     --cw-tick: 6px;
     --cw-tracking: -0.4px;
+    --cw-white: #ffffff;
     --ui-color-accent: #ffc24b;
     --ui-color-accent-active: #eeab27;
     --ui-color-accent-hover: #ffd27a;
