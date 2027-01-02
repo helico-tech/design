@@ -221,87 +221,93 @@ export function DateRangePicker({
         inputRef={setInput}
       >
         {(group, hiddenInput) => (
-          <InputGroup size={size} appearance={appearance} className={className} style={style}>
-            <FieldFrame
-              kind="text"
-              input={fields?.querySelector('input') ?? null}
-              invalid={isWrong || group.invalid}
-              disabled={disabled}
-              readOnly={readOnly}
-              data-look={look}
-            >
-              <div
-                ref={setFields}
-                role="group"
-                aria-label={label}
-                aria-labelledby={label === undefined ? (labelledBy ?? group.labelledBy) : undefined}
-                aria-describedby={[describedBy, group.describedBy].filter(Boolean).join(' ') || undefined}
-                data-slot="date-range-picker-fields"
-                onFocus={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget)) group.onFocus();
-                }}
-                onBlur={(event) => {
-                  if (event.currentTarget.contains(event.relatedTarget)) return;
-                  setLeft(true);
-                  group.onBlur();
-                }}
-              >
-                {drawHalf(from, 0, invalid || group.invalid)}
-                <span data-slot="date-range-picker-separator" aria-hidden="true">
-                  –
-                </span>
-                {drawHalf(to, 1, invalid || group.invalid)}
-              </div>
-            </FieldFrame>
-            <InputGroupAddon>
-              <DateLayer
-                label={strings.rangeChoose}
-                trigger={
-                  <IconButton
-                    label={strings.rangeChoose}
-                    icon={<Icon name="calendar" />}
-                    tooltip={false}
-                    disabled={isBlocked}
-                  />
-                }
-                open={isOpen && !isBlocked}
-                onOpenChange={setOpen}
-                presets={presets.map((preset) => {
-                  const own =
-                    typeof preset.value === 'function' ? (now === undefined ? null : preset.value(now)) : preset.value;
-                  return {
-                    label: preset.label,
-                    isOn: own !== null && textOf(own) === value,
-                    problem: own
-                      ? from.problemWith(own.from) ||
-                        to.problemWith(own.to) ||
-                        (own.from > own.to ? strings.dateOrder : '')
-                      : undefined,
-                    onPress: () => own && choose(own),
-                  };
-                })}
-              >
-                <Calendar
-                  mode="range"
-                  aria-label={strings.rangeChoose}
-                  months={isPhone ? 1 : months}
-                  marks={marks}
-                  onMonthChange={onMonthChange}
-                  weekNumbers={weekNumbers}
-                  weekStartsOn={weekStartsOn}
-                  min={min}
-                  max={max}
-                  disabled={disabledDates}
-                  now={now}
-                  timeZone={ownTimeZone}
-                  defaultMonth={(halves.from ?? halves.to)?.slice(0, 7)}
-                  value={halves.from && halves.to && !isTurned ? { from: halves.from, to: halves.to } : null}
-                  onValueChange={(next) => next && choose(next)}
-                />
-              </DateLayer>
-            </InputGroupAddon>
+          <>
             {hiddenInput}
-          </InputGroup>
+            <InputGroup size={size} appearance={appearance} className={className} style={style}>
+              <FieldFrame
+                kind="text"
+                input={fields?.querySelector('input') ?? null}
+                invalid={isWrong || group.invalid}
+                disabled={disabled}
+                readOnly={readOnly}
+                data-look={look}
+              >
+                <div
+                  ref={setFields}
+                  role="group"
+                  aria-label={label}
+                  aria-labelledby={label === undefined ? (labelledBy ?? group.labelledBy) : undefined}
+                  aria-describedby={[describedBy, group.describedBy].filter(Boolean).join(' ') || undefined}
+                  data-slot="date-range-picker-fields"
+                  onFocus={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) group.onFocus();
+                  }}
+                  onBlur={(event) => {
+                    if (event.currentTarget.contains(event.relatedTarget)) return;
+                    setLeft(true);
+                    group.onBlur();
+                  }}
+                >
+                  {drawHalf(from, 0, invalid || group.invalid)}
+                  <span data-slot="date-range-picker-separator" aria-hidden="true">
+                    –
+                  </span>
+                  {drawHalf(to, 1, invalid || group.invalid)}
+                </div>
+              </FieldFrame>
+              <InputGroupAddon>
+                <DateLayer
+                  label={strings.rangeChoose}
+                  trigger={
+                    <IconButton
+                      label={strings.rangeChoose}
+                      icon={<Icon name="calendar" />}
+                      tooltip={false}
+                      disabled={isBlocked}
+                    />
+                  }
+                  open={isOpen && !isBlocked}
+                  onOpenChange={setOpen}
+                  presets={presets.map((preset) => {
+                    const own =
+                      typeof preset.value === 'function'
+                        ? now === undefined
+                          ? null
+                          : preset.value(now)
+                        : preset.value;
+                    return {
+                      label: preset.label,
+                      isOn: own !== null && textOf(own) === value,
+                      problem: own
+                        ? from.problemWith(own.from) ||
+                          to.problemWith(own.to) ||
+                          (own.from > own.to ? strings.dateOrder : '')
+                        : undefined,
+                      onPress: () => own && choose(own),
+                    };
+                  })}
+                >
+                  <Calendar
+                    mode="range"
+                    aria-label={strings.rangeChoose}
+                    months={isPhone ? 1 : months}
+                    marks={marks}
+                    onMonthChange={onMonthChange}
+                    weekNumbers={weekNumbers}
+                    weekStartsOn={weekStartsOn}
+                    min={min}
+                    max={max}
+                    disabled={disabledDates}
+                    now={now}
+                    timeZone={ownTimeZone}
+                    defaultMonth={(halves.from ?? halves.to)?.slice(0, 7)}
+                    value={halves.from && halves.to && !isTurned ? { from: halves.from, to: halves.to } : null}
+                    onValueChange={(next) => next && choose(next)}
+                  />
+                </DateLayer>
+              </InputGroupAddon>
+            </InputGroup>
+          </>
         )}
       </FieldValue>
       <FieldMessage id={messageId} text={message} obstacle={obstacle} />

@@ -1169,6 +1169,8 @@
     flex: 1 1 auto;
     flex-direction: column;
     min-inline-size: 0;
+    /* In a sheet that is narrower, or the month loses both its sides. */
+    max-inline-size: 100%;
   }
 
   [data-slot='date-picker-presets'] {
