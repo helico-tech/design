@@ -1,5 +1,13 @@
 /** Text that components say by themselves. Pass translations to `DesignProvider strings`. */
 export interface UiStrings {
+  colorValue: string;
+  colorHue: string;
+  colorSaturation: string;
+  colorBrightness: string;
+  colorOpacity: string;
+  colorInvalid: string;
+  colorSwatches: string;
+  colorEyedropper: string;
   swatchNone: string;
   attachmentReady: string;
   attachmentWaiting: string;
@@ -378,6 +386,14 @@ export interface UiStrings {
 }
 
 export const englishStrings: UiStrings = {
+  colorValue: 'Colour value',
+  colorHue: 'Hue',
+  colorSaturation: 'Saturation',
+  colorBrightness: 'Brightness',
+  colorOpacity: 'Opacity',
+  colorInvalid: 'Enter a colour in hex, rgb, hsl or oklch.',
+  colorSwatches: 'Named colours',
+  colorEyedropper: 'Pick a colour from the screen',
   swatchNone: 'No colour',
   attachmentReady: 'Ready',
   attachmentWaiting: 'Waiting',

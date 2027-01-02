@@ -59,6 +59,21 @@
    * For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. A path without room
    * still says which page is open.
    */
+  [data-slot='color-area'] {
+    position: relative;
+    min-block-size: 7rem;
+    aspect-ratio: 2;
+    touch-action: none;
+  }
+
+  [data-slot='color-area-point'] {
+    position: absolute;
+    left: calc(100% * var(--ui-color-x, 0));
+    top: calc(100% * var(--ui-color-y, 0));
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+
   [data-slot='swatch-picker'] {
     display: flex;
     flex-wrap: wrap;
