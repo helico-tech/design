@@ -10,6 +10,7 @@ import { useFormValue } from '../core/use-controlled';
 import { useFormReset } from '../core/use-form-reset';
 import { useOwnElement } from '../core/use-own-element';
 import { useDesign } from '../design/provider';
+import { useFieldControl } from '../field/field-context';
 
 export interface CompareImage {
   src: string;
@@ -48,6 +49,7 @@ export function CompareSlider({
   orientation = 'horizontal',
   'aria-label': label,
   'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
   'data-look': look,
   style,
   ref,
@@ -55,7 +57,9 @@ export function CompareSlider({
 }: CompareSliderProps): React.ReactElement {
   const { strings } = useDesign();
   const locale = useLocale();
-  const blocked = useDisabled(disabled);
+  const field = useFieldControl('group');
+  const blocked = useDisabled(disabled || field?.disabled);
+  const labelId = labelledBy ?? (label ? undefined : field?.labelId);
   const [shown, setShown, reset] = useFormValue(value, defaultValue, 50, onValueChange);
   const [element, attach] = useOwnElement(ref);
   useFormReset(element, reset);
@@ -87,8 +91,10 @@ export function CompareSlider({
               left: undefined,
               translate: undefined,
             }}
-            aria-label={labelledBy ? undefined : (label ?? strings.compareImages)}
-            aria-labelledby={labelledBy}
+            aria-label={labelId ? undefined : (label ?? strings.compareImages)}
+            aria-labelledby={labelId}
+            aria-describedby={describedBy ?? field?.describedBy}
+            aria-invalid={field?.invalid || undefined}
             getAriaValueText={(_formatted, amount) =>
               numberFormatter(locale, { style: 'percent' }).format(amount / 100)
             }

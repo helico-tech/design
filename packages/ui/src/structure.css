@@ -57,7 +57,6 @@
 
   [data-slot='crop-stage'] {
     position: relative;
-    touch-action: none;
     user-select: none;
   }
 
@@ -69,6 +68,7 @@
 
   [data-slot='crop-frame'] {
     position: absolute;
+    touch-action: none;
     left: calc(100% * var(--ui-crop-x, 0));
     top: calc(100% * var(--ui-crop-y, 0));
     width: calc(100% * var(--ui-crop-width, 0));
@@ -111,6 +111,10 @@
     scroll-snap-type: block mandatory;
   }
 
+  [data-slot='carousel'][data-disabled] > [data-slot='carousel-viewport'] {
+    overflow: hidden;
+  }
+
   [data-slot='carousel-slide'] {
     scroll-snap-align: start;
     min-inline-size: 0;
@@ -146,8 +150,12 @@
   [data-slot='compare-control'] {
     position: absolute;
     inset: 0;
-    touch-action: none;
+    touch-action: pan-y;
     user-select: none;
+  }
+
+  [data-slot='compare-control'][data-orientation='vertical'] {
+    touch-action: pan-x;
   }
 
   [data-slot='compare-track'],
