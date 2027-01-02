@@ -1,8 +1,132 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Two drawings of one place, cut along the line of a section. */
     [data-slot='compare-slider'] {
+      border: 1px solid var(--ui-color-border-control);
+
+      &[data-disabled] {
+        border-color: var(--rp-line-off);
+        border-style: dashed;
+      }
+    }
+
+    /* Paper of its own, or the first drawing would show through the second. */
+    :is([data-slot='compare-before'], [data-slot='compare-after']) {
+      background: var(--ui-color-sunken);
+    }
+
+    /* Under tracing paper: nobody can move it now. */
+    [data-slot='compare-slider'][data-disabled] > [data-slot='compare-control'] {
+      background: var(--ui-color-scrim);
+    }
+
+    [data-slot='compare-thumb'] {
+      --_ink: var(--ui-color-border-control);
+      --_paper: var(--rp-ground);
+      --_line: 2px;
+      --_long: var(--_ink) 0 12px, transparent 0 15px, var(--_ink) 0 18px, transparent 0 21px;
+
+      cursor: ew-resize;
+      outline: none;
+
+      /* The line has paper at both sides, so that it is seen on light and on dark. */
+      &::before {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: calc(50% - var(--_line) / 2 - 2px);
+        background:
+          repeating-linear-gradient(var(--_long)) 50% 0 / var(--_line) 100% no-repeat,
+          var(--_paper);
+        content: '';
+      }
+
+      /* The two arrows of a section, in a box that says that people can take it. */
+      &::after {
+        --_arrow: conic-gradient(from 45deg at 0 50%, var(--_ink) 90deg, transparent 0);
+        --_back: conic-gradient(from 225deg at 100% 50%, var(--_ink) 90deg, transparent 0);
+
+        position: absolute;
+        inset: calc(50% - 14px) calc(50% - 12px);
+        border: 1px solid var(--_ink);
+        outline: 2px solid var(--_paper);
+        background:
+          var(--_back) 3px 50% / 6px 12px no-repeat,
+          var(--_arrow) calc(100% - 3px) 50% / 6px 12px no-repeat,
+          var(--_paper);
+        content: '';
+      }
+
+      &[data-orientation='vertical'] {
+        cursor: ns-resize;
+
+        &::before {
+          inset-block: calc(50% - var(--_line) / 2 - 2px);
+          inset-inline: 0;
+          background:
+            repeating-linear-gradient(90deg, var(--_long)) 0 50% / 100% var(--_line) no-repeat,
+            var(--_paper);
+        }
+
+        &::after {
+          --_arrow: conic-gradient(from 135deg at 50% 0, var(--_ink) 90deg, transparent 0);
+          --_back: conic-gradient(from 315deg at 50% 100%, var(--_ink) 90deg, transparent 0);
+
+          inset: calc(50% - 12px) calc(50% - 14px);
+          background:
+            var(--_back) 50% 3px / 12px 6px no-repeat,
+            var(--_arrow) 50% calc(100% - 3px) / 12px 6px no-repeat,
+            var(--_paper);
+        }
+      }
+
+      &:is(:hover, [data-look='hover'])::after {
+        border-width: 2px;
+      }
+
+      /* Held: solid, as the handle of every slider. */
+      &[data-dragging] {
+        --_line: 4px;
+
+        &::after {
+          --_ink: var(--rp-ground);
+          --_paper: var(--ui-color-border-control);
+
+          border-color: var(--ui-color-border-control);
+          outline-color: var(--rp-ground);
+        }
+      }
+
+      &:is(:has(:focus-visible), [data-look='focus'])::after {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+        box-shadow:
+          0 0 0 2px var(--rp-ground),
+          0 0 0 6px var(--rp-ground);
+      }
+
+      &[data-disabled] {
+        --_ink: var(--rp-line-off);
+
+        cursor: default;
+
+        &::after {
+          border-style: dashed;
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='compare-thumb'] {
+        --rp-ground: Canvas;
+        --ui-color-border-control: CanvasText;
+        --ui-color-focus: Highlight;
+
+        forced-color-adjust: none;
+
+        &[data-disabled] {
+          --rp-line-off: GrayText;
+        }
+      }
     }
   }
 }

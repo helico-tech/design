@@ -1,8 +1,131 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A place for one picture on the sheet, with what people can do below it. */
     [data-slot='image-field'] {
+      --_wide: 144px;
+      --_shape: 1;
+      --_radius: 0px;
+
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      justify-items: start;
+
+      &[data-shape='circle'] {
+        --_radius: var(--ui-radius-full);
+      }
+
+      &[data-shape='wide'] {
+        --_wide: min(100%, 320px);
+        --_shape: 16 / 9;
+      }
+
+      &[data-shape='wide'] > [data-slot='dropzone'] {
+        inline-size: min(100%, 320px);
+      }
+
+      /* The place has the edge, and not also what is around it. */
+      > [data-slot='dropzone'] {
+        align-items: flex-start;
+        inline-size: fit-content;
+        max-inline-size: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: start;
+
+        &:not([data-target])::before {
+          content: none;
+        }
+
+        &[data-target]::before {
+          inset: -5px;
+        }
+
+        > [data-slot='dropzone-instructions'] {
+          inline-size: 100%;
+        }
+      }
+    }
+
+    [data-slot='image-field-preview'],
+    [data-slot='image-field-empty'] {
+      box-sizing: border-box;
+      inline-size: var(--_wide);
+      aspect-ratio: var(--_shape);
+      border: var(--rp-line-regular) solid var(--ui-color-border-control);
+      border-radius: var(--_radius);
+
+      [data-slot='image-field'][data-loading] & {
+        border-style: dashed;
+      }
+
+      [data-slot='image-field'] > [data-disabled] & {
+        border-color: var(--rp-line-off);
+        border-style: dashed;
+      }
+
+      [data-slot='image-field'][data-invalid] & {
+        border: var(--rp-line-strong) solid var(--rp-pencil);
+      }
+    }
+
+    [data-slot='image-field-preview'] {
+      display: block;
+      object-fit: cover;
+      background: var(--ui-color-sunken);
+
+      [data-slot='image-field'][data-loading] &,
+      [data-slot='image-field'] > [data-disabled] & {
+        filter: opacity(0.5);
+      }
+    }
+
+    [data-slot='image-field-empty'] {
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      border-style: dashed;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-align: center;
+      text-wrap-style: balance;
+
+      [data-disabled] > * > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='image-field-actions'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-inline-size: 100%;
+    }
+
+    [data-slot='image-field-remove'] {
+      display: inline-flex;
+      max-inline-size: 100%;
+
+      > [data-slot='button'] {
+        min-inline-size: 0;
+      }
+    }
+
+    /* Why the picture was not cut, or that it is on its way. */
+    [data-slot='image-field-message'] {
+      display: block;
+      min-block-size: var(--ui-leading-ui-sm);
+      margin-block-start: 8px;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='image-field'][data-invalid] :is([data-slot='image-field-preview'], [data-slot='image-field-empty']) {
+        border-width: 3px;
+      }
     }
   }
 }
