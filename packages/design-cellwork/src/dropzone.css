@@ -122,7 +122,6 @@
       --_wide: calc(30 * var(--cw-cell));
       --_high: calc(2 * var(--cw-line));
 
-      z-index: 2;
       padding: var(--cw-line) calc(2 * var(--cw-cell));
       outline: calc(var(--cw-cell) / 2) solid var(--ui-color-accent);
       outline-offset: calc(var(--cw-cell) / -2);

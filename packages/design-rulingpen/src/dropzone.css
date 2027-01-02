@@ -128,7 +128,6 @@
     [data-slot='dropzone-page'] {
       --_long: currentColor 0 12px, transparent 0 15px, currentColor 0 18px, transparent 0 21px;
 
-      z-index: 2;
       padding: 32px;
       background:
         repeating-linear-gradient(90deg, var(--_long)) 50% 12px / calc(100% - 24px) 2px no-repeat,
