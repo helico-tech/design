@@ -154,6 +154,7 @@
         --_ground: var(--ui-color-selection-unfocused);
         --_line: transparent;
         --_name: var(--ui-color-on-selection-unfocused);
+        --ui-color-text: var(--_name);
         --ui-color-text-secondary: var(--_name);
 
         [data-slot='list']:focus-within &,

@@ -184,6 +184,12 @@
         margin-inline: auto;
       }
 
+      /* Only the name lies on a colour. What is below it keeps its own. */
+      [data-selected]:not([data-renaming]) > * > & {
+        --ui-color-text: var(--_ink);
+        --ui-color-text-secondary: var(--_ink);
+      }
+
       [data-renaming] > * > & {
         inline-size: 100%;
         padding-inline: 2px;
