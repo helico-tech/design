@@ -14,7 +14,7 @@ import {
   TextArea,
   TextField,
 } from '@helico-tech/ui';
-import { Listbox } from '@helico-tech/ui/list';
+import { CollectionGrid, Listbox } from '@helico-tech/ui/list';
 
 const ports = [
   { value: 'veldhaven', label: 'Veldhaven' },
@@ -66,6 +66,18 @@ export const fields = (
       footer="Two ports"
     />
     <Listbox aria-label="Berth" multiple items={berths} defaultValue={['b2']} />
+    <CollectionGrid
+      label="Berths as pictures"
+      items={berths.slice(0, 9)}
+      getKey={({ value }) => value}
+      getName={({ label }) => label}
+      renderItem={() => ({ media: '⚓', description: 'Free' })}
+      groups={{ of: ({ value }) => (value < 'b4' ? 'North' : 'South') }}
+      selectionMode="multiple"
+      boxes
+      itemSize={80}
+      more="ready"
+    />
     <InlineEdit label="Name" value="report.pdf" onCommit={() => undefined} />
     <InlineEdit label="Note" value={'One\nTwo'} multiline trigger="button" onCommit={() => undefined} />
   </>

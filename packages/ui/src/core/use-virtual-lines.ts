@@ -37,6 +37,10 @@ export interface VirtualLines {
   /** For the element of each line, which needs `data-index`. */
   measure: (element: HTMLElement | null) => void;
   isVirtual: boolean;
+  /** From the first line, in pixels, also of a line that is not in the page. `undefined` when all of them are in it. */
+  extentOf: (index: number) => { start: number; end: number } | undefined;
+  /** Scrolls until this line is the first one in sight. */
+  showFirst: (index: number) => void;
 }
 
 /** Enough to fill a window before anything is measured, and what is in the HTML of a server. */
@@ -177,7 +181,13 @@ export function useVirtualLines({
   React.useLayoutEffect(() => {
     shown.current = parts;
   });
-  return { parts, measure, isVirtual };
+  return {
+    parts,
+    measure,
+    isVirtual,
+    extentOf: (index) => (isVirtual ? virtualizer.measurementsCache[index] : undefined),
+    showFirst: (index) => virtualizer.scrollToIndex(index, { align: 'start' }),
+  };
 }
 
 function virtualParts(

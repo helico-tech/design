@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { type FollowedLines, LineFollowerContext, type LineStep } from './line-follower';
 import { lineAfterKey, lineWithText } from './line-keys';
 import { giveTabStops, takeTabStops } from './one-tab-stop';
 import { arrivals } from './use-virtual-lines';
@@ -29,6 +30,11 @@ export interface LineFocusOptions {
   textAt?: ((index: number) => string | undefined) | undefined;
   /** The component looks at the key first. It says `true` when it did something. */
   onKey?: (event: React.KeyboardEvent<HTMLElement>, place: LinePlace) => boolean;
+  /**
+   * Where a key goes from a line, for things beside each other. `page` is how many lines fit below each other. Without it the
+   * lines stand below each other.
+   */
+  after?: (key: string, index: number, page: number) => number | undefined;
   /** The arrow keys, a letter or a press took the focus to another line. `extend` is with Shift. */
   onMove?: (index: number, how: { extend: boolean }) => void;
 }
@@ -85,6 +91,7 @@ export function useLineFocus({
   startsAt,
   textAt,
   onKey,
+  after = (key, from, page) => lineAfterKey(key, from, count, page),
   onMove,
 }: LineFocusOptions): LineFocus {
   const [active, setActive] = React.useState<{ key: string | undefined } & LinePlace>({
@@ -117,6 +124,8 @@ export function useLineFocus({
   const wasEmpty = React.useRef(false);
   /** The line that must get the focus. It is there only in the next render. */
   const wanted = React.useRef<string | null>(null);
+  /** The line that must only come in sight, because the focus is in what follows this list. */
+  const shown = React.useRef<string | null>(null);
   const arrival = React.useRef({ until: -Infinity, top: 0 });
   const focusOf = (line: HTMLElement): HTMLElement =>
     (cell === null ? null : line.querySelector<HTMLElement>(`:scope > [aria-colindex="${cell + 1}"]`)) ?? line;
@@ -149,10 +158,12 @@ export function useLineFocus({
     const isLost = hadFocus.current && (focused === null || focused === document.body || isWaiting);
     if (count === 0) wasEmpty.current = true;
     else if (line) wasEmpty.current = false;
-    if (line && (wanted.current === null ? isLost : wanted.current === activeKey)) {
+    const isShown = shown.current !== null && shown.current === activeKey;
+    if (line && (isShown || (wanted.current === null ? isLost : wanted.current === activeKey))) {
       const target = focusOf(line);
       // Not `focus()` alone: it puts the line in the middle, and that makes every step a jump.
-      target.focus({ preventScroll: true });
+      if (!isShown) target.focus({ preventScroll: true });
+      shown.current = null;
       target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       const now = { until: Infinity, top: scroller?.scrollTop ?? 0 };
       arrival.current = now;
@@ -182,6 +193,44 @@ export function useLineFocus({
     }
   });
 
+  const follower = React.useContext(LineFollowerContext);
+  const stepTo = (step: LineStep, accepts: (key: string) => boolean): number | undefined => {
+    const by = { next: 1, previous: -1, ArrowDown: 0, ArrowUp: 0 }[step];
+    let next = by === 0 ? after(step, index, 1) : index + by;
+    if (next === undefined || next === index) return undefined;
+    const way = Math.sign(next - index);
+    while (next >= 0 && next < count && !accepts(keyAt(next))) next += way;
+    return next >= 0 && next < count ? next : undefined;
+  };
+  const now: FollowedLines = {
+    key: () => activeKey,
+    element: () => {
+      const line = activeKey === undefined ? undefined : elements.current.get(activeKey);
+      return line && focusOf(line);
+    },
+    canGo: (step, accepts) => stepTo(step, accepts) !== undefined,
+    go: (step, accepts) => {
+      const next = stepTo(step, accepts);
+      if (next === undefined) return;
+      shown.current = keyAt(next);
+      setActive({ key: keyAt(next), index: next, cell });
+      onMove?.(next, { extend: false });
+    },
+  };
+  const latest = React.useRef(now);
+  React.useLayoutEffect(() => {
+    latest.current = now;
+  });
+  const [lines] = React.useState<FollowedLines>(() => ({
+    key: () => latest.current.key(),
+    element: () => latest.current.element(),
+    canGo: (...given) => latest.current.canGo(...given),
+    go: (...given) => latest.current.go(...given),
+  }));
+  React.useEffect(() => follower?.connect(lines), [follower, lines]);
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- Others around the line also change where people can go from it.
+  React.useEffect(() => follower?.onPlace(lines), [follower, lines, activeKey, keyAt, count]);
+
   const moveTo = (next: number, nextCell: number | null = cell): void => {
     wanted.current = keyAt(next);
     setActive({ key: keyAt(next), index: next, cell: nextCell });
@@ -207,7 +256,7 @@ export function useLineFocus({
       if (target.closest(takesKeys) || key === 'Enter' || key === ' ' || event.altKey) return;
     }
     const isTyping = textAt !== undefined && event.timeStamp - typing.current.time < typingPause;
-    if (!(isTyping && key === ' ') && onKey?.(event, place)) {
+    if (!(isTyping && key === ' ') && (follower?.onKey(event, lines) || onKey?.(event, place))) {
       event.preventDefault();
       return;
     }
@@ -229,7 +278,7 @@ export function useLineFocus({
     // Ctrl or Command with an arrow belongs to the browser or the app.
     if (isJump && key !== 'Home' && key !== 'End') return;
     const page = Math.max(1, Math.floor((scroller.clientHeight * 0.9) / Math.max(1, line.offsetHeight)));
-    const next = lineAfterKey(key, index, count, page);
+    const next = after(key, index, page);
     if (next !== undefined) {
       event.preventDefault();
       if (next !== index) {
@@ -260,6 +309,7 @@ export function useLineFocus({
         for (const [key, element] of elements.current) {
           if (!element.contains(target)) continue;
           hadFocus.current = true;
+          follower?.onFocus(lines, key);
           const own = cells > 0 && target.parentElement === element ? target.getAttribute('aria-colindex') : null;
           // A control in the line does not change where the keys are in it.
           const isInside = target !== element && own === null && key === activeKey;

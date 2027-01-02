@@ -131,6 +131,8 @@ export interface UiStrings {
   /** `{text}` is what people searched for. */
   noMatches: string;
   noOptions: string;
+  /** What a screen reader calls the field for a new name of something in a `CollectionGrid`. */
+  itemName: string;
   /** In a `Table` without rows, when the app says nothing better. */
   noRows: string;
   /** The place on the screen with every `toast`. F6 goes there. */
@@ -448,6 +450,7 @@ export const englishStrings: UiStrings = {
   nextPage: 'Next page',
   noMatches: 'Nothing found for “{text}”',
   noOptions: 'Nothing to choose',
+  itemName: 'Name',
   noRows: 'Nothing here yet',
   notifications: 'Messages',
   noValue: 'No value',

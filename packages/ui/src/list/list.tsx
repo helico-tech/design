@@ -13,9 +13,10 @@ import { MoreButton } from '../core/more-button';
 import { isPressOn } from '../core/pressed-line';
 import type { StatusProps } from '../core/status';
 import { SelectionStatus } from '../core/selection-status';
-import { isInChoice, useChoice } from '../core/use-choice';
+import { isInChoice } from '../core/use-choice';
 import { useControlled } from '../core/use-controlled';
 import { useAskMore } from '../core/use-ask-more';
+import { useLineChoice } from '../core/use-line-choice';
 import { useLineFocus } from '../core/use-line-focus';
 import { useOwnElement } from '../core/use-own-element';
 import { useVirtualLines } from '../core/use-virtual-lines';
@@ -149,9 +150,21 @@ export function List<Item>({
     () => lines.flatMap((line) => (line.kind === 'row' && !isDisabled?.(line.row) ? [line.key] : [])),
     [lines, isDisabled],
   );
-  const choice = useChoice(selection, setSelection, keys, selectionMode === 'single' ? 'single' : 'multiple');
   const toggleOpen = (group: string): void => setOpen(withIds(open, [group], !hasId(open, group)));
   const keyAt = React.useCallback((index: number): string => lines[index]?.key ?? '', [lines]);
+  const choosing = useLineChoice({
+    value: selection,
+    onChange: setSelection,
+    keys,
+    mode: selectionMode,
+    hasBoxes,
+    keyAt,
+    canChooseAt: (index) => {
+      const line = lines[index];
+      return line?.kind === 'row' && !isDisabled?.(line.row);
+    },
+  });
+  const { choice } = choosing;
 
   const press = (line: RowLine<Item>): void => {
     if (!isDisabled?.(line.row)) onItemPress?.(line.row);
@@ -172,17 +185,8 @@ export function List<Item>({
       const line = lines[index];
       if (!line) return false;
       const { key } = event;
-      const isJump = event.ctrlKey || event.metaKey;
-      if (selectionMode === 'multiple' && isJump && key.toLowerCase() === 'a') {
-        if (choice.share !== 'all') choice.chooseShown();
-        return true;
-      }
-      if (isJump) return false;
-      if (hasBoxes && key === 'Escape' && (selection.ids.size > 0 || selection.mode === 'exclude')) {
-        event.stopPropagation();
-        choice.clear();
-        return true;
-      }
+      if (choosing.onKey(event, index, line.kind === 'group')) return true;
+      if (event.ctrlKey || event.metaKey) return false;
       if (line.kind === 'group') {
         if (!canClose) return false;
         const opens = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
@@ -193,27 +197,11 @@ export function List<Item>({
         return does;
       }
       if (line.kind !== 'row') return false;
-      if (key === ' ') {
-        if (canChoose && !isDisabled?.(line.row)) choice.choose(line.key, event.shiftKey ? 'range' : 'toggle');
-        else if (!canChoose) press(line);
-        return true;
-      }
-      if (key !== 'Enter') return false;
+      if (key !== 'Enter' && key !== ' ') return false;
       press(line);
       return true;
     },
-    onMove: (index, { extend }) => {
-      const line = lines[index];
-      if (!canChoose) return;
-      if (line?.kind !== 'row' || isDisabled?.(line.row)) {
-        // The range goes over it.
-        if (extend) choice.startAt(keyAt(place.index), true);
-        return;
-      }
-      if (extend) choice.choose(line.key, 'range', keyAt(place.index));
-      else if (hasBoxes) choice.startAt(line.key);
-      else choice.choose(line.key, 'replace');
-    },
+    onMove: (index, { extend }) => choosing.onMove(index, extend, place.index),
   });
 
   const row = useResolvedTokens(['row'])?.row ?? 32;
@@ -269,16 +257,7 @@ export function List<Item>({
         onToggleChosen={hasBoxes ? (extend) => choice.choose(line.key, extend ? 'range' : 'toggle') : undefined}
         onPress={(event) => {
           moveTo(index);
-          if (isOff) return;
-          const before = keyAt(place.index);
-          const extend = event.shiftKey;
-          const toggle = event.ctrlKey || event.metaKey;
-          if (canChoose && !hasBoxes) choice.choose(line.key, extend ? 'range' : toggle ? 'toggle' : 'replace', before);
-          else if (hasBoxes && (extend || toggle)) {
-            choice.choose(line.key, extend ? 'range' : 'toggle', before);
-            return;
-          }
-          if (!extend && !toggle) press(line);
+          if (choosing.onPress(event, index, place.index)) press(line);
         }}
       />
     );
