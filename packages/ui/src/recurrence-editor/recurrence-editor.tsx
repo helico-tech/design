@@ -52,12 +52,7 @@ const every: Words = {
   yearly: 'repeatYearly',
 };
 const everyFew: Words = { daily: 'repeatDays', weekly: 'repeatWeeks', monthly: 'repeatMonths', yearly: 'repeatYears' };
-const units: Words = {
-  daily: 'repeatUnitDays',
-  weekly: 'repeatUnitWeeks',
-  monthly: 'repeatUnitMonths',
-  yearly: 'repeatUnitYears',
-};
+const units = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' } as const;
 const frequencies = Object.keys(every) as Frequency[];
 
 const nameOfPlace = (place: number, strings: UiStrings): string =>
@@ -69,6 +64,12 @@ const nameOfPlace = (place: number, strings: UiStrings): string =>
     strings.placeFourth,
     strings.placeFifth,
   ][Math.max(0, place)] ?? '';
+
+/** "week" beside a 1, and "weeks" beside a 2. */
+const nameOfUnits = ({ freq, interval }: RecurrenceRule, locale: Intl.LocalesArgument): string =>
+  numberFormatter(locale, { style: 'unit', unit: units[freq], unitDisplay: 'long' })
+    .formatToParts(interval)
+    .find(({ type }) => type === 'unit')?.value ?? '';
 
 /** 4 January 1970 was a Sunday. */
 const nameOfWeekday = (weekday: number, locale: Intl.LocalesArgument, length: 'long' | 'short'): string =>
@@ -235,7 +236,7 @@ export function RecurrenceEditor({
                       min={1}
                       max={999}
                       value={rule.interval}
-                      unit={strings[units[rule.freq]]}
+                      unit={nameOfUnits(rule, locale)}
                       onValueChange={(next) => next !== null && change({ ...rule, interval: Math.round(next) })}
                     />
                   </Field>

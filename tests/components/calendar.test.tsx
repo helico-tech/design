@@ -36,6 +36,8 @@ describe.each(designs)('Calendar in $id', (design) => {
     await expect.element(screen.getByRole('grid', { name: 'March 2026' })).toBeVisible();
     expect(slots('calendar-weekday')[0]!.getAttribute('aria-label')).toBe('Monday');
     expect(day('Sunday 29 March 2026').getAttribute('aria-current')).toBe('date');
+    const { width, height } = day('Tuesday 3 March').getBoundingClientRect();
+    expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
     await userEvent.click(day('Tuesday 3 March'));
     expect(onValueChange.mock.calls).toEqual([['2026-03-03']]);
     expect(chosen()).toEqual(['3']);

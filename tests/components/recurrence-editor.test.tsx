@@ -34,7 +34,9 @@ describe.each(designs)('RecurrenceEditor in $id', (design) => {
       'FREQ=WEEKLY;BYDAY=TU',
       expect.objectContaining({ freq: 'weekly', weekdays: [2] }),
     );
+    expect(slot('number-field-unit').textContent).toBe('week');
     await screen.getByRole('textbox', { name: 'Every' }).fill('2');
+    expect(slot('number-field-unit').textContent).toBe('weeks');
     await choose(screen.getByRole('combobox', { name: 'Ends' }), 'On a day');
     expect(sentence()).toBe('Every 2 weeks on Tuesday, until 30 June 2026');
     (slots('date-field-part')[0] as HTMLElement).focus();

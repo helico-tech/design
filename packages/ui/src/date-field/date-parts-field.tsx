@@ -136,8 +136,7 @@ export function DatePartsField({
               invalid={isWrong}
               disabled={disabled}
               readOnly={readOnly}
-              className={end ? undefined : className}
-              style={end ? undefined : style}
+              {...(end ? {} : { className, style })}
               data-look={look}
             >
               <DatePartsInput

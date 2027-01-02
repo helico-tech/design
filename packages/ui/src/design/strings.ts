@@ -65,11 +65,6 @@ export interface UiStrings {
   repeatEndCount: string;
   repeatLastDay: string;
   repeatCount: string;
-  /** After the number of `repeatInterval`. */
-  repeatUnitDays: string;
-  repeatUnitWeeks: string;
-  repeatUnitMonths: string;
-  repeatUnitYears: string;
   /** Its sentence. The first four are for each one, and the next four for `{count}` of them. */
   repeatDaily: string;
   repeatWeekly: string;
@@ -503,10 +498,6 @@ export const englishStrings: UiStrings = {
   repeatEndCount: 'After a number of times',
   repeatLastDay: 'The last day',
   repeatCount: 'times',
-  repeatUnitDays: 'days',
-  repeatUnitWeeks: 'weeks',
-  repeatUnitMonths: 'months',
-  repeatUnitYears: 'years',
   repeatDaily: 'Every day',
   repeatWeekly: 'Every week',
   repeatMonthly: 'Every month',
