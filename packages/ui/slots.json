@@ -442,6 +442,46 @@
       }
     },
     {
+      "name": "calendar",
+      "slots": [
+        "calendar",
+        "calendar-month",
+        "calendar-header",
+        "calendar-grid",
+        "calendar-weekday",
+        "calendar-week",
+        "calendar-cell",
+        "calendar-day",
+        "calendar-mark"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected",
+        "disabled"
+      ],
+      "attributes": {
+        "unit": [
+          "day",
+          "month",
+          "quarter",
+          "year"
+        ],
+        "range": [
+          "start",
+          "middle",
+          "end",
+          "only"
+        ],
+        "today": []
+      },
+      "optional": [
+        "unit"
+      ]
+    },
+    {
       "name": "card",
       "slots": [
         "card",

@@ -2,6 +2,18 @@
 export interface UiStrings {
   back: string;
   breadcrumbs: string;
+  /** The two buttons of a `Calendar`. `{name}` is the month, the year or the years where they go to. */
+  calendarPrevious: string;
+  calendarNext: string;
+  /** Its title is a button that shows the months of a year, and then the years. */
+  calendarWider: string;
+  /** Said after the name of a day. */
+  calendarToday: string;
+  calendarFirst: string;
+  calendarLast: string;
+  calendarWeek: string;
+  /** How a quarter is written. */
+  quarterName: string;
   cancel: string;
   /** `{count}` and `{max}` are replaced by numbers. */
   characterCount: string;
@@ -357,6 +369,14 @@ export interface UiStrings {
 export const englishStrings: UiStrings = {
   back: 'Back',
   breadcrumbs: 'Breadcrumbs',
+  calendarPrevious: 'Previous: {name}',
+  calendarNext: 'Next: {name}',
+  calendarWider: '{name}, show a longer period',
+  calendarToday: 'today',
+  calendarFirst: 'first day',
+  calendarLast: 'last day',
+  calendarWeek: 'Week {number}',
+  quarterName: 'Q{quarter} {year}',
   cancel: 'Cancel',
   characterCount: '{count} of {max} characters',
   characterTotal: 'Characters: {count}',

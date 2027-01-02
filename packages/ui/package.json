@@ -47,6 +47,11 @@
       "types": "./dist/chart.d.ts",
       "default": "./dist/chart.js"
     },
+    "./date": {
+      "@helico-tech/source": "./src/date.ts",
+      "types": "./dist/date.d.ts",
+      "default": "./dist/date.js"
+    },
     "./tokens": {
       "@helico-tech/source": "./src/design/tokens.ts",
       "types": "./dist/design/tokens.d.ts",

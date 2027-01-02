@@ -1,0 +1,84 @@
+import { describe, expect, test } from 'vitest';
+import {
+  addMonths,
+  limitsOf,
+  offIn,
+  readUnit,
+  spanOf,
+  unitOfDay,
+  weekdayOf,
+  weekInfoOf,
+  weekNumberOf,
+  writeUnit,
+} from '../../packages/ui/src/core/day.ts';
+import { momentsOf, readWall, toInstant, toWallTime } from '../../packages/ui/src/core/zone.ts';
+
+const day = (text: string): number => readUnit(text, 'day')!;
+
+describe('days', () => {
+  test('go to text and back in each unit, also in the years before 100', () => {
+    for (const text of ['2026-03-29', '2024-02-29', '0026-01-31', '9999-12-31', '1969-12-31'])
+      expect(writeUnit(day(text), 'day')).toBe(text);
+    expect(writeUnit(readUnit('2026-Q1', 'quarter')!, 'quarter')).toBe('2026-Q1');
+    expect(writeUnit(readUnit('2026-12', 'month')! + 1, 'month')).toBe('2027-01');
+    expect(writeUnit(unitOfDay(day('2026-08-09'), 'quarter'), 'quarter')).toBe('2026-Q3');
+  });
+
+  test.each(['2026-02-31', '2026-13', '2026-00-10', '2026-Q5', '0000', '26-01-01', '', 'constructor'])(
+    '%j is none',
+    (text) => expect(spanOf(text)).toBeNull(),
+  );
+
+  test('know their weekday and week, also where the year starts in the last week of the one before', () => {
+    expect(weekdayOf(day('2026-03-29'))).toBe(0);
+    expect(weekdayOf(day('1969-12-31'))).toBe(3);
+    const iso = weekInfoOf('nl-NL');
+    expect(iso).toEqual({ first: 1, minimalDays: 4 });
+    expect(weekNumberOf(day('2025-12-29'), iso)).toBe(1);
+    expect(weekNumberOf(day('2026-12-28'), iso)).toBe(53);
+    const american = weekInfoOf('en-US');
+    expect(american.first).toBe(0);
+    expect(weekNumberOf(day('2025-12-28'), american)).toBe(1);
+    expect(weekInfoOf('en-US', 1).first).toBe(1);
+  });
+
+  test('a month later is the last day where there is no such day', () => {
+    expect(writeUnit(addMonths(day('2026-01-31'), 1), 'day')).toBe('2026-02-28');
+    expect(writeUnit(addMonths(day('2024-02-29'), -12), 'day')).toBe('2023-02-28');
+  });
+
+  test('limits and lists can be of another unit', () => {
+    const [first, last] = limitsOf('2026-02-10', '2026', 'month');
+    expect([writeUnit(first, 'month'), writeUnit(last, 'month')]).toEqual(['2026-02', '2026-12']);
+    const isOff = offIn('day', { min: '2026-03', disabled: ['2026-04', '2026-05-05'] });
+    expect(
+      ['2026-02-28', '2026-03-01', '2026-04-15', '2026-05-04', '2026-05-05'].map((one) => isOff(day(one))),
+    ).toEqual([true, false, true, false, true]);
+  });
+});
+
+describe('the clock on the wall', () => {
+  const zone = 'Europe/Amsterdam';
+
+  test('gives a moment, and the moment gives it back', () => {
+    expect(toInstant('2026-03-28T09:41', zone)).toBe('2026-03-28T08:41:00.000Z');
+    expect(toInstant('2026-03-29T09:41', zone)).toBe('2026-03-29T07:41:00.000Z');
+    expect(toWallTime('2026-03-29T07:41:00Z', zone)).toBe('2026-03-29T09:41');
+    expect(toInstant('2026-02-31T09:41', zone)).toBeNull();
+    expect(toInstant('2026-02-01T25:00', zone)).toBeNull();
+    expect(toWallTime('soon', zone)).toBeNull();
+  });
+
+  test('an hour that never comes has no moment, and an hour that comes twice has two', () => {
+    expect(momentsOf(readWall('2026-03-29T02:30')!, zone)).toEqual([]);
+    expect(toInstant('2026-03-29T02:30', zone)).toBe('2026-03-29T01:30:00.000Z');
+    expect(momentsOf(readWall('2026-10-25T02:30')!, zone).map((one) => new Date(one).toISOString())).toEqual([
+      '2026-10-25T00:30:00.000Z',
+      '2026-10-25T01:30:00.000Z',
+    ]);
+    expect(momentsOf(readWall('2026-10-25T02:30')!, 'America/New_York')).toHaveLength(1);
+    // A zone where the clocks go half an hour, and one that lost a whole day.
+    expect(momentsOf(readWall('2026-04-05T01:45')!, 'Australia/Lord_Howe')).toHaveLength(2);
+    expect(momentsOf(readWall('2011-12-30T12:00')!, 'Pacific/Apia')).toEqual([]);
+  });
+});

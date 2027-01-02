@@ -851,6 +851,68 @@
     text-align: center;
   }
 
+  /* Two months stand below each other where there is no room. */
+  [data-slot='calendar'] {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='calendar-month'] {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /* The title stays in the middle, also of a month without one of the arrows. */
+  [data-slot='calendar-header'] {
+    display: grid;
+    grid-template-columns: minmax(var(--ui-target-size), 1fr) auto minmax(var(--ui-target-size), 1fr);
+    align-items: center;
+
+    > :last-child {
+      justify-self: end;
+    }
+  }
+
+  [data-slot='calendar-grid'] {
+    inline-size: calc(7 * var(--ui-control-md));
+    max-inline-size: 100%;
+    border-spacing: 0;
+    table-layout: fixed;
+
+    &:has([data-slot='calendar-week']) {
+      inline-size: calc(8 * var(--ui-control-md));
+    }
+  }
+
+  :is([data-slot='calendar-weekday'], [data-slot='calendar-week']) {
+    overflow: hidden;
+    text-align: center;
+  }
+
+  [data-slot='calendar-day'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: var(--ui-control-md);
+    user-select: none;
+  }
+
+  /* Below the number, whatever the size of the day. */
+  [data-slot='calendar-mark'] {
+    position: absolute;
+    inset-block-end: var(--ui-space-2xs);
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+
   /*
    * A `Select` with a name has an input for the form that nobody sees, and a label can be there for screen readers only. They
    * stay here, or they make the whole page wider.

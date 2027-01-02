@@ -20,6 +20,9 @@ const icons: Record<IconName, React.ReactNode> = {
   checkMixed: fill('M3 7h10v2H3z'),
   clear: line('m5 5 6 6m0-6-6 6'),
   close: line('m4.5 4.5 7 7m0-7-7 7'),
+  /* For dates. A designer may draw them better. */
+  calendar: line('M2.75 3.75h10.5v9.5H2.75zM3 6.75h10M5.5 2.5v1M10.5 2.5v1'),
+  clock: line('M8 2.9a5.1 5.1 0 1 0 0 10.2A5.1 5.1 0 0 0 8 2.9M8 5.25V8h2'),
   /* For tables and lists. */
   columns: line('M2.75 3.75h10.5v8.5H2.75zM6.25 4v8M9.75 4v8'),
   display: line('M3 5h5M12 5h1M10 3.5v3M3 11h1M8 11h5M6 9.5v3'),
