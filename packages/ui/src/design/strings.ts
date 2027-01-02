@@ -1,5 +1,11 @@
 /** Text that components say by themselves. Pass translations to `DesignProvider strings`. */
 export interface UiStrings {
+  attachmentReady: string;
+  attachmentWaiting: string;
+  attachmentUploading: string;
+  attachmentProcessing: string;
+  attachmentFailed: string;
+  attachmentRetry: string;
   fileKindUnknown: string;
   fileKindFolder: string;
   fileKindPicture: string;
@@ -371,6 +377,12 @@ export interface UiStrings {
 }
 
 export const englishStrings: UiStrings = {
+  attachmentReady: 'Ready',
+  attachmentWaiting: 'Waiting',
+  attachmentUploading: 'Uploading',
+  attachmentProcessing: 'Processing',
+  attachmentFailed: 'Upload failed',
+  attachmentRetry: 'Retry {name}',
   fileKindUnknown: 'Unknown file',
   fileKindFolder: 'Folder',
   fileKindPicture: 'Picture',

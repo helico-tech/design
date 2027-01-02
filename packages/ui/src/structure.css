@@ -59,6 +59,25 @@
    * For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. A path without room
    * still says which page is open.
    */
+  [data-slot='attachment-details'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='attachment-name'] {
+    display: flex;
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+
+  [data-slot='attachment-stem'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-slot='attachment-extension'] {
+    flex: none;
+  }
+
   [data-slot='dropzone-page'] {
     position: fixed;
     inset: 0;
