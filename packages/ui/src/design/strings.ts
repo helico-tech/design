@@ -1,5 +1,11 @@
 /** Text that components say by themselves. Pass translations to `DesignProvider strings`. */
 export interface UiStrings {
+  fileKinds: Readonly<
+    Record<
+      'unknown' | 'folder' | 'picture' | 'sound' | 'video' | 'text' | 'table' | 'slides' | 'code' | 'archive' | 'font',
+      string
+    >
+  >;
   back: string;
   breadcrumbs: string;
   cancel: string;
@@ -355,6 +361,19 @@ export interface UiStrings {
 }
 
 export const englishStrings: UiStrings = {
+  fileKinds: {
+    unknown: 'Unknown file',
+    folder: 'Folder',
+    picture: 'Picture',
+    sound: 'Sound',
+    video: 'Video',
+    text: 'Text',
+    table: 'Table',
+    slides: 'Slides',
+    code: 'Code',
+    archive: 'Archive',
+    font: 'Font',
+  },
   back: 'Back',
   breadcrumbs: 'Breadcrumbs',
   cancel: 'Cancel',
