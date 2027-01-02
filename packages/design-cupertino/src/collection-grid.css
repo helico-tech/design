@@ -2,7 +2,220 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: an icon of a Mac does not react to the pointer, only to a press */
+    /* @unstyled empty: the words that say it have the looks */
+
+    /* The window with icons of the Finder: the picture gets a grey ground, and its name the accent. */
     [data-slot='collection-grid'] {
+      padding: 8px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+      box-shadow: 0 0 0 0.5px var(--ui-color-border);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      scroll-padding-block: 8px;
+
+      &[data-fill] {
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      &[data-layout='edge'] {
+        padding: 2px;
+      }
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='collection-grid-group'] {
+      padding: 8px 4px 6px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='collection-grid-item'] {
+      --_ground: transparent;
+      --_name: transparent;
+      --_ink: inherit;
+      --_mark: transparent;
+      --_inner: transparent;
+
+      padding-block-end: 4px;
+      border-radius: 8px;
+      outline: none;
+
+      [data-layout='edge'] > & {
+        padding: 0;
+        border-radius: 0;
+      }
+
+      &[data-pressable]:not([data-selected]):is(:active, [data-look='active']) {
+        --_ground: var(--cup-tile);
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-selected);
+        --_name: var(--ui-color-selection-unfocused);
+        --_ink: var(--ui-color-on-selection-unfocused);
+        --_mark: var(--ui-color-gray-line);
+      }
+
+      [data-slot='collection-grid']:focus-within > &[data-selected],
+      &[data-selected][data-look='focus'] {
+        --_name: var(--ui-color-selection-focused);
+        --_ink: var(--ui-color-on-selection-focused);
+        --_mark: var(--ui-color-accent);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+
+      /* The ring would lie on the mark of a chosen picture, so there it stands inside it. */
+      [data-layout='edge'] > &[data-selected]:is(:focus-visible, [data-look='focus']) {
+        --_inner: var(--ui-color-focus);
+
+        outline: none;
+      }
+
+      &[data-disabled] {
+        --_ink: var(--ui-color-text-disabled);
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+      }
+
+      @media (forced-colors: active) {
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &[data-selected] {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px double CanvasText;
+          outline-offset: 0;
+        }
+      }
+    }
+
+    /* On a ground of its own, for below it lies a picture. */
+    [data-slot='collection-grid-select'] {
+      padding: 3px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--ui-color-surface) 80%, transparent);
+    }
+
+    [data-slot='collection-grid-media'] {
+      position: relative;
+      border-radius: 6px;
+      background: var(--_ground);
+      color: var(--ui-color-text-secondary);
+
+      [data-layout='icons'] > * > * > & {
+        padding: 6px;
+      }
+
+      [data-layout='tiles'] > * > * > &,
+      [data-layout='edge'] > * > * > & {
+        background: linear-gradient(var(--_ground) 0 0) var(--cup-tile);
+      }
+
+      [data-layout='edge'] > * > * > & {
+        border-radius: 0;
+      }
+
+      /* Over the picture, with a line of white inside it: one of the two is seen on each picture. */
+      :is([data-layout='tiles'], [data-layout='edge']) > [data-selected] > * > &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow:
+          inset 0 0 0 3px var(--_mark),
+          inset 0 0 0 5px var(--cup-picture-light),
+          inset 0 0 0 7px var(--_inner);
+        content: '';
+        pointer-events: none;
+      }
+
+      [data-disabled] > * > & {
+        opacity: 0.4;
+      }
+
+      @media (forced-colors: active) {
+        [data-disabled] > * > & {
+          outline: 1px dashed GrayText;
+          outline-offset: -1px;
+        }
+      }
+    }
+
+    /* The name is as wide as its words, and so is its ground. */
+    [data-slot='collection-grid-title'] {
+      inline-size: fit-content;
+      max-inline-size: 100%;
+      margin-block-start: 3px;
+      padding: 0 5px 1px;
+      border-radius: 4px;
+      background: var(--_name);
+      color: var(--_ink);
+      font-size: 12px;
+      line-height: 15px;
+
+      [data-layout='icons'] > * > * > & {
+        margin-inline: auto;
+      }
+
+      [data-renaming] > * > & {
+        inline-size: 100%;
+        padding-inline: 2px;
+        background: none;
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='collection-grid-description'] {
+      padding-inline: 5px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='collection-grid-box'] {
+      border: 1px solid var(--ui-color-border-control);
+      background: var(--ui-color-selected);
+
+      @media (forced-colors: active) {
+        border: 2px dashed Highlight;
+      }
+    }
+
+    [data-slot='collection-grid-more'] {
+      padding: 8px;
+
+      &[data-loading] {
+        color: var(--ui-color-text-secondary);
+      }
+
+      > [role='alert'] {
+        margin-inline-end: 8px;
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='collection-grid-empty'] {
+      padding: 16px;
     }
   }
 }
