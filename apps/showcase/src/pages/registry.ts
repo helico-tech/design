@@ -56,6 +56,13 @@ export const pages: readonly PageEntry[] = [
     Component: React.lazy(() => import('./mail')),
   },
   {
+    id: 'files',
+    title: 'Files',
+    description:
+      'Browse 25,000 ship drawings and inspection photos. Choose files across views, preview them and retry failed uploads.',
+    Component: React.lazy(() => import('./files')),
+  },
+  {
     id: 'analytics',
     title: 'Sales and delays',
     description:
