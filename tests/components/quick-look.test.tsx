@@ -506,6 +506,45 @@ test('a field beside the buttons keeps its keys', async () => {
   await expect.poll(preview).toBe('Preview of File 3');
 });
 
+test.each(Object.entries(lists))('gives the focus to the file in a %s when a link opened it', async (_, list) => {
+  // As the page Files does it: closing takes the file out of the address in the same step.
+  function FromLink(): React.ReactElement {
+    const [current, setCurrent] = React.useState<string | null>('f4');
+    return (
+      <Look
+        current={current}
+        open={current !== null}
+        onCurrentChange={setCurrent}
+        onOpenChange={(open) => !open && setCurrent(null)}
+      >
+        {list}
+      </Look>
+    );
+  }
+  await renderIn(design, <FromLink />);
+  await expect.poll(preview).toBe('Preview of File 4');
+  await expect.poll(() => document.activeElement).toBe(slot('quick-look'));
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(isOpen).toBe(false);
+  await expect.poll(focused).toBe('File 4');
+  await userEvent.keyboard('{Home}');
+  expect(focused()).toBe('File 0');
+});
+
+test('gives the focus to the list when the file of a link is not in it', async () => {
+  const shown = files.slice(5);
+  await renderIn(
+    design,
+    <Look defaultOpen defaultCurrent="f2">
+      <List label="Files" items={shown} getKey={getKey} renderItem={renderItem} />
+    </Look>,
+  );
+  await expect.poll(preview).toBe('Preview of File 2');
+  await expect.poll(() => document.activeElement).toBe(slot('quick-look'));
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(focused).toBe('File 5');
+});
+
 test('a button opens it where people are in the list, and their choice stays', async () => {
   function App(): React.ReactElement {
     const [open, setOpen] = React.useState(false);

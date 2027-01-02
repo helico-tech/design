@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { type FollowedLines, type LineFollower, LineFollowerContext, type LineStep } from '../core/line-follower';
+import { isFocusLost } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { ScrollPart } from '../core/scroll-part';
 import { useControlled } from '../core/use-controlled';
@@ -144,7 +145,8 @@ export function QuickLook<Item, Data = undefined>({
     show(key);
   };
 
-  const now: Omit<LineFollower, 'connect'> = {
+  const now: Omit<LineFollower, 'connect'> & { listWith: typeof listWith } = {
+    listWith,
     onFocus: (lines, key) => {
       if (!has(lines.thing(key))) return;
       lists.current = [lines, ...lists.current.filter((one) => one !== lines)];
@@ -195,9 +197,12 @@ export function QuickLook<Item, Data = undefined>({
 
   /** The line that had the focus can be gone when it closes, so the focus goes to where the list is then. */
   const opener = React.useRef<FollowedLines | undefined>(undefined);
+  /** What it shows, when a link opened it and nothing had the focus: then that goes to the list with the thing. */
+  const linked = React.useRef<string | null>(null);
   const [line] = React.useState<React.RefObject<HTMLElement | null>>(() => ({
     get current() {
-      return opener.current?.element() ?? null;
+      if (linked.current === null) return opener.current?.element() ?? null;
+      return (latest.current.listWith(linked.current) ?? lists.current[0])?.element() ?? null;
     },
   }));
   /** What it has shown since it opened. Only when that changes does the choice go along: the app can refuse a move. */
@@ -209,6 +214,7 @@ export function QuickLook<Item, Data = undefined>({
     if (!open) before.current = null;
     if (isNew) {
       opener.current = lists.current.find((one) => one.element()?.contains(document.activeElement));
+      linked.current = isFocusLost() ? current : null;
       const key = keyIn(lists.current[0]);
       // People went on in the list after it was closed.
       if (currentProp === undefined && isFollowing.current && key !== undefined && key !== current) {
@@ -219,6 +225,7 @@ export function QuickLook<Item, Data = undefined>({
     if (!open || !found) return;
     const isMove = before.current !== null && before.current !== found.key;
     before.current = found.key;
+    if (linked.current !== null) linked.current = found.key;
     const lines = listWith(found.key);
     if (!lines) return;
     told.current.set(lines, found.key);
@@ -228,6 +235,8 @@ export function QuickLook<Item, Data = undefined>({
   });
   const foundKey = found?.key;
   React.useLayoutEffect(() => takeListAlong(), [open, foundKey]);
+  // The lists say that they are there after that, and one in which a link opened something goes to it too.
+  React.useEffect(() => takeListAlong(), []);
 
   const lastPlace = React.useRef(0);
   /** It asks once for another one. */
