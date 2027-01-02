@@ -6,10 +6,12 @@ import * as React from 'react';
 import { Button } from '../button/button';
 import { useCssVariables } from '../core/use-css-variables';
 import { useDisabled } from '../core/disabled-context';
+import { useFocusAfterRemoval } from '../core/focus';
 import { fill, numberFormatter, useLocale } from '../core/locale';
 import { useOverflowMarks } from '../core/overflow-marks';
 import { useScrollTabStop } from '../core/use-scroll-tab-stop';
 import { useDesign } from '../design/provider';
+import { useFieldControl } from '../field/field-context';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
 
@@ -17,6 +19,9 @@ export interface CarouselProps extends Omit<React.ComponentProps<'section'>, 'ar
   label: string;
   /** How many whole slides fit. A vertical carousel needs a block size on the viewport. */
   itemsPerView?: number;
+  /** Zero-based index of the first slide in view. */
+  index?: number;
+  defaultIndex?: number;
   onIndexChange?: (index: number) => void;
   loop?: boolean;
   controls?: 'buttons' | 'dots' | 'both' | 'none';
@@ -31,10 +36,33 @@ export function CarouselItem(props: CarouselItemProps): React.ReactElement {
   return <div {...props} data-slot="carousel-item" />;
 }
 
+function Slide({
+  instead,
+  ...props
+}: React.ComponentProps<'div'> & { instead: () => HTMLElement | null }): React.ReactElement {
+  const part = useFocusAfterRemoval<HTMLDivElement>(undefined, instead);
+  return <div {...props} ref={part} data-slot="carousel-slide" />;
+}
+
+function move(viewport: HTMLDivElement, place: number, vertical: boolean): void {
+  const slide = viewport.children[place];
+  if (!slide) return;
+  const frame = viewport.getBoundingClientRect();
+  const box = slide.getBoundingClientRect();
+  const rtl = getComputedStyle(viewport).direction === 'rtl';
+  viewport.scrollBy(
+    vertical
+      ? { top: box.top - frame.top, behavior: 'instant' }
+      : { left: rtl ? box.right - frame.right : box.left - frame.left, behavior: 'instant' },
+  );
+}
+
 /** A row that snaps to slides. It never advances by itself. */
 export function Carousel({
   label,
   itemsPerView = 1,
+  index: ownIndex,
+  defaultIndex = 0,
   onIndexChange,
   loop,
   controls = 'buttons',
@@ -47,16 +75,23 @@ export function Carousel({
 }: CarouselProps): React.ReactElement {
   const { strings } = useDesign();
   const locale = useLocale();
-  const blocked = useDisabled(disabled);
+  const field = useFieldControl('group', undefined, false);
+  const blocked = useDisabled(disabled || field?.disabled);
   const items = React.Children.toArray(children);
   const perView = Number.isFinite(itemsPerView) ? Math.max(1, Math.floor(itemsPerView)) : 1;
   const last = Math.max(0, items.length - perView);
   const vertical = orientation === 'vertical';
   const [viewport, setViewport] = React.useState<HTMLDivElement | null>(null);
-  const [index, setIndex] = React.useState(0);
+  const bound = (candidate: number): number =>
+    Number.isFinite(candidate) ? Math.min(last, Math.max(0, Math.trunc(candidate))) : 0;
+  const [inside, setInside] = React.useState(defaultIndex);
+  const controlled = ownIndex !== undefined;
+  const index = bound(ownIndex ?? inside);
+  const target = React.useRef(index);
   const [visible, setVisible] = React.useState<readonly number[] | null>(null);
-  const position = React.useRef(0);
-  const measure = React.useEffectEvent(() => {
+  const settleFrame = React.useRef(0);
+
+  const measure = React.useEffectEvent((notify: boolean) => {
     if (!viewport) return;
     const frame = viewport.getBoundingClientRect();
     const rtl = !vertical && getComputedStyle(viewport).direction === 'rtl';
@@ -69,7 +104,9 @@ export function Carousel({
         ? Math.min(box.bottom, frame.bottom) - Math.max(box.top, frame.top)
         : Math.min(box.right, frame.right) - Math.max(box.left, frame.left);
       if (overlap > 1) seen.push(at);
-      else if (slide.contains(viewport.ownerDocument.activeElement)) viewport.focus({ preventScroll: true });
+      if ((overlap <= 1 || blocked) && slide.contains(viewport.ownerDocument.activeElement)) {
+        viewport.focus({ preventScroll: true });
+      }
       const distance = Math.abs(vertical ? box.top - frame.top : rtl ? box.right - frame.right : box.left - frame.left);
       if (distance < gap) {
         nearest = at;
@@ -78,42 +115,61 @@ export function Carousel({
     }
     const next = Math.min(last, nearest);
     setVisible((prior) => (prior?.length === seen.length && prior.every((one, at) => one === seen[at]) ? prior : seen));
-    if (next !== position.current) {
-      position.current = next;
-      setIndex(next);
+    if (!notify || blocked || next === target.current) return;
+    if (controlled) {
+      onIndexChange?.(next);
+      cancelAnimationFrame(settleFrame.current);
+      settleFrame.current = requestAnimationFrame(() => move(viewport, target.current, vertical));
+    } else {
+      target.current = next;
+      setInside(next);
       onIndexChange?.(next);
     }
   });
 
   React.useLayoutEffect(() => {
     if (!viewport) return;
-    const update = (): void => measure();
-    update();
-    const resize = new ResizeObserver(update);
+    target.current = index;
+    move(viewport, index, vertical);
+    // oxlint-disable-next-line react/set-state-in-effect -- Read the actual range after moving the native viewport, before paint.
+    measure(false);
+  }, [viewport, index, vertical, perView, items.length, blocked]);
+  React.useLayoutEffect(() => {
+    if (!viewport) return;
+    let settleScroll: ReturnType<typeof setTimeout>;
+    const update = (): void => {
+      measure(false);
+      clearTimeout(settleScroll);
+      settleScroll = setTimeout(() => measure(true), 100);
+    };
+    const resize = new ResizeObserver(() => {
+      move(viewport, target.current, vertical);
+      measure(false);
+    });
     resize.observe(viewport);
     viewport.addEventListener('scroll', update, { passive: true });
     return () => {
+      clearTimeout(settleScroll);
       resize.disconnect();
       viewport.removeEventListener('scroll', update);
+      cancelAnimationFrame(settleFrame.current);
     };
-  }, [viewport, items.length, perView, orientation]);
+  }, [viewport, vertical]);
   useOverflowMarks(vertical ? null : viewport);
   const tabStop = useScrollTabStop(viewport);
 
-  const go = (next: number): void => {
+  const go = (desired: number): void => {
     if (!viewport || blocked) return;
-    const place = loop ? (next + last + 1) % (last + 1) : Math.max(0, Math.min(last, next));
-    const slide = viewport.children[place];
-    if (!slide) return;
-    const frame = viewport.getBoundingClientRect();
-    const box = slide.getBoundingClientRect();
-    const rtl = getComputedStyle(viewport).direction === 'rtl';
-    viewport.scrollBy(
-      vertical
-        ? { top: box.top - frame.top, behavior: 'instant' }
-        : { left: rtl ? box.right - frame.right : box.left - frame.left, behavior: 'instant' },
-    );
+    const place = loop ? (desired + last + 1) % (last + 1) : bound(desired);
+    if (place === (controlled ? index : target.current)) return;
+    if (!controlled) {
+      target.current = place;
+      move(viewport, place, vertical);
+      setInside(place);
+    }
+    onIndexChange?.(place);
   };
+  const step = (amount: number): void => go((controlled ? index : target.current) + amount);
 
   const sizing = useCssVariables<HTMLElement>({ '--ui-carousel-per-view': perView }, ref);
   const number = numberFormatter(locale);
@@ -125,6 +181,8 @@ export function Carousel({
       {...sizing}
       style={{ ...style, ...sizing.style }}
       aria-label={label}
+      aria-labelledby={field?.labelId}
+      aria-describedby={props['aria-describedby'] ?? field?.describedBy}
       aria-roledescription={strings.carouselRole}
       data-slot="carousel"
       data-controls={controls}
@@ -139,13 +197,13 @@ export function Carousel({
                 label={strings.carouselPrevious}
                 icon={<Icon name={vertical ? 'scrollUp' : 'back'} />}
                 disabled={blocked || last === 0 || (!loop && index === 0)}
-                onClick={() => go(index - 1)}
+                onClick={() => step(-1)}
               />
               <IconButton
                 label={strings.carouselNext}
                 icon={<Icon name={vertical ? 'scrollDown' : 'forward'} />}
                 disabled={blocked || last === 0 || (!loop && index === last)}
-                onClick={() => go(index + 1)}
+                onClick={() => step(1)}
               />
             </>
           )}
@@ -170,6 +228,7 @@ export function Carousel({
           )}
         </div>
       )}
+      <output data-visually-hidden="">{items.length ? atLabel(index) : ''}</output>
       <div
         ref={setViewport}
         data-slot="carousel-viewport"
@@ -183,20 +242,21 @@ export function Carousel({
           const next = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
           if (![previous, next, 'Home', 'End'].includes(event.key)) return;
           event.preventDefault();
-          go(event.key === 'Home' ? 0 : event.key === 'End' ? last : event.key === previous ? index - 1 : index + 1);
+          if (event.key === 'Home' || event.key === 'End') go(event.key === 'Home' ? 0 : last);
+          else step(event.key === previous ? -1 : 1);
         }}
       >
         {items.map((item, at) => (
-          <div
-            data-slot="carousel-slide"
+          <Slide
+            instead={() => viewport}
             key={React.isValidElement(item) ? item.key : at}
             role="group"
             aria-roledescription={strings.carouselSlideRole}
             aria-label={atLabel(at)}
-            inert={visible ? !visible.includes(at) : at >= perView}
+            inert={blocked || (visible ? !visible.includes(at) : at < index || at >= index + perView)}
           >
             {item}
-          </div>
+          </Slide>
         ))}
       </div>
     </section>
