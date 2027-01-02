@@ -12,7 +12,7 @@ export default function TimeRangePickerKit(): React.ReactElement {
         <TimeRangePicker label="Period of this page" now={now} defaultLive defaultValue={{ last: 'PT3H' }} />
       </Panel>
       <Panel title="Open">
-        <Scene id="time-range-picker/open" height={640} />
+        <Scene id="time-range-picker/open" height={720} />
         <Scene id="time-range-picker/phone" height={1080} width={390} />
       </Panel>
       <Matrix title="Values" rows={['last', 'fixed']} columns={['md', 'sm', 'live', 'disabled']}>
