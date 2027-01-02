@@ -2,6 +2,7 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Its parts are those of a date, and its list is a menu. */
     [data-slot='time-field'] {
     }
   }

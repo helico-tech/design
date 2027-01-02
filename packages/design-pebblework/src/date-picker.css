@@ -2,7 +2,57 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
-    [data-slot='date-picker'] {
+    /* The quick choices and the calendar are two parts of one stone, with the ground between them. */
+    [data-slot='date-picker-body'] {
+      gap: 16px;
+    }
+
+    [data-slot='date-picker-presets'] {
+      gap: 4px;
+      align-self: stretch;
+      min-inline-size: 144px;
+      margin-block: calc(1px - var(--pb-stone-pad));
+      padding-block: calc(var(--pb-stone-pad) - 1px);
+      padding-inline-end: 16px;
+      border-inline-end: var(--pb-gap) solid var(--ui-color-canvas);
+
+      /* The choice that the value is now. */
+      > [data-slot='button'][aria-pressed='true']:not([data-disabled]) {
+        background: var(--pb-lime);
+        color: var(--pb-on-lime);
+
+        @media (forced-colors: active) {
+          border-color: Highlight;
+        }
+      }
+
+      [data-slot='drawer'] & {
+        inline-size: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        gap: 8px;
+      }
+    }
+
+    [data-slot='date-picker-main'] {
+      gap: 16px;
+
+      /* On the smallest phones the days give way, not the edge of the drawer. */
+      [data-slot='drawer'] & {
+        max-inline-size: 100%;
+      }
+
+      > [data-slot='field'] {
+        padding-block-start: 16px;
+        border-block-start: var(--pb-gap) solid var(--ui-color-canvas);
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='date-picker-presets'], [data-slot='date-picker-main'] > [data-slot='field']) {
+        border-color: CanvasText;
+      }
     }
   }
 }

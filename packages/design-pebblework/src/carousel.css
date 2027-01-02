@@ -104,6 +104,15 @@
             transparent
           );
         }
+
+        [data-orientation='vertical'] > & {
+          mask: linear-gradient(
+            to bottom,
+            transparent,
+            black var(--_from, 0px) calc(100% - var(--_to, 0px)),
+            transparent
+          );
+        }
       }
 
       &:focus-visible {

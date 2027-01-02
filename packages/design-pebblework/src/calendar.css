@@ -2,7 +2,250 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Each day is a pebble: round at rest, a soft square when chosen, and squarer under the finger. A range is a band of lime. */
     [data-slot='calendar'] {
+      gap: 20px 28px;
+    }
+
+    [data-slot='calendar-month'] {
+      gap: 8px;
+    }
+
+    [data-slot='calendar-header'] {
+      font-variant-numeric: tabular-nums;
+
+      > [data-slot='button'] {
+        font-weight: var(--ui-weight-strong);
+      }
+    }
+
+    [data-slot='calendar-grid'] {
+      /* As high as `ui` makes a day. */
+      --_pebble: max(var(--ui-control-md), var(--ui-target-size));
+
+      font-size: var(--ui-text-ui-md);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    :is([data-slot='calendar-weekday'], [data-slot='calendar-week']) {
+      padding: 0;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+
+      [data-slot='calendar'][data-disabled] & {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='calendar-weekday'] {
+      block-size: 32px;
+    }
+
+    /* The ground of a range. It runs on into the next day, and only its first and last day close it. */
+    [data-slot='calendar-cell'] {
+      position: relative;
+      padding: 0;
+
+      &[data-range]::before {
+        position: absolute;
+        inset-block: 1px;
+        inset-inline: 0;
+        background: var(--pb-lime);
+        content: '';
+      }
+
+      /* A week ends here, and the range goes on below. */
+      &:first-of-type::before {
+        border-start-start-radius: 8px;
+        border-end-start-radius: 8px;
+      }
+
+      &:last-of-type::before {
+        border-start-end-radius: 8px;
+        border-end-end-radius: 8px;
+      }
+
+      &:is([data-range='start'], [data-range='only'])::before {
+        border-start-start-radius: calc(var(--_pebble) * 0.3);
+        border-end-start-radius: calc(var(--_pebble) * 0.3);
+      }
+
+      &:is([data-range='end'], [data-range='only'])::before {
+        border-start-end-radius: calc(var(--_pebble) * 0.3);
+        border-end-end-radius: calc(var(--_pebble) * 0.3);
+      }
+    }
+
+    [data-slot='calendar-day'] {
+      --_ground: transparent;
+      --_veil: transparent;
+      --_ring: transparent;
+      --_ring-gap: transparent;
+
+      border-radius: calc(var(--_pebble) / 2);
+      background: linear-gradient(var(--_veil) 0 0) var(--_ground);
+      box-shadow:
+        inset 0 0 0 0px var(--_ring-gap),
+        inset 0 0 0 2px var(--_ring);
+      color: var(--ui-color-text);
+      cursor: pointer;
+      outline: none;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &[data-today] {
+        --_ring: var(--ui-color-accent);
+        --_ring-gap: transparent;
+
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &:is(:hover, [data-look='hover']):not([data-disabled]) {
+        --_veil: var(--ui-color-active);
+      }
+
+      /* In a range. */
+      [data-range] > & {
+        color: var(--pb-on-lime);
+      }
+
+      /* The last day, for as long as people still choose it. */
+      :is([data-range='start'], [data-range='end'], [data-range='only']) > &:not([data-selected]) {
+        --_ring: var(--ui-color-accent);
+      }
+
+      :not([data-range='middle']) > &[data-selected] {
+        --_ground: var(--ui-color-accent);
+
+        border-radius: calc(var(--_pebble) * 0.3);
+        color: var(--ui-color-on-accent);
+        font-weight: var(--ui-weight-strong);
+
+        &[data-today] {
+          --_ring-gap: var(--_ground);
+          --_ring: var(--ui-color-on-accent);
+          box-shadow:
+            inset 0 0 0 2px var(--_ring-gap),
+            inset 0 0 0 3px var(--_ring);
+        }
+
+        &:is(:hover, [data-look='hover']):not([data-disabled]) {
+          --_ground: var(--ui-color-accent-hover);
+          --_veil: transparent;
+        }
+
+        &:is(:active, [data-look='active']):not([data-disabled]) {
+          --_ground: var(--ui-color-accent-active);
+        }
+      }
+
+      &:is(:active, [data-look='active']):not([data-disabled]) {
+        --_veil: var(--ui-color-active);
+
+        &[data-slot][data-slot][data-slot] {
+          border-radius: calc(var(--_pebble) * 0.2);
+          transition-duration: var(--ui-duration-fast);
+        }
+      }
+
+      /* Not possible: a line through the number, which also says it on the ground of a range. */
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+        text-decoration: line-through;
+        cursor: default;
+
+        &[data-today] {
+          --_ring: var(--ui-color-text-disabled);
+        }
+
+        :not([data-range='middle']) > &[data-selected] {
+          --_ground: var(--ui-color-selected);
+          --_ring-gap: transparent;
+
+          color: var(--ui-color-text-disabled);
+        }
+      }
+
+      /* On top of the days beside it. */
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+    }
+
+    [data-slot='calendar-mark'] {
+      inline-size: 12px;
+      block-size: 3px;
+      border-radius: 3px;
+      background: var(--ui-color-accent);
+
+      :is([data-selected], [data-disabled]) > & {
+        background: currentColor;
+      }
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='calendar-weekday'], [data-slot='calendar-week']) {
+        [data-slot='calendar'][data-disabled] & {
+          color: GrayText;
+        }
+      }
+
+      /* Two lines for the ground. They are dashed until people have chosen the last day. */
+      [data-slot='calendar-cell'][data-range]::before {
+        border-block: 1px dashed CanvasText;
+      }
+
+      [data-slot='calendar-day'] {
+        &[data-today] {
+          border: 1px solid CanvasText;
+        }
+
+        &:is(:hover, [data-look='hover']):not([data-disabled]) {
+          border: 1px solid Highlight;
+        }
+
+        &[data-selected] {
+          [data-range='middle'] > & {
+            border-block: 2px solid Highlight;
+            border-radius: 0;
+          }
+
+          :not([data-range='middle']) > & {
+            border: 0;
+            background: Highlight;
+            color: HighlightText;
+            forced-color-adjust: none;
+
+            &[data-today] {
+              outline: 1px solid HighlightText;
+              outline-offset: -4px;
+            }
+
+            &[data-disabled] {
+              background: GrayText;
+              color: Canvas;
+            }
+          }
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &:is(:focus-visible, [data-look='focus'])[data-slot] {
+          outline: 3px solid CanvasText;
+          outline-offset: 1px;
+        }
+      }
+
+      [data-slot='calendar-mark'] {
+        background: currentColor;
+        forced-color-adjust: none;
+      }
     }
   }
 }

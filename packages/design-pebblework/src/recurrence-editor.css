@@ -3,6 +3,82 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='recurrence-editor'] {
+      gap: 16px;
+    }
+
+    /* The days of the week are words in the place of an icon, and as wide as the word is in each language. */
+    [data-slot='recurrence-editor'] [data-slot='toggle'][data-icon-only] {
+      inline-size: auto;
+      min-inline-size: var(--_h);
+      padding-inline: 8px;
+    }
+
+    [data-slot='recurrence-editor'] [data-slot='toggle-icon'] {
+      inline-size: auto;
+    }
+
+    /* The rule as people would say it, and below it what comes of it. */
+    [data-slot='recurrence-editor-summary'] {
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+      text-wrap-style: pretty;
+
+      [data-slot='recurrence-editor'][data-disabled] & {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='recurrence-editor-dates'] {
+      margin-block-start: 4px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+
+      [data-slot='recurrence-editor'][data-disabled] & {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='recurrence-editor-others'] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding: 12px 12px 12px 16px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-warning-tint);
+      color: var(--ui-color-warning-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &:dir(rtl) {
+        padding: 12px 16px 12px 12px;
+      }
+
+      [data-slot='recurrence-editor'][data-disabled] & {
+        background: var(--ui-color-selected);
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='recurrence-editor-others'] {
+        border: 1px solid CanvasText;
+      }
+
+      :is(
+        [data-slot='recurrence-editor-summary'],
+        [data-slot='recurrence-editor-dates'],
+        [data-slot='recurrence-editor-others']
+      ) {
+        [data-slot='recurrence-editor'][data-disabled] & {
+          color: GrayText;
+        }
+      }
     }
   }
 }
