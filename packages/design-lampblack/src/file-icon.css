@@ -1,8 +1,30 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* A drawing in one line, as quiet as every other icon. The words beside it say the rest. */
     [data-slot='file-icon'] {
+      --_size: var(--ui-icon-md);
+
+      display: inline-flex;
+      flex: none;
+      color: var(--ui-color-text-secondary);
+      inline-size: var(--_size);
+      block-size: var(--_size);
+
+      &[data-size='xs'] {
+        --_size: 12px;
+      }
+
+      &[data-size='sm'] {
+        --_size: var(--ui-icon-sm);
+      }
+
+      &[data-size='lg'] {
+        --_size: 24px;
+      }
+
+      &[data-size='xl'] {
+        --_size: 40px;
+      }
     }
   }
 }

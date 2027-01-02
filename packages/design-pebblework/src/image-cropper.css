@@ -3,6 +3,123 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='image-cropper'] {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-inline-size: 0;
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='crop-stage'] {
+      overflow: clip;
+      border-radius: var(--ui-radius-lg);
+      background: var(--pb-picture);
+
+      [data-slot='image-cropper'][data-loading] > & {
+        opacity: 0.5;
+      }
+
+      [data-slot='image-cropper'][data-invalid] > & {
+        display: none;
+      }
+    }
+
+    /* A window with a thick white frame. What falls off is dark, and both are seen on every picture. */
+    [data-slot='crop-frame'] {
+      --_edge: color-mix(in srgb, var(--pb-black) 60%, transparent);
+      --_r: 12px;
+
+      border: 3px solid var(--pb-white);
+      border-radius: var(--_r);
+      box-shadow:
+        0 0 0 1px var(--_edge),
+        inset 0 0 0 1px var(--_edge),
+        0 0 0 9999px color-mix(in srgb, var(--pb-black) 56%, transparent);
+      cursor: move;
+      outline: none;
+      transition: border-radius var(--ui-duration-fast) var(--ui-ease-emphasized);
+
+      /* It gives, as everything that people take. */
+      &[data-dragging],
+      [data-slot='image-cropper'][data-dragging] & {
+        --_r: 4px;
+
+        border-width: 2px;
+      }
+
+      [data-shape='circle'] > * > & {
+        border-radius: 50%;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        border-color: var(--ui-color-focus);
+        box-shadow:
+          0 0 0 2px var(--ui-color-canvas),
+          inset 0 0 0 2px var(--ui-color-canvas),
+          0 0 0 9999px color-mix(in srgb, var(--pb-black) 56%, transparent);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+      }
+    }
+
+    /* A pebble in the corner. With a fixed shape it is the corner itself. */
+    [data-slot='crop-resize'] {
+      cursor: nwse-resize;
+      outline: none;
+
+      &::before {
+        position: absolute;
+        inset-block-end: 2px;
+        inset-inline-end: 2px;
+        inline-size: 18px;
+        block-size: 18px;
+        border: 3px solid var(--pb-white);
+        background: var(--ui-color-accent);
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--pb-black) 60%, transparent);
+        content: '';
+      }
+
+      [data-shape='free'] > * > * > &::before {
+        border-radius: 50%;
+      }
+
+      :is([data-shape='square'], [data-shape='circle']) > * > * > &::before {
+        border-radius: 4px 4px 9px;
+      }
+
+      &:focus-visible {
+        border-radius: 9px;
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -2px;
+        box-shadow: inset 0 0 0 4px var(--ui-color-canvas);
+      }
+    }
+
+    [data-slot='crop-message'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      [data-slot='image-cropper'][data-invalid] > & {
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-medium);
+      }
+    }
+
+    [data-slot='crop-controls'] {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      > [data-slot='button'] {
+        align-self: end;
+      }
+    }
+
+    [data-slot='crop-numbers'] {
+      gap: 8px;
     }
   }
 }

@@ -2,7 +2,120 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A hollow with the picture as a stone in it, and the buttons beside it. */
     [data-slot='image-field'] {
+      --_picture: 72px;
+      --_r: 20px;
+
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-inline-size: 0;
+
+      > [data-slot='dropzone'][data-scope] {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        justify-items: start;
+        gap: 0 8px;
+        padding: 6px;
+        text-align: start;
+
+        > [data-slot='dropzone-instructions'] {
+          margin: 0;
+        }
+
+        > [data-slot='dropzone-message'] {
+          grid-column: 1 / -1;
+        }
+
+        /* The place beside the picture is narrow, and the words say what to do. */
+        > [data-slot='file-button'] > [data-slot='button'] {
+          padding-inline: 12px;
+        }
+      }
+
+      &[data-shape='circle'] > [data-slot='dropzone']:not([data-target]) {
+        border-radius: 44px;
+      }
+
+      &[data-shape='wide'] > [data-slot='dropzone'][data-scope] {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 6px;
+
+        > [data-slot='dropzone-instructions'] {
+          inline-size: 100%;
+        }
+      }
+
+      &[data-invalid] > [data-slot='dropzone'] {
+        border-color: var(--ui-color-danger);
+      }
+    }
+
+    :is([data-slot='image-field-preview'], [data-slot='image-field-empty']) {
+      display: block;
+      inline-size: var(--_picture);
+      block-size: var(--_picture);
+      border-radius: var(--_r);
+
+      [data-shape='circle'] > * > * > & {
+        border-radius: 50%;
+      }
+
+      [data-shape='wide'] > * > * > & {
+        inline-size: 100%;
+        block-size: auto;
+        aspect-ratio: 16 / 9;
+      }
+    }
+
+    [data-slot='image-field-preview'] {
+      background: var(--pb-picture);
+      object-fit: cover;
+
+      [data-slot='image-field'][data-loading] & {
+        opacity: 0.4;
+      }
+    }
+
+    [data-slot='image-field-empty'] {
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      background: var(--ui-color-active);
+      font-size: var(--ui-text-ui-xs);
+      line-height: var(--ui-leading-ui-xs);
+      text-align: center;
+      text-wrap-style: balance;
+    }
+
+    [data-slot='image-field-actions'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    [data-slot='image-field-remove'] {
+      display: inline-flex;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+
+    [data-slot='image-field-message'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      &:not(:empty) {
+        margin-block-start: 12px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='image-field'][data-invalid] > [data-slot='dropzone'] {
+        border: 3px solid CanvasText;
+      }
     }
   }
 }

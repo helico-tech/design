@@ -2,7 +2,279 @@
 
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A stone with the file on a smaller one. Files that belong together lie 2 px apart, as one block. */
+    [data-slot='attachment-group'] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: start;
+      gap: var(--pb-gap);
+      min-inline-size: 0;
+    }
+
     [data-slot='attachment'] {
+      --_ground: var(--ui-color-surface);
+      --_veil: transparent;
+      --_edge: transparent;
+      --_picture: 40px;
+
+      position: relative;
+      display: flex;
+      /* Two buttons go below the words when there is no room beside them. */
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      min-inline-size: 0;
+      inline-size: 100%;
+      padding: 8px 10px;
+      border: 2px solid var(--_edge);
+      border-radius: var(--ui-radius-lg);
+      background: linear-gradient(var(--_veil) 0 0) border-box var(--_ground);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      outline: none;
+
+      &[data-tone='warning'] {
+        --_ground: var(--ui-color-warning-tint);
+      }
+
+      &[data-tone='danger'] {
+        --_ground: var(--ui-color-danger-tint);
+      }
+
+      /* It has not begun: only an outline of the stone. */
+      &[data-status='waiting'] {
+        --_ground: transparent;
+        --_edge: var(--ui-color-border);
+      }
+
+      /* What stands in it reads the same public tokens. */
+      &[data-selected] {
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-text-secondary: var(--ui-color-on-selection-focused);
+        --_ground: var(--ui-color-selection-focused);
+
+        border-radius: 24px;
+      }
+
+      &[data-invalid] {
+        --_ground: color-mix(in srgb, var(--ui-color-danger-tint) 45%, var(--ui-color-surface));
+        --_edge: var(--ui-color-danger);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      /* A picture with its name below. */
+      &[data-layout='tile'] {
+        flex-flow: column nowrap;
+        align-items: stretch;
+        gap: 10px;
+        inline-size: 192px;
+        max-inline-size: 100%;
+        padding: 6px 6px 8px;
+        border-radius: 20px;
+      }
+
+      /* A pebble in the line of a message. */
+      &[data-layout='chip'] {
+        --_picture: 24px;
+
+        display: inline-flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        inline-size: auto;
+        max-inline-size: 100%;
+        min-block-size: var(--ui-control-md);
+        padding: 2px 2px 2px 6px;
+        border-radius: 20px;
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+
+        &:dir(rtl) {
+          padding-inline: 6px 2px;
+        }
+      }
+    }
+
+    /* The picture, and the pebble that stands in its place. */
+    [data-slot='attachment-preview'] {
+      flex: none;
+      inline-size: var(--_picture);
+      block-size: var(--_picture);
+      border-radius: calc(var(--_picture) * 0.3);
+      background: var(--pb-picture);
+      object-fit: cover;
+
+      [data-layout='tile'] > & {
+        inline-size: 100%;
+        block-size: 112px;
+        border-radius: 14px;
+      }
+    }
+
+    [data-slot='attachment'] > [data-slot='file-icon'] {
+      --_stone: var(--_picture);
+    }
+
+    [data-slot='attachment'][data-layout='tile'] > [data-slot='file-icon'] {
+      inline-size: 100%;
+      block-size: 112px;
+      padding: 34px;
+      border-radius: 14px;
+    }
+
+    /* Not all of it is there yet. */
+    [data-slot='attachment'][data-loading] > [data-slot='file-icon'] {
+      --_tint: var(--ui-color-active);
+      --_ink: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='attachment-details'] {
+      display: grid;
+      flex: 1 1 104px;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+
+      > [data-slot='progress'] {
+        --_line: 8px;
+
+        grid-column: 1 / -1;
+        margin-block: 6px 2px;
+      }
+
+      [data-layout='tile'] > & {
+        flex: none;
+        padding-inline: 8px;
+      }
+
+      [data-layout='chip'] > & {
+        grid-template-columns: minmax(0, auto) auto;
+        column-gap: 8px;
+
+        > [data-slot='progress'] {
+          --_line: 4px;
+
+          margin-block: 2px 0;
+        }
+      }
+    }
+
+    [data-slot='attachment-name'] {
+      grid-column: 1 / -1;
+      font-weight: var(--ui-weight-strong);
+
+      [data-struck] & {
+        color: var(--ui-color-text-secondary);
+        text-decoration: line-through;
+      }
+
+      [data-layout='chip'] > * > & {
+        grid-column: 1;
+      }
+    }
+
+    :is([data-slot='attachment-size'], [data-slot='attachment-announcement']) {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-sm);
+      white-space: nowrap;
+    }
+
+    [data-slot='attachment-size'] {
+      grid-column: 1;
+      margin-inline-end: 8px;
+
+      [data-layout='chip'] > * > & {
+        grid-column: 2;
+        margin-inline-end: 0;
+        font-size: var(--ui-text-ui-xs);
+        line-height: inherit;
+      }
+    }
+
+    /* In a chip that failed the button to try again needs the room. */
+    [data-slot='attachment'][data-layout='chip'][data-status='failed'] [data-slot='attachment-size'] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    [data-slot='attachment-announcement'] {
+      grid-column: 2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      [data-slot='attachment'][data-status='failed'] & {
+        color: var(--ui-color-danger-text);
+        font-weight: var(--ui-weight-medium);
+      }
+
+      /* What is there says so by itself, and a chip has no room: the line and the edge tell it. */
+      [data-slot='attachment'][data-status='ready'] &,
+      [data-slot='attachment'][data-layout='chip'] & {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        clip-path: inset(50%);
+      }
+    }
+
+    /* The file has arrived and the other side works on it: the stones are grey, and no longer blue. */
+    [data-slot='attachment'][data-status='processing'] [data-slot='progress'] {
+      --_fill: var(--ui-color-text-secondary);
+    }
+
+    [data-slot='attachment'][data-status='uploading'] [data-slot='progress'] {
+      --_fill: var(--ui-color-blue-line);
+    }
+
+    [data-slot='attachment-actions'] {
+      display: flex;
+      flex: none;
+      margin-inline-start: auto;
+      align-items: center;
+      gap: 4px;
+
+      [data-layout='tile'] > & {
+        justify-content: flex-end;
+      }
+    }
+
+    :is([data-slot='attachment-retry'], [data-slot='attachment-remove']) {
+      display: inline-flex;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='attachment'] {
+        border: 1px solid CanvasText;
+
+        &[data-status='waiting'] {
+          border-style: dashed;
+        }
+
+        &[data-selected],
+        &[data-invalid] {
+          border-width: 3px;
+        }
+
+        &[data-selected] {
+          border-color: Highlight;
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: Highlight;
+        }
+      }
     }
   }
 }

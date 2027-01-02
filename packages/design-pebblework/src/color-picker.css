@@ -3,6 +3,112 @@
 @layer components {
   @scope ([data-design='pebblework']) to (:scope [data-design]) {
     [data-slot='color-picker'] {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      min-inline-size: 0;
+      color: var(--ui-color-text);
+
+      /* The button to take a colour from the screen is as wide as its words. */
+      > [data-slot='button'] {
+        align-self: start;
+      }
+
+      /* The first pebble lies under the edge of the field. */
+      > [data-slot='swatch-picker'] {
+        margin-inline: -4px;
+      }
+
+      [data-density='compact'] & {
+        gap: 10px;
+      }
+    }
+
+    /* A stone in the hue: more of it to the right, less light to the bottom. */
+    [data-slot='color-area'] {
+      border-radius: var(--ui-radius-lg);
+      background:
+        linear-gradient(to top, var(--pb-black), transparent), linear-gradient(to right, var(--pb-white), transparent),
+        var(--ui-color-hue, var(--pb-hue));
+      box-shadow: inset 0 0 0 1px var(--ui-color-separator);
+      cursor: crosshair;
+    }
+
+    /* A pebble in the colour itself. White with a dark line around it is seen on every colour. It gives under the hand. */
+    [data-slot='color-area-point'] {
+      inline-size: 24px;
+      block-size: 24px;
+      border: 4px solid var(--pb-white);
+      border-radius: 12px;
+      background: linear-gradient(var(--ui-color-value, transparent) 0 0) padding-box;
+      outline: 1px solid color-mix(in srgb, var(--pb-black) 60%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pb-black) 30%, transparent);
+      transition: border-radius var(--ui-duration-fast) var(--ui-ease-emphasized);
+
+      [data-slot='color-picker'][data-dragging] & {
+        border-radius: 6px;
+      }
+
+      @media (pointer: coarse) {
+        inline-size: 32px;
+        block-size: 32px;
+        border-radius: 16px;
+      }
+    }
+
+    [data-slot='color-sliders'] {
+      display: grid;
+      gap: 8px;
+
+      > [data-slot='field'] {
+        gap: 0;
+
+        > [data-slot='field-label'] {
+          font-size: var(--ui-text-ui-sm);
+          line-height: var(--ui-leading-ui-sm);
+        }
+
+        [data-slot='slider-value'] {
+          min-inline-size: 5ch;
+          text-align: end;
+        }
+      }
+
+      /* One stone with all hues, and the bar on it in white. How far it is filled says nothing there. */
+      > [data-slot='field']:first-child [data-slot='slider']:not([data-disabled]) {
+        [data-slot='slider-track'] {
+          border-radius: calc(var(--_thick) * 0.5);
+          background: linear-gradient(to right in hsl longer hue, var(--pb-hue), var(--pb-hue));
+
+          &:dir(rtl) {
+            background: linear-gradient(to left in hsl longer hue, var(--pb-hue), var(--pb-hue));
+          }
+        }
+
+        [data-slot='slider-indicator'] {
+          visibility: hidden;
+        }
+
+        [data-slot='slider-thumb']::before {
+          background: var(--pb-white);
+          box-shadow: 0 0 0 1.5px var(--pb-black);
+        }
+      }
+    }
+
+    [data-slot='color-picker-error'] {
+      margin-block-start: -8px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    @media (forced-colors: active) {
+      :is([data-slot='color-area'], [data-slot='color-area-point']) {
+        forced-color-adjust: none;
+      }
     }
   }
 }
