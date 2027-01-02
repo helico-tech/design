@@ -1,8 +1,212 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Tight tiles without lines. One ground says what people mean, as in a list. */
     [data-slot='collection-grid'] {
+      padding: var(--ui-space-xs);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      scrollbar-width: thin;
+    }
+
+    [data-slot='collection-grid-item'] {
+      --_ground: transparent;
+      --_ring: transparent;
+
+      padding: 6px;
+      border-radius: var(--ui-radius-md);
+      background: var(--_ground);
+      outline: none;
+
+      /* On top, because a picture covers the ground. */
+      &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 1px var(--_ring);
+        content: '';
+        pointer-events: none;
+      }
+
+      &[data-pressable] {
+        cursor: pointer;
+      }
+
+      &:is(:hover, [data-look='hover']):not([data-disabled]) {
+        --_ground: var(--ui-color-hover);
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-accent-tint);
+        /* Only seen with more contrast. */
+        --_ring: var(--lb-on-edge);
+
+        &:is(:hover, [data-look='hover']) {
+          --_ground: var(--ui-color-selection-focused);
+        }
+      }
+
+      &:is(:active, [data-look='active']):not([data-disabled]) {
+        --_ground: var(--ui-color-active);
+      }
+
+      &[data-disabled] {
+        --ui-color-text-secondary: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      &:is(:focus-visible, [data-look='focus'])::after {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      [data-slot='collection-grid'][data-layout='tiles'] > & {
+        padding: 4px 4px 6px;
+      }
+
+      /* Only pictures. What is chosen has a frame of two colours, for pictures of every colour. */
+      [data-slot='collection-grid'][data-layout='edge'] > & {
+        padding: 0;
+        border-radius: 2px;
+
+        &:is(:hover, [data-look='hover']):not([data-disabled])::after {
+          background: var(--ui-color-active);
+        }
+
+        &:is(:active, [data-look='active']):not([data-disabled])::after {
+          background: var(--lb-fill-active);
+        }
+
+        &[data-selected]::after {
+          box-shadow:
+            inset 0 0 0 3px var(--ui-color-accent),
+            inset 0 0 0 4px var(--lb-knob);
+        }
+
+        /* The ring of the focus goes around the frame, or nobody could tell them apart. */
+        &[data-selected]:is(:focus-visible, [data-look='focus'])::after {
+          box-shadow:
+            inset 0 0 0 2px var(--ui-color-focus),
+            inset 0 0 0 4px var(--lb-knob),
+            inset 0 0 0 7px var(--ui-color-accent);
+        }
+      }
+    }
+
+    /* The box lies on a picture, so it has a ground of its own. */
+    [data-slot='collection-grid-select'] {
+      display: grid;
+      place-items: center;
+      inline-size: 24px;
+      block-size: 24px;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-raised);
+      box-shadow: var(--lb-edge-knob);
+    }
+
+    [data-slot='collection-grid-media'] {
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+
+      [data-slot='collection-grid']:is([data-layout='tiles'], [data-layout='edge']) & {
+        background: var(--lb-fill);
+      }
+
+      [data-slot='collection-grid'][data-layout='edge'] & {
+        border-radius: inherit;
+      }
+
+      [data-slot='collection-grid-item'][data-disabled] & {
+        opacity: 0.4;
+      }
+    }
+
+    [data-slot='collection-grid-title'] {
+      margin-block-start: 4px;
+      font-weight: var(--ui-weight-medium);
+
+      [data-slot='collection-grid'][data-layout='tiles'] & {
+        margin-block-start: 6px;
+        padding-inline: 3px;
+      }
+    }
+
+    [data-slot='collection-grid-description'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-xs);
+
+      [data-slot='collection-grid'][data-layout='tiles'] & {
+        padding-inline: 3px;
+      }
+    }
+
+    [data-slot='collection-grid-group'] {
+      display: flex;
+      align-items: center;
+      min-block-size: 28px;
+      margin-block-end: var(--ui-space-xs);
+      padding-inline: 8px;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-hover);
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='collection-grid-box'] {
+      border: 1px solid var(--ui-color-accent);
+      border-radius: 2px;
+      background: color-mix(in srgb, var(--ui-color-accent) 14%, transparent);
+    }
+
+    [data-slot='collection-grid-more'] {
+      padding: 10px 8px;
+      color: var(--ui-color-text-secondary);
+
+      > [role='alert'] {
+        margin-inline-end: 10px;
+        color: var(--ui-color-danger-text);
+      }
+    }
+
+    [data-slot='collection-grid-empty'] {
+      color: var(--ui-color-text-secondary);
+
+      [data-slot='collection-grid'][data-empty] & {
+        padding: 40px var(--ui-space-lg);
+      }
+    }
+
+    /* Older things, until the new ones are there. */
+    [data-slot='collection-grid'][data-loading]
+      > [data-slot='collection-grid-item']:not([aria-hidden], [data-selected]) {
+      opacity: 0.6;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='collection-grid-item'] {
+        &[data-selected]::after {
+          border: 3px solid Highlight;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+
+        &:is(:focus-visible, [data-look='focus'])::after {
+          outline-color: CanvasText;
+          outline-offset: -5px;
+        }
+      }
+
+      [data-slot='collection-grid-group'] {
+        border-block-end: 1px solid CanvasText;
+      }
+
+      [data-slot='collection-grid-box'] {
+        border: 2px solid Highlight;
+      }
     }
   }
 }
