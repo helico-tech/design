@@ -1,5 +1,6 @@
 'use client';
 
+import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
 import { Button } from '../button/button';
 import { useDisabled } from '../core/disabled-context';
@@ -11,6 +12,7 @@ import { useOwnElement } from '../core/use-own-element';
 import { useDesign } from '../design/provider';
 import { Dialog, DialogClose } from '../dialog/dialog';
 import { Dropzone, type FileRejection } from '../dropzone/dropzone';
+import { FieldContext, useFieldControl } from '../field/field-context';
 import { cropImage, type CropRect, type CropShape, ImageCropper } from '../image-cropper/image-cropper';
 
 export type ImageValue = File | string | null;
@@ -21,10 +23,13 @@ export interface ImageFieldProps extends Omit<React.ComponentProps<'div'>, 'chil
   onValueChange?: (value: ImageValue) => void;
   onReject?: (rejected: FileRejection[]) => void;
   name?: string;
+  required?: boolean;
   alt?: string;
   shape?: 'square' | 'circle' | 'wide';
-  /** Crop a chosen picture before committing it. A cropped picture is returned as a PNG File. */
-  crop?: boolean | { shape?: CropShape; ratio?: number };
+  /** Crop a chosen picture before committing it. PNG is the default output and preserves circular transparency. */
+  crop?:
+    | boolean
+    | { shape?: CropShape; ratio?: number; type?: 'image/png' | 'image/jpeg' | 'image/webp'; quality?: number };
   maxSize?: number;
   disabled?: boolean;
   invalid?: boolean;
@@ -72,6 +77,7 @@ export function ImageField({
   onValueChange,
   onReject,
   name,
+  required,
   alt,
   shape = 'square',
   crop,
@@ -83,9 +89,12 @@ export function ImageField({
   ...props
 }: ImageFieldProps): React.ReactElement {
   const { strings } = useDesign();
-  const blocked = useDisabled(disabled);
   const [current, setCurrent, reset] = useFormValue<ImageValue>(value, defaultValue, null, onValueChange);
+  const field = useFieldControl('button', undefined, true, () => current);
+  const blocked = useDisabled(disabled || field?.disabled);
+  const formName = field?.formName ?? name;
   const [element, attach] = useOwnElement(ref);
+  const [open, setOpen] = React.useState(false);
   const [pending, setPending] = React.useState<{ base: ImageValue; source: NonNullable<ImageValue> }>();
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
@@ -93,14 +102,14 @@ export function ImageField({
   const request = React.useRef<object | null>(null);
   const submitted = React.useRef<HTMLInputElement>(null);
   const focusBack = React.useRef<HTMLElement | null>(null);
-  const opening = pending?.base === current && !blocked && !loading && crop ? pending : undefined;
+  const opening = open && pending?.base === current && !blocked && !loading && crop ? pending : undefined;
   const image = useObjectUrl(current);
-  const cropSource = useObjectUrl(opening?.source ?? null);
+  const cropSource = useObjectUrl(pending?.source ?? null);
   const file = current && typeof current !== 'string' ? current : null;
   const chooseButton = (): HTMLElement | null => element?.querySelector('[data-slot="file-button"] button') ?? null;
 
-  if (pending && pending !== opening) {
-    setPending(undefined);
+  if (open && !opening) {
+    setOpen(false);
     setBusy(false);
     setError('');
   }
@@ -117,23 +126,24 @@ export function ImageField({
     files.items.add(file);
     submitted.current.files = files.files;
   };
-  React.useLayoutEffect(syncFile, [file, name]);
+  React.useLayoutEffect(syncFile, [file, formName]);
   const close = (): void => {
     request.current = null;
-    setPending(undefined);
-    setBusy(false);
-    setError('');
+    setOpen(false);
   };
   useFormReset(element, () => {
     close();
     reset();
     syncFile();
   });
-  const start = (source: NonNullable<ImageValue>): void => {
+  const start = (source: NonNullable<ImageValue>, from = chooseButton()): void => {
     if (blocked || loading) return;
-    close();
-    focusBack.current = chooseButton();
+    request.current = null;
+    setBusy(false);
+    setError('');
+    focusBack.current = from;
     setPending({ base: current, source });
+    setOpen(true);
   };
   const apply = async (rect: CropRect): Promise<void> => {
     if (!opening || !cropSource || request.current) return;
@@ -142,13 +152,21 @@ export function ImageField({
     setBusy(true);
     setError('');
     try {
-      const result = await cropImage(opening.source, rect, {
-        shape: typeof crop === 'object' ? crop.shape : undefined,
-      });
+      const result = await cropImage(opening.source, rect, typeof crop === 'object' ? crop : undefined);
       if (request.current !== running) return;
+
       const base = (typeof opening.source === 'string' ? 'picture' : opening.source.name).replace(/\.[^.]*$/, '');
+      const suffix = result.type === 'image/jpeg' ? 'jpg' : result.type === 'image/webp' ? 'webp' : 'png';
+      const cropped = new File([result], base + '.' + suffix, { type: result.type });
+      if (maxSize !== undefined && result.size > maxSize) {
+        request.current = null;
+        setBusy(false);
+        setError(strings.fileRejectSize);
+        onReject?.([{ file: cropped, reason: 'size', message: strings.fileRejectSize }]);
+        return;
+      }
       close();
-      setCurrent(new File([result], base + '.png', { type: result.type }));
+      setCurrent(cropped);
     } catch {
       if (request.current !== running) return;
       request.current = null;
@@ -157,6 +175,8 @@ export function ImageField({
     }
   };
 
+  const linkedButton = React.useId();
+  const chooserText = current ? strings.imageReplace : strings.imageChoose;
   const previewAlt = alt ?? (file ? file.name : strings.imagePreview);
   return (
     <div
@@ -169,37 +189,50 @@ export function ImageField({
       data-loading={loading || busy ? '' : undefined}
       data-invalid={invalid || Boolean(image && brokenPreview === image) ? '' : undefined}
     >
-      <Dropzone
-        aria-label={props['aria-label'] ?? strings.imageChoose}
-        accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.heic,.avif,.svg"
-        buttonLabel={current ? strings.imageReplace : strings.imageChoose}
-        maxSize={maxSize}
-        disabled={blocked}
-        invalid={invalid}
-        loading={loading}
-        onReject={onReject}
-        onFiles={([next]) => {
-          if (!next) return;
-          if (crop) start(next);
-          else setCurrent(next);
-        }}
-      >
-        {image && brokenPreview !== image ? (
-          <img
-            key={image}
-            data-slot="image-field-preview"
-            src={image}
-            alt={previewAlt}
-            onError={() => setBrokenPreview(image)}
-          />
-        ) : (
-          <span data-slot="image-field-empty">{image ? strings.imageLoadFailed : strings.imageDrop}</span>
+      <BaseField.Root
+        render={() => (
+          <FieldContext value={null}>
+            {field?.labelId && (
+              <span id={linkedButton} data-visually-hidden="">
+                {chooserText}
+              </span>
+            )}
+            <Dropzone
+              aria-label={props['aria-label']}
+              aria-labelledby={field?.labelId ? field.labelId + ' ' + linkedButton : props['aria-labelledby']}
+              aria-describedby={props['aria-describedby'] ?? field?.describedBy}
+              accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.heic,.avif,.svg"
+              buttonLabel={chooserText}
+              maxSize={maxSize}
+              disabled={blocked}
+              invalid={invalid || field?.invalid}
+              loading={loading}
+              onReject={onReject}
+              onFiles={([next]) => {
+                if (!next) return;
+                if (crop) start(next);
+                else setCurrent(next);
+              }}
+            >
+              {image && brokenPreview !== image ? (
+                <img
+                  key={image}
+                  data-slot="image-field-preview"
+                  src={image}
+                  alt={previewAlt}
+                  onError={() => setBrokenPreview(image)}
+                />
+              ) : (
+                <span data-slot="image-field-empty">{image ? strings.imageLoadFailed : strings.imageDrop}</span>
+              )}
+            </Dropzone>
+          </FieldContext>
         )}
-      </Dropzone>
+      />
       {current && (
         <div data-slot="image-field-actions">
           {crop && (
-            <Button size="sm" disabled={blocked || loading} onClick={() => start(current)}>
+            <Button size="sm" disabled={blocked || loading} onClick={(event) => start(current, event.currentTarget)}>
               {strings.imageCrop}
             </Button>
           )}
@@ -214,19 +247,34 @@ export function ImageField({
           />
         </div>
       )}
-      {name &&
-        (file ? (
-          <input key="file" hidden type="file" name={name} ref={submitted} disabled={blocked} />
-        ) : typeof current === 'string' ? (
-          <input key="address" type="hidden" name={name} value={current} disabled={blocked} />
-        ) : null)}
+      {(formName || field || required) && (
+        <BaseField.Control
+          name={formName}
+          value={file?.name ?? (typeof current === 'string' ? current : '')}
+          tabIndex={-1}
+          aria-hidden="true"
+          data-visually-hidden=""
+          required={required ?? field?.required}
+          disabled={blocked}
+          onFocus={() => chooseButton()?.focus()}
+          render={(control) => <input {...control} name={file ? undefined : formName} />}
+        />
+      )}
+      {formName && file && <input hidden type="file" name={formName} ref={submitted} disabled={blocked} />}
       {crop && (
         <Dialog
           title={strings.imageCrop}
           open={Boolean(opening)}
           finalFocus={focusBack}
-          onOpenChange={(open) => {
-            if (!open) close();
+          onOpenChange={(next) => {
+            if (!next) close();
+          }}
+          onOpenChangeComplete={(next) => {
+            if (!next && !opening) {
+              setPending(undefined);
+              setBusy(false);
+              setError('');
+            }
           }}
           footer={<DialogClose>{strings.cancel}</DialogClose>}
         >
@@ -235,7 +283,11 @@ export function ImageField({
               src={cropSource}
               shape={typeof crop === 'object' ? crop.shape : undefined}
               ratio={typeof crop === 'object' ? crop.ratio : undefined}
-              disabled={busy}
+              disabled={busy || !opening}
+              onLoadError={() => {
+                if (opening && typeof opening.source !== 'string')
+                  onReject?.([{ file: opening.source, reason: 'decode', message: strings.imageLoadFailed }]);
+              }}
               onCrop={(rect) => {
                 void apply(rect);
               }}

@@ -27,6 +27,8 @@ export interface DialogProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Runs once the opening or closing transition is complete. */
+  onOpenChangeComplete?: (open: boolean) => void;
   /** `false` keeps it open on a press outside, for a form that would lose input. Escape still closes it. */
   dismissible?: boolean;
   /** Gets the focus. Default: the first control. */
@@ -49,6 +51,7 @@ export function Dialog({
   open,
   defaultOpen,
   onOpenChange,
+  onOpenChangeComplete,
   dismissible = true,
   initialFocus,
   finalFocus,
@@ -61,6 +64,7 @@ export function Dialog({
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange && ((next) => onOpenChange(next))}
+      onOpenChangeComplete={onOpenChangeComplete}
       disablePointerDismissal={!dismissible}
     >
       {trigger ? <BaseDialog.Trigger render={trigger} /> : null}
