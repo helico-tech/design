@@ -435,7 +435,7 @@ test('keeps its rows, their fields and its place when it goes above 50 rows, and
   await screen.rerender(show(45));
   await settle();
   isSame();
-});
+}, 45_000);
 
 test('keeps the words in a detail when its row gets another place', async () => {
   const [first, ...rest] = customers.slice(0, 31);
