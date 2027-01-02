@@ -5,6 +5,7 @@ import {
   ChartSpline,
   Command,
   Contact,
+  FolderOpen,
   LogOut,
   Mail,
   Settings,
@@ -16,7 +17,7 @@ import { addressOf, navigate } from '../../settings';
 
 /** What pages keep in the address. It means nothing on another one. */
 const pageState = (
-  'age box captain columns crossing customer doc due event filter from group home list live message night open ' +
+  'age box captain columns crossing customer doc due event filter folder from group home list live message night open ' +
   'outcome page pane panel q range return season service ship show sort span state status step story tab task to ' +
   'topic type view weather year'
 ).split(' ');
@@ -59,6 +60,9 @@ export function AccountMenu({ app, onCommands }: AccountMenuProps): React.ReactE
       </MenuItem>
       <MenuItem icon={<Mail />} disabled={app === 'mail'} onClick={() => goToApp('mail')}>
         Mail
+      </MenuItem>
+      <MenuItem icon={<FolderOpen />} disabled={app === 'files'} onClick={() => goToApp('files')}>
+        Files
       </MenuItem>
       <MenuItem icon={<SquareCheckBig />} disabled={app === 'todo'} onClick={() => goToApp('todo')}>
         To-do

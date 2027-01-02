@@ -79,6 +79,17 @@ const middle = (element: Element): { x: number; y: number } => {
 };
 
 describe.each(designs)('CollectionGrid in $id', (design) => {
+  test('starts at a remembered item before focus enters the grid', async () => {
+    const onActiveIdChange = vi.fn();
+    await renderIn(design, <Grid defaultActiveId="f5" onActiveIdChange={onActiveIdChange} />);
+    expect(item('File 5').tabIndex).toBe(0);
+    expect(onActiveIdChange).not.toHaveBeenCalled();
+    item('File 5').focus();
+    expect(focused()).toBe('File 5');
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(onActiveIdChange).toHaveBeenLastCalledWith('f4');
+  });
+
   test('is one stop of Tab, and the arrow keys go both ways', async () => {
     await renderIn(
       design,
