@@ -18,16 +18,18 @@ describe.each(designs)('FileButton in $id', (design) => {
     const input = slot('file-button-input') as HTMLInputElement;
     const open = vi.spyOn(input, 'click').mockImplementation(() => {});
     const file = new File(['report'], 'report.txt', { type: 'text/plain' });
-    const selection = new DataTransfer();
-    selection.items.add(file);
     await pressTab();
     await expect.element(screen.getByRole('button', { name: 'Choose' })).toHaveFocus();
-    for (let i = 0; i < 2; i++) {
+    const choose = async (): Promise<void> => {
       await userEvent.keyboard(' ');
       expect(input.files?.length).toBe(0);
+      const selection = new DataTransfer();
+      selection.items.add(file);
       input.files = selection.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
-    }
+    };
+    await choose();
+    await choose();
     expect(onFiles.mock.calls).toEqual([[[file]], [[file]]]);
     await userEvent.keyboard(' ');
     input.dispatchEvent(new Event('cancel', { bubbles: true }));

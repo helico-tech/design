@@ -121,15 +121,16 @@ export function colorText(rgb: Rgb, format: ColorFormat, alpha: boolean, sourceL
   const opacity = hasAlpha ? ' / ' + rounded(a) : '';
   if (format === 'hex')
     return '#' + hexadecimal(r) + hexadecimal(g) + hexadecimal(b) + (hasAlpha ? hexadecimal(a) : '');
-  if (format === 'rgb') return `rgb(${rounded(r * 255)} ${rounded(g * 255)} ${rounded(b * 255)}${opacity})`;
+  const functional = (components: string): string => `${format}(${components}${opacity})`;
+  if (format === 'rgb') return functional(`${rounded(r * 255)} ${rounded(g * 255)} ${rounded(b * 255)}`);
   if (format === 'oklch') {
     const [l, c, h] = sourceLch ?? toLch(rgb);
-    return `oklch(${rounded(l * 100)}% ${rounded(c, 5)} ${rounded(h)}${opacity})`;
+    return functional(`${rounded(l * 100)}% ${rounded(c, 5)} ${rounded(h)}`);
   }
   const [h, s, v] = toHsv(rgb);
   const light = v * (1 - s / 2);
   const saturation = light === 0 || light === 1 ? 0 : (v - light) / Math.min(light, 1 - light);
-  return `hsl(${rounded(h)} ${rounded(saturation * 100)}% ${rounded(light * 100)}%${opacity})`;
+  return functional(`${rounded(h)} ${rounded(saturation * 100)}% ${rounded(light * 100)}%`);
 }
 
 export const black: Rgb = [0, 0, 0, 1];

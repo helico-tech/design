@@ -33,6 +33,15 @@ const rejectLabels = { type: 'fileRejectType', size: 'fileRejectSize', count: 'f
 
 const filesOver = (data: DataTransfer | null): boolean => data?.types.includes('Files') ?? false;
 
+const owns = (event: React.SyntheticEvent): boolean =>
+  event.target instanceof Node && event.currentTarget.contains(event.target) && !event.defaultPrevented;
+
+function putFiles(input: HTMLInputElement, accepted: File[]): void {
+  const data = new DataTransfer();
+  for (const file of accepted) data.items.add(file);
+  input.files = data.files;
+}
+
 function matches(file: File, accept?: string): boolean {
   const pattern = accept
     ?.toLowerCase()
@@ -72,10 +81,14 @@ export function Dropzone({
   const controlSize = useControlSize(size);
   const blocked = useDisabled(disabled);
   const depth = React.useRef(0);
+  const latest = React.useRef<File[]>([]);
   const [target, setTarget] = React.useState(false);
   const [error, setError] = React.useState('');
   const [input, setInput] = React.useState<HTMLInputElement | null>(null);
-  useFormReset(input, () => setError(''));
+  useFormReset(input, () => {
+    latest.current = [];
+    setError('');
+  });
 
   const take = (files: File[]): void => {
     if (blocked || loading || !files.length) return;
@@ -92,11 +105,8 @@ export function Dropzone({
       if (reason) rejected.push({ file, reason, message: strings[rejectLabels[reason]] });
       else accepted.push(file);
     }
-    if (input) {
-      const data = new DataTransfer();
-      for (const file of accepted) data.items.add(file);
-      input.files = data.files;
-    }
+    if (accepted.length) latest.current = accepted;
+    if (input) putFiles(input, latest.current);
     setError(rejected.map(({ file, message }) => file.name + ': ' + message).join(' '));
     if (rejected.length) onReject?.(rejected);
     if (accepted.length) onFiles?.(accepted);
@@ -152,8 +162,6 @@ export function Dropzone({
   }, [scope, blocked, loading, input]);
 
   const isTarget = target && !blocked && !loading;
-  const owns = (event: React.SyntheticEvent): boolean =>
-    event.target instanceof Node && event.currentTarget.contains(event.target) && !event.defaultPrevented;
   return (
     <div
       {...props}
@@ -203,9 +211,7 @@ export function Dropzone({
       >
         {buttonLabel}
       </FileButton>
-      <output data-slot="dropzone-message" hidden={!error}>
-        {error}
-      </output>
+      <output data-slot="dropzone-message">{error}</output>
     </div>
   );
 }

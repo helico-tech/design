@@ -15,9 +15,11 @@ describe.each(designs)('FileIcon in $id', (design) => {
         <FileIcon name="hidden.txt" decorative />
       </>,
     );
-    for (const name of ['Picture', 'Sound', 'Folder', 'Unknown file']) {
-      await expect.element(screen.getByRole('img', { name })).toBeVisible();
-    }
+    await Promise.all(
+      ['Picture', 'Sound', 'Folder', 'Unknown file'].map((name) =>
+        expect.element(screen.getByRole('img', { name })).toBeVisible(),
+      ),
+    );
     await expect.element(screen.getByRole('img', { name: 'Text' })).not.toBeInTheDocument();
   });
 });

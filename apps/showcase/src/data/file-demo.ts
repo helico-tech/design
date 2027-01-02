@@ -4,6 +4,12 @@ const drawing = (path: string): string =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200"><path d="${path}"/></svg>`,
   );
 
+export const paints = [
+  { value: 'rgb(65 124 148)', label: 'Harbour blue' },
+  { value: 'oklch(73% 0.13 68)', label: 'Clay' },
+  { value: 'hsl(165 34% 40%)', label: 'Sea green' },
+] as const;
+
 export const harbourBefore = {
   src: drawing('M0 130h75l30-50h135l30 50h90v50H0z'),
   alt: 'The harbour before the crane was built',

@@ -7,7 +7,9 @@ import { useDisabled } from '../core/disabled-context';
 import { useFormValue } from '../core/use-controlled';
 import { useFormReset } from '../core/use-form-reset';
 import { useHydrated } from '../core/use-hydrated';
+import { useOwnElement } from '../core/use-own-element';
 import { useDesign } from '../design/provider';
+import { Field } from '../field/field';
 import { Slider } from '../slider/slider';
 import { type Swatch, SwatchPicker } from '../swatch-picker/swatch-picker';
 import { TextField } from '../text-field/text-field';
@@ -63,7 +65,8 @@ export function ColorPicker({
     colorText(black, format, alpha),
     onValueChange,
   );
-  const value = formattedColor(stored, format, alpha);
+  const parsedValue = parseColor(stored);
+  const value = colorText(parsedValue?.rgb ?? black, format, alpha, parsedValue?.lch);
   const [element, setElement] = React.useState<HTMLDivElement | null>(null);
   const attach = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -104,17 +107,21 @@ export function ColorPicker({
     setDraft(undefined);
     setPositions(undefined);
     const next = colorText(parsed.rgb, format, alpha, parsed.lch);
-    if (next !== value) setStored(next);
+    if (next !== value || !parsedValue) setStored(next);
   };
   const setHsv = (next: Hsv): void => {
     cancelEye();
     setDraft(undefined);
     const text = colorText(fromHsv(next), format, alpha);
     setPositions({ base: text, hsv: next });
-    if (text !== value) setStored(text);
+    if (text !== value || !parsedValue) setStored(text);
   };
-  const input = draft?.base === value ? draft.text : value;
+  const input = draft?.base === value ? draft.text : parsedValue ? value : stored;
   const wrong = !parseColor(input);
+  const [textElement, setTextElement] = useOwnElement<HTMLElement>(undefined);
+  React.useLayoutEffect(() => {
+    if (textElement instanceof HTMLInputElement) textElement.setCustomValidity(wrong ? strings.colorInvalid : '');
+  }, [textElement, wrong, strings.colorInvalid]);
   const errorId = React.useId();
   const fromPointer = (event: React.PointerEvent<HTMLDivElement>): void => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -171,47 +178,52 @@ export function ColorPicker({
         <span data-slot="color-area-point" />
       </div>
       <div data-slot="color-sliders">
-        <Slider
-          aria-label={strings.colorHue}
-          disabled={blocked}
-          min={0}
-          max={359}
-          unit="°"
-          showValue
-          value={Math.min(359, Math.round(h))}
-          onValueChange={(next) => setHsv([next, s, v, a])}
-        />
-        <Slider
-          aria-label={strings.colorSaturation}
-          disabled={blocked}
-          max={1}
-          format={{ style: 'percent' }}
-          showValue
-          value={Math.round(s * 100) / 100}
-          onValueChange={(next) => setHsv([h, next, v, a])}
-        />
-        <Slider
-          aria-label={strings.colorBrightness}
-          disabled={blocked}
-          max={1}
-          format={{ style: 'percent' }}
-          showValue
-          value={Math.round(v * 100) / 100}
-          onValueChange={(next) => setHsv([h, s, next, a])}
-        />
-        {alpha && (
+        <Field label={strings.colorHue}>
           <Slider
-            aria-label={strings.colorOpacity}
+            disabled={blocked}
+            min={0}
+            max={359}
+            unit="°"
+            showValue
+            value={Math.min(359, Math.round(h))}
+            onValueChange={(next) => setHsv([next, s, v, a])}
+          />
+        </Field>
+        <Field label={strings.colorSaturation}>
+          <Slider
             disabled={blocked}
             max={1}
             format={{ style: 'percent' }}
             showValue
-            value={Math.round(a * 100) / 100}
-            onValueChange={(next) => setHsv([h, s, v, next])}
+            value={Math.round(s * 100) / 100}
+            onValueChange={(next) => setHsv([h, next, v, a])}
           />
+        </Field>
+        <Field label={strings.colorBrightness}>
+          <Slider
+            disabled={blocked}
+            max={1}
+            format={{ style: 'percent' }}
+            showValue
+            value={Math.round(v * 100) / 100}
+            onValueChange={(next) => setHsv([h, s, next, a])}
+          />
+        </Field>
+        {alpha && (
+          <Field label={strings.colorOpacity}>
+            <Slider
+              disabled={blocked}
+              max={1}
+              format={{ style: 'percent' }}
+              showValue
+              value={Math.round(a * 100) / 100}
+              onValueChange={(next) => setHsv([h, s, v, next])}
+            />
+          </Field>
         )}
       </div>
       <TextField
+        ref={setTextElement}
         aria-label={strings.colorValue}
         invalid={wrong}
         aria-describedby={wrong ? errorId : undefined}

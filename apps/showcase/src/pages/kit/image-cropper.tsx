@@ -7,10 +7,14 @@ const nothing = (): void => {};
 export default function ImageCropperKit(): React.ReactElement {
   return (
     <>
-      <Matrix title="Crop frames" rows={['free', 'square', 'circle']} columns={['rest', 'focus', 'dragging']}>
+      <Matrix
+        title="Crop frames"
+        rows={['free', 'square', 'circle']}
+        columns={['rest', 'focus', 'dragging', 'loading']}
+      >
         {(shape, state) => (
           <Specimen width={320}>
-            <ForceLook look={state} slot="crop-frame">
+            <ForceLook look={state} slot="crop-frame image-cropper">
               <ImageCropper
                 shape={shape}
                 src={harbourAfter.src}

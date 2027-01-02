@@ -40,7 +40,7 @@ describe.each(designs)('Carousel in $id', (design) => {
         <CarouselItem>One</CarouselItem>
         <CarouselItem>Two</CarouselItem>
       </Carousel>,
-      { dir: 'rtl' },
+      { direction: 'rtl' },
     );
     slot('carousel-viewport').focus();
     await userEvent.keyboard('{ArrowLeft}');

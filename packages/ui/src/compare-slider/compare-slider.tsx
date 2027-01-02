@@ -49,6 +49,7 @@ export function CompareSlider({
   'aria-label': label,
   'aria-labelledby': labelledBy,
   'data-look': look,
+  style,
   ref,
   ...props
 }: CompareSliderProps): React.ReactElement {
@@ -58,29 +59,38 @@ export function CompareSlider({
   const [shown, setShown, reset] = useFormValue(value, defaultValue, 50, onValueChange);
   const [element, attach] = useOwnElement(ref);
   useFormReset(element, reset);
-  const part = partOf(shown, 0, 100);
-  const layer = useCssVariables<HTMLImageElement>({ '--ui-compare-reveal': part });
+  const percent = Math.round(partOf(shown, 0, 100) * 100);
+  const reveal = useCssVariables<HTMLDivElement>({ '--ui-compare-reveal': percent / 100 }, attach);
   return (
     <BaseSlider.Root
       {...props}
-      ref={attach}
+      {...reveal}
+      style={(state) => ({ ...(typeof style === 'function' ? style(state) : style), ...reveal.style })}
       data-slot="compare-slider"
-      value={part * 100}
+      value={percent}
       disabled={blocked}
       orientation={orientation}
-      onValueChange={(next) => setShown(next as number)}
+      onValueChange={(next) => setShown(next)}
     >
-      <img {...before} data-slot="compare-before" draggable={false} />
-      <img {...after} {...layer} data-slot="compare-after" draggable={false} />
+      <img src={before.src} alt={before.alt} data-slot="compare-before" draggable={false} />
+      <img src={after.src} alt={after.alt} data-slot="compare-after" draggable={false} />
       <BaseSlider.Control data-slot="compare-control">
         <BaseSlider.Track data-slot="compare-track">
           <BaseSlider.Thumb
             data-slot="compare-thumb"
             data-look={look}
+            style={{
+              position: undefined,
+              insetInlineStart: undefined,
+              top: undefined,
+              bottom: undefined,
+              left: undefined,
+              translate: undefined,
+            }}
             aria-label={labelledBy ? undefined : (label ?? strings.compareImages)}
             aria-labelledby={labelledBy}
-            getAriaValueText={(_formatted, percent) =>
-              numberFormatter(locale, { style: 'percent' }).format(percent / 100)
+            getAriaValueText={(_formatted, amount) =>
+              numberFormatter(locale, { style: 'percent' }).format(amount / 100)
             }
           />
         </BaseSlider.Track>

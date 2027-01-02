@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Button, type ButtonProps } from '../button/button';
 import { useDisabled } from '../core/disabled-context';
 import { useFormReset } from '../core/use-form-reset';
+import { useOwnElement } from '../core/use-own-element';
 import { useDesign } from '../design/provider';
 
 export interface FileButtonProps extends Omit<ButtonProps, 'type' | 'name' | 'value'> {
@@ -17,6 +18,11 @@ export interface FileButtonProps extends Omit<ButtonProps, 'type' | 'name' | 'va
   form?: string;
   inputRef?: React.Ref<HTMLInputElement>;
   onFiles?: (files: File[]) => void;
+}
+
+function showChooser(input: HTMLInputElement): void {
+  input.value = '';
+  input.click();
 }
 
 /** Opens the browser's file chooser. It does not read or upload the files. */
@@ -36,27 +42,34 @@ export function FileButton({
 }: FileButtonProps): React.ReactElement {
   const { strings } = useDesign();
   const blocked = useDisabled(disabled);
-  const [input, setInput] = React.useState<HTMLInputElement | null>(null);
-  const previous = React.useRef<FileList | null>(null);
-  const setFileInput = React.useCallback(
-    (node: HTMLInputElement | null) => {
-      setInput(node);
-      if (typeof inputRef === 'function') return inputRef(node);
-      if (inputRef) inputRef.current = node;
-    },
-    [inputRef],
-  );
+  const [input, setFileInput] = useOwnElement(inputRef);
+  const previous = React.useRef<File[] | null>(null);
+  const chosen = React.useEffectEvent((files: File[]) => {
+    if (!blocked && files.length) onFiles?.(files);
+  });
   useFormReset(input, () => {
     previous.current = null;
   });
   React.useEffect(() => {
     if (!input) return;
     const restore = (): void => {
-      if (previous.current) input.files = previous.current;
+      if (previous.current) {
+        const saved = new DataTransfer();
+        for (const file of previous.current) saved.items.add(file);
+        input.files = saved.files;
+      }
       previous.current = null;
     };
+    const change = (): void => {
+      previous.current = null;
+      chosen(Array.from(input.files ?? []));
+    };
     input.addEventListener('cancel', restore);
-    return () => input.removeEventListener('cancel', restore);
+    input.addEventListener('change', change);
+    return () => {
+      input.removeEventListener('cancel', restore);
+      input.removeEventListener('change', change);
+    };
   }, [input]);
   return (
     <span data-slot="file-button">
@@ -68,9 +81,8 @@ export function FileButton({
         onClick={(event) => {
           onClick?.(event);
           if (event.defaultPrevented || !input || blocked || loading) return;
-          previous.current = input.files;
-          input.value = '';
-          input.click();
+          previous.current = Array.from(input.files ?? []);
+          showChooser(input);
         }}
       >
         {children ?? strings.chooseFiles}
@@ -86,11 +98,6 @@ export function FileButton({
         multiple={multiple || folder}
         webkitdirectory={folder || undefined}
         disabled={blocked}
-        onChange={(event) => {
-          previous.current = null;
-          const files = Array.from(event.currentTarget.files ?? []);
-          if (files.length) onFiles?.(files);
-        }}
       />
     </span>
   );

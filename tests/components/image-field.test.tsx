@@ -1,13 +1,13 @@
-import { ImageField } from '@helico-tech/ui';
+import { cropImage, ImageField } from '@helico-tech/ui';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { renderAgainIn, renderIn, slot } from '../support/render';
+import { renderAgainIn, renderIn, settle, slot } from '../support/render';
 import { harbourBefore, harbourAfter } from '../../apps/showcase/src/data/file-demo';
 
 async function imageFile(): Promise<File> {
-  const blob = await (await fetch(harbourBefore.src)).blob();
-  return new File([blob], 'harbour.svg', { type: blob.type });
+  const blob = await cropImage(harbourBefore.src, { x: 0, y: 0, width: 360, height: 200 });
+  return new File([blob], 'harbour.png', { type: blob.type });
 }
 
 function paste(file: File): void {
@@ -40,6 +40,28 @@ describe.each(designs)('ImageField in $id', (design) => {
     }
   });
 
+  test('does not publish an encoded crop after a newer picture has arrived', async () => {
+    const file = await imageFile();
+    let finish!: () => void;
+    const encode = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => {
+      finish = () => callback(file);
+    });
+    try {
+      const changed = vi.fn();
+      const screen = await renderAgainIn(design, <ImageField crop value={harbourBefore.src} onValueChange={changed} />);
+      paste(file);
+      await screen.getByRole('button', { name: 'Apply crop' }).click();
+      await expect.poll(() => encode.mock.calls.length).toBe(1);
+      await screen.rerender(<ImageField crop value={harbourAfter.src} onValueChange={(next) => changed(next)} />);
+      finish();
+      await settle();
+      expect(changed).not.toHaveBeenCalled();
+      await expect.poll(() => (slot('image-field-preview') as HTMLImageElement).src).toBe(harbourAfter.src);
+    } finally {
+      encode.mockRestore();
+    }
+  });
+
   test('commits a crop only on Apply, and drops a pending crop when the owner changes the value', async () => {
     const onValueChange = vi.fn();
     const screen = await renderAgainIn(
@@ -47,16 +69,20 @@ describe.each(designs)('ImageField in $id', (design) => {
       <ImageField crop value={harbourBefore.src} onValueChange={onValueChange} />,
     );
     const file = await imageFile();
+    const replace = screen.getByRole('button', { name: 'Replace picture' });
+    (replace.element() as HTMLElement).focus();
     paste(file);
     const dialog = screen.getByRole('dialog', { name: 'Crop picture' });
     await expect.element(dialog).toBeVisible();
+    (screen.getByRole('button', { name: 'Cancel' }).element() as HTMLElement).focus();
     await userEvent.keyboard('{Escape}');
-    await expect.element(dialog).not.toBeVisible();
+    await expect.poll(() => document.querySelector('[data-slot="dialog"]')).toBeNull();
+    await expect.element(replace).toHaveFocus();
     expect(onValueChange).not.toHaveBeenCalled();
     paste(file);
     await expect.element(dialog).toBeVisible();
     await screen.rerender(<ImageField crop value={harbourAfter.src} onValueChange={onValueChange} />);
-    await expect.element(dialog).not.toBeVisible();
+    await expect.poll(() => document.querySelector('[data-slot="dialog"]')).toBeNull();
     expect(onValueChange).not.toHaveBeenCalled();
 
     paste(file);

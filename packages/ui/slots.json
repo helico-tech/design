@@ -803,7 +803,11 @@
         "color-sliders",
         "color-picker-error"
       ],
-      "axes": {
+      "axes": {},
+      "states": [
+        "dragging"
+      ],
+      "attributes": {
         "format": [
           "hex",
           "rgb",
@@ -811,8 +815,8 @@
           "oklch"
         ]
       },
-      "states": [
-        "dragging"
+      "optional": [
+        "format"
       ]
     },
     {
@@ -1507,7 +1511,10 @@
           "sm",
           "lg",
           "xl"
-        ],
+        ]
+      },
+      "states": [],
+      "attributes": {
         "kind": [
           "unknown",
           "folder",
@@ -1522,7 +1529,9 @@
           "font"
         ]
       },
-      "states": []
+      "optional": [
+        "kind"
+      ]
     },
     {
       "name": "filter-bar",

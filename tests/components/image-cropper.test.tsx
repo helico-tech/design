@@ -1,8 +1,8 @@
 import { cropImage, ImageCropper } from '@helico-tech/ui';
 import { describe, expect, test, vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { server, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { renderIn } from '../support/render';
+import { renderIn, slot } from '../support/render';
 import { harbourBefore } from '../../apps/showcase/src/data/file-demo';
 
 describe.each(designs)('ImageCropper in $id', (design) => {
@@ -17,11 +17,29 @@ describe.each(designs)('ImageCropper in $id', (design) => {
     await userEvent.keyboard('{ArrowRight}');
     await screen.getByRole('button', { name: 'Apply crop' }).click();
     expect(onCrop).toHaveBeenLastCalledWith({ x: 81, y: 0, width: 200, height: 200 });
-    const width = screen.getByRole('spinbutton', { name: 'Crop width' });
+    const width = screen.getByRole('textbox', { name: 'Crop width' });
     await width.fill('100');
     await userEvent.keyboard('{Tab}');
     await screen.getByRole('button', { name: 'Apply crop' }).click();
     expect(onCrop).toHaveBeenLastCalledWith({ x: 81, y: 0, width: 100, height: 100 });
+  });
+
+  test('drags the frame by the corresponding number of source pixels', async () => {
+    const onCrop = vi.fn();
+    const screen = await renderIn(
+      design,
+      <div style={{ width: 360 }}>
+        <ImageCropper src={harbourBefore.src} zoom={2} onCrop={onCrop} />
+      </div>,
+    );
+    await expect.element(screen.getByRole('group', { name: 'Move crop frame' })).toBeVisible();
+    const frame = slot('crop-frame').getBoundingClientRect();
+    await server.commands.pointer('move', frame.left + 20, frame.top + 20);
+    await server.commands.pointer('down');
+    await server.commands.pointer('move', frame.left + 40, frame.top + 20);
+    await server.commands.pointer('up');
+    await screen.getByRole('button', { name: 'Apply crop' }).click();
+    expect(onCrop).toHaveBeenLastCalledWith({ x: 110, y: 50, width: 180, height: 100 });
   });
 
   test('exports the requested dimensions as an image blob', async () => {

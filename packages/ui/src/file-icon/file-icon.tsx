@@ -4,7 +4,7 @@ import type * as React from 'react';
 import { useDesign } from '../design/provider';
 import type { fileIconSpec } from './file-icon.spec';
 
-export type FileKind = (typeof fileIconSpec.axes.kind)[number];
+export type FileKind = (typeof fileIconSpec.attributes.kind)[number];
 
 export interface FileIconProps extends Omit<React.ComponentProps<'span'>, 'children'> {
   name?: string;

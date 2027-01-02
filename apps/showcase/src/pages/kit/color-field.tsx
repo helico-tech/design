@@ -1,8 +1,7 @@
 import { ColorField, Field } from '@helico-tech/ui';
+import { paints as swatches } from '../../data/file-demo';
 import { lookOf, Matrix, Panel, Specimen } from '../../kit/matrix';
 import { Scene } from '../../kit/scene';
-
-const swatches = [{ value: 'hsl(165 34% 40%)', label: 'Sea glass' }];
 
 export default function ColorFieldKit(): React.ReactElement {
   return (
@@ -17,7 +16,7 @@ export default function ColorFieldKit(): React.ReactElement {
             <ColorField
               aria-label="Paint"
               appearance={appearance}
-              defaultValue={state === 'invalid' ? 'sea-glass' : state === 'empty' ? '' : swatches[0]!.value}
+              defaultValue={state === 'invalid' ? 'not a colour' : state === 'empty' ? '' : swatches[0].value}
               data-look={lookOf(state)}
               disabled={state === 'disabled'}
               readOnly={state === 'read-only'}
@@ -28,7 +27,7 @@ export default function ColorFieldKit(): React.ReactElement {
       <Matrix title="Sizes" rows={['md', 'xs', 'sm', 'lg']} columns={['one']}>
         {(size) => (
           <Specimen width={200}>
-            <ColorField aria-label="Paint" size={size} defaultValue={swatches[0]!.value} />
+            <ColorField aria-label="Paint" size={size} defaultValue={swatches[0].value} />
           </Specimen>
         )}
       </Matrix>
@@ -42,7 +41,7 @@ export default function ColorFieldKit(): React.ReactElement {
 export const scenes = {
   picker: () => (
     <Field label="Paint">
-      <ColorField defaultOpen defaultValue={swatches[0]!.value} swatches={swatches} alpha />
+      <ColorField defaultOpen defaultValue={swatches[0].value} swatches={swatches} alpha />
     </Field>
   ),
 };

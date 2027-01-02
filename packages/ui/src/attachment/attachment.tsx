@@ -41,6 +41,27 @@ export function AttachmentGroup(props: React.ComponentProps<'div'>): React.React
   return <div {...props} data-slot="attachment-group" />;
 }
 
+function RetryAttachment({
+  label,
+  children,
+  onClick,
+  instead,
+}: {
+  label: string;
+  children: string;
+  onClick: () => void;
+  instead: () => HTMLElement | null;
+}): React.ReactElement {
+  const part = useFocusAfterRemoval<HTMLSpanElement>(undefined, instead);
+  return (
+    <span ref={part} data-slot="attachment-retry">
+      <Button size="sm" onClick={onClick} aria-label={label}>
+        {children}
+      </Button>
+    </span>
+  );
+}
+
 export function Attachment({
   name,
   size,
@@ -60,10 +81,6 @@ export function Attachment({
   const { strings } = useDesign();
   const locale = useLocale();
   const part = useFocusAfterRemoval(ref);
-  const retry = useFocusAfterRemoval<HTMLSpanElement>(
-    undefined,
-    () => part.current?.querySelector('[data-slot="attachment-remove"] button') ?? part.current,
-  );
   const dot = name.lastIndexOf('.');
   const extension = dot > 0 ? name.slice(dot) : '';
   const running = status === 'uploading' || status === 'processing';
@@ -107,11 +124,13 @@ export function Attachment({
       {(onRemove || (status === 'failed' && onRetry)) && (
         <div data-slot="attachment-actions">
           {status === 'failed' && onRetry && (
-            <span ref={retry} data-slot="attachment-retry">
-              <Button size="sm" onClick={onRetry} aria-label={fill(strings.attachmentRetry, { name })}>
-                {strings.retry}
-              </Button>
-            </span>
+            <RetryAttachment
+              onClick={onRetry}
+              label={fill(strings.attachmentRetry, { name })}
+              instead={() => part.current?.querySelector('[data-slot="attachment-remove"] button') ?? part.current}
+            >
+              {strings.retry}
+            </RetryAttachment>
           )}
           {onRemove && (
             <span data-slot="attachment-remove">

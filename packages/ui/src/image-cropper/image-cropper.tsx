@@ -1,5 +1,7 @@
 'use client';
 
+/* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions -- Move and resize are two-dimensional keyboard controls without a native equivalent. */
+
 import * as React from 'react';
 import { Button } from '../button/button';
 import { useCssVariables } from '../core/use-css-variables';
@@ -65,6 +67,7 @@ function Cropper({
   const { strings } = useDesign();
   const blocked = useDisabled(disabled);
   const ratio = shape !== 'free' ? 1 : ownRatio && Number.isFinite(ownRatio) && ownRatio > 0 ? ownRatio : undefined;
+  const initialZoom = Number.isFinite(zoom) ? limited(zoom, 1, 8) : 1;
   const [dimensions, setDimensions] = React.useState<Pixels>();
   const [selection, setSelection] = React.useState<CropRect>();
   const [failed, setFailed] = React.useState(false);
@@ -76,10 +79,10 @@ function Cropper({
     dimensions && full
       ? fit(
           selection ?? {
-            x: (dimensions.width - full.width / zoom) / 2,
-            y: (dimensions.height - full.height / zoom) / 2,
-            width: full.width / zoom,
-            height: full.height / zoom,
+            x: (dimensions.width - full.width / initialZoom) / 2,
+            y: (dimensions.height - full.height / initialZoom) / 2,
+            width: full.width / initialZoom,
+            height: full.height / initialZoom,
           },
           dimensions,
           ratio,

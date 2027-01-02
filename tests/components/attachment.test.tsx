@@ -3,11 +3,14 @@ import * as React from 'react';
 import { describe, expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { pressTab, renderIn, slot } from '../support/render';
+import { pressTab, renderAgainIn, renderIn, slot } from '../support/render';
 
 describe.each(designs)('Attachment in $id', (design) => {
   test('keeps the extension and announces progress in steps', async () => {
-    const screen = await renderIn(design, <Attachment name="ferry photograph.png" status="uploading" progress={24} />);
+    const screen = await renderAgainIn(
+      design,
+      <Attachment name="ferry photograph.png" status="uploading" progress={24} />,
+    );
     expect(slot('attachment-name').textContent).toBe('ferry photograph.png');
     expect(slot('attachment-extension').textContent).toBe('.png');
     const before = slot('attachment-announcement').textContent;

@@ -142,7 +142,9 @@ export function ImageField({
     setBusy(true);
     setError('');
     try {
-      const result = await cropImage(cropSource, rect, { shape: typeof crop === 'object' ? crop.shape : undefined });
+      const result = await cropImage(opening.source, rect, {
+        shape: typeof crop === 'object' ? crop.shape : undefined,
+      });
       if (request.current !== running) return;
       const base = (typeof opening.source === 'string' ? 'picture' : opening.source.name).replace(/\.[^.]*$/, '');
       close();
@@ -214,9 +216,9 @@ export function ImageField({
       )}
       {name &&
         (file ? (
-          <input hidden type="file" name={name} ref={submitted} disabled={blocked} />
-        ) : current ? (
-          <input type="hidden" name={name} value={current} disabled={blocked} />
+          <input key="file" hidden type="file" name={name} ref={submitted} disabled={blocked} />
+        ) : typeof current === 'string' ? (
+          <input key="address" type="hidden" name={name} value={current} disabled={blocked} />
         ) : null)}
       {crop && (
         <Dialog
@@ -239,7 +241,7 @@ export function ImageField({
               }}
             />
           )}
-          {(busy || error) && <output data-slot="image-field-message">{error || strings.loading}</output>}
+          <output data-slot="image-field-message">{error || (busy ? strings.loading : '')}</output>
         </Dialog>
       )}
     </div>

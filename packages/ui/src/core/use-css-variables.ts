@@ -6,8 +6,10 @@ import * as React from 'react';
  */
 export function useCssVariables<Part extends HTMLElement>(
   values: Readonly<Record<`--ui-${string}`, number | string | null>>,
+  ownRef?: React.Ref<Part>,
 ): { ref: React.RefObject<Part | null>; style: React.CSSProperties } {
   const ref = React.useRef<Part>(null);
+  React.useImperativeHandle(ownRef, () => ref.current!, []);
   const style = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== null));
   React.useLayoutEffect(() => {
     for (const [name, value] of Object.entries(style)) ref.current?.style.setProperty(name, String(value));

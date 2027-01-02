@@ -1,5 +1,7 @@
 'use client';
 
+/* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- Labelled slide groups and a keyboard-scrollable viewport. */
+
 import * as React from 'react';
 import { Button } from '../button/button';
 import { useCssVariables } from '../core/use-css-variables';
@@ -11,7 +13,7 @@ import { useDesign } from '../design/provider';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
 
-export interface CarouselProps extends Omit<React.ComponentProps<'div'>, 'aria-label'> {
+export interface CarouselProps extends Omit<React.ComponentProps<'section'>, 'aria-label'> {
   label: string;
   /** How many whole slides fit. A vertical carousel needs a block size on the viewport. */
   itemsPerView?: number;
@@ -39,6 +41,8 @@ export function Carousel({
   orientation = 'horizontal',
   disabled,
   children,
+  ref,
+  style,
   ...props
 }: CarouselProps): React.ReactElement {
   const { strings } = useDesign();
@@ -111,14 +115,15 @@ export function Carousel({
     );
   };
 
-  const sizing = useCssVariables<HTMLDivElement>({ '--ui-carousel-per-view': perView });
+  const sizing = useCssVariables<HTMLElement>({ '--ui-carousel-per-view': perView }, ref);
   const number = numberFormatter(locale);
-  const atLabel = (index: number): string =>
-    fill(strings.carouselSlide, { index: number.format(index + 1), total: number.format(items.length) });
+  const atLabel = (slide: number): string =>
+    fill(strings.carouselSlide, { index: number.format(slide + 1), total: number.format(items.length) });
   return (
-    <div
+    <section
       {...props}
-      role="region"
+      {...sizing}
+      style={{ ...style, ...sizing.style }}
       aria-label={label}
       aria-roledescription={strings.carouselRole}
       data-slot="carousel"
@@ -166,11 +171,7 @@ export function Carousel({
         </div>
       )}
       <div
-        {...sizing}
-        ref={(node) => {
-          sizing.ref.current = node;
-          setViewport(node);
-        }}
+        ref={setViewport}
         data-slot="carousel-viewport"
         role="group"
         aria-label={strings.carouselSlides}
@@ -198,6 +199,6 @@ export function Carousel({
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

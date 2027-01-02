@@ -14,7 +14,11 @@ export default function ImageFieldKit(): React.ReactElement {
       >
         {(shape, state) => (
           <Specimen width={240}>
-            <ForceLook look={state} slot={state === 'target' ? 'dropzone' : 'button'} only={0}>
+            <ForceLook
+              look={state === 'target' ? 'inside' : state}
+              slot={state === 'target' ? 'dropzone' : 'button'}
+              only={0}
+            >
               <ImageField
                 shape={shape}
                 alt={harbourBefore.alt}

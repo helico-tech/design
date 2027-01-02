@@ -77,7 +77,7 @@ export function ColorField({
     '--ui-swatch-color': color ? colorText(color.rgb, 'oklch', alpha, color.lch) : null,
   });
   React.useLayoutEffect(() => {
-    input?.setCustomValidity(wrong ? strings.colorInvalid : '');
+    if (input instanceof HTMLInputElement) input.setCustomValidity(wrong ? strings.colorInvalid : '');
   }, [input, wrong, strings.colorInvalid]);
   const nextColor = (next: string): void => {
     setDraft(undefined);

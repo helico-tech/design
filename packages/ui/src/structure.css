@@ -55,10 +55,6 @@
     display: none;
   }
 
-  /*
-   * For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. A path without room
-   * still says which page is open.
-   */
   [data-slot='crop-stage'] {
     position: relative;
     touch-action: none;
@@ -160,8 +156,19 @@
     block-size: 100%;
   }
 
+  [data-slot='compare-thumb'] {
+    position: absolute;
+  }
+
   [data-slot='compare-slider'][data-orientation='horizontal'] [data-slot='compare-thumb'] {
+    inset-inline-start: calc(100% * var(--ui-compare-reveal, 0.5));
+    top: 50%;
+    translate: -50% -50%;
     inline-size: 24px;
+
+    &:dir(rtl) {
+      translate: 50% -50%;
+    }
 
     @media (pointer: coarse) {
       inline-size: 44px;
@@ -169,6 +176,9 @@
   }
 
   [data-slot='compare-slider'][data-orientation='vertical'] [data-slot='compare-thumb'] {
+    bottom: calc(100% * var(--ui-compare-reveal, 0.5));
+    left: 50%;
+    translate: -50% 50%;
     block-size: 24px;
 
     @media (pointer: coarse) {
@@ -245,6 +255,11 @@
     }
   }
 
+  /*
+   * For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. A path without room
+   * still says which page is open.
+   */
+  [data-slot='compare-thumb'] > input[type='range'],
   [data-visually-hidden],
   [data-slot='breadcrumbs'][data-collapsed] [data-slot='breadcrumbs-item'][data-selected]:not([data-kept]) {
     position: absolute;
