@@ -3,6 +3,7 @@ import '../../apps/showcase/src/fonts.css';
 import '@helico-tech/ui/structure.css';
 import { afterEach, expect, vi } from 'vitest';
 import { commands, page } from 'vitest/browser';
+import { cleanup } from 'vitest-browser-react';
 import type { EmulatedMedia } from './commands';
 import { undressed, wearAll } from './designs';
 
@@ -49,6 +50,8 @@ afterEach(async () => {
   // Left on a button, it would open the tooltip of the next test.
   await commands.movePointerAway();
   const bare = undressed();
+  // First, or a browser gives a whole table the looks of six designs that nobody sees.
+  await cleanup();
   wearAll();
   expect(bare, 'designs in the page without their styles: see wearOnly').toEqual([]);
   expect(takeConsoleMessages()).toEqual([]);

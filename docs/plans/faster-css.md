@@ -44,8 +44,8 @@ slot. No rule stood out. What the build writes did cost more than it had to, and
 
 |          | Before the round | After it | With plain rules in one fence | With `.ui-x` too |
 | -------- | ---------------- | -------- | ----------------------------- | ---------------- |
-| WebKit   | 765 ms           | 918 ms   | 753 ms                        | 140 ms           |
-| Chromium | 776 ms           | 900 ms   | 488 ms                        | 160 ms           |
+| WebKit   | 735 ms           | 863 ms   | 707 ms                        | 126 ms           |
+| Chromium | 490 ms           | 562 ms   | 306 ms                        | 101 ms           |
 
 In WebKit that pays for one round. The next ones add their 15% again, and only a class or another name for each part ends
 that. So decide on this before the rounds after the next one, and not when a page feels slow.
