@@ -2,6 +2,11 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The second date, when it stands below the first: a part of 16 px high is 24 px from the one below it. */
+    [data-slot='date-range-picker-fields'] {
+      row-gap: 8px;
+    }
+
     [data-slot='date-range-picker-separator'] {
       padding-inline: 4px;
       color: var(--ui-color-text-secondary);

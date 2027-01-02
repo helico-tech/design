@@ -28,16 +28,22 @@ export function useEarlyKeys<List extends HTMLElement>(): {
     /** People went on to something else, for instance after a drag that began on the button: the keys are for that. */
     const isElsewhere = (): boolean => {
       const now = document.activeElement;
-      return now !== before && now !== document.body && !button?.contains(now);
+      return now !== before && now !== document.body && !button?.contains(now) && !hasFocus(list.current);
+    };
+    /** What waits was for the list, also when something else has the focus by now. The next key is for that. */
+    const letGo = (): void => {
+      for (const key of waiting.splice(0)) send(key, sent, list.current ?? undefined);
+      stop.current?.();
     };
 
     const hold = (event: KeyboardEvent): void => {
-      if (sent.has(event) || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.key === 'Tab')
-        return;
-      if (waiting.length === 0 && (hasFocus(list.current) || isElsewhere())) {
-        stop.current?.();
+      if (sent.has(event) || event.isComposing || event.key === 'Tab') return;
+      const isShortcut = event.ctrlKey || event.metaKey || event.altKey;
+      if (isElsewhere() || (isShortcut && waiting.length > 0) || (waiting.length === 0 && hasFocus(list.current))) {
+        letGo();
         return;
       }
+      if (isShortcut) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       waiting.push(event);
@@ -73,8 +79,11 @@ export function useEarlyKeys<List extends HTMLElement>(): {
 export const isOpeningPress = ({ button, currentTarget }: React.MouseEvent): boolean =>
   button === 0 && currentTarget.ariaExpanded !== 'true' && !currentTarget.matches(':disabled, [aria-disabled="true"]');
 
-function send({ key, code, shiftKey, repeat }: KeyboardEvent, sent: WeakSet<Event>): void {
-  const target = document.activeElement ?? document.body;
+function send(
+  { key, code, shiftKey, repeat }: KeyboardEvent,
+  sent: WeakSet<Event>,
+  target: Element = document.activeElement ?? document.body,
+): void {
   const event = new KeyboardEvent('keydown', { key, code, shiftKey, repeat, bubbles: true, cancelable: true });
   sent.add(event);
   // The browser does not press a link or a button for an event of a script.

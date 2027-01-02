@@ -2,6 +2,10 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='date-range-picker-fields'] {
+      row-gap: var(--cw-half);
+    }
+
     [data-slot='date-range-picker-separator'] {
       padding-inline: var(--cw-cell);
       color: var(--ui-color-text-secondary);
