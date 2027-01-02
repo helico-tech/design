@@ -2,7 +2,36 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* As high as the lines it stands beside: one, one and a half, or two. */
     [data-slot='file-icon'] {
+      --_size: 20px;
+
+      display: inline-flex;
+      flex: none;
+      color: var(--ui-color-text-secondary);
+      inline-size: var(--_size);
+      block-size: var(--_size);
+
+      &[data-size='xs'] {
+        --_size: 12px;
+      }
+
+      &[data-size='sm'] {
+        --_size: 16px;
+      }
+
+      &[data-size='lg'] {
+        --_size: 30px;
+      }
+
+      &[data-size='xl'] {
+        --_size: 40px;
+      }
+
+      /* What holds other things stands out between them. */
+      &[data-kind='folder'] {
+        color: var(--ui-color-accent-text);
+      }
     }
   }
 }
