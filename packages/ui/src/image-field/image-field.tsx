@@ -4,6 +4,7 @@ import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
 import { Button } from '../button/button';
 import { useDisabled } from '../core/disabled-context';
+import { FieldMessage } from '../core/field-message/field-message';
 import { useFocusAfterRemoval } from '../core/focus';
 import { fill } from '../core/locale';
 import { useFormValue } from '../core/use-controlled';
@@ -177,8 +178,51 @@ export function ImageField({
   };
 
   const linkedButton = React.useId();
+  const messageId = React.useId();
   const chooserText = current ? strings.imageReplace : strings.imageChoose;
   const previewAlt = alt ?? (file ? file.name : strings.imagePreview);
+  const drawDropzone = (isInvalid: boolean): React.ReactElement => (
+    <BaseField.Root
+      render={() => (
+        <FieldContext value={null}>
+          {field?.labelId && (
+            <span id={linkedButton} data-visually-hidden="">
+              {chooserText}
+            </span>
+          )}
+          <Dropzone
+            aria-label={props['aria-label']}
+            aria-labelledby={field?.labelId ? field.labelId + ' ' + linkedButton : props['aria-labelledby']}
+            aria-describedby={props['aria-describedby'] ?? field?.describedBy}
+            accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.heic,.avif,.svg"
+            buttonLabel={chooserText}
+            maxSize={maxSize}
+            disabled={blocked}
+            invalid={invalid || isInvalid}
+            loading={loading}
+            onReject={onReject}
+            onFiles={([next]) => {
+              if (!next) return;
+              if (crop) start(next);
+              else setCurrent(next);
+            }}
+          >
+            {image && brokenPreview !== image ? (
+              <img
+                key={image}
+                data-slot="image-field-preview"
+                src={image}
+                alt={previewAlt}
+                onError={() => setBrokenPreview(image)}
+              />
+            ) : (
+              <span data-slot="image-field-empty">{image ? strings.imageLoadFailed : strings.imageDrop}</span>
+            )}
+          </Dropzone>
+        </FieldContext>
+      )}
+    />
+  );
   return (
     <div
       {...props}
@@ -190,46 +234,11 @@ export function ImageField({
       data-loading={loading || busy ? '' : undefined}
       data-invalid={invalid || Boolean(image && brokenPreview === image) ? '' : undefined}
     >
-      <BaseField.Root
-        render={() => (
-          <FieldContext value={null}>
-            {field?.labelId && (
-              <span id={linkedButton} data-visually-hidden="">
-                {chooserText}
-              </span>
-            )}
-            <Dropzone
-              aria-label={props['aria-label']}
-              aria-labelledby={field?.labelId ? field.labelId + ' ' + linkedButton : props['aria-labelledby']}
-              aria-describedby={props['aria-describedby'] ?? field?.describedBy}
-              accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.heic,.avif,.svg"
-              buttonLabel={chooserText}
-              maxSize={maxSize}
-              disabled={blocked}
-              invalid={invalid || field?.invalid}
-              loading={loading}
-              onReject={onReject}
-              onFiles={([next]) => {
-                if (!next) return;
-                if (crop) start(next);
-                else setCurrent(next);
-              }}
-            >
-              {image && brokenPreview !== image ? (
-                <img
-                  key={image}
-                  data-slot="image-field-preview"
-                  src={image}
-                  alt={previewAlt}
-                  onError={() => setBrokenPreview(image)}
-                />
-              ) : (
-                <span data-slot="image-field-empty">{image ? strings.imageLoadFailed : strings.imageDrop}</span>
-              )}
-            </Dropzone>
-          </FieldContext>
-        )}
-      />
+      {field ? (
+        <BaseField.Validity>{({ validity }) => drawDropzone(validity.valid === false)}</BaseField.Validity>
+      ) : (
+        drawDropzone(false)
+      )}
       {current && (
         <div data-slot="image-field-actions">
           {crop && (
@@ -294,7 +303,8 @@ export function ImageField({
               }}
             />
           )}
-          <output data-slot="image-field-message">{error || (busy ? strings.loading : '')}</output>
+          <output data-slot="image-field-message">{busy ? strings.loading : ''}</output>
+          <FieldMessage id={messageId} text={error} obstacle={error} />
         </Dialog>
       )}
     </div>

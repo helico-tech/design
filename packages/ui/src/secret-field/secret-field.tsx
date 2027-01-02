@@ -12,6 +12,7 @@ import { useDescribedBy } from '../field-frame/input-group-context';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
 import { InputGroup, InputGroupAddon } from '../input-group/input-group';
+import type { textFieldSpec } from '../text-field/text-field.spec';
 
 export interface SecretFieldProps
   extends
@@ -157,7 +158,7 @@ export function SecretField({
               if (typeof ref === 'function') return ref(element);
               if (ref) ref.current = element;
             }}
-            data-slot="text-field-input"
+            data-slot={'text-field-input' satisfies (typeof textFieldSpec.slots)[number]}
             readOnly
             disabled={blocked}
             aria-describedby={describedBy}

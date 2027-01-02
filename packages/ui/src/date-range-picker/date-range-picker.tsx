@@ -7,7 +7,8 @@ import * as React from 'react';
 import { Calendar } from '../calendar/calendar';
 import { type DateRange, type DisabledDates } from '../core/day';
 import { useDisabled } from '../core/disabled-context';
-import { FieldMessage, FieldValue } from '../core/field-value';
+import { FieldMessage } from '../core/field-message/field-message';
+import { FieldValue } from '../core/field-value';
 import { useControlled, useFormValue } from '../core/use-controlled';
 import { useDraft } from '../core/use-draft';
 import { useFormReset } from '../core/use-form-reset';
@@ -205,7 +206,8 @@ export function DateRangePicker({
       }}
     >
       <FieldValue
-        value={value ?? ''}
+        // A value of the app that cannot be never goes out.
+        value={value !== null && from.sent && to.sent && !isTurned ? value : ''}
         name={name}
         required={required}
         disabled={disabled}
@@ -218,12 +220,12 @@ export function DateRangePicker({
         }}
         inputRef={setInput}
       >
-        {(group) => (
+        {(group, hiddenInput) => (
           <InputGroup size={size} appearance={appearance} className={className} style={style}>
             <FieldFrame
               kind="text"
               input={fields?.querySelector('input') ?? null}
-              invalid={isWrong}
+              invalid={isWrong || group.invalid}
               disabled={disabled}
               readOnly={readOnly}
               data-look={look}
@@ -270,6 +272,11 @@ export function DateRangePicker({
                   return {
                     label: preset.label,
                     isOn: own !== null && textOf(own) === value,
+                    problem: own
+                      ? from.problemWith(own.from) ||
+                        to.problemWith(own.to) ||
+                        (own.from > own.to ? strings.dateOrder : '')
+                      : undefined,
                     onPress: () => own && choose(own),
                   };
                 })}
@@ -293,6 +300,7 @@ export function DateRangePicker({
                 />
               </DateLayer>
             </InputGroupAddon>
+            {hiddenInput}
           </InputGroup>
         )}
       </FieldValue>

@@ -13,12 +13,24 @@ const shown = (): string =>
     .map(({ value }) => value || '_')
     .join(' ');
 const place = (): number => parts().indexOf(document.activeElement as HTMLInputElement);
-const message = (): string => slots('date-field-message')[0]?.textContent ?? '';
+const message = (): string => slots('field-message')[0]?.textContent ?? '';
 const day = (text: string): HTMLElement => slots('calendar-day').find(({ textContent }) => textContent === text)!;
 const isOpen = (): boolean =>
   document.querySelector(':is([data-slot="popover"], [data-slot="drawer"])[data-open]') !== null;
 
 describe.each(designs)('DateRangePicker in $id', (design) => {
+  test('shows an error from its Field on the joined frame', async () => {
+    const screen = await renderIn(
+      design,
+      <Field label="Stay" error="Choose a different stay.">
+        <DateRangePicker defaultValue={{ from: '2026-03-29', to: '2026-04-05' }} now={now} />
+      </Field>,
+      british,
+    );
+    await expect.element(screen.getByText('Choose a different stay.')).toBeVisible();
+    expect(slots('field-frame')[0]!.hasAttribute('data-invalid')).toBe(true);
+  });
+
   test('goes from the first day to the last one while people type', async () => {
     const onValueChange = vi.fn();
     const screen = await renderIn(
@@ -142,5 +154,38 @@ describe.each(designs)('DateRangePicker in $id', (design) => {
     await expect.element(screen.getByRole('dialog', { name: 'Choose a period' })).toBeVisible();
     expect(slots('calendar-grid')).toHaveLength(1);
     expect(slots('calendar-grid')[0]!.getBoundingClientRect().right).toBeLessThanOrEqual(320);
+  });
+
+  test('a quick choice outside the limits is off and says why, and a range that cannot be does not go out', async () => {
+    const onValueChange = vi.fn();
+    const screen = await renderIn(
+      design,
+      <form>
+        <DateRangePicker
+          aria-label="Stay"
+          name="stay"
+          now="2026-03-29T09:41"
+          max="2026-03-29"
+          value={{ from: '2026-02-31', to: '2026-03-02' }}
+          onValueChange={onValueChange}
+          presets={[
+            { label: 'April', value: { from: '2026-04-01', to: '2026-04-30' } },
+            { label: 'March', value: { from: '2026-03-01', to: '2026-03-29' } },
+          ]}
+        />
+      </form>,
+      { locale: 'en-GB' },
+    );
+    expect(document.querySelector('form')!.checkValidity()).toBe(false);
+    expect(new FormData(document.querySelector('form')!).get('stay')).toBe('');
+    await screen.getByRole('button', { name: 'Choose a period' }).click();
+    const april = screen.getByRole('button', { name: 'April' });
+    await expect.element(april).toBeDisabled();
+    await expect.element(april).toHaveAccessibleDescription('Choose 29 Mar 2026 or earlier');
+    (april.element() as HTMLElement).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onValueChange).not.toHaveBeenCalled();
+    await screen.getByRole('button', { name: 'March', exact: true }).click();
+    expect(onValueChange.mock.calls).toEqual([[{ from: '2026-03-01', to: '2026-03-29' }]]);
   });
 });

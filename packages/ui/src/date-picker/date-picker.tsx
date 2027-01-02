@@ -98,6 +98,8 @@ interface PickerLayerProps extends Pick<
 }
 
 const none: readonly never[] = [];
+const timeOn = (limit: string | undefined, day: string | null): string | undefined =>
+  limit?.includes('T') && limit.slice(0, 10) === day ? limit.slice(11, 16) : undefined;
 const isClock = (part: DatePart): boolean => part === 'hour' || part === 'minute' || part === 'period';
 
 function PickerLayer({
@@ -139,6 +141,7 @@ function PickerLayer({
         return {
           label,
           isOn: own !== null && own === state.value,
+          problem: own === null ? undefined : state.problemWith(own),
           onPress: () => {
             if (own === null) return;
             state.setParts(partsOfText(own, granularity, is12));
@@ -169,6 +172,9 @@ function PickerLayer({
           <TimeField
             value={textOf(pick(true), 'time')}
             step={step}
+            // On the day of a limit its time is the limit, and the time itself says what is wrong.
+            min={timeOn(min, day)}
+            max={timeOn(max, day)}
             date={day ?? undefined}
             timeZone={timeZone}
             now={now}

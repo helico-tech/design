@@ -1,7 +1,5 @@
 import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
-import { FieldContext } from '../field/field-context';
-import { Icon } from '../icons/icon';
 
 /** What the group around the parts of a control gets from the `Field` around it. */
 export interface FieldGroup {
@@ -25,7 +23,8 @@ export interface FieldValueProps {
   focus: () => void;
   /** For a control that listens to the reset of its form. */
   inputRef?: React.Ref<HTMLInputElement>;
-  children: (group: FieldGroup) => React.ReactNode;
+  /** Put the hidden input inside the positioned root of the control. */
+  children: (group: FieldGroup, input: React.ReactNode) => React.ReactElement;
 }
 
 /**
@@ -66,7 +65,14 @@ export function FieldValue({
           if (type === 'focus') onFocus?.(event);
           else onBlur?.(event);
         };
-        return (
+        return children(
+          {
+            labelledBy,
+            describedBy,
+            invalid: invalid === true || invalid === 'true',
+            onFocus: () => tell('focus'),
+            onBlur: () => tell('blur'),
+          },
           <>
             <input
               {...props}
@@ -82,14 +88,7 @@ export function FieldValue({
               onFocus={focus}
             />
             <Obstacle input={input} message={obstacle} />
-            {children({
-              labelledBy,
-              describedBy,
-              invalid: invalid === true || invalid === 'true',
-              onFocus: () => tell('focus'),
-              onBlur: () => tell('blur'),
-            })}
-          </>
+          </>,
         );
       }}
     />
@@ -100,35 +99,4 @@ export function FieldValue({
 function Obstacle({ input, message }: { input: HTMLInputElement | null; message: string }): React.ReactElement | null {
   React.useLayoutEffect(() => input?.setCustomValidity(message), [input, message]);
   return null;
-}
-
-/**
- * What is wrong, below the control. After a submit the `Field` says the same at the place of its errors, and then this one
- * is only there for people who hear the page.
- */
-export function FieldMessage({
-  id,
-  text,
-  obstacle,
-}: {
-  id: string;
-  text: string;
-  obstacle: string;
-}): React.ReactElement {
-  const field = React.useContext(FieldContext);
-  const draw = (isSaidAlready: boolean): React.ReactElement => (
-    <div id={id} data-slot="date-field-message" data-visually-hidden={isSaidAlready ? '' : undefined}>
-      <Icon name="danger" />
-      <span>{text}</span>
-    </div>
-  );
-  return (
-    <div aria-live="polite">
-      {text === '' ? null : field ? (
-        <BaseField.Validity>{({ error }) => draw(error !== '' && error === obstacle)}</BaseField.Validity>
-      ) : (
-        draw(false)
-      )}
-    </div>
-  );
 }

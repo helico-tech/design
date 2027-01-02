@@ -44,17 +44,33 @@ function Slide({
   return <div {...props} ref={part} data-slot="carousel-slide" />;
 }
 
+function slideAxis(viewport: HTMLDivElement, vertical: boolean) {
+  const frame = viewport.getBoundingClientRect();
+  const style = getComputedStyle(viewport);
+  const from = vertical ? style.paddingTop : style.paddingLeft;
+  const to = vertical ? style.paddingBottom : style.paddingRight;
+  const edge = vertical ? frame.top + viewport.clientTop : frame.left + viewport.clientLeft;
+  const min = edge + (parseFloat(from) || 0);
+  const max = edge + (vertical ? viewport.clientHeight : viewport.clientWidth) - (parseFloat(to) || 0);
+  const rtl = !vertical && style.direction === 'rtl';
+  const distance = (box: DOMRect): number => (vertical ? box.top - min : rtl ? box.right - max : box.left - min);
+  return { min, max, from, to, distance };
+}
+
 function move(viewport: HTMLDivElement, place: number, vertical: boolean): void {
   const slide = viewport.children[place];
   if (!slide) return;
-  const frame = viewport.getBoundingClientRect();
-  const box = slide.getBoundingClientRect();
-  const rtl = getComputedStyle(viewport).direction === 'rtl';
-  viewport.scrollBy(
-    vertical
-      ? { top: box.top - frame.top, behavior: 'instant' }
-      : { left: rtl ? box.right - frame.right : box.left - frame.left, behavior: 'instant' },
-  );
+  const axis = slideAxis(viewport, vertical);
+  // Snap at the content edge, where the grid sizes its slides, not in the viewport padding.
+  if (vertical) {
+    viewport.style.scrollPaddingTop = axis.from;
+    viewport.style.scrollPaddingBottom = axis.to;
+  } else {
+    viewport.style.scrollPaddingLeft = axis.from;
+    viewport.style.scrollPaddingRight = axis.to;
+  }
+  const delta = axis.distance(slide.getBoundingClientRect());
+  viewport.scrollBy(vertical ? { top: delta, behavior: 'instant' } : { left: delta, behavior: 'instant' });
 }
 
 /** A row that snaps to slides. It never advances by itself. */
@@ -93,21 +109,20 @@ export function Carousel({
 
   const measure = React.useEffectEvent((notify: boolean) => {
     if (!viewport) return;
-    const frame = viewport.getBoundingClientRect();
-    const rtl = !vertical && getComputedStyle(viewport).direction === 'rtl';
+    const axis = slideAxis(viewport, vertical);
     let nearest = 0;
     let gap = Infinity;
     const seen: number[] = [];
     for (const [at, slide] of Array.from(viewport.children).entries()) {
       const box = slide.getBoundingClientRect();
       const overlap = vertical
-        ? Math.min(box.bottom, frame.bottom) - Math.max(box.top, frame.top)
-        : Math.min(box.right, frame.right) - Math.max(box.left, frame.left);
+        ? Math.min(box.bottom, axis.max) - Math.max(box.top, axis.min)
+        : Math.min(box.right, axis.max) - Math.max(box.left, axis.min);
       if (overlap > 1) seen.push(at);
       if ((overlap <= 1 || blocked) && slide.contains(viewport.ownerDocument.activeElement)) {
         viewport.focus({ preventScroll: true });
       }
-      const distance = Math.abs(vertical ? box.top - frame.top : rtl ? box.right - frame.right : box.left - frame.left);
+      const distance = Math.abs(axis.distance(box));
       if (distance < gap) {
         nearest = at;
         gap = distance;
@@ -155,7 +170,7 @@ export function Carousel({
       cancelAnimationFrame(settleFrame.current);
     };
   }, [viewport, vertical]);
-  useOverflowMarks(vertical ? null : viewport);
+  useOverflowMarks(viewport, vertical ? 'block' : 'inline');
   const tabStop = useScrollTabStop(viewport);
 
   const go = (desired: number): void => {

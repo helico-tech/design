@@ -13,6 +13,7 @@ export interface SourceModule {
   imports: string[];
   /** Packages from npm that it needs, without a path inside them. */
   packages: string[];
+  slots: string[];
 }
 
 const read = (file: string): string => readFileSync(file, 'utf8');
@@ -78,7 +79,15 @@ export function readModule(file: string): SourceModule {
       );
     } else packages.add(packageOf(specifier));
   }
-  return { file, imports: [...imports], packages: [...packages] };
+  // Only literal JSX attributes and object properties, not selectors or computed slot names.
+  const slots = new Set<string>();
+  for (const pattern of [
+    /\sdata-slot\s*=\s*(?:["']([\w-]+)["']|\{\s*["'`]([\w-]+)["'`](?:\s+satisfies\b[^}]+)?\s*\})/g,
+    /["']data-slot["']\s*:\s*["']([\w-]+)["']\s*(?=[,}])/g,
+  ]) {
+    for (const [, direct, wrapped] of code.matchAll(pattern)) slots.add((direct ?? wrapped)!);
+  }
+  return { file, imports: [...imports], packages: [...packages], slots: [...slots] };
 }
 
 /** Everything that the entry files need, themselves included. */

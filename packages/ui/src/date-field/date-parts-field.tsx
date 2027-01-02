@@ -3,7 +3,8 @@
 import * as React from 'react';
 import { useDisabled } from '../core/disabled-context';
 import type { DisabledDates } from '../core/day';
-import { FieldMessage, FieldValue } from '../core/field-value';
+import { FieldMessage } from '../core/field-message/field-message';
+import { FieldValue } from '../core/field-value';
 import { useFormReset } from '../core/use-form-reset';
 import { FieldContext } from '../field/field-context';
 import { FieldFrame, type FieldFrameOptions } from '../field-frame/field-frame';
@@ -111,7 +112,7 @@ export function DatePartsField({
   return (
     <div {...props} ref={ref} data-slot={slot}>
       <FieldValue
-        value={state.value ?? ''}
+        value={state.sent}
         name={name}
         required={required}
         disabled={disabled}
@@ -123,7 +124,7 @@ export function DatePartsField({
         }}
         inputRef={setInput}
       >
-        {(group) => {
+        {(group, hiddenInput) => {
           const isInvalid = isWrong || group.invalid;
           const frame = (
             <FieldFrame
@@ -133,7 +134,7 @@ export function DatePartsField({
               }
               size={size}
               appearance={appearance}
-              invalid={isWrong}
+              invalid={isInvalid}
               disabled={disabled}
               readOnly={readOnly}
               {...(end ? {} : { className, style })}
@@ -154,14 +155,20 @@ export function DatePartsField({
               />
             </FieldFrame>
           );
-          if (!end) return frame;
           return (
-            <InputGroup size={size} appearance={appearance} className={className} style={style}>
-              {frame}
-              <InputGroupAddon>
-                <DatePartsContext value={{ state, isBlocked: disabled || readOnly }}>{end}</DatePartsContext>
-              </InputGroupAddon>
-            </InputGroup>
+            <>
+              {hiddenInput}
+              {end ? (
+                <InputGroup size={size} appearance={appearance} className={className} style={style}>
+                  {frame}
+                  <InputGroupAddon>
+                    <DatePartsContext value={{ state, isBlocked: disabled || readOnly }}>{end}</DatePartsContext>
+                  </InputGroupAddon>
+                </InputGroup>
+              ) : (
+                frame
+              )}
+            </>
           );
         }}
       </FieldValue>

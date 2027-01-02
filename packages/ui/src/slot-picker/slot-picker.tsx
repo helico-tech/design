@@ -9,14 +9,15 @@ import { Button } from '../button/button';
 import { Calendar } from '../calendar/calendar';
 import { readUnit, writeDay } from '../core/day';
 import { useDisabled } from '../core/disabled-context';
-import { FieldMessage, FieldValue } from '../core/field-value';
+import { FieldMessage } from '../core/field-message/field-message';
+import { FieldValue } from '../core/field-value';
 import { useFocusAfterRemoval } from '../core/focus';
 import { dateFormatter, fill, numberFormatter, useLocale } from '../core/locale';
 import { useFormValue } from '../core/use-controlled';
 import { useFormReset } from '../core/use-form-reset';
 import { useHydrated } from '../core/use-hydrated';
 import { useOwnElement } from '../core/use-own-element';
-import { nameOfZone, readWall, toInstant, toWallTime } from '../core/zone';
+import { hasOffset, momentOfText, momentsOf, nameOfZone, wallClock, writeWall } from '../core/zone';
 import { useDesign } from '../design/provider';
 import { EmptyState } from '../empty-state/empty-state';
 import { Field } from '../field/field';
@@ -30,14 +31,17 @@ export interface Slot {
    * the wall there. Only a moment knows the two hours of the night that the clocks go back.
    */
   start: string;
-  /** Somebody else has it. You can also leave such a slot out: one that people have seen stays in its place. */
+  /**
+   * Somebody else has it. You can also leave such a slot out: one that people have seen stays in its place. But for the one
+   * that they chose only this counts, because a list can be about another month.
+   */
   taken?: boolean;
 }
 
 export interface SlotPickerProps extends Omit<React.ComponentProps<'div'>, 'children' | 'defaultValue' | 'onChange'> {
   /** In any order. New ones wait behind a button, so that nothing moves under a finger. */
   slots: readonly Slot[];
-  /** The `start` of a slot, as it is in `slots`. */
+  /** The `start` of a slot, as it is in `slots`. One that is not in `slots` stays, and the picker says it in words. */
   value?: string | null;
   defaultValue?: string | null;
   /** It is `null` only after a reset of the form. */
@@ -72,11 +76,11 @@ interface PlacedSlot {
 function placeSlots(slots: readonly Slot[], timeZone: string | undefined): PlacedSlot[] {
   const placed = new Map<string, PlacedSlot>();
   for (const { start, taken = false } of slots) {
-    const isWall = readWall(start) !== null;
-    const wall = isWall ? start.slice(0, 16) : toWallTime(start, timeZone);
-    const moment = Date.parse((isWall ? toInstant(start, timeZone) : start) ?? '');
+    const moment = momentOfText(start, timeZone);
     // What is no time has no place.
-    if (wall !== null && !Number.isNaN(moment)) placed.set(start, { start, isTaken: taken, wall, moment });
+    if (moment === null) continue;
+    const wall = hasOffset(start) ? writeWall(wallClock(moment, timeZone)) : start.slice(0, 16);
+    placed.set(start, { start, isTaken: taken, wall, moment });
   }
   return [...placed.values()].toSorted((one, other) => one.moment - other.moment);
 }
@@ -126,12 +130,38 @@ export function SlotPicker({
     day: null,
     zone: timeZone,
   });
-  const setDay = (next: string | null): void => setChosen({ day: next, zone: timeZone });
+  /** The month that people went to. */
+  const [viewed, setViewed] = React.useState<string | null>(null);
+  const setDay = (next: string | null): void => {
+    setChosen({ day: next, zone: timeZone });
+    setViewed(next && next.slice(0, 7));
+  };
+  const listed = all.find(({ start }) => start === value);
+
+  // Once the app says that it is taken, it is, also when the next list leaves it out.
+  const [taken, setTaken] = React.useState<string | null>(null);
+  const isGone = value !== null && (listed ? listed.isTaken : taken === value);
+  if (isGone && taken !== value) setTaken(value);
+  if (taken !== null && taken === value && !isGone) setTaken(null);
+
+  // The app chose another one: then people see its day.
+  const [followed, setFollowed] = React.useState(value);
+  if (value !== followed && (listed || value === null)) {
+    setFollowed(value);
+    if (listed && chosen.day !== null && dayOf(listed) !== chosen.day) setDay(dayOf(listed));
+  }
+
+  // The list is about another month now, and says nothing about the day that people looked at.
+  const isLeft =
+    viewed !== null &&
+    chosen.day !== null &&
+    viewed !== chosen.day.slice(0, 7) &&
+    !all.some((slot) => dayOf(slot) === chosen.day);
   // In another zone a slot can be on another day.
-  const chosenDay = chosen.zone === timeZone ? chosen.day : null;
-  const firstSlot = all.find(({ start }) => start === value) ?? all.find(({ isTaken }) => !isTaken);
+  const chosenDay = chosen.zone === timeZone && !isLeft ? chosen.day : null;
+  const firstSlot = listed ?? all.find(({ isTaken }) => !isTaken);
   const day = chosenDay ?? (firstSlot ? dayOf(firstSlot) : null);
-  if (day !== chosenDay) setDay(day);
+  if (day !== chosenDay || (isLeft && day === null)) setDay(day);
 
   // What people see of this day. Only they change it: with the button for the new ones, or with another day.
   const ofDay = all.filter((slot) => dayOf(slot) === day);
@@ -165,8 +195,10 @@ export function SlotPicker({
     return index === null ? '' : writeDay(index, locale, { dateStyle });
   };
 
-  const isGone = value !== null && !loading && isPlaced && !free.has(value);
-  const message = isGone ? strings.slotGone : '';
+  const isFree = (start: string): boolean => free.has(start) || (start === value && !isGone);
+  const [own] = value !== null && isPlaced ? placeSlots([{ start: value }], timeZone) : [];
+  const isImpossible = value !== null && isPlaced && !own;
+  const message = isGone ? strings.slotGone : isImpossible ? strings.dateWrong : '';
   const walls = shown.map(({ wall }) => wall);
   const items = shown.map((slot) => ({
     value: slot.start,
@@ -177,21 +209,21 @@ export function SlotPicker({
       // 2:30 comes twice in the night that the clocks go back.
       isTwice: walls.filter((wall) => wall === slot.wall).length > 1,
     }),
-    disabled: !free.has(slot.start),
-    description: free.has(slot.start) ? undefined : strings.slotTaken,
+    disabled: !isFree(slot.start),
+    description: isFree(slot.start) ? undefined : strings.slotTaken,
   }));
   const isWaiting = !isPlaced || (loading && shown.length === 0);
 
   return (
     <FieldValue
-      value={value ?? ''}
+      value={isImpossible ? '' : (value ?? '')}
       name={name}
       required={required ?? field?.required ?? false}
       disabled={disabled}
       obstacle={message}
       focus={() => focusFirst(root)}
     >
-      {(group) => (
+      {(group, input) => (
         <div
           {...props}
           ref={setRoot}
@@ -213,6 +245,7 @@ export function SlotPicker({
             if (!event.currentTarget.contains(event.relatedTarget)) group.onBlur();
           }}
         >
+          {input}
           <FieldContext value={null}>
             {/* Each half is a field of its own, or it would take the label and the errors of the one around it. */}
             <BaseField.Root data-slot="slot-picker-days">
@@ -224,7 +257,10 @@ export function SlotPicker({
                 disabled={
                   disabled || ((one) => one !== day && !all.some((slot) => !slot.isTaken && dayOf(slot) === one))
                 }
-                onMonthChange={onMonthChange}
+                onMonthChange={(month) => {
+                  setViewed(month);
+                  onMonthChange?.(month);
+                }}
                 onValueChange={(next) => {
                   if (next === null) return;
                   setDay(next);
@@ -252,7 +288,7 @@ export function SlotPicker({
                       value={value}
                       onValueChange={setValue}
                       disabled={disabled}
-                      invalid={isGone && shownStarts.has(value)}
+                      invalid={group.invalid || (isGone && shownStarts.has(value))}
                     />
                   </Field>
                   {fresh.length > 0 ? (
@@ -265,6 +301,18 @@ export function SlotPicker({
                   ) : null}
                 </>
               )}
+              {own && !shownStarts.has(own.start) ? (
+                <div data-slot="slot-picker-chosen">
+                  {fill(strings.slotChosen, {
+                    time: `${nameOfDay(dayOf(own), 'full')}, ${nameOfSlot(own, {
+                      locale,
+                      duration,
+                      timeZone,
+                      isTwice: hasOffset(own.start) && momentsOf(wallClock(own.moment, timeZone), timeZone).length > 1,
+                    })}`,
+                  })}
+                </div>
+              ) : null}
             </div>
           </FieldContext>
           <FieldMessage id={messageId} text={message} obstacle={message} />
@@ -309,7 +357,7 @@ function NewSlots({
 }
 
 function nameOfSlot(
-  { start, wall, moment }: PlacedSlot,
+  { start, moment }: PlacedSlot,
   {
     locale,
     duration,
@@ -317,14 +365,16 @@ function nameOfSlot(
     isTwice,
   }: { locale: Intl.LocalesArgument; duration: number | undefined; timeZone: string | undefined; isTwice: boolean },
 ): string {
-  const time = { hour: '2-digit', minute: '2-digit' } as const;
-  // A moment is written by its zone, so that the second 2:30 and the end of a slot over the change are right.
-  const isMoment = readWall(start) === null;
-  const from = isMoment ? moment : readWall(wall)!;
+  const end = moment + (duration ?? 0) * 60_000;
+  const offsetAt = (time: number): number => wallClock(time, timeZone) - time;
+  // Over the night that the clocks go back 2:45 is before 2:15.
+  const isOver = offsetAt(end) !== offsetAt(moment);
   const formatter = dateFormatter(locale, {
-    ...time,
-    timeZone: isMoment ? timeZone : 'UTC',
-    ...(isTwice && isMoment ? { timeZoneName: 'shortOffset' } : {}),
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone,
+    ...((isTwice && hasOffset(start)) || isOver ? { timeZoneName: 'shortOffset' } : {}),
   });
-  return duration === undefined ? formatter.format(from) : formatter.formatRange(from, from + duration * 60_000);
+  if (duration === undefined) return formatter.format(moment);
+  return isOver ? `${formatter.format(moment)} – ${formatter.format(end)}` : formatter.formatRange(moment, end);
 }

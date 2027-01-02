@@ -16,10 +16,22 @@ const shown = (): string =>
     .map(({ value }) => value || '_')
     .join(' ');
 const place = (): number => parts().indexOf(document.activeElement as HTMLInputElement);
-const message = (): string => slots('date-field-message')[0]?.textContent ?? '';
+const message = (): string => slots('field-message')[0]?.textContent ?? '';
 const sent = (name: string): unknown => new FormData(document.querySelector('form')!).get(name);
 
 describe.each(designs)('DateField in $id', (design) => {
+  test('shows an error from its Field on the frame', async () => {
+    const screen = await renderIn(
+      design,
+      <Field label="Departure" error="Choose a different day.">
+        <DateField defaultValue="2026-03-29" now={now} />
+      </Field>,
+      british,
+    );
+    await expect.element(screen.getByText('Choose a different day.')).toBeVisible();
+    expect(slot('field-frame').hasAttribute('data-invalid')).toBe(true);
+  });
+
   test('goes on to the next part by itself, in the order of the language', async () => {
     const onValueChange = vi.fn();
     const screen = await renderIn(
@@ -353,5 +365,108 @@ describe.each(designs)('DateField in $id', (design) => {
     });
     expect(shown()).toBe('29 03 2026 09 41');
     expect(slot('field-frame').getBoundingClientRect().right).toBeLessThanOrEqual(320);
+    expect(document.documentElement.scrollWidth).toBe(320);
+    slot('field-frame').dataset['invalid'] = '';
+    expect(document.documentElement.scrollWidth).toBe(320);
+  });
+
+  test.each([
+    ['2026-02-31', '31 02 2026', 'This date does not exist'],
+    ['tomorrow', '_ _ _', 'tomorrow'],
+    ['2026-03', '_ _ _', '2026-03'],
+  ])('says that %s from the app cannot be, and never sends it', async (wrong, seen, words) => {
+    const field = (value: string): React.ReactElement => (
+      <form>
+        <DateField aria-label="Day" name="day" now={now} value={value} />
+      </form>
+    );
+    const screen = await renderAgainIn(design, field('2026-03-29'), british);
+    await screen.rerender(field(wrong));
+    expect(shown()).toBe(seen);
+    expect(message()).toContain(words);
+    expect(document.querySelector('form')!.checkValidity()).toBe(false);
+    expect(sent('day')).toBe('');
+  });
+
+  test('shows the second time of an hour with the word for its zone, and keeps it', async () => {
+    const onValueChange = vi.fn();
+    const screen = await renderIn(
+      design,
+      <form>
+        <DateField
+          aria-label="Call"
+          name="call"
+          granularity="minute"
+          now={now}
+          defaultValue="2026-10-25T02:30+01:00"
+          onValueChange={onValueChange}
+        />
+      </form>,
+      british,
+    );
+    expect(shown()).toBe('25 10 2026 02 30');
+    const zone = slot('date-field-parts').querySelector<HTMLElement>(':scope > [data-slot="date-field-literal"]')!;
+    expect(zone.textContent).toBe('\u00a0CET');
+    if (design.id === 'cupertino' || design.id === 'switchyard') {
+      expect(getComputedStyle(zone).marginInlineStart).toBe('0px');
+    }
+    await expect.element(screen.getByRole('group', { name: 'Call' })).toHaveAccessibleDescription(/CET/);
+    expect(message()).toBe('');
+    expect(sent('call')).toBe('2026-10-25T02:30+01:00');
+    parts()[4]!.focus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(onValueChange).toHaveBeenLastCalledWith('2026-10-25T02:31+01:00');
+    parts()[3]!.focus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(onValueChange).toHaveBeenLastCalledWith('2026-10-25T03:31');
+    expect(slot('date-field-parts').textContent).not.toContain('CET');
+  });
+
+  test('a draft that the app refused ends with the next value of the app', async () => {
+    const field = (value: string): React.ReactElement => <DateField aria-label="Day" now={now} value={value} />;
+    const screen = await renderAgainIn(design, field('2026-03-29'), british);
+    parts()[0]!.focus();
+    await userEvent.keyboard('{Backspace}');
+    expect(shown()).toBe('_ 03 2026');
+    await screen.rerender(field('2026-04-04'));
+    expect(shown()).toBe('04 04 2026');
+    await screen.rerender(field('2026-03-29'));
+    expect(shown()).toBe('29 03 2026');
+  });
+
+  test('a reset also takes away the digit that people just typed', async () => {
+    await renderIn(
+      design,
+      <form>
+        <DateField aria-label="Day" name="day" now={now} defaultValue="2026-03-29" />
+      </form>,
+      british,
+    );
+    parts()[0]!.focus();
+    await userEvent.keyboard('1');
+    expect(shown()).toBe('1 03 2026');
+    document.querySelector('form')!.reset();
+    await expect.poll(shown).toBe('29 03 2026');
+    parts()[0]!.blur();
+    await settle();
+    expect(shown()).toBe('29 03 2026');
+    expect(sent('day')).toBe('2026-03-29');
+  });
+
+  test('takes a whole date that the browser writes in one part, and nothing that cannot be one', async () => {
+    const onValueChange = vi.fn();
+    await renderIn(design, <DateField aria-label="Day" now={now} onValueChange={onValueChange} />, british);
+    const replace = (text: string): void => {
+      const input = parts()[0]!;
+      input.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, text);
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: text }));
+    };
+    replace('9876543');
+    await settle();
+    expect(shown()).toBe('_ _ _');
+    replace('29/03/2026');
+    await expect.poll(shown).toBe('29 03 2026');
+    expect(onValueChange.mock.calls).toEqual([['2026-03-29']]);
   });
 });

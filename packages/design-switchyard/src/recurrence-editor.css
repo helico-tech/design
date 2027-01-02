@@ -3,6 +3,67 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='recurrence-editor'] {
+      gap: 16px;
+
+      /* Words stay readable. What people would press is grey. */
+      &[data-disabled] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* The rule in words, on a line of the live colour. */
+    [data-slot='recurrence-editor-summary'] {
+      padding-inline-start: 12px;
+      border-inline-start: 2px solid var(--ui-color-brand);
+      font-weight: var(--ui-weight-medium);
+      text-wrap-style: pretty;
+
+      [data-disabled] & {
+        border-color: var(--ui-color-border);
+      }
+    }
+
+    [data-slot='recurrence-editor-dates'] {
+      padding-block-start: 4px;
+      padding-inline-start: 12px;
+      border-inline-start: 2px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    /* A week is as wide as the fields around it. */
+    [data-slot='recurrence-editor'] [data-slot='toggle-group'] {
+      inline-size: 100%;
+
+      > [data-slot='toggle'] {
+        flex: 1 1 0;
+      }
+    }
+
+    [data-slot='recurrence-editor-others'] {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+      padding: 12px;
+      border: 1px dashed var(--ui-color-border-control);
+      border-radius: var(--ui-radius-lg);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='button'] {
+        margin-block-end: -4px;
+        margin-inline-start: -10px;
+        color: var(--ui-color-accent-text);
+      }
+
+      [data-disabled] > & {
+        border-color: var(--ui-color-border);
+        color: inherit;
+      }
     }
   }
 }

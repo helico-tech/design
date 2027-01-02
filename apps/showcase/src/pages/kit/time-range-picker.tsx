@@ -44,6 +44,6 @@ export default function TimeRangePickerKit(): React.ReactElement {
 }
 
 export const scenes = {
-  open: () => <TimeRangePicker defaultOpen now={now} defaultLive defaultValue={{ last: 'P1D' }} limit="P31D" />,
+  open: () => <TimeRangePicker defaultOpen now={now} defaultLive defaultValue={{ last: 'P1D' }} limit="P7D" />,
   phone: () => <TimeRangePicker defaultOpen now={now} defaultValue={night} />,
 };

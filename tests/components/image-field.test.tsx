@@ -1,4 +1,4 @@
-import { cropImage, ImageField } from '@helico-tech/ui';
+import { cropImage, Field, Form, ImageField } from '@helico-tech/ui';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
@@ -17,6 +17,21 @@ function paste(file: File): void {
 }
 
 describe.each(designs)('ImageField in $id', (design) => {
+  test('shows a validation error from its Field on the dropzone', async () => {
+    const screen = await renderIn(
+      design,
+      <Form>
+        <Field label="Picture" name="picture" validate={() => 'Choose a different image.'}>
+          <ImageField />
+        </Field>
+        <button type="submit">Save</button>
+      </Form>,
+    );
+    await screen.getByRole('button', { name: 'Save' }).click();
+    await expect.element(screen.getByText('Choose a different image.')).toBeVisible();
+    expect(slot('dropzone').hasAttribute('data-invalid')).toBe(true);
+  });
+
   test('keeps the name of the file in Remove without printing it on the button', async () => {
     const file = await imageFile();
     const screen = await renderIn(design, <ImageField defaultValue={file} alt="The harbour from the sea" />);
@@ -46,6 +61,28 @@ describe.each(designs)('ImageField in $id', (design) => {
       expect(new FormData(document.querySelector('form')!).get('picture')).toBe(harbourBefore.src);
     } finally {
       revoke.mockRestore();
+    }
+  });
+
+  test('distinguishes an oversized crop from its loading status', async () => {
+    const file = await imageFile();
+    let finish!: () => void;
+    const encode = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => {
+      finish = () => callback(file);
+    });
+    try {
+      const screen = await renderIn(design, <ImageField crop defaultValue={harbourBefore.src} maxSize={1} />);
+      await screen.getByRole('button', { name: 'Crop picture' }).click();
+      await screen.getByRole('button', { name: 'Apply crop' }).click();
+      await expect.poll(() => slot('image-field-message').textContent).toBe('Loading');
+      expect(document.querySelector('[data-slot="field-message"]')).toBeNull();
+      finish();
+      await expect
+        .poll(() => document.querySelector('[data-slot="field-message"]')?.textContent)
+        .toBe('This file is too large.');
+      expect(slot('image-field-message')).toBeEmptyDOMElement();
+    } finally {
+      encode.mockRestore();
     }
   });
 

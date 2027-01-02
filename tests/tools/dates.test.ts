@@ -16,6 +16,7 @@ import { nextDates, readRule, writeRule } from '../../packages/ui/src/core/recur
 import {
   isLonger,
   nameOfLength,
+  nameOfRange,
   rangeUpToNow,
   readTimeRange,
   resolveTimeRange,
@@ -265,5 +266,145 @@ describe('a rule of iCalendar', () => {
     expect(next('FREQ=YEARLY', '2024-02-29')).toEqual(['2024-02-29', '2028-02-29', '2032-02-29']);
     expect(next('FREQ=DAILY;COUNT=5', '2026-03-29', 3, '2026-04-01')).toEqual(['2026-04-01', '2026-04-02']);
     expect(next('FREQ=DAILY;UNTIL=20260330', '2026-03-29')).toEqual(['2026-03-29', '2026-03-30']);
+  });
+});
+
+/** From the review of the eight components. */
+describe('the second time that an hour comes', () => {
+  const zone = 'Europe/Amsterdam';
+  const second = '2026-10-25T02:30+01:00';
+
+  test('has its offset behind it, and no other time has', () => {
+    expect(toWallTime('2026-10-25T00:30:00Z', zone)).toBe('2026-10-25T02:30');
+    expect(toWallTime('2026-10-25T01:30:00Z', zone)).toBe(second);
+    expect(toWallTime('2026-10-25T02:30:00Z', zone)).toBe('2026-10-25T03:30');
+    expect(toWallTime('2026-03-29T01:30:00Z', zone)).toBe('2026-03-29T03:30');
+    expect(toWallTime('2026-04-04T15:10:00Z', 'Australia/Lord_Howe')).toBe('2026-04-05T01:40+10:30');
+  });
+
+  test('every reader takes it', () => {
+    expect(toInstant(second, zone)).toBe('2026-10-25T01:30:00.000Z');
+    expect(toInstant('2026-02-31T02:30+01:00', zone)).toBeNull();
+    expect(toInstant('2026-10-25T02:30+99:00', zone)).toBeNull();
+    expect(partsOfText(second, 'minute', false)).toMatchObject({ day: 25, hour: 2, minute: 30 });
+    expect(nextDates(readRule('FREQ=DAILY')!, second, 1)).toEqual(['2026-10-25']);
+  });
+
+  test('a range of it goes to an address and back, and a step keeps the two hours apart', () => {
+    const now = Date.parse('2026-10-25T02:30Z');
+    const earlier = shiftRange({ last: 'PT1H' }, -1, now, zone)!;
+    expect(earlier).toEqual({ from: '2026-10-25T02:30', to: second });
+    expect(readTimeRange(writeTimeRange(earlier))).toEqual(earlier);
+    expect(resolveTimeRange(earlier, { timeZone: zone })).toEqual({
+      from: '2026-10-25T00:30:00.000Z',
+      to: '2026-10-25T01:30:00.000Z',
+    });
+    expect(shiftRange(earlier, 1, now, zone)).toEqual({ from: second, to: '2026-10-25T03:30' });
+    // The clock says less at the end than at the start, and it is half an hour later.
+    const short = { from: '2026-10-25T02:45', to: '2026-10-25T02:15+01:00' };
+    expect(readTimeRange(writeTimeRange(short))).toEqual(short);
+    expect(resolveTimeRange(short, { timeZone: zone })).not.toBeNull();
+    expect(nameOfRange(earlier, 'en-GB', undefined, zone)).toMatch(/02:30 CEST.*02:30 CET/);
+  });
+});
+
+describe('what an address cannot say', () => {
+  test('a length without end, and a range that goes back', () => {
+    for (const text of ['P99999999999999999D', 'PT99999999999H', 'P36526D', `P${'9'.repeat(400)}W`]) {
+      expect(readTimeRange(text)).toBeNull();
+      expect(resolveTimeRange({ last: text }, { now: '2026-03-29T10:00', timeZone: 'UTC' })).toBeNull();
+      expect(shiftRange({ last: text }, -1, Date.UTC(2026, 2, 29), 'UTC')).toBeNull();
+    }
+    expect(readTimeRange('P36525D')).toEqual({ last: 'P36525D' });
+    for (const [from, to] of [
+      ['2026-04-04T10:00', '2026-04-03T10:00'],
+      ['2026-04-04T10:00', '2026-04-04T10:00'],
+    ] as const)
+      expect(resolveTimeRange({ from, to }, { timeZone: 'UTC' })).toBeNull();
+  });
+  test('a step before the first year stays where it is', () => {
+    expect(shiftRange({ from: '0001-01-02T00:00', to: '0002-01-02T00:00' }, -1, Date.now(), 'UTC')).toBeNull();
+  });
+});
+
+describe('days with a clock change', () => {
+  const zone = 'Europe/Amsterdam';
+  const now = Date.parse('2026-04-10T10:00Z');
+  test('a limit of a day is a day of the calendar', () => {
+    const isOver = (from: string, to: string, in_ = zone): boolean => isLonger({ from, to }, 'P1D', now, in_);
+    expect(isOver('2026-03-28T00:00', '2026-03-29T00:59', 'UTC')).toBe(true);
+    expect(isOver('2026-03-28T00:00', '2026-03-29T00:00', 'UTC')).toBe(false);
+    expect(isOver('2026-03-28T12:00', '2026-03-29T12:00')).toBe(false);
+    expect(isOver('2026-10-24T12:00', '2026-10-25T12:00')).toBe(false);
+    expect(isOver('2026-10-24T12:00', '2026-10-25T12:01')).toBe(true);
+  });
+  test('and live keeps it as a day', () => {
+    expect(rangeUpToNow({ from: '2026-03-28T12:00', to: '2026-03-29T12:00' }, now, zone)).toEqual({ last: 'P1D' });
+    expect(rangeUpToNow({ from: '2026-03-29T01:00', to: '2026-03-29T04:00' }, now, zone)).toEqual({ last: 'PT2H' });
+  });
+  test('a step back stops at the first data', () => {
+    const range = { from: '2026-03-29T09:00', to: '2026-03-29T12:00' };
+    expect(shiftRange(range, -1, now, zone, '2026-03-29T07:00')).toEqual({
+      from: '2026-03-29T07:00',
+      to: '2026-03-29T10:00',
+    });
+    expect(shiftRange(range, -1, now, zone, '2026-03-29T09:00')).toBeNull();
+  });
+});
+
+test('the years before 100 are not those of the last century', () => {
+  expect(toWallTime('0099-02-28T15:15:00Z', 'UTC')).toBe('0099-02-28T15:15');
+  expect(toInstant('0099-02-28T15:15', 'UTC')).toBe('0099-02-28T15:15:00.000Z');
+});
+
+test('the rules of a week come from the browser, and else from ISO for a start on Monday', () => {
+  const own = Intl.Locale.prototype as unknown as { getWeekInfo?: () => unknown };
+  const before = Object.getOwnPropertyDescriptor(own, 'getWeekInfo');
+  const tell = (info: object): void => {
+    Object.defineProperty(own, 'getWeekInfo', { configurable: true, value: () => info });
+  };
+  try {
+    tell({ firstDay: 1, minimalDays: 1 });
+    expect(weekInfoOf('zh-CN')).toEqual({ first: 1, minimalDays: 1 });
+    expect(weekNumberOf(day('2026-12-28'), weekInfoOf('zh-CN'))).toBe(1);
+    tell({ firstDay: 7, minimalDays: 4 });
+    expect(weekInfoOf('pt-PT')).toEqual({ first: 0, minimalDays: 4 });
+    tell({ firstDay: 1 });
+    expect(weekInfoOf('zh-CN')).toEqual({ first: 1, minimalDays: 4 });
+  } finally {
+    if (before) Object.defineProperty(own, 'getWeekInfo', before);
+    else delete own.getWeekInfo;
+  }
+});
+
+describe('a rule that counts as iCalendar does', () => {
+  const zone = 'Europe/Amsterdam';
+  test('looks at the time of its end and of now', () => {
+    const until = readRule('FREQ=DAILY;UNTIL=20260401T063000Z', zone)!;
+    expect(nextDates(until, '2026-03-30T09:00', 5)).toEqual(['2026-03-30', '2026-03-31']);
+    expect(nextDates(until, '2026-03-30T08:30', 5)).toHaveLength(3);
+    expect(nextDates(until, '2026-03-30', 5)).toHaveLength(3);
+    const count = readRule('FREQ=DAILY;COUNT=3')!;
+    expect(nextDates(count, '2026-04-01T09:00', 3, '2026-04-02T10:00')).toEqual(['2026-04-03']);
+    expect(nextDates(count, '2026-04-01T09:00', 3, '2026-04-02T09:00')).toEqual(['2026-04-02', '2026-04-03']);
+    expect(nextDates(count, '2026-04-01', 3, '2026-04-02T10:00')).toEqual(['2026-04-02', '2026-04-03']);
+  });
+  test.each([
+    ['FREQ=MONTHLY;BYMONTHDAY=31;BYDAY=-1FR', 'INTERVAL=2;BYMONTHDAY=31;BYDAY=-1FR'],
+    ['FREQ=MONTHLY;BYDAY=-1FR;BYMONTHDAY=31', 'INTERVAL=2;BYDAY=-1FR;BYMONTHDAY=31'],
+    ['FREQ=DAILY;COUNT=3;UNTIL=20260601', 'INTERVAL=2;COUNT=3;UNTIL=20260601'],
+    ['FREQ=DAILY;UNTIL=20260601T990000Z', 'INTERVAL=2;UNTIL=20260601T990000Z'],
+  ])('%s is not understood, and stays', (text, rest) => {
+    const rule = readRule(text, zone)!;
+    expect(rule.others.length).toBeGreaterThan(0);
+    expect(nextDates(rule, '2026-07-31')).toBeNull();
+    expect(writeRule({ ...rule, interval: 2 })).toBe(`${text.split(';')[0]};${rest}`);
+  });
+  test('no dates are none, and a rule that never comes ends', () => {
+    const daily = readRule('FREQ=DAILY')!;
+    expect(nextDates(daily, '2026-01-01', 0)).toEqual([]);
+    expect(nextDates(daily, '2026-01-01', -1)).toEqual([]);
+    expect(nextDates(daily, '2026-01-01', Number.NaN)).toEqual([]);
+    expect(nextDates(readRule('FREQ=MONTHLY;INTERVAL=999999;BYMONTHDAY=31')!, '2026-02-01')).toEqual([]);
   });
 });

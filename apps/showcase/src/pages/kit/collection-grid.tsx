@@ -1,7 +1,7 @@
-import { Button, EmptyState, type IdSet, only, Slider, Stack } from '@helico-tech/ui';
+import { Button, EmptyState, FileIcon, type IdSet, only, Slider, Stack } from '@helico-tech/ui';
 import { CollectionGrid, type CollectionGridProps } from '@helico-tech/ui/list';
-import { Container, FileText, Image, Ship } from 'lucide-react';
 import * as React from 'react';
+import { harbourAfter, harbourBefore } from '../../data/file-demo';
 import { ForceLook, Matrix, Panel, Specimen } from '../../kit/matrix';
 import { Scene } from '../../kit/scene';
 
@@ -9,33 +9,48 @@ interface Drawing {
   id: string;
   name: string;
   size: string;
-  icon: React.ReactElement;
+  picture?: typeof harbourBefore;
   year: string;
 }
-const icons = [<FileText key="text" />, <Image key="image" />, <Ship key="ship" />, <Container key="container" />];
-const words = ['Quay plan', 'Crane north', 'Bridge at night', 'Loading list for the train of Monday morning'];
+const files = [
+  { title: 'Quay plan', extension: 'pdf' },
+  { title: 'Harbour before', extension: 'svg', picture: harbourBefore },
+  { title: 'Harbour after', extension: 'svg', picture: harbourAfter },
+  { title: 'Loading list for the train of Monday morning', extension: 'csv' },
+];
 const makeDrawings = (count: number): Drawing[] =>
-  Array.from({ length: count }, (_, index) => ({
-    id: `d${index}`,
-    name: `${words[index % 4]!} ${index + 1}.pdf`,
-    size: `${((index * 37) % 90) + 2} kB`,
-    icon: icons[index % 4]!,
-    year: index < 5 ? '2026' : '2025',
-  }));
+  Array.from({ length: count }, (_, index) => {
+    const { title, extension, picture } = files[index % files.length]!;
+    return {
+      id: `d${index}`,
+      name: `${title} ${index + 1}.${extension}`,
+      size: `${((index * 37) % 90) + 2} kB`,
+      picture,
+      year: index < 5 ? '2026' : '2025',
+    };
+  });
 const many = makeDrawings(10_000);
 const few = many.slice(0, 4);
 const layouts = ['icons', 'tiles', 'edge'] as const;
 const nameWithoutEnd = (name: string): readonly [number, number] => [0, name.lastIndexOf('.')];
 
-function Drawings(props: Partial<CollectionGridProps<Drawing>>): React.ReactElement {
+function Drawings({ itemSize = 96, ...props }: Partial<CollectionGridProps<Drawing>>): React.ReactElement {
+  const iconSize = itemSize < 96 ? 'md' : itemSize < 160 ? 'lg' : 'xl';
   return (
     <CollectionGrid<Drawing>
       label="Drawings"
       items={few}
       getKey={({ id }) => id}
       getName={({ name }) => name}
-      renderItem={({ icon, size }) => ({ media: icon, description: size })}
-      itemSize={96}
+      renderItem={({ name, picture, size }) => ({
+        media: picture ? (
+          <img src={picture.src} alt={picture.alt} />
+        ) : (
+          <FileIcon name={name} size={iconSize} decorative />
+        ),
+        description: size,
+      })}
+      itemSize={itemSize}
       {...props}
     />
   );

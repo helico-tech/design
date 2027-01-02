@@ -13,6 +13,7 @@ import { fill, numberFormatter, useLocale } from '../core/locale';
 import { nextDates, readRule, type RecurrenceRule, writeRule } from '../core/recurrence';
 import { useFormValue } from '../core/use-controlled';
 import { useFormReset } from '../core/use-form-reset';
+import { isBefore } from '../core/zone';
 import { useOwnElement } from '../core/use-own-element';
 import { useWallNow } from '../core/use-wall-now';
 import { DatePicker } from '../date-picker/date-picker';
@@ -75,6 +76,11 @@ const nameOfUnits = ({ freq, interval }: RecurrenceRule, locale: Intl.LocalesArg
 const nameOfWeekday = (weekday: number, locale: Intl.LocalesArgument, length: 'long' | 'short'): string =>
   writeDay(3 + weekday, locale, { weekday: length });
 
+/** A part that the editor does not know says on which days it is, or when it ends. Then the editor says nothing about that. */
+const isDayUnknown = ({ others, weekdays, monthDay, nth }: RecurrenceRule): boolean =>
+  weekdays.length === 0 && monthDay === null && nth === null && others.some((part) => /^BY/i.test(part));
+const isEndUnknown = ({ others }: RecurrenceRule): boolean => others.some((part) => /^(?:COUNT|UNTIL)=/i.test(part));
+
 type MonthChoice = Pick<RecurrenceRule, 'monthDay' | 'nth'>;
 const keyOfChoice = ({ monthDay, nth }: MonthChoice): string =>
   nth ? `${nth.place}/${nth.weekday}` : String(monthDay);
@@ -99,7 +105,8 @@ function sentenceOf(rule: RecurrenceRule, start: number, strings: UiStrings, loc
   const write = (value: number): string => numberFormatter(locale).format(value);
   const { day } = partsOfDay(start);
   let text = interval === 1 ? strings[every[freq]] : fill(strings[everyFew[freq]], { count: write(interval) });
-  if (freq === 'weekly') {
+  const isKnown = !isDayUnknown(rule);
+  if (isKnown && freq === 'weekly') {
     const days = rule.weekdays.length > 0 ? rule.weekdays : [weekdayOf(start)];
     const { first } = weekInfoOf(locale, rule.weekStart);
     const names = days
@@ -107,9 +114,9 @@ function sentenceOf(rule: RecurrenceRule, start: number, strings: UiStrings, loc
       .map((weekday) => nameOfWeekday(weekday, locale, 'long'));
     const list = new Intl.ListFormat(locale, { type: 'conjunction' }).format(names);
     text = fill(strings.repeatAtDays, { rule: text, days: list });
-  } else if (freq === 'yearly')
+  } else if (isKnown && freq === 'yearly')
     text = fill(strings.repeatAtDays, { rule: text, days: writeDay(start, locale, { day: 'numeric', month: 'long' }) });
-  else if (freq === 'monthly') {
+  else if (isKnown && freq === 'monthly') {
     if (nth)
       text = fill(strings.repeatAtPlace, {
         rule: text,
@@ -186,8 +193,8 @@ export function RecurrenceEditor({
     });
   };
 
-  const from = now !== undefined && now > start ? now : start;
-  const dates = rule && nextDates(rule, start, 3, from);
+  const from = now !== undefined && isBefore(start, now, timeZone) ? now : start;
+  const dates = rule && nextDates(rule, start, 3, from, timeZone);
 
   return (
     <FieldValue
@@ -197,7 +204,7 @@ export function RecurrenceEditor({
       disabled={disabled}
       focus={() => firstControl()?.focus()}
     >
-      {(group) => (
+      {(group, input) => (
         <div
           {...props}
           ref={setRoot}
@@ -216,11 +223,13 @@ export function RecurrenceEditor({
             if (!event.currentTarget.contains(event.relatedTarget)) group.onBlur();
           }}
         >
+          {input}
           <FieldContext value={null}>
             <DisabledContext value={disabled}>
               <Field label={strings.repeat}>
                 <Select
                   value={rule?.freq ?? (value ? 'custom' : 'never')}
+                  invalid={group.invalid}
                   onValueChange={setFrequency}
                   items={[
                     { value: 'never', label: strings.repeatNever },
@@ -240,25 +249,27 @@ export function RecurrenceEditor({
                       onValueChange={(next) => next !== null && change({ ...rule, interval: Math.round(next) })}
                     />
                   </Field>
-                  {rule.freq === 'weekly' ? (
+                  {rule.freq === 'weekly' && !isDayUnknown(rule) ? (
                     <Field label={strings.repeatOn}>
                       <Weekdays rule={rule} start={first} onChange={(weekdays) => change({ ...rule, weekdays })} />
                     </Field>
                   ) : null}
-                  {rule.freq === 'monthly' ? (
+                  {rule.freq === 'monthly' && !isDayUnknown(rule) ? (
                     <Field label={strings.repeatOn}>
                       <MonthDays rule={rule} start={first} onChange={(choice) => change({ ...rule, ...choice })} />
                     </Field>
                   ) : null}
-                  <End
-                    rule={rule}
-                    start={start}
-                    now={now}
-                    timeZone={timeZone}
-                    openEnd={openEnd}
-                    setOpenEnd={setOpenEnd}
-                    onChange={(end) => change({ ...rule, ...end })}
-                  />
+                  {isEndUnknown(rule) ? null : (
+                    <End
+                      rule={rule}
+                      start={start}
+                      now={now}
+                      timeZone={timeZone}
+                      openEnd={openEnd}
+                      setOpenEnd={setOpenEnd}
+                      onChange={(end) => change({ ...rule, ...end })}
+                    />
+                  )}
                   <div aria-live="polite">
                     <div data-slot="recurrence-editor-summary">{sentenceOf(rule, first, strings, locale)}</div>
                     {dates ? (
@@ -312,9 +323,12 @@ function Weekdays({
   const locale = useLocale();
   const { first } = weekInfoOf(locale);
   const days = rule.weekdays.length > 0 ? rule.weekdays : [weekdayOf(start)];
+  const field = useFieldControl('group', undefined, false);
   return (
     <ToggleGroup
       label={strings.repeatOn}
+      aria-labelledby={field?.labelId}
+      aria-disabled={field?.disabled || undefined}
       multiple
       value={days.map(String)}
       // A week without a day is no rule: the last one stays on.

@@ -25,7 +25,9 @@ import {
   writeUnit,
 } from '../core/day';
 import { useDisabled } from '../core/disabled-context';
+import { FieldMessage } from '../core/field-message/field-message';
 import { FieldValue } from '../core/field-value';
+import { isFocusLost } from '../core/focus';
 import { fill, numberFormatter, useLocale } from '../core/locale';
 import { useFormValue } from '../core/use-controlled';
 import { useFormReset } from '../core/use-form-reset';
@@ -53,7 +55,10 @@ interface CalendarCommonProps extends Omit<React.ComponentProps<'div'>, 'childre
   disabled?: DisabledDates | boolean;
   /** 0 is Sunday and 1 Monday. Leave it out to follow the language of the page. */
   weekStartsOn?: number;
-  /** Shows the number of each week. */
+  /**
+   * Shows the number of each week. Which week is the first one of a year comes from the browser. Where the browser does not say,
+   * it is the rule of ISO 8601 for weeks that start on Monday, and else the week of 1 January.
+   */
   weekNumbers?: boolean;
   /** Dots, for example where something is planned. */
   marks?: readonly CalendarMark[];
@@ -178,6 +183,7 @@ export function Calendar({
   const field = useFieldControl('group');
   const disabled = useDisabled(ownDisabled === true || field?.disabled);
   const [root, setRoot] = useOwnElement(ref);
+  const messageId = React.useId();
 
   const [value, setValue, reset] = useFormValue<readonly string[]>(
     asList(valueProp),
@@ -198,13 +204,13 @@ export function Calendar({
   const [gone, setGone] = React.useState<{ month: number; sent: string } | null>(null);
   const [firstMonth, lastMonth] = limitsOf(min, max, 'month');
   const within = (month: number): number => Math.min(Math.max(month, firstMonth), lastMonth);
+  const nearest = (month: number | undefined): number | undefined => (month === undefined ? undefined : within(month));
   const start =
     monthOf(monthProp) ??
     (gone?.sent === sent ? gone.month : undefined) ??
-    monthOf(value[0]) ??
+    nearest(monthOf(value[0])) ??
     gone?.month ??
-    monthOf(defaultMonth) ??
-    (today === undefined ? undefined : within(unitOfDay(today, 'month')));
+    nearest(monthOf(defaultMonth) ?? (today === undefined ? undefined : unitOfDay(today, 'month')));
 
   const [view, setView] = React.useState<DateUnit | null>(null);
   const unit = view ?? granularity;
@@ -212,11 +218,14 @@ export function Calendar({
   const count = isBase && granularity === 'day' ? Math.max(1, Math.floor(monthCount)) : 1;
   const first = start === undefined ? undefined : pageStart(start, unit);
 
-  const [anchor, setAnchor] = React.useState<number | null>(null);
+  const [pressed, setAnchor] = React.useState<number | null>(null);
   const [pointed, setPointed] = React.useState<number | null>(null);
   const [place, setPlace] = React.useState<number | null>(null);
+  /** The day with the focus. `place` can be one that the app has yet to show. */
+  const [focused, setFocused] = React.useState<number | null>(null);
   const [said, setSaid] = React.useState('');
   const wantsFocus = React.useRef(false);
+  const isOnDay = React.useRef(false);
 
   useFormReset(root, () => {
     reset();
@@ -228,6 +237,9 @@ export function Calendar({
     ...limits,
     disabled: typeof ownDisabled === 'boolean' ? undefined : ownDisabled,
   });
+  // The first day of a range that people cannot choose any more.
+  const anchor = pressed === null || isOffBase(pressed) ? null : pressed;
+  if (anchor !== pressed) setAnchor(null);
   // A whole month is never off because of the days in it: that would ask the function of the app for each of them.
   const isOff = isBase ? isOffBase : offIn(unit, limits);
   const week = weekInfoOf(locale, weekStartsOn);
@@ -278,10 +290,12 @@ export function Calendar({
 
   // The one tab stop: where people were, else what is chosen, else today, else the first one that they can choose.
   const isShown = (index: number | null | undefined): index is number => index != null && shown.includes(index);
-  const stop = [place, shown.find(isChosen), todayCell].find(isShown) ?? shown.find((one) => !isOff(one)) ?? shown[0];
+  const stop =
+    [place, focused, shown.find(isChosen), todayCell].find(isShown) ?? shown.find((one) => !isOff(one)) ?? shown[0];
 
   React.useLayoutEffect(() => {
-    if (!wantsFocus.current) return;
+    // The day with the focus went away with its month: the app or the clock came with another one.
+    if (!wantsFocus.current && !(isOnDay.current && isFocusLost())) return;
     wantsFocus.current = false;
     root?.querySelector<HTMLElement>('[data-slot="calendar-day"][tabindex="0"]')?.focus();
   });
@@ -306,6 +320,7 @@ export function Calendar({
     // The same month of the other year.
     const month = unitOfDay(day, 'month') + (unit === 'year' && start !== undefined ? ((start % 12) + 12) % 12 : 0);
     setPlace(null);
+    setFocused(null);
     goTo(month);
   };
 
@@ -396,6 +411,7 @@ export function Calendar({
           data-today={isToday ? '' : undefined}
           data-disabled={off ? '' : undefined}
           onClick={() => press(index)}
+          onFocus={() => setFocused(index)}
           onPointerEnter={() => anchor !== null && setPointed(index)}
         >
           {unit === 'day'
@@ -428,17 +444,21 @@ export function Calendar({
       />
     );
   };
+  // A day that does not exist, or a range that ends before it starts.
+  const isImpossible = chosen.length < value.length || (mode === 'range' && (chosen[0] ?? 0) > (chosen[1] ?? 0));
+  const obstacle = isImpossible ? strings.dateWrong : '';
   const wider: DateUnit | null = unit === 'day' ? 'month' : unit === 'year' ? null : 'year';
 
   return (
     <FieldValue
-      value={sent}
+      value={isImpossible ? '' : sent}
       name={name}
       required={required ?? field?.required ?? false}
       disabled={disabled}
+      obstacle={obstacle}
       focus={() => root?.querySelector<HTMLElement>('[data-slot="calendar-day"][tabindex="0"]')?.focus()}
     >
-      {(group) => (
+      {(group, input) => (
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- It hears the keys of its days.
         <div
           {...props}
@@ -446,7 +466,9 @@ export function Calendar({
           role="group"
           aria-label={label}
           aria-labelledby={label === undefined ? (labelledBy ?? group.labelledBy) : undefined}
-          aria-describedby={[describedBy, group.describedBy].filter(Boolean).join(' ') || undefined}
+          aria-describedby={
+            [describedBy, group.describedBy, isImpossible && messageId].filter(Boolean).join(' ') || undefined
+          }
           data-slot="calendar"
           data-disabled={disabled ? '' : undefined}
           onKeyDown={(event) => {
@@ -455,17 +477,23 @@ export function Calendar({
           }}
           onFocus={(event) => {
             props.onFocus?.(event);
+            isOnDay.current = event.target.dataset['slot'] === 'calendar-day';
             if (!event.currentTarget.contains(event.relatedTarget)) group.onFocus();
           }}
           onBlur={(event) => {
             props.onBlur?.(event);
-            if (!event.currentTarget.contains(event.relatedTarget)) group.onBlur();
+            // When people go to another window, the day keeps the focus.
+            if (document.activeElement !== event.target) isOnDay.current = false;
+            if (event.currentTarget.contains(event.relatedTarget)) return;
+            setFocused(null);
+            group.onBlur();
           }}
           onPointerLeave={(event) => {
             props.onPointerLeave?.(event);
             setPointed(anchor);
           }}
         >
+          {input}
           {/* The buttons of a calendar are not the control of the field around it. */}
           <FieldContext value={null}>
             {pages.map(({ page, cells }, index) => {
@@ -485,6 +513,7 @@ export function Calendar({
                         if (!wider || page === null) return;
                         setView(wider);
                         setPlace(null);
+                        setFocused(null);
                         setGone({ month: page, sent });
                       }}
                     >
@@ -553,6 +582,7 @@ export function Calendar({
               );
             })}
           </FieldContext>
+          {isImpossible ? <FieldMessage id={messageId} text={obstacle} obstacle={obstacle} /> : null}
           <output data-visually-hidden="">{said}</output>
         </div>
       )}

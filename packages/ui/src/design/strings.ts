@@ -110,6 +110,8 @@ export interface UiStrings {
   slotsNew: string;
   slotsEmpty: string;
   slotTaken: string;
+  /** The chosen one, when it is not among the times in view. */
+  slotChosen: string;
   /** What is wrong when the chosen one is taken. */
   slotGone: string;
   /** The fields of a `RecurrenceEditor`. */
@@ -609,6 +611,7 @@ export const englishStrings: UiStrings = {
   slotsNew: 'Show new times: {count}',
   slotsEmpty: 'No free times',
   slotTaken: 'No longer free',
+  slotChosen: 'You chose {time}',
   slotGone: 'The time that you chose is no longer free',
   repeat: 'Repeat',
   repeatNever: 'Never',

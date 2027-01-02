@@ -66,6 +66,7 @@ function RetryAttachment({
   );
 }
 
+/** A file in a collection, with its preview, status and actions. */
 export function Attachment({
   name,
   size,
