@@ -166,7 +166,7 @@ const mostPeriods = 50_000;
  * The next dates of a rule, from `from` on. `start` is its first day, and `{count}` starts there. `null` when the rule has parts
  * that this library does not know: then nobody should believe the dates.
  */
-export function nextDates(rule: RecurrenceRule, start: string, amount = 3, from = start): string[] | null {
+export function nextDates(rule: RecurrenceRule, start: string, amount = 3, from: string = start): string[] | null {
   const [first, wanted] = [readUnit(start.slice(0, 10), 'day'), readUnit(from.slice(0, 10), 'day')];
   if (rule.others.length > 0 || first === null || wanted === null) return null;
   const end = (rule.until === null ? null : readUnit(rule.until, 'day')) ?? lastDay;
