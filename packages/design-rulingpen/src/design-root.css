@@ -130,9 +130,9 @@
       background: var(--ui-color-text-selection);
     }
 
-    /* Drawn with a pen of one width: square ends, sharp corners. Also for icons that the app brings. */
+    /* Drawn with a pen of one width: square ends, sharp corners. Also for icons that the app brings. A large one sets `--rp-pen`. */
     :is([data-slot='icon'], [data-slot$='-icon']) > svg {
-      stroke-width: 1.75;
+      stroke-width: var(--rp-pen, 1.75);
       stroke-linecap: square;
       stroke-linejoin: miter;
     }
