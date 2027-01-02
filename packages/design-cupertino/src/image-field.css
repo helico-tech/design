@@ -2,7 +2,97 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The image well of a Mac: the picture stands in the place where people drop another one. */
     [data-slot='image-field'] {
+      --_size: 96px;
+      --_ratio: 1;
+      --_round: 8px;
+
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-inline-size: 0;
+
+      &[data-shape='circle'] {
+        --_round: 50%;
+      }
+
+      &[data-shape='wide'] {
+        --_size: 100%;
+        --_ratio: 16 / 7;
+      }
+    }
+
+    :is([data-slot='image-field-preview'], [data-slot='image-field-empty']) {
+      inline-size: var(--_size);
+      max-inline-size: 100%;
+      aspect-ratio: var(--_ratio);
+      border-radius: var(--_round);
+    }
+
+    /* The words around a wide picture take all the room there is. */
+    [data-slot='image-field'][data-shape='wide'] [data-slot='dropzone-instructions'] {
+      inline-size: 100%;
+    }
+
+    [data-slot='image-field-preview'] {
+      display: block;
+      background: var(--ui-color-surface);
+      box-shadow:
+        0 0 0 0.5px var(--ui-color-border),
+        0 1px 3px var(--ui-color-border);
+      object-fit: cover;
+
+      [data-loading] & {
+        opacity: 0.4;
+      }
+
+      [data-disabled] & {
+        opacity: 0.5;
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='image-field-empty'] {
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      background: var(--cup-card-sunken);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-align: center;
+
+      [data-slot='image-field'][data-invalid] & {
+        color: var(--ui-color-danger-text);
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='image-field-actions'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    /* The name of the picture is in the words of the button, and can be long. */
+    :is([data-slot='image-field-remove'], [data-slot='image-field-remove'] > [data-slot='button']) {
+      max-inline-size: 100%;
+    }
+
+    [data-slot='image-field-message'] {
+      display: block;
+      min-block-size: var(--ui-leading-ui-sm);
+      margin-block-start: 8px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
     }
   }
 }
