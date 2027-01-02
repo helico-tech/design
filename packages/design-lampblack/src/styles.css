@@ -31,6 +31,7 @@
 @import './collapsible.css';
 @import './color-field.css';
 @import './color-picker.css';
+@import './collection-grid.css';
 @import './column-picker.css';
 @import './combobox.css';
 @import './command-palette.css';
@@ -99,6 +100,7 @@
 @import './popover.css';
 @import './progress.css';
 @import './prose.css';
+@import './quick-look.css';
 @import './radio-group.css';
 @import './range-indicator.css';
 @import './recurrence-editor.css';

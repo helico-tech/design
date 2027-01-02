@@ -7,7 +7,7 @@ import { mergeProps } from '@base-ui/react/merge-props';
 import * as React from 'react';
 import { Checkbox } from '../checkbox/checkbox';
 import { ContextMenu } from '../context-menu/context-menu';
-import { everything, hasId, type IdSet, nothing, withIds } from '../core/id-set';
+import { firstChosen, everything, hasId, type IdSet, nothing, withIds } from '../core/id-set';
 import { type DetailLine, type GroupLine, type Line, makeLines } from '../core/lines';
 import { numberFormatter, useLocale } from '../core/locale';
 import { useMoved } from '../core/drag-handle';
@@ -528,6 +528,11 @@ export function DataTable<Row>({
     cells: shown.length + boxes,
     direction,
     scroller,
+    startsAt: hasBoxes ? firstChosen(selection, lines.length, keyAt) : undefined,
+    thingAt: (index) => {
+      const line = lines[index];
+      return line?.kind === 'row' ? line.row : undefined;
+    },
     textAt: nameOf
       ? (index) => {
           const line = lines[index];

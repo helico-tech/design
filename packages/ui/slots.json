@@ -820,6 +820,55 @@
       ]
     },
     {
+      "name": "collection-grid",
+      "structural": [
+        "collection-grid-space"
+      ],
+      "slots": [
+        "collection-grid",
+        "collection-grid-space",
+        "collection-grid-group",
+        "collection-grid-item",
+        "collection-grid-select",
+        "collection-grid-media",
+        "collection-grid-title",
+        "collection-grid-description",
+        "collection-grid-box",
+        "collection-grid-more",
+        "collection-grid-empty"
+      ],
+      "axes": {
+        "layout": [
+          "icons",
+          "tiles",
+          "edge"
+        ]
+      },
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected",
+        "disabled",
+        "loading",
+        "empty"
+      ],
+      "attributes": {
+        "pressable": [],
+        "renaming": [],
+        "index": [
+          "*"
+        ],
+        "fill": []
+      },
+      "optional": [
+        "index",
+        "fill",
+        "pressable",
+        "renaming"
+      ]
+    },
+    {
       "name": "color-field",
       "slots": [
         "color-field",
@@ -2771,6 +2820,26 @@
         "dl",
         "dt",
         "dd"
+      ]
+    },
+    {
+      "name": "quick-look",
+      "slots": [
+        "quick-look",
+        "quick-look-preview",
+        "quick-look-bar",
+        "quick-look-actions"
+      ],
+      "axes": {},
+      "states": [],
+      "attributes": {
+        "mode": [
+          "dialog",
+          "peek"
+        ]
+      },
+      "optional": [
+        "mode"
       ]
     },
     {
