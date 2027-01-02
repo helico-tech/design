@@ -2,7 +2,12 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    [data-slot='time-range-picker'] {
+    [data-slot='time-range-picker-own'] {
+      gap: var(--cw-half);
+    }
+
+    [data-slot='time-range-picker-zone'] {
+      color: var(--ui-color-text-secondary);
     }
   }
 }

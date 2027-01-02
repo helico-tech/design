@@ -1,8 +1,41 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
-    [data-slot='date-field'] {
+    /* Each part is an entry of its own in the title block. */
+    [data-slot='date-field-part'] {
+      box-sizing: content-box;
+      padding: 1px 2px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      line-height: var(--ui-leading-ui-md);
+      outline: none;
+
+      /* The line on which people write now. */
+      &:is(:focus, [data-look='focus']) {
+        background: var(--ui-color-selected);
+        box-shadow: inset 0 -2px var(--ui-color-accent);
+
+        @media (forced-colors: active) {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+      }
+    }
+
+    [data-slot='date-field-literal'] {
+      /* The space in front of a time zone is a part of its text. */
+      [data-slot='date-field-parts'] > & {
+        display: block;
+      }
+
+      color: var(--ui-color-text-secondary);
+
+      [data-slot='field-frame'][data-disabled] & {
+        color: inherit;
+      }
     }
   }
 }

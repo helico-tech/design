@@ -1,8 +1,20 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* As the error of a field: with the red pencil, below the focus frame. */
     [data-slot='field-message'] {
+      align-items: flex-start;
+      gap: 6px;
+      margin-block-start: 9px;
+      padding-inline-start: 13px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > :is(svg, [data-slot='icon']) {
+        flex: none;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
     }
   }
 }

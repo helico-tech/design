@@ -131,7 +131,8 @@
           [data-slot='checkbox-group'][data-appearance='list'],
           [data-slot='checkbox'],
           [data-slot='switch'],
-          [data-slot='slider']
+          [data-slot='slider'],
+          [data-slot='calendar']
         )
       ) {
       --_air: 0px;
@@ -160,11 +161,25 @@
       &:has([data-slot='slider-marks']) {
         padding-block: calc(7px - var(--_air));
       }
+
+      /* As wide as the days, and the name stands clear of the month. */
+      &:has(> [data-slot='calendar']) {
+        justify-self: start;
+        max-inline-size: 100%;
+        padding-block: calc(14px - var(--_air)) calc(10px - var(--_air));
+      }
     }
 
     /* These have edges of their own, and two boxes in each other are one too many. */
     [data-slot='field'][data-orientation='vertical']:has(
-        > [data-slot='field-control'] > :is([data-slot='segmented-control'], [data-appearance='card'])
+        > [data-slot='field-control']
+          > :is(
+            [data-slot='segmented-control'],
+            [data-slot='toggle-group'],
+            [data-slot='slot-picker'],
+            [data-slot='recurrence-editor'],
+            [data-appearance='card']
+          )
       )
       > [data-slot='field-label']:not([data-visually-hidden]) {
       margin-block-end: 6px;

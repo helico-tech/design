@@ -2,7 +2,41 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
-    [data-slot='date-field'] {
+    [data-slot='date-field-part'] {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      line-height: var(--cw-line);
+      outline: none;
+
+      /* The cells in which people type now are turned around, as the cursor of a terminal. */
+      &:is(:focus, [data-look='focus']) {
+        --ui-color-text-placeholder: var(--ui-color-on-selection-focused);
+
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+
+        @media (forced-colors: active) {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+      }
+    }
+
+    [data-slot='date-field-literal'] {
+      /* The space in front of a time zone is a part of its text. */
+      [data-slot='date-field-parts'] > & {
+        display: block;
+      }
+
+      color: var(--ui-color-text-secondary);
+
+      [data-slot='field-frame'][data-disabled] & {
+        color: inherit;
+      }
     }
   }
 }

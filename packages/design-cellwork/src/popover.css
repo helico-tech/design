@@ -28,6 +28,14 @@
       }
     }
 
+    /* It opens from a button inside a field, and starts below the line of that field. */
+    [data-slot='popover'][data-side='bottom']:has([data-slot='date-picker-body']):not(
+        :has([data-slot='time-range-picker-own'])
+      ) {
+      max-block-size: calc(var(--available-height) - var(--cw-half));
+      margin-block-start: var(--cw-half);
+    }
+
     [data-slot='popover-header'] {
       flex: none;
       margin-block-start: calc(-1 * var(--cw-half) - 1px);

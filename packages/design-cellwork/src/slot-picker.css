@@ -3,6 +3,25 @@
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
     [data-slot='slot-picker'] {
+      gap: var(--cw-line) calc(3 * var(--cw-cell));
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='slot-picker-times'] {
+      gap: var(--cw-half);
+    }
+
+    /* With the thick line that stands beside what is chosen. */
+    [data-slot='slot-picker-chosen'] {
+      padding-inline-start: calc(2 * var(--cw-cell) - 2px);
+      border-inline-start: 2px solid var(--cw-accent-line);
+
+      [data-slot='slot-picker'][data-disabled] & {
+        border-color: var(--ui-color-text-disabled);
+      }
     }
   }
 }

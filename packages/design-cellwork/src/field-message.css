@@ -2,7 +2,17 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* As the error of a field. */
     [data-slot='field-message'] {
+      align-items: flex-start;
+      gap: var(--cw-cell);
+      margin-inline-start: calc(2 * var(--cw-cell));
+      color: var(--ui-color-danger-text);
+
+      > :is(svg, [data-slot='icon']) {
+        flex: none;
+        block-size: var(--cw-line);
+      }
     }
   }
 }

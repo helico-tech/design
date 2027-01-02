@@ -1,8 +1,25 @@
-@layer theme, base, components, utilities;
-
 @layer components {
   @scope ([data-design='rulingpen']) to (:scope [data-design]) {
     [data-slot='slot-picker'] {
+      gap: var(--ui-space-lg) var(--ui-space-xl);
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    [data-slot='slot-picker-times'] {
+      gap: 12px;
+    }
+
+    /* A note in the margin, with the line of what it is about. */
+    [data-slot='slot-picker-chosen'] {
+      padding-inline-start: 10px;
+      border-inline-start: var(--rp-line-strong) solid var(--ui-color-accent);
+
+      [data-slot='slot-picker'][data-disabled] & {
+        border-color: var(--rp-line-off);
+      }
     }
   }
 }
