@@ -3,6 +3,64 @@
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
     [data-slot='recurrence-editor'] {
+      gap: 12px;
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      /* Words stay readable. What people would press is grey. */
+      &[data-disabled] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* The rule in words, below a line, as the sum at the end of a panel. */
+    [data-slot='recurrence-editor-summary'] {
+      padding-block-start: 10px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      text-wrap-style: pretty;
+    }
+
+    [data-slot='recurrence-editor-dates'] {
+      margin-block-start: 3px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-wrap-style: pretty;
+    }
+
+    /* A week is as wide as the fields around it. */
+    [data-slot='recurrence-editor'] [data-slot='toggle-group'] {
+      inline-size: 100%;
+
+      > [data-slot='toggle'] {
+        flex: 1 1 0;
+      }
+    }
+
+    [data-slot='recurrence-editor-others'] {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-start;
+      padding: 8px 10px;
+      border-radius: var(--ui-radius-lg);
+      background: var(--cup-card-sunken);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='button'] {
+        margin-inline-start: -8px;
+        color: var(--ui-color-accent-text);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
     }
   }
 }
