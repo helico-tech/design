@@ -3,6 +3,151 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='image-cropper'] {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-inline-size: 0;
+
+      /* Only the message shows, in the place of the picture. */
+      &[data-invalid] {
+        padding: 24px 16px;
+        border-radius: var(--ui-radius-lg);
+        background: var(--ui-color-sunken);
+        text-align: center;
+      }
+    }
+
+    /* What falls away is darker. The shade comes from the frame, so the picture cuts it off. */
+    [data-slot='crop-stage'] {
+      overflow: clip;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-color-surface);
+
+      [data-loading] > & {
+        opacity: 0.5;
+      }
+
+      [data-invalid] > & {
+        display: none;
+      }
+    }
+
+    [data-slot='crop-frame'] {
+      --_shade: color-mix(in srgb, var(--sy-picture-dark) 55%, transparent);
+      --_line: color-mix(in srgb, var(--sy-picture-light) 65%, transparent);
+      --_dark: color-mix(in srgb, var(--sy-picture-dark) 30%, transparent);
+      /* Thirds, to place what is in the picture. Each is light and dark, so it shows on both. */
+      --_guides:
+        linear-gradient(to right, var(--_line) 1px, var(--_dark) 1px) 33.33% 0 / 2px 100% no-repeat,
+        linear-gradient(to right, var(--_line) 1px, var(--_dark) 1px) 66.67% 0 / 2px 100% no-repeat,
+        linear-gradient(var(--_line) 1px, var(--_dark) 1px) 0 33.33% / 100% 2px no-repeat,
+        linear-gradient(var(--_line) 1px, var(--_dark) 1px) 0 66.67% / 100% 2px no-repeat;
+
+      border: 2px solid var(--sy-picture-light);
+      outline: none;
+      background: var(--_guides);
+      box-shadow:
+        inset 0 0 0 1px var(--_dark),
+        0 0 0 100vmax var(--_shade);
+      cursor: move;
+
+      /* One face or one thing, so its middle counts and not its thirds. */
+      :is([data-shape='square'], [data-shape='circle']) > * > & {
+        --_guides:
+          linear-gradient(to right, var(--_line) 1px, var(--_dark) 1px) center / 2px 16px no-repeat,
+          linear-gradient(var(--_line) 1px, var(--_dark) 1px) center / 16px 2px no-repeat;
+      }
+
+      [data-shape='circle'] > * > & {
+        border-radius: 50%;
+      }
+
+      /* While it moves, people look at what falls away too. */
+      &[data-dragging],
+      [data-dragging] > * > & {
+        --_shade: color-mix(in srgb, var(--sy-picture-dark) 35%, transparent);
+        --_line: var(--sy-picture-light);
+      }
+
+      &[data-loading] {
+        --_guides: none;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -4px;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        /* Light and dark side by side, because the picture can be both. */
+        border: 2px solid var(--sy-picture-light);
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 3px solid Highlight;
+          outline-offset: -5px;
+          box-shadow:
+            inset 0 0 0 4px var(--sy-picture-light),
+            0 0 0 100vmax var(--_shade);
+        }
+      }
+    }
+
+    /* A square knob on the corner, as on a node that people make larger. */
+    [data-slot='crop-resize'] {
+      cursor: nwse-resize;
+      outline: none;
+
+      &::before {
+        position: absolute;
+        inset-block-end: 3px;
+        inset-inline-end: 3px;
+        inline-size: 12px;
+        block-size: 12px;
+        border: 2px solid var(--ui-color-accent);
+        border-radius: 3px;
+        background: var(--sy-picture-light);
+        box-shadow: 0 0 0 1px var(--sy-picture-light);
+        content: '';
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        border-radius: var(--ui-radius-sm);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+        box-shadow: inset 0 0 0 3px var(--sy-picture-light);
+      }
+
+      @media (forced-colors: active) {
+        &::before {
+          border-color: Highlight;
+        }
+      }
+    }
+
+    [data-slot='crop-message'] {
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-invalid] > & {
+        color: var(--ui-color-danger-text);
+        font-size: var(--ui-text-ui-md);
+        line-height: var(--ui-leading-ui-md);
+      }
+    }
+
+    [data-slot='crop-controls'] {
+      display: grid;
+      gap: 16px;
+
+      > [data-slot='button'] {
+        justify-self: end;
+      }
+    }
+
+    [data-slot='crop-numbers'] {
+      gap: 8px;
     }
   }
 }

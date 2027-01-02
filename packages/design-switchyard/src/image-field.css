@@ -2,7 +2,98 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The place with its dots, and the picture on it with a ring around it. */
     [data-slot='image-field'] {
+      --_size: 120px;
+      --_ratio: 1;
+      --_round: var(--ui-radius-lg);
+
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-inline-size: 0;
+
+      &[data-shape='circle'] {
+        --_round: 50%;
+      }
+
+      &[data-shape='wide'] {
+        --_size: 100%;
+        --_ratio: 16 / 7;
+      }
+    }
+
+    :is([data-slot='image-field-preview'], [data-slot='image-field-empty']) {
+      inline-size: var(--_size);
+      max-inline-size: 100%;
+      aspect-ratio: var(--_ratio);
+      border-radius: var(--_round);
+    }
+
+    /* The words around a wide picture take all the room there is. */
+    [data-slot='image-field'][data-shape='wide'] [data-slot='dropzone-instructions'] {
+      inline-size: 100%;
+    }
+
+    [data-slot='image-field-preview'] {
+      display: block;
+      background: var(--ui-color-surface);
+      box-shadow:
+        0 0 0 3px var(--ui-color-surface),
+        0 0 0 4px var(--ui-color-border);
+      object-fit: cover;
+
+      [data-loading] & {
+        opacity: 0.4;
+      }
+
+      [data-disabled] & {
+        opacity: 0.5;
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='image-field-empty'] {
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      background: var(--ui-color-raised);
+      box-shadow: 0 0 0 1px var(--ui-color-separator);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      text-align: center;
+
+      [data-slot='image-field'][data-invalid] & {
+        color: var(--ui-color-danger-text);
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='image-field-actions'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    /* The name of the picture is in the words of the button, and can be long. */
+    :is([data-slot='image-field-remove'], [data-slot='image-field-remove'] > [data-slot='button']) {
+      max-inline-size: 100%;
+    }
+
+    [data-slot='image-field-message'] {
+      display: block;
+      min-block-size: var(--ui-leading-ui-sm);
+      margin-block-start: 8px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
     }
   }
 }
