@@ -32,11 +32,6 @@
     }
 
     [data-slot='date-field-literal'] {
-      /* The space in front of a time zone is a part of its text. */
-      [data-slot='date-field-parts'] > & {
-        display: block;
-      }
-
       color: var(--ui-color-text-secondary);
 
       [data-slot='field-frame'][data-disabled] & {
