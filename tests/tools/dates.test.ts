@@ -11,6 +11,7 @@ import {
   weekNumberOf,
   writeUnit,
 } from '../../packages/ui/src/core/day.ts';
+import { layoutOf, partsOfText, readPasted, type TextUnit, textOfParts } from '../../packages/ui/src/core/date-text.ts';
 import { momentsOf, readWall, toInstant, toWallTime } from '../../packages/ui/src/core/zone.ts';
 
 const day = (text: string): number => readUnit(text, 'day')!;
@@ -80,5 +81,63 @@ describe('the clock on the wall', () => {
     // A zone where the clocks go half an hour, and one that lost a whole day.
     expect(momentsOf(readWall('2026-04-05T01:45')!, 'Australia/Lord_Howe')).toHaveLength(2);
     expect(momentsOf(readWall('2011-12-30T12:00')!, 'Pacific/Apia')).toEqual([]);
+  });
+});
+
+describe('a date as text', () => {
+  const zone = 'Europe/Amsterdam';
+  const order = (unit: TextUnit, locale: string): string =>
+    layoutOf(unit, locale, 'Q{quarter} {year}')
+      .pieces.map((piece) => (piece.part === undefined ? piece.text.replaceAll(/[\s\u200f]/g, ' ') : piece.part))
+      .join('');
+  const read = (text: string, unit: TextUnit, locale: string): string | null => {
+    const values = readPasted(text, unit, locale, zone);
+    return values && textOfParts(values, unit, layoutOf(unit, locale, 'Q{quarter} {year}').parts).text;
+  };
+
+  test('has the order and the clock of its language', () => {
+    expect(order('day', 'en-GB')).toBe('day/month/year');
+    expect(order('day', 'en-US')).toBe('month/day/year');
+    expect(order('day', 'hu')).toBe('year. month. day.');
+    expect(order('time', 'nl')).toBe('hour:minute');
+    expect(order('time', 'en-US')).toBe('hour:minute period');
+    expect(order('quarter', 'nl')).toBe('Qquarter year');
+    expect(layoutOf('day', 'th-TH', '').parts).toEqual(['day', 'month', 'year']);
+    expect(layoutOf('day', 'ar-EG', '').direction).toBe('rtl');
+  });
+
+  test.each([
+    ['2026-03-29', 'day', 'en-US', '2026-03-29'],
+    ['3/29/2026', 'day', 'en-US', '2026-03-29'],
+    ['29-3-2026', 'day', 'nl', '2026-03-29'],
+    ['29.03.26', 'day', 'de', '2026-03-29'],
+    ['29 maart 2026', 'day', 'nl', '2026-03-29'],
+    ['March 29, 2026', 'day', 'nl', '2026-03-29'],
+    ['٢٩/٣/٢٠٢٦', 'day', 'ar-EG', '2026-03-29'],
+    ['2026-03-28T23:30:00Z', 'minute', 'en-GB', '2026-03-29T00:30'],
+    ['29/03/2026, 9:41 pm', 'minute', 'en-GB', '2026-03-29T21:41'],
+    ['9.41', 'time', 'en-GB', '09:41'],
+    ['9 pm', 'time', 'en-US', '21:00'],
+    ['12:05 AM', 'time', 'en-US', '00:05'],
+    ['2026-03-29', 'month', 'nl', '2026-03'],
+    ['Q3 2026', 'quarter', 'nl', '2026-Q3'],
+    ['31/02/2026', 'day', 'en-GB', null],
+    ['call me', 'day', 'en-GB', null],
+    ['constructor', 'month', 'en-GB', null],
+  ] as const)('reads %j as a %s in %s', (text, unit, locale, value) => expect(read(text, unit, locale)).toBe(value));
+
+  test('what cannot be stays in its parts', () => {
+    expect(readPasted('31/02/2026', 'day', 'en-GB', zone)).toEqual({ year: 2026, month: 2, day: 31 });
+    expect(textOfParts({ day: 29, month: 2 }, 'day', ['day', 'month', 'year']).state).toBe('incomplete');
+    expect(textOfParts({ day: 29, month: 2, year: 2025 }, 'day', ['day', 'month', 'year']).state).toBe('wrongDate');
+    expect(textOfParts({ month: 13 }, 'day', ['day', 'month', 'year']).state).toBe('wrongDate');
+    expect(partsOfText('2026-03-29T12:05', 'minute', true)).toEqual({
+      year: 2026,
+      month: 3,
+      day: 29,
+      hour: 12,
+      minute: 5,
+      period: 1,
+    });
   });
 });

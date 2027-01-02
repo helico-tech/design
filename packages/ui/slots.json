@@ -995,6 +995,38 @@
       ]
     },
     {
+      "name": "date-field",
+      "structural": [
+        "date-field",
+        "date-field-parts"
+      ],
+      "slots": [
+        "date-field",
+        "date-field-parts",
+        "date-field-part",
+        "date-field-literal",
+        "date-field-message"
+      ],
+      "axes": {},
+      "states": [
+        "focus"
+      ],
+      "attributes": {
+        "part": [
+          "day",
+          "month",
+          "quarter",
+          "year",
+          "hour",
+          "minute",
+          "period"
+        ]
+      },
+      "optional": [
+        "part"
+      ]
+    },
+    {
       "name": "description-list",
       "structural": [
         "description-list-action"

@@ -14,6 +14,19 @@ export interface UiStrings {
   calendarWeek: string;
   /** How a quarter is written. */
   quarterName: string;
+  /** What is wrong with a date or a time. `{date}` is the limit. */
+  dateWrong: string;
+  timeWrong: string;
+  /** The clocks are put forward over it. */
+  timeSkipped: string;
+  dateEarly: string;
+  dateLate: string;
+  dateOff: string;
+  dateIncomplete: string;
+  /** After a paste of something else. */
+  dateUnreadable: string;
+  /** In place of the value of a part, for people who hear the page. */
+  dateEmpty: string;
   cancel: string;
   /** `{count}` and `{max}` are replaced by numbers. */
   characterCount: string;
@@ -377,6 +390,15 @@ export const englishStrings: UiStrings = {
   calendarLast: 'last day',
   calendarWeek: 'Week {number}',
   quarterName: 'Q{quarter} {year}',
+  dateWrong: 'This date does not exist',
+  timeWrong: 'This time does not exist',
+  timeSkipped: 'This time does not exist: the clocks go forward over it',
+  dateEarly: 'Choose {date} or later',
+  dateLate: 'Choose {date} or earlier',
+  dateOff: 'This one is not possible',
+  dateIncomplete: 'Fill in every part',
+  dateUnreadable: '“{text}” is not a date or a time',
+  dateEmpty: 'empty',
   cancel: 'Cancel',
   characterCount: '{count} of {max} characters',
   characterTotal: 'Characters: {count}',

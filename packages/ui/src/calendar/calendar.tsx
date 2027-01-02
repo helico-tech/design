@@ -114,7 +114,9 @@ const asList = (value: CalendarProps['value']): readonly string[] | undefined =>
   if (value === undefined) return undefined;
   if (value === null) return none;
   if (typeof value === 'string') return [value];
-  return 'from' in value ? [value.from, value.to] : value;
+  if (!('from' in value)) return value;
+  const { from, to } = value;
+  return [from, to];
 };
 
 function monthOf(text: string | undefined): number | undefined {

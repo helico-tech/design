@@ -1,5 +1,6 @@
 import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
+import { FieldContext } from '../field/field-context';
 import { Icon } from '../icons/icon';
 
 /** What the group around the parts of a control gets from the `Field` around it. */
@@ -107,26 +108,26 @@ function Obstacle({ input, message }: { input: HTMLInputElement | null; message:
  */
 export function FieldMessage({
   id,
-  slot,
   text,
   obstacle,
 }: {
   id: string;
-  slot: string;
   text: string;
   obstacle: string;
 }): React.ReactElement {
+  const field = React.useContext(FieldContext);
+  const draw = (isSaidAlready: boolean): React.ReactElement => (
+    <div id={id} data-slot="date-field-message" data-visually-hidden={isSaidAlready ? '' : undefined}>
+      <Icon name="danger" />
+      <span>{text}</span>
+    </div>
+  );
   return (
     <div aria-live="polite">
-      {text === '' ? null : (
-        <BaseField.Validity>
-          {({ error }) => (
-            <div id={id} data-slot={slot} data-visually-hidden={error !== '' && error === obstacle ? '' : undefined}>
-              <Icon name="danger" />
-              <span>{text}</span>
-            </div>
-          )}
-        </BaseField.Validity>
+      {text === '' ? null : field ? (
+        <BaseField.Validity>{({ error }) => draw(error !== '' && error === obstacle)}</BaseField.Validity>
+      ) : (
+        draw(false)
       )}
     </div>
   );
