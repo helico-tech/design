@@ -887,6 +887,33 @@ test('has all rows on paper, up to what a browser can draw', async () => {
   window.dispatchEvent(new Event('afterprint'));
 });
 
+/*
+ * All cells inherit where the columns begin that stay. Set after the rows are measured, it makes the browser do the styles of
+ * the whole table a second time: that was a third of the time that the page Files took to show its list.
+ */
+test('knows where its columns stand before it measures its rows', async () => {
+  const second = (): string => slot('data-table').style.getPropertyValue('--ui-frozen-1');
+  const seen: string[] = [];
+  function Seen(): null {
+    React.useLayoutEffect(() => {
+      seen.push(second());
+    }, []);
+    return null;
+  }
+  const columns: DataTableColumn<Customer>[] = [
+    { id: 'name', header: 'Customer', cell: ({ name }) => [name, <Seen key="seen" />] },
+    { id: 'city', header: 'City', cell: ({ city }) => city },
+  ];
+  const screen = await renderAgainIn(designs[0]!, table({ rows: few.slice(0, 1), columns }));
+  await settle();
+  const before = second();
+  seen.length = 0;
+  await screen.rerender(table({ rows: few, columns, selectable: true }));
+  await expect.poll(second).not.toBe(before);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(new Set(seen)).toEqual(new Set([second()]));
+});
+
 test.each(packagedDesigns)('comes from a server without a style that a strict policy blocks in $id', async (design) => {
   const app = <DesignProvider design={design}>{table({ selectable: true, rowHeight: 'md' })}</DesignProvider>;
   const container = document.createElement('div');

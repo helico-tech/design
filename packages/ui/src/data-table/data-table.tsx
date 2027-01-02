@@ -170,7 +170,8 @@ function useIsBlocks(grid: HTMLElement | null, width: number | null, narrow: str
 
 /** Writes where the columns stand that stay in view, and says when something lies below them. */
 function useFrozenColumns(root: HTMLElement | null, scroller: HTMLElement | null, offsets: string): void {
-  React.useLayoutEffect(() => {
+  // Before the rows are measured. All cells inherit these, so after that the browser would do the styles of all of them twice.
+  React.useInsertionEffect(() => {
     if (!root) return;
     const list = offsets.split(' ');
     for (const [index, offset] of list.entries()) root.style.setProperty(`--ui-frozen-${index}`, `${offset}px`);
