@@ -52,7 +52,9 @@ export interface DateParts {
   value: string | null;
   /** From a calendar or a list: all parts at once. */
   choose: (value: string | null) => void;
-  /** Without `null` it takes the part away. */
+  /** Some parts at once, such as a day without its time. */
+  setParts: (parts: PartValues) => void;
+  /** `undefined` takes the part away. */
   setPart: (part: DatePart, value: number | undefined) => void;
   spin: (part: DatePart, step: number, isLarge: boolean) => void;
   /** Says whether it was a date. */
@@ -141,6 +143,7 @@ export function useDateParts({
       setRefused('');
       setValue(next);
     },
+    setParts: (parts) => change({ ...values, ...parts }),
     setPart,
     spin: (part, direction, isLarge) => {
       const known = values[part];

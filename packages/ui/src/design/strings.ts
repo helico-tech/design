@@ -30,6 +30,9 @@ export interface UiStrings {
   /** The button that opens a calendar or a list of times. */
   dateChoose: string;
   timeChoose: string;
+  /** Beside the calendar: the choices of the app, such as "Tomorrow", and the time of the day. */
+  datePresets: string;
+  dateTime: string;
   cancel: string;
   /** `{count}` and `{max}` are replaced by numbers. */
   characterCount: string;
@@ -404,6 +407,8 @@ export const englishStrings: UiStrings = {
   dateEmpty: 'empty',
   dateChoose: 'Choose a date',
   timeChoose: 'Choose a time',
+  datePresets: 'Quick choices',
+  dateTime: 'Time',
   cancel: 'Cancel',
   characterCount: '{count} of {max} characters',
   characterTotal: 'Characters: {count}',

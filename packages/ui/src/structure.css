@@ -853,7 +853,8 @@
   }
 
   [data-slot='date-field'],
-  [data-slot='time-field'] {
+  [data-slot='time-field'],
+  [data-slot='date-picker'] {
     position: relative;
     display: flex;
     flex: 1;
@@ -897,6 +898,38 @@
 
   [data-slot='date-field-literal'] {
     white-space: pre;
+  }
+
+  /* The quick choices stand beside the calendar, and above it where there is no room. */
+  [data-slot='date-picker-body'] {
+    display: flex;
+    align-items: flex-start;
+
+    [data-slot='drawer'] & {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+
+  [data-slot='date-picker-main'] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  [data-slot='date-picker-presets'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+
+    > [data-slot='button'] {
+      justify-content: flex-start;
+    }
+
+    [data-slot='drawer'] & {
+      flex-flow: row wrap;
+    }
   }
 
   /* Two months stand below each other where there is no room. */

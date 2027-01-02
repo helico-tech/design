@@ -1027,6 +1027,20 @@
       ]
     },
     {
+      "name": "date-picker",
+      "structural": [
+        "date-picker"
+      ],
+      "slots": [
+        "date-picker",
+        "date-picker-body",
+        "date-picker-presets",
+        "date-picker-main"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "description-list",
       "structural": [
         "description-list-action"
@@ -2364,7 +2378,8 @@
         "size": [
           "md",
           "sm",
-          "lg"
+          "lg",
+          "fit"
         ]
       },
       "states": []

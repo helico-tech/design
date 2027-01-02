@@ -9,7 +9,10 @@ export const popoverSpec = {
     'popover-body',
     'popover-footer',
   ],
-  axes: { size: ['md', 'sm', 'lg'] },
+  axes: {
+    // `fit` is as wide as what is in it, for what has a width of its own, such as a calendar.
+    size: ['md', 'sm', 'lg', 'fit'],
+  },
   states: [],
   structural: ['popover-positioner'],
 } as const;

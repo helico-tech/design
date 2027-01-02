@@ -3,4 +3,5 @@ export type { DateRange, DateUnit } from './core/day';
 export { toInstant, toWallTime } from './core/zone';
 export * from './calendar';
 export * from './date-field';
+export * from './date-picker';
 export * from './time-field';

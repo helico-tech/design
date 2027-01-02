@@ -30,6 +30,7 @@ export default function PopoverKit(): React.ReactElement {
         <Scene id="popover/facts" height={320} />
         <Scene id="popover/small" height={240} />
         <Scene id="popover/large" height={480} />
+        <Scene id="popover/fit" height={240} />
         <Scene id="popover/sides" height={480} />
         <Scene id="popover/long" height={480} width={390} />
       </Panel>
@@ -70,6 +71,11 @@ export const scenes = {
           <Text key={index}>{String(index + 6).padStart(2, '0')}:10. Left Veldhaven on time, 48 cars, calm sea.</Text>
         ))}
       </Stack>
+    </Popover>
+  ),
+  fit: () => (
+    <Popover defaultOpen size="fit" align="start" trigger={<Button>Tide</Button>} aria-label="Tide">
+      <Text>High at 9:41</Text>
     </Popover>
   ),
   long: () => (
