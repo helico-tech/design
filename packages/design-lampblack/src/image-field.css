@@ -38,6 +38,8 @@
       }
 
       &[data-invalid] > [data-slot='dropzone'] {
+        /* A whole line: the picture that is there is wrong, not only the last one that people dropped. */
+        border-style: solid;
         border-color: var(--ui-color-danger);
       }
     }

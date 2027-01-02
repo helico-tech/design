@@ -67,7 +67,7 @@
       }
 
       /* It gets thin under your finger, as every handle here. */
-      &:is([data-dragging], [data-look='dragging']) {
+      &[data-dragging] {
         --_wide: 6px;
 
         &::after {

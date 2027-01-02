@@ -59,7 +59,7 @@
       }
 
       /* Longer under the hand. */
-      &:is([data-dragging], [data-look='dragging']),
+      &[data-dragging],
       &:hover {
         --_grip: 40px;
       }
