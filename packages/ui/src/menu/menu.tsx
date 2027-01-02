@@ -91,7 +91,7 @@ export function Menu({
         ref={button}
         render={trigger}
         onMouseDown={(event) => {
-          if (isOpeningPress(event)) early.start();
+          if (isOpeningPress(event)) early.start(event.currentTarget);
         }}
       />
       <MenuLayer opener={button} list={early.list} side={side} align={align} sideOffset={4}>

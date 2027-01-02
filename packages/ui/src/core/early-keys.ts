@@ -8,23 +8,33 @@ const hasFocus = (list: HTMLElement | null): boolean => list?.contains(document.
 /**
  * Keys that people press right after they open a list. The list opens a frame after the mouse goes down, and gets the focus
  * later still. Until then the keys would go to its button, and "down" and Enter would choose the wrong one. They wait for the
- * list. Call `start` when something begins to open it, and put `list` on the popup.
+ * list. Call `start` when something begins to open it, with the button that the mouse is on, and put `list` on the popup.
  */
-export function useEarlyKeys<List extends HTMLElement>(): { list: React.RefObject<List | null>; start: () => void } {
+export function useEarlyKeys<List extends HTMLElement>(): {
+  list: React.RefObject<List | null>;
+  start: (button?: Element) => void;
+} {
   const list = React.useRef<List>(null);
   const stop = React.useRef<(() => void) | undefined>(undefined);
   React.useEffect(() => () => stop.current?.(), []);
 
-  const [start] = React.useState(() => (): void => {
+  const [start] = React.useState(() => (button?: Element): void => {
     if (stop.current) return;
+    const before = document.activeElement;
     const waiting: KeyboardEvent[] = [];
     const sent = new WeakSet<Event>();
     let next: ReturnType<typeof setTimeout> | undefined;
 
+    /** People went on to something else, for instance after a drag that began on the button: the keys are for that. */
+    const isElsewhere = (): boolean => {
+      const now = document.activeElement;
+      return now !== before && now !== document.body && !button?.contains(now);
+    };
+
     const hold = (event: KeyboardEvent): void => {
       if (sent.has(event) || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.key === 'Tab')
         return;
-      if (waiting.length === 0 && hasFocus(list.current)) {
+      if (waiting.length === 0 && (hasFocus(list.current) || isElsewhere())) {
         stop.current?.();
         return;
       }

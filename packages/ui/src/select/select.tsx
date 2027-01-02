@@ -122,7 +122,7 @@ export function Select<Value extends string = string>({
       }}
       onMouseDown={(event) => {
         props.onMouseDown?.(event);
-        if (isOpeningPress(event)) early.start();
+        if (isOpeningPress(event)) early.start(event.currentTarget);
       }}
       data-slot="select-trigger"
       data-size={controlSize}
