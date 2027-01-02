@@ -107,6 +107,8 @@ const pseudoElements = [
   `[data-slot='button'] { &::before`,
   `[data-slot='button'] { [data-slot='icon']::after`,
   `:scope[data-narrow] [data-slot='button']::after`,
+  `:scope[data-narrow]::after`,
+  `:scope { &[data-narrow]::before`,
 ];
 
 const block = (id: string, body: string): string =>
@@ -218,6 +220,7 @@ test.each([
   [`[data-slot='button']:not(:scope[data-narrow] *)`, 'only the first part'],
   [`[data-slot='button'] > &`, 'can only stand in front'],
   [`[data-slot='button'] { :scope[data-narrow] [data-slot='icon']`, 'needs a "&"'],
+  [`[data-slot='button']::before { [data-slot='text'] > &`, 'does nothing'],
 ])('refuses %s', (selector, message) => {
   expect(() => fence(block('x', closed(selector, 'outline-offset: 7px')))).toThrow(message);
 });

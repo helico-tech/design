@@ -176,12 +176,11 @@ function fenceSelector(selector: string, root: string): string {
       .replaceAll(':scope', root)
       .replaceAll('&', `:where(${root})`),
   );
-  // Without a `&`, a rule in the fence would be about what is inside `&`.
-  if (isScope && last === 0) return `${written[0]!}:where(&,${root})`;
-
   const [, compound = '', pseudoElement = ''] =
     // lightningcss writes `:before` with one colon, as in old CSS.
     /^(.*?)(::.*|:(?:before|after|first-line|first-letter)\b.*)?$/s.exec(written[last]!)!;
+  // Without a `&`, a rule in the fence would be about what is inside `&`.
+  if (isScope && last === 0) return `${compound}:where(&,${root})${pseudoElement}`;
   const first = Math.max(
     Number(isScope),
     parts.findLastIndex((part) => part.includes(seam)),
@@ -242,6 +241,10 @@ function withParent(selector: string, around: readonly string[], isScoped: boole
   if (!selector.includes('&') && selector.includes(':scope'))
     throw new Error(`"${selector}": inside another rule it needs a "&"`);
   const whole = selector.includes('&') ? selector : `& ${selector}`;
+  // Browsers say nothing and leave the whole rule out.
+  const pseudoElement = around.find((one) => /::|:(?:before|after|first-line|first-letter)\b/.test(one));
+  if (pseudoElement !== undefined)
+    throw new Error(`"${selector}": a rule in "${pseudoElement}" does nothing. Write it with the whole selector.`);
   // `&` weighs as much as the heaviest of a list, so only those that weigh the same can become rules of their own. And in
   // `& + &` the two can be different ones.
   const isEven = new Set(around.map(weightOf)).size === 1 && whole.split('&').length === 2;
