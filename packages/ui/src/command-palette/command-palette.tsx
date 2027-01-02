@@ -4,6 +4,7 @@ import { Autocomplete } from '@base-ui/react/autocomplete';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import * as React from 'react';
 import { LayerBoundary } from '../core/boundaries';
+import { FocusKeeper, useFocusAfterDialog } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { usePlatform } from '../core/key-caps';
 import { matchesKeys } from '../core/keys';
@@ -102,6 +103,7 @@ export function CommandPalette({
   const { platform } = usePlatform();
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange);
   const firstFocus = useFirstFocus();
+  const focusAfter = useFocusAfterDialog(firstFocus.ref);
   const toggle = React.useEffectEvent((event: KeyboardEvent) => {
     if (!hotkey || event.defaultPrevented || !matchesKeys(event, hotkey, platform)) return;
     // The browser has these keys too, also while people hold them.
@@ -122,7 +124,9 @@ export function CommandPalette({
             data-slot="command-palette"
             aria-label={strings.commandPalette}
             {...firstFocus}
+            finalFocus={focusAfter.finalFocus}
           >
+            <FocusKeeper backRef={focusAfter.backRef} />
             <LayerBoundary>
               <Palette {...props} close={() => setOpen(false)} />
             </LayerBoundary>

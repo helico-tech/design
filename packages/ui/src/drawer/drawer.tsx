@@ -4,6 +4,7 @@ import { Drawer as BaseDrawer } from '@base-ui/react/drawer';
 import type * as React from 'react';
 import { Button, type ButtonProps } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
+import { FocusKeeper, useFocusAfterDialog } from '../core/focus';
 import { hasContent } from '../core/has-content';
 import { ScrollPart } from '../core/scroll-part';
 import { useFirstFocus } from '../core/use-first-focus';
@@ -50,6 +51,7 @@ export function Drawer({
   const { direction, portal, strings } = useDesign();
   // As in a dialog. Under a finger not a field, or the keyboard of the phone comes up at once.
   const firstFocus = useFirstFocus(initialFocus);
+  const focusAfter = useFocusAfterDialog(firstFocus.ref);
   const isPhone = usePhone();
   const place = isPhone ? 'bottom' : side;
   const isAtRight = (place === 'end') === (direction === 'ltr');
@@ -77,8 +79,9 @@ export function Drawer({
               data-side={place}
               data-size={size}
               {...firstFocus}
-              finalFocus={finalFocus}
+              finalFocus={finalFocus ?? focusAfter.finalFocus}
             >
+              <FocusKeeper backRef={focusAfter.backRef} />
               <LayerBoundary>
                 {/* Says to the eye that it can be pulled. The cross and Escape do the same. */}
                 {place === 'bottom' && dismissible ? <span data-slot="drawer-handle" aria-hidden="true" /> : null}
