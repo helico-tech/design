@@ -953,6 +953,24 @@
     flex: none;
   }
 
+  /* The period gives way, and its arrows stay. */
+  [data-slot='time-range-picker'] {
+    display: inline-flex;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+
+    > [data-slot='button-group'] {
+      min-inline-size: 0;
+    }
+  }
+
+  [data-slot='time-range-picker-own'] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-inline-size: 0;
+  }
+
   /* Two months stand below each other where there is no room. */
   [data-slot='calendar'] {
     position: relative;

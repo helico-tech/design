@@ -3701,6 +3701,19 @@
       "states": []
     },
     {
+      "name": "time-range-picker",
+      "structural": [
+        "time-range-picker"
+      ],
+      "slots": [
+        "time-range-picker",
+        "time-range-picker-own",
+        "time-range-picker-zone"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "time-series-chart",
       "slots": [
         "time-series-area",

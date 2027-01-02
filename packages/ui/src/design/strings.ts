@@ -38,6 +38,14 @@ export interface UiStrings {
   dateTo: string;
   dateOrder: string;
   rangeChoose: string;
+  /** Of a `TimeRangePicker`. `{length}` is "3 hours" and `{zone}` the name of a time zone. */
+  rangeLast: string;
+  rangeTooLong: string;
+  rangeApply: string;
+  rangeBack: string;
+  rangeForward: string;
+  rangeLive: string;
+  timeZoneNote: string;
   cancel: string;
   /** `{count}` and `{max}` are replaced by numbers. */
   characterCount: string;
@@ -418,6 +426,13 @@ export const englishStrings: UiStrings = {
   dateTo: 'To',
   dateOrder: 'The end is before the start',
   rangeChoose: 'Choose a period',
+  rangeLast: 'Last {length}',
+  rangeTooLong: 'Choose at most {length}',
+  rangeApply: 'Apply',
+  rangeBack: 'Earlier',
+  rangeForward: 'Later',
+  rangeLive: 'Live',
+  timeZoneNote: 'Times in {zone}',
   cancel: 'Cancel',
   characterCount: '{count} of {max} characters',
   characterTotal: 'Characters: {count}',

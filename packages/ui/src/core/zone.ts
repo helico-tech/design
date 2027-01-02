@@ -76,3 +76,15 @@ export function toWallTime(moment: Date | number | string, timeZone?: string): s
   const time = Number(new Date(moment));
   return Number.isNaN(time) ? null : writeWall(wallClock(time, timeZone));
 }
+
+/**
+ * The name of a zone for people: "Central European Summer Time (Amsterdam)". The name alone does not say which of its cities,
+ * and the city alone not which hour.
+ */
+export function nameOfZone(timeZone: string | undefined, moment: number, locale: Intl.LocalesArgument): string {
+  const formatter = dateFormatter(locale, { timeZone, timeZoneName: 'long' });
+  const name = formatter.formatToParts(moment).find(({ type }) => type === 'timeZoneName')?.value ?? '';
+  const zone = formatter.resolvedOptions().timeZone;
+  const city = zone.includes('/') ? zone.slice(zone.lastIndexOf('/') + 1).replaceAll('_', ' ') : '';
+  return city && !zone.startsWith('Etc/') ? `${name} (${city})` : name || zone;
+}

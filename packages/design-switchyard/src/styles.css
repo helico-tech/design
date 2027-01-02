@@ -127,6 +127,7 @@
 @import './text-field.css';
 @import './text.css';
 @import './time-field.css';
+@import './time-range-picker.css';
 @import './time-series-chart.css';
 @import './toast.css';
 @import './toggle-group.css';

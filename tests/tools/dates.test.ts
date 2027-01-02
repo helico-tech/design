@@ -12,7 +12,16 @@ import {
   writeUnit,
 } from '../../packages/ui/src/core/day.ts';
 import { layoutOf, partsOfText, readPasted, type TextUnit, textOfParts } from '../../packages/ui/src/core/date-text.ts';
-import { momentsOf, readWall, toInstant, toWallTime } from '../../packages/ui/src/core/zone.ts';
+import {
+  isLonger,
+  nameOfLength,
+  rangeUpToNow,
+  readTimeRange,
+  resolveTimeRange,
+  shiftRange,
+  writeTimeRange,
+} from '../../packages/ui/src/core/time-range.ts';
+import { momentsOf, nameOfZone, readWall, toInstant, toWallTime } from '../../packages/ui/src/core/zone.ts';
 
 const day = (text: string): number => readUnit(text, 'day')!;
 
@@ -139,5 +148,64 @@ describe('a date as text', () => {
       minute: 5,
       period: 1,
     });
+  });
+});
+
+describe('a period', () => {
+  const timeZone = 'Europe/Amsterdam';
+  const at = (text: string): number => Date.parse(toInstant(text, timeZone)!);
+
+  test('goes to an address and back, and a wrong address is none', () => {
+    for (const text of ['PT3H', 'P7D', 'P1DT6H', '2026-03-28T09:41/2026-03-29T09:41'])
+      expect(writeTimeRange(readTimeRange(text)!)).toBe(text);
+    for (const text of [
+      '',
+      'P',
+      'PT',
+      'PT0M',
+      '3h',
+      '2026-03-29T09:41',
+      '2026-03-29T09:41/2026-03-28T09:41',
+      '2026-03-29/2026-03-30',
+    ])
+      expect(readTimeRange(text)).toBeNull();
+  });
+
+  test('hours go by the time itself and days by the wall, in the night that the clocks change', () => {
+    expect(resolveTimeRange({ last: 'PT3H' }, { now: '2026-03-29T04:00', timeZone })).toEqual({
+      from: '2026-03-28T23:00:00.000Z',
+      to: '2026-03-29T02:00:00.000Z',
+    });
+    expect(resolveTimeRange({ last: 'P1D' }, { now: '2026-03-29T09:41', timeZone })?.from).toBe(
+      toInstant('2026-03-28T09:41', timeZone),
+    );
+    expect(resolveTimeRange({ from: 'x', to: 'y' }, { timeZone })).toBeNull();
+  });
+
+  test('goes back and forward by its own length, and not after now', () => {
+    const now = at('2026-03-29T09:41');
+    const before = shiftRange({ last: 'PT3H' }, -1, now, timeZone)!;
+    expect(before).toEqual({ from: '2026-03-29T03:41', to: '2026-03-29T06:41' });
+    expect(shiftRange(before, 1, now, timeZone)).toEqual({ from: '2026-03-29T06:41', to: '2026-03-29T09:41' });
+    expect(shiftRange({ from: '2026-03-29T05:41', to: '2026-03-29T08:41' }, 1, now, timeZone)?.to).toBe(
+      '2026-03-29T09:41',
+    );
+    expect(shiftRange({ last: 'PT3H' }, 1, now, timeZone)).toBeNull();
+    expect(
+      shiftRange({ from: '2026-03-30T00:00', to: '2026-03-31T00:00' }, -1, at('2026-04-09T00:00'), timeZone),
+    ).toEqual({
+      from: '2026-03-29T00:00',
+      to: '2026-03-30T00:00',
+    });
+    expect(rangeUpToNow(before, now, timeZone)).toEqual({ last: 'PT3H' });
+  });
+
+  test('has a name, and a limit', () => {
+    expect(nameOfLength('P1DT6H', 'en')).toBe('1 day 6 hours');
+    expect(nameOfLength('PT90M', 'nl')).toBe('1 uur 30 minuten');
+    expect(nameOfZone(timeZone, at('2026-03-29T09:41'), 'en-GB')).toBe('Central European Summer Time (Amsterdam)');
+    const week = { from: '2026-03-25T00:00', to: '2026-04-01T00:00' };
+    expect(isLonger(week, 'P7D', 0, timeZone)).toBe(false);
+    expect(isLonger(week, 'P6D', 0, timeZone)).toBe(true);
   });
 });
