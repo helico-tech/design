@@ -1,0 +1,47 @@
+import { Attachment, Button } from '@helico-tech/ui';
+import * as React from 'react';
+import { describe, expect, test } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { designs } from '../support/designs';
+import { pressTab, renderAgainIn, renderIn, slot } from '../support/render';
+
+describe.each(designs)('Attachment in $id', (design) => {
+  test('keeps the extension and announces progress in steps', async () => {
+    const screen = await renderAgainIn(
+      design,
+      <Attachment name="ferry photograph.png" status="uploading" progress={24} />,
+    );
+    expect(slot('attachment-name').textContent).toBe('ferry photograph.png');
+    expect(slot('attachment-extension').textContent).toBe('.png');
+    const before = slot('attachment-announcement').textContent;
+    expect(before).toContain('20');
+    await screen.rerender(<Attachment name="ferry photograph.png" status="uploading" progress={25} />);
+    expect(slot('attachment-announcement').textContent).toBe(before);
+  });
+
+  test('keeps keyboard focus when retry disappears or the file is removed', async () => {
+    function Demo(): React.ReactElement {
+      const [status, set] = React.useState<'failed' | 'waiting' | 'removed'>('failed');
+      return (
+        <>
+          {status !== 'removed' && (
+            <Attachment
+              name="ferry.png"
+              status={status}
+              onRetry={() => set('waiting')}
+              onRemove={() => set('removed')}
+            />
+          )}
+          <Button>Next</Button>
+        </>
+      );
+    }
+    const screen = await renderIn(design, <Demo />);
+    await pressTab();
+    await expect.element(screen.getByRole('button', { name: 'Retry ferry.png' })).toHaveFocus();
+    await userEvent.keyboard(' ');
+    await expect.element(screen.getByRole('button', { name: 'Remove ferry.png' })).toHaveFocus();
+    await userEvent.keyboard(' ');
+    await expect.element(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+  });
+});

@@ -5,6 +5,7 @@
 @import './accordion.css';
 @import './app-shell.css';
 @import './aspect-ratio.css';
+@import './attachment.css';
 @import './autocomplete.css';
 @import './async-boundary.css';
 @import './avatar.css';
@@ -18,14 +19,18 @@
 @import './button-group.css';
 @import './button.css';
 @import './card.css';
+@import './carousel.css';
 @import './chart-frame.css';
 @import './checkbox.css';
 @import './checkbox-group.css';
 @import './code.css';
 @import './collapsible.css';
+@import './color-field.css';
+@import './color-picker.css';
 @import './column-picker.css';
 @import './combobox.css';
 @import './command-palette.css';
+@import './compare-slider.css';
 @import './confirm-dialog.css';
 @import './container.css';
 @import './context-menu.css';
@@ -36,6 +41,7 @@
 @import './dialog.css';
 @import './display-options.css';
 @import './drawer.css';
+@import './dropzone.css';
 @import './empty-state.css';
 @import './error-summary.css';
 @import './facet-list.css';
@@ -43,6 +49,8 @@
 @import './field.css';
 @import './field-frame.css';
 @import './fieldset.css';
+@import './file-button.css';
+@import './file-icon.css';
 @import './filter-bar.css';
 @import './floating-panel.css';
 @import './focus-shell.css';
@@ -56,6 +64,8 @@
 @import './histogram.css';
 @import './hover-card.css';
 @import './icon-button.css';
+@import './image-cropper.css';
+@import './image-field.css';
 @import './image.css';
 @import './info-tip.css';
 @import './inline-edit.css';
@@ -110,6 +120,7 @@
 @import './status-grid.css';
 @import './status-icon.css';
 @import './steps.css';
+@import './swatch-picker.css';
 @import './switch.css';
 @import './table-of-contents.css';
 @import './table.css';
