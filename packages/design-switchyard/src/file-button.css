@@ -2,7 +2,6 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
-    [data-slot='file-button'] {
-    }
+    /* @unstyled file-button: the button in it has the looks and the states */
   }
 }
