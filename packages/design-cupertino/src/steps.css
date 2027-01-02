@@ -1,0 +1,256 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a control of a Mac does not react to the pointer before it is pressed */
+
+    /* As the steps of an assistant on a Mac: small marks, the blue one is where people are. */
+    [data-slot='steps'] {
+      --_mark: 18px;
+
+      min-inline-size: 0;
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      /* Below each other they are plain dots. */
+      &[data-layout='list'] {
+        --_mark: 9px;
+      }
+    }
+
+    [data-slot='steps-summary'] {
+      margin-block-end: 6px;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='steps-list'] {
+      gap: 2px;
+
+      [data-layout='numbers'] > & {
+        gap: 2px 0;
+      }
+
+      /* Without the arrows between them they need more air. */
+      [data-orientation='vertical']:not([data-layout='list']) > & {
+        gap: 6px;
+      }
+    }
+
+    [data-slot='steps-item'] {
+      display: flex;
+      align-items: center;
+      min-inline-size: 0;
+
+      /* The small arrow of a path. */
+      [data-layout]:not([data-layout='list'], [data-orientation='vertical']) > * > &:not(:last-child)::after {
+        flex: none;
+        inline-size: 5px;
+        block-size: 5px;
+        margin-inline: 4px 7px;
+        border: solid var(--ui-color-gray-line);
+        border-width: 1.5px 1.5px 0 0;
+        rotate: 45deg;
+        content: '';
+      }
+
+      [data-layout]:not([data-layout='list'], [data-orientation='vertical']) > * > &:dir(rtl)::after {
+        rotate: 225deg;
+      }
+    }
+
+    [data-slot='steps-step'] {
+      --_face: transparent;
+      --_edge: var(--ui-color-gray-line);
+      --_sign: var(--ui-color-text-secondary);
+
+      gap: 6px;
+      min-block-size: var(--ui-target-size);
+      padding-inline: 4px 6px;
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text-secondary);
+      cursor: default;
+      outline: none;
+      text-align: start;
+      text-decoration: none;
+      user-select: none;
+      -webkit-user-select: none;
+
+      [data-layout='numbers'] > * > * > &:not([data-selected]) {
+        justify-content: center;
+        min-inline-size: var(--ui-target-size);
+        padding-inline: 3px;
+      }
+
+      &:is(a, button):active {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+
+      &[data-complete] {
+        --_face: var(--ui-color-gray-fill);
+        --_edge: var(--ui-color-gray-fill);
+        --_sign: var(--ui-color-gray-on-fill);
+
+        color: var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        --_face: var(--ui-color-accent);
+        --_edge: var(--ui-color-accent);
+        --_sign: var(--ui-color-on-accent);
+
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &[data-invalid] {
+        --_face: var(--ui-color-danger);
+        --_edge: var(--ui-color-danger);
+        --_sign: var(--ui-color-on-danger);
+
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-disabled] {
+        --_face: transparent;
+        --_edge: var(--ui-color-border);
+        --_sign: var(--ui-color-text-disabled);
+
+        color: var(--ui-color-text-disabled);
+      }
+
+      @media (forced-colors: active) {
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: Highlight;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='steps-number'] {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      inline-size: var(--_mark);
+      block-size: var(--_mark);
+      border: 1px solid var(--_edge);
+      border-radius: 50%;
+      background: var(--_face);
+      color: var(--_sign);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      line-height: 1;
+
+      [data-layout='list'] & {
+        margin-inline: 2px;
+        font-size: 0;
+      }
+
+      /* A tick in the place of the number. */
+      :not([data-layout='list']) > * > * > [data-complete]:not([data-selected], [data-invalid]) > & {
+        font-size: 0;
+
+        &::before {
+          inline-size: 4px;
+          block-size: 8px;
+          border: solid currentColor;
+          border-width: 0 1.5px 1.5px 0;
+          rotate: 45deg;
+          translate: 0 -1px;
+          content: '';
+        }
+      }
+
+      :not([data-layout='list']) > * > * > [data-invalid] > & {
+        font-size: 0;
+
+        &::before {
+          font-size: 12px;
+          font-weight: var(--ui-weight-strong);
+          content: '!' / '';
+        }
+      }
+
+      @media (forced-colors: active) {
+        :is([data-complete], [data-selected], [data-invalid]):not([data-disabled]) > & {
+          forced-color-adjust: none;
+          border-color: CanvasText;
+          background: CanvasText;
+          color: Canvas;
+        }
+
+        [data-selected]:not([data-disabled]) > & {
+          border-color: Highlight;
+          background: Highlight;
+          color: HighlightText;
+        }
+
+        [data-disabled] > & {
+          border-color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='steps-label'] {
+      min-inline-size: 0;
+
+      /* Still there for a screen reader, and for the one that is open. */
+      [data-layout='numbers'] [data-slot='steps-step']:not([data-selected]) > & {
+        position: absolute;
+        overflow: hidden;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        block-size: 1px;
+      }
+    }
+
+    /* The name of the step stands above them there, and the others have no room. */
+    @media (max-width: 40rem) {
+      [data-slot='steps']:not([data-orientation='vertical'], [data-layout='list']) {
+        [data-slot='steps-label'] {
+          position: absolute;
+          overflow: hidden;
+          clip-path: inset(50%);
+          inline-size: 1px;
+          block-size: 1px;
+        }
+      }
+    }
+
+    /* The numbers of a phone: as wide as a finger needs while there is room, and never less than the number. */
+    @media (max-width: 40rem) {
+      [data-slot='steps']:not([data-orientation='vertical'], [data-layout='list']) > [data-slot='steps-list'] {
+        column-gap: 0;
+
+        /* All as wide, and never wider than a number with its line. */
+        &:not(:has(> :nth-child(9))) > [data-slot='steps-item'] {
+          flex: 1 1 0;
+          max-inline-size: max-content;
+        }
+
+        > [data-slot='steps-item'] {
+          gap: 0;
+
+          > [data-slot='steps-step'][data-slot] {
+            justify-content: center;
+            inline-size: max(28px, var(--ui-target-size));
+            min-inline-size: 18px;
+            padding-inline: 0;
+          }
+
+          &:not(:last-child)::after {
+            margin-inline: 0 2px;
+          }
+        }
+      }
+    }
+  }
+}

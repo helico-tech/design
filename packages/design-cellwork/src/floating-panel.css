@@ -1,0 +1,170 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A window of a text screen: a title on the second ground, and a line around it with an empty cell outside. */
+    [data-slot='floating-panel'] {
+      border: 1px solid var(--ui-color-text);
+      background: var(--ui-color-overlay);
+      box-shadow: 0 0 0 calc(var(--cw-cell) / 2) var(--ui-color-overlay);
+      color: var(--ui-color-text);
+      outline: none;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+      }
+
+      /* Whole cells, also of the larger ones for a finger, until people give it a size of their own. */
+      &[data-size='sm'] {
+        inline-size: calc(var(--ui-floating-width, 240) * 1px);
+
+        @media (pointer: coarse) {
+          inline-size: calc(var(--ui-floating-width, 243) * 1px);
+        }
+      }
+
+      &[data-size='lg'] {
+        inline-size: calc(var(--ui-floating-width, 480) * 1px);
+
+        @media (pointer: coarse) {
+          inline-size: calc(var(--ui-floating-width, 477) * 1px);
+        }
+      }
+
+      /* It speaks about something on the page: a block in front of the title, in amber when that is what people chose. */
+      &:is([data-anchor='element'], [data-anchor='selection']) > [data-slot='floating-panel-header']::before {
+        flex: none;
+        align-self: stretch;
+        inline-size: 0;
+        margin-inline: calc(-2 * var(--cw-cell) + 1px) var(--cw-cell);
+        border-inline-start: var(--cw-cell) solid var(--ui-color-border-control);
+        content: '';
+      }
+
+      &[data-anchor='selection'] > [data-slot='floating-panel-header']::before {
+        border-color: var(--ui-color-accent);
+      }
+    }
+
+    [data-slot='floating-panel-header'] {
+      --cw-ground: var(--ui-color-sunken);
+
+      flex-wrap: nowrap;
+      min-block-size: calc(var(--ui-toolbar-height) - 1px);
+      padding-inline: calc(2 * var(--cw-cell) - 1px) calc(var(--cw-cell) - 1px);
+      border-block-end: 1px solid var(--ui-color-border);
+      background: var(--cw-ground);
+
+      [data-minimized] > & {
+        border-block-end-color: transparent;
+      }
+
+      /* On its way: reverse video. */
+      [data-dragging] > & {
+        --cw-ground: var(--ui-color-selection-focused);
+        --ui-color-text: var(--ui-color-on-selection-focused);
+        --ui-color-border-control: var(--cw-rev-line);
+        --ui-color-focus: var(--ui-color-on-selection-focused);
+
+        color: var(--ui-color-text);
+      }
+
+      @media (forced-colors: active) {
+        [data-dragging] > & {
+          border-block-end: 4px solid Highlight;
+        }
+      }
+    }
+
+    [data-slot='floating-panel-title'] {
+      overflow: hidden;
+      min-inline-size: 0;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: var(--ui-weight-strong);
+    }
+
+    [data-slot='floating-panel-move'],
+    [data-slot='floating-panel-resize'] {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      inline-size: round(up, max(3 * var(--cw-cell), var(--ui-target-size)), var(--cw-cell));
+      block-size: max(var(--cw-line), var(--ui-target-size));
+      color: inherit;
+      outline: none;
+
+      &:is(:hover, [data-look='hover']):not([data-dragging] *) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -2px;
+        box-shadow: inset 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='floating-panel-move'] {
+      cursor: grab;
+
+      [data-dragging] & {
+        cursor: grabbing;
+      }
+    }
+
+    [data-slot='floating-panel-minimize'],
+    [data-slot='floating-panel-close'] {
+      display: inline-flex;
+      flex: none;
+    }
+
+    [data-slot='floating-panel-body'] {
+      flex: 1;
+      padding: calc(var(--cw-half) - 1px) calc(2 * var(--cw-cell) - 1px) var(--cw-half);
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-accent);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 1px var(--ui-color-focus);
+      }
+    }
+
+    /* Two corners in each other, and not the dots of what one can move. */
+    [data-slot='floating-panel-resize'] {
+      position: relative;
+      margin-block-start: calc(-1 * var(--cw-half));
+      cursor: nwse-resize;
+
+      &:dir(rtl) {
+        cursor: nesw-resize;
+      }
+
+      > [data-slot='icon'] {
+        display: none;
+      }
+
+      &::before,
+      &::after {
+        position: absolute;
+        inset-block-end: 4px;
+        inset-inline-end: 4px;
+        inline-size: 11px;
+        block-size: 11px;
+        border: 1px solid;
+        border-block-start: 0;
+        border-inline-start: 0;
+        content: '';
+      }
+
+      &::after {
+        inline-size: 6px;
+        block-size: 6px;
+        inset-block-end: 8px;
+        inset-inline-end: 8px;
+      }
+    }
+  }
+}

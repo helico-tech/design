@@ -1,0 +1,32 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* The words stand where those of a text field stand. */
+    [data-slot='autocomplete-input'] {
+      block-size: 100%;
+      /* A browser puts the text of an input 1 px lower than the same text in a button. */
+      padding-block-end: 1px;
+      padding-inline: var(--_inset);
+      outline: none;
+
+      [data-slot='text-field-prefix'] + & {
+        padding-inline-start: 8px;
+      }
+
+      [data-disabled] > & {
+        --ui-color-text-placeholder: currentcolor;
+      }
+    }
+
+    [data-slot='autocomplete-spinner'] {
+      padding-inline-end: var(--_inset);
+      color: var(--ui-color-text-secondary);
+
+      > [data-slot='icon'] {
+        --pb-line: 2.4;
+
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+  }
+}

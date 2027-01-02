@@ -1,0 +1,91 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='shortcut-sheet'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--cw-line);
+    }
+
+    /* @unstyled shortcut-sheet-search: a field as every other one */
+    /* @unstyled shortcut-sheet-list: its rows have all of it */
+    [data-slot='shortcut-sheet-group'] {
+      min-inline-size: 0;
+    }
+
+    /* A name in bold, and a line that runs to the edge. */
+    [data-slot='shortcut-sheet-title'] {
+      display: flex;
+      gap: var(--cw-cell);
+      align-items: center;
+      font-weight: var(--ui-weight-strong);
+
+      &::after {
+        flex: 1;
+        border-block-start: 1px solid var(--ui-color-border);
+        content: '';
+      }
+    }
+
+    /* One dot in each cell leads the eye from the name to the keys. */
+    [data-slot='shortcut-sheet-row'] {
+      column-gap: var(--cw-cell);
+      min-block-size: var(--cw-nav-row);
+
+      &::before {
+        flex: 1;
+        order: 1;
+        min-inline-size: calc(2 * var(--cw-cell));
+        block-size: var(--cw-line);
+        background: radial-gradient(circle, var(--ui-color-border) 0.75px, transparent 1.25px) right center /
+          var(--cw-cell) var(--cw-cell) repeat-x;
+        content: '';
+      }
+    }
+
+    [data-slot='shortcut-sheet-name'] {
+      min-inline-size: 0;
+    }
+
+    /* `[Ctrl F]` between drawn brackets, as every key. */
+    [data-slot='shortcut-sheet-keys'] {
+      position: relative;
+      display: inline-flex;
+      order: 2;
+      margin-inline-start: auto;
+      gap: var(--cw-cell);
+      padding-inline: var(--cw-cell);
+      background: var(--ui-color-sunken);
+
+      &::before,
+      &::after {
+        position: absolute;
+        box-sizing: border-box;
+        inset-block: 2px;
+        inline-size: 4px;
+        border: 1px solid var(--ui-color-border-control);
+        content: '';
+      }
+
+      &::before {
+        left: 0;
+        border-right: 0;
+      }
+
+      &::after {
+        right: 0;
+        border-left: 0;
+      }
+    }
+
+    [data-slot='shortcut-sheet-key'] {
+      line-height: var(--cw-line);
+    }
+
+    [data-slot='shortcut-sheet-empty'] {
+      display: block;
+      color: var(--ui-color-text-secondary);
+    }
+  }
+}

@@ -1,0 +1,112 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* The rows are those of a menu, on the ground of a field. */
+    [data-slot='listbox'] {
+      border: 1px solid var(--ui-color-border-control);
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-raised);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-readonly] {
+        border-color: var(--ui-color-separator);
+        background: none;
+      }
+
+      &[data-disabled] {
+        border-color: var(--ui-color-separator);
+        background: var(--ui-color-sunken);
+        color: var(--ui-color-text-disabled);
+
+        @media (forced-colors: active) {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+
+      &[data-invalid] {
+        border-color: var(--ui-color-danger);
+
+        @media (forced-colors: active) {
+          outline: 1px solid ButtonBorder;
+        }
+      }
+
+      /* On a panel that is its box already. */
+      &[data-frame='plain'] {
+        border-color: transparent;
+        border-inline-width: 0;
+        border-radius: 0;
+        background: none;
+
+        &[data-invalid] {
+          border-block-end-color: var(--ui-color-danger);
+        }
+      }
+
+      [data-slot='option-list'] {
+        outline: none;
+      }
+
+      [data-slot='option'] {
+        outline: none;
+
+        &:is(:hover, [data-look='hover']):not([data-disabled], [data-highlighted]) {
+          background: var(--ui-color-hover);
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid var(--ui-color-focus);
+          outline-offset: -2px;
+        }
+      }
+
+      &:is([data-disabled], [data-readonly]) [data-slot='option']:hover {
+        background: none;
+      }
+    }
+
+    /* Its own edge would stand in the edge of the list. */
+    [data-slot='listbox-search'] {
+      padding: 5px;
+      border-block-end: 1px solid var(--ui-color-separator);
+
+      [data-frame='plain'] > & {
+        padding-inline: 3px;
+      }
+    }
+
+    /* A hair over the full width, and its air is in the line: the script counts with its height. */
+    [data-slot='listbox-line'][data-divided] {
+      margin-inline: -3px;
+      padding: 6px 3px 0;
+      background: linear-gradient(var(--ui-color-separator) 0 0) 0 3px / 100% 1px no-repeat;
+
+      @media (forced-colors: active) {
+        border-block-start: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='listbox-footer'] {
+      padding: 8px 12px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    /* The grounds are gone here, so the one under the pointer gets an edge. */
+    @media (forced-colors: active) {
+      [data-slot='listbox']
+        [data-slot='option']:is(:hover, [data-look='hover']):not(:focus-visible, [data-look='focus'], [data-disabled]) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+    }
+  }
+}

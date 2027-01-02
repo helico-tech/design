@@ -1,9 +1,17 @@
+import type * as React from 'react';
 import type { UiStrings } from '../design/strings';
 
 /*
  * Keys are written one way in the whole library: `Mod+Shift+P`. `Mod` is the Command key on a Mac or iPad and Ctrl
  * elsewhere. Text that an app has already made for one system, such as `⌘⇧P` or `Ctrl+K`, stays as it is.
  */
+
+/**
+ * People write a sign with several keys, and this is one of them. Safari sends the last one after the sign is there, and only
+ * the old number tells.
+ */
+export const isForInputMethod = ({ nativeEvent }: React.KeyboardEvent): boolean =>
+  nativeEvent.isComposing || nativeEvent.keyCode === 229;
 
 export type Platform = 'apple' | 'other';
 

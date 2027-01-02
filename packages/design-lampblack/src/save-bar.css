@@ -1,0 +1,66 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='save-bar'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ui-space-lg);
+    }
+
+    /* A surface as a menu has it, over the end of the form. It stands on the edge of the page, so it is flat there. */
+    [data-slot='save-bar-actions'] {
+      justify-content: flex-end;
+      gap: 4px 6px;
+      box-sizing: border-box;
+      min-block-size: 44px;
+      padding: 7px 8px 7px 14px;
+      border: 1px solid var(--ui-color-border);
+      border-start-start-radius: var(--ui-radius-lg);
+      border-start-end-radius: var(--ui-radius-lg);
+      background: var(--lb-overlay-high) padding-box;
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &:dir(rtl) {
+        padding-inline: 14px 8px;
+      }
+
+      /* Above the form its shadow would fall on the first field. */
+      [data-placement='top'] > & {
+        border-radius: 0 0 var(--ui-radius-lg) var(--ui-radius-lg);
+        box-shadow: var(--ui-shadow-raised);
+      }
+
+      [data-loading] > & {
+        cursor: progress;
+      }
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
+    }
+
+    [data-slot='save-bar-message'] {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      font-weight: var(--ui-weight-medium);
+
+      [data-loading] > * > & {
+        color: var(--ui-color-text-secondary);
+      }
+
+      [data-complete] > * > & {
+        color: var(--ui-color-success-text);
+      }
+    }
+
+    [data-slot='save-bar-error'] {
+      flex: 1 1 100%;
+      order: -1;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+  }
+}

@@ -1,0 +1,86 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Boxes for single letters, as a form has them that people fill in by hand. */
+    [data-slot='otp-field'] {
+      --_wide: 36px;
+
+      gap: 6px;
+
+      > [data-slot='field-frame'] {
+        inline-size: var(--_wide);
+        padding-inline: 0;
+
+        /* In a row of boxes the marks at the corners would lie on the next one. */
+        &::after {
+          display: none;
+        }
+
+        &:is(:focus-within, [data-look='focus']) {
+          outline-offset: 1px;
+        }
+
+        &:is(:hover, [data-look='hover']):not([data-disabled], [data-readonly], :focus-within) {
+          background: var(--ui-color-hover);
+        }
+      }
+
+      &[data-size='xs'] {
+        --_wide: 24px;
+
+        gap: 4px;
+      }
+
+      &[data-size='sm'] {
+        --_wide: 28px;
+      }
+
+      &[data-size='lg'] {
+        --_wide: 44px;
+      }
+
+      /* Every box has its letter: they all stand on one thick line. */
+      &[data-complete] > [data-slot='field-frame']:not([data-disabled], [data-invalid], :has(> [data-invalid])) {
+        box-shadow: inset 0 -2px 0 var(--ui-color-border-control);
+      }
+    }
+
+    /* The box of a name in a gap is for one long edge. Above many small ones the name stands free. */
+    [data-slot='field'][data-orientation='vertical']:has(> [data-slot='field-control'] > [data-slot='otp-field'])
+      > [data-slot='field-label']:not([data-visually-hidden])[data-slot] {
+      --rp-ground: transparent;
+
+      margin-block-end: 6px;
+      margin-inline-start: 0;
+      padding-inline: 0;
+
+      ~ :is([data-slot='field-description'], [data-slot='field-error']) {
+        padding-inline-start: 0;
+      }
+    }
+
+    [data-slot='otp-field-input'] {
+      outline: none;
+      font-family: var(--ui-font-mono);
+      font-weight: var(--ui-weight-medium);
+
+      [data-size='lg'] > & {
+        font-size: var(--ui-text-ui-lg);
+      }
+    }
+
+    /* A short stroke between two groups. */
+    [data-slot='otp-field-separator'] {
+      flex: none;
+      inline-size: 8px;
+      margin-inline: 2px;
+      border-block-start: 1px solid var(--ui-color-border-control);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='otp-field'][data-complete]
+        > [data-slot='field-frame']:not([data-disabled], [data-invalid], :has(> [data-invalid])) {
+        border-block-end-width: 3px;
+      }
+    }
+  }
+}

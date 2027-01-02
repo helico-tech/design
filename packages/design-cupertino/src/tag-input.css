@@ -1,0 +1,57 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The box is a `FieldFrame`, and its tags are those of a Combobox. */
+    [data-slot='tag-input'] {
+      gap: 5px;
+    }
+
+    [data-slot='tag-input'] [data-slot='combobox-chip'] {
+      &[data-invalid]:not(:focus, [data-marked]) {
+        background: var(--ui-color-danger-tint);
+        color: var(--cup-danger-face-text);
+
+        > [data-slot='combobox-chip-remove'] {
+          color: inherit;
+        }
+
+        @media (forced-colors: active) {
+          outline: 2px dashed CanvasText;
+          outline-offset: -2px;
+        }
+      }
+
+      /* The first Backspace chooses the name, as in the address line of a message. The next one takes it away. */
+      &[data-marked] {
+        background: var(--ui-color-accent);
+        color: var(--ui-color-on-accent);
+
+        > [data-slot='combobox-chip-remove'] {
+          color: inherit;
+        }
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          outline-color: Highlight;
+          background: Highlight;
+          color: HighlightText;
+        }
+      }
+    }
+
+    [data-slot='tag-input-message']:not([data-visually-hidden]) {
+      gap: 4px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        align-self: start;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        margin-block-start: 1px;
+      }
+    }
+  }
+}

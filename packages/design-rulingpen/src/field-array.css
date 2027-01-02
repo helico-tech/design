@@ -1,0 +1,100 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A parts list: the cells of a sortable list, with the name of each part in small capitals above its fields. */
+    [data-slot='field-array'] {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-inline-size: 0;
+
+      /* The cell is a frame already, so the group in it has none. */
+      [data-slot='field-array-fields'] > [data-slot='fieldset'] {
+        &::before {
+          display: none;
+        }
+
+        > [data-slot='fieldset-legend'] {
+          max-inline-size: 100%;
+          margin: 0;
+          padding: 0;
+          background: none;
+          text-shadow: none;
+        }
+
+        > [data-slot='fieldset-body'] {
+          padding: 10px 0 0;
+        }
+      }
+
+      [data-slot='sortable-list-content'] {
+        padding-block: 10px 12px;
+      }
+
+      /* Each part is a sheet of its own. */
+      &[data-layout='cards'] {
+        [data-slot='sortable-list'] {
+          gap: 12px;
+          border-block-start: 0;
+        }
+
+        [data-slot='sortable-list-item'] {
+          border-block-start: 1px solid var(--rp-line-field);
+
+          &[data-disabled] {
+            border-block-start: 1px dashed var(--rp-line-off);
+          }
+
+          &[data-dragging] {
+            border-block-start: 1px dashed var(--ui-color-border-control);
+          }
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* On its way: a broken edge all around, and the hatch of what is chosen behind the handle. */
+      [data-slot='sortable-list-item'][data-dragging] {
+        box-shadow: inset 0 1px 0 var(--ui-color-border-control);
+
+        > [data-slot='sortable-list-handle'] {
+          background: var(--ui-color-selected);
+        }
+      }
+    }
+
+    [data-slot='field-array-row'] {
+      gap: 10px 12px;
+    }
+
+    [data-slot='field-array-fields'] {
+      [data-layout='cards'] & {
+        flex-basis: 100%;
+      }
+    }
+
+    [data-slot='field-array-name'] {
+      font-variant-numeric: tabular-nums;
+
+      [data-dragging] & {
+        text-decoration: underline 2px;
+        text-underline-offset: 3px;
+      }
+    }
+
+    /* In the middle of the box of the last field. */
+    [data-slot='field-array-remove'] {
+      margin-block-end: calc((var(--rp-field) - var(--ui-control-md)) / 2);
+
+      [data-layout='cards'] & {
+        margin-block-end: 0;
+        margin-inline-start: auto;
+      }
+    }
+
+    [data-slot='field-array-add'] {
+      display: flex;
+    }
+  }
+}

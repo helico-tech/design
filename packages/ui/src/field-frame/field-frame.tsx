@@ -2,6 +2,7 @@ import * as React from 'react';
 import { type ControlSize, useControlSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
 import { type FieldAppearance, FieldContext } from '../field/field-context';
+import { InputGroupContext } from './input-group-context';
 
 /** What every text-like field lets an app set on its frame. */
 export interface FieldFrameOptions {
@@ -21,8 +22,8 @@ export interface FieldFrameOptions {
 }
 
 export interface FieldFrameProps extends FieldFrameOptions {
-  /** `tags` grows with what is chosen in it. */
-  kind: 'area' | 'number' | 'search' | 'tags' | 'text';
+  /** `tags` grows with what is chosen in it. `code` is a box for one character. */
+  kind: 'area' | 'code' | 'number' | 'search' | 'tags' | 'text';
   /** A press next to the text gives it the focus. */
   input: HTMLElement | null;
   children: React.ReactNode;
@@ -41,7 +42,10 @@ function focusFrom(input: HTMLElement | null, { clientX }: React.PointerEvent): 
   input.focus();
 }
 
-/** The box of every field with text in it, so that a design draws it once. Not for apps. */
+/**
+ * The box of every field with text in it, so that a design draws it once. In an `InputGroup` the box is that of the group,
+ * and there is no second one. Not for apps.
+ */
 export function FieldFrame({
   kind,
   input,
@@ -58,6 +62,13 @@ export function FieldFrame({
   const field = React.useContext(FieldContext);
   const controlSize = useControlSize(size);
   const blocked = useDisabled(disabled || field?.disabled);
+  const report = React.useContext(InputGroupContext)?.report;
+  React.useLayoutEffect(() => {
+    if (!report) return;
+    report({ kind, input, invalid, disabled, readOnly, 'data-look': look });
+    return () => report(null);
+  }, [report, kind, input, invalid, disabled, readOnly, look]);
+  if (report) return <>{children}</>;
   return (
     <div
       className={className}

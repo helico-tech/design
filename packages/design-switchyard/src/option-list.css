@@ -9,7 +9,8 @@
       scrollbar-width: thin;
 
       &:empty {
-        display: none;
+        /* Not `display: none`: the focus stays here while an app fills the list again. */
+        padding-block: 0;
       }
     }
 

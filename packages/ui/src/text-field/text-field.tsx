@@ -7,6 +7,7 @@ import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
 import { FieldContext } from '../field/field-context';
 import { FieldFrame, type FieldFrameOptions } from '../field-frame/field-frame';
+import { useDescribedBy } from '../field-frame/input-group-context';
 import { Icon } from '../icons/icon';
 
 export interface TextFieldProps
@@ -54,10 +55,12 @@ export function TextField({
   onKeyDown,
   ref,
   'data-look': look,
+  'aria-describedby': ownDescribedBy,
   ...props
 }: TextFieldProps): React.ReactElement {
   const { strings } = useDesign();
   const field = React.useContext(FieldContext);
+  const describedBy = useDescribedBy(ownDescribedBy);
   const [input, setInput] = React.useState<HTMLElement | null>(null);
   const [typed, setTyped] = React.useState(String(defaultValue ?? ''));
   const filled = String(value ?? typed) !== '';
@@ -98,6 +101,7 @@ export function TextField({
         readOnly={readOnly}
         required={required ?? field?.required}
         aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         value={value}
         defaultValue={defaultValue}
         onValueChange={(next, details) => {

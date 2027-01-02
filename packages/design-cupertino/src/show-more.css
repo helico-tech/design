@@ -1,0 +1,85 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    [data-slot='show-more'] {
+      --_fade: 28px;
+
+      /* Whole lines: only the last one goes. */
+      &[data-unit='lines'] {
+        --_fade: 0.9lh;
+      }
+
+      /* The text goes away towards the button that brings the rest. */
+      &:not([data-open]):is([data-unit='height'], [data-unit='lines']):has(> [data-slot='show-more-trigger'])
+        > [data-slot='show-more-preview'] {
+        mask: linear-gradient(black calc(100% - var(--_fade)), transparent);
+      }
+
+      &[data-unit='items'] > [data-slot='show-more-trigger'] {
+        margin-block: 4px;
+      }
+    }
+
+    /* @unstyled show-more-content: its words are those of the page */
+
+    [data-slot='show-more-trigger'] {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      min-block-size: var(--ui-target-size);
+      margin-inline: -3px;
+      padding-inline: 3px;
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-link);
+      cursor: default;
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+      outline: none;
+      user-select: none;
+      -webkit-user-select: none;
+
+      /* The small arrow of everything on a Mac that opens in its place. It turns down. */
+      &::before {
+        flex: none;
+        inline-size: 5px;
+        block-size: 5px;
+        margin-inline: 0 2px;
+        border: solid currentColor;
+        border-width: 1.5px 1.5px 0 0;
+        rotate: 45deg;
+        transition: rotate var(--ui-duration-base) var(--ui-ease-standard);
+        content: '';
+      }
+
+      &:dir(rtl)::before {
+        rotate: 225deg;
+      }
+
+      &[data-panel-open]::before {
+        rotate: 135deg;
+      }
+
+      &:active {
+        color: color-mix(in oklab, var(--ui-color-link), var(--ui-color-text) 45%);
+      }
+
+      &:focus-visible {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+    }
+
+    /* @unstyled show-more-expand: the button gives it its letters */
+    /* @unstyled show-more-collapse: the button gives it its letters */
+
+    [data-slot='show-more-panel'] {
+      overflow: clip;
+      block-size: var(--collapsible-panel-height);
+      transition: block-size var(--ui-duration-base) var(--ui-ease-standard);
+
+      &:is([data-starting-style], [data-ending-style]) {
+        block-size: 0;
+      }
+    }
+  }
+}

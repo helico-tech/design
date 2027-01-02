@@ -1,0 +1,72 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* Cells of one box: the gap of the frame stands between the words, and a thin line before what people can press. */
+    [data-slot='input-group-addon'],
+    [data-slot='input-group-text'] {
+      color: var(--ui-color-text-secondary);
+
+      &[data-disabled],
+      [data-slot='field-frame'][data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='input-group-addon'] {
+      gap: 2px;
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+
+        :is([data-size='xs'], [data-size='sm']) > * > & {
+          inline-size: var(--ui-icon-sm);
+          block-size: var(--ui-icon-sm);
+        }
+      }
+
+      /* One box in another is one too many. */
+      > :is([data-slot='button']:not([data-variant='primary']), [data-slot='select-trigger'])[data-slot] {
+        border-color: transparent;
+
+        @media (forced-colors: active) {
+          border-color: Canvas;
+        }
+      }
+
+      &[data-placement='inline']:has(> :is([data-slot='button'], [data-slot='select-trigger'])) {
+        align-self: stretch;
+        padding-inline-start: 4px;
+
+        border-inline-start: 1px solid var(--ui-color-separator);
+
+        &:has(> [data-slot='select-trigger']) {
+          padding-inline-start: 10px;
+        }
+
+        &:last-child {
+          margin-inline-end: calc(4px - var(--_inset));
+        }
+
+        &:first-child {
+          margin-inline-start: calc(4px - var(--_inset));
+          padding-inline: 0 4px;
+          border-inline: 0 solid var(--ui-color-separator);
+          border-inline-end-width: 1px;
+        }
+      }
+
+      /* A row of its own, with a ruled line between it and the words that people type. */
+      &[data-placement='block'] {
+        gap: var(--ui-space-sm);
+        min-block-size: 40px;
+        padding: 5px var(--_inset);
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      &[data-placement='block']:first-child {
+        border-block-start: 0;
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+    }
+  }
+}

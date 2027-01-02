@@ -1,16 +1,20 @@
 import {
+  Autocomplete,
   Checkbox,
   CheckboxGroup,
   Combobox,
   NumberField,
+  OtpField,
   RadioGroup,
   SegmentedControl,
   Select,
   Slider,
   Switch,
+  TagInput,
   TextArea,
   TextField,
 } from '@helico-tech/ui';
+import { Listbox } from '@helico-tech/ui/list';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
@@ -135,6 +139,51 @@ const controls: Case[] = [
       ['20', '40'],
       ['10', '90'],
     ],
+  },
+  {
+    name: 'Autocomplete',
+    draw: ({ value, tell, start }) => (
+      <Autocomplete aria-label="A" name="a" items={ports} value={value} onValueChange={tell} defaultValue={start} />
+    ),
+    value: 'two',
+    start: 'one',
+    sends: [['two'], ['one']],
+  },
+  {
+    name: 'TagInput',
+    draw: ({ value, tell, start }) => (
+      <TagInput aria-label="A" name="a" value={value} onValueChange={tell} defaultValue={start} />
+    ),
+    value: ['two', 'three'],
+    start: ['one'],
+    sends: [['two', 'three'], ['one']],
+  },
+  {
+    name: 'OtpField',
+    draw: ({ value, tell, start }) => (
+      <OtpField aria-label="A" name="a" value={value} onValueChange={tell} defaultValue={start} />
+    ),
+    value: '123456',
+    start: '654321',
+    sends: [['123456'], ['654321']],
+  },
+  {
+    name: 'Listbox',
+    draw: ({ value, tell, start }) => (
+      <Listbox aria-label="A" name="a" items={ports} value={value} onValueChange={tell} defaultValue={start} />
+    ),
+    value: 'sundholm',
+    start: 'veldhaven',
+    sends: [['sundholm'], ['veldhaven']],
+  },
+  {
+    name: 'Listbox with several values',
+    draw: ({ value, tell, start }) => (
+      <Listbox aria-label="A" name="a" multiple items={ports} value={value} onValueChange={tell} defaultValue={start} />
+    ),
+    value: ['sundholm'],
+    start: ['veldhaven'],
+    sends: [['sundholm'], ['veldhaven']],
   },
 ];
 // oxlint-enable typescript/no-unsafe-assignment

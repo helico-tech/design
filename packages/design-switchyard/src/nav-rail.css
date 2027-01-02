@@ -1,0 +1,182 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The sidebar on its side: an icon with its name below it, and the lamp of the open page on the edge. */
+    [data-slot='nav-rail'] {
+      --_edge: var(--ui-color-separator);
+
+      inline-size: 76px;
+      padding: var(--ui-space-sm) 6px;
+      border-inline-end: 1px solid var(--_edge);
+      background: var(--ui-color-sidebar);
+
+      &[data-side='end'] {
+        border-inline: 1px solid var(--_edge);
+        border-inline-end: 0;
+      }
+
+      &[data-side='bottom'] {
+        inline-size: auto;
+        padding-block: 4px calc(4px + env(safe-area-inset-bottom, 0px));
+        border-inline: 0;
+        border-block-start: 1px solid var(--_edge);
+      }
+
+      @media (forced-colors: active) {
+        --_edge: CanvasText;
+      }
+    }
+
+    [data-slot='nav-rail-list'] {
+      gap: 2px;
+
+      [data-side='bottom'] > & {
+        flex-wrap: nowrap;
+
+        > li {
+          flex: 1;
+          min-inline-size: 0;
+        }
+      }
+    }
+
+    :is([data-slot='nav-rail-item'], [data-slot='nav-rail-more']) {
+      --_ground: transparent;
+      --_veil: transparent;
+
+      position: relative;
+      flex-direction: column;
+      gap: 3px;
+      justify-content: center;
+      inline-size: 100%;
+      min-block-size: 52px;
+      padding: 7px 2px 6px;
+      border: 1px solid transparent;
+      border-radius: var(--ui-radius-md);
+      background: linear-gradient(var(--_veil) 0 0) var(--_ground);
+      color: var(--ui-color-text-secondary);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: var(--ui-weight-medium);
+      line-height: 14px;
+      text-align: center;
+      text-decoration: none;
+      user-select: none;
+
+      &:is(:hover, [data-look='hover']) {
+        --_veil: var(--ui-color-hover);
+
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_veil: var(--ui-color-active);
+
+        color: var(--ui-color-text);
+      }
+
+      &[data-popup-open] {
+        --_veil: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      &[data-selected] {
+        --_ground: var(--ui-color-selected);
+
+        color: var(--sy-text-strong);
+
+        &::before {
+          position: absolute;
+          inset-block: 12px;
+          inset-inline-start: -1px;
+          inline-size: 3px;
+          border-start-end-radius: 3px;
+          border-end-end-radius: 3px;
+          background: var(--ui-color-brand);
+          content: '';
+        }
+
+        [data-side='end'] &::before {
+          inset-inline: auto -1px;
+          border-radius: 0;
+          border-start-start-radius: 3px;
+          border-end-start-radius: 3px;
+        }
+
+        [data-side='bottom'] &::before {
+          inset-block: -1px auto;
+          inset-inline: calc(50% - 12px);
+          inline-size: auto;
+          block-size: 3px;
+          border-radius: 0 0 3px 3px;
+        }
+      }
+
+      @media (forced-colors: active) {
+        border-color: Canvas;
+
+        &:is(:hover, [data-look='hover']) {
+          border-color: Highlight;
+        }
+
+        &[data-selected] {
+          forced-color-adjust: none;
+          border-color: Highlight;
+          background: Highlight;
+          color: HighlightText;
+
+          &::before {
+            background: HighlightText;
+          }
+
+          &:is(:focus-visible, [data-look='focus']) {
+            outline-color: HighlightText;
+            outline-offset: -4px;
+          }
+        }
+      }
+    }
+
+    [data-slot='nav-rail-icon'] {
+      inline-size: 20px;
+      block-size: 20px;
+    }
+
+    [data-slot='nav-rail-label'] {
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      [data-side='bottom'] & {
+        white-space: nowrap;
+      }
+    }
+
+    /* On the corner of the icon, so that all names stay on one line. */
+    [data-slot='nav-rail-count'] {
+      position: absolute;
+      inset-block-start: 3px;
+      inset-inline-start: calc(50% + 4px);
+      min-inline-size: 16px;
+      padding-inline: 4px;
+      border-radius: var(--ui-radius-full);
+      background: var(--sy-inverse);
+      box-shadow: 0 0 0 2px var(--ui-color-sidebar);
+      color: var(--sy-on-inverse);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      line-height: 16px;
+
+      @media (forced-colors: active) {
+        border: 1px solid currentcolor;
+        line-height: 14px;
+      }
+    }
+  }
+}

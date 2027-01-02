@@ -1,0 +1,130 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* The words stand where those of the plain field stand that comes in their place, so nothing moves when people start. */
+    [data-slot='inline-edit'] {
+      --_h: var(--ui-control-md);
+      --_line: var(--ui-leading-ui-md);
+
+      gap: 8px;
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--_line);
+
+      &[data-size='xs'] {
+        --_h: var(--ui-control-xs);
+        --_line: var(--ui-leading-ui-xs);
+
+        font-size: var(--ui-text-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        --_h: var(--ui-control-sm);
+        --_line: var(--ui-leading-ui-sm);
+
+        font-size: var(--ui-text-ui-sm);
+      }
+
+      /* The title of a page. */
+      &[data-size='lg'] {
+        --_h: var(--ui-control-lg);
+        --_line: var(--ui-leading-ui-xl);
+
+        font-size: var(--ui-text-ui-xl);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      /* The field for a finger has larger letters, and the words it takes the place of too. */
+      @media (pointer: coarse) {
+        &:not([data-size='lg']) {
+          --_line: var(--ui-leading-ui-lg);
+
+          font-size: var(--ui-text-ui-lg);
+        }
+      }
+
+      &[data-editing] {
+        gap: 2px;
+      }
+
+      &[data-trigger='button'] {
+        gap: 6px;
+      }
+    }
+
+    [data-slot='inline-edit-value'] {
+      position: relative;
+      min-block-size: var(--_h);
+      margin-inline: -4px;
+      padding-block: calc((var(--_h) - var(--_line)) / 2);
+      padding-inline: 4px;
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text);
+      outline: none;
+
+      &[data-empty] {
+        color: var(--ui-color-text-placeholder);
+      }
+
+      /* The line of dots says that there is something to do here, also where nothing points. */
+      [data-trigger='press'] > &:not([data-disabled], :disabled) {
+        cursor: text;
+        text-decoration: underline dotted 1px var(--ui-color-border-control);
+        text-underline-offset: 0.3em;
+      }
+
+      /* Only the keyboard starts it, so the pointer finds plain words. */
+      [data-trigger='keys'] > & {
+        cursor: inherit;
+      }
+
+      [data-trigger='press'] > &:is(:hover, [data-look='hover']):not([data-disabled], :disabled) {
+        background: var(--ui-color-hover);
+      }
+
+      [data-trigger='press'] > &:is(:active, [data-look='active']):not([data-disabled], :disabled) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      [data-disabled] > &,
+      &:disabled {
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+        text-decoration: none;
+      }
+
+      @media (forced-colors: active) {
+        [data-disabled] > &,
+        &:disabled {
+          color: GrayText;
+        }
+      }
+    }
+
+    /* It stands in the field as an icon, and not in a compartment as words do. */
+    [data-slot='inline-edit'] [data-slot='text-field-suffix']:has(> [data-slot='inline-edit-spinner']) {
+      padding-inline: 4px;
+      border: 0;
+      background: none;
+    }
+
+    [data-slot='inline-edit-error'] {
+      gap: 6px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        align-self: start;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+    }
+  }
+}

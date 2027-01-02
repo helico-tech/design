@@ -1,0 +1,81 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* One trunk, with the names of the headings at its side. An amber block slides along it to where people read. */
+    [data-slot='table-of-contents-list'] {
+      border-inline-start: 1px solid var(--ui-color-border);
+    }
+
+    [data-slot='table-of-contents-item'] {
+      --_deep: 0;
+
+      &[data-level='3'] {
+        --_deep: 1;
+      }
+
+      &[data-level='4'] {
+        --_deep: 2;
+      }
+
+      &[data-level='5'] {
+        --_deep: 3;
+      }
+
+      &[data-level='6'] {
+        --_deep: 4;
+      }
+    }
+
+    /* @unstyled table-of-contents: the trunk is that of its list, and it has no frame */
+    [data-slot='table-of-contents-link'] {
+      position: relative;
+      display: block;
+      min-block-size: max(var(--cw-nav-row), var(--ui-target-size));
+      padding-block: calc((max(var(--cw-nav-row), var(--ui-target-size)) - var(--cw-line)) / 2);
+      padding-inline: calc((2 * var(--_deep) + 2) * var(--cw-cell) - 1px) var(--cw-cell);
+      color: var(--ui-color-text-secondary);
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      outline: none;
+      overflow-wrap: anywhere;
+      text-decoration: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      /* No plate as in the sidebar: this changes with each turn of the wheel. */
+      &[data-selected] {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+
+        &::before {
+          position: absolute;
+          inset-block: calc(var(--cw-half) / 2);
+          inset-inline-start: -1px;
+          border-inline-start: var(--cw-cell) solid var(--cw-accent-line);
+          content: '';
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+
+      @media (forced-colors: active) {
+        &[data-selected]::before {
+          border-color: Highlight;
+        }
+      }
+    }
+  }
+}

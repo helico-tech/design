@@ -1,0 +1,163 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A pill around each icon, and the name below it. The open one is lime, as in the sidebar. */
+    [data-slot='nav-rail'] {
+      box-sizing: border-box;
+      inline-size: 88px;
+      padding: 12px 4px;
+      background: var(--ui-color-sidebar);
+      color: var(--ui-color-text-secondary);
+
+      /* The round corners are at the side of the page. */
+      &[data-side='start'] {
+        border-start-end-radius: var(--ui-radius-lg);
+        border-end-end-radius: var(--ui-radius-lg);
+      }
+
+      &[data-side='end'] {
+        border-start-start-radius: var(--ui-radius-lg);
+        border-end-start-radius: var(--ui-radius-lg);
+      }
+
+      &[data-side='bottom'] {
+        inline-size: auto;
+        padding: 8px 4px max(8px, env(safe-area-inset-bottom));
+      }
+
+      @media (forced-colors: active) {
+        border: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='nav-rail-list'] {
+      gap: 8px;
+
+      [data-side='bottom'] > & {
+        gap: 0;
+        justify-content: space-around;
+      }
+    }
+
+    :is([data-slot='nav-rail-item'], [data-slot='nav-rail-more']) {
+      position: relative;
+      box-sizing: border-box;
+      flex-direction: column;
+      gap: 4px;
+      inline-size: 100%;
+      min-inline-size: 60px;
+      min-block-size: max(52px, var(--ui-target-size));
+      color: inherit;
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-medium);
+      line-height: var(--ui-leading-ui-xs);
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      outline: none;
+      user-select: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        border-radius: 16px;
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+
+        color: var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        --_face: color-mix(in srgb, var(--pb-on-lime) var(--_veil, 0%), var(--pb-lime));
+        --_ink: var(--pb-on-lime);
+        --pb-line: 2.5;
+
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+
+        &:is(:hover, [data-look='hover']) {
+          --_veil: var(--pb-veil-hover);
+        }
+
+        &:is(:active, [data-look='active']) {
+          --_veil: var(--pb-veil-active);
+        }
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        color: var(--ui-color-text);
+
+        &:not([data-selected]) {
+          --_face: var(--ui-color-active);
+        }
+      }
+
+      @media (forced-colors: active) {
+        &[data-selected] {
+          --_face: Highlight;
+          --_ink: HighlightText;
+        }
+      }
+    }
+
+    [data-slot='nav-rail-icon'] {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      inline-size: 56px;
+      block-size: 32px;
+      border-radius: 16px;
+      background: var(--_face, transparent);
+      color: var(--_ink, inherit);
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      :is(:active, [data-look='active'], [data-popup-open]) > & {
+        border-radius: 6px;
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: var(--ui-icon-md);
+        block-size: var(--ui-icon-md);
+      }
+
+      @media (forced-colors: active) {
+        [data-selected] > & {
+          forced-color-adjust: none;
+        }
+
+        :is(:hover, [data-look='hover']):not([data-selected]) > & {
+          border: 1px solid Highlight;
+        }
+      }
+    }
+
+    [data-slot='nav-rail-label'] {
+      max-inline-size: 100%;
+    }
+
+    /* A solid stone at the corner of the icon. */
+    [data-slot='nav-rail-count'] {
+      position: absolute;
+      inset-block-start: 1px;
+      inset-inline-start: calc(50% + 4px);
+      min-inline-size: 16px;
+      padding-inline: 4px;
+      outline: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--ui-color-gray-fill);
+      color: var(--ui-color-gray-on-fill);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      line-height: 16px;
+
+      @media (forced-colors: active) {
+        outline-color: CanvasText;
+      }
+    }
+  }
+}

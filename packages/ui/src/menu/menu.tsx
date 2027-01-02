@@ -90,6 +90,7 @@ export function Menu({
 }
 
 export interface MenuItemProps {
+  'aria-current'?: React.AriaAttributes['aria-current'];
   /** A verb. Plain text, because people can type it to get there. */
   children: string;
   icon?: React.ReactNode;
@@ -140,6 +141,7 @@ export function MenuItem(props: MenuItemProps): React.ReactElement {
       data-slot="menu-item"
       data-tone={tone}
       label={children}
+      aria-current={props['aria-current']}
       disabled={disabled}
       onClick={onClick}
     >
@@ -193,6 +195,7 @@ export function MenuLinkItem({ href, render, ...props }: MenuLinkItemProps): Rea
       data-slot="menu-item"
       data-tone="neutral"
       label={props.children}
+      aria-current={props['aria-current']}
       href={href}
       closeOnClick
       onClick={props.onClick}

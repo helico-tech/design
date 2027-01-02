@@ -3,13 +3,14 @@ import * as React from 'react';
 import type { ChoiceOption } from '../core/choice-option';
 import { KeyCaps, useShownKeys } from '../core/key-caps';
 import { fill, numberFormatter, useLocale } from '../core/locale';
+import { foldOnce, type FoldedText, searchIn } from '../core/match';
 import { useDesign } from '../design/provider';
 import { Highlight } from '../highlight/highlight';
 import { Icon } from '../icons/icon';
 
 /*
- * What a list with a search field has in common, for `Combobox` and `CommandPalette`. Not for apps. The two have other
- * parts of Base UI for the row itself, so they make that one, with `OptionContent` in it.
+ * What a list with a search field has in common, for `Combobox`, `Autocomplete` and `CommandPalette`. Not for apps. They
+ * have other parts of Base UI for the row itself, so they make that one, with `OptionContent` in it.
  */
 
 export interface OptionGroup<Option = ChoiceOption> {
@@ -23,6 +24,55 @@ export const isGroup = <Option extends object>(entry: Option | OptionGroup<Optio
 export const flatOptions = <Option extends object>(
   entries: readonly (Option | OptionGroup<Option>)[],
 ): readonly Option[] => entries.flatMap((entry) => (isGroup(entry) ? entry.options : [entry]));
+
+type Entry = ChoiceOption | OptionGroup;
+
+export const textsOf = (option: ChoiceOption): readonly FoldedText[] =>
+  foldOnce(option, ({ label, description }) => [label, description].filter((text) => typeof text === 'string'));
+
+/** The options with the words in them, in their groups. */
+export function searchOptions(entries: readonly Entry[], query: string): readonly Entry[] {
+  if (query.trim() === '') return entries;
+  const find = (options: readonly ChoiceOption[]): readonly ChoiceOption[] =>
+    searchIn(
+      options.map((item) => ({
+        item,
+        texts: textsOf(item),
+      })),
+      query,
+    );
+  if (!entries.some(isGroup)) return find(flatOptions(entries));
+  return entries.flatMap((entry): readonly Entry[] => {
+    if (!isGroup(entry)) return find([entry]);
+    const options = find(entry.options);
+    return options.length > 0 ? [{ ...entry, options }] : [];
+  });
+}
+
+/** What the types of Base UI leave out, and its code asks for: the element whose size and place it watches. */
+interface VirtualAnchor {
+  contextElement: Element;
+  getBoundingClientRect: () => DOMRect;
+}
+
+/**
+ * Where the list hangs: from the line that people type in, as wide as the field. With many tags the field is higher than the
+ * window, and below or above all of it there is no room.
+ */
+export function lineOf(input: HTMLInputElement | null): VirtualAnchor | null {
+  const frame = input?.closest('[data-slot="field-frame"]');
+  if (!input || !frame) return null;
+  return {
+    contextElement: frame,
+    getBoundingClientRect: () => {
+      const box = frame.getBoundingClientRect();
+      const line = input.getBoundingClientRect();
+      // The input is always in the last line. Above it there is as much of the frame as below it.
+      const top = Math.max(box.top, line.top - (box.bottom - line.bottom));
+      return new DOMRect(box.left, top, box.width, box.bottom - top);
+    },
+  };
+}
 
 /** How many rows are in the page at first, and how many come each time that people get near the end. */
 const step = 100;
@@ -132,8 +182,10 @@ export interface OptionContentProps {
   option: Pick<ChoiceOption, 'description' | 'icon' | 'label'>;
   /** What people typed, to mark it in the label. */
   query: string;
-  /** Has a mark for the chosen ones. */
+  /** Has a mark for the chosen ones. Base UI knows which those are. */
   selectable?: boolean;
+  /** Is a chosen one, or not, in a list without Base UI. */
+  selected?: boolean;
   /** Keys that do the same, as in a `Kbd`. */
   keys?: string;
   /** The arrow of an option that opens others. */
@@ -144,6 +196,7 @@ export function OptionContent({
   option: { label, description, icon },
   query,
   selectable = false,
+  selected,
   keys,
   opens = false,
 }: OptionContentProps): React.ReactElement {
@@ -153,7 +206,11 @@ export function OptionContent({
         <Combobox.ItemIndicator data-slot="option-indicator" keepMounted>
           <Icon name="check" />
         </Combobox.ItemIndicator>
-      ) : null}
+      ) : selected === undefined ? null : (
+        <span data-slot="option-indicator" data-selected={selected ? '' : undefined} aria-hidden="true">
+          <Icon name="check" />
+        </span>
+      )}
       {icon ? (
         <span data-slot="option-icon" aria-hidden="true">
           {icon}
@@ -226,32 +283,34 @@ export function OptionStatus({ state, count, query, empty }: OptionStatusProps):
   );
 }
 
-export interface LoadedOptions<Entry> {
+export interface LoadedOptions<Item> {
   /** Those of the last answer, until a new one is there. */
-  entries: readonly Entry[];
+  entries: readonly Item[];
   state: SearchState;
 }
 
 /**
  * Asks for the options of a search. Waits until people stop typing, and forgets the answer to an old question. `source`
- * tells apart what is asked, for a component that asks several: the options of one never show for another.
+ * tells apart what is asked, for a component that asks several: the options of one never show for another. Another `load`
+ * alone starts nothing, because most apps write it as a new function in each render.
  */
-export function useLoadedOptions<Entry>(
-  load: ((query: string, signal: AbortSignal) => Promise<readonly Entry[]>) | undefined,
+export function useLoadedOptions<Item>(
+  load: ((query: string, signal: AbortSignal) => Promise<readonly Item[]>) | undefined,
   query: string,
   active: boolean,
   source = '',
-): LoadedOptions<Entry> {
-  const [loaded, setLoaded] = React.useState<LoadedOptions<Entry> & { query: string | null; source: string }>({
+): LoadedOptions<Item> {
+  const [loaded, setLoaded] = React.useState<LoadedOptions<Item> & { query: string | null; source: string }>({
     entries: [],
     state: 'loading',
     query: null,
     source,
   });
   const isSame = loaded.source === source;
+  const hasLoader = load !== undefined;
   const ask = React.useEffectEvent((signal: AbortSignal) => load?.(query, signal));
   const isFirst = !isSame || loaded.query === null;
-  const wanted = active && load !== undefined && (!isSame || loaded.query !== query || loaded.state === 'failed');
+  const wanted = active && hasLoader && (!isSame || loaded.query !== query || loaded.state === 'failed');
   React.useEffect(() => {
     if (!wanted) return;
     const control = new AbortController();
@@ -282,8 +341,19 @@ export function useLoadedOptions<Entry>(
     };
     // Not `wanted`: a search that failed is asked again when people type or open it again, and not at once.
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [active, query, source]);
+  }, [active, query, source, hasLoader]);
   if (!load) return { entries: [], state: 'ready' };
   if (!isSame) return { entries: [], state: 'loading' };
   return { entries: loaded.entries, state: loaded.query === query ? loaded.state : 'loading' };
+}
+
+/** Tells the app when people see the list come or go. They can also ask for one that has nothing in it, and see none. */
+export function useOpenNews(open: boolean, onOpenChange: ((open: boolean) => void) | undefined): void {
+  const told = React.useRef(open);
+  const tell = React.useEffectEvent(() => onOpenChange?.(open));
+  React.useEffect(() => {
+    if (told.current === open) return;
+    told.current = open;
+    tell();
+  }, [open]);
 }

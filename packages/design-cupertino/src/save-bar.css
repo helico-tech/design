@@ -1,0 +1,88 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The row with buttons at the foot of a window, with a line above it. */
+    [data-slot='save-bar'] {
+      min-inline-size: 0;
+
+      &:not([data-standalone]) > [data-slot='save-bar-actions'] {
+        margin-block-start: 16px;
+      }
+
+      &[data-placement='top'] {
+        &:not([data-standalone]) > [data-slot='save-bar-actions'] {
+          margin-block: 0 16px;
+        }
+
+        > [data-slot='save-bar-actions'] {
+          border-block: 0 solid var(--ui-color-separator);
+          border-block-end-width: 1px;
+        }
+      }
+    }
+
+    [data-slot='save-bar-actions'] {
+      gap: 8px;
+      justify-content: flex-end;
+      min-block-size: 44px;
+      padding: 8px 12px;
+      border-block-start: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-canvas);
+      color: var(--ui-color-text);
+      font: var(--ui-weight-regular) var(--ui-text-ui-md) / var(--ui-leading-ui-md) var(--ui-font-ui);
+
+      > [data-slot='button'] {
+        min-inline-size: 70px;
+      }
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
+    }
+
+    [data-slot='save-bar-message'] {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      margin-inline-end: auto;
+
+      /* The dot that the window of a Mac has while its document is not saved. */
+      &::before {
+        flex: none;
+        border: 3.5px solid var(--ui-color-gray-line);
+        border-radius: 50%;
+        content: '';
+      }
+
+      [data-loading] > * > & {
+        color: var(--ui-color-text-secondary);
+      }
+
+      [data-complete] > * > & {
+        color: var(--ui-color-success-text);
+
+        &::before {
+          border-color: currentColor;
+        }
+      }
+    }
+
+    [data-slot='save-bar-error'] {
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* On a phone the words have a line of their own, and the buttons stand below them at the end. */
+    @media (max-width: 40rem) {
+      :is([data-slot='save-bar-message'], [data-slot='save-bar-error']) {
+        flex: 1 0 100%;
+      }
+
+      [data-slot='save-bar-message']:only-child {
+        flex: 0 1 auto;
+      }
+    }
+  }
+}

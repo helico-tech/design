@@ -1,0 +1,90 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* Names along a rail. Where people read has the lamp. */
+    [data-slot='table-of-contents'] {
+      min-inline-size: 0;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    [data-slot='table-of-contents-list'] {
+      display: flex;
+      flex-direction: column;
+      border-inline-start: 1px solid var(--ui-color-separator);
+    }
+
+    [data-slot='table-of-contents-item'] {
+      --_deep: 0px;
+
+      min-inline-size: 0;
+
+      &[data-level='3'] {
+        --_deep: 14px;
+      }
+
+      &[data-level='4'] {
+        --_deep: 28px;
+      }
+
+      &[data-level='5'] {
+        --_deep: 42px;
+      }
+
+      &[data-level='6'] {
+        --_deep: 56px;
+      }
+    }
+
+    [data-slot='table-of-contents-link'] {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-block-size: max(28px, var(--ui-target-size));
+      padding-block: 5px;
+      padding-inline: calc(14px + var(--_deep)) 8px;
+      border-start-end-radius: var(--ui-radius-md);
+      border-end-end-radius: var(--ui-radius-md);
+      color: var(--ui-color-text-secondary);
+      overflow-wrap: anywhere;
+      text-decoration: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:active {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      &[data-selected] {
+        color: var(--sy-text-strong);
+        font-weight: var(--ui-weight-medium);
+
+        &::before {
+          position: absolute;
+          inset-block: 4px;
+          inset-inline-start: -2px;
+          inline-size: 3px;
+          border-radius: 2px;
+          background: var(--ui-color-brand);
+          content: '';
+        }
+      }
+
+      @media (forced-colors: active) {
+        &[data-selected]::before {
+          background: Highlight;
+          forced-color-adjust: none;
+        }
+      }
+    }
+  }
+}

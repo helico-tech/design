@@ -1,0 +1,55 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The box is a banner. The ring stands around all of it when the page brings people here. */
+    [data-slot='error-summary'] {
+      border-radius: var(--ui-radius-lg);
+      outline: none;
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+    }
+
+    [data-slot='error-summary-list'] {
+      /* A link every 24 px, or a finger hits the one beside it. */
+      gap: calc(24px - var(--ui-leading-ui-md));
+      margin-block-start: 3px;
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='error-summary-item'] {
+      gap: 6px;
+
+      /* The dot of a list, in the place where the tick comes. */
+      &:not([data-complete])::before {
+        flex: none;
+        inline-size: 10px;
+        content: '•' / '';
+        text-align: center;
+      }
+
+      /* Done: still there, and out of the way. */
+      &[data-complete] {
+        color: var(--ui-color-text-secondary);
+
+        > [data-slot='link'] {
+          color: inherit;
+        }
+      }
+    }
+
+    [data-slot='error-summary-icon'] {
+      inline-size: 10px;
+      block-size: 10px;
+      color: var(--ui-color-success-text);
+
+      svg {
+        stroke-width: 3;
+      }
+    }
+  }
+}

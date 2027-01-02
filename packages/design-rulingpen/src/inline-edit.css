@@ -1,0 +1,116 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The words stand where they stand without it. What one can press sticks out by 4 px, as the field that comes in its place. */
+    [data-slot='inline-edit'] {
+      --_height: var(--ui-control-md);
+
+      gap: 2px;
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='xs'] {
+        --_height: var(--ui-control-xs);
+
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        --_height: var(--ui-control-sm);
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      /* The title of a page, in the letters of a title. */
+      &[data-size='lg'] {
+        --_height: var(--ui-control-lg);
+
+        font-family: var(--rp-font-lettering);
+        font-size: var(--ui-text-ui-2xl);
+        font-weight: var(--rp-weight-lettering);
+        line-height: var(--ui-leading-ui-2xl);
+        letter-spacing: var(--rp-tracking);
+      }
+    }
+
+    [data-slot='inline-edit-value'] {
+      position: relative;
+      min-block-size: var(--_height);
+      max-inline-size: calc(100% + 8px);
+      margin-inline: -4px;
+      padding: calc((var(--_height) - 1lh) / 2) 4px;
+      outline: none;
+
+      /* A light ruled line under the words that one can write on. */
+      [data-trigger='press'] > & {
+        cursor: text;
+        text-decoration: underline 1px var(--ui-color-separator);
+        text-underline-offset: 4px;
+      }
+
+      [data-trigger='keys'] > & {
+        cursor: default;
+      }
+
+      [data-trigger='button'] > & {
+        margin-inline-end: 0;
+      }
+
+      &:is(button):is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        text-decoration-color: var(--ui-color-border-control);
+      }
+
+      &:is(button):is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(button):is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      &[data-empty] {
+        color: var(--ui-color-text-placeholder);
+      }
+
+      &:disabled,
+      [data-disabled] > & {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+        text-decoration: none;
+      }
+
+      @media (forced-colors: active) {
+        &:disabled,
+        [data-disabled] > & {
+          color: GrayText;
+        }
+
+        &:is(button):is(:hover, [data-look='hover']):not(:disabled) {
+          text-decoration-thickness: 2px;
+        }
+      }
+    }
+
+    [data-slot='inline-edit-error'] {
+      gap: 6px;
+      align-items: flex-start;
+      margin-block-start: 4px;
+      color: var(--ui-color-danger-text);
+      font-family: var(--ui-font-ui);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-regular);
+      letter-spacing: normal;
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        flex: none;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+    }
+  }
+}

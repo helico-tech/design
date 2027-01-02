@@ -241,4 +241,25 @@ for (const design of designs) {
     });
     expect(faults).toEqual([]);
   });
+
+  for (const width of [390, 320]) {
+    test(`${design}: seven steps stand in one row on a phone of ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 720 });
+      await open(page, '/kit/steps/phone', { design });
+      const { rows, narrow, wide } = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll('[data-slot="steps-step"]')].map((one) =>
+          one.getBoundingClientRect(),
+        );
+        return {
+          rows: new Set(boxes.map(({ top }) => Math.round(top))).size,
+          narrow: Math.min(...boxes.map((box) => box.width)),
+          wide: document.documentElement.scrollWidth,
+        };
+      });
+      expect(rows).toBe(1);
+      expect(wide).toBeLessThanOrEqual(width);
+      // The scene has more air at its sides than a page, so this is less than the 44 px of a finger.
+      expect(narrow).toBeGreaterThanOrEqual(width === 390 ? 40 : 28);
+    });
+  }
 }

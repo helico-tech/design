@@ -1,0 +1,84 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Cells that share their lines: a row of the grid itself. */
+    [data-slot='otp-field'] {
+      --_wide: calc(4 * var(--cw-cell) + 1px);
+
+      > [data-slot='field-frame'] {
+        inline-size: var(--_wide);
+        padding-inline: 0;
+
+        &:not(:first-child) {
+          margin-inline-start: -1px;
+        }
+
+        /* The one that says something lies on top of the lines of its neighbours. */
+        &:is(:hover, [data-look='hover']) {
+          z-index: 1;
+        }
+
+        &:is(:focus-within, [data-look='focus']) {
+          z-index: 2;
+        }
+      }
+
+      /* The small one and the smallest are as high, so they differ in width: by half a cell. */
+      &[data-size='sm'] {
+        --_wide: calc(3.5 * var(--cw-cell) + 1px);
+      }
+
+      &[data-size='xs'] {
+        --_wide: calc(3 * var(--cw-cell) + 1px);
+      }
+
+      &[data-size='lg'] {
+        --_wide: calc(5 * var(--cw-cell) + 1px);
+      }
+
+      /* Every cell has its character: one strong line below all of them. */
+      &[data-complete]
+        > [data-slot='field-frame']:not(
+          [data-disabled],
+          [data-invalid],
+          :has(> [data-invalid]),
+          :focus-within,
+          [data-look='focus']
+        ) {
+        box-shadow: inset 0 -2px 0 var(--ui-color-text);
+      }
+    }
+
+    /* Cut into many small boxes a long name leaves no edge of them. It stands above, as over cards. */
+    [data-slot='field'][data-orientation='vertical']:has(> [data-slot='field-control'] > [data-slot='otp-field'])
+      > [data-slot='field-label']:not([data-visually-hidden]) {
+      margin-block-end: 0;
+      background: none;
+    }
+
+    [data-slot='otp-field-input'] {
+      block-size: calc(var(--cw-line) - 2px);
+      /* Not on the scope: a design inside this one would inherit it. */
+      caret-shape: block;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      outline: none;
+    }
+
+    /* A dash between two groups. */
+    [data-slot='otp-field-separator'] {
+      flex: none;
+      inline-size: var(--cw-cell);
+      margin-inline: calc(var(--cw-cell) / 2) calc(var(--cw-cell) / 2 + 1px);
+      border-block-start: 1px solid var(--ui-color-border-control);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='otp-field'][data-complete]
+        > [data-slot='field-frame']:not([data-disabled], [data-invalid], :has(> [data-invalid])) {
+        border-block-end-width: 3px;
+      }
+    }
+  }
+}

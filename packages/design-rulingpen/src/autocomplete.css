@@ -1,0 +1,22 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* The box itself is in `field-frame.css`. */
+    [data-slot='autocomplete-input'] {
+      block-size: 100%;
+      outline: none;
+
+      [data-disabled] > & {
+        --ui-color-text-placeholder: currentcolor;
+      }
+    }
+
+    [data-slot='autocomplete-spinner'] {
+      color: var(--ui-color-text-secondary);
+
+      :is([data-size='xs'], [data-size='sm']) > & > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+    }
+  }
+}

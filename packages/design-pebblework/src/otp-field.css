@@ -1,0 +1,78 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* One stone for each character. When all are there they get the second tone, as something that is done. */
+    [data-slot='otp-field'] {
+      --_box: 48px;
+      --_tall: var(--pb-field-md);
+      --_text: var(--ui-text-ui-xl);
+
+      gap: 6px;
+
+      &[data-size='xs'] {
+        --_box: 24px;
+        --_tall: var(--pb-field-xs);
+        --_text: var(--ui-text-ui-md);
+
+        gap: 3px;
+      }
+
+      &[data-size='sm'] {
+        --_box: 34px;
+        --_tall: var(--pb-field-sm);
+        --_text: var(--ui-text-ui-lg);
+
+        gap: 4px;
+      }
+
+      &[data-size='lg'] {
+        --_box: 56px;
+        --_tall: var(--pb-field-lg);
+        --_text: 26px;
+      }
+
+      > [data-slot='field-frame'][data-kind='code'][data-size][data-appearance] {
+        --_h: var(--_tall);
+
+        inline-size: var(--_box);
+        font-size: var(--_text);
+
+        @media (pointer: coarse) {
+          --_box: 48px;
+          --_tall: var(--pb-field-md);
+
+          font-size: max(16px, var(--_text));
+        }
+      }
+
+      &[data-complete] > [data-slot='field-frame'][data-kind][data-appearance]:not([data-disabled], [data-readonly]) {
+        --_face: var(--pb-tonal);
+      }
+    }
+
+    [data-slot='otp-field-input'] {
+      padding: 0;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    /* A pebble between two groups. */
+    [data-slot='otp-field-separator'] {
+      flex: none;
+      inline-size: 6px;
+      block-size: 6px;
+      margin-inline: 2px;
+      border-radius: 3px;
+      background: var(--ui-color-border-control);
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

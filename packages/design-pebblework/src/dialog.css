@@ -96,6 +96,9 @@
       &:nth-last-child(2):not(:has(+ [data-slot='dialog-footer'])) {
         padding-block-end: var(--_pad);
         border-block-end: 0;
+        /* Its covers stay inside the round corners. */
+        border-end-start-radius: calc(var(--ui-radius-xl) - 1px);
+        border-end-end-radius: calc(var(--ui-radius-xl) - 1px);
       }
 
       &:focus-visible {

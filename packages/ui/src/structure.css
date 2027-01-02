@@ -102,6 +102,313 @@
     display: none;
   }
 
+  /* ---- Disclosure and navigation ----------------------------------------------------------------------------- */
+
+  [data-slot='overflow-list'] {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  [data-slot='overflow-list-popup'] > ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  [data-slot='overflow-list-item'] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='overflow-list-name'],
+  [data-slot='overflow-list-item'][data-offstage] > [data-slot='overflow-list-content'],
+  [data-slot='overflow-list-more'][data-offstage] {
+    display: none;
+  }
+
+  [data-slot='overflow-list-item'][data-offstage] {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+
+    > [data-slot='overflow-list-name'] {
+      display: block;
+    }
+  }
+
+  [data-slot='overflow-list-more'] [data-slot='button-label'] {
+    display: grid;
+    place-items: center;
+  }
+
+  :is([data-slot='overflow-list-count'], [data-slot='overflow-list-probe']) {
+    grid-area: 1 / 1;
+  }
+
+  [data-slot='overflow-list-probe'] {
+    visibility: hidden;
+  }
+
+  [data-slot='show-more'] {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='show-more-preview'] {
+    position: relative;
+  }
+
+  [data-slot='show-more-measure'] {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    visibility: hidden;
+  }
+
+  [data-slot='show-more'][data-unit='height'] > [data-slot='show-more-preview'] {
+    --_preview-limit: calc(1px * var(--ui-preview-height, 96));
+  }
+
+  [data-slot='show-more'][data-unit='lines'] > [data-slot='show-more-preview'] {
+    --_preview-limit: calc(1lh * var(--ui-preview-lines, 1));
+  }
+
+  [data-slot='show-more']:not([data-unit='items']) > [data-slot='show-more-preview'] {
+    max-block-size: var(--_preview-limit);
+    overflow: clip;
+
+    &::before {
+      content: '';
+      position: absolute;
+      block-size: var(--_preview-limit);
+      visibility: hidden;
+    }
+  }
+
+  [data-slot='show-more'][data-rich][data-unit='lines'] > [data-slot='show-more-preview'] {
+    max-block-size: var(--ui-rich-preview-height, var(--_preview-limit));
+  }
+
+  [data-slot='show-more'][data-rich][data-open] > [data-slot='show-more-preview'] {
+    max-block-size: none;
+  }
+
+  [data-slot='show-more'][data-rich] [data-slot='show-more-content'] {
+    display: flow-root;
+  }
+
+  [data-slot='show-more-trigger']:not([data-panel-open]) > [data-slot='show-more-collapse'],
+  [data-slot='show-more-trigger'][data-panel-open] > [data-slot='show-more-expand'] {
+    display: none;
+  }
+
+  [data-slot='async-boundary-refreshing'] {
+    position: static;
+    display: block;
+    overflow-wrap: anywhere;
+    visibility: hidden;
+  }
+
+  [data-slot='async-boundary'][data-status='refreshing'][data-loading] > [data-slot='async-boundary-refreshing'] {
+    visibility: visible;
+  }
+
+  [data-slot='shortcut-sheet-row'],
+  [data-slot='save-bar-actions'],
+  [data-slot='floating-panel-header'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='shortcut-sheet-row'] {
+    justify-content: space-between;
+  }
+
+  [data-slot='save-bar'][data-standalone],
+  [data-slot='save-bar']:not([data-standalone]) > [data-slot='save-bar-actions'] {
+    position: sticky;
+    z-index: 1;
+    inset-block-end: var(--ui-nav-rail-clearance, 0px);
+  }
+
+  [data-slot='save-bar'][data-standalone][data-placement='top'],
+  [data-slot='save-bar']:not([data-standalone])[data-placement='top'] > [data-slot='save-bar-actions'] {
+    inset-block: 0 auto;
+  }
+
+  [data-slot='field-array-row'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    min-inline-size: 0;
+  }
+
+  [data-slot='field-array'] [data-slot='sortable-list-handle'] {
+    touch-action: none;
+    user-select: none;
+  }
+
+  [data-slot='field-array-fields'] {
+    flex: 1;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='steps-list'],
+  [data-slot='nav-rail-list'] {
+    display: flex;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+  }
+
+  [data-slot='steps'][data-orientation='vertical'] > [data-slot='steps-list'],
+  [data-slot='nav-rail']:where(:not([data-side='bottom'])) > [data-slot='nav-rail-list'] {
+    flex-direction: column;
+  }
+
+  :is([data-slot='steps-step'], [data-slot='nav-rail-item'], [data-slot='nav-rail-more']) {
+    display: flex;
+    align-items: center;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* A name that only a screen reader gets stays inside its step, or a page with a table scrolls sideways. */
+  [data-slot='steps-step'] {
+    position: relative;
+  }
+
+  [data-slot='steps-summary'] {
+    display: none;
+  }
+
+  [data-slot='inspector'] {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+
+  [data-slot='inspector-body'],
+  [data-slot='floating-panel-body'] {
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  [data-slot='inspector'][data-columns='two']
+    [data-slot='collapsible-content']:has(> [data-slot='inspector-property']) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+
+  [data-slot='floating-panel'] {
+    position: fixed;
+    inset: calc(var(--ui-floating-y, 0) * 1px) auto auto calc(var(--ui-floating-x, 0) * 1px);
+    display: flex;
+    flex-direction: column;
+    inline-size: calc(var(--ui-floating-width, var(--_floating-width)) * 1px);
+    block-size: calc(var(--ui-floating-height, 0) * 1px);
+    max-inline-size: 100dvw;
+    max-block-size: 100dvh;
+    overflow: auto;
+    --_floating-width: 360;
+  }
+
+  [data-slot='floating-panel'][data-size='sm'] {
+    --_floating-width: 240;
+  }
+
+  [data-slot='floating-panel'][data-size='lg'] {
+    --_floating-width: 480;
+  }
+
+  [data-slot='floating-panel']:not([data-sized]),
+  [data-slot='floating-panel'][data-minimized] {
+    block-size: auto;
+  }
+
+  [data-slot='floating-panel-header'],
+  [data-slot='floating-panel-resize'] {
+    flex: none;
+  }
+
+  [data-slot='floating-panel-title'] {
+    flex: 1;
+  }
+
+  [data-slot='floating-panel-move'],
+  [data-slot='floating-panel-resize'] {
+    touch-action: none;
+  }
+
+  [data-slot='floating-panel-resize'] {
+    align-self: end;
+  }
+
+  @media (max-width: 40rem) {
+    [data-slot='design-root']:has([data-slot='nav-rail']):not(:has([data-slot='app-shell-main']))::after,
+    [data-slot='design-root']:has([data-slot='nav-rail']) [data-slot='app-shell-content']::after {
+      content: '';
+      display: block;
+      flex: none;
+      block-size: var(--ui-nav-rail-clearance, 0px);
+    }
+
+    [data-slot='portal-root'],
+    [data-slot='portal-scope'] {
+      --ui-nav-rail-clearance: 0px;
+    }
+
+    [data-slot='steps-summary'] {
+      display: block;
+    }
+
+    /* Only the numbers show, so they stay in one row. The lines between them give up their room first. */
+    [data-slot='steps']:not([data-orientation='vertical'], [data-layout='list']) > [data-slot='steps-list'] {
+      flex-wrap: nowrap;
+
+      /* More than one row can hold: without lines, or one would end in nothing. */
+      &:has(> :nth-child(9)) {
+        flex-wrap: wrap;
+
+        > [data-slot='steps-item']::after {
+          display: none;
+        }
+      }
+    }
+
+    [data-slot='nav-rail'] {
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+    }
+
+    [data-slot='nav-rail'] > [data-slot='nav-rail-list'] {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+
+      > li {
+        flex: 1;
+        min-inline-size: 0;
+      }
+    }
+
+    :is([data-slot='nav-rail-item'], [data-slot='nav-rail-more']) {
+      flex-direction: column;
+      inline-size: 100%;
+    }
+  }
+
   /* ---- Scope ------------------------------------------------------------------------------------------------- */
 
   /* All tokens follow this one property. A page that sets `color-scheme` by itself needs no attribute. */
@@ -379,8 +686,8 @@
   }
 
   /* The clear button of the component replaces the one of the browser. */
-  [data-slot='text-field-input']::-webkit-search-cancel-button,
-  [data-slot='text-field-input']::-webkit-search-decoration {
+  :is([data-slot='text-field-input'], [data-slot='autocomplete-input'])::-webkit-search-cancel-button,
+  :is([data-slot='text-field-input'], [data-slot='autocomplete-input'])::-webkit-search-decoration {
     display: none;
   }
 
@@ -396,6 +703,152 @@
   :is([data-slot='text-field-prefix'], [data-slot='text-field-suffix']) > svg {
     inline-size: var(--ui-icon-md);
     block-size: var(--ui-icon-md);
+  }
+
+  [data-slot='input-group-addon'] {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-inline-size: 0;
+
+    &[data-placement='block'] {
+      flex: 1 0 100%;
+      inline-size: 100%;
+    }
+
+    /* As wide as its words, and not as the group. */
+    > [data-slot='select-trigger'] {
+      inline-size: auto;
+    }
+  }
+
+  [data-slot='field-frame']:not([data-kind='area']):has(> [data-slot='input-group-addon'][data-placement='block']) {
+    flex-wrap: wrap;
+  }
+
+  [data-slot='field-frame'][data-kind='area'] > [data-slot='input-group-addon'][data-placement='block'] {
+    flex: none;
+  }
+
+  /* On a phone the words may not take the room of what people type. */
+  [data-slot='input-group-text'] {
+    flex: 0 1 auto;
+    /* One sign, such as that of a currency, never gives up its room. With air of its own a design adds that. */
+    min-inline-size: min(1em, 100%);
+    max-inline-size: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='password-field'],
+  [data-slot='secret-field'],
+  [data-slot='tag-input'] {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /* As wide as its words, and the field in its place as wide as there is room. */
+  [data-slot='inline-edit'] {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    vertical-align: top;
+
+    &[data-editing] {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      inline-size: 100%;
+    }
+  }
+
+  [data-slot='inline-edit-value'] {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    [data-multiline] > & {
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+  }
+
+  [data-slot='inline-edit-spinner'] {
+    display: inline-flex;
+  }
+
+  [data-slot='password-field-toggle'] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  [data-slot='password-field-toggle-icon'] {
+    display: inline-flex;
+  }
+
+  /* The icon stays beside the first line of the words. */
+  [data-slot='password-field-hint'],
+  [data-slot='password-field-rule'],
+  [data-slot='secret-field-error'],
+  [data-slot='inline-edit-error'],
+  [data-slot='tag-input-message'] {
+    display: flex;
+    align-items: baseline;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The place that gets the focus. What people see is the banner in it. */
+  [data-slot='error-summary'] {
+    min-inline-size: 0;
+  }
+
+  [data-slot='error-summary-item'] {
+    display: flex;
+    align-items: baseline;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot='error-summary-icon'] {
+    display: inline-flex;
+    flex: none;
+  }
+
+  [data-slot='error-summary-list'],
+  [data-slot='password-field-rules'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* No wider than its boxes, so that it stands where the other fields start. They give way on a phone. */
+  [data-slot='otp-field'] {
+    display: flex;
+    align-items: center;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+
+    > [data-slot='field-frame'] {
+      flex: 0 1 auto;
+      inline-size: var(--ui-control-lg);
+    }
+  }
+
+  [data-slot='otp-field-input'] {
+    inline-size: 100%;
+    block-size: 100%;
+    text-align: center;
   }
 
   /*
@@ -5405,6 +5858,17 @@
     min-inline-size: 0;
   }
 
+  [data-slot='autocomplete-input'] {
+    flex: 1;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+  }
+
+  [data-slot='autocomplete-spinner'] {
+    display: inline-flex;
+    flex: none;
+  }
+
   [data-slot='combobox-input'] {
     flex: 1;
     /* Beside the last tag while there is room for a word. */
@@ -5524,6 +5988,35 @@
     contain-intrinsic-block-size: auto 32px;
     cursor: default;
     user-select: none;
+  }
+
+  [data-slot='listbox'] {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-block-size: 340px;
+
+    &[data-fill] {
+      block-size: 100%;
+      max-block-size: none;
+    }
+
+    > [data-slot='option-list'] {
+      position: relative;
+      /* The script keeps the place itself. */
+      overflow-anchor: none;
+    }
+
+    /* Only what people see is in the page already, and the script must know how high a line is. */
+    [data-slot='option'] {
+      content-visibility: visible;
+    }
+  }
+
+  [data-slot='listbox-search'],
+  [data-slot='listbox-footer'] {
+    flex: none;
   }
 
   [data-slot='option-indicator'],

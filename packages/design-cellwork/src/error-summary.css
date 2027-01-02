@@ -1,0 +1,54 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* The ring goes around the whole message: that is where people are after they sent the form. */
+    [data-slot='error-summary'] {
+      outline: none;
+
+      &:is(:focus-visible, :focus, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-accent);
+        box-shadow: 0 0 0 3px var(--ui-color-focus);
+      }
+    }
+
+    [data-slot='error-summary-item'] {
+      position: relative;
+      min-block-size: max(var(--cw-nav-row), var(--ui-target-size));
+      align-items: center;
+      padding-inline-start: calc(2 * var(--cw-cell));
+      color: var(--ui-color-text);
+
+      /* A mark of one cell in front of what is still wrong. */
+      &:not([data-complete])::before {
+        position: absolute;
+        inset-inline-start: 0;
+        inline-size: 6px;
+        border-block-start: 6px solid var(--ui-color-danger-text);
+        content: '';
+      }
+
+      &[data-complete] {
+        color: var(--ui-color-success-text);
+
+        > [data-slot='link'] {
+          color: inherit;
+          text-decoration-line: none;
+        }
+      }
+    }
+
+    /* Rows of a line and a half: the words keep to the lines of the page. */
+    [data-slot='error-summary-list'] {
+      margin-block: calc((var(--cw-line) - var(--cw-nav-row)) / 2);
+      color: var(--ui-color-text);
+    }
+
+    [data-slot='error-summary-icon'] {
+      position: absolute;
+      inset-inline-start: calc(var(--cw-cell) / -2);
+      inline-size: calc(2 * var(--cw-cell));
+      color: var(--ui-color-success-text);
+    }
+  }
+}

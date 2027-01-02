@@ -1,0 +1,311 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Stones on a path. The shape says how far people are: round is still to come, a soft square is done, four lobes are wrong. */
+    [data-slot='steps'] {
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    /* On a phone it says where people are, and the stones below it need no words. */
+    [data-slot='steps-summary'] {
+      margin-block-end: 8px;
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+    }
+
+    [data-slot='steps-list'] {
+      gap: 4px;
+
+      [data-layout='list'] > & {
+        gap: var(--pb-gap);
+      }
+    }
+
+    [data-slot='steps-item'] {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+
+      /* A short thick bar, as the track of a slider. */
+      [data-layout='line'] > * > &:not(:last-child)::after,
+      [data-layout='numbers'] > * > &:not(:last-child)::after {
+        flex: none;
+        inline-size: 12px;
+        block-size: 4px;
+        border-radius: 2px;
+        background: var(--pb-track);
+        content: '';
+
+        @media (forced-colors: active) {
+          background: CanvasText;
+          forced-color-adjust: none;
+        }
+      }
+
+      &:has(> [data-slot='steps-step'][data-complete])::after {
+        background: var(--pb-tonal-on);
+
+        @media (forced-colors: active) {
+          background: CanvasText;
+        }
+      }
+
+      [data-orientation='vertical'] > * > & {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      /* Below the middle of the stone. */
+      [data-orientation='vertical']:not([data-layout='list']) > * > &:not(:last-child)::after {
+        inline-size: 4px;
+        block-size: 12px;
+        margin-inline-start: 16px;
+      }
+    }
+
+    [data-slot='steps-step'] {
+      --_h: max(36px, var(--ui-target-size));
+
+      gap: 8px;
+      min-block-size: var(--_h);
+      padding-inline: 4px 14px;
+      border-radius: calc(var(--_h) * 0.5);
+      color: var(--ui-color-text-secondary);
+      font-weight: var(--ui-weight-medium);
+      text-align: start;
+      text-decoration: none;
+      outline: none;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:is(a, button) {
+        cursor: pointer;
+      }
+
+      [data-layout='list'] > * > * > & {
+        --_h: max(var(--pb-nav-row), var(--ui-target-size));
+
+        gap: 12px;
+        padding-inline-start: 8px;
+        border-radius: var(--ui-radius-md);
+      }
+
+      &[data-complete] {
+        color: var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+      }
+
+      &:is(a, button):is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      &:is(a, button):active {
+        border-radius: calc(var(--_h) * 0.2);
+        background: var(--ui-color-active);
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      [data-layout='list'] > * > * > &[data-selected] {
+        border-radius: calc(var(--_h) * 0.5);
+        background: var(--pb-lime);
+        color: var(--pb-on-lime);
+
+        &:is(a, button):is(:hover, [data-look='hover']) {
+          background: color-mix(in srgb, currentcolor var(--pb-veil-hover), var(--pb-lime));
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: 0;
+      }
+
+      &[data-invalid]:not([data-selected]) {
+        color: var(--ui-color-danger-text);
+      }
+
+      &[data-disabled] {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+
+        @media (forced-colors: active) {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='steps-number'] {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      inline-size: 28px;
+      block-size: 28px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: var(--pb-tonal);
+      color: var(--pb-on-tonal);
+      font-size: var(--ui-text-ui-sm);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-strong);
+      line-height: 1;
+
+      /* A check in the place of the number. */
+      [data-complete] > & {
+        border-radius: 8px;
+        background: var(--pb-tonal-on);
+        color: var(--pb-on-tonal-on);
+        font-size: 0;
+
+        &::before {
+          inline-size: 14px;
+          block-size: 14px;
+          background: currentcolor;
+          clip-path: polygon(10% 51%, 24% 37%, 41% 54%, 76% 19%, 90% 33%, 41% 82%);
+          content: '';
+        }
+      }
+
+      [data-selected] > & {
+        background: var(--ui-color-accent);
+        color: var(--ui-color-on-accent);
+      }
+
+      [data-invalid] > & {
+        border: 0;
+        border-radius: 0;
+        background: var(--ui-color-danger);
+        clip-path: var(--pb-stone-four);
+        color: var(--ui-color-on-danger);
+        font-size: 0;
+
+        &::before {
+          inline-size: auto;
+          block-size: auto;
+          background: none;
+          clip-path: none;
+          font-size: var(--ui-text-ui-md);
+          font-weight: 800;
+          content: '!';
+        }
+      }
+
+      [data-disabled] > & {
+        background: var(--ui-color-selected);
+        color: inherit;
+      }
+
+      @media (forced-colors: active) {
+        border-color: currentcolor;
+
+        [data-complete] > &::before {
+          background: CanvasText;
+          forced-color-adjust: none;
+        }
+
+        [data-selected] > & {
+          border-color: Highlight;
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        [data-selected][data-complete] > &::before {
+          background: HighlightText;
+        }
+
+        [data-invalid] > &::before {
+          background: none;
+        }
+
+        /* The ground is gone here, so the stone is an edge. */
+        [data-invalid] > & {
+          border: 1px solid currentcolor;
+          border-radius: 8px;
+          clip-path: none;
+        }
+      }
+    }
+
+    /* Only the name of the open one shows, and a screen reader has them all. */
+    [data-slot='steps-label'] {
+      min-inline-size: 0;
+
+      [data-layout='numbers'] > * > * > :not([data-selected]) > & {
+        position: absolute;
+        overflow: hidden;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        block-size: 1px;
+        white-space: nowrap;
+      }
+
+      @media (width <= 40rem) {
+        [data-orientation='horizontal'] > * > * > * > & {
+          position: absolute;
+          overflow: hidden;
+          clip-path: inset(50%);
+          inline-size: 1px;
+          block-size: 1px;
+          white-space: nowrap;
+        }
+      }
+    }
+
+    [data-layout='numbers'] [data-slot='steps-step']:not([data-selected]) {
+      position: relative;
+      padding-inline-end: 4px;
+    }
+
+    @media (width <= 40rem) {
+      [data-orientation='horizontal'] > [data-slot='steps-list'] [data-slot='steps-step'] {
+        position: relative;
+      }
+    }
+
+    /* The grounds are gone here, so the one under the pointer gets an edge. */
+    @media (forced-colors: active) {
+      [data-slot='steps-step']:is(a, button):is(:hover, [data-look='hover']):not(:focus-visible, [data-look='focus']) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+    }
+
+    /* The numbers of a phone: as wide as a finger needs while there is room, and never less than the number. */
+    @media (max-width: 40rem) {
+      [data-slot='steps']:not([data-orientation='vertical'], [data-layout='list']) > [data-slot='steps-list'] {
+        column-gap: 0;
+
+        /* All as wide, and never wider than a number with its line. */
+        &:not(:has(> :nth-child(9))) > [data-slot='steps-item'] {
+          flex: 1 1 0;
+          max-inline-size: max-content;
+        }
+
+        > [data-slot='steps-item'] {
+          gap: 0;
+
+          > [data-slot='steps-step'][data-slot] {
+            justify-content: center;
+            inline-size: max(36px, var(--ui-target-size));
+            min-inline-size: 28px;
+            padding-inline: 0;
+          }
+
+          &:not(:last-child)::after {
+            flex-shrink: 99;
+          }
+        }
+      }
+    }
+  }
+}

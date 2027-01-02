@@ -1,0 +1,49 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* The banner in it has the ground and the mark. */
+    [data-slot='error-summary'] {
+      border-radius: var(--ui-radius-lg);
+      outline: none;
+
+      &:is(:focus, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    [data-slot='error-summary-list'] {
+      /* A link every 24 px, or a finger hits the one beside it. */
+      gap: max(4px, 24px - var(--ui-leading-ui-md));
+      margin-block-start: 4px;
+    }
+
+    [data-slot='error-summary-item'] {
+      gap: 6px;
+      color: var(--ui-color-text);
+
+      /* Right now: the words get quiet and keep their place, and the check comes behind them. */
+      &[data-complete] {
+        color: var(--ui-color-text-secondary);
+
+        > [data-slot='link'] {
+          text-decoration-color: transparent;
+
+          &:is(:hover, :focus-visible) {
+            text-decoration-color: currentColor;
+          }
+        }
+      }
+    }
+
+    [data-slot='error-summary-icon'] {
+      order: 1;
+      align-self: flex-start;
+      color: var(--ui-color-success-text);
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-md);
+      }
+    }
+  }
+}

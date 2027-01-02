@@ -1,0 +1,83 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Everything in the one box. A unit is quiet text, and a part that people press has no edge of its own. */
+    [data-slot='field-frame']:has(
+        > [data-slot='input-group-addon'][data-placement='block']
+      )[data-kind][data-appearance] {
+      block-size: auto;
+
+      > [data-slot='text-field-input'] {
+        block-size: calc(var(--ui-control-md) - 2px);
+      }
+    }
+
+    [data-slot='input-group-addon'] {
+      gap: 4px;
+      color: var(--ui-color-text-secondary);
+
+      &[data-placement='inline'] {
+        margin-inline: 1px;
+
+        /* Small drawings, each with 24 px to press. */
+        [data-slot='icon-button'] {
+          min-inline-size: 24px;
+        }
+      }
+
+      /* A line of tools below the words, without a hair: the box is small enough. */
+      &[data-placement='block'] {
+        padding: 3px;
+
+        > [data-slot='input-group-text'] {
+          flex: 1 1 0;
+          max-inline-size: none;
+          padding-inline: calc(var(--_inset) - 3px);
+        }
+      }
+
+      > :is(svg, [data-slot='icon']) {
+        flex: none;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+        margin-inline: calc(var(--_inset) - 1px) 0;
+      }
+
+      /* A choice is a word with an arrow. Only the pointer shows that it is a button. */
+      &[data-placement] > [data-slot='select-trigger'][data-appearance][data-size]:not([data-invalid]) {
+        --_edge: transparent;
+        --_face: transparent;
+
+        max-inline-size: 100%;
+        margin-inline: 0;
+        color: var(--ui-color-text-secondary);
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+
+        @media (forced-colors: active) {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='input-group-text'] {
+      min-inline-size: calc(var(--_inset) + 1em);
+      padding-inline: var(--_inset) 0;
+      color: var(--ui-color-text-secondary);
+
+      /* The words of the field go on where these stop. */
+      + [data-slot='text-field-input'] {
+        padding-inline-start: 1px;
+      }
+
+      [data-slot='text-field-input'] ~ & {
+        padding-inline: 0 var(--_inset);
+      }
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+  }
+}

@@ -88,11 +88,14 @@ export function useRoom(
   root: HTMLElement | null,
   {
     order,
+    deferResize,
     reset,
     fit,
     finish,
   }: {
     order?: number;
+    /** A wrapping member can change its parent's height while fitting. */
+    deferResize?: boolean;
     reset: (root: HTMLElement) => void;
     fit: (root: HTMLElement) => void;
     finish?: (root: HTMLElement) => void;
@@ -136,7 +139,7 @@ export function useRoom(
       cancelAnimationFrame(frame);
       // When only the content changed, giving way would change the same box once more in one round, which the browser
       // reports as an error of the page.
-      if (entries.some(({ target }) => target !== root)) measureRef.current();
+      if (!deferResize && entries.some(({ target }) => target !== root)) measureRef.current();
       else frame = requestAnimationFrame(() => measureRef.current());
     });
     observer.observe(root);
@@ -149,6 +152,6 @@ export function useRoom(
       observer.disconnect();
       document.fonts.removeEventListener('loadingdone', onFonts);
     };
-  }, [root, roomElement]);
+  }, [root, roomElement, deferResize]);
   return measureRef;
 }

@@ -1,0 +1,115 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Words in their place. What people press sticks out by 4 px, as the field that comes there. */
+    [data-slot='inline-edit'] {
+      --_row: var(--ui-control-md);
+
+      gap: 4px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-size='xs'] {
+        --_row: var(--ui-control-xs);
+
+        font-size: var(--ui-text-ui-xs);
+        line-height: var(--ui-leading-ui-xs);
+      }
+
+      &[data-size='sm'] {
+        --_row: var(--ui-control-sm);
+
+        font-size: var(--ui-text-ui-sm);
+        line-height: var(--ui-leading-ui-sm);
+      }
+
+      /* The title of a page. */
+      &[data-size='lg'] {
+        --_row: var(--ui-control-lg);
+
+        font-size: var(--ui-text-ui-xl);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-xl);
+        letter-spacing: -0.005em;
+      }
+    }
+
+    [data-slot='inline-edit-value'] {
+      min-block-size: var(--_row);
+      margin-inline: -4px;
+      padding-block: calc((var(--_row) - 1lh) / 2);
+      padding-inline: 4px;
+      border-radius: var(--ui-radius-sm);
+      outline: none;
+      cursor: text;
+
+      /* Nobody presses on the words here: a row or a button beside them starts it. */
+      [data-trigger='keys'] > & {
+        cursor: inherit;
+      }
+
+      [data-trigger='button'] > & {
+        margin-inline-end: 0;
+        padding-inline-end: 0;
+        cursor: auto;
+      }
+
+      [data-trigger='press'] > &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+      }
+
+      [data-trigger='press'] > &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+
+      &[data-empty] {
+        color: var(--ui-color-text-placeholder);
+      }
+
+      &:disabled {
+        background: none;
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+
+        @media (forced-colors: active) {
+          color: GrayText;
+        }
+      }
+    }
+
+    [data-slot='inline-edit-error'] {
+      gap: 6px;
+      margin-block-start: -2px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-sm);
+      letter-spacing: normal;
+
+      > [data-slot='icon'] {
+        flex: none;
+        align-self: flex-start;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+    }
+
+    /* The grounds are gone here, so the one under the pointer gets an edge. */
+    @media (forced-colors: active) {
+      [data-trigger='press']
+        > [data-slot='inline-edit-value']:is(:hover, [data-look='hover']):not(
+          :focus-visible,
+          [data-look='focus'],
+          :disabled
+        ) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+    }
+  }
+}

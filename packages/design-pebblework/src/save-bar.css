@@ -1,0 +1,76 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    [data-slot='save-bar'] {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* A big stone that comes up below the form, flat on the edge of the page as a sheet on a phone. */
+    [data-slot='save-bar-actions'] {
+      justify-content: flex-end;
+      gap: 8px;
+      box-sizing: border-box;
+      min-block-size: var(--ui-toolbar-height);
+      padding: 12px 12px 12px 20px;
+      border: 1px solid transparent;
+      border-start-start-radius: var(--ui-radius-xl);
+      border-start-end-radius: var(--ui-radius-xl);
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &:dir(rtl) {
+        padding-inline: 20px 12px;
+      }
+
+      [data-density='compact'] & {
+        padding-block: 8px;
+      }
+
+      /* Above the form its shadow would fall on the first field. */
+      [data-placement='top'] > & {
+        border-radius: 0 0 var(--ui-radius-xl) var(--ui-radius-xl);
+        box-shadow: var(--ui-shadow-raised);
+      }
+
+      [data-loading] > & {
+        cursor: progress;
+      }
+
+      [data-complete] > & {
+        background: var(--ui-color-success-tint);
+        color: var(--ui-color-success-text);
+      }
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
+    }
+
+    [data-slot='save-bar-message'] {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      font-weight: var(--ui-weight-strong);
+
+      [data-loading] > * > & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    /* A red stone in the big one, over its full width. */
+    [data-slot='save-bar-error'] {
+      flex: 1 1 100%;
+      order: -1;
+      box-sizing: border-box;
+      margin-inline-start: -8px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      background: var(--ui-color-danger-tint);
+      color: var(--ui-color-danger-text);
+      font-weight: var(--ui-weight-medium);
+    }
+  }
+}

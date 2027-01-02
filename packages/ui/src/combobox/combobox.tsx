@@ -5,31 +5,29 @@ import * as React from 'react';
 import type { ChoiceOption } from '../core/choice-option';
 import { useControlSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
+import { isForInputMethod } from '../core/keys';
 import { fill } from '../core/locale';
-import { foldOnce, foldText, type FoldedText, searchIn } from '../core/match';
+import { foldText } from '../core/match';
 import { useFormValue } from '../core/use-controlled';
 import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
 import { FieldContext } from '../field/field-context';
 import { FieldFrame, type FieldFrameOptions } from '../field-frame/field-frame';
+import { useDescribedBy } from '../field-frame/input-group-context';
 import { Icon } from '../icons/icon';
 import { layerProps } from '../layer/layer';
 import {
   firstOnes,
   flatOptions,
-  isGroup,
+  lineOf,
   OptionContent,
   type OptionGroup,
   OptionList,
   OptionStatus,
+  searchOptions,
+  textsOf,
   useLoadedOptions,
 } from '../option-list/option-list';
-
-/** What the types of Base UI leave out, and its code asks for: the element whose size and place it watches. */
-interface VirtualAnchor {
-  contextElement: Element;
-  getBoundingClientRect: () => DOMRect;
-}
 
 type Entry<Value extends string> = ChoiceOption<Value> | OptionGroup<ChoiceOption<Value>>;
 
@@ -47,6 +45,11 @@ interface ComboboxCommonProps<Value extends string>
    * `signal` ends when the answer is no longer wanted. The old options stay until the new ones are there.
    */
   loadItems?: (query: string, signal: AbortSignal) => Promise<readonly Entry<Value>[]>;
+  /**
+   * Which source `loadItems` asks, when that can change: the id of a customer, for example. With another one the old
+   * options go away and it asks again. Another function alone does nothing.
+   */
+  source?: string;
   /** Options that are chosen and that `items` or `loadItems` may not give, so that their label shows. */
   knownOptions?: readonly ChoiceOption<Value>[];
   /** People can also give a value of their own. Its `value` is the text that they typed. */
@@ -82,47 +85,6 @@ const listOf = <Value extends string>(
 ): readonly Value[] | undefined =>
   value === undefined ? undefined : value === null ? none : typeof value === 'string' ? [value] : value;
 
-const textsOf = (option: ChoiceOption): readonly FoldedText[] =>
-  foldOnce(option, ({ label, description }) => [label, description].filter((text) => typeof text === 'string'));
-
-/** The options with the words in them, in their groups. */
-function search(entries: readonly Entry<string>[], query: string): readonly Entry<string>[] {
-  if (query.trim() === '') return entries;
-  const find = (options: readonly ChoiceOption[]): readonly ChoiceOption[] =>
-    searchIn(
-      options.map((item) => ({
-        item,
-        texts: textsOf(item),
-      })),
-      query,
-    );
-  if (!entries.some(isGroup)) return find(flatOptions(entries));
-  return entries.flatMap((entry): readonly Entry<string>[] => {
-    if (!isGroup(entry)) return find([entry]);
-    const options = find(entry.options);
-    return options.length > 0 ? [{ ...entry, options }] : [];
-  });
-}
-
-/**
- * Where the list hangs: from the line that people type in, as wide as the field. With many tags the field is higher than the
- * window, and below or above all of it there is no room.
- */
-function lineOf(input: HTMLInputElement | null): VirtualAnchor | null {
-  const frame = input?.closest('[data-slot="field-frame"]');
-  if (!input || !frame) return null;
-  return {
-    contextElement: frame,
-    getBoundingClientRect: () => {
-      const box = frame.getBoundingClientRect();
-      const line = input.getBoundingClientRect();
-      // The input is always in the last line. Above it there is as much of the frame as below it.
-      const top = Math.max(box.top, line.top - (box.bottom - line.bottom));
-      return new DOMRect(box.left, top, box.width, box.bottom - top);
-    },
-  };
-}
-
 /**
  * Chooses from a list by typing: a ship out of 5,000, a person, several labels. For a list of up to about 20 that people
  * know use `Select`, and for text that may be anything `TextField`. Put it in a `Field`, or give it `aria-label`.
@@ -130,6 +92,7 @@ function lineOf(input: HTMLInputElement | null): VirtualAnchor | null {
 export function Combobox<Value extends string = string>({
   items,
   loadItems,
+  source,
   knownOptions,
   creatable = false,
   empty,
@@ -149,6 +112,7 @@ export function Combobox<Value extends string = string>({
   className,
   style,
   'data-look': look,
+  'aria-describedby': ownDescribedBy,
   defaultOpen,
   onOpenChange,
   onKeyDown,
@@ -157,6 +121,7 @@ export function Combobox<Value extends string = string>({
 }: ComboboxProps<Value>): React.ReactElement {
   const { portal, strings } = useDesign();
   const field = React.useContext(FieldContext);
+  const describedBy = useDescribedBy(ownDescribedBy);
   const controlSize = useControlSize(size);
   const disabled = useDisabled(ownDisabled || field?.disabled);
   const [input, setInput] = React.useState<HTMLInputElement | null>(null);
@@ -178,12 +143,12 @@ export function Combobox<Value extends string = string>({
     setQuery('');
   });
 
-  const loaded = useLoadedOptions<Entry<string>>(loadItems, query, open);
+  const loaded = useLoadedOptions<Entry<string>>(loadItems, query, open, source);
   const isLoading = loaded.state === 'loading';
   // What was chosen when the list opened. Not what is chosen now: a row would jump away from under the pointer.
   const [chosenBefore, setChosenBefore] = React.useState(chosen);
   const entries = React.useMemo(() => {
-    const found = loadItems ? loaded.entries : search(items ?? none, query);
+    const found = loadItems ? loaded.entries : searchOptions(items ?? none, query);
     return query === '' ? firstOnes(found, ({ value }) => (chosenBefore as readonly string[]).includes(value)) : found;
   }, [loadItems, loaded.entries, items, query, chosenBefore]);
   const own = query.trim();
@@ -307,8 +272,11 @@ export function Combobox<Value extends string = string>({
             // Beside tags there is no room for it, and nobody asks any more what to choose.
             placeholder={multiple && selected.length > 0 ? undefined : placeholder}
             aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
             onKeyDown={(event) => {
               onKeyDown?.(event);
+              // Base UI looks at Backspace before that, and takes away what was chosen last.
+              if (isForInputMethod(event)) event.preventBaseUIHandler();
               // Base UI empties a closed field with Escape, and all tags with it. That key closes things, and nobody
               // expects to lose something with it.
               if (event.key === 'Escape' && !open) event.preventBaseUIHandler();

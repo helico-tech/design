@@ -1,0 +1,149 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A sheet on the sheet, with a strip to hold it by. */
+    [data-slot='floating-panel'] {
+      --_pad: 16px;
+
+      border-radius: var(--ui-radius-xl);
+      overflow: clip;
+
+      /* Beside one thing it is a note to it, so it is a little smaller. */
+      &:is([data-anchor='element'], [data-anchor='selection']) {
+        border-radius: var(--ui-radius-lg);
+      }
+
+      &[data-size='sm'],
+      &[data-anchor='selection'] {
+        --_pad: 12px;
+      }
+
+      &[data-size='lg'] {
+        --_pad: 20px;
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 1px;
+      }
+
+      /* It is lifted while it goes. */
+      &[data-dragging] {
+        box-shadow: var(--ui-shadow-dialog);
+        user-select: none;
+      }
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
+    }
+
+    [data-slot='floating-panel-header'] {
+      gap: 2px;
+      min-block-size: 44px;
+      padding-block: 6px;
+      padding-inline: 6px 8px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-raised);
+
+      [data-minimized] > & {
+        border-block-end-color: transparent;
+      }
+    }
+
+    [data-slot='floating-panel-title'] {
+      min-inline-size: 0;
+      padding-inline: 4px 8px;
+      color: var(--sy-text-strong);
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    /* The grip stands first, as in a list that people can order. */
+    [data-slot='floating-panel-move'] {
+      order: -1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: var(--ui-target-size);
+      block-size: max(28px, var(--ui-target-size));
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text-secondary);
+      cursor: grab;
+
+      &:hover {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      [data-dragging] > [data-slot='floating-panel-header'] > & {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+        cursor: grabbing;
+      }
+    }
+
+    :is([data-slot='floating-panel-move'], [data-slot='floating-panel-resize']):is(
+      :focus-visible,
+      [data-look='focus']
+    ) {
+      outline: 2px solid var(--ui-color-focus);
+      outline-offset: -2px;
+    }
+
+    :is([data-slot='floating-panel-minimize'], [data-slot='floating-panel-close']) {
+      display: inline-flex;
+      flex: none;
+    }
+
+    [data-slot='floating-panel-body'] {
+      flex: 1;
+      padding: var(--_pad);
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* Two sides of a corner, in the corner. */
+    [data-slot='floating-panel-resize'] {
+      position: relative;
+      inline-size: var(--ui-target-size);
+      block-size: var(--ui-target-size);
+      margin-block-start: calc(-1 * var(--ui-target-size));
+      border-end-end-radius: 10px;
+      color: var(--ui-color-text-secondary);
+      cursor: nwse-resize;
+
+      &:dir(rtl) {
+        cursor: nesw-resize;
+      }
+
+      &:hover {
+        color: var(--ui-color-text);
+      }
+
+      > [data-slot='icon'] {
+        display: none;
+      }
+
+      &::before {
+        position: absolute;
+        inset-block-end: 6px;
+        inset-inline-end: 6px;
+        inline-size: 8px;
+        block-size: 8px;
+        border: solid currentcolor;
+        border-width: 0;
+        border-block-end-width: 2px;
+        border-inline-end-width: 2px;
+        border-end-end-radius: 3px;
+        content: '';
+      }
+    }
+  }
+}

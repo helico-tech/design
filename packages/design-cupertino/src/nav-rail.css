@@ -1,0 +1,147 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* @unstyled hover: a tab of a Mac does not react to the pointer before it is pressed */
+
+    /* The icons with a name below them from the top of a settings window, along the side of this one. */
+    [data-slot='nav-rail'] {
+      --_line: var(--cup-sidebar-line);
+
+      inline-size: 76px;
+      padding: 8px 6px;
+      border-inline-end: 1px solid var(--_line);
+      background: var(--ui-color-sidebar);
+      user-select: none;
+      -webkit-user-select: none;
+
+      &[data-side='end'] {
+        border-inline: 1px solid var(--_line);
+        border-inline-end: 0;
+      }
+
+      /* As the toolbar that it comes from. */
+      &[data-side='bottom'] {
+        --_line: var(--cup-toolbar-line);
+
+        inline-size: auto;
+        padding-block: 4px calc(4px + env(safe-area-inset-bottom, 0px));
+        border-inline: 0;
+        border-block-start: 1px solid var(--_line);
+        background: var(--ui-color-chrome);
+      }
+
+      @media (forced-colors: active) {
+        --_line: CanvasText;
+      }
+    }
+
+    [data-slot='nav-rail-list'] {
+      gap: 2px;
+
+      [data-side='bottom'] > & {
+        flex-wrap: nowrap;
+        justify-content: center;
+
+        > li {
+          flex: 0 1 76px;
+          min-inline-size: 0;
+        }
+      }
+    }
+
+    :is([data-slot='nav-rail-item'], [data-slot='nav-rail-more']) {
+      position: relative;
+      flex-direction: column;
+      gap: 2px;
+      justify-content: center;
+      inline-size: 100%;
+      min-block-size: 46px;
+      padding: 5px 2px 4px;
+      border-radius: var(--ui-radius-lg);
+      color: var(--ui-color-text-secondary);
+      cursor: default;
+      font: var(--ui-weight-regular) var(--ui-text-ui-sm) / var(--ui-leading-ui-sm) var(--ui-font-ui);
+      outline: none;
+      text-align: center;
+      text-decoration: none;
+
+      &[data-selected] {
+        background: var(--ui-color-selected);
+        color: var(--ui-color-accent-text);
+      }
+
+      &:is(:active, [data-look='active'], [data-popup-open]) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+
+      @media (forced-colors: active) {
+        &[data-selected] {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+
+          &:is(:focus-visible, [data-look='focus']) {
+            outline-color: HighlightText;
+            outline-offset: -4px;
+          }
+        }
+      }
+    }
+
+    [data-slot='nav-rail-icon'] {
+      inline-size: 22px;
+      block-size: 22px;
+
+      svg {
+        stroke-width: 1.5;
+      }
+    }
+
+    [data-slot='nav-rail-label'] {
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      /* The icon has the blue. So small, words in it would be too faint on the grey. */
+      [data-selected] > & {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-medium);
+
+        @media (forced-colors: active) {
+          color: inherit;
+        }
+      }
+
+      [data-side='bottom'] & {
+        white-space: nowrap;
+      }
+    }
+
+    /* The red badge on the icon of an app that has something new. */
+    [data-slot='nav-rail-count'] {
+      position: absolute;
+      inset-block-start: 2px;
+      inset-inline-start: calc(50% + 4px);
+      min-inline-size: 15px;
+      padding-inline: 4px;
+      border-radius: var(--ui-radius-full);
+      background: var(--ui-color-danger);
+      color: var(--ui-color-on-danger);
+      font-size: var(--ui-text-ui-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+      line-height: 15px;
+
+      @media (forced-colors: active) {
+        border: 1px solid currentColor;
+      }
+    }
+  }
+}

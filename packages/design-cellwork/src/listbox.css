@@ -1,0 +1,144 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A box with the rows of a select in it, always open. */
+    /* @unstyled listbox hover: the row under the pointer says it */
+    [data-slot='listbox'] {
+      --_edge: var(--ui-color-border-control);
+
+      border: 1px solid var(--_edge);
+      background: var(--cw-ground);
+
+      &[data-frame='plain'] {
+        border-color: transparent;
+        background: none;
+      }
+
+      &[data-invalid] {
+        --_edge: var(--ui-color-danger);
+
+        border-color: var(--_edge);
+        /* Outside, or the grounds of the rows lie on it. */
+        outline: 1px solid var(--_edge);
+      }
+
+      &[data-disabled] {
+        border-style: dotted;
+        color: var(--ui-color-text-disabled);
+
+        [data-slot='option-group-label'] {
+          color: inherit;
+        }
+      }
+
+      /* Nothing to choose: lines above and below, and no box. */
+      &[data-readonly] {
+        border-color: transparent;
+        border-block-color: var(--ui-color-separator);
+      }
+
+      [data-slot='option-list'] {
+        outline: none;
+
+        &:focus-visible {
+          outline: 2px solid var(--ui-color-accent);
+          outline-offset: -2px;
+        }
+      }
+
+      [data-slot='option'] {
+        outline: none;
+
+        &:is(:hover, [data-look='hover']):not([data-highlighted], [data-disabled]) {
+          background: var(--ui-color-hover);
+        }
+
+        /* What is chosen stays in view here, so it has a ground too, and not only the tick. */
+        &[data-selected]:not([data-highlighted], [data-disabled]) {
+          background: var(--ui-color-selected);
+        }
+
+        /* The plate is the row people are on. Amber around it when the keys go there. */
+        &:is(:focus-visible, [data-look='focus']) {
+          z-index: 1;
+          outline: 2px solid var(--ui-color-accent);
+          outline-offset: -2px;
+        }
+      }
+    }
+
+    /* In a field the box is the one that the field draws around every group, with the name in its edge. */
+    [data-slot='field'][data-orientation='vertical'][data-appearance='form'][data-control='group']
+      > [data-slot='field-control'][data-slot]:has(> [data-slot='listbox']) {
+      /* The first row stands on the line below the name, as the words of every field do. */
+      padding: max(0px, var(--cw-line) - var(--cw-nav-row) / 2) 0;
+
+      > [data-slot='listbox'] {
+        border: 0;
+        outline: 0;
+        background: none;
+
+        > [data-slot='option-list'] {
+          padding-block: 0;
+        }
+
+        > [data-slot='listbox-search'] ~ [data-slot='option-list'] {
+          /* With the line above it, a whole half line. */
+          padding-block: calc(var(--cw-half) / 2 - 1px) calc(var(--cw-half) / 2);
+        }
+      }
+    }
+
+    [data-slot='listbox-line'][data-divided] {
+      padding-block-start: var(--cw-half);
+    }
+
+    [data-slot='listbox-search'] {
+      border-block-end: 1px solid var(--ui-color-separator);
+
+      /* The line below it is its box. */
+      > [data-slot='field-frame'] {
+        border-color: transparent;
+        background: none;
+
+        &:is(:focus-within, [data-look='focus']) {
+          outline-offset: -2px;
+          box-shadow: none;
+        }
+      }
+    }
+
+    [data-slot='listbox-footer'] {
+      padding: calc(var(--cw-half) - 1px) calc(2 * var(--cw-cell) - 1px) var(--cw-half);
+      border-block-start: 1px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='listbox-search'] > [data-slot='field-frame']:not(:focus-within, [data-look='focus']) {
+        border-color: Canvas;
+      }
+
+      [data-slot='listbox'] {
+        &[data-frame='plain']:not([data-invalid]) {
+          border-color: Canvas;
+        }
+
+        &[data-disabled] {
+          border-color: GrayText;
+          color: GrayText;
+        }
+
+        [data-slot='option']:is(:hover, [data-look='hover']):not([data-highlighted], [data-disabled]) {
+          outline: 1px solid;
+          outline-offset: -1px;
+        }
+
+        [data-slot='option']:is(:focus-visible, [data-look='focus']) {
+          outline: 2px solid CanvasText;
+        }
+      }
+    }
+  }
+}

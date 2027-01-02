@@ -1,0 +1,74 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* Parts of one line in one box, with a cell between them. */
+    [data-slot='input-group-addon'],
+    [data-slot='input-group-text'] {
+      margin-block: -1px;
+      color: var(--ui-color-text-secondary);
+
+      &:not(:first-child) {
+        margin-inline-start: var(--cw-cell);
+      }
+
+      &:not(:last-child) {
+        margin-inline-end: var(--cw-cell);
+      }
+
+      &[data-disabled],
+      [data-slot='field-frame'][data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='input-group-text'] {
+      line-height: var(--cw-line);
+    }
+
+    [data-slot='input-group-addon'] {
+      gap: var(--cw-cell);
+
+      /* One box in another is one too many: the words of a choice stand between the brackets of a button. */
+      > [data-slot='select-trigger'] {
+        min-block-size: var(--cw-line);
+        padding-block: 0;
+      }
+
+      > :is([data-slot='button'], [data-slot='select-trigger'], [data-slot='icon-button']) {
+        margin-block: calc((var(--cw-line) - var(--ui-control-sm)) / 2);
+      }
+
+      > :is(svg, [data-slot='icon']) {
+        inline-size: calc(2 * var(--cw-cell));
+        block-size: var(--ui-icon-md);
+      }
+
+      /* A line of its own, parted from the words that people type. */
+      &[data-placement='block'] {
+        /* From line to line of the box. */
+        max-inline-size: none;
+        min-block-size: calc(var(--cw-line) + var(--cw-half));
+        margin-block: var(--cw-half) calc(-1 * var(--_end, 0px) - 1px);
+        margin-inline: calc(-2 * var(--cw-cell) + 1px);
+        flex-basis: calc(100% + 4 * var(--cw-cell) - 2px);
+        inline-size: calc(100% + 4 * var(--cw-cell) - 2px);
+        padding: calc(var(--cw-half) / 2) calc(2 * var(--cw-cell) - 1px);
+        border-block-start: 1px solid var(--ui-color-separator);
+      }
+
+      &[data-placement='block']:first-child {
+        margin-block: calc(-1 * var(--_end, 0px) - 1px) var(--cw-half);
+        border-block-start: 0;
+        border-block-end: 1px solid var(--ui-color-separator);
+      }
+
+      /* The large buttons of these sizes need a bar that is as high as they are. */
+      @media (pointer: coarse), (prefers-contrast: more) {
+        &[data-placement='block'] > :is([data-slot='button'], [data-slot='select-trigger'], [data-slot='icon-button']) {
+          margin-block: 0;
+        }
+      }
+    }
+  }
+}

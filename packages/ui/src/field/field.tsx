@@ -47,6 +47,7 @@ export function Field({
   required = false,
   orientation,
   appearance: ownAppearance,
+  name: ownName,
   invalid,
   disabled: ownDisabled,
   ...props
@@ -60,7 +61,7 @@ export function Field({
     setControls((all) => [...all, one]);
     return () => setControls((all) => all.filter((other) => other !== one));
   }, []);
-  const { kind: control = 'text', missing } = controls[0] ?? {};
+  const { kind: control = 'text', missing, isSent = true } = controls[0] ?? {};
   const name = typeof label === 'string' ? label : undefined;
   const context = React.useMemo(
     () => ({ appearance, required, disabled, name, registerControl }),
@@ -72,6 +73,7 @@ export function Field({
     <FieldContext value={context}>
       <BaseField.Root
         {...props}
+        name={isSent ? ownName : undefined}
         disabled={disabled}
         invalid={invalid ?? (error ? true : undefined)}
         data-slot="field"

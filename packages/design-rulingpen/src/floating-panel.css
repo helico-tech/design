@@ -1,0 +1,171 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* A detail that lies on the drawing: a thick frame with free paper around it, and its name on a ruled line. */
+    [data-slot='floating-panel'] {
+      --rp-ground: var(--ui-color-overlay);
+
+      border: var(--rp-line-strong) solid var(--ui-color-border-control);
+      background: var(--ui-color-overlay);
+      box-shadow: 0 0 0 6px var(--ui-color-surface);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+      outline: none;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 2px;
+      }
+
+      /* The edge of a part in another place is a broken line. */
+      &[data-dragging] {
+        border-style: dashed;
+      }
+
+      /* It is about a part of the page: the hatch of a section in front of its name. */
+      &:is([data-anchor='element'], [data-anchor='selection']) > [data-slot='floating-panel-header'] {
+        padding-inline-start: calc(var(--rp-strip) + 10px);
+
+        &::before {
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          inline-size: var(--rp-strip);
+          border-inline-end: 1px solid var(--ui-color-border-control);
+          content: '';
+        }
+      }
+
+      &[data-anchor='selection'] > [data-slot='floating-panel-header']::before {
+        background: var(--rp-hatch);
+      }
+
+      &[data-size='sm'] > [data-slot='floating-panel-body'] {
+        padding: 10px 12px;
+      }
+
+      &[data-size='lg'] > [data-slot='floating-panel-body'] {
+        padding: 16px 20px;
+      }
+    }
+
+    [data-slot='floating-panel-header'] {
+      position: relative;
+      flex-wrap: nowrap;
+      gap: 2px;
+      min-block-size: 40px;
+      padding: 4px 6px 4px 14px;
+      border-block-end: var(--rp-line-regular) solid var(--ui-color-border-control);
+
+      &:dir(rtl) {
+        padding-inline: 14px 6px;
+      }
+
+      [data-minimized] > & {
+        border-block-end-color: transparent;
+      }
+
+      [data-dragging] > & {
+        background: var(--ui-color-selected);
+      }
+
+      @media (forced-colors: active) {
+        [data-minimized] > & {
+          border-block-end: 0;
+        }
+      }
+    }
+
+    [data-slot='floating-panel-title'] {
+      overflow: hidden;
+      min-inline-size: 0;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--rp-font-lettering);
+      font-size: 16px;
+      font-weight: var(--rp-weight-lettering);
+      letter-spacing: var(--rp-tracking);
+      line-height: 22px;
+    }
+
+    [data-slot='floating-panel-move'],
+    [data-slot='floating-panel-resize'] {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      inline-size: max(28px, var(--ui-target-size));
+      block-size: max(28px, var(--ui-target-size));
+      color: var(--ui-color-text-secondary);
+      outline: none;
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='floating-panel-move'] {
+      cursor: grab;
+
+      [data-dragging] & {
+        cursor: grabbing;
+        color: var(--ui-color-text);
+      }
+    }
+
+    [data-slot='floating-panel-minimize'],
+    [data-slot='floating-panel-close'] {
+      display: inline-flex;
+      flex: none;
+    }
+
+    /* At least 10 px at every side, so that the focus marks are not cut off. */
+    [data-slot='floating-panel-body'] {
+      flex: 1;
+      padding: 12px 14px;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* A corner that is hatched, as the place where a sheet is cut. */
+    [data-slot='floating-panel-resize'] {
+      position: relative;
+      margin-block-start: -14px;
+      cursor: nwse-resize;
+
+      &:dir(rtl) {
+        cursor: nesw-resize;
+      }
+
+      > [data-slot='icon'] {
+        display: none;
+      }
+
+      &::before {
+        position: absolute;
+        inset-block-end: 3px;
+        inset-inline-end: 3px;
+        inline-size: 13px;
+        block-size: 13px;
+        background: var(--rp-hatch);
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+        content: '';
+        forced-color-adjust: none;
+      }
+
+      &:dir(rtl)::before {
+        scale: -1 1;
+      }
+    }
+  }
+}

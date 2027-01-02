@@ -1,0 +1,58 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='tag-input'] {
+      /* Wrong: a line under the word, in the colour of what is wrong. */
+      [data-slot='combobox-chip'][data-invalid] {
+        background: linear-gradient(var(--ui-color-danger-tint) 0 0) center / 100% calc(100% - 2px) no-repeat;
+        color: var(--ui-color-danger-text);
+
+        &:is(:focus, :focus-visible, [data-look='focus']) {
+          background: var(--ui-color-danger);
+          color: var(--ui-color-on-danger);
+          --ui-color-text-secondary: var(--ui-color-on-danger);
+        }
+
+        > [data-slot='combobox-chip-label'] {
+          text-decoration: underline wavy 1px;
+          text-underline-offset: 2px;
+        }
+      }
+
+      /* The next Backspace takes it away: reverse video, and a line through it. */
+      [data-slot='combobox-chip'][data-marked] {
+        --ui-color-text-secondary: var(--cw-rev-secondary);
+
+        background: linear-gradient(var(--ui-color-selection-focused) 0 0) center / 100% calc(100% - 2px) no-repeat;
+        color: var(--ui-color-on-selection-focused);
+
+        > [data-slot='combobox-chip-label'] {
+          text-decoration: line-through;
+        }
+      }
+
+      @media (forced-colors: active) {
+        [data-slot='combobox-chip'][data-marked] {
+          --ui-color-text-secondary: HighlightText;
+
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+      }
+    }
+
+    [data-slot='tag-input-message'] {
+      gap: var(--cw-cell);
+      align-items: flex-start;
+      margin-inline: calc(2 * var(--cw-cell)) 0;
+      color: var(--ui-color-danger-text);
+
+      > [data-slot='icon'] {
+        flex: none;
+        block-size: var(--cw-line);
+      }
+    }
+  }
+}

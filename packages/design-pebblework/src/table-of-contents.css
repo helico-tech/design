@@ -1,0 +1,96 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* Loose pebbles below each other. The part that people read is a lime pill, as the open page in the sidebar. */
+    [data-slot='table-of-contents'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    [data-slot='table-of-contents-list'] {
+      display: grid;
+      gap: var(--pb-gap);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* The stone itself stands further in, and not only its words. */
+    [data-slot='table-of-contents-item'] {
+      min-inline-size: 0;
+
+      &[data-level='3'] {
+        margin-inline-start: 12px;
+      }
+
+      &[data-level='4'] {
+        margin-inline-start: 24px;
+      }
+
+      &[data-level='5'] {
+        margin-inline-start: 36px;
+      }
+
+      &[data-level='6'] {
+        margin-inline-start: 48px;
+      }
+    }
+
+    [data-slot='table-of-contents-link'] {
+      display: block;
+      box-sizing: border-box;
+      min-block-size: max(32px, var(--ui-target-size));
+      padding-block: calc((max(32px, var(--ui-target-size)) - 1lh) / 2);
+      padding-inline: 14px;
+      outline: 1px solid transparent;
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text-secondary);
+      overflow-wrap: anywhere;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-radius var(--ui-duration-base) var(--ui-ease-emphasized);
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        border-radius: 16px;
+        background: var(--pb-lime);
+        color: var(--pb-on-lime);
+        font-weight: var(--ui-weight-strong);
+
+        &:is(:hover, [data-look='hover']) {
+          background: color-mix(in srgb, currentcolor var(--pb-veil-hover), var(--pb-lime));
+        }
+
+        @media (forced-colors: active) {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+      }
+
+      &:active {
+        border-radius: 6px;
+        transition-duration: var(--ui-duration-fast);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+
+        @media (forced-colors: active) {
+          outline-color: CanvasText;
+        }
+      }
+    }
+
+    /* The grounds are gone here, so the one under the pointer gets an edge. */
+    @media (forced-colors: active) {
+      [data-slot='table-of-contents-link']:is(:hover, [data-look='hover']):not(:focus-visible, [data-look='focus']) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='overflow-list'] {
+      gap: 4px;
+
+      /* The button stands in front of what is left. */
+      &[data-from='start'] {
+        row-gap: 6px;
+      }
+    }
+
+    /* @unstyled overflow-list-item: what the app puts in it has the looks */
+    /* @unstyled overflow-list-content: what the app puts in it has the looks */
+
+    /* As high as a badge or a tag beside it, and quieter. */
+    [data-slot='overflow-list-more'] > [data-slot='button'] {
+      block-size: var(--ui-control-xs);
+      padding-inline: 7px;
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      [data-open] > * > & {
+        background: var(--lb-fill-active);
+      }
+    }
+
+    [data-slot='overflow-list-count'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='overflow-list-popup'] {
+      max-inline-size: 320px;
+      overflow-wrap: anywhere;
+
+      > ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+    }
+  }
+}

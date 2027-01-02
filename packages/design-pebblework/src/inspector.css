@@ -1,0 +1,143 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* A title in the sand, and below it a stone for each part. */
+    [data-slot='inspector'] {
+      --_pad: 12px;
+
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &[data-density='regular'] {
+        --_pad: 20px;
+      }
+    }
+
+    [data-slot='inspector-title'] {
+      flex: none;
+      margin: 0;
+      padding: 12px var(--_pad) 8px;
+      font-size: var(--ui-text-ui-lg);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-lg);
+
+      [data-density='regular'] > & {
+        font-size: var(--ui-text-ui-xl);
+        font-weight: var(--ui-weight-medium);
+        line-height: var(--ui-leading-ui-xl);
+      }
+
+      [data-empty] > & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='inspector-body'] {
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-md);
+        outline: 3px solid var(--ui-color-focus);
+        outline-offset: -3px;
+      }
+    }
+
+    [data-slot='inspector-empty'] {
+      padding: 24px var(--_pad);
+      border-radius: var(--ui-radius-lg);
+      background: color-mix(in srgb, var(--ui-color-text) 5%, transparent);
+      color: var(--ui-color-text-secondary);
+      text-align: center;
+      text-wrap-style: pretty;
+    }
+
+    /* A tint and not a colour of its own: the inspector can lie on the page and on a stone. */
+    [data-slot='inspector-section'] {
+      padding: 4px var(--_pad);
+      border: 1px solid transparent;
+      border-radius: var(--pb-radius-inner);
+      background: color-mix(in srgb, var(--ui-color-text) 5%, transparent);
+
+      + [data-slot='inspector-section'] {
+        margin-block-start: var(--pb-gap);
+      }
+
+      &:first-child {
+        border-start-start-radius: var(--ui-radius-lg);
+        border-start-end-radius: var(--ui-radius-lg);
+      }
+
+      &:last-child {
+        border-end-start-radius: var(--ui-radius-lg);
+        border-end-end-radius: var(--ui-radius-lg);
+      }
+
+      /* There is no room to give away at the start. */
+      [data-slot='collapsible-content'] {
+        padding-block: 0 8px;
+        padding-inline-start: 0;
+      }
+
+      @media (forced-colors: active) {
+        border-color: CanvasText;
+      }
+    }
+
+    /* @unstyled inspector empty: its title and its words are quiet */
+    [data-slot='inspector-property'] {
+      min-inline-size: 0;
+      padding-block: 4px;
+
+      /* Lower than the fields of a form: here people look more than they type. */
+      [data-slot='field-control'] {
+        --pb-control-box-md: var(--ui-control-md);
+        --pb-field-text: var(--ui-text-ui-md);
+      }
+
+      [data-density='regular'] & {
+        padding-block: 6px;
+      }
+
+      > [data-slot='field'][data-orientation][data-appearance='form'] {
+        row-gap: 4px;
+
+        > [data-slot='field-label'] {
+          font-weight: var(--ui-weight-medium);
+        }
+      }
+
+      /* Two beside each other have no room for the name at the side. */
+      [data-columns='two'] & > [data-slot='field'][data-orientation][data-appearance='form'] {
+        grid-template-columns: minmax(0, 1fr);
+
+        > :is([data-slot='field-description'], [data-slot='field-error']) {
+          grid-column: 1;
+        }
+      }
+
+      /* More than one value: an edge that is not whole. */
+      &[data-mixed] :is([data-slot='field-frame'], [data-slot='select-trigger']) {
+        border-style: dashed;
+      }
+    }
+
+    [data-slot='inspector'][data-columns='two'] [data-slot='collapsible-content'] {
+      gap: 4px 12px;
+    }
+
+    [data-slot='inspector-mixed'] {
+      display: inline-block;
+      padding: 1px 8px;
+      outline: 1px solid transparent;
+      outline-offset: -1px;
+      border-radius: 10px;
+      background: var(--pb-tonal);
+      color: var(--pb-on-tonal);
+      font-weight: var(--ui-weight-strong);
+
+      @media (forced-colors: active) {
+        outline-color: CanvasText;
+      }
+    }
+  }
+}

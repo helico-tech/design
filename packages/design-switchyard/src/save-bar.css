@@ -1,0 +1,80 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A strip with a lamp while something is not saved yet. */
+    [data-slot='save-bar'] {
+      --_lamp: var(--ui-color-brand);
+
+      min-inline-size: 0;
+
+      &[data-loading] {
+        --_lamp: var(--ui-color-border-control);
+      }
+
+      &[data-complete] {
+        --_lamp: var(--ui-color-success);
+      }
+
+      &:not([data-standalone]) > [data-slot='save-bar-actions'] {
+        margin-block-start: var(--ui-space-lg);
+      }
+
+      &[data-placement='top']:not([data-standalone]) > [data-slot='save-bar-actions'] {
+        margin-block: 0 var(--ui-space-lg);
+      }
+    }
+
+    [data-slot='save-bar-actions'] {
+      gap: 8px;
+      justify-content: flex-end;
+      min-block-size: 52px;
+      padding-block: 7px;
+      padding-inline: 18px 8px;
+      border-radius: var(--ui-radius-lg);
+      background: linear-gradient(var(--_lamp) 0 0) 0 50% / 3px 100% no-repeat var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-overlay);
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      &:dir(rtl) {
+        background-position: 100% 50%;
+      }
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
+    [data-slot='save-bar-message'] {
+      margin-inline-end: auto;
+      font-weight: var(--ui-weight-medium);
+
+      [data-complete] > * > & {
+        color: var(--ui-color-success-text);
+      }
+
+      [data-loading] > * > & {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='save-bar-error'] {
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+    }
+
+    /* On a phone the words have a line of their own, and the buttons stand below them at the end. */
+    @media (max-width: 40rem) {
+      :is([data-slot='save-bar-message'], [data-slot='save-bar-error']) {
+        flex: 1 0 100%;
+      }
+
+      [data-slot='save-bar-message']:only-child {
+        flex: 0 1 auto;
+      }
+    }
+  }
+}

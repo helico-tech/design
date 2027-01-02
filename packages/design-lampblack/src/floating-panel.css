@@ -1,0 +1,145 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* A small window of its own. It stays, so it lies higher than a menu. */
+    [data-slot='floating-panel'] {
+      --_pad: var(--ui-space-md);
+
+      background: var(--ui-color-overlay);
+      box-shadow: var(--ui-shadow-dialog);
+      scrollbar-width: thin;
+
+      /* It belongs to something on the page, and lies close to it. */
+      &:is([data-anchor='element'], [data-anchor='selection']) {
+        box-shadow: var(--ui-shadow-overlay);
+      }
+
+      &[data-size='sm'] {
+        --_pad: 10px;
+      }
+
+      &[data-size='lg'] {
+        --_pad: var(--ui-space-lg);
+      }
+
+      &[data-dragging] {
+        border-color: var(--ui-color-border-control);
+        box-shadow: var(--ui-shadow-dialog);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -1px;
+      }
+    }
+
+    [data-slot='floating-panel-header'] {
+      gap: 2px;
+      padding: 5px 6px;
+      border-block-end: 1px solid var(--ui-color-separator);
+
+      [data-minimized] > & {
+        border-block-end-color: transparent;
+      }
+    }
+
+    [data-slot='floating-panel-title'] {
+      margin: 0;
+      min-inline-size: 0;
+      font-size: var(--ui-text-ui-md);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-md);
+    }
+
+    /* @unstyled floating-panel-minimize: the button in it has the looks */
+    /* @unstyled floating-panel-close: the button in it has the looks */
+
+    /* In front of the title, as the grip of a row. */
+    [data-slot='floating-panel-move'] {
+      order: -1;
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      inline-size: max(24px, var(--ui-target-size));
+      block-size: max(24px, var(--ui-target-size));
+      margin-inline-end: 2px;
+      cursor: grab;
+
+      [data-dragging] > [data-slot='floating-panel-header'] > & {
+        cursor: grabbing;
+      }
+    }
+
+    :is([data-slot='floating-panel-move'], [data-slot='floating-panel-resize']) {
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-color-text-secondary);
+      outline: none;
+
+      > [data-slot='icon'] {
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-icon-sm);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:active {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    [data-slot='floating-panel-body'] {
+      flex: 1 1 auto;
+      padding: var(--_pad);
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        border-radius: var(--ui-radius-sm);
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* A corner that people take. */
+    [data-slot='floating-panel-resize'] {
+      position: relative;
+      inline-size: max(20px, var(--ui-target-size));
+      block-size: max(20px, var(--ui-target-size));
+      margin-block-start: calc(-1 * max(20px, var(--ui-target-size)));
+      border-end-end-radius: calc(var(--ui-radius-lg) - 1px);
+      cursor: nwse-resize;
+
+      &:dir(rtl) {
+        cursor: nesw-resize;
+      }
+
+      > [data-slot='icon'] {
+        display: none;
+      }
+
+      &::before {
+        position: absolute;
+        inset-block-end: 5px;
+        inset-inline-end: 5px;
+        inline-size: 7px;
+        block-size: 7px;
+        border: solid currentColor;
+        border-width: 0;
+        border-block-end-width: 1.5px;
+        border-inline-end-width: 1.5px;
+        border-end-end-radius: 4px;
+        content: '';
+      }
+    }
+  }
+}

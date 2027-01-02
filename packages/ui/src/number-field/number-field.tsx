@@ -10,6 +10,7 @@ import { useFormReset } from '../core/use-form-reset';
 import { useDesign } from '../design/provider';
 import { FieldContext } from '../field/field-context';
 import { FieldFrame, type FieldFrameOptions } from '../field-frame/field-frame';
+import { InputGroupContext, useDescribedBy } from '../field-frame/input-group-context';
 import { Icon } from '../icons/icon';
 import { calculate, isSum } from './calculate';
 
@@ -43,7 +44,7 @@ export interface NumberFieldProps
    */
   expression?: boolean;
   /**
-   * Buttons for one step up and down. On by default in a `form` field. A design may leave them out of view: the arrow keys
+   * Buttons for one step up and down. On by default in a `form` field that is not in an `InputGroup`. A design may leave them out of view: the arrow keys
    * always work.
    */
   stepper?: boolean;
@@ -100,7 +101,7 @@ export function NumberField({
   onChange,
   onPaste,
   'data-look': look,
-  'aria-describedby': describedBy,
+  'aria-describedby': ownDescribedBy,
   ...props
 }: NumberFieldProps): React.ReactElement {
   const { strings, locale: pageLocale } = useDesign();
@@ -109,6 +110,8 @@ export function NumberField({
   const controlSize = useControlSize(size);
   const disabled = useDisabled(ownDisabled || field?.disabled);
   const unitId = React.useId();
+  const isInGroup = React.useContext(InputGroupContext) !== null;
+  const describedBy = useDescribedBy(ownDescribedBy, unit !== undefined && unit !== '' && unitId);
   const [input, setInput] = React.useState<HTMLInputElement | null>(null);
   const [value, setValue, reset] = useFormValue<number | null>(valueProp, defaultValue, null, onValueChange);
   /** The text of a sum that is not finished. Base UI only accepts characters of a number. */
@@ -190,7 +193,7 @@ export function NumberField({
     finish(input);
   };
   // Nothing to press when nothing can change.
-  const showStepper = !readOnly && (stepper ?? (appearance ?? field?.appearance ?? 'form') === 'form');
+  const showStepper = !readOnly && (stepper ?? (!isInGroup && (appearance ?? field?.appearance ?? 'form') === 'form'));
 
   return (
     <BaseNumberField.Root
@@ -255,7 +258,7 @@ export function NumberField({
           data-slot="number-field-input"
           placeholder={mixed ? strings.mixed : placeholder}
           aria-roledescription={strings.numberField}
-          aria-describedby={[describedBy, unit ? unitId : undefined].filter(Boolean).join(' ') || undefined}
+          aria-describedby={describedBy}
           onChange={(event) => {
             onChange?.(event);
             isTyped.current = true;

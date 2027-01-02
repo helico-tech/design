@@ -1,0 +1,46 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    [data-slot='tag-input'] {
+      gap: var(--ui-space-xs);
+
+      [data-slot='combobox-chip'][data-invalid]:not(:focus) {
+        background: var(--ui-color-danger-tint);
+        color: var(--ui-color-danger-text);
+        text-decoration: underline wavy 1px;
+        text-underline-offset: 2px;
+
+        > [data-slot='combobox-chip-remove'] {
+          color: inherit;
+        }
+      }
+
+      /* The next Backspace takes it away. It looks like a tag that the arrow keys are on. */
+      [data-slot='combobox-chip'][data-marked] {
+        background: var(--ui-color-accent);
+        color: var(--ui-color-on-accent);
+
+        > [data-slot='combobox-chip-remove'] {
+          color: inherit;
+        }
+
+        @media (forced-colors: active) {
+          outline: 2px solid Highlight;
+        }
+      }
+    }
+
+    [data-slot='tag-input-message'] {
+      gap: 6px;
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+
+      > [data-slot='icon'] {
+        flex: none;
+        align-self: flex-start;
+        inline-size: var(--ui-icon-sm);
+        block-size: var(--ui-leading-ui-sm);
+      }
+    }
+  }
+}

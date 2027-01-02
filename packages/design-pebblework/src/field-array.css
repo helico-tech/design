@@ -1,0 +1,80 @@
+@layer components {
+  @scope ([data-design='pebblework']) to (:scope [data-design]) {
+    /* One big stone for each, in a block as the sortable list makes it. They hold fields, so they do not light up. */
+    [data-slot='field-array'] {
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      > [data-slot='sortable-list'] > [data-slot='sortable-list-item'] {
+        align-items: flex-start;
+        padding: 16px 16px 16px 8px;
+
+        &:dir(rtl) {
+          padding-inline: 8px 16px;
+        }
+
+        &:not([data-dragging]) {
+          background: var(--ui-color-surface);
+        }
+
+        > [data-slot='sortable-list-handle'] {
+          /* Beside the name of the part. */
+          margin-block: calc((var(--ui-leading-ui-lg) - max(var(--ui-control-xs), var(--ui-target-size))) / 2);
+        }
+
+        > [data-slot='sortable-list-content'] {
+          font-weight: inherit;
+        }
+      }
+
+      /* Loose stones instead of one block. */
+      &[data-layout='cards'] > [data-slot='sortable-list'] {
+        gap: 8px;
+
+        > [data-slot='sortable-list-item'] {
+          border-radius: var(--ui-radius-lg);
+
+          &[data-target]::before {
+            inset-block-start: -6px;
+          }
+
+          &[data-target][data-edge='after']::before {
+            inset-block: auto -6px;
+          }
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+    }
+
+    /* On its way. Its words stay as clear as before: people read which one they hold. */
+    [data-slot='sortable-list-item'][data-dragging] [data-slot='field-array-name'] {
+      color: var(--ui-color-accent-text);
+    }
+
+    [data-slot='field-array-row'] {
+      gap: 12px;
+    }
+
+    /* On a phone the button to remove it goes below the fields. */
+    [data-slot='field-array-fields'] {
+      flex-basis: min(100%, 220px);
+    }
+
+    [data-slot='field-array-name'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* In the middle of the last field, which is higher than a button. */
+    [data-slot='field-array-remove'] {
+      margin-block-end: calc((var(--pb-field-md) - var(--ui-control-md)) / 2);
+      margin-inline-start: auto;
+    }
+
+    [data-slot='field-array-add'] {
+      margin-block-start: 12px;
+    }
+  }
+}

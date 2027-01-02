@@ -1,0 +1,75 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A square for each sign, in the letters of a ticket. */
+    [data-slot='otp-field'] {
+      --_gap: 8px;
+      --_box: 44px;
+      --_sign: 20px;
+
+      gap: var(--_gap);
+
+      &[data-size='xs'] {
+        --_gap: 4px;
+        --_box: 28px;
+        --_sign: 13px;
+      }
+
+      &[data-size='sm'] {
+        --_gap: 6px;
+        --_box: 36px;
+        --_sign: 16px;
+      }
+
+      &[data-size='lg'] {
+        --_box: 52px;
+        --_sign: 24px;
+      }
+
+      @media (pointer: coarse) {
+        --_gap: 6px;
+
+        &[data-size] {
+          --_box: 48px;
+          --_sign: 20px;
+        }
+      }
+
+      > [data-slot='field-frame'][data-size] {
+        inline-size: var(--_box);
+        min-inline-size: 0;
+        block-size: var(--_box);
+        border-radius: var(--ui-radius-lg);
+      }
+
+      /* All of them are there: one calm row of strong edges. */
+      &[data-complete]
+        > [data-slot='field-frame']:not([data-invalid], :has(> [data-invalid]), [data-disabled], [data-readonly]) {
+        --_edge: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='otp-field-input'] {
+      padding: 0;
+      outline: none;
+      font-family: var(--ui-font-mono);
+      font-size: var(--_sign);
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+    }
+
+    [data-slot='otp-field-separator'] {
+      flex: none;
+      inline-size: 8px;
+      block-size: 2px;
+      border-radius: 1px;
+      background: var(--ui-color-border-control);
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}

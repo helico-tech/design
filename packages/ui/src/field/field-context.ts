@@ -17,6 +17,8 @@ export interface FieldControl {
   kind: ControlKind;
   /** In place of the message of the browser when it is required and empty. */
   missing: string | undefined;
+  /** `false` for what never goes along with a form, also when the `Field` has a name. */
+  isSent: boolean;
 }
 
 export interface FieldContextValue {
@@ -34,10 +36,10 @@ export const FieldContext: React.Context<FieldContextValue | null> = React.creat
 );
 
 /** For a control that may stand in a `Field`. */
-export function useFieldControl(kind: ControlKind, missing?: string): FieldContextValue | null {
+export function useFieldControl(kind: ControlKind, missing?: string, isSent = true): FieldContextValue | null {
   const field = React.useContext(FieldContext);
   const register = field?.registerControl;
-  React.useLayoutEffect(() => register?.({ kind, missing }), [register, kind, missing]);
+  React.useLayoutEffect(() => register?.({ kind, missing, isSent }), [register, kind, missing, isSent]);
   return field;
 }
 

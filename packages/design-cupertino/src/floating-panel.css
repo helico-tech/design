@@ -1,0 +1,153 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cupertino']) to (:scope [data-design]) {
+    /* The small panel with tools of a Mac app: a low title bar, and its button to close at the start. */
+    [data-slot='floating-panel'] {
+      --_pad: 14px;
+
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-overlay);
+      overflow: clip;
+
+      &[data-size='sm'] {
+        --_pad: 10px;
+      }
+
+      &[data-size='lg'] {
+        --_pad: 18px;
+      }
+
+      /* About one thing in the page: as round as a popover. */
+      &:is([data-anchor='element'], [data-anchor='selection']) {
+        border-radius: var(--ui-radius-xl);
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: var(--cup-focus-outline);
+        outline-offset: -0.5px;
+      }
+
+      &[data-dragging] {
+        box-shadow: var(--ui-shadow-dialog);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+    }
+
+    [data-slot='floating-panel-header'] {
+      /* From middle to middle the small buttons stand 24 px apart. */
+      gap: 4px;
+      min-block-size: 28px;
+      padding: 2px 4px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      background: var(--ui-color-chrome);
+
+      [data-minimized] > & {
+        border-block-end-color: transparent;
+      }
+    }
+
+    /* In the middle of the bar, also of what stands beside it. */
+    [data-slot='floating-panel-title'] {
+      min-inline-size: 0;
+      padding-inline: 4px;
+      color: var(--cup-title);
+      font-size: var(--ui-text-ui-sm);
+      font-weight: var(--ui-weight-strong);
+      line-height: var(--ui-leading-ui-sm);
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    [data-slot='floating-panel-close'] {
+      order: -2;
+    }
+
+    [data-slot='floating-panel-minimize'] {
+      order: -1;
+    }
+
+    :is([data-slot='floating-panel-minimize'], [data-slot='floating-panel-close']) {
+      display: inline-flex;
+      flex: none;
+    }
+
+    [data-slot='floating-panel-move'] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: var(--ui-target-size);
+      block-size: var(--ui-target-size);
+      border-radius: var(--ui-radius-md);
+      color: var(--ui-color-text-secondary);
+      cursor: grab;
+
+      > [data-slot='icon'] {
+        inline-size: 14px;
+        block-size: 14px;
+      }
+
+      [data-dragging] > [data-slot='floating-panel-header'] > & {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+        cursor: grabbing;
+      }
+    }
+
+    :is([data-slot='floating-panel-move'], [data-slot='floating-panel-resize']):is(
+      :focus-visible,
+      [data-look='focus']
+    ) {
+      outline: 2px solid var(--ui-color-focus);
+      outline-offset: -2px;
+    }
+
+    [data-slot='floating-panel-body'] {
+      flex: 1;
+      padding: var(--_pad);
+
+      &:focus-visible {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+
+    /* Two thin lines across the corner. */
+    [data-slot='floating-panel-resize'] {
+      position: relative;
+      overflow: clip;
+      inline-size: var(--ui-target-size);
+      block-size: var(--ui-target-size);
+      margin-block-start: calc(-1 * var(--ui-target-size));
+      border-end-end-radius: 5px;
+      color: var(--ui-color-text-secondary);
+      cursor: nwse-resize;
+
+      &:dir(rtl) {
+        cursor: nesw-resize;
+      }
+
+      > [data-slot='icon'] {
+        display: none;
+      }
+
+      &::before {
+        position: absolute;
+        inset-block-end: 4px;
+        inset-inline-end: 1px;
+        inline-size: 10px;
+        block-size: 5px;
+        border-block: 1px solid currentColor;
+        rotate: -45deg;
+        clip-path: polygon(0 0, 100% 0, 100% 40%, 80% 40%, 80% 100%, 20% 100%, 20% 40%, 0 40%);
+        content: '';
+      }
+
+      &:dir(rtl)::before {
+        rotate: 45deg;
+      }
+    }
+  }
+}

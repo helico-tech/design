@@ -1,0 +1,95 @@
+@layer components {
+  @scope ([data-design='rulingpen']) to (:scope [data-design]) {
+    /* @unstyled table-of-contents: the scale is that of its list, and it has no frame */
+    /* The edge of a ruler: a long mark for a part, a shorter one for what is in it, and a pointer where people read. */
+    [data-slot='table-of-contents-list'] {
+      border-inline-start: 1px solid var(--rp-line-field);
+    }
+
+    [data-slot='table-of-contents-item'] {
+      --_mark: 14px;
+      --_start: 24px;
+
+      &[data-level='3'] {
+        --_mark: 10px;
+        --_start: 36px;
+      }
+
+      &[data-level='4'] {
+        --_mark: 7px;
+        --_start: 48px;
+      }
+
+      &[data-level='5'] {
+        --_mark: 5px;
+        --_start: 60px;
+      }
+
+      &[data-level='6'] {
+        --_mark: 3px;
+        --_start: 72px;
+      }
+    }
+
+    [data-slot='table-of-contents-link'] {
+      position: relative;
+      display: block;
+      min-block-size: max(28px, var(--ui-target-size));
+      padding-block: calc((max(28px, var(--ui-target-size)) - var(--ui-leading-ui-sm)) / 2);
+      padding-inline: var(--_start) 8px;
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
+      hyphenate-limit-chars: 14 5 5;
+      hyphens: auto;
+      outline: none;
+      overflow-wrap: anywhere;
+      text-decoration: none;
+
+      &::before {
+        position: absolute;
+        inset-block-start: calc(max(28px, var(--ui-target-size)) / 2 - 0.5px);
+        inset-inline-start: 0;
+        inline-size: var(--_mark);
+        border-block-start: 1px solid var(--rp-line-field);
+        content: '';
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        background: var(--ui-color-hover);
+        color: var(--ui-color-text);
+      }
+
+      &:is(:active, [data-look='active']) {
+        background: var(--ui-color-active);
+        color: var(--ui-color-text);
+      }
+
+      &[data-selected] {
+        color: var(--ui-color-text);
+        font-weight: var(--ui-weight-strong);
+
+        /* The pointer stands on the edge of the ruler. */
+        &::before {
+          inset-block-start: calc(max(28px, var(--ui-target-size)) / 2 - 6px);
+          inset-inline-start: -1px;
+          inline-size: 0;
+          border-block: 6px solid transparent;
+          border-inline-start: 11px solid var(--ui-color-border-control);
+        }
+
+        /* This mode also paints the two sides that nobody should see. */
+        @media (forced-colors: active) {
+          &::before {
+            border-block-color: Canvas;
+          }
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: -2px;
+      }
+    }
+  }
+}

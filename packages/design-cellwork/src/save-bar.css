@@ -1,0 +1,57 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* A line of the screen that speaks about the whole form: a half cell of amber as long as something is not saved. */
+    [data-slot='save-bar-actions'] {
+      --cw-ground: var(--ui-color-sunken);
+
+      gap: var(--cw-half) var(--cw-cell);
+      min-block-size: calc(2 * var(--cw-line));
+      padding: calc(var(--cw-half) / 2) var(--cw-cell);
+      padding-inline-start: calc(1.5 * var(--cw-cell));
+      border-block-start: 1px solid var(--ui-color-border);
+      border-inline-start: calc(var(--cw-cell) / 2) solid var(--cw-accent-line);
+      background: var(--cw-ground);
+
+      [data-slot='save-bar']:not([data-standalone]) > & {
+        margin-block-start: var(--cw-half);
+      }
+
+      [data-slot='save-bar']:not([data-standalone])[data-placement='top'] > & {
+        margin-block: 0 var(--cw-half);
+      }
+
+      /* The line is at the side of the form. */
+      [data-placement='top'] > & {
+        border-block-start: 0;
+        border-block-end: 1px solid var(--ui-color-border);
+      }
+
+      [data-loading] > & {
+        border-inline-start-color: var(--ui-color-info-text);
+      }
+
+      [data-complete] > & {
+        border-inline-start-color: var(--ui-color-success-text);
+      }
+    }
+
+    [data-slot='save-bar-message'] {
+      flex: 1 1 auto;
+      font-weight: var(--ui-weight-strong);
+
+      [data-loading] > * > & {
+        color: var(--ui-color-info-text);
+      }
+
+      [data-complete] > * > & {
+        color: var(--ui-color-success-text);
+      }
+    }
+
+    [data-slot='save-bar-error'] {
+      color: var(--ui-color-danger-text);
+    }
+  }
+}

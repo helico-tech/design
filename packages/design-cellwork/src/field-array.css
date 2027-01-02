@@ -1,0 +1,111 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    [data-slot='field-array'] {
+      display: flex;
+      flex-direction: column;
+      gap: var(--cw-half);
+      min-inline-size: 0;
+
+      /* The row is a box already, so the group in it has none. Its name is the first line. */
+      [data-slot='field-array-fields'] > [data-slot='fieldset'] {
+        margin-block-start: 0;
+        border: 0;
+
+        > [data-slot='fieldset-legend'] {
+          align-self: stretch;
+          margin: 0;
+          padding: 0;
+          background: none;
+        }
+
+        > [data-slot='fieldset-body'] {
+          padding: 0;
+
+          > [data-slot='field'] {
+            margin-inline: 0;
+          }
+        }
+      }
+
+      /* Each thing is a box of its own, with half a line between them. */
+      &[data-layout='cards'] {
+        [data-slot='sortable-list'] {
+          gap: var(--cw-half);
+        }
+
+        [data-slot='sortable-list-item']:not(:last-child) {
+          margin-block-end: 0;
+        }
+      }
+
+      &[data-disabled] {
+        color: var(--ui-color-text-disabled);
+      }
+
+      /* On its way: reverse video on the name, so that one sees what moves. */
+      [data-slot='sortable-list-item'][data-dragging] [data-slot='field-array-name'] {
+        background: var(--ui-color-selection-focused);
+        color: var(--ui-color-on-selection-focused);
+
+        @media (forced-colors: active) {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+      }
+
+      /* The dots stand beside the name. */
+      [data-slot='sortable-list-handle'] {
+        align-self: flex-start;
+        margin-block-start: calc(
+          var(--cw-half) - (max(var(--ui-control-md), var(--ui-target-size)) - var(--cw-line)) / 2 - 1px
+        );
+      }
+
+      [data-slot='sortable-list-content'] {
+        padding-block: calc(var(--cw-half) - 1px) var(--cw-half);
+      }
+    }
+
+    [data-slot='field-array-row'] {
+      gap: var(--cw-half) var(--cw-cell);
+    }
+
+    [data-slot='field-array-fields'] {
+      [data-layout='cards'] & {
+        flex-basis: 100%;
+      }
+    }
+
+    /* A name that runs on as a line to the edge, in a box of its own. */
+    [data-slot='field-array-name'] {
+      [data-layout='cards'] & {
+        display: flex;
+        gap: var(--cw-cell);
+        align-items: center;
+
+        &::after {
+          flex: 1;
+          border-block-start: 1px solid var(--ui-color-separator);
+          content: '';
+        }
+      }
+    }
+
+    /* In the middle of the box of the last field. */
+    [data-slot='field-array-remove'] {
+      margin-block-end: calc((var(--cw-field) - var(--ui-control-md)) / 2);
+
+      [data-layout='cards'] & {
+        margin-block-end: 0;
+        margin-inline-start: auto;
+      }
+    }
+
+    [data-slot='field-array-add'] {
+      display: flex;
+    }
+  }
+}

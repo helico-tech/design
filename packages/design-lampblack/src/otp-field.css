@@ -1,0 +1,79 @@
+@layer components {
+  @scope ([data-design='lampblack']) to (:scope [data-design]) {
+    /* Boxes a little higher than wide, with the characters one step larger than other words. */
+    [data-slot='otp-field'] {
+      --_box: 32px;
+      --_tall: 36px;
+      --_text: var(--ui-text-ui-lg);
+
+      gap: 6px;
+
+      &[data-size='xs'] {
+        --_box: 20px;
+        --_tall: 22px;
+        --_text: var(--ui-text-ui-sm);
+
+        gap: 3px;
+      }
+
+      &[data-size='sm'] {
+        --_box: 26px;
+        --_tall: 28px;
+        --_text: var(--ui-text-ui-md);
+
+        gap: 4px;
+      }
+
+      &[data-size='lg'] {
+        --_box: 40px;
+        --_tall: 44px;
+        --_text: var(--ui-text-ui-xl);
+      }
+
+      > [data-slot='field-frame'][data-kind='code'][data-size][data-appearance] {
+        inline-size: var(--_box);
+        block-size: var(--_tall);
+        font-size: var(--_text);
+
+        @media (pointer: coarse) {
+          --_box: 40px;
+          --_tall: 44px;
+
+          font-size: max(16px, var(--_text));
+        }
+      }
+
+      /* Whole: the edges get the ink of the characters. */
+      &[data-complete]
+        > [data-slot='field-frame'][data-kind][data-appearance]:not(
+          [data-disabled],
+          [data-invalid],
+          :has(> [data-invalid])
+        ) {
+        --_edge: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='otp-field-input'] {
+      padding: 0;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--ui-weight-medium);
+
+      [data-disabled] > & {
+        color: inherit;
+      }
+    }
+
+    [data-slot='otp-field-separator'] {
+      flex: 0 1 8px;
+      block-size: 1px;
+      background: var(--ui-color-border-control);
+
+      @media (forced-colors: active) {
+        background: CanvasText;
+        forced-color-adjust: none;
+      }
+    }
+  }
+}
