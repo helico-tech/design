@@ -328,7 +328,7 @@ export default function FilesPage(): React.ReactElement {
         rows={shown}
         getRowId={idOf}
         fill
-        rowHeight="xs"
+        rowHeight="sm"
         empty={empty}
         selectable
         selection={selection}
