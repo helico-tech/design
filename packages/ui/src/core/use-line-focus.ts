@@ -33,6 +33,8 @@ export interface LineFocusOptions {
    * choice of the app nobody expects both.
    */
   textAt?: ((index: number) => string | undefined) | undefined;
+  /** Where the space bar chooses, also in a `QuickLook`: on the cell of a box. */
+  choosesAt?: (place: LinePlace) => boolean;
   /** The component looks at the key first. It says `true` when it did something. */
   onKey?: (event: React.KeyboardEvent<HTMLElement>, place: LinePlace) => boolean;
   /**
@@ -102,6 +104,7 @@ export function useLineFocus({
   defaultActiveId,
   onActiveIdChange,
   textAt,
+  choosesAt,
   onKey,
   after = (key, from, page, accepts) => {
     const next = lineAfterKey(key, from, count, page);
@@ -300,14 +303,16 @@ export function useLineFocus({
       if (target.closest(takesKeys) || key === 'Enter' || key === ' ' || event.altKey) return;
     }
     const isTyping = textAt !== undefined && event.timeStamp - typing.current.time < typingPause;
-    if (!(isTyping && key === ' ') && (follower?.onKey(event, lines) || onKey?.(event, place))) {
+    const isJump = event.ctrlKey || event.metaKey;
+    const isInWords = isTyping && key === ' ' && !isJump;
+    const isChoosing = key === ' ' && choosesAt?.(place) === true;
+    if (!isInWords && ((!isChoosing && follower?.onKey(event, lines)) || onKey?.(event, place))) {
       event.preventDefault();
       return;
     }
     if (event.altKey) return;
     const sideways = direction === 'rtl' ? { ArrowLeft: 1, ArrowRight: -1 } : { ArrowLeft: -1, ArrowRight: 1 };
     const step = key === 'ArrowLeft' || key === 'ArrowRight' ? sideways[key] : 0;
-    const isJump = event.ctrlKey || event.metaKey;
     if (step !== 0 && cells > 0 && !isJump) {
       event.preventDefault();
       const next = (cell ?? -1) + step;

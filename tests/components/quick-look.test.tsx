@@ -268,6 +268,52 @@ test('the space bar on the name of a group and in a box does what it did', async
   expect(isOpen()).toBe(false);
 });
 
+const choosing = {
+  ...lists,
+  'DataTable with boxes': (
+    <DataTable
+      label="Files"
+      rows={files}
+      getRowId={getKey}
+      columns={[{ id: 'name', header: 'Name', cell: getName }]}
+      selectable
+      onRowPress={vi.fn()}
+    />
+  ),
+};
+test.each(Object.entries(choosing).filter(([kind]) => kind !== 'DataTable'))(
+  'Ctrl with the space bar or a press chooses in a %s, and opens nothing',
+  async (_, list) => {
+    await renderIn(design, <Look>{list}</Look>);
+    document.querySelector<HTMLElement>('[aria-selected]')!.focus();
+    await userEvent.keyboard('{Control>} {/Control}');
+    await settle();
+    expect(isOpen()).toBe(false);
+    expect(chosen()).toEqual([expect.stringContaining('File 0')]);
+    await userEvent.keyboard('{Control>} {/Control}');
+    expect(chosen()).toEqual([]);
+    await userEvent.click(page.getByText('File 1'), { modifiers: ['ControlOrMeta'] });
+    await userEvent.click(page.getByText('File 3'), { modifiers: ['ControlOrMeta'] });
+    expect(chosen()).toEqual([expect.stringContaining('File 1'), expect.stringContaining('File 3')]);
+    await settle();
+    expect(isOpen()).toBe(false);
+  },
+);
+
+test('the space bar chooses in the cell of the box of a table, and opens from the row', async () => {
+  await renderIn(design, <Look>{choosing['DataTable with boxes']}</Look>);
+  document.querySelector<HTMLElement>('[aria-selected]')!.focus();
+  await userEvent.keyboard('{ArrowRight} ');
+  await settle();
+  expect(isOpen()).toBe(false);
+  expect(chosen()).toEqual(['File 0']);
+  await userEvent.keyboard('{ArrowDown}{Shift>} {/Shift}');
+  expect(chosen()).toEqual(['File 0', 'File 1']);
+  await userEvent.keyboard('{ArrowLeft} ');
+  await expect.poll(preview).toBe('Preview of File 1');
+  expect(chosen()).toEqual(['File 0', 'File 1']);
+});
+
 test('is a dialog on a phone, where a panel has no room beside the list', async () => {
   await page.viewport(390, 700);
   await renderIn(

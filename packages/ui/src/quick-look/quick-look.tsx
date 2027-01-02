@@ -19,9 +19,9 @@ import type { quickLookSpec } from './quick-look.spec';
 export interface QuickLookProps<Item, Data = undefined> {
   /**
    * The `CollectionGrid`, `List`, `Tree` or `DataTable` with the things. The space bar opens and closes the preview of the one
-   * with the focus, and the arrow keys go on in its order. What the list says is off does not open. The choice goes along, but
-   * not in a list with `boxes` or `selectable`: people collected those for something else. Without a list the keys go through
-   * `items`.
+   * with the focus, and the arrow keys go on in its order. Ctrl with the space bar chooses there, and so does the space bar
+   * alone in the cell of a box. What the list says is off does not open. The choice goes along, but not in a list with `boxes`
+   * or `selectable`: people collected those for something else. Without a list the keys go through `items`.
    */
   children?: React.ReactNode;
   /**

@@ -64,7 +64,7 @@ Colours that people choose are data and no tokens: they come in through a variab
 | Component | Decided |
 | --- | --- |
 | `CollectionGrid` | Entry `./list`. Two-way keys with `useChoice` and the same choosing as `List` and `DataTable`. 10,000 things, only the visible ones in the page. A box drawn with the pointer chooses, and scrolls at the edges; Escape gives the old choice back. Typing a name goes there. A rename in place is `InlineEdit`. `masonry` is left out: no page needs it |
-| `QuickLook` | Space opens and closes it from a `CollectionGrid`, `List`, `Tree` or `DataTable`. Arrows go to the next one and the choice behind it follows. `mode="peek"` does not take the focus, `dialog` does. `renderPreview` can be late: an old preview never comes over a newer one |
+| `QuickLook` | Space opens and closes it from a `CollectionGrid`, `List`, `Tree` or `DataTable`. There Ctrl+Space and a press with Ctrl or Command choose, and Space alone does so in the cell of a box. Arrows go to the next one and the choice behind it follows. `mode="peek"` does not take the focus, `dialog` does. `renderPreview` can be late: an old preview never comes over a newer one |
 
 ## 5. Page: Files
 

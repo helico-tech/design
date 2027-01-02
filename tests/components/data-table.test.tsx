@@ -797,6 +797,32 @@ test('is a link everywhere in a row, also with Ctrl, and the app can stop it', a
   ]);
 });
 
+test('a press with Ctrl or Command chooses a row, and does not open it', async () => {
+  const onRowPress = vi.fn();
+  const open = vi.spyOn(window, 'open').mockReturnValue(null);
+  onTestFinished(() => open.mockRestore());
+  const props = { rows: few, onRowPress, selectable: ({ id }: Customer) => id !== few[2]!.id };
+  const screen = await renderAgainIn(designs[0]!, table(props));
+  const city = (index: number): Element => row(index)!.querySelector('[data-label="City"]')!;
+  const press = (target: Element, ...modifiers: ('ControlOrMeta' | 'Shift')[]): Promise<void> =>
+    userEvent.click(target, { modifiers });
+  const chosen = (): boolean[] => [0, 1, 2].map((index) => row(index)!.getAttribute('aria-selected') === 'true');
+  await press(city(0), 'ControlOrMeta');
+  await press(row(1)!.querySelector('[data-slot="table-link"]')!, 'ControlOrMeta');
+  expect(chosen()).toEqual([true, true, false]);
+  await press(city(0), 'ControlOrMeta');
+  expect(chosen()).toEqual([false, true, false]);
+  expect(onRowPress).not.toHaveBeenCalled();
+  await press(city(0));
+  expect(onRowPress).toHaveBeenCalledTimes(1);
+  expect(chosen()).toEqual([false, true, false]);
+  // A link keeps what a browser does with it.
+  await screen.rerender(table({ ...props, rowHref: ({ id }) => `#${id}` }));
+  await press(city(0), 'ControlOrMeta');
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(chosen()).toEqual([false, true, false]);
+});
+
 test('opens a row from the cell with the focus, and not from a cell that people can change', async () => {
   const onRowPress = vi.fn();
   await renderIn(designs[0]!, table({ rows: few, onRowPress, onCellEdit: vi.fn() }));
