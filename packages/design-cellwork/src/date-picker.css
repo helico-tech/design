@@ -14,7 +14,7 @@
 
     [data-slot='date-picker-presets'] {
       align-self: stretch;
-      gap: 0;
+      gap: var(--cw-half);
       padding-inline-end: calc(2 * var(--cw-cell) - 1px);
       border-inline-end: 1px solid var(--ui-color-separator);
 

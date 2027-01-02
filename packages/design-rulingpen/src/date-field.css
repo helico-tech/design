@@ -3,7 +3,9 @@
     /* Each part is an entry of its own in the title block. */
     [data-slot='date-field-part'] {
       box-sizing: content-box;
-      padding: 1px 2px;
+      /* Together with what stands between them, wide enough to hit one of two. */
+      min-inline-size: 21px;
+      padding: 1px 0;
       border: 0;
       background: none;
       color: inherit;
@@ -11,6 +13,10 @@
       font-variant-numeric: tabular-nums;
       line-height: var(--ui-leading-ui-md);
       outline: none;
+
+      [data-slot='field-frame'][data-size='xs'] & {
+        min-inline-size: 23px;
+      }
 
       /* The line on which people write now. */
       &:is(:focus, [data-look='focus']) {

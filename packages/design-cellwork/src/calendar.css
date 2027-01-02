@@ -6,10 +6,6 @@
     [data-slot='calendar'] {
       gap: var(--cw-line) calc(3 * var(--cw-cell));
       font-variant-numeric: tabular-nums;
-
-      &[data-disabled] {
-        --_name: var(--ui-color-text-disabled);
-      }
     }
 
     [data-slot='calendar-month'] {
@@ -40,7 +36,7 @@
     [data-slot='calendar-weekday'] {
       padding: 0;
       padding-inline-end: min(var(--_side), var(--cw-cell));
-      color: var(--_name, var(--ui-color-text-secondary));
+      color: var(--ui-color-text-secondary);
       font-weight: var(--ui-weight-regular);
       text-align: end;
     }
@@ -49,7 +45,7 @@
       padding: 0;
       padding-inline-end: var(--_side);
       background: linear-gradient(var(--ui-color-separator) 0 0) calc(100% - 4px) 0 / 1px 100% no-repeat;
-      color: var(--_name, var(--ui-color-text-secondary));
+      color: var(--ui-color-text-secondary);
       font-weight: var(--ui-weight-regular);
       text-align: end;
 
@@ -92,6 +88,8 @@
     [data-slot='calendar-day'] {
       --_line: transparent;
 
+      /* Whole half lines. */
+      block-size: round(up, max(var(--ui-control-md), var(--ui-target-size)), var(--cw-half));
       padding: 0;
       border: 0;
       background:
@@ -122,6 +120,11 @@
       /* Today stands between brackets. */
       &[data-today] {
         --_line: var(--ui-color-text);
+      }
+
+      /* With both ends chosen, also in forced colours. */
+      [data-slot='calendar-cell'][data-range='middle'] > &[data-selected] {
+        font-weight: var(--ui-weight-strong);
       }
 
       /* Inside a range the ground of the range says enough, and the two ends stand out. */

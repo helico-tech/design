@@ -75,6 +75,7 @@
       > [data-slot='field-label']:not([data-visually-hidden]) {
       margin-block-end: 0;
       background: none;
+      color: var(--ui-color-text-secondary);
     }
 
     [data-slot='field-required'] {

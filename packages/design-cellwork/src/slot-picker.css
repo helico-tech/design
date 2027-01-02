@@ -5,8 +5,9 @@
     [data-slot='slot-picker'] {
       gap: var(--cw-line) calc(3 * var(--cw-cell));
 
+      /* Still words that people read. */
       &[data-disabled] {
-        color: var(--ui-color-text-disabled);
+        color: var(--ui-color-text-secondary);
       }
     }
 

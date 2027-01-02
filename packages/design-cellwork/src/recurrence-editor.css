@@ -5,8 +5,9 @@
     [data-slot='recurrence-editor'] {
       gap: var(--cw-half);
 
+      /* Still words that people read. */
       &[data-disabled] {
-        color: var(--ui-color-text-disabled);
+        color: var(--ui-color-text-secondary);
       }
     }
 
@@ -20,10 +21,6 @@
     [data-slot='recurrence-editor-dates'] {
       padding-inline: calc(2 * var(--cw-cell));
       color: var(--ui-color-text-secondary);
-
-      [data-slot='recurrence-editor'][data-disabled] & {
-        color: inherit;
-      }
     }
 
     /* The days of the week are words in the place of an icon, with a cell at each side. */

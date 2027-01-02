@@ -2,6 +2,11 @@
 
 @layer components {
   @scope ([data-design='cellwork']) to (:scope [data-design]) {
+    /* As the input of a text field: the line of the box takes no room from the grid. */
+    [data-slot='field-frame'] > :is([data-slot='date-field-parts'], [data-slot='date-range-picker-fields']) {
+      margin-block: -1px;
+    }
+
     [data-slot='date-field-part'] {
       padding: 0;
       border: 0;

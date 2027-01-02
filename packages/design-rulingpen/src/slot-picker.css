@@ -3,8 +3,9 @@
     [data-slot='slot-picker'] {
       gap: var(--ui-space-lg) var(--ui-space-xl);
 
+      /* Still words that people read. */
       &[data-disabled] {
-        color: var(--ui-color-text-disabled);
+        color: var(--ui-color-text-secondary);
       }
     }
 
