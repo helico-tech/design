@@ -24,6 +24,10 @@ export interface LineFocusOptions {
   startsAtEnd?: boolean;
   /** The first tab stop until people go to another line: the first chosen one, see `firstChosen`. */
   startsAt?: number | undefined;
+  /** Brings this line into view as the first tab stop, without taking focus. */
+  defaultActiveId?: string | undefined;
+  /** Focus entered a line. */
+  onActiveIdChange?: ((key: string) => void) | undefined;
   /**
    * What people type to go to a line. Leave it out when single letters do something else, such as E for archive. Without a
    * choice of the app nobody expects both.
@@ -95,6 +99,8 @@ export function useLineFocus({
   scroller,
   startsAtEnd = false,
   startsAt,
+  defaultActiveId,
+  onActiveIdChange,
   textAt,
   onKey,
   after = (key, from, page, accepts) => {
@@ -107,6 +113,11 @@ export function useLineFocus({
   thingAt,
   onMove,
 }: LineFocusOptions): LineFocus {
+  const [initialId] = React.useState(defaultActiveId);
+  const initialIndex = React.useMemo(
+    () => (initialId === undefined ? -1 : placeOf(initialId, { count, keyAt })),
+    [initialId, count, keyAt],
+  );
   const [active, setActive] = React.useState<{ key: string | undefined } & LinePlace>({
     key: undefined,
     index: startsAtEnd ? Infinity : 0,
@@ -119,7 +130,10 @@ export function useLineFocus({
   }, []);
 
   // A sort or a filter moves the line, and the keys go with it.
-  let index = Math.min(active.key === undefined ? (startsAt ?? active.index) : active.index, count - 1);
+  let index = Math.min(
+    active.key === undefined ? (initialIndex >= 0 ? initialIndex : (startsAt ?? active.index)) : active.index,
+    count - 1,
+  );
   if (active.key !== undefined && index >= 0 && keyAt(index) !== active.key) {
     for (let place = 0; place < count; place += 1) {
       if (keyAt(place) !== active.key) continue;
@@ -138,7 +152,7 @@ export function useLineFocus({
   /** The line that must get the focus. It is there only in the next render. */
   const wanted = React.useRef<string | null>(null);
   /** The line that must only come in sight, because the focus is in what follows this list. */
-  const shown = React.useRef<string | null>(null);
+  const shown = React.useRef<string | null>(initialId ?? null);
   const arrival = React.useRef({ until: -Infinity, top: 0 });
   const focusOf = (line: HTMLElement): HTMLElement =>
     (cell === null ? null : line.querySelector<HTMLElement>(`:scope > [aria-colindex="${cell + 1}"]`)) ?? line;
@@ -172,7 +186,7 @@ export function useLineFocus({
     if (count === 0) wasEmpty.current = true;
     else if (line) wasEmpty.current = false;
     const isShown = shown.current !== null && shown.current === activeKey;
-    if (line && (isShown || (wanted.current === null ? isLost : wanted.current === activeKey))) {
+    if (scroller && line && (isShown || (wanted.current === null ? isLost : wanted.current === activeKey))) {
       const target = focusOf(line);
       // Not `focus()` alone: it puts the line in the middle, and that makes every step a jump.
       if (!isShown) target.focus({ preventScroll: true });
@@ -332,11 +346,12 @@ export function useLineFocus({
     register,
     handlers: {
       onKeyDown,
-      onFocus: ({ target }) => {
+      onFocus: ({ target, relatedTarget }) => {
         for (const [key, element] of elements.current) {
           if (!element.contains(target)) continue;
           hadFocus.current = true;
           follower?.onFocus(lines, key);
+          if (!element.contains(relatedTarget)) onActiveIdChange?.(key);
           const own = cells > 0 && target.parentElement === element ? target.getAttribute('aria-colindex') : null;
           // A control in the line does not change where the keys are in it.
           const isInside = target !== element && own === null && key === activeKey;

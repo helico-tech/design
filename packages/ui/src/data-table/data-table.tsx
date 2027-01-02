@@ -106,6 +106,10 @@ export interface DataTableProps<Row> extends Omit<React.ComponentProps<'div'>, '
   selection?: IdSet;
   defaultSelection?: IdSet;
   onSelectionChange?: (selection: IdSet) => void;
+  /** Show a remembered item as the first tab stop without taking focus when the view mounts. */
+  defaultActiveId?: string;
+  /** The id of the item that received focus. */
+  onActiveIdChange?: (id: string) => void;
 
   /** Makes each row a link, as in a `Table`. */
   rowHref?: (row: Row) => string | undefined;
@@ -343,6 +347,8 @@ export function DataTable<Row>({
   selection: selectionProp,
   defaultSelection = nothing,
   onSelectionChange,
+  defaultActiveId,
+  onActiveIdChange,
   rowHref,
   onRowPress,
   current = null,
@@ -525,6 +531,8 @@ export function DataTable<Row>({
   const { place, moveTo, register, handlers } = useLineFocus({
     count: lines.length,
     keyAt,
+    defaultActiveId,
+    onActiveIdChange,
     cells: shown.length + boxes,
     direction,
     scroller,

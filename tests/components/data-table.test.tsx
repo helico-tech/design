@@ -58,6 +58,18 @@ describe.each(designs)('DataTable in $id', (design) => {
     expect(Math.abs(scroller().scrollHeight - 5000 * size)).toBeLessThan(200);
   });
 
+  test('starts at a remembered row before focus enters the table', async () => {
+    const onActiveIdChange = vi.fn();
+    await renderIn(design, table({ defaultActiveId: customers[2499]!.id, onActiveIdChange }));
+    await expect.poll(() => isInView(row(2499)!)).toBe(true);
+    expect(row(2499)?.tabIndex).toBe(0);
+    expect(onActiveIdChange).not.toHaveBeenCalled();
+    row(2499)!.focus();
+    expect(focusedRow()).toBe('2501');
+    await userEvent.keyboard('{ArrowDown}');
+    expect(onActiveIdChange).toHaveBeenLastCalledWith(customers[2500]!.id);
+  });
+
   test('keeps the focus on a row that people scroll away from', async () => {
     await renderIn(design, table());
     await pressTab();

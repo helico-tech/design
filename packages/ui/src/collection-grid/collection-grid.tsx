@@ -78,6 +78,10 @@ export interface CollectionGridProps<Item> extends Omit<React.ComponentProps<'di
   selection?: IdSet;
   defaultSelection?: IdSet;
   onSelectionChange?: (selection: IdSet) => void;
+  /** Show a remembered item as the first tab stop without taking focus when the view mounts. */
+  defaultActiveId?: string;
+  /** The id of the item that received focus. */
+  onActiveIdChange?: (id: string) => void;
   /** Enter or a double press. One press is enough with a finger, and where a press does not choose. */
   onOpen?: (item: Item) => void;
   /** F2 makes a field of the name. */
@@ -123,6 +127,8 @@ export function CollectionGrid<Item>({
   selection: selectionProp,
   defaultSelection = nothing,
   onSelectionChange,
+  defaultActiveId,
+  onActiveIdChange,
   onOpen,
   rename,
   renaming: renamingProp,
@@ -185,6 +191,8 @@ export function CollectionGrid<Item>({
   const { place, moveTo, register, handlers } = useLineFocus({
     count: things.length,
     keyAt,
+    defaultActiveId,
+    onActiveIdChange,
     direction,
     scroller: root,
     textAt: (index) => {
