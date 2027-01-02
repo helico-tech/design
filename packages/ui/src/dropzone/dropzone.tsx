@@ -29,6 +29,8 @@ export interface DropzoneProps extends Omit<React.ComponentProps<'div'>, 'onDrop
   onReject?: (rejected: FileRejection[]) => void;
 }
 
+const rejectLabels = { type: 'fileRejectType', size: 'fileRejectSize', count: 'fileRejectCount' } as const;
+
 const filesOver = (data: DataTransfer | null): boolean => data?.types.includes('Files') ?? false;
 
 function matches(file: File, accept?: string): boolean {
@@ -87,7 +89,7 @@ export function Dropzone({
           : !multiple && accepted.length
             ? 'count'
             : undefined;
-      if (reason) rejected.push({ file, reason, message: strings.fileReject[reason] });
+      if (reason) rejected.push({ file, reason, message: strings[rejectLabels[reason]] });
       else accepted.push(file);
     }
     if (input) {

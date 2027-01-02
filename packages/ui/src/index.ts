@@ -2,6 +2,7 @@ export * from './accordion';
 export * from './app-shell';
 export * from './aspect-ratio';
 export * from './async-boundary';
+export * from './attachment';
 export * from './autocomplete';
 export * from './avatar';
 export * from './badge';

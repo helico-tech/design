@@ -49,6 +49,15 @@ export function FileButton({
   useFormReset(input, () => {
     previous.current = null;
   });
+  React.useEffect(() => {
+    if (!input) return;
+    const restore = (): void => {
+      if (previous.current) input.files = previous.current;
+      previous.current = null;
+    };
+    input.addEventListener('cancel', restore);
+    return () => input.removeEventListener('cancel', restore);
+  }, [input]);
   return (
     <span data-slot="file-button">
       <Button
@@ -77,10 +86,6 @@ export function FileButton({
         multiple={multiple || folder}
         webkitdirectory={folder || undefined}
         disabled={blocked}
-        onCancel={(event) => {
-          if (previous.current) event.currentTarget.files = previous.current;
-          previous.current = null;
-        }}
         onChange={(event) => {
           previous.current = null;
           const files = Array.from(event.currentTarget.files ?? []);

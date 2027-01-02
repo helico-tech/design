@@ -61,6 +61,20 @@ const marks: Record<FileKind, string> = {
   unknown: 'M10 11a2 2 0 1 1 3 2l-1 1m0 3h.01',
 };
 
+const kindLabels = {
+  unknown: 'fileKindUnknown',
+  folder: 'fileKindFolder',
+  picture: 'fileKindPicture',
+  sound: 'fileKindSound',
+  video: 'fileKindVideo',
+  text: 'fileKindText',
+  table: 'fileKindTable',
+  slides: 'fileKindSlides',
+  code: 'fileKindCode',
+  archive: 'fileKindArchive',
+  font: 'fileKindFont',
+} as const;
+
 /** A generic kind, not the logo of an application. */
 export function FileIcon({
   name,
@@ -73,7 +87,7 @@ export function FileIcon({
   const { strings } = useDesign();
   return (
     <span
-      {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': strings.fileKinds[kind] })}
+      {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': strings[kindLabels[kind]] })}
       {...props}
       data-slot="file-icon"
       data-kind={kind}

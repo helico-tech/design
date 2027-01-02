@@ -11,7 +11,7 @@ export default function DropzoneKit(): React.ReactElement {
       >
         {(size, state) => (
           <Specimen width={240}>
-            <ForceLook look={lookOf(state)} slot="button">
+            <ForceLook look={lookOf(state) ?? 'rest'} slot="button">
               <Dropzone
                 size={size}
                 accept="image/*"

@@ -146,6 +146,14 @@
       }
     },
     {
+      "name": "attachment",
+      "slots": [
+        "attachment"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "autocomplete",
       "slots": [
         "autocomplete-input",

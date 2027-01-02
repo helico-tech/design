@@ -1,14 +1,21 @@
 /** Text that components say by themselves. Pass translations to `DesignProvider strings`. */
 export interface UiStrings {
-  fileKinds: Readonly<
-    Record<
-      'unknown' | 'folder' | 'picture' | 'sound' | 'video' | 'text' | 'table' | 'slides' | 'code' | 'archive' | 'font',
-      string
-    >
-  >;
+  fileKindUnknown: string;
+  fileKindFolder: string;
+  fileKindPicture: string;
+  fileKindSound: string;
+  fileKindVideo: string;
+  fileKindText: string;
+  fileKindTable: string;
+  fileKindSlides: string;
+  fileKindCode: string;
+  fileKindArchive: string;
+  fileKindFont: string;
   chooseFiles: string;
   dropFiles: string;
-  fileReject: Readonly<Record<'type' | 'size' | 'count', string>>;
+  fileRejectType: string;
+  fileRejectSize: string;
+  fileRejectCount: string;
   back: string;
   breadcrumbs: string;
   cancel: string;
@@ -364,26 +371,22 @@ export interface UiStrings {
 }
 
 export const englishStrings: UiStrings = {
-  fileKinds: {
-    unknown: 'Unknown file',
-    folder: 'Folder',
-    picture: 'Picture',
-    sound: 'Sound',
-    video: 'Video',
-    text: 'Text',
-    table: 'Table',
-    slides: 'Slides',
-    code: 'Code',
-    archive: 'Archive',
-    font: 'Font',
-  },
+  fileKindUnknown: 'Unknown file',
+  fileKindFolder: 'Folder',
+  fileKindPicture: 'Picture',
+  fileKindSound: 'Sound',
+  fileKindVideo: 'Video',
+  fileKindText: 'Text',
+  fileKindTable: 'Table',
+  fileKindSlides: 'Slides',
+  fileKindCode: 'Code',
+  fileKindArchive: 'Archive',
+  fileKindFont: 'Font',
   chooseFiles: 'Choose files',
   dropFiles: 'Drop files here',
-  fileReject: {
-    type: 'This kind of file is not accepted.',
-    size: 'This file is too large.',
-    count: 'Choose only one file.',
-  },
+  fileRejectType: 'This kind of file is not accepted.',
+  fileRejectSize: 'This file is too large.',
+  fileRejectCount: 'Choose only one file.',
   back: 'Back',
   breadcrumbs: 'Breadcrumbs',
   cancel: 'Cancel',
