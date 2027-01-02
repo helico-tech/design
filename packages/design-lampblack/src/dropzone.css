@@ -82,7 +82,7 @@
         color: var(--ui-color-accent-text);
       }
 
-      /* Only the button stands in the page. The place to drop is the page itself. */
+      /* Nobody sees it: the place to drop is the page itself. */
       &[data-scope='page'] {
         align-items: flex-start;
         padding: 0;
