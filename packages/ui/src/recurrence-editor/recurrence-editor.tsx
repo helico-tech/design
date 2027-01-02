@@ -204,7 +204,7 @@ export function RecurrenceEditor({
       disabled={disabled}
       focus={() => firstControl()?.focus()}
     >
-      {(group) => (
+      {(group, input) => (
         <div
           {...props}
           ref={setRoot}
@@ -223,11 +223,13 @@ export function RecurrenceEditor({
             if (!event.currentTarget.contains(event.relatedTarget)) group.onBlur();
           }}
         >
+          {input}
           <FieldContext value={null}>
             <DisabledContext value={disabled}>
               <Field label={strings.repeat}>
                 <Select
                   value={rule?.freq ?? (value ? 'custom' : 'never')}
+                  invalid={group.invalid}
                   onValueChange={setFrequency}
                   items={[
                     { value: 'never', label: strings.repeatNever },
@@ -321,9 +323,12 @@ function Weekdays({
   const locale = useLocale();
   const { first } = weekInfoOf(locale);
   const days = rule.weekdays.length > 0 ? rule.weekdays : [weekdayOf(start)];
+  const field = useFieldControl('group', undefined, false);
   return (
     <ToggleGroup
       label={strings.repeatOn}
+      aria-labelledby={field?.labelId}
+      aria-disabled={field?.disabled || undefined}
       multiple
       value={days.map(String)}
       // A week without a day is no rule: the last one stays on.

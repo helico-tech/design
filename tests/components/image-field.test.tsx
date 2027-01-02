@@ -1,4 +1,4 @@
-import { cropImage, ImageField } from '@helico-tech/ui';
+import { cropImage, Field, Form, ImageField } from '@helico-tech/ui';
 import { describe, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
@@ -17,6 +17,21 @@ function paste(file: File): void {
 }
 
 describe.each(designs)('ImageField in $id', (design) => {
+  test('shows a validation error from its Field on the dropzone', async () => {
+    const screen = await renderIn(
+      design,
+      <Form>
+        <Field label="Picture" name="picture" validate={() => 'Choose a different image.'}>
+          <ImageField />
+        </Field>
+        <button type="submit">Save</button>
+      </Form>,
+    );
+    await screen.getByRole('button', { name: 'Save' }).click();
+    await expect.element(screen.getByText('Choose a different image.')).toBeVisible();
+    expect(slot('dropzone').hasAttribute('data-invalid')).toBe(true);
+  });
+
   test('keeps the name of the file in Remove without printing it on the button', async () => {
     const file = await imageFile();
     const screen = await renderIn(design, <ImageField defaultValue={file} alt="The harbour from the sea" />);

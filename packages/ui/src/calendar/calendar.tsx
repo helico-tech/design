@@ -458,7 +458,7 @@ export function Calendar({
       obstacle={obstacle}
       focus={() => root?.querySelector<HTMLElement>('[data-slot="calendar-day"][tabindex="0"]')?.focus()}
     >
-      {(group) => (
+      {(group, input) => (
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- It hears the keys of its days.
         <div
           {...props}
@@ -493,6 +493,7 @@ export function Calendar({
             setPointed(anchor);
           }}
         >
+          {input}
           {/* The buttons of a calendar are not the control of the field around it. */}
           <FieldContext value={null}>
             {pages.map(({ page, cells }, index) => {

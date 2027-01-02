@@ -1207,6 +1207,7 @@
 
   /* The period gives way, and its arrows stay. */
   [data-slot='time-range-picker'] {
+    position: relative;
     display: inline-flex;
     max-inline-size: 100%;
     min-inline-size: 0;
@@ -1230,6 +1231,17 @@
     flex-wrap: wrap;
     align-items: flex-start;
     min-inline-size: 0;
+
+    /* Keep the live region present, but only a visible message takes up a row. */
+    > [aria-live] {
+      position: absolute;
+    }
+
+    &:has(> [aria-live] > [data-slot='field-message']:not([data-visually-hidden])) > [aria-live] {
+      position: static;
+      flex-basis: 100%;
+      min-inline-size: 0;
+    }
   }
 
   [data-slot='slot-picker-days'] {

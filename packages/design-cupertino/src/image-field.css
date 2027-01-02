@@ -94,5 +94,10 @@
       font-size: var(--ui-text-ui-sm);
       line-height: var(--ui-leading-ui-sm);
     }
+
+    /* An error stands where the loading was said, and the dialog keeps its size. */
+    [data-slot='image-field-message'] + * > [data-slot='field-message'] {
+      margin-block-start: calc(-1 * var(--ui-leading-ui-sm));
+    }
   }
 }

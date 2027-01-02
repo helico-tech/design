@@ -19,6 +19,18 @@ const isOpen = (): boolean =>
   document.querySelector(':is([data-slot="popover"], [data-slot="drawer"])[data-open]') !== null;
 
 describe.each(designs)('DateRangePicker in $id', (design) => {
+  test('shows an error from its Field on the joined frame', async () => {
+    const screen = await renderIn(
+      design,
+      <Field label="Stay" error="Choose a different stay.">
+        <DateRangePicker defaultValue={{ from: '2026-03-29', to: '2026-04-05' }} now={now} />
+      </Field>,
+      british,
+    );
+    await expect.element(screen.getByText('Choose a different stay.')).toBeVisible();
+    expect(slots('field-frame')[0]!.hasAttribute('data-invalid')).toBe(true);
+  });
+
   test('goes from the first day to the last one while people type', async () => {
     const onValueChange = vi.fn();
     const screen = await renderIn(

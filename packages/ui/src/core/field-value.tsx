@@ -23,7 +23,8 @@ export interface FieldValueProps {
   focus: () => void;
   /** For a control that listens to the reset of its form. */
   inputRef?: React.Ref<HTMLInputElement>;
-  children: (group: FieldGroup) => React.ReactNode;
+  /** Put the hidden input inside the positioned root of the control. */
+  children: (group: FieldGroup, input: React.ReactNode) => React.ReactElement;
 }
 
 /**
@@ -64,7 +65,14 @@ export function FieldValue({
           if (type === 'focus') onFocus?.(event);
           else onBlur?.(event);
         };
-        return (
+        return children(
+          {
+            labelledBy,
+            describedBy,
+            invalid: invalid === true || invalid === 'true',
+            onFocus: () => tell('focus'),
+            onBlur: () => tell('blur'),
+          },
           <>
             <input
               {...props}
@@ -80,14 +88,7 @@ export function FieldValue({
               onFocus={focus}
             />
             <Obstacle input={input} message={obstacle} />
-            {children({
-              labelledBy,
-              describedBy,
-              invalid: invalid === true || invalid === 'true',
-              onFocus: () => tell('focus'),
-              onBlur: () => tell('blur'),
-            })}
-          </>
+          </>,
         );
       }}
     />

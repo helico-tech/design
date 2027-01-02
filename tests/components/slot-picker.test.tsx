@@ -18,6 +18,31 @@ const part = (name: string): string =>
 const message = (): string => slots('field-message')[0]?.textContent ?? '';
 
 describe.each(designs)('SlotPicker in $id', (design) => {
+  test('shows an error from its Field on the time choices', async () => {
+    await renderIn(
+      design,
+      <Field label="Boarding" error="Choose a different time.">
+        <SlotPicker slots={monday} now={now} />
+      </Field>,
+      british,
+    );
+    expect(slot('radio-group').hasAttribute('data-invalid')).toBe(true);
+  });
+
+  test('puts the message below both the calendar and the times when they fit side by side', async () => {
+    await page.viewport(1100, 700);
+    await renderIn(
+      design,
+      <SlotPicker aria-label="Boarding" slots={monday} defaultValue="2026-03-30T25:30" now={now} />,
+      british,
+    );
+    const days = slot('slot-picker-days').getBoundingClientRect();
+    const choices = slot('slot-picker-times').getBoundingClientRect();
+    const error = slot('field-message').getBoundingClientRect();
+    expect(choices.left).toBeGreaterThanOrEqual(days.right);
+    expect(error.top).toBeGreaterThanOrEqual(Math.max(days.bottom, choices.bottom));
+  });
+
   test('starts at the first day with a free time, and chooses a day and a time', async () => {
     const onValueChange = vi.fn();
     const screen = await renderIn(

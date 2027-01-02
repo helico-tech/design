@@ -19,6 +19,19 @@ const choose = async (select: Locator, option: string): Promise<void> => {
 };
 
 describe.each(designs)('RecurrenceEditor in $id', (design) => {
+  test('shows an error from its Field on the primary control', async () => {
+    const screen = await renderIn(
+      design,
+      <Field label="Maintenance" error="Choose a different rule.">
+        <RecurrenceEditor start="2026-03-31" now={now} />
+      </Field>,
+      british,
+    );
+    const repeat = screen.getByRole('combobox', { name: 'Repeat' });
+    await expect.element(repeat).toHaveAttribute('aria-invalid', 'true');
+    await expect.element(repeat).toHaveAttribute('data-invalid');
+  });
+
   test('makes every second Tuesday until a day, as text, as a sentence and with its next dates', async () => {
     const onValueChange = vi.fn();
     const screen = await renderIn(
@@ -59,7 +72,11 @@ describe.each(designs)('RecurrenceEditor in $id', (design) => {
       />,
       british,
     );
-    await screen.getByRole('button', { name: 'Tuesday' }).click();
+    const group = screen.getByRole('group', { name: 'On', exact: true });
+    const label = screen.getByText('On', { exact: true }).element();
+    expect(label.tagName).not.toBe('LABEL');
+    expect(group.element().getAttribute('aria-labelledby')).toBe(label.id);
+    await group.getByRole('button', { name: 'Tuesday' }).click();
     expect(onValueChange).not.toHaveBeenCalled();
     await screen.getByRole('button', { name: 'Sunday' }).click();
     expect(onValueChange.mock.lastCall![0]).toBe('FREQ=WEEKLY;BYDAY=SU,TU');
@@ -178,6 +195,9 @@ describe.each(designs)('RecurrenceEditor in $id', (design) => {
     );
     expect(html).toContain('Every week on Tuesday');
     const screen = await renderIn(design, editor, british);
+    await expect
+      .element(screen.getByRole('group', { name: 'On', exact: true }))
+      .toHaveAttribute('aria-disabled', 'true');
     await expect.element(screen.getByRole('button', { name: 'Tuesday' })).toBeDisabled();
     await expect.element(screen.getByRole('combobox', { name: 'Repeat' })).toBeDisabled();
   });

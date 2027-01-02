@@ -2,7 +2,258 @@
 
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
+    /* A sheet of the timetable: square days on lines, with the chosen ones in ink and a track between two of them. */
     [data-slot='calendar'] {
+      gap: 20px 28px;
+      color: var(--ui-color-text);
+      font-size: var(--ui-text-ui-md);
+      line-height: var(--ui-leading-ui-md);
+
+      /* Words stay readable. What people would press is grey. */
+      &[data-disabled] {
+        color: var(--ui-color-text-secondary);
+      }
+    }
+
+    [data-slot='calendar-month'] {
+      gap: 8px;
+    }
+
+    [data-slot='calendar-header'] {
+      > [data-slot='button'] {
+        font-size: var(--ui-text-ui-md);
+        font-weight: var(--ui-weight-strong);
+        line-height: var(--ui-leading-ui-md);
+      }
+    }
+
+    [data-slot='calendar-grid'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-slot='calendar-weekday'] {
+      padding: 0 0 6px;
+      border-block-end: 1px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    /* The number stands outside of the days, behind a line. */
+    [data-slot='calendar-week'] {
+      padding: 0;
+      border-inline-end: 1px solid var(--ui-color-separator);
+      color: var(--ui-color-text-secondary);
+      font-size: var(--ui-text-ui-xs);
+      font-weight: var(--ui-weight-regular);
+      line-height: var(--ui-leading-ui-xs);
+    }
+
+    /* The track goes from one edge of its place to the other, so that two of them join. */
+    [data-slot='calendar-cell'] {
+      --_track: var(--ui-color-hover);
+
+      position: relative;
+      padding: 0;
+
+      &:has(> [data-selected]) {
+        --_track: var(--ui-color-selected);
+      }
+
+      &[data-range]::before {
+        position: absolute;
+        inset: 2px 0;
+        background: var(--_track);
+        content: '';
+      }
+
+      &:is([data-range='start'], [data-range='only'])::before {
+        inset-inline-start: 2px;
+        border-start-start-radius: var(--ui-radius-md);
+        border-end-start-radius: var(--ui-radius-md);
+      }
+
+      &:is([data-range='end'], [data-range='only'])::before {
+        inset-inline-end: 2px;
+        border-start-end-radius: var(--ui-radius-md);
+        border-end-end-radius: var(--ui-radius-md);
+      }
+
+      @media (forced-colors: active) {
+        /* Thin dashes while people still choose, and lines around what is chosen. */
+        &[data-range]::before {
+          border: 1px dashed Highlight;
+          border-inline-width: 0;
+        }
+
+        &[data-range]:has(> [data-selected])::before {
+          border-block: 2px solid Highlight;
+        }
+
+        &:is([data-range='start'], [data-range='only'])::before {
+          border-inline-start-width: 1px;
+        }
+
+        &:is([data-range='end'], [data-range='only'])::before {
+          border-inline-end-width: 1px;
+        }
+      }
+    }
+
+    [data-slot='calendar-day'] {
+      --_face: transparent;
+      --_edge: transparent;
+      --_bar: var(--ui-color-brand);
+
+      z-index: 0;
+      border-radius: var(--ui-radius-lg);
+      color: inherit;
+      outline: none;
+      cursor: pointer;
+
+      &::before {
+        position: absolute;
+        inset: 2px;
+        z-index: -1;
+        border: 1px solid var(--_edge);
+        border-radius: var(--ui-radius-md);
+        background: var(--_face);
+        content: '';
+        transition: background var(--ui-duration-fast) var(--ui-ease-standard);
+      }
+
+      &:is(:hover, [data-look='hover']) {
+        --_face: var(--ui-color-hover);
+        --_edge: var(--ui-color-border-control);
+      }
+
+      &:is(:active, [data-look='active']) {
+        --_face: var(--ui-color-active);
+      }
+
+      /* Today has the live colour, and a piece of track above it. */
+      &[data-today] {
+        color: var(--ui-color-brand-text);
+        font-weight: var(--ui-weight-strong);
+
+        &::after {
+          position: absolute;
+          inset-block-start: 4px;
+          inset-inline: 0;
+          inline-size: 12px;
+          margin-inline: auto;
+          border-block-start: 2px solid var(--_bar);
+          content: '';
+          pointer-events: none;
+        }
+      }
+
+      &[data-selected]:not([data-range='middle'] > *) {
+        --_face: var(--sy-inverse);
+        --_edge: transparent;
+        --_bar: currentColor;
+
+        color: var(--sy-on-inverse);
+        font-weight: var(--ui-weight-medium);
+
+        &:is(:hover, [data-look='hover'], :active, [data-look='active']) {
+          --_face: var(--sy-strong-secondary);
+        }
+      }
+
+      /* While people still choose the last day. */
+      :is([data-range='start'], [data-range='end'], [data-range='only']) > &:not([data-selected]) {
+        --_edge: var(--sy-inverse);
+      }
+
+      &[data-disabled] {
+        --_face: transparent;
+        --_edge: transparent;
+        --_bar: currentColor;
+
+        color: var(--ui-color-text-disabled);
+        cursor: default;
+
+        &[data-selected]:not([data-range='middle'] > *) {
+          --_face: var(--ui-color-selection-unfocused);
+
+          color: var(--ui-color-text-secondary);
+        }
+      }
+
+      &:is(:focus-visible, [data-look='focus']) {
+        z-index: 1;
+        outline: 2px solid var(--ui-color-focus);
+        outline-offset: 0;
+      }
+
+      @media (pointer: coarse) {
+        font-size: var(--ui-text-ui-lg);
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        color: CanvasText;
+
+        &[data-today] {
+          --_bar: currentColor;
+
+          color: CanvasText;
+        }
+
+        &:is(:hover, [data-look='hover']) {
+          --_face: transparent;
+          --_edge: Highlight;
+        }
+
+        &[data-selected]:not([data-range='middle'] > *) {
+          --_face: Highlight;
+
+          color: HighlightText;
+        }
+
+        &[data-disabled] {
+          color: GrayText;
+          text-decoration: line-through;
+
+          &[data-selected]:not([data-range='middle'] > *) {
+            --_face: Canvas;
+            --_edge: GrayText;
+
+            color: GrayText;
+          }
+        }
+
+        &:is(:focus-visible, [data-look='focus']) {
+          outline-color: CanvasText;
+        }
+      }
+    }
+
+    /* A short dash, as the places of a carousel. */
+    [data-slot='calendar-mark'] {
+      inline-size: 10px;
+      block-size: 2px;
+      margin-block-end: 3px;
+      border-radius: var(--ui-radius-full);
+      background: var(--ui-color-accent);
+
+      [data-selected] > & {
+        background: currentColor;
+      }
+
+      [data-range='middle'] > * > & {
+        background: var(--ui-color-accent);
+      }
+
+      [data-disabled] > & {
+        background: currentColor;
+      }
+
+      @media (forced-colors: active) {
+        background: currentColor;
+      }
     }
   }
 }
