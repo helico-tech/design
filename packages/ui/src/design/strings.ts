@@ -1,5 +1,6 @@
 /** Text that components say by themselves. Pass translations to `DesignProvider strings`. */
 export interface UiStrings {
+  swatchNone: string;
   attachmentReady: string;
   attachmentWaiting: string;
   attachmentUploading: string;
@@ -377,6 +378,7 @@ export interface UiStrings {
 }
 
 export const englishStrings: UiStrings = {
+  swatchNone: 'No colour',
   attachmentReady: 'Ready',
   attachmentWaiting: 'Waiting',
   attachmentUploading: 'Uploading',

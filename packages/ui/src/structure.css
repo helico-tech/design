@@ -59,6 +59,29 @@
    * For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. A path without room
    * still says which page is open.
    */
+  [data-slot='swatch-picker'] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  [data-slot='swatch-option'] {
+    display: inline-grid;
+    grid-template: 'swatch';
+    place-items: center;
+    min-inline-size: 24px;
+    min-block-size: 24px;
+
+    @media (pointer: coarse) {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+  }
+
+  :is([data-slot='swatch-color'], [data-slot='swatch-mark']) {
+    grid-area: swatch;
+    pointer-events: none;
+  }
+
   [data-slot='attachment-details'] {
     min-inline-size: 0;
   }

@@ -105,6 +105,7 @@ export * from './status-bar';
 export * from './status-grid';
 export * from './status-icon';
 export * from './steps';
+export * from './swatch-picker';
 export * from './switch';
 export * from './table-of-contents';
 export * from './table/index';
