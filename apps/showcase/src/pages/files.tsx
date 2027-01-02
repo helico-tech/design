@@ -26,7 +26,7 @@ import {
 } from '@helico-tech/ui';
 import { type DateRange, DateRangePicker } from '@helico-tech/ui/date';
 import { SplitView } from '@helico-tech/ui/split-view';
-import { FileStack, FolderOpen, Images, LayoutGrid, ListFilter, ListTree, Upload, Waves } from 'lucide-react';
+import { ArrowUp, FolderOpen, Images, LayoutGrid, ListFilter, ListTree, Upload, Waves } from 'lucide-react';
 import * as React from 'react';
 import {
   type Entry,
@@ -377,7 +377,7 @@ export default function FilesPage(): React.ReactElement {
       actions={
         <>
           {parent && (
-            <ToolbarButton icon={<FileStack />} onClick={() => goTo(parent.id)}>
+            <ToolbarButton icon={<ArrowUp />} onClick={() => goTo(parent.id)}>
               Parent folder
             </ToolbarButton>
           )}

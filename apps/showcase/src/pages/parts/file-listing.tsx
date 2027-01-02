@@ -29,7 +29,7 @@ export const nameOf = ({ name }: Entry): string => name;
 
 function EntryIcon({ entry, large = false }: { entry: Entry; large?: boolean }): React.ReactElement {
   return (
-    <FileIcon name={entry.name} kind={entry.folder ? 'folder' : undefined} size={large ? 'lg' : 'sm'} decorative />
+    <FileIcon name={entry.name} kind={entry.folder ? 'folder' : undefined} size={large ? 'xl' : 'sm'} decorative />
   );
 }
 function When({ day }: { day: string }): React.ReactElement {
@@ -132,8 +132,9 @@ export function FileListing({
       id: 'actions',
       header: 'Actions',
       headerHidden: true,
-      size: 58,
-      minSize: 48,
+      aside: true,
+      size: 72,
+      minSize: 68,
       cell: drawFileMenu.bind(null, rename),
     };
     return [...fileColumns, ...(searching ? [folderColumn] : []), actions];
@@ -198,16 +199,12 @@ export function FileListing({
           onContextMenuCapture={aim}
           onTouchStartCapture={aim}
           renderItem={(entry) => ({
-            media: (
-              <Stack gap="xs" align="center">
-                {gallery && entry.picture ? (
-                  <Image src={entry.picture} width={1600} height={900} alt="" />
-                ) : (
-                  <EntryIcon entry={entry} large />
-                )}
-                <FileMenu entry={entry} rename={rename} />
-              </Stack>
+            media: entry.picture ? (
+              <img {...entry.picture} alt="" loading="lazy" decoding="async" />
+            ) : (
+              <EntryIcon entry={entry} large />
             ),
+            actions: entry.folder ? undefined : <FileMenu entry={entry} rename={rename} />,
             description: searching ? (
               entry.location.name
             ) : gallery ? (
@@ -233,7 +230,7 @@ export function filePreview(entry: ListedFile): React.ReactElement {
   return (
     <Stack gap="md">
       {entry.picture ? (
-        <Image src={entry.picture} width={1600} height={900} alt={entry.name.replace(/\.svg$/, '')} />
+        <Image {...entry.picture} alt={entry.name.replace(/\.svg$/, '')} />
       ) : (
         <EntryIcon entry={entry} large />
       )}

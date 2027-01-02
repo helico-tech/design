@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>A gangway between the quay and a ship</title>
+  <rect width="1600" height="900" fill="#dbe7ea"/>
+  <path d="M0 400q300-60 620-20t480 10v160H0z" fill="#b3c8cd"/>
+  <path d="M0 520h1100v380H0z" fill="#4d8290"/>
+  <path d="M980 180h620v720h-500z" fill="#23415c"/><path d="M980 180h620v60H992z" fill="#f4efe6"/><path d="M1086 800h514v100h-500z" fill="#8c2f39"/>
+  <g fill="#9fc0cf"><circle cx="1210" cy="400" r="34"/><circle cx="1350" cy="400" r="34"/><circle cx="1490" cy="400" r="34"/></g>
+  <path d="M0 700h640v200H0z" fill="#8d877c"/><path d="M0 700h640v36H0z" fill="#aaa396"/>
+  <path d="M330 690L1060 300l22 40L352 730z" fill="#e0a458"/>
+  <path d="M330 590L1050 205M330 590v110M450 526v110M570 462v110M690 398v110M810 334v110M930 270v110M1050 205v110" fill="none" stroke="#f4efe6" stroke-width="14"/>
+  <path d="M40 700v-80h90v80z" fill="#e8a33d"/>
+</svg>
