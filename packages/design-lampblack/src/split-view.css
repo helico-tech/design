@@ -16,10 +16,10 @@
         border-radius: var(--ui-radius-full);
         content: '';
         transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+      }
 
-        [data-orientation='vertical'] > & {
-          inset: -1px 0;
-        }
+      [data-orientation='vertical'] > &::before {
+        inset: -1px 0;
       }
 
       &:is(:hover, [data-look='hover'])::before {

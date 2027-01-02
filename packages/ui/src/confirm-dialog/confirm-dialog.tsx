@@ -4,6 +4,7 @@ import { AlertDialog } from '@base-ui/react/alert-dialog';
 import * as React from 'react';
 import { Button, type ButtonTone } from '../button/button';
 import { LayerBoundary } from '../core/boundaries';
+import { FocusKeeper, useFocusAfterDialog } from '../core/focus';
 import { isForInputMethod } from '../core/keys';
 import { useControlled } from '../core/use-controlled';
 import { ScrollPart } from '../core/scroll-part';
@@ -108,6 +109,7 @@ export function ConfirmDialog({
   if (requireTyping !== undefined) initialFocus = inputRef;
   else if (tone === 'danger') initialFocus = cancelRef;
   const firstFocus = useFirstFocus(initialFocus);
+  const focusAfter = useFocusAfterDialog(firstFocus.ref);
 
   return (
     <AlertDialog.Root open={open} onOpenChange={(next) => changeOpen(next)}>
@@ -115,7 +117,14 @@ export function ConfirmDialog({
       <AlertDialog.Portal container={portal}>
         <AlertDialog.Backdrop {...layerProps('backdrop')} data-slot="confirm-dialog-backdrop" />
         <AlertDialog.Viewport data-slot="confirm-dialog-viewport">
-          <AlertDialog.Popup {...layerProps('modal')} data-slot="confirm-dialog" data-tone={tone} {...firstFocus}>
+          <AlertDialog.Popup
+            {...layerProps('modal')}
+            data-slot="confirm-dialog"
+            data-tone={tone}
+            {...firstFocus}
+            finalFocus={focusAfter.finalFocus}
+          >
+            <FocusKeeper backRef={focusAfter.backRef} />
             <LayerBoundary>
               {icon ? (
                 <div data-slot="confirm-dialog-icon" aria-hidden="true">

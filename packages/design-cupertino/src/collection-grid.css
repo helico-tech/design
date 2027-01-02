@@ -69,7 +69,7 @@
         --_mark: var(--ui-color-gray-line);
       }
 
-      [data-slot='collection-grid']:focus-within > &[data-selected],
+      [data-slot='collection-grid']:focus-within &[data-selected],
       &[data-selected][data-look='focus'] {
         --_name: var(--ui-color-selection-focused);
         --_ink: var(--ui-color-on-selection-focused);
@@ -182,6 +182,12 @@
 
       [data-layout='icons'] > * > * > & {
         margin-inline: auto;
+      }
+
+      /* Only the name lies on a colour. What is below it keeps its own. */
+      [data-selected]:not([data-renaming]) > * > & {
+        --ui-color-text: var(--_ink);
+        --ui-color-text-secondary: var(--_ink);
       }
 
       [data-renaming] > * > & {

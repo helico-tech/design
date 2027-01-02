@@ -26,13 +26,15 @@ export interface LineFocusOptions {
   startsAt?: number | undefined;
   /** Brings this line into view as the first tab stop, without taking focus. */
   defaultActiveId?: string | undefined;
-  /** Focus entered a line. */
+  /** Focus entered another line than the last time. */
   onActiveIdChange?: ((key: string) => void) | undefined;
   /**
    * What people type to go to a line. Leave it out when single letters do something else, such as E for archive. Without a
    * choice of the app nobody expects both.
    */
   textAt?: ((index: number) => string | undefined) | undefined;
+  /** Where the space bar chooses, also in a `QuickLook`: on the cell of a box. */
+  choosesAt?: (place: LinePlace) => boolean;
   /** The component looks at the key first. It says `true` when it did something. */
   onKey?: (event: React.KeyboardEvent<HTMLElement>, place: LinePlace) => boolean;
   /**
@@ -102,6 +104,7 @@ export function useLineFocus({
   defaultActiveId,
   onActiveIdChange,
   textAt,
+  choosesAt,
   onKey,
   after = (key, from, page, accepts) => {
     const next = lineAfterKey(key, from, count, page);
@@ -153,6 +156,8 @@ export function useLineFocus({
   const wanted = React.useRef<string | null>(null);
   /** The line that must only come in sight, because the focus is in what follows this list. */
   const shown = React.useRef<string | null>(initialId ?? null);
+  /** The last line that `onActiveIdChange` heard of. A sort can give the same one another element, and that gets the focus again. */
+  const said = React.useRef<string | null>(null);
   const arrival = React.useRef({ until: -Infinity, top: 0 });
   const focusOf = (line: HTMLElement): HTMLElement =>
     (cell === null ? null : line.querySelector<HTMLElement>(`:scope > [aria-colindex="${cell + 1}"]`)) ?? line;
@@ -272,6 +277,7 @@ export function useLineFocus({
 
   const moveTo = (next: number, nextCell: number | null = cell): void => {
     wanted.current = keyAt(next);
+    shown.current = null;
     setActive({ key: keyAt(next), index: next, cell: nextCell });
   };
   const typing = React.useRef({ text: '', time: -Infinity });
@@ -297,14 +303,16 @@ export function useLineFocus({
       if (target.closest(takesKeys) || key === 'Enter' || key === ' ' || event.altKey) return;
     }
     const isTyping = textAt !== undefined && event.timeStamp - typing.current.time < typingPause;
-    if (!(isTyping && key === ' ') && (follower?.onKey(event, lines) || onKey?.(event, place))) {
+    const isJump = event.ctrlKey || event.metaKey;
+    const isInWords = isTyping && key === ' ' && !isJump;
+    const isChoosing = key === ' ' && choosesAt?.(place) === true;
+    if (!isInWords && ((!isChoosing && follower?.onKey(event, lines)) || onKey?.(event, place))) {
       event.preventDefault();
       return;
     }
     if (event.altKey) return;
     const sideways = direction === 'rtl' ? { ArrowLeft: 1, ArrowRight: -1 } : { ArrowLeft: -1, ArrowRight: 1 };
     const step = key === 'ArrowLeft' || key === 'ArrowRight' ? sideways[key] : 0;
-    const isJump = event.ctrlKey || event.metaKey;
     if (step !== 0 && cells > 0 && !isJump) {
       event.preventDefault();
       const next = (cell ?? -1) + step;
@@ -346,12 +354,15 @@ export function useLineFocus({
     register,
     handlers: {
       onKeyDown,
-      onFocus: ({ target, relatedTarget }) => {
+      onFocus: ({ target }) => {
         for (const [key, element] of elements.current) {
           if (!element.contains(target)) continue;
           hadFocus.current = true;
           follower?.onFocus(lines, key);
-          if (!element.contains(relatedTarget)) onActiveIdChange?.(key);
+          // The remembered line can come later, when a filter goes. Then it is one as all others.
+          if (key !== shown.current) shown.current = null;
+          if (key !== said.current) onActiveIdChange?.(key);
+          said.current = key;
           const own = cells > 0 && target.parentElement === element ? target.getAttribute('aria-colindex') : null;
           // A control in the line does not change where the keys are in it.
           const isInside = target !== element && own === null && key === activeKey;

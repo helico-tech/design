@@ -127,11 +127,6 @@
         background: var(--_name, var(--ui-color-accent));
         content: '';
 
-        [data-lines='1'] > &,
-        [data-lines='1'] & {
-          inset-block-start: calc(50% - 4px);
-        }
-
         @media (forced-colors: active) {
           forced-color-adjust: none;
           background: CanvasText;
@@ -159,6 +154,7 @@
         --_ground: var(--ui-color-selection-unfocused);
         --_line: transparent;
         --_name: var(--ui-color-on-selection-unfocused);
+        --ui-color-text: var(--_name);
         --ui-color-text-secondary: var(--_name);
 
         [data-slot='list']:focus-within &,

@@ -6,8 +6,9 @@ export const attachmentSpec = {
     'attachment-preview',
     'attachment-details',
     'attachment-name',
-    'attachment-stem',
-    'attachment-extension',
+    // What there is no room for goes off the start, and the end stays.
+    'attachment-start',
+    'attachment-end',
     'attachment-size',
     'attachment-announcement',
     'attachment-actions',
@@ -20,5 +21,5 @@ export const attachmentSpec = {
     tone: ['neutral', 'warning', 'danger'],
   },
   states: ['hover', 'focus', 'selected', 'loading', 'invalid', 'struck'],
-  structural: ['attachment-stem', 'attachment-extension'],
+  structural: ['attachment-start', 'attachment-end'],
 } as const;

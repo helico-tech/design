@@ -1,4 +1,4 @@
-import { Button, Field, Form } from '@helico-tech/ui';
+import { Button, Dialog, Field, Form, FormSection, TextField } from '@helico-tech/ui';
 import { DateRangePicker } from '@helico-tech/ui/date';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
@@ -29,6 +29,48 @@ describe.each(designs)('DateRangePicker in $id', (design) => {
     );
     await expect.element(screen.getByText('Choose a different stay.')).toBeVisible();
     expect(slots('field-frame')[0]!.hasAttribute('data-invalid')).toBe(true);
+  });
+
+  test('shows both days in a dialog on a phone', async () => {
+    await page.viewport(390, 844);
+    await renderIn(
+      design,
+      <Dialog title="Filters" defaultOpen>
+        <FormSection title="Show files">
+          <Field label="Changed between">
+            <DateRangePicker now={now} defaultValue={{ from: '2026-12-29', to: '2026-12-30' }} />
+          </Field>
+        </FormSection>
+      </Dialog>,
+      british,
+    );
+    await settle();
+    const frame = slots('field-frame')[0]!.getBoundingClientRect();
+    const year = parts()[5]!.getBoundingClientRect();
+    expect(year.right).toBeLessThanOrEqual(frame.right);
+    const fields = slots('date-range-picker-fields')[0]!;
+    expect(fields.scrollWidth).toBeLessThanOrEqual(fields.clientWidth);
+    await page.viewport(900, 680);
+  });
+
+  test('is as high as other fields in each size as long as both days are beside each other', async () => {
+    await renderIn(
+      design,
+      (['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        <div key={size}>
+          <TextField size={size} aria-label="Name" defaultValue="Name" />
+          <DateRangePicker
+            size={size}
+            aria-label="Stay"
+            now={now}
+            defaultValue={{ from: '2026-12-29', to: '2026-12-30' }}
+          />
+        </div>
+      )),
+      british,
+    );
+    const heights = slots('field-frame').map(({ offsetHeight }) => offsetHeight);
+    expect(heights.filter((_, index) => index % 2 === 1)).toEqual(heights.filter((_, index) => index % 2 === 0));
   });
 
   test('goes from the first day to the last one while people type', async () => {

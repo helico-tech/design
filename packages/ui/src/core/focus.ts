@@ -69,6 +69,39 @@ export function useFocusAfterRemoval<Part extends HTMLElement>(
   return partRef;
 }
 
+/** The opener of the last menu. What opens from an item of it has only that item to go back to, and that is gone by then. */
+let menuOpener: Element | null = null;
+const inMenu = '[role="menu"]';
+
+interface WayBack {
+  /** What the layer was opened from is gone, and the app is not. */
+  isGone: () => boolean;
+  /** Call it when the layer goes away. `isOver` is for one that had other layers in it: with those the focus went away too. */
+  goOn: (isOver?: boolean) => void;
+}
+
+function wayBackTo(opener: Element): WayBack {
+  const isAppThere = appOf(opener);
+  const wayOn = wayOnFrom(opener);
+  const isGone = (): boolean => !opener.isConnected && isAppThere();
+  return {
+    isGone,
+    goOn: (isOver = false) => {
+      // The first one is that of Base UI, which knows more places, and leaves the focus where the app has put it. A popup
+      // that opens from the menu takes the focus in the next frame, and would close when it went elsewhere before that.
+      queueMicrotask(() =>
+        queueMicrotask(() =>
+          requestAnimationFrame(() => {
+            if (!isFocusLost()) return;
+            if (isGone()) wayOn().next.focus();
+            else if (isOver && opener instanceof HTMLElement && opener !== document.body) opener.focus();
+          }),
+        ),
+      );
+    },
+  };
+}
+
 /**
  * In a menu, for as long as it is open. It gives the focus back to what it was opened from, but that can be gone: "Delete"
  * takes the row away. Then the keyboard goes on behind it. `from` is the button of the menu, and without one it is what has
@@ -78,18 +111,38 @@ export function useFocusAfterMenu(from: () => Element | null | undefined): void 
   const open = React.useEffectEvent(() => from() ?? document.activeElement ?? document.body);
   React.useLayoutEffect(() => {
     const opener = open();
-    const isAppThere = appOf(opener);
-    const wayOn = wayOnFrom(opener);
-    return () => {
-      // The first one is that of Base UI, which knows more places, and leaves the focus where the app has put it. A popup
-      // that opens from the menu takes the focus in the next frame, and would close when it went elsewhere before that.
-      queueMicrotask(() =>
-        queueMicrotask(() =>
-          requestAnimationFrame(() => {
-            if (!opener.isConnected && isAppThere() && isFocusLost()) wayOn().next.focus();
-          }),
-        ),
-      );
-    };
+    if (!opener.closest(inMenu)) menuOpener = opener;
+    const way = wayBackTo(opener);
+    return () => way.goOn();
   }, []);
+}
+
+/**
+ * The same for a dialog: the file that people rename in it can be one that their search hides then. Base UI would go to what
+ * had an earlier layer, or nowhere. `FocusKeeper` with `backRef` goes in the `popup`, which gets `finalFocus` when the app gives
+ * none.
+ */
+export function useFocusAfterDialog(popup: React.RefObject<Element | null>): {
+  backRef: React.RefObject<WayBack | null>;
+  finalFocus: () => boolean;
+} {
+  const backRef = React.useRef<WayBack>(null);
+  return {
+    backRef,
+    finalFocus: () => {
+      const focused = document.activeElement ?? document.body;
+      // Not when the app has put the focus elsewhere: Base UI does not look at that when it gets a function.
+      return !backRef.current?.isGone() && (focused === document.body || popup.current?.contains(focused) === true);
+    },
+  };
+}
+
+export function FocusKeeper({ backRef }: { backRef: React.RefObject<WayBack | null> }): null {
+  React.useLayoutEffect(() => {
+    const focused = document.activeElement ?? document.body;
+    const way = wayBackTo((focused.closest(inMenu) && menuOpener) || focused);
+    backRef.current = way;
+    return () => way.goOn(true);
+  }, [backRef]);
+  return null;
 }

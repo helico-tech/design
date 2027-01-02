@@ -26,6 +26,10 @@ export interface VirtualLinesOptions {
   follow?: boolean;
   /** Lines that come above what people read do not move it. */
   holdPlace?: boolean;
+  /** So many lines more than people see, above and below. Fewer when a line is high or has much in it. */
+  overscan?: number;
+  /** So many lines come and go at once. Even, so that `:nth-child` gives the same lines another ground wherever people are. */
+  atOnce?: number;
 }
 
 export interface VirtualLines {
@@ -47,9 +51,6 @@ export interface VirtualLines {
 const first = 24;
 /** On paper nobody can scroll. More than this takes a browser too long. */
 const mostPrinted = 1000;
-/** Even, so that `:nth-child` in a design gives the same lines another ground wherever people are. */
-const linesInPart = 4;
-
 const measureWithMargins: VirtualizerOptions<HTMLElement, HTMLElement>['measureElement'] = (element, entry) => {
   const { marginBlockStart, marginBlockEnd } = getComputedStyle(element);
   const height = entry?.borderBoxSize[0]?.blockSize ?? element.getBoundingClientRect().height;
@@ -92,9 +93,12 @@ export function useVirtualLines({
   minimum = 50,
   follow = false,
   holdPlace = false,
+  overscan: more = 6,
+  atOnce = 4,
 }: VirtualLinesOptions): VirtualLines {
   // The package gives the same object each time and changes what is in it, which the compiler cannot see.
   'use no memo';
+  const partOf = (index: number): number => Math.floor(index / atOnce);
   const hydrated = useHydrated();
   const isPrinting = usePrinting();
   const isVirtual = count > (isPrinting ? Math.max(minimum, mostPrinted) : minimum);
@@ -105,7 +109,7 @@ export function useVirtualLines({
   const inPage = hydrated && scroller ? shown.current : [];
   const whole = Math.min(
     count,
-    partOf(linesOf(inPage[0]?.id === 'start' ? inPage[1] : inPage[0]) + linesInPart - 1) * linesInPart,
+    partOf(linesOf(inPage[0]?.id === 'start' ? inPage[1] : inPage[0]) + atOnce - 1) * atOnce,
   );
   // oxlint-disable-next-line react/incompatible-library -- That is why this hook is not compiled.
   const virtualizer = useVirtualizer({
@@ -114,7 +118,7 @@ export function useVirtualLines({
     getScrollElement: () => scroller,
     estimateSize: () => size,
     getItemKey: keyAt,
-    overscan: 6,
+    overscan: more,
     // Applying a new size moves scroll space and can resize the observed list itself.
     useAnimationFrameWithResizeObserver: true,
     ...(includeMargins ? { measureElement: measureWithMargins } : {}),
@@ -124,11 +128,10 @@ export function useVirtualLines({
       const wanted = new Set(keep.filter((index) => index >= 0 && index < count).map(partOf));
       for (let part = partOf(Math.max(0, startIndex - overscan)); part <= partOf(endIndex + overscan); part += 1)
         wanted.add(part);
-      if (Math.min(...wanted) * linesInPart < whole)
-        for (let part = 0; part * linesInPart < whole; part += 1) wanted.add(part);
+      if (Math.min(...wanted) * atOnce < whole) for (let part = 0; part * atOnce < whole; part += 1) wanted.add(part);
       return [...wanted]
         .toSorted((a, b) => a - b)
-        .flatMap((part) => indexesUpTo(linesInPart).map((place) => part * linesInPart + place))
+        .flatMap((part) => indexesUpTo(atOnce).map((place) => part * atOnce + place))
         .filter((index) => index < count);
     },
   });
@@ -174,10 +177,10 @@ export function useVirtualLines({
   const { measureElement: measure } = virtualizer;
   const items = isVirtual ? virtualizer.getVirtualItems() : [];
   const parts = isVirtual
-    ? virtualParts(count, items, inPage, whole, () => virtualizer.getTotalSize())
+    ? virtualParts(count, items, inPage, whole, atOnce, () => virtualizer.getTotalSize())
     : count <= minimum && inPage.every(({ id }) => id === 'all')
-      ? allParts(count, count)
-      : allParts(count, whole);
+      ? allParts(count, count, atOnce)
+      : allParts(count, whole, atOnce);
   React.useLayoutEffect(() => {
     shown.current = parts;
   });
@@ -195,8 +198,10 @@ function virtualParts(
   items: readonly VirtualItem[],
   before: readonly LinePart[],
   whole: number,
+  atOnce: number,
   totalSize: () => number,
 ): readonly LinePart[] {
+  const partOf = (index: number): number => Math.floor(index / atOnce);
   // It gives no lines before it knows the height of the place, and then all of them would go away and come back. So those that
   // are in the page stay, or there are as many as in the HTML of a server.
   if (items.length === 0) {
@@ -205,7 +210,7 @@ function virtualParts(
       const indexes = part.indexes.filter((index) => index < count);
       return indexes.length > 0 ? [{ ...part, indexes }] : [];
     });
-    return same.some(({ kind }) => kind === 'lines') ? same : allParts(Math.min(first, count), 0);
+    return same.some(({ kind }) => kind === 'lines') ? same : allParts(Math.min(first, count), 0, atOnce);
   }
   const parts: LinePart[] = [{ kind: 'space', id: 'start', size: 0 }];
   let [end, next] = [0, 0];
@@ -226,7 +231,6 @@ function virtualParts(
   return parts;
 }
 
-const partOf = (index: number): number => Math.floor(index / linesInPart);
 const indexesUpTo = (count: number): number[] => Array.from({ length: count }, (_, index) => index);
 
 /** How many lines are in the part that has all of them, if this is that one. */
@@ -234,12 +238,12 @@ const linesOf = (part: LinePart | undefined): number =>
   part?.kind === 'lines' && part.id === 'all' ? part.indexes.length : 0;
 
 /** `count` lines, of which the first `whole` are in one part. */
-function allParts(count: number, whole: number): LinePart[] {
-  const parts = indexesUpTo(Math.ceil(count / linesInPart)).map((part) => ({
+function allParts(count: number, whole: number, atOnce: number): LinePart[] {
+  const parts = indexesUpTo(Math.ceil(count / atOnce)).map((part) => ({
     kind: 'lines' as const,
     id: `part-${part}`,
-    indexes: indexesUpTo(linesInPart)
-      .map((place) => part * linesInPart + place)
+    indexes: indexesUpTo(atOnce)
+      .map((place) => part * atOnce + place)
       .filter((index) => index >= whole && index < count),
   }));
   const rest = parts.filter(({ indexes }) => indexes.length > 0);

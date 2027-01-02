@@ -236,6 +236,11 @@ export function Tree<Item>({
       }
       const { key } = event;
       if (event.ctrlKey || event.metaKey || event.altKey) {
+        // In a `QuickLook` the space bar alone opens the preview, and this still chooses.
+        if (key === ' ' && canChoose && !event.altKey) {
+          if (!isOff(line.row)) choice.choose(line.key, event.shiftKey ? 'range' : 'toggle');
+          return true;
+        }
         if (selectionMode !== 'multiple' || event.altKey || key.toLowerCase() !== 'a') return false;
         if (choice.share !== 'all') choice.chooseShown();
         return true;

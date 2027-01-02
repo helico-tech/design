@@ -1,8 +1,9 @@
 @layer theme, base, components, utilities;
 
 /*
- * What lies on the accent in a chosen row of a table, a list or a tree. One colour for all of it: the marks and the bars
- * tell more than their colour. A list or tree without the focus has grey rows, and there each keeps its own.
+ * What lies on the accent in a chosen row of a table, a list or a tree, or behind the name in a grid. One colour for all
+ * of it: the marks and the bars tell more than their colour. A list, tree or grid without the focus has a grey ground, and
+ * there each keeps its own.
  */
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
@@ -10,7 +11,12 @@
     [data-slot='list']:focus-within [data-slot='list-item'][data-selected],
     [data-slot='list-item'][data-selected][data-look='focus'],
     [data-slot='tree']:focus-within [data-slot='tree-item'][data-selected],
-    [data-slot='tree-item'][data-selected][data-look='focus'] {
+    [data-slot='tree-item'][data-selected][data-look='focus'],
+    [data-slot='collection-grid']:focus-within
+      [data-selected]:not([data-renaming])
+      > *
+      > [data-slot='collection-grid-title'],
+    [data-selected][data-look='focus']:not([data-renaming]) > * > [data-slot='collection-grid-title'] {
       --ui-color-text: var(--ui-color-on-selection-focused);
       --ui-color-text-secondary: var(--ui-color-on-selection-focused);
       --ui-color-link: var(--ui-color-on-selection-focused);

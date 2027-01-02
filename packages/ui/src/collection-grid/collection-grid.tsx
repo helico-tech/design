@@ -5,6 +5,7 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import * as React from 'react';
 import { Checkbox } from '../checkbox/checkbox';
+import { cutName } from '../core/cut-name';
 import { hasContent } from '../core/has-content';
 import { firstChosen, type IdSet, nothing } from '../core/id-set';
 import { makeLines } from '../core/lines';
@@ -33,7 +34,10 @@ import { useHoldFirst } from './use-hold-first';
 export interface CollectionGridItemContent {
   /** A picture or an icon. Give a picture no words of its own: the name says what it is. */
   media: React.ReactNode;
-  /** Another look of the name, such as with a `Highlight`. */
+  /**
+   * Another look of the name, such as with a `Highlight`. Of a text the middle is cut out where there is no room, so that people
+   * can tell "Report 1.pdf" from "Report 2.pdf". Of something else the end is cut off.
+   */
   title?: React.ReactNode;
   /** One short fact, such as a size or a date. */
   description?: React.ReactNode;
@@ -252,6 +256,9 @@ export function CollectionGrid<Item>({
     // The name of the group is what people hear of it.
     keep: [active?.row ?? 0, active?.group?.row ?? -1, things[renamed]?.row ?? -1],
     minimum: 12,
+    // A row is as high as three or more of a list, and has ten things in it.
+    overscan: 2,
+    atOnce: 2,
   });
   const shownRows = parts.flatMap((part) => (part.kind === 'lines' ? part.indexes : []));
 
@@ -353,6 +360,12 @@ export function CollectionGrid<Item>({
     },
   };
 
+  /**
+   * Around each thing in the grid. An element with a `data-slot` that comes or goes makes Chromium give everything beside it its
+   * style again, as in `useVirtualLines`. And with one for each thing, one that goes to another row stays, with the words in its
+   * field. It has the layout, so that a design can ask for that right around an item.
+   */
+  const cellProps = { role: 'presentation', 'data-layout': layout } as const;
   const drawItem = (index: number, isFirst: boolean): React.ReactElement | null => {
     const thing = things[index];
     if (!thing) return null;
@@ -360,59 +373,62 @@ export function CollectionGrid<Item>({
     const isOff = isOffAt(index);
     const name = getName(item);
     return (
-      <GridItem
-        key={key}
-        itemKey={key}
-        row={row}
-        line={line}
-        isFirst={isFirst}
-        isActive={place.index === index}
-        register={register}
-        measure={measure}
-        name={name}
-        content={renderItem(item)}
-        groupId={
-          group && (group.start === index || (place.index === index && entry.isNew))
-            ? `${groupId}-${group.start}`
-            : undefined
-        }
-        selectId={selectId}
-        disabled={isOff}
-        isChosen={canChoose ? isInChoice(selection, key, isOff) : undefined}
-        isPressable={canChoose || onOpen !== undefined}
-        onToggleChosen={hasBoxes ? (extend) => choice.choose(key, extend ? 'range' : 'toggle') : undefined}
-        onPress={(event) => {
-          moveTo(index);
-          if (choosing.onPress(event, index, place.index) && (!canChoose || hasBoxes || isTouch)) open(index);
-        }}
-        onDoublePress={() => {
-          if (canChoose && !hasBoxes && !isTouch) open(index);
-        }}
-        editor={
-          rename && renaming === key && !isOff ? (
-            <InlineEdit
-              editing
-              trigger="keys"
-              size="sm"
-              label={strings.itemName}
-              value={name}
-              onCommit={(next) => rename.onCommit(item, next)}
-              validate={rename.validate && ((next) => rename.validate?.(item, next))}
-              selectRange={rename.selectRange}
-              onEditingChange={(isEditing) => !isEditing && setRenaming(null)}
-            />
-          ) : undefined
-        }
-      />
+      <div key={key} {...cellProps}>
+        <GridItem
+          itemKey={key}
+          row={row}
+          line={line}
+          isFirst={isFirst}
+          isActive={place.index === index}
+          register={register}
+          measure={measure}
+          name={name}
+          content={renderItem(item)}
+          groupId={
+            group && (group.start === index || (place.index === index && entry.isNew))
+              ? `${groupId}-${group.start}`
+              : undefined
+          }
+          selectId={selectId}
+          disabled={isOff}
+          isChosen={canChoose ? isInChoice(selection, key, isOff) : undefined}
+          isPressable={canChoose || onOpen !== undefined}
+          onToggleChosen={hasBoxes ? (extend) => choice.choose(key, extend ? 'range' : 'toggle') : undefined}
+          onPress={(event) => {
+            moveTo(index);
+            if (choosing.onPress(event, index, place.index) && (!canChoose || hasBoxes || isTouch)) open(index);
+          }}
+          onDoublePress={() => {
+            if (canChoose && !hasBoxes && !isTouch) open(index);
+          }}
+          editor={
+            rename && renaming === key && !isOff ? (
+              <InlineEdit
+                editing
+                trigger="keys"
+                size="sm"
+                label={strings.itemName}
+                value={name}
+                onCommit={(next) => rename.onCommit(item, next)}
+                validate={rename.validate && ((next) => rename.validate?.(item, next))}
+                selectRange={rename.selectRange}
+                onEditingChange={(isEditing) => !isEditing && setRenaming(null)}
+              />
+            ) : undefined
+          }
+        />
+      </div>
     );
   };
   const drawRow = (number: number): (React.ReactElement | null)[] => {
     const row = rows[number];
     if (row?.kind !== 'group') return itemsOf(row).map((index, at) => drawItem(index, at === 0));
     return [
-      <GroupRow key={row.key} row={number} line={row.line} measure={measure}>
-        <span id={`${groupId}-${row.start}`}>{groups?.label?.(row.group, row.items) ?? row.group}</span>
-      </GroupRow>,
+      <div key={row.key} {...cellProps}>
+        <GroupRow row={number} line={row.line} measure={measure}>
+          <span id={`${groupId}-${row.start}`}>{groups?.label?.(row.group, row.items) ?? row.group}</span>
+        </GroupRow>
+      </div>,
     ];
   };
 
@@ -437,25 +453,23 @@ export function CollectionGrid<Item>({
         data-loading={loading ? '' : undefined}
         data-empty={isEmpty && !loading ? '' : undefined}
       >
-        {/* All in one element with their own keys. Then an item that goes to another row stays, with the words in its field. */}
+        {/* No parts, but all in one element with their own keys. */}
         {parts.flatMap((part) =>
           part.kind === 'lines'
             ? part.indexes.flatMap(drawRow)
             : [
-                <div
-                  key={`space:${part.id}`}
-                  role="presentation"
-                  aria-hidden="true"
-                  data-slot="collection-grid-space"
-                  style={{ height: part.size }}
-                />,
+                <div key={`space:${part.id}`} {...cellProps} aria-hidden="true">
+                  <div data-slot="collection-grid-space" style={{ height: part.size }} />
+                </div>,
               ],
         )}
         {isEmpty && loading
           ? loadingItems.map((one) => (
-              <div key={`loading:${one}`} data-slot="collection-grid-item" aria-hidden="true">
-                <div data-slot="collection-grid-media">
-                  <Skeleton shape="block" />
+              <div key={`loading:${one}`} {...cellProps}>
+                <div data-slot="collection-grid-item" aria-hidden="true">
+                  <div data-slot="collection-grid-media">
+                    <Skeleton shape="block" />
+                  </div>
                 </div>
               </div>
             ))
@@ -474,7 +488,11 @@ export function CollectionGrid<Item>({
             </div>
           </div>
         ) : null}
-        {drawing.isDrawing ? <div ref={drawing.box} data-slot="collection-grid-box" aria-hidden="true" /> : null}
+        {drawing.isDrawing ? (
+          <div key="box:" {...cellProps} aria-hidden="true">
+            <div ref={drawing.box} data-slot="collection-grid-box" />
+          </div>
+        ) : null}
       </div>
       {hasBoxes ? (
         <span id={selectId} hidden>
@@ -512,6 +530,21 @@ function GroupRow({
     <div ref={ref} role="row" aria-rowindex={line + 1} data-slot="collection-grid-group" data-index={row}>
       <div role="gridcell">{children}</div>
     </div>
+  );
+}
+
+function ItemName({ children: name }: { children: string }): React.ReactElement {
+  const { start, end } = cutName(name);
+  if (!end) return <>{name}</>;
+  return (
+    <>
+      <bdi data-slot="collection-grid-name" title={name} aria-hidden="true">
+        <span>{start}</span>
+        <span>{end}</span>
+      </bdi>
+      {/* A browser reads two boxes as two words. */}
+      <span data-visually-hidden="">{name}</span>
+    </>
   );
 }
 
@@ -604,7 +637,7 @@ function GridItem({
       <div role="gridcell">
         <div data-slot="collection-grid-media">{media}</div>
         <div id={`${id}-title`} data-slot="collection-grid-title">
-          {editor ?? title}
+          {editor ?? (typeof title === 'string' ? <ItemName>{title}</ItemName> : title)}
         </div>
         {hasContent(description) ? <div data-slot="collection-grid-description">{description}</div> : null}
       </div>

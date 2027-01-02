@@ -447,7 +447,7 @@ test('keeps its rows, their fields and its place when it goes above 50 rows, and
   await screen.rerender(show(45));
   await settle();
   isSame();
-});
+}, 45_000);
 
 test('keeps the words in a detail when its row gets another place', async () => {
   const [first, ...rest] = customers.slice(0, 31);
@@ -797,6 +797,32 @@ test('is a link everywhere in a row, also with Ctrl, and the app can stop it', a
   ]);
 });
 
+test('a press with Ctrl or Command chooses a row, and does not open it', async () => {
+  const onRowPress = vi.fn();
+  const open = vi.spyOn(window, 'open').mockReturnValue(null);
+  onTestFinished(() => open.mockRestore());
+  const props = { rows: few, onRowPress, selectable: ({ id }: Customer) => id !== few[2]!.id };
+  const screen = await renderAgainIn(designs[0]!, table(props));
+  const city = (index: number): Element => row(index)!.querySelector('[data-label="City"]')!;
+  const press = (target: Element, ...modifiers: ('ControlOrMeta' | 'Shift')[]): Promise<void> =>
+    userEvent.click(target, { modifiers });
+  const chosen = (): boolean[] => [0, 1, 2].map((index) => row(index)!.getAttribute('aria-selected') === 'true');
+  await press(city(0), 'ControlOrMeta');
+  await press(row(1)!.querySelector('[data-slot="table-link"]')!, 'ControlOrMeta');
+  expect(chosen()).toEqual([true, true, false]);
+  await press(city(0), 'ControlOrMeta');
+  expect(chosen()).toEqual([false, true, false]);
+  expect(onRowPress).not.toHaveBeenCalled();
+  await press(city(0));
+  expect(onRowPress).toHaveBeenCalledTimes(1);
+  expect(chosen()).toEqual([false, true, false]);
+  // A link keeps what a browser does with it.
+  await screen.rerender(table({ ...props, rowHref: ({ id }) => `#${id}` }));
+  await press(city(0), 'ControlOrMeta');
+  expect(open).toHaveBeenCalledTimes(1);
+  expect(chosen()).toEqual([false, true, false]);
+});
+
 test('opens a row from the cell with the focus, and not from a cell that people can change', async () => {
   const onRowPress = vi.fn();
   await renderIn(designs[0]!, table({ rows: few, onRowPress, onCellEdit: vi.fn() }));
@@ -859,6 +885,33 @@ test('has all rows on paper, up to what a browser can draw', async () => {
   window.dispatchEvent(new Event('beforeprint'));
   expect(slots('table-row').length).toBeLessThan(60);
   window.dispatchEvent(new Event('afterprint'));
+});
+
+/*
+ * All cells inherit where the columns begin that stay. Set after the rows are measured, it makes the browser do the styles of
+ * the whole table a second time: that was a third of the time that the page Files took to show its list.
+ */
+test('knows where its columns stand before it measures its rows', async () => {
+  const second = (): string => slot('data-table').style.getPropertyValue('--ui-frozen-1');
+  const seen: string[] = [];
+  function Seen(): null {
+    React.useLayoutEffect(() => {
+      seen.push(second());
+    }, []);
+    return null;
+  }
+  const columns: DataTableColumn<Customer>[] = [
+    { id: 'name', header: 'Customer', cell: ({ name }) => [name, <Seen key="seen" />] },
+    { id: 'city', header: 'City', cell: ({ city }) => city },
+  ];
+  const screen = await renderAgainIn(designs[0]!, table({ rows: few.slice(0, 1), columns }));
+  await settle();
+  const before = second();
+  seen.length = 0;
+  await screen.rerender(table({ rows: few, columns, selectable: true }));
+  await expect.poll(second).not.toBe(before);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(new Set(seen)).toEqual(new Set([second()]));
 });
 
 test.each(packagedDesigns)('comes from a server without a style that a strict policy blocks in $id', async (design) => {

@@ -56,6 +56,7 @@
       &[data-selected] {
         --_ground: var(--ui-color-selection-unfocused);
         --_name: var(--ui-color-on-selection-unfocused);
+        --ui-color-text: var(--_name);
         --ui-color-text-secondary: var(--_name);
       }
 

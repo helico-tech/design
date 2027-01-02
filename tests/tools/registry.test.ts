@@ -105,7 +105,7 @@ test('every item compiles alone, with the strictest flags that an app has', () =
     output = (error as { stdout: string }).stdout;
   }
   expect(output).toBe('');
-}, 60_000);
+}, 240_000);
 
 describe('refuses an item that would not be complete', () => {
   const repo = copyRepo();

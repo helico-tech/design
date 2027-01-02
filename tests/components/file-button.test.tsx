@@ -17,7 +17,9 @@ describe.each(designs)('FileButton in $id', (design) => {
     );
     const input = slot('file-button-input') as HTMLInputElement;
     expect(input.offsetParent).toBe(slot('file-button'));
-    const open = vi.spyOn(input, 'click').mockImplementation(() => {});
+    // Without the chooser of the browser, which a test cannot close.
+    const open = vi.fn((event: Event) => event.preventDefault());
+    input.addEventListener('click', open);
     const file = new File(['report'], 'report.txt', { type: 'text/plain' });
     await pressTab();
     await expect.element(screen.getByRole('button', { name: 'Choose' })).toHaveFocus();

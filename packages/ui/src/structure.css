@@ -246,13 +246,14 @@
     white-space: nowrap;
   }
 
-  [data-slot='attachment-stem'] {
+  [data-slot='attachment-start'] {
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  [data-slot='attachment-extension'] {
+  [data-slot='attachment-end'] {
     flex: none;
+    white-space: pre;
   }
 
   [data-slot='dropzone-page'] {
@@ -607,8 +608,8 @@
   }
 
   @media (max-width: 40rem) {
-    [data-slot='design-root']:has([data-slot='nav-rail']):not(:has([data-slot='app-shell-main']))::after,
-    [data-slot='design-root']:has([data-slot='nav-rail']) [data-slot='app-shell-content']::after {
+    [data-slot='design-root'][data-rail='page']::after,
+    [data-slot='design-root'][data-rail='shell'] [data-slot='app-shell-content']::after {
       content: '';
       display: block;
       flex: none;
@@ -1187,20 +1188,38 @@
     }
   }
 
-  /* Two dates in one frame, next to each other. What has no room scrolls. */
+  /* Two dates in one frame, next to each other. On a phone there is often no room, and the last one stands below the first. */
   [data-slot='date-range-picker-fields'] {
     display: flex;
     flex: 1;
+    flex-wrap: wrap;
+    align-content: center;
     align-items: center;
     align-self: stretch;
+    row-gap: var(--ui-space-xs);
     min-inline-size: 0;
     overflow: auto hidden;
     scrollbar-width: none;
 
     > [data-slot='date-field-parts'] {
       flex: none;
+      align-self: center;
       overflow: visible;
     }
+  }
+
+  /* As high as a design says, or as its lines. Only the smallest is lower than its words, and there they scroll. */
+  [data-slot='field-frame']:not([data-size='xs']):has(> [data-slot='date-range-picker-fields']) {
+    min-block-size: min-content;
+
+    /* The button can be a little higher than the frame, and may not make it higher. */
+    > [data-slot='input-group-addon'] {
+      margin-block: calc(-1 * var(--ui-space-xs));
+    }
+  }
+
+  [data-slot='field-frame'][data-size='xs'] > [data-slot='date-range-picker-fields'] {
+    flex-wrap: nowrap;
   }
 
   [data-slot='date-range-picker-separator'] {
@@ -4730,9 +4749,18 @@
       column-gap: var(--ui-space-2xs);
     }
 
-    > :not([data-slot='collection-grid-item'], [data-slot='collection-grid-box']) {
+    /* Around one thing. The grid must not see it. */
+    > [data-layout] {
+      display: contents;
+    }
+
+    > [role='row'] {
       grid-column: 1 / -1;
     }
+  }
+
+  :is([data-slot='collection-grid-group'], [data-slot='collection-grid-space']) {
+    grid-column: 1 / -1;
   }
 
   [data-slot='collection-grid-item'] {
@@ -4803,6 +4831,30 @@
 
     [data-layout='icons'] > * > * > & {
       text-align: center;
+    }
+  }
+
+  /* The start on one line and the end below it, or both on one. The start is cut off where there is no room. */
+  [data-slot='collection-grid-name'] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: left;
+
+    /* A name with Latin letters goes from left to right, also in a page that does not. */
+    [data-slot='collection-grid-item']:dir(rtl) & {
+      justify-content: right;
+    }
+
+    [data-layout='icons'] > * > * > * > & {
+      justify-content: center;
+    }
+
+    > span {
+      flex: none;
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: pre;
     }
   }
 

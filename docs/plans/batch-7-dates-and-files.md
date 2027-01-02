@@ -46,7 +46,7 @@ of months and days, their order, 12 or 24 hours and the first day of the week co
 | Component | Decided |
 | --- | --- |
 | `FileButton` | A button with a real file input, that a form can also send. The same file can be chosen twice in a row |
-| `Dropzone` | Drop, paste and press give the same `onFiles`, and refused files `onReject` with the reason in words. A drag over a child does not flicker. `scope="page"` shows only while files are dragged. It always has a button |
+| `Dropzone` | Drop, paste and press give the same `onFiles`, and refused files `onReject` with the reason in words. A drag over a child does not flicker. `scope="page"` shows only while files are dragged. An area always has a button; a page shows one of its own, which opens the chooser with `inputRef` |
 | `Attachment` | Takes `StatusProps` and a progress. A name is cut in the middle and keeps its extension. Progress is said now and then, not with each percent. Retry and remove do not lose the focus |
 | `ImageField` | Value is a file or an address. Frees its object URLs. Opens `ImageCropper` in a dialog when `crop` is set |
 | `ImageCropper` | The frame is moved and sized with pointer, two fingers, keys and numbers. `onCrop` gives the rectangle in pixels of the picture, and a helper makes a `Blob`. Follows the rotation in the file |
@@ -64,7 +64,7 @@ Colours that people choose are data and no tokens: they come in through a variab
 | Component | Decided |
 | --- | --- |
 | `CollectionGrid` | Entry `./list`. Two-way keys with `useChoice` and the same choosing as `List` and `DataTable`. 10,000 things, only the visible ones in the page. A box drawn with the pointer chooses, and scrolls at the edges; Escape gives the old choice back. Typing a name goes there. A rename in place is `InlineEdit`. `masonry` is left out: no page needs it |
-| `QuickLook` | Space opens and closes it from a `CollectionGrid`, `List`, `Tree` or `DataTable`. Arrows go to the next one and the choice behind it follows. `mode="peek"` does not take the focus, `dialog` does. `renderPreview` can be late: an old preview never comes over a newer one |
+| `QuickLook` | Space opens and closes it from a `CollectionGrid`, `List`, `Tree` or `DataTable`. There Ctrl+Space and a press with Ctrl or Command choose, and Space alone does so in the cell of a box. Arrows go to the next one and the choice behind it follows. `mode="peek"` does not take the focus, `dialog` does. `renderPreview` can be late: an old preview never comes over a newer one |
 
 ## 5. Page: Files
 

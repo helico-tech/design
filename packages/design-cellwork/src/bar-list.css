@@ -100,11 +100,6 @@
         border: 0;
         background: CanvasText;
         forced-color-adjust: none;
-
-        [data-selected] > & {
-          block-size: 6px;
-          background: Highlight;
-        }
       }
     }
   }

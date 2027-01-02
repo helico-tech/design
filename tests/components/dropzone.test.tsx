@@ -1,7 +1,9 @@
 import { Button, Dropzone } from '@helico-tech/ui';
+import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { renderIn, slot } from '../support/render';
+import { pressTab, renderAgainIn, renderIn, slot } from '../support/render';
 
 describe.each(designs)('Dropzone in $id', (design) => {
   test('validates dropped, pasted and chosen files, and submits the accepted ones', async () => {
@@ -50,7 +52,67 @@ describe.each(designs)('Dropzone in $id', (design) => {
     await expect.element(group.getByRole('button')).toBeDisabled();
   });
 
-  test('shows a page target only for a file drag and always has a chooser', async () => {
+  test('shows no button for the page, and a button of the app opens the same chooser', async () => {
+    const onFiles = vi.fn();
+    const onReject = vi.fn();
+    function Page({ off = false }: { off?: boolean }): React.ReactElement {
+      const chooser = React.useRef<HTMLInputElement>(null);
+      return (
+        <main>
+          <Button onClick={() => chooser.current?.click()}>Upload</Button>
+          <Dropzone
+            scope="page"
+            accept="image/*"
+            disabled={off}
+            inputRef={chooser}
+            onFiles={onFiles}
+            onReject={onReject}
+          />
+        </main>
+      );
+    }
+    const screen = await renderAgainIn(design, <Page />);
+    expect(
+      screen
+        .getByRole('button')
+        .elements()
+        .map((one) => one.textContent),
+    ).toEqual(['Upload']);
+    expect(screen.getByRole('group').elements()).toEqual([]);
+    expect(slot('dropzone').getBoundingClientRect().height).toBe(0);
+    await pressTab();
+    await pressTab();
+    // Nobody can come to a place that they do not see.
+    expect(slot('dropzone').contains(document.activeElement)).toBe(false);
+
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const opened = vi.fn((event: Event) => event.preventDefault());
+    input.addEventListener('click', opened);
+    const good = new File(['ok'], 'harbour.png', { type: 'image/png' });
+    const choose = async (file: File): Promise<void> => {
+      await userEvent.click(screen.getByRole('button', { name: 'Upload' }));
+      // The browser says nothing when people choose the file that it still has.
+      expect(input.files).toHaveLength(0);
+      const data = new DataTransfer();
+      data.items.add(file);
+      input.files = data.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    await choose(good);
+    await choose(good);
+    expect(onFiles.mock.calls).toEqual([[[good]], [[good]]]);
+    await choose(new File(['no'], 'report.txt', { type: 'text/plain' }));
+    expect(onReject).toHaveBeenCalledTimes(1);
+    await expect
+      .element(screen.getByRole('status'))
+      .toHaveTextContent('report.txt: This kind of file is not accepted.');
+    opened.mockClear();
+    await screen.rerender(<Page off />);
+    await userEvent.click(screen.getByRole('button', { name: 'Upload' }));
+    expect(opened).not.toHaveBeenCalled();
+  });
+
+  test('shows a page target only for a file drag', async () => {
     const screen = await renderIn(
       design,
       <>
@@ -61,7 +123,6 @@ describe.each(designs)('Dropzone in $id', (design) => {
       </>,
     );
     const overlay = slot('dropzone-page');
-    await expect.element(screen.getByRole('button', { name: 'Choose files' })).toBeVisible();
     expect(overlay.hidden).toBe(true);
     const data = new DataTransfer();
     data.items.add(new File(['ok'], 'harbour.png'));

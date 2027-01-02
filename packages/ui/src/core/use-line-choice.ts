@@ -45,7 +45,8 @@ export function useLineChoice({
         if (choice.share !== 'all') choice.chooseShown();
         return true;
       }
-      if (isJump) return false;
+      // In a `QuickLook` the space bar alone opens the preview, and this still chooses.
+      if (isJump && key !== ' ') return false;
       if (hasBoxes && key === 'Escape' && (value.ids.size > 0 || value.mode === 'exclude')) {
         event.stopPropagation();
         choice.clear();

@@ -61,12 +61,12 @@
         outline-offset: -2px;
       }
 
-      [data-slot='collection-grid'][data-layout='tiles'] > & {
+      [data-layout='tiles'] > & {
         padding: 4px 4px 6px;
       }
 
       /* Only pictures. What is chosen has a frame of two colours, for pictures of every colour. */
-      [data-slot='collection-grid'][data-layout='edge'] > & {
+      [data-layout='edge'] > & {
         padding: 0;
         border-radius: 2px;
 
@@ -179,8 +179,7 @@
     }
 
     /* Older things, until the new ones are there. */
-    [data-slot='collection-grid'][data-loading]
-      > [data-slot='collection-grid-item']:not([aria-hidden], [data-selected]) {
+    [data-slot='collection-grid'][data-loading] [data-slot='collection-grid-item']:not([aria-hidden], [data-selected]) {
       opacity: 0.6;
     }
 

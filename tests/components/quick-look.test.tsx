@@ -268,6 +268,52 @@ test('the space bar on the name of a group and in a box does what it did', async
   expect(isOpen()).toBe(false);
 });
 
+const choosing = {
+  ...lists,
+  'DataTable with boxes': (
+    <DataTable
+      label="Files"
+      rows={files}
+      getRowId={getKey}
+      columns={[{ id: 'name', header: 'Name', cell: getName }]}
+      selectable
+      onRowPress={vi.fn()}
+    />
+  ),
+};
+test.each(Object.entries(choosing).filter(([kind]) => kind !== 'DataTable'))(
+  'Ctrl with the space bar or a press chooses in a %s, and opens nothing',
+  async (_, list) => {
+    await renderIn(design, <Look>{list}</Look>);
+    document.querySelector<HTMLElement>('[aria-selected]')!.focus();
+    await userEvent.keyboard('{Control>} {/Control}');
+    await settle();
+    expect(isOpen()).toBe(false);
+    expect(chosen()).toEqual([expect.stringContaining('File 0')]);
+    await userEvent.keyboard('{Control>} {/Control}');
+    expect(chosen()).toEqual([]);
+    await userEvent.click(page.getByText('File 1'), { modifiers: ['ControlOrMeta'] });
+    await userEvent.click(page.getByText('File 3'), { modifiers: ['ControlOrMeta'] });
+    expect(chosen()).toEqual([expect.stringContaining('File 1'), expect.stringContaining('File 3')]);
+    await settle();
+    expect(isOpen()).toBe(false);
+  },
+);
+
+test('the space bar chooses in the cell of the box of a table, and opens from the row', async () => {
+  await renderIn(design, <Look>{choosing['DataTable with boxes']}</Look>);
+  document.querySelector<HTMLElement>('[aria-selected]')!.focus();
+  await userEvent.keyboard('{ArrowRight} ');
+  await settle();
+  expect(isOpen()).toBe(false);
+  expect(chosen()).toEqual(['File 0']);
+  await userEvent.keyboard('{ArrowDown}{Shift>} {/Shift}');
+  expect(chosen()).toEqual(['File 0', 'File 1']);
+  await userEvent.keyboard('{ArrowLeft} ');
+  await expect.poll(preview).toBe('Preview of File 1');
+  expect(chosen()).toEqual(['File 0', 'File 1']);
+});
+
 test('is a dialog on a phone, where a panel has no room beside the list', async () => {
   await page.viewport(390, 700);
   await renderIn(
@@ -504,6 +550,45 @@ test('a field beside the buttons keeps its keys', async () => {
   await userEvent.click(page.getByRole('button', { name: 'Next' }));
   await userEvent.keyboard('{ArrowRight}');
   await expect.poll(preview).toBe('Preview of File 3');
+});
+
+test.each(Object.entries(lists))('gives the focus to the file in a %s when a link opened it', async (_, list) => {
+  // As the page Files does it: closing takes the file out of the address in the same step.
+  function FromLink(): React.ReactElement {
+    const [current, setCurrent] = React.useState<string | null>('f4');
+    return (
+      <Look
+        current={current}
+        open={current !== null}
+        onCurrentChange={setCurrent}
+        onOpenChange={(open) => !open && setCurrent(null)}
+      >
+        {list}
+      </Look>
+    );
+  }
+  await renderIn(design, <FromLink />);
+  await expect.poll(preview).toBe('Preview of File 4');
+  await expect.poll(() => document.activeElement).toBe(slot('quick-look'));
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(isOpen).toBe(false);
+  await expect.poll(focused).toBe('File 4');
+  await userEvent.keyboard('{Home}');
+  expect(focused()).toBe('File 0');
+});
+
+test('gives the focus to the list when the file of a link is not in it', async () => {
+  const shown = files.slice(5);
+  await renderIn(
+    design,
+    <Look defaultOpen defaultCurrent="f2">
+      <List label="Files" items={shown} getKey={getKey} renderItem={renderItem} />
+    </Look>,
+  );
+  await expect.poll(preview).toBe('Preview of File 2');
+  await expect.poll(() => document.activeElement).toBe(slot('quick-look'));
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(focused).toBe('File 5');
 });
 
 test('a button opens it where people are in the list, and their choice stays', async () => {

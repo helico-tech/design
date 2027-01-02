@@ -228,3 +228,26 @@ describe.each(designs)('Dialog in $id', (design) => {
     await expect.poll(() => slot('dialog-body').scrollTop).toBeGreaterThan(0);
   });
 });
+
+test('gives the focus back when the app closes it while a list in it is open', async () => {
+  function Timed(): React.ReactElement {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open</Button>
+        <Dialog title="Berth" open={open} onOpenChange={setOpen}>
+          <Select
+            aria-label="Quay"
+            items={[{ value: 'east', label: 'East' }]}
+            onOpenChange={(isOpen) => isOpen && setTimeout(() => setOpen(false), 200)}
+          />
+        </Dialog>
+      </>
+    );
+  }
+  await renderIn(designs[0]!, <Timed />);
+  await userEvent.click(page.getByRole('button', { name: 'Open' }));
+  await userEvent.click(page.getByRole('combobox', { name: 'Quay' }));
+  await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+  await expect.poll(() => document.activeElement?.textContent).toBe('Open');
+});
