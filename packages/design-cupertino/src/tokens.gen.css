@@ -71,6 +71,7 @@
     --cup-field: light-dark(#ffffff, #3c3c3c);
     --cup-field-off: light-dark(#f6f6f6, #373737);
     --cup-form-row: 36px;
+    --cup-hue-start: #ff0000;
     --cup-knob: light-dark(#ffffff, #cccccc);
     --cup-knob-off: light-dark(#f6f6f6, #656565);
     --cup-menu-row: 22px;
@@ -78,6 +79,8 @@
     --cup-menu-tint: light-dark(rgb(231 231 231 / 0.82), rgb(45 45 45 / 0.8));
     --cup-on-sidebar-selected: #ffffff;
     --cup-panel-tint: light-dark(rgb(233 233 233 / 0.8), rgb(45 45 45 / 0.78));
+    --cup-picture-dark: #000000;
+    --cup-picture-light: #ffffff;
     --cup-popover-line: light-dark(rgb(0 0 0 / 0.17), rgb(255 255 255 / 0.22));
     --cup-popover-shade: light-dark(rgb(0 0 0 / 0), rgb(0 0 0 / 0.85));
     --cup-ring: 3.5px;
