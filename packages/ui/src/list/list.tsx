@@ -6,7 +6,7 @@ import { mergeProps } from '@base-ui/react/merge-props';
 import * as React from 'react';
 import { Checkbox } from '../checkbox/checkbox';
 import { hasContent } from '../core/has-content';
-import { hasId, type IdSet, everything, nothing, withIds } from '../core/id-set';
+import { firstChosen, hasId, type IdSet, everything, nothing, withIds } from '../core/id-set';
 import { type Line, makeLines, type RowLine } from '../core/lines';
 import { numberFormatter, useLocale } from '../core/locale';
 import { MoreButton } from '../core/more-button';
@@ -19,6 +19,7 @@ import { useAskMore } from '../core/use-ask-more';
 import { useLineChoice } from '../core/use-line-choice';
 import { useLineFocus } from '../core/use-line-focus';
 import { useOwnElement } from '../core/use-own-element';
+import { useSameAnswers } from '../core/use-same-answers';
 import { useVirtualLines } from '../core/use-virtual-lines';
 import { useDesign } from '../design/provider';
 import { useResolvedTokens } from '../design/use-resolved-tokens';
@@ -106,9 +107,9 @@ const nearEnd = 10;
 export function List<Item>({
   label,
   items,
-  getKey,
+  getKey: getKeyProp,
   renderItem,
-  isDisabled,
+  isDisabled: isDisabledProp,
   groups,
   open: openProp,
   defaultOpen = everything,
@@ -137,7 +138,9 @@ export function List<Item>({
   const selectId = React.useId();
   const [root, setRoot] = useOwnElement(ref);
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange);
-  const groupOf = groups?.of;
+  const getKey = useSameAnswers(items, getKeyProp);
+  const isDisabled = useSameAnswers(items, isDisabledProp);
+  const groupOf = useSameAnswers(items, groups?.of);
   const lines = React.useMemo(
     () => makeLines<Item>({ rows: items, getKey, groupOf, open: nothing, openGroups: open }),
     [items, getKey, groupOf, open],
@@ -175,6 +178,11 @@ export function List<Item>({
     direction,
     scroller: root,
     startsAtEnd: follow,
+    startsAt: canChoose ? firstChosen(selection, lines.length, keyAt) : undefined,
+    thingAt: (index) => {
+      const line = lines[index];
+      return line?.kind === 'row' && !isDisabled?.(line.row) ? line.row : undefined;
+    },
     textAt: getText
       ? (index) => {
           const line = lines[index];

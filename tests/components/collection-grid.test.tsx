@@ -1,12 +1,12 @@
-import { Button, type DesignDefinition, DesignProvider, type IdSet } from '@helico-tech/ui';
+import { Button, type DesignDefinition, DesignProvider, type IdSet, only } from '@helico-tech/ui';
 import { CollectionGrid, type CollectionGridProps } from '@helico-tech/ui/list';
 import * as React from 'react';
-import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { designs } from '../support/designs';
-import { pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import { hydrate, pressTab, renderAgainIn, renderIn, settle, slot, slots } from '../support/render';
+import { takeConsoleMessages } from '../support/setup';
 
 interface File {
   id: string;
@@ -328,22 +328,28 @@ test('a zoom keeps what people saw first, and a field with words in it', async (
   expect((document.activeElement as HTMLInputElement).value).toBe('Words');
 });
 
-test('the browser makes the columns in the HTML of a server', async () => {
-  const errors: unknown[] = [];
+test.each(['', ' and a strict content policy'])('the browser makes the columns after a server%s', async (policy) => {
   const app = (
     <DesignProvider design={design}>
-      <Grid items={thousands} />
+      <Grid items={thousands} itemSize={80} />
     </DesignProvider>
   );
   await renderIn(design, <div data-testid="page" />);
   const place = page.getByTestId('page').element();
   place.innerHTML = renderToString(app);
   expect(slots('collection-grid-item')).toHaveLength(24);
-  expect(columnsNow()).toBe(3);
-  const root = hydrateRoot(place, app, { onRecoverableError: (error) => errors.push(error) });
-  await settle();
-  expect(errors).toEqual([]);
-  expect(slots('collection-grid-item').length).toBeGreaterThan(12);
+  if (policy) {
+    for (const element of place.querySelectorAll('[style]')) element.removeAttribute('style');
+    // The width is a style of this test.
+    slot('collection-grid').parentElement!.style.width = '440px';
+  } else expect(columnsNow()).toBe(5);
+  const root = await hydrate(place, app);
+  await expect.poll(columnsNow).toBe(5);
+  await pressTab();
+  await userEvent.keyboard('{ArrowRight}{ArrowDown}');
+  expect(focused()).toBe('File 6');
+  // React only sees that the HTML is not what it made.
+  for (const message of takeConsoleMessages()) expect(message).toContain('hydrated');
   root.unmount();
 });
 
@@ -361,4 +367,143 @@ test('a finger opens with one press, and draws no box', async () => {
   item('File 0').click();
   await expect.poll(chosen).toEqual(files(0));
   expect(onOpen).toHaveBeenCalledTimes(1);
+});
+
+const composing = (key: string): KeyboardEvent =>
+  new KeyboardEvent('keydown', { key, isComposing: true, bubbles: true, cancelable: true });
+
+test('the keys of an input method do not end a new name', async () => {
+  const onCommit = vi.fn();
+  await renderIn(design, <Grid rename={{ onCommit }} />);
+  await pressTab();
+  await userEvent.keyboard('{F2}New');
+  const field = document.activeElement!;
+  for (const key of ['Escape', 'Enter', 'ArrowDown']) field.dispatchEvent(composing(key));
+  await settle();
+  expect(document.activeElement).toBe(field);
+  expect(onCommit).not.toHaveBeenCalled();
+});
+
+test.each(['pointercancel', 'lostpointercapture', 'blur'])(
+  '%s gives the old choice back and ends the scrolling',
+  async (type) => {
+    allowScriptedPointer();
+    await renderIn(
+      design,
+      <Grid height={300} items={thousands} selectionMode="multiple" defaultSelection={only('f0')} />,
+    );
+    const grid = slot('collection-grid');
+    const { right, bottom } = grid.getBoundingClientRect();
+    const from = middle(item('File 1'));
+    await pointer('pointerdown', from.x, from.y);
+    await pointer('pointermove', right - 10, bottom + 80);
+    await expect.poll(() => grid.scrollTop).toBeGreaterThan(100);
+    if (type === 'blur') window.dispatchEvent(new Event('blur'));
+    else if (type === 'pointercancel') await pointer(type, right - 10, bottom + 80);
+    else grid.dispatchEvent(new PointerEvent(type, { pointerId: 1, bubbles: true }));
+    await settle();
+    const top = grid.scrollTop;
+    expect(document.querySelector('[data-slot="collection-grid-box"]')).toBeNull();
+    await pointer('pointermove', right - 20, bottom + 90);
+    await settle(200);
+    expect(grid.scrollTop).toBe(top);
+    await pointer('pointerup', right - 20, bottom + 90);
+    grid.scrollTop = 0;
+    await expect.poll(chosen).toEqual(files(0));
+  },
+);
+
+test('keeps a column only while people go up and down', async () => {
+  const screen = await renderAgainIn(design, <Grid itemSize={60} />);
+  expect(columnsNow()).toBe(6);
+  await pressTab();
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}');
+  expect(focused()).toBe('File 4');
+  await screen.rerender(<Grid />);
+  await expect.poll(columnsNow).toBe(3);
+  await userEvent.keyboard('{ArrowDown}');
+  expect(focused()).toBe('File 7');
+  // Down the last column to the short row, and back to it with a press or with letters.
+  await userEvent.keyboard('{Home}{ArrowRight}{ArrowRight}{ArrowDown}{ArrowDown}{ArrowDown}');
+  expect(focused()).toBe('File 9');
+  await userEvent.click(item('File 0'));
+  await userEvent.click(item('File 9'));
+  await userEvent.keyboard('{ArrowUp}');
+  expect(focused()).toBe('File 6');
+});
+
+test('a new name ends when its file goes away, and is not saved', async () => {
+  const onCommit = vi.fn();
+  const onRenamingChange = vi.fn();
+  const grid = (items: File[]): React.ReactElement => (
+    <Grid items={items} rename={{ onCommit }} onRenamingChange={onRenamingChange} />
+  );
+  const screen = await renderAgainIn(design, grid(ten));
+  await userEvent.click(item('File 2'));
+  await userEvent.keyboard('{F2}Draft');
+  await screen.rerender(grid(ten.filter(({ id }) => id !== 'f2')));
+  await expect.poll(focused).toBe('File 3');
+  await screen.rerender(grid(ten));
+  await settle();
+  expect(focused()).toBe('File 3');
+  expect(document.querySelector('input')).toBeNull();
+  expect(onCommit).not.toHaveBeenCalled();
+  expect(onRenamingChange.mock.calls).toEqual([['f2'], [null]]);
+});
+
+test('a new name waits for a file that still has to come', async () => {
+  const grid = (items: File[]): React.ReactElement => (
+    <Grid items={items} rename={{ onCommit: () => {} }} renaming="f9" />
+  );
+  const screen = await renderAgainIn(design, grid(ten.slice(0, 9)));
+  await screen.rerender(grid(ten));
+  await expect.poll(() => document.querySelector('input')?.value).toBe('File 9');
+});
+
+test('the keys start at the first chosen file, also when it is not in the page yet', async () => {
+  await renderIn(
+    design,
+    <Grid height={300} items={thousands} selectionMode="multiple" defaultSelection={only('f6000', 'f7000')} />,
+  );
+  await pressTab();
+  expect(focused()).toBe('File 6000');
+  await expect
+    .poll(() => {
+      const { top, bottom } = slot('collection-grid').getBoundingClientRect();
+      const own = item('File 6000').getBoundingClientRect();
+      return own.top >= top - 1 && own.bottom <= bottom + 1;
+    })
+    .toBe(true);
+});
+
+test('says the group where people come in it', async () => {
+  const of = ({ id }: File): string => (Number(id.slice(1)) < 3 ? 'First' : 'Second');
+  await renderIn(design, <Grid height={300} items={thousands} groups={{ of }} />);
+  await pressTab();
+  await userEvent.keyboard('{ArrowRight}{ArrowDown}');
+  expect(focused()).toBe('File 4');
+  await expect.element(page.elementLocator(document.activeElement!)).toHaveAccessibleDescription('Second');
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(page.elementLocator(document.activeElement!)).not.toHaveAccessibleDescription();
+  // The name of the group is far above it.
+  await userEvent.keyboard('{Home}{End}');
+  await expect.poll(focused).toBe('File 9999');
+  await expect.element(page.elementLocator(document.activeElement!)).toHaveAccessibleDescription('Second');
+});
+
+test('another key for the same files counts from then on', async () => {
+  const onSelectionChange = vi.fn<(selection: IdSet) => void>();
+  const grid = (start: string, off: string): React.ReactElement => (
+    <Grid
+      getKey={({ id }) => `${start}${id}`}
+      isDisabled={({ id }) => id === off}
+      selectionMode="multiple"
+      onSelectionChange={onSelectionChange}
+    />
+  );
+  const screen = await renderAgainIn(design, grid('a', 'f1'));
+  await screen.rerender(grid('b', 'f2'));
+  await userEvent.click(item('File 1'));
+  await userEvent.click(item('File 2'), { force: true });
+  expect(onSelectionChange.mock.calls).toEqual([[only('bf1')]]);
 });

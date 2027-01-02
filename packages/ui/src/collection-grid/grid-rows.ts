@@ -9,8 +9,8 @@ export interface GridThing<Item> {
   column: number;
   /** Among all things and the names of the groups, from 0. */
   line: number;
-  /** For the first one of a group: its own place among all things, which is the name of that group for the page. */
-  group: number | undefined;
+  /** The group it is in: the place of its first thing among all of them, which is its name for the page, and its row. */
+  group: { start: number; row: number; name: string } | undefined;
 }
 
 export type GridRow<Item> =
@@ -25,10 +25,13 @@ export function gridRows<Item>(
 ): { rows: GridRow<Item>[]; things: GridThing<Item>[]; lineCount: number } {
   const rows: GridRow<Item>[] = [];
   const things: GridThing<Item>[] = [];
+  let group: GridThing<Item>['group'];
   for (const [line, one] of lines.entries()) {
     const index = things.length;
-    if (one.kind === 'group')
+    if (one.kind === 'group') {
+      group = { start: index, row: rows.length, name: one.group };
       rows.push({ kind: 'group', key: one.key, group: one.group, items: one.rows, line, start: index });
+    }
     if (one.kind !== 'row') continue;
     const last = rows.at(-1);
     const isNew = last?.kind !== 'items' || last.end - last.start === columns;
@@ -40,7 +43,7 @@ export function gridRows<Item>(
       row: rows.length - 1,
       column: isNew ? 0 : index - last.start,
       line,
-      group: last?.kind === 'group' ? index : undefined,
+      group,
     });
   }
   return { rows, things, lineCount: lines.length };
@@ -58,6 +61,7 @@ export function itemAfterKey({
   things,
   direction,
   column: wanted,
+  accepts = () => true,
 }: {
   key: string;
   index: number;
@@ -67,6 +71,8 @@ export function itemAfterKey({
   things: readonly GridThing<unknown>[];
   direction: 'ltr' | 'rtl';
   column: number | undefined;
+  /** Up and Down go on in the same column over the others, for what is not about all things. */
+  accepts?: ((index: number) => boolean) | undefined;
 }): { index: number; column: number } | undefined {
   const thing = things[index];
   if (!thing) return undefined;
@@ -82,12 +88,14 @@ export function itemAfterKey({
   const column = wanted ?? thing.column;
   const way = Math.sign(by);
   let left = Math.abs(by);
-  let found: Extract<GridRow<unknown>, { kind: 'items' }> | undefined;
+  let found = index;
   for (let row = thing.row + way; left > 0 && rows[row]; row += way) {
     const one = rows[row];
     if (one?.kind !== 'items') continue;
-    found = one;
+    const next = Math.min(one.start + column, one.end - 1);
+    if (!accepts(next)) continue;
+    found = next;
     left -= 1;
   }
-  return { index: found ? Math.min(found.start + column, found.end - 1) : index, column };
+  return { index: found, column };
 }

@@ -138,34 +138,49 @@ export function useBoxChoice(options: BoxChoiceOptions): {
       setDrawing(true);
       frame = requestAnimationFrame(step);
     };
+    /** Nothing was chosen. It waits until people let go, and then that is no press either. */
+    const giveUp = (): void => {
+      window.removeEventListener('pointermove', onMove);
+      if (!drawing) return;
+      drawing = false;
+      giveBack(press.before);
+      cancelAnimationFrame(frame);
+      setDrawing(false);
+    };
     const onUp = (event: PointerEvent): void => {
       if (event.pointerId !== press.pointerId) return;
       if (drawing) {
         draw(press);
         end(press);
+        drawing = false;
       }
       stop();
+    };
+    const onCancel = (event: PointerEvent): void => {
+      if (event.pointerId !== press.pointerId) return;
+      giveUp();
+      // After a cancel nothing else comes. After a lost capture, people can still let go.
+      if (event.type === 'pointercancel') stop();
     };
     const onKey = (event: KeyboardEvent): void => {
       if (!drawing || event.key !== 'Escape') return;
       event.preventDefault();
       event.stopPropagation();
-      giveBack(press.before);
-      // Until people let go, and then that is no press either.
-      drawing = false;
-      cancelAnimationFrame(frame);
-      setDrawing(false);
-      window.removeEventListener('pointermove', onMove);
+      giveUp();
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('lostpointercapture', onCancel);
+    window.addEventListener('blur', giveUp);
     window.addEventListener('keydown', onKey, true);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('lostpointercapture', onCancel);
+      window.removeEventListener('blur', giveUp);
       window.removeEventListener('keydown', onKey, true);
     };
   }, [press, root]);
@@ -176,6 +191,7 @@ export function useBoxChoice(options: BoxChoiceOptions): {
     handlers: {
       onPointerDown: (event) => {
         const { target, clientX: x, clientY: y } = event;
+        wasDrawing.current = false;
         if (!enabled || !root || !event.isPrimary || event.button !== 0 || event.pointerType === 'touch') return;
         if (!(target instanceof Element) || !root.contains(target) || target.closest(controls)) return;
         // The bar at the side belongs to the element too.
@@ -183,7 +199,6 @@ export function useBoxChoice(options: BoxChoiceOptions): {
         if (across < 0 || across >= root.clientWidth) return;
         pointer.current = { x, y };
         hits.current = [];
-        wasDrawing.current = false;
         setPress({
           pointerId: event.pointerId,
           x,
@@ -194,7 +209,8 @@ export function useBoxChoice(options: BoxChoiceOptions): {
         });
       },
       onClickCapture: (event) => {
-        if (!wasDrawing.current) return;
+        // 0 is a press with the keys. People can have let go where nobody heard it.
+        if (!wasDrawing.current || event.detail === 0) return;
         wasDrawing.current = false;
         event.preventDefault();
         event.stopPropagation();

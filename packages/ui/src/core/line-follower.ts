@@ -2,20 +2,27 @@ import * as React from 'react';
 
 /** `next` and `previous` are in the order in which people read. The arrows are those of the list, so in a grid they go a row. */
 export type LineStep = 'ArrowDown' | 'ArrowUp' | 'next' | 'previous';
-type Accepts = (key: string) => boolean;
+/** Whether the thing in a line can be shown. */
+type Accepts = (thing: unknown) => boolean;
 
 /** What `useLineFocus` lets others do with its lines. The same object as long as the list is there. */
 export interface FollowedLines {
   /** Of the line where the keys are. */
   key: () => string | undefined;
-  element: () => HTMLElement | undefined;
-  /** From the line with this key, over lines that are not accepted, such as the name of a group. */
-  canGo: (step: LineStep, from: string, accepts: Accepts) => boolean;
+  /** What the app gave the list for the line with this key. `undefined` when people cannot open it, or when it is not there. */
+  thing: (key: string) => unknown;
+  /** The line where the keys are, and the list itself when there is none. */
+  element: () => HTMLElement | null;
   /**
-   * As if people pressed the key in the list, so the choice goes along. The focus stays where it is. Gives the key of the line
-   * that it went to.
+   * The key of the line that a step goes to, over those that are not accepted, such as the name of a group. `undefined` at the
+   * end. It changes nothing.
    */
-  go: (step: LineStep, from: string, accepts: Accepts) => string | undefined;
+  beside: (step: LineStep, from: string, accepts: Accepts) => string | undefined;
+  /**
+   * The keys go on from that line, and it comes in sight. The focus stays where it is. With `chooses` the choice goes along as
+   * it does for the keys of the list.
+   */
+  goTo: (key: string, chooses: boolean) => void;
 }
 
 /** What shows more about the line where the keys are, such as `QuickLook`. */
@@ -29,5 +36,5 @@ export interface LineFollower {
   onKey: (event: React.KeyboardEvent, lines: FollowedLines) => boolean;
 }
 
-/** Around the lists that it follows: each of them with `useLineFocus`, so they need nothing of their own for it. */
+/** Around the lists that it follows. They say with `thingAt` of `useLineFocus` what is in their lines. */
 export const LineFollowerContext = React.createContext<LineFollower | null>(null);

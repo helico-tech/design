@@ -6,7 +6,7 @@ import { mergeProps } from '@base-ui/react/merge-props';
 import * as React from 'react';
 import { Checkbox } from '../checkbox/checkbox';
 import { hasContent } from '../core/has-content';
-import { type IdSet, nothing } from '../core/id-set';
+import { firstChosen, type IdSet, nothing } from '../core/id-set';
 import { makeLines } from '../core/lines';
 import { MoreButton } from '../core/more-button';
 import { isPressOn } from '../core/pressed-line';
@@ -18,6 +18,7 @@ import { useElementWidth } from '../core/use-element-width';
 import { useLineChoice } from '../core/use-line-choice';
 import { useLineFocus } from '../core/use-line-focus';
 import { useOwnElement } from '../core/use-own-element';
+import { useSameAnswers } from '../core/use-same-answers';
 import { useVirtualLines } from '../core/use-virtual-lines';
 import { useDesign } from '../design/provider';
 import { EmptyState } from '../empty-state/empty-state';
@@ -110,10 +111,10 @@ const itemSlot = '[data-slot="collection-grid-item"]';
 export function CollectionGrid<Item>({
   label,
   items,
-  getKey,
+  getKey: getKeyProp,
   getName,
   renderItem,
-  isDisabled,
+  isDisabled: isDisabledProp,
   groups,
   layout = 'icons',
   itemSize = 120,
@@ -142,7 +143,9 @@ export function CollectionGrid<Item>({
   const [root, setRoot] = useOwnElement(ref);
   const width = useElementWidth(root);
   const [columns, setColumns] = React.useState(1);
-  const groupOf = groups?.of;
+  const getKey = useSameAnswers(items, getKeyProp);
+  const isDisabled = useSameAnswers(items, isDisabledProp);
+  const groupOf = useSameAnswers(items, groups?.of);
   const { rows, things, lineCount } = React.useMemo(
     () => gridRows(makeLines<Item>({ rows: items, getKey, groupOf, open: nothing }), columns),
     [items, getKey, groupOf, columns],
@@ -176,7 +179,9 @@ export function CollectionGrid<Item>({
   };
 
   /** Up and Down go on in the same column after a row that is too short for it. */
-  const wish = React.useRef({ index: -1, column: 0 });
+  const [wish, setWish] = React.useState<{ key: string; column: number; shape: string } | null>(null);
+  /** The same thing at another place is another start. */
+  const shapeAt = (index: number): string => `${columns} ${things[index]?.column}`;
   const { place, moveTo, register, handlers } = useLineFocus({
     count: things.length,
     keyAt,
@@ -186,10 +191,12 @@ export function CollectionGrid<Item>({
       const thing = things[index];
       return thing && getName(thing.item);
     },
-    after: (key, index, page) => {
-      const column = wish.current.index === index ? wish.current.column : undefined;
-      const next = itemAfterKey({ key, index, page, rows, things, direction, column });
-      if (next) wish.current = next;
+    startsAt: canChoose ? firstChosen(selection, things.length, keyAt) : undefined,
+    thingAt: (index) => (isOffAt(index) ? undefined : things[index]?.item),
+    after: (key, index, page, accepts) => {
+      const column = wish?.key === keyAt(index) && wish.shape === shapeAt(index) ? wish.column : undefined;
+      const next = itemAfterKey({ key, index, page, rows, things, direction, column, accepts });
+      if (next) setWish({ key: keyAt(next.index), column: next.column, shape: shapeAt(next.index) });
       return next?.index;
     },
     onKey: (event, { index }) => {
@@ -204,10 +211,29 @@ export function CollectionGrid<Item>({
       open(index);
       return true;
     },
-    onMove: (index, { extend }) => choosing.onMove(index, extend, place.index),
+    onMove: (index, { extend }) => {
+      // Letters, or a preview that went on.
+      setWish((before) => (before?.key === keyAt(index) ? before : null));
+      choosing.onMove(index, extend, place.index);
+    },
   });
+  const active = things[place.index];
+  /** People who hear the page know the group where they come in it, and not again at each thing in it. */
+  const [entry, setEntry] = React.useState<{ key?: string; group?: string | undefined; isNew: boolean }>({
+    isNew: true,
+  });
+  if (active && active.key !== entry.key)
+    setEntry({ key: active.key, group: active.group?.name, isNew: active.group?.name !== entry.group });
 
   const renamed = renaming === null ? -1 : things.findIndex(({ key }) => key === renaming);
+  const canRename = renamed !== -1 && !isOffAt(renamed);
+  /** What had the field. A key that still has to come is not one that went away. */
+  const lastRenamed = React.useRef<string | null>(null);
+  const endRenaming = React.useEffectEvent(() => setRenaming(null));
+  React.useEffect(() => {
+    if (renaming !== null && !canRename && lastRenamed.current === renaming) endRenaming();
+    lastRenamed.current = canRename ? renaming : null;
+  }, [renaming, canRename]);
   const mediaHeight = { icons: itemSize * 0.6, tiles: itemSize * 0.75, edge: itemSize }[layout];
   const { parts, measure, isVirtual, extentOf, showFirst } = useVirtualLines({
     count: rows.length,
@@ -215,7 +241,8 @@ export function CollectionGrid<Item>({
     scroller: root,
     estimate: Math.round(mediaHeight) + (layout === 'edge' ? 0 : wordsHeight),
     includeMargins: true,
-    keep: [things[place.index]?.row ?? 0, things[renamed]?.row ?? -1],
+    // The name of the group is what people hear of it.
+    keep: [active?.row ?? 0, active?.group?.row ?? -1, things[renamed]?.row ?? -1],
     minimum: 12,
   });
   const shownRows = parts.flatMap((part) => (part.kind === 'lines' ? part.indexes : []));
@@ -306,6 +333,7 @@ export function CollectionGrid<Item>({
     onPointerDown: ({ pointerType }) => setTouch(pointerType === 'touch'),
     onMouseDown: (event) => {
       if (!(event.target instanceof Element) || !root?.contains(event.target)) return;
+      setWish(null);
       if (event.target.closest(`${itemSlot}, button`)) return;
       // The keys would stop here. What people see stays where it is.
       event.preventDefault();
@@ -335,8 +363,11 @@ export function CollectionGrid<Item>({
         measure={measure}
         name={name}
         content={renderItem(item)}
-        // Once for each group: then people who hear the page know that they came in another one.
-        groupId={group === undefined ? undefined : `${groupId}-${group}`}
+        groupId={
+          group && (group.start === index || (place.index === index && entry.isNew))
+            ? `${groupId}-${group.start}`
+            : undefined
+        }
         selectId={selectId}
         disabled={isOff}
         isChosen={canChoose ? isInChoice(selection, key, isOff) : undefined}
@@ -507,7 +538,7 @@ function GridItem({
   measure: (element: HTMLElement | null) => void;
   name: string;
   content: CollectionGridItemContent;
-  /** Of the group that starts with it. */
+  /** Of the group that starts with it, or where people came in with it. */
   groupId: string | undefined;
   /** Of the word "Select", which is in the page once. */
   selectId: string;

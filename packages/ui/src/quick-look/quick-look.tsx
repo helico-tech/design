@@ -18,10 +18,15 @@ import type { quickLookSpec } from './quick-look.spec';
 export interface QuickLookProps<Item, Data = undefined> {
   /**
    * The `CollectionGrid`, `List`, `Tree` or `DataTable` with the things. The space bar opens and closes the preview of the one
-   * with the focus, the arrow keys go on in its order, and the choice goes along. Without it they go through `items`.
+   * with the focus, and the arrow keys go on in its order. What the list says is off does not open. The choice goes along, but
+   * not in a list with `boxes` or `selectable`: people collected those for something else. Without a list the keys go through
+   * `items`.
    */
   children?: React.ReactNode;
-  /** All that has a preview, for a `Tree` also what is in its branches. Give the same array while nothing changes. */
+  /**
+   * All that has a preview, for a `Tree` also what is in its branches. The same objects as in the list: that is how it knows
+   * which list is about them. Give the same array while nothing changes.
+   */
   items: readonly Item[];
   /** The same as in the list. */
   getKey: (item: Item) => string;
@@ -34,6 +39,8 @@ export interface QuickLookProps<Item, Data = undefined> {
    * an answer that comes after that is not shown.
    */
   loadPreview?: (item: Item, signal: AbortSignal) => Promise<Data>;
+  /** For things that can change under the same key, such as the number of a revision. Another one is loaded again. */
+  getVersion?: (item: Item) => number | string;
   /** Buttons for the thing, such as "Download". */
   actions?: (item: Item) => React.ReactNode;
   /**
@@ -44,7 +51,7 @@ export interface QuickLookProps<Item, Data = undefined> {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** The key of the thing that it shows. */
+  /** The key of the thing that it shows. One that is not in `items` yet, as from an address, opens when it is there. */
   current?: string | null;
   defaultCurrent?: string | null;
   onCurrentChange?: (key: string | null) => void;
@@ -64,6 +71,7 @@ export function QuickLook<Item, Data = undefined>({
   getName,
   renderPreview,
   loadPreview,
+  getVersion,
   actions,
   mode = 'dialog',
   open: openProp,
@@ -80,57 +88,76 @@ export function QuickLook<Item, Data = undefined>({
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange);
   const [current, setCurrent] = useControlled<string | null>(currentProp, defaultCurrent, onCurrentChange);
   const places = React.useMemo(() => new Map(items.map((item, index) => [getKey(item), index])), [items, getKey]);
+  const known = React.useMemo(() => new Set<unknown>(items), [items]);
+  const has = (thing: unknown): boolean => known.has(thing);
   const place = current === null ? undefined : places.get(current);
   const item = place === undefined ? undefined : items[place];
   /** Stays there while it closes, and until another one comes in the place of one that is gone. */
   const [held, setHeld] = React.useState<{ key: string; item: Item } | null>(null);
-  if (current !== null && item !== undefined && (held?.item !== item || held.key !== current))
-    setHeld({ key: current, item });
-  const shown = item === undefined || current === null ? held : { key: current, item };
+  const found = item === undefined || current === null ? null : { key: current, item };
+  if (found && (held === null || held.item !== found.item || held.key !== found.key)) setHeld(found);
+  const shown = found ?? held;
+  const isGone = found === null && current !== null && held?.key === current;
 
-  const has = (key: string): boolean => places.has(key);
   const show = (key: string): void => {
     if (key !== current) setCurrent(key);
   };
 
   /** The lists in it. The first is the one that people used last. */
   const lists = React.useRef<FollowedLines[]>([]);
-  /** People are going through the list. Until then what the app opened stays. */
+  /** Where each list was. So it is asked once for each move, also when the app does not want it. */
+  const told = React.useRef(new WeakMap<FollowedLines, string>());
+  /** People went through a list. Until then what the app opened stays. */
   const isFollowing = React.useRef(false);
-  const list = (): FollowedLines | undefined => lists.current.find((one) => has(one.key() ?? ''));
+  /** The buttons in a panel went on, and then no list says the name. */
+  const [isFromPanel, setFromPanel] = React.useState(false);
+  const keyIn = (lines: FollowedLines | undefined): string | undefined => {
+    const key = lines?.key();
+    return key !== undefined && has(lines?.thing(key)) ? key : undefined;
+  };
+  const listWith = (key: string): FollowedLines | undefined => lists.current.find((one) => has(one.thing(key)));
   const besideOf = (step: LineStep): string | undefined => {
+    if (current === null) return undefined;
+    const lines = listWith(current);
+    if (lines) return lines.beside(step, current, has);
     const one = place === undefined ? undefined : items[place + (step === 'next' || step === 'ArrowDown' ? 1 : -1)];
     return one === undefined ? undefined : getKey(one);
   };
   const go = (step: LineStep): void => {
-    if (current === null) return;
-    const lines = list();
-    isFollowing.current = true;
-    const next = lines ? lines.go(step, current, has) : besideOf(step);
-    if (next !== undefined) show(next);
+    const next = besideOf(step);
+    if (next === undefined) return;
+    setFromPanel(true);
+    show(next);
   };
   /** Only the list knows what is beside it. */
-  const [ends, setEnds] = React.useState({ previous: false, next: false });
+  const [ends, setEnds] = React.useState<{ previous?: string | undefined; next?: string | undefined }>({});
   const lookBeside = (): void => {
-    if (current === null) return;
-    const lines = list();
-    const canGo = (step: LineStep): boolean => lines?.canGo(step, current, has) ?? besideOf(step) !== undefined;
-    const next = { previous: canGo('previous'), next: canGo('next') };
+    const next = { previous: besideOf('previous'), next: besideOf('next') };
     if (next.previous !== ends.previous || next.next !== ends.next) setEnds(next);
+  };
+  /** People went to a line of the list. */
+  const followTo = (lines: FollowedLines, key: string): void => {
+    if (told.current.get(lines) === key) return;
+    told.current.set(lines, key);
+    if (!open || !has(lines.thing(key))) return;
+    setFromPanel(false);
+    show(key);
   };
 
   const now: Omit<LineFollower, 'connect'> = {
     onFocus: (lines, key) => {
+      if (!has(lines.thing(key))) return;
       lists.current = [lines, ...lists.current.filter((one) => one !== lines)];
-      if (!has(key)) return;
       isFollowing.current = true;
-      if (open) show(key);
+      followTo(lines, key);
     },
     onPlace: (lines) => {
       const key = lines.key();
-      if (!open || lines !== list() || key === undefined) return;
-      if (isFollowing.current) show(key);
-      lookBeside();
+      if (!open || key === undefined) return;
+      // Not when the list changed by itself, and not when the one that it shows is gone: that is no move of people.
+      if (lines.element()?.contains(document.activeElement) && place !== undefined) followTo(lines, key);
+      else told.current.set(lines, key);
+      if (place !== undefined) lookBeside();
     },
     onKey: (event, lines) => {
       const { key } = event;
@@ -141,8 +168,8 @@ export function QuickLook<Item, Data = undefined>({
         setOpen(false);
         return true;
       }
-      const its = lines.key();
-      if (key !== ' ' || its === undefined || !has(its)) return false;
+      const its = key === ' ' ? keyIn(lines) : undefined;
+      if (its === undefined) return false;
       // Who holds the key does not want to see it come and go.
       if (event.repeat) return true;
       if (!open) show(its);
@@ -166,39 +193,67 @@ export function QuickLook<Item, Data = undefined>({
     onKey: (...given) => latest.current.onKey(...given),
   }));
 
-  /** The line that had the focus can be gone when it closes, so the focus goes to the one where the list is then. */
-  const wasInList = React.useRef(false);
+  /** The line that had the focus can be gone when it closes, so the focus goes to where the list is then. */
+  const opener = React.useRef<FollowedLines | undefined>(undefined);
   const [line] = React.useState<React.RefObject<HTMLElement | null>>(() => ({
     get current() {
-      return wasInList.current ? (lists.current[0]?.element() ?? null) : null;
+      return opener.current?.element() ?? null;
     },
   }));
-  const begin = React.useEffectEvent(() => {
-    wasInList.current = lists.current[0]?.element()?.contains(document.activeElement) ?? false;
-    const key = list()?.key();
-    // People went on in the list after it was closed.
-    if (currentProp === undefined && isFollowing.current && key !== undefined) show(key);
+  /** What it has shown since it opened. Only when that changes does the choice go along: the app can refuse a move. */
+  const before = React.useRef<string | null>(null);
+  const wasOpen = React.useRef(false);
+  const takeListAlong = React.useEffectEvent(() => {
+    const isNew = open && !wasOpen.current;
+    wasOpen.current = open;
+    if (!open) before.current = null;
+    if (isNew) {
+      opener.current = lists.current.find((one) => one.element()?.contains(document.activeElement));
+      const key = keyIn(lists.current[0]);
+      // People went on in the list after it was closed.
+      if (currentProp === undefined && isFollowing.current && key !== undefined && key !== current) {
+        show(key);
+        return;
+      }
+    }
+    if (!open || !found) return;
+    const isMove = before.current !== null && before.current !== found.key;
+    before.current = found.key;
+    const lines = listWith(found.key);
+    if (!lines) return;
+    told.current.set(lines, found.key);
+    // The keys of people in the list did all of it already.
+    if (lines.key() === found.key && (!isMove || lines.element()?.contains(document.activeElement))) return;
+    lines.goTo(found.key, isMove);
   });
-  React.useLayoutEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- Only the list knows where it is now.
-    if (open) begin();
-  }, [open]);
+  const foundKey = found?.key;
+  React.useLayoutEffect(() => takeListAlong(), [open, foundKey]);
 
   const lastPlace = React.useRef(0);
+  /** It asks once for another one. */
+  const hasAsked = React.useRef(false);
   const keepUp = React.useEffectEvent(() => {
-    if (!open || items.length === 0) {
-      // The last one is gone, and it was not that they still had to come.
-      if (open && held) setOpen(false);
-      return;
-    }
-    if (place !== undefined) {
+    if (!open || place !== undefined) {
+      hasAsked.current = false;
+      if (place === undefined) return;
       lastPlace.current = place;
-      lookBeside();
+      if (open) lookBeside();
       return;
     }
-    const next = list()?.key() ?? getKey(items[Math.min(lastPlace.current, items.length - 1)]!);
-    isFollowing.current = true;
-    show(next);
+    // One that was never there can still come.
+    if (hasAsked.current || (current !== null && !isGone)) return;
+    const last = items[Math.min(lastPlace.current, items.length - 1)];
+    if (last === undefined) {
+      // The last one is gone.
+      if (isGone) {
+        hasAsked.current = true;
+        setOpen(false);
+      }
+      return;
+    }
+    hasAsked.current = true;
+    const beside = [ends.next, ends.previous].find((key) => key !== undefined && places.has(key));
+    show((isGone ? beside : keyIn(lists.current[0])) ?? getKey(last));
   });
   // oxlint-disable-next-line react/set-state-in-effect -- Only the lists know what is beside it, and where they are now.
   React.useEffect(() => keepUp());
@@ -212,16 +267,17 @@ export function QuickLook<Item, Data = undefined>({
   const close = (): void => {
     // The focus can be in the panel, and would go to the start of the page.
     if (isPeek && content?.closest('[role="dialog"]')?.contains(document.activeElement))
-      lists.current[0]?.element()?.focus({ preventScroll: true });
+      (opener.current ?? (current === null ? undefined : listWith(current)))?.element()?.focus({ preventScroll: true });
     setOpen(false);
   };
   const onKey = React.useEffectEvent((event: KeyboardEvent): void => {
     const { key, target } = event;
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
     if (!(target instanceof HTMLElement)) return;
-    const preview = content?.querySelector('[data-slot="quick-look-preview"]');
-    // What is in the preview has keys of its own, such as a film or the tabs of a sheet.
-    if (preview !== target && preview?.contains(target)) return;
+    // What is in the preview and beside the buttons has keys of its own, such as a film, a field or a group of buttons.
+    const part = target.parentElement?.closest('[data-slot="quick-look-preview"], [data-slot="quick-look-actions"]');
+    if (part && content?.contains(part)) return;
     if (key === ' ') {
       if (target.closest(controls)) return;
       event.preventDefault();
@@ -258,7 +314,8 @@ export function QuickLook<Item, Data = undefined>({
       <ScrollPart slot="quick-look-preview">
         {shown ? (
           <Preview
-            key={shown.key}
+            // Another version is another preview: nothing of the old one stays.
+            key={JSON.stringify([shown.key, getVersion?.(shown.item)])}
             item={shown.item}
             load={loadPreview}
             render={renderPreview}
@@ -270,24 +327,24 @@ export function QuickLook<Item, Data = undefined>({
         <IconButton
           label={strings.previousItem}
           icon={<Icon name="back" />}
-          disabled={!ends.previous}
+          disabled={ends.previous === undefined}
           onClick={() => go('previous')}
         />
         <IconButton
           label={strings.nextItem}
           icon={<Icon name="forward" />}
-          disabled={!ends.next}
+          disabled={ends.next === undefined}
           onClick={() => go('next')}
         />
         {hasContent(its) ? <div data-slot="quick-look-actions">{its}</div> : null}
       </div>
-      {/* A dialog says its title only when it opens. Beside a list the list says it. */}
-      {isPeek ? null : <output data-visually-hidden="">{name}</output>}
+      {/* A dialog says its title only when it opens. Beside a list the list says it, when the focus is there. */}
+      <output data-visually-hidden="">{isPeek && !isFromPanel ? null : name}</output>
     </div>
   );
   const shared = {
     title: name,
-    open: open && shown !== null,
+    open: open && (found !== null || isGone),
     onOpenChange: (next: boolean) => (next ? setOpen(true) : close()),
   };
   return (

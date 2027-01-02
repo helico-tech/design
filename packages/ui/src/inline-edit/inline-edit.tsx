@@ -2,6 +2,7 @@
 
 import { Field as BaseField } from '@base-ui/react/field';
 import * as React from 'react';
+import { isForInputMethod } from '../core/keys';
 import { type ControlSize, useControlSize } from '../core/control-size';
 import { useDisabled } from '../core/disabled-context';
 import { fill } from '../core/locale';
@@ -269,7 +270,7 @@ function Editor({
       if (currentTarget !== document.activeElement) void save();
     },
     onKeyDown: (event: React.KeyboardEvent) => {
-      if (event.nativeEvent.isComposing) return;
+      if (isForInputMethod(event)) return;
       if (event.key === 'Escape') {
         // Nobody can take back what is on its way. And a dialog around it stays open.
         event.preventDefault();
