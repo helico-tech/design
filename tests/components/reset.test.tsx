@@ -14,6 +14,15 @@ import {
   TextArea,
   TextField,
 } from '@helico-tech/ui';
+import {
+  Calendar,
+  DateField,
+  DatePicker,
+  DateRangePicker,
+  RecurrenceEditor,
+  SlotPicker,
+  TimeField,
+} from '@helico-tech/ui/date';
 import { Listbox } from '@helico-tech/ui/list';
 import * as React from 'react';
 import { describe, expect, test, vi } from 'vitest';
@@ -25,6 +34,8 @@ const ports = [
   { value: 'veldhaven', label: 'Veldhaven' },
   { value: 'sundholm', label: 'Sundholm' },
 ];
+const now = '2026-03-29T09:41';
+const slots = [{ start: '2026-03-30T10:00' }, { start: '2026-03-31T10:00' }];
 
 interface Case {
   name: string;
@@ -184,6 +195,85 @@ const controls: Case[] = [
     value: ['sundholm'],
     start: ['veldhaven'],
     sends: [['sundholm'], ['veldhaven']],
+  },
+  {
+    name: 'Calendar',
+    draw: ({ value, tell, start }) => (
+      <Calendar aria-label="A" name="a" now={now} value={value} onValueChange={tell} defaultValue={start} />
+    ),
+    value: '2026-03-30',
+    start: '2026-04-02',
+    sends: [['2026-03-30'], ['2026-04-02']],
+  },
+  {
+    name: 'DateField',
+    draw: ({ value, tell, start }) => (
+      <DateField aria-label="A" name="a" now={now} value={value} onValueChange={tell} defaultValue={start} />
+    ),
+    value: '2026-03-30',
+    start: '2026-04-02',
+    sends: [['2026-03-30'], ['2026-04-02']],
+  },
+  {
+    name: 'DatePicker',
+    draw: ({ value, tell, start }) => (
+      <DatePicker aria-label="A" name="a" now={now} value={value} onValueChange={tell} defaultValue={start} />
+    ),
+    value: '2026-03-30',
+    start: '2026-04-02',
+    sends: [['2026-03-30'], ['2026-04-02']],
+  },
+  {
+    name: 'TimeField',
+    draw: ({ value, tell, start }) => (
+      <TimeField aria-label="A" name="a" now={now} value={value} onValueChange={tell} defaultValue={start} />
+    ),
+    value: '09:41',
+    start: '10:30',
+    sends: [['09:41'], ['10:30']],
+  },
+  {
+    name: 'DateRangePicker',
+    draw: ({ value, tell, start }) => (
+      <DateRangePicker aria-label="A" name="a" now={now} value={value} onValueChange={tell} defaultValue={start} />
+    ),
+    value: { from: '2026-03-30', to: '2026-04-02' },
+    start: { from: '2026-04-06', to: '2026-04-07' },
+    sends: [['2026-03-30/2026-04-02'], ['2026-04-06/2026-04-07']],
+  },
+  {
+    name: 'SlotPicker',
+    draw: ({ value, tell, start }) => (
+      <SlotPicker
+        aria-label="A"
+        name="a"
+        now={now}
+        slots={slots}
+        value={value}
+        onValueChange={tell}
+        defaultValue={start}
+      />
+    ),
+    value: '2026-03-30T10:00',
+    start: '2026-03-31T10:00',
+    sends: [['2026-03-30T10:00'], ['2026-03-31T10:00']],
+  },
+  {
+    name: 'RecurrenceEditor',
+    draw: ({ value, tell, start }) => (
+      <RecurrenceEditor
+        aria-label="A"
+        name="a"
+        now={now}
+        start="2026-03-31"
+        value={value}
+        onValueChange={(rule) => tell(rule)}
+        defaultValue={start}
+      />
+    ),
+    value: 'FREQ=DAILY',
+    start: 'FREQ=WEEKLY;BYDAY=TU',
+    sends: [['FREQ=DAILY'], ['FREQ=WEEKLY;BYDAY=TU']],
   },
 ];
 // oxlint-enable typescript/no-unsafe-assignment

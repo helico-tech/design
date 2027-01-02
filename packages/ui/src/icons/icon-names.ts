@@ -5,10 +5,12 @@
 export const iconNames = [
   'back',
   'breadcrumbSeparator',
+  'calendar',
   'chart',
   'check',
   'checkMixed',
   'clear',
+  'clock',
   'close',
   'columns',
   'copy',

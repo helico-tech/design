@@ -1011,7 +1011,8 @@
   [data-slot='password-field-rule'],
   [data-slot='secret-field-error'],
   [data-slot='inline-edit-error'],
-  [data-slot='tag-input-message'] {
+  [data-slot='tag-input-message'],
+  [data-slot='date-field-message'] {
     display: flex;
     align-items: baseline;
     min-inline-size: 0;
@@ -1058,6 +1059,221 @@
     inline-size: 100%;
     block-size: 100%;
     text-align: center;
+  }
+
+  [data-slot='date-field'],
+  [data-slot='time-field'],
+  [data-slot='date-picker'],
+  [data-slot='date-range-picker'] {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /* On a narrow place the parts scroll, and the one with the focus comes in view. */
+  [data-slot='date-field-parts'] {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    align-self: stretch;
+    min-inline-size: 0;
+    overflow: auto hidden;
+    scrollbar-width: none;
+
+    > span {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+    }
+  }
+
+  [data-slot='date-field-part'] {
+    flex: none;
+    field-sizing: content;
+    min-inline-size: 1ch;
+    text-align: center;
+
+    /* Without it an input is as wide as twenty letters. */
+    @supports not (field-sizing: content) {
+      inline-size: 2.5ch;
+
+      &[data-unit='year'] {
+        inline-size: 4.5ch;
+      }
+    }
+  }
+
+  [data-slot='date-field-literal'] {
+    white-space: pre;
+  }
+
+  /* The quick choices stand beside the calendar, and above it where there is no room. */
+  [data-slot='date-picker-body'] {
+    display: flex;
+    align-items: flex-start;
+
+    [data-slot='drawer'] & {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+
+  [data-slot='date-picker-main'] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  [data-slot='date-picker-presets'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+
+    > [data-slot='button'] {
+      justify-content: flex-start;
+    }
+
+    [data-slot='drawer'] & {
+      flex-flow: row wrap;
+    }
+  }
+
+  /* Two dates in one frame, next to each other. What has no room scrolls. */
+  [data-slot='date-range-picker-fields'] {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    align-self: stretch;
+    min-inline-size: 0;
+    overflow: auto hidden;
+    scrollbar-width: none;
+
+    > [data-slot='date-field-parts'] {
+      flex: none;
+      overflow: visible;
+    }
+  }
+
+  [data-slot='date-range-picker-separator'] {
+    flex: none;
+  }
+
+  /* The period gives way, and its arrows stay. */
+  [data-slot='time-range-picker'] {
+    display: inline-flex;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+
+    > [data-slot='button-group'] {
+      min-inline-size: 0;
+    }
+  }
+
+  [data-slot='time-range-picker-own'] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-inline-size: 0;
+  }
+
+  /* The times stand beside the calendar, and below it where there is no room. */
+  [data-slot='slot-picker'] {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    min-inline-size: 0;
+  }
+
+  [data-slot='slot-picker-days'] {
+    flex: none;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='slot-picker-times'] {
+    display: flex;
+    flex: 1 1 calc(6 * var(--ui-control-lg));
+    flex-direction: column;
+    align-items: stretch;
+    min-inline-size: 0;
+  }
+
+  [data-slot='recurrence-editor'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Two months stand below each other where there is no room. */
+  [data-slot='calendar'] {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+
+  [data-slot='calendar-month'] {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  /* The title stays in the middle, also of a month without one of the arrows. */
+  [data-slot='calendar-header'] {
+    display: grid;
+    grid-template-columns: minmax(var(--ui-target-size), 1fr) auto minmax(var(--ui-target-size), 1fr);
+    align-items: center;
+
+    > :last-child {
+      justify-self: end;
+    }
+  }
+
+  [data-slot='calendar-grid'] {
+    /* A day is a target too, also in a design with low controls. */
+    --_day: max(var(--ui-control-md), var(--ui-target-size));
+
+    inline-size: calc(7 * var(--_day));
+    max-inline-size: 100%;
+    border-spacing: 0;
+    table-layout: fixed;
+
+    &:has([data-slot='calendar-week']) {
+      inline-size: calc(8 * var(--_day));
+    }
+  }
+
+  :is([data-slot='calendar-weekday'], [data-slot='calendar-week']) {
+    overflow: hidden;
+    text-align: center;
+  }
+
+  [data-slot='calendar-day'] {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: var(--_day);
+    user-select: none;
+  }
+
+  /* Below the number, whatever the size of the day. */
+  [data-slot='calendar-mark'] {
+    position: absolute;
+    inset-block-end: var(--ui-space-2xs);
+    inset-inline: 0;
+    margin-inline: auto;
   }
 
   /*

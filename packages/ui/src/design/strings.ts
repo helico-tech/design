@@ -60,6 +60,99 @@ export interface UiStrings {
   attachmentSelected: string;
   back: string;
   breadcrumbs: string;
+  /** The two buttons of a `Calendar`. `{name}` is the month, the year or the years where they go to. */
+  calendarPrevious: string;
+  calendarNext: string;
+  /** Its title is a button that shows the months of a year, and then the years. */
+  calendarWider: string;
+  /** Said after the name of a day. */
+  calendarToday: string;
+  calendarFirst: string;
+  calendarLast: string;
+  calendarWeek: string;
+  /** How a quarter is written. */
+  quarterName: string;
+  /** What is wrong with a date or a time. `{date}` is the limit. */
+  dateWrong: string;
+  timeWrong: string;
+  /** The clocks are put forward over it. */
+  timeSkipped: string;
+  dateEarly: string;
+  dateLate: string;
+  dateOff: string;
+  dateIncomplete: string;
+  /** After a paste of something else. */
+  dateUnreadable: string;
+  /** In place of the value of a part, for people who hear the page. */
+  dateEmpty: string;
+  /** The button that opens a calendar or a list of times. */
+  dateChoose: string;
+  timeChoose: string;
+  /** Beside the calendar: the choices of the app, such as "Tomorrow", and the time of the day. */
+  datePresets: string;
+  dateTime: string;
+  /** The two dates of a range, and what is wrong with them together. */
+  dateFrom: string;
+  dateTo: string;
+  dateOrder: string;
+  rangeChoose: string;
+  /** Of a `TimeRangePicker`. `{length}` is "3 hours" and `{zone}` the name of a time zone. */
+  rangeLast: string;
+  rangeTooLong: string;
+  rangeApply: string;
+  rangeBack: string;
+  rangeForward: string;
+  rangeLive: string;
+  timeZoneNote: string;
+  /** Of a `SlotPicker`. `{count}` is how many, and `{date}` the day. */
+  slotsFound: string;
+  slotsNew: string;
+  slotsEmpty: string;
+  slotTaken: string;
+  /** What is wrong when the chosen one is taken. */
+  slotGone: string;
+  /** The fields of a `RecurrenceEditor`. */
+  repeat: string;
+  repeatNever: string;
+  repeatCustom: string;
+  repeatInterval: string;
+  repeatOn: string;
+  repeatEnd: string;
+  repeatEndNever: string;
+  repeatEndDay: string;
+  repeatEndCount: string;
+  repeatLastDay: string;
+  repeatCount: string;
+  /** Its sentence. The first four are for each one, and the next four for `{count}` of them. */
+  repeatDaily: string;
+  repeatWeekly: string;
+  repeatMonthly: string;
+  repeatYearly: string;
+  repeatDays: string;
+  repeatWeeks: string;
+  repeatMonths: string;
+  repeatYears: string;
+  /** `{rule}` is the sentence so far. `{days}` are weekdays, or a date in a year. */
+  repeatAtDays: string;
+  repeatAtDay: string;
+  repeatAtLastDay: string;
+  repeatAtPlace: string;
+  /** The places in `repeatAtPlace`, and the days to choose: "the second Tuesday". */
+  repeatPlace: string;
+  repeatDay: string;
+  placeFirst: string;
+  placeSecond: string;
+  placeThird: string;
+  placeFourth: string;
+  placeFifth: string;
+  placeLast: string;
+  repeatUntil: string;
+  repeatTimes: string;
+  repeatNext: string;
+  repeatNoNext: string;
+  /** About the parts of a rule that the editor does not know. */
+  repeatOthers: string;
+  repeatOthersRemove: string;
   cancel: string;
   /** `{count}` and `{max}` are replaced by numbers. */
   characterCount: string;
@@ -473,6 +566,80 @@ export const englishStrings: UiStrings = {
   attachmentSelected: 'Selected',
   back: 'Back',
   breadcrumbs: 'Breadcrumbs',
+  calendarPrevious: 'Previous: {name}',
+  calendarNext: 'Next: {name}',
+  calendarWider: '{name}, show a longer period',
+  calendarToday: 'today',
+  calendarFirst: 'first day',
+  calendarLast: 'last day',
+  calendarWeek: 'Week {number}',
+  quarterName: 'Q{quarter} {year}',
+  dateWrong: 'This date does not exist',
+  timeWrong: 'This time does not exist',
+  timeSkipped: 'This time does not exist: the clocks go forward over it',
+  dateEarly: 'Choose {date} or later',
+  dateLate: 'Choose {date} or earlier',
+  dateOff: 'This one is not possible',
+  dateIncomplete: 'Fill in every part',
+  dateUnreadable: '“{text}” is not a date or a time',
+  dateEmpty: 'empty',
+  dateChoose: 'Choose a date',
+  timeChoose: 'Choose a time',
+  datePresets: 'Quick choices',
+  dateTime: 'Time',
+  dateFrom: 'From',
+  dateTo: 'To',
+  dateOrder: 'The end is before the start',
+  rangeChoose: 'Choose a period',
+  rangeLast: 'Last {length}',
+  rangeTooLong: 'Choose at most {length}',
+  rangeApply: 'Apply',
+  rangeBack: 'Earlier',
+  rangeForward: 'Later',
+  rangeLive: 'Live',
+  timeZoneNote: 'Times in {zone}',
+  slotsFound: 'Free times on {date}: {count}',
+  slotsNew: 'Show new times: {count}',
+  slotsEmpty: 'No free times',
+  slotTaken: 'No longer free',
+  slotGone: 'The time that you chose is no longer free',
+  repeat: 'Repeat',
+  repeatNever: 'Never',
+  repeatCustom: 'In another way',
+  repeatInterval: 'Every',
+  repeatOn: 'On',
+  repeatEnd: 'Ends',
+  repeatEndNever: 'Never',
+  repeatEndDay: 'On a day',
+  repeatEndCount: 'After a number of times',
+  repeatLastDay: 'The last day',
+  repeatCount: 'times',
+  repeatDaily: 'Every day',
+  repeatWeekly: 'Every week',
+  repeatMonthly: 'Every month',
+  repeatYearly: 'Every year',
+  repeatDays: 'Every {count} days',
+  repeatWeeks: 'Every {count} weeks',
+  repeatMonths: 'Every {count} months',
+  repeatYears: 'Every {count} years',
+  repeatAtDays: '{rule} on {days}',
+  repeatAtDay: '{rule} on day {day}',
+  repeatAtLastDay: '{rule} on the last day',
+  repeatAtPlace: '{rule} on the {place} {weekday}',
+  repeatPlace: 'The {place} {weekday}',
+  repeatDay: 'Day {day}',
+  placeFirst: 'first',
+  placeSecond: 'second',
+  placeThird: 'third',
+  placeFourth: 'fourth',
+  placeFifth: 'fifth',
+  placeLast: 'last',
+  repeatUntil: '{rule}, until {date}',
+  repeatTimes: '{rule}, {count} times',
+  repeatNext: 'Next: {dates}',
+  repeatNoNext: 'There are no more dates',
+  repeatOthers: 'This rule also says “{text}”. It stays in it, but it cannot be changed here.',
+  repeatOthersRemove: 'Remove that part',
   cancel: 'Cancel',
   characterCount: '{count} of {max} characters',
   characterTotal: 'Characters: {count}',

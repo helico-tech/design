@@ -1,38 +1,11 @@
 import { scaleUtc } from 'd3-scale';
 import { dateFormatter } from '../core/locale';
+import { momentOf, wallClock } from '../core/zone';
 
 const second = 1000;
 const minute = 60 * second;
 const hour = 60 * minute;
 export const day: number = 24 * hour;
-
-const partNames = ['year', 'month', 'day', 'hour', 'minute', 'second'] as const;
-
-/** What a clock on the wall says at `time`, as if that place had UTC. d3 only knows UTC and the zone of the computer. */
-function wallClock(time: number, timeZone: string | undefined): number {
-  const parts = dateFormatter('en-US', {
-    timeZone,
-    calendar: 'gregory',
-    numberingSystem: 'latn',
-    hourCycle: 'h23',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    second: 'numeric',
-  }).formatToParts(time);
-  const values = partNames.map((name) => Number(parts.find(({ type }) => type === name)?.value));
-  const [year = 0, month = 1, date = 1, hours = 0, minutes = 0, seconds = 0] = values;
-  return Date.UTC(year, month - 1, date, hours, minutes, seconds) + (((time % second) + second) % second);
-}
-
-/** The moment at which that clock says `wall`. */
-function momentOf(wall: number, near: number, timeZone: string | undefined): number {
-  const guess = wall - (wallClock(near, timeZone) - near);
-  // The clocks may have been changed between the two.
-  return guess + (wall - wallClock(guess, timeZone));
-}
 
 export interface TimeTick {
   value: number;

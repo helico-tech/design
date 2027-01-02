@@ -490,6 +490,46 @@
       }
     },
     {
+      "name": "calendar",
+      "slots": [
+        "calendar",
+        "calendar-month",
+        "calendar-header",
+        "calendar-grid",
+        "calendar-weekday",
+        "calendar-week",
+        "calendar-cell",
+        "calendar-day",
+        "calendar-mark"
+      ],
+      "axes": {},
+      "states": [
+        "hover",
+        "active",
+        "focus",
+        "selected",
+        "disabled"
+      ],
+      "attributes": {
+        "unit": [
+          "day",
+          "month",
+          "quarter",
+          "year"
+        ],
+        "range": [
+          "start",
+          "middle",
+          "end",
+          "only"
+        ],
+        "today": []
+      },
+      "optional": [
+        "unit"
+      ]
+    },
+    {
       "name": "card",
       "slots": [
         "card",
@@ -1104,6 +1144,66 @@
         "tone",
         "wide"
       ]
+    },
+    {
+      "name": "date-field",
+      "structural": [
+        "date-field",
+        "date-field-parts"
+      ],
+      "slots": [
+        "date-field",
+        "date-field-parts",
+        "date-field-part",
+        "date-field-literal",
+        "date-field-message"
+      ],
+      "axes": {},
+      "states": [
+        "focus"
+      ],
+      "attributes": {
+        "unit": [
+          "day",
+          "month",
+          "quarter",
+          "year",
+          "hour",
+          "minute",
+          "period"
+        ]
+      },
+      "optional": [
+        "unit"
+      ]
+    },
+    {
+      "name": "date-picker",
+      "structural": [
+        "date-picker"
+      ],
+      "slots": [
+        "date-picker",
+        "date-picker-body",
+        "date-picker-presets",
+        "date-picker-main"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
+      "name": "date-range-picker",
+      "structural": [
+        "date-range-picker",
+        "date-range-picker-fields"
+      ],
+      "slots": [
+        "date-range-picker",
+        "date-range-picker-fields",
+        "date-range-picker-separator"
+      ],
+      "axes": {},
+      "states": []
     },
     {
       "name": "description-list",
@@ -2574,7 +2674,8 @@
         "size": [
           "md",
           "sm",
-          "lg"
+          "lg",
+          "fit"
         ]
       },
       "states": []
@@ -2733,6 +2834,19 @@
       },
       "states": [
         "empty"
+      ]
+    },
+    {
+      "name": "recurrence-editor",
+      "slots": [
+        "recurrence-editor",
+        "recurrence-editor-summary",
+        "recurrence-editor-dates",
+        "recurrence-editor-others"
+      ],
+      "axes": {},
+      "states": [
+        "disabled"
       ]
     },
     {
@@ -3198,6 +3312,21 @@
       "optional": [
         "edge",
         "widest"
+      ]
+    },
+    {
+      "name": "slot-picker",
+      "structural": [
+        "slot-picker-days"
+      ],
+      "slots": [
+        "slot-picker",
+        "slot-picker-days",
+        "slot-picker-times"
+      ],
+      "axes": {},
+      "states": [
+        "disabled"
       ]
     },
     {
@@ -3900,6 +4029,28 @@
         "text-field-input",
         "text-field-suffix",
         "text-field-clear"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
+      "name": "time-field",
+      "structural": true,
+      "slots": [
+        "time-field"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
+      "name": "time-range-picker",
+      "structural": [
+        "time-range-picker"
+      ],
+      "slots": [
+        "time-range-picker",
+        "time-range-picker-own",
+        "time-range-picker-zone"
       ],
       "axes": {},
       "states": []
