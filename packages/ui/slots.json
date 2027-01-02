@@ -528,6 +528,41 @@
       ]
     },
     {
+      "name": "carousel",
+      "structural": [
+        "carousel-slide"
+      ],
+      "slots": [
+        "carousel",
+        "carousel-controls",
+        "carousel-dots",
+        "carousel-dot",
+        "carousel-viewport",
+        "carousel-slide",
+        "carousel-item"
+      ],
+      "axes": {
+        "controls": [
+          "buttons",
+          "dots",
+          "both",
+          "none"
+        ],
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      "states": [
+        "disabled"
+      ],
+      "attributes": {
+        "current": [],
+        "overflow-start": [],
+        "overflow-end": []
+      }
+    },
+    {
       "name": "chart-frame",
       "structural": [
         "chart-size",

@@ -14,6 +14,7 @@ export * from './bullet-list';
 export * from './button';
 export * from './button-group';
 export * from './card';
+export * from './carousel';
 export * from './checkbox';
 export * from './checkbox-group';
 export * from './code';

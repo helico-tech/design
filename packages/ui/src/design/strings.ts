@@ -1,5 +1,11 @@
 /** Text that components say by themselves. Pass translations to `DesignProvider strings`. */
 export interface UiStrings {
+  carouselRole: string;
+  carouselSlideRole: string;
+  carouselSlide: string;
+  carouselSlides: string;
+  carouselPrevious: string;
+  carouselNext: string;
   compareImages: string;
   colorChoose: string;
   colorValue: string;
@@ -388,6 +394,12 @@ export interface UiStrings {
 }
 
 export const englishStrings: UiStrings = {
+  carouselRole: 'carousel',
+  carouselSlideRole: 'slide',
+  carouselSlide: '{index} of {total}',
+  carouselSlides: 'Slides',
+  carouselPrevious: 'Previous slide',
+  carouselNext: 'Next slide',
   compareImages: 'Reveal the second image',
   colorChoose: 'Choose a colour',
   colorValue: 'Colour value',
