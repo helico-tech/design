@@ -855,6 +855,34 @@
       "states": []
     },
     {
+      "name": "compare-slider",
+      "structural": [
+        "compare-before",
+        "compare-after",
+        "compare-control",
+        "compare-track"
+      ],
+      "slots": [
+        "compare-slider",
+        "compare-before",
+        "compare-after",
+        "compare-control",
+        "compare-track",
+        "compare-thumb"
+      ],
+      "axes": {
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      "states": [
+        "focus",
+        "dragging",
+        "disabled"
+      ]
+    },
+    {
       "name": "confirm-dialog",
       "structural": [
         "confirm-dialog-backdrop"

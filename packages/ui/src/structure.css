@@ -59,6 +59,61 @@
    * For screen readers only. It stays focusable, and `position: absolute` needs no positioned parent. A path without room
    * still says which page is open.
    */
+  [data-slot='compare-slider'] {
+    position: relative;
+  }
+
+  :is([data-slot='compare-before'], [data-slot='compare-after']) {
+    display: block;
+    inline-size: 100%;
+    user-select: none;
+  }
+
+  [data-slot='compare-after'] {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    object-fit: cover;
+    clip-path: inset(0 calc(100% - 100% * var(--ui-compare-reveal, 0.5)) 0 0);
+
+    &:dir(rtl) {
+      clip-path: inset(0 0 0 calc(100% - 100% * var(--ui-compare-reveal, 0.5)));
+    }
+
+    [data-slot='compare-slider'][data-orientation='vertical'] > & {
+      clip-path: inset(calc(100% - 100% * var(--ui-compare-reveal, 0.5)) 0 0);
+    }
+  }
+
+  [data-slot='compare-control'] {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+    user-select: none;
+  }
+
+  [data-slot='compare-track'],
+  [data-slot='compare-thumb'] {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  [data-slot='compare-slider'][data-orientation='horizontal'] [data-slot='compare-thumb'] {
+    inline-size: 24px;
+
+    @media (pointer: coarse) {
+      inline-size: 44px;
+    }
+  }
+
+  [data-slot='compare-slider'][data-orientation='vertical'] [data-slot='compare-thumb'] {
+    block-size: 24px;
+
+    @media (pointer: coarse) {
+      block-size: 44px;
+    }
+  }
+
   [data-slot='color-area'] {
     position: relative;
     min-block-size: 7rem;

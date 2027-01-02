@@ -1,5 +1,6 @@
 /** Text that components say by themselves. Pass translations to `DesignProvider strings`. */
 export interface UiStrings {
+  compareImages: string;
   colorChoose: string;
   colorValue: string;
   colorHue: string;
@@ -387,6 +388,7 @@ export interface UiStrings {
 }
 
 export const englishStrings: UiStrings = {
+  compareImages: 'Reveal the second image',
   colorChoose: 'Choose a colour',
   colorValue: 'Colour value',
   colorHue: 'Hue',

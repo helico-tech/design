@@ -22,6 +22,7 @@ export * from './color-field';
 export * from './color-picker';
 export * from './combobox';
 export * from './command-palette';
+export * from './compare-slider';
 export * from './confirm-dialog';
 export type { ChoiceOption } from './core/choice-option';
 export {
