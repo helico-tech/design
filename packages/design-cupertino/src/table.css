@@ -153,6 +153,10 @@
         --_name: var(--ui-color-on-selection-focused);
 
         color: var(--_name);
+
+        [data-slot='icon-button'][data-variant='ghost'] {
+          --_text: var(--ui-color-on-selection-focused);
+        }
       }
 
       &[data-struck]:not([data-selected], [data-tone='danger']) {

@@ -257,6 +257,13 @@
         outline: 3px solid var(--ui-color-focus);
         outline-offset: 2px;
       }
+
+      /* An icon with a name: on one line with the mark, or that takes a line of its own below it. */
+      > [data-slot='stack'] {
+        display: inline-flex;
+        max-inline-size: 100%;
+        vertical-align: middle;
+      }
     }
 
     [data-slot='table-foot'] > * > [data-slot='table-cell'] {
