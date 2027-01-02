@@ -16,6 +16,7 @@ import {
 } from '../core/date-text';
 import { dateFormatter, fill, useLocale } from '../core/locale';
 import { useFormValue } from '../core/use-controlled';
+import { useDraft } from '../core/use-draft';
 import { useWallNow } from '../core/use-wall-now';
 import { momentsOf, readWall } from '../core/zone';
 import { useDesign } from '../design/provider';
@@ -36,14 +37,6 @@ export interface DatePartsOptions {
   timeZone?: string;
   now?: string;
   parse?: (text: string) => string | null;
-}
-
-interface Draft {
-  values: PartValues;
-  /** The value that it makes. */
-  stands: string | null;
-  /** The value that it was made from. An app that does not take `null` keeps that one, and people still go on with theirs. */
-  was: string | null;
 }
 
 export interface DateParts {
@@ -102,19 +95,16 @@ export function useDateParts({
   const layout = layoutOf(unit, locale, strings.quarterName);
   const is12 = layout.periods !== null;
   const [value, setValue, resetValue] = useFormValue<string | null>(valueProp, defaultValue, null, onValueChange);
-  const [draft, setDraft] = React.useState<Draft | null>(null);
+  const [draft, hold, forget, stands] = useDraft<PartValues>(value);
   const [refused, setRefused] = React.useState('');
   const [isLeft, setLeft] = React.useState(false);
 
-  const isDraftNow = draft !== null && (value === draft.stands || value === draft.was);
-  const values = isDraftNow ? draft.values : partsOfText(value, unit, is12);
-  // The app took it. From now on another value, also the one before, is news of the app.
-  if (draft && draft.was !== draft.stands && value === draft.stands) setDraft({ ...draft, was: draft.stands });
+  const values = draft ?? partsOfText(value, unit, is12);
 
   const change = (next: PartValues): void => {
     const { text } = textOfParts(next, unit, layout.parts);
     setRefused('');
-    setDraft({ values: next, stands: text, was: value });
+    hold(next, text);
     setValue(text);
   };
   const setPart = (part: DatePart, next: number | undefined): void => {
@@ -139,7 +129,7 @@ export function useDateParts({
     values,
     value,
     choose: (next) => {
-      setDraft(null);
+      forget();
       setRefused('');
       setValue(next);
     },
@@ -176,10 +166,11 @@ export function useDateParts({
       return true;
     },
     forgetDraft: () => {
-      if (draft && draft.stands !== null && draft.stands !== value) setDraft(null);
+      // A whole date that the app refused. One that is not finished stays.
+      if (stands !== null && stands !== value) forget();
     },
     reset: () => {
-      setDraft(null);
+      forget();
       setRefused('');
       setLeft(false);
       resetValue();

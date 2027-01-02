@@ -31,6 +31,10 @@ const none: readonly never[] = [];
 /** The selector of what gets the focus first, and else the first quick choice. */
 const firstStop = '[data-slot="calendar-day"][tabindex="0"]';
 
+/** Alt and the down arrow, as in every list that opens. Keys in the layer also come to the field, through React. */
+export const isOpenKey = (event: React.KeyboardEvent): boolean =>
+  event.altKey && event.key === 'ArrowDown' && event.currentTarget.contains(event.target as Node);
+
 /** What opens from a field with a date: beside the field, or as a sheet on a phone. Not for apps. */
 export function DateLayer({
   trigger,

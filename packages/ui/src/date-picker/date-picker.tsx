@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Calendar, type CalendarSingleProps } from '../calendar/calendar';
 import type { DateUnit } from '../core/day';
 import { type DatePart, dateUnitOf, hasTime, partsOfText, textOfParts, type TextUnit } from '../core/date-text';
+import { useControlled } from '../core/use-controlled';
 import { useWallNow } from '../core/use-wall-now';
 import {
   type DateFieldCommonProps,
@@ -16,7 +17,7 @@ import { Field } from '../field/field';
 import { IconButton } from '../icon-button/icon-button';
 import { Icon } from '../icons/icon';
 import { TimeField } from '../time-field/time-field';
-import { DateLayer } from './date-layer';
+import { DateLayer, isOpenKey } from './date-layer';
 
 export interface DatePreset {
   /** "Tomorrow". */
@@ -60,12 +61,7 @@ export function DatePicker({
   onOpenChange,
   ...props
 }: DatePickerProps): React.ReactElement {
-  const [isOpenHere, setOpenHere] = React.useState(defaultOpen);
-  const isOpen = open ?? isOpenHere;
-  const setOpen = (next: boolean): void => {
-    setOpenHere(next);
-    if (next !== isOpen) onOpenChange?.(next);
-  };
+  const [isOpen, setOpen] = useControlled(open, defaultOpen, onOpenChange);
   return (
     <DatePartsField
       {...props}
@@ -73,8 +69,7 @@ export function DatePicker({
       unit={granularity}
       onKeyDown={(event) => {
         props.onKeyDown?.(event);
-        // Keys in the layer also come here, through React.
-        if (!event.altKey || event.key !== 'ArrowDown' || !event.currentTarget.contains(event.target as Node)) return;
+        if (!isOpenKey(event)) return;
         event.preventDefault();
         if (!props.disabled && !props.readOnly) setOpen(true);
       }}

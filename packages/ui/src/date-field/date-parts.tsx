@@ -20,6 +20,8 @@ export interface DatePartsInputProps extends Omit<React.ComponentProps<'div'>, '
   /** The focus leaves all parts, or comes into them. */
   onLeave?: () => void;
   onEnter?: () => void;
+  /** To the other date of a range: people are done with the last part, or go past one of the ends. */
+  onEdge?: (step: -1 | 1) => void;
   ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -57,10 +59,11 @@ export function DatePartsInput({
   isInvalid,
   onLeave,
   onEnter,
+  onEdge,
   ref,
   ...props
 }: DatePartsInputProps): React.ReactElement {
-  const { strings } = useDesign();
+  const { strings, direction } = useDesign();
   const locale = useLocale();
   const { layout, values } = state;
   const is12 = layout.periods !== null;
@@ -68,12 +71,16 @@ export function DatePartsInput({
   const [typing, setTyping] = React.useState<{ part: DatePart; text: string } | null>(null);
   const group = React.useRef<HTMLDivElement>(null);
   /** After React has drawn: the part that gets the focus, with all of its text marked. */
-  const wanted = React.useRef<DatePart | null>(null);
+  const wanted = React.useRef<DatePart | 'edge' | null>(null);
   React.useImperativeHandle(ref, () => group.current!, []);
   React.useLayoutEffect(() => {
     const part = wanted.current;
     wanted.current = null;
     if (!part || !group.current) return;
+    if (part === 'edge') {
+      onEdge?.(1);
+      return;
+    }
     const input = inputsIn(group.current)[layout.parts.indexOf(part)];
     input?.focus();
     input?.select();
@@ -84,8 +91,9 @@ export function DatePartsInput({
       ? (layout.periods?.[value] ?? '')
       : numberFormatter(locale, { useGrouping: false, minimumIntegerDigits: length }).format(value);
 
-  const neighbour = (part: DatePart, step: -1 | 1): DatePart | undefined =>
-    layout.parts[layout.parts.indexOf(part) + step];
+  /** The part after this one. At the end it is the other date, or this part again. */
+  const after = (part: DatePart): DatePart | 'edge' =>
+    layout.parts[layout.parts.indexOf(part) + 1] ?? (onEdge ? 'edge' : part);
 
   /** The part is done, also when it has fewer digits than it can have. */
   const finish = (): void => {
@@ -113,7 +121,7 @@ export function DatePartsInput({
       if (found.length === 1) {
         setTyping(null);
         state.setPart(part, found[0]);
-        wanted.current = neighbour(part, 1) ?? part;
+        wanted.current = after(part);
       } else if (found.length > 1) setTyping({ part, text: raw });
       return;
     }
@@ -124,7 +132,7 @@ export function DatePartsInput({
       // A slash or a space behind the day is how people go on to the month.
       if (/[\s./:,-]$/.test(written) && (before || (digits === '' && values[part] !== undefined))) {
         finish();
-        wanted.current = neighbour(part, 1) ?? part;
+        wanted.current = after(part);
       }
       return;
     }
@@ -139,7 +147,7 @@ export function DatePartsInput({
     setTyping(null);
     state.setPart(part, value);
     const isPossible = value >= lowestOf(part, is12) && value <= highestOf(part, is12);
-    wanted.current = (isPossible ? neighbour(part, 1) : undefined) ?? part;
+    wanted.current = isPossible ? after(part) : part;
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>, part: DatePart): void => {
@@ -156,14 +164,18 @@ export function DatePartsInput({
       const inputs = inputsIn(group.current!).toSorted(
         (one, other) => one.getBoundingClientRect().left - other.getBoundingClientRect().left,
       );
-      inputs[inputs.indexOf(input) + (key === 'ArrowLeft' ? -1 : 1)]?.focus();
+      const next = inputs[inputs.indexOf(input) + (key === 'ArrowLeft' ? -1 : 1)];
+      if (next) next.focus();
+      else onEdge?.((key === 'ArrowRight') === (direction === 'ltr') ? 1 : -1);
       return;
     }
     if (isReadOnly) return;
     if (key === 'Backspace' && input.value === '') {
       event.preventDefault();
       const all = inputsIn(group.current!);
-      all[all.indexOf(input) - 1]?.focus();
+      const previous = all[all.indexOf(input) - 1];
+      if (previous) previous.focus();
+      else onEdge?.(-1);
       return;
     }
     const step = { ArrowUp: 1, ArrowDown: -1, PageUp: 1, PageDown: -1 }[key as 'PageUp'];

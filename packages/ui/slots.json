@@ -1041,6 +1041,20 @@
       "states": []
     },
     {
+      "name": "date-range-picker",
+      "structural": [
+        "date-range-picker",
+        "date-range-picker-fields"
+      ],
+      "slots": [
+        "date-range-picker",
+        "date-range-picker-fields",
+        "date-range-picker-separator"
+      ],
+      "axes": {},
+      "states": []
+    },
+    {
       "name": "description-list",
       "structural": [
         "description-list-action"

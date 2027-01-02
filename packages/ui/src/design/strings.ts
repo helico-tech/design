@@ -33,6 +33,11 @@ export interface UiStrings {
   /** Beside the calendar: the choices of the app, such as "Tomorrow", and the time of the day. */
   datePresets: string;
   dateTime: string;
+  /** The two dates of a range, and what is wrong with them together. */
+  dateFrom: string;
+  dateTo: string;
+  dateOrder: string;
+  rangeChoose: string;
   cancel: string;
   /** `{count}` and `{max}` are replaced by numbers. */
   characterCount: string;
@@ -409,6 +414,10 @@ export const englishStrings: UiStrings = {
   timeChoose: 'Choose a time',
   datePresets: 'Quick choices',
   dateTime: 'Time',
+  dateFrom: 'From',
+  dateTo: 'To',
+  dateOrder: 'The end is before the start',
+  rangeChoose: 'Choose a period',
   cancel: 'Cancel',
   characterCount: '{count} of {max} characters',
   characterTotal: 'Characters: {count}',

@@ -1,0 +1,146 @@
+import { Button, Field, Form } from '@helico-tech/ui';
+import { DateRangePicker } from '@helico-tech/ui/date';
+import { describe, expect, test, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { designs } from '../support/designs';
+import { renderAgainIn, renderIn, settle, slots } from '../support/render';
+
+const now = '2026-03-29T09:41';
+const british = { locale: 'en-GB', timeZone: 'Europe/Amsterdam' };
+const parts = (): HTMLInputElement[] => slots('date-field-part') as HTMLInputElement[];
+const shown = (): string =>
+  parts()
+    .map(({ value }) => value || '_')
+    .join(' ');
+const place = (): number => parts().indexOf(document.activeElement as HTMLInputElement);
+const message = (): string => slots('date-field-message')[0]?.textContent ?? '';
+const day = (text: string): HTMLElement => slots('calendar-day').find(({ textContent }) => textContent === text)!;
+const isOpen = (): boolean =>
+  document.querySelector(':is([data-slot="popover"], [data-slot="drawer"])[data-open]') !== null;
+
+describe.each(designs)('DateRangePicker in $id', (design) => {
+  test('goes from the first day to the last one while people type', async () => {
+    const onValueChange = vi.fn();
+    const screen = await renderIn(
+      design,
+      <Field label="Stay">
+        <DateRangePicker now={now} onValueChange={onValueChange} />
+      </Field>,
+      british,
+    );
+    await expect.element(screen.getByRole('group', { name: 'Stay' })).toBeVisible();
+    await expect.element(screen.getByRole('group', { name: 'To' })).toBeVisible();
+    await screen.getByText('Stay').click();
+    await userEvent.keyboard('2903202605042026');
+    expect(shown()).toBe('29 03 2026 05 04 2026');
+    expect(onValueChange.mock.calls).toEqual([[{ from: '2026-03-29', to: '2026-04-05' }]]);
+    parts()[3]!.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(place()).toBe(2);
+    await userEvent.keyboard('{ArrowRight}{Backspace}{Backspace}');
+    expect(place()).toBe(2);
+    expect(onValueChange).toHaveBeenLastCalledWith(null);
+  });
+
+  test('says that the end is before the start, and that a day is missing, and does not go out then', async () => {
+    const onFormSubmit = vi.fn();
+    const screen = await renderIn(
+      design,
+      <Form onFormSubmit={(values) => onFormSubmit(values)}>
+        <Field label="Stay" name="stay">
+          <DateRangePicker now={now} defaultValue={{ from: '2026-03-29', to: '2026-04-05' }} />
+        </Field>
+        <Button type="submit">Send</Button>
+        <Button type="reset">Again</Button>
+      </Form>,
+      british,
+    );
+    parts()[4]!.focus();
+    await userEvent.keyboard('2');
+    expect(message()).toBe('The end is before the start');
+    expect(shown()).toBe('29 03 2026 05 02 2026');
+    await screen.getByRole('button', { name: 'Send' }).click();
+    await settle();
+    expect(onFormSubmit).not.toHaveBeenCalled();
+    parts()[5]!.focus();
+    await userEvent.keyboard('{Backspace}{Backspace}{Backspace}{Backspace}{Backspace}');
+    expect(shown()).toBe('29 03 2026 _ _ _');
+    await screen.getByRole('button', { name: 'Send' }).click();
+    await expect.poll(message).toBe('Fill in every part');
+    await screen.getByRole('button', { name: 'Again' }).click();
+    await expect.poll(shown).toBe('29 03 2026 05 04 2026');
+    expect(message()).toBe('');
+    await screen.getByRole('button', { name: 'Send' }).click();
+    await expect.poll(() => onFormSubmit.mock.calls).toEqual([[{ stay: '2026-03-29/2026-04-05' }]]);
+  });
+
+  test('one calendar chooses both, also from the end to the start, and has quick choices', async () => {
+    const onValueChange = vi.fn();
+    const screen = await renderIn(
+      design,
+      <DateRangePicker
+        aria-label="Stay"
+        now={now}
+        presets={[
+          { label: 'This week', value: () => ({ from: '2026-03-23', to: '2026-03-29' }) },
+          { label: 'May', value: { from: '2026-05-01', to: '2026-05-31' } },
+        ]}
+        onValueChange={onValueChange}
+      />,
+      british,
+    );
+    const button = screen.getByRole('button', { name: 'Choose a period' });
+    await button.click();
+    expect(slots('calendar-grid')).toHaveLength(2);
+    await userEvent.click(day('20'));
+    expect(isOpen()).toBe(true);
+    await userEvent.click(day('18'));
+    await expect.poll(isOpen).toBe(false);
+    expect(shown()).toBe('18 03 2026 20 03 2026');
+    await button.click();
+    await screen.getByRole('button', { name: 'This week' }).click();
+    await expect.poll(isOpen).toBe(false);
+    expect(onValueChange.mock.calls).toEqual([
+      [{ from: '2026-03-18', to: '2026-03-20' }],
+      [{ from: '2026-03-23', to: '2026-03-29' }],
+    ]);
+  });
+
+  test('Escape forgets the first day before it closes', async () => {
+    const screen = await renderIn(design, <DateRangePicker aria-label="Stay" now={now} />, british);
+    await screen.getByRole('button', { name: 'Choose a period' }).click();
+    await userEvent.click(day('20'));
+    await userEvent.keyboard('{Escape}');
+    await settle();
+    expect(isOpen()).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(isOpen).toBe(false);
+  });
+
+  test('follows the app, also one that does not take an empty range', async () => {
+    const onValueChange = vi.fn();
+    const field = (from: string, to: string): React.ReactElement => (
+      <DateRangePicker aria-label="Stay" now={now} value={{ from, to }} onValueChange={onValueChange} />
+    );
+    const screen = await renderAgainIn(design, field('2026-03-01', '2026-03-10'), british);
+    parts()[3]!.focus();
+    await userEvent.keyboard('{Backspace}12');
+    expect(onValueChange.mock.calls).toEqual([[null], [{ from: '2026-03-01', to: '2026-03-12' }]]);
+    await screen.rerender(field('2026-04-01', '2026-04-10'));
+    await expect.poll(shown).toBe('01 04 2026 10 04 2026');
+  });
+
+  test('fits on a phone, with one month in a sheet', async () => {
+    await page.viewport(320, 700);
+    const screen = await renderIn(
+      design,
+      <DateRangePicker aria-label="Stay" now={now} defaultValue={{ from: '2026-03-01', to: '2026-03-10' }} />,
+      british,
+    );
+    expect(document.querySelector('[data-slot="field-frame"]')!.getBoundingClientRect().right).toBeLessThanOrEqual(320);
+    await screen.getByRole('button', { name: 'Choose a period' }).click();
+    await expect.element(screen.getByRole('dialog', { name: 'Choose a period' })).toBeVisible();
+    expect(slots('calendar-grid')).toHaveLength(1);
+    expect(slots('calendar-grid')[0]!.getBoundingClientRect().right).toBeLessThanOrEqual(320);
+  });
+});

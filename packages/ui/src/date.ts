@@ -4,4 +4,5 @@ export { toInstant, toWallTime } from './core/zone';
 export * from './calendar';
 export * from './date-field';
 export * from './date-picker';
+export * from './date-range-picker';
 export * from './time-field';
