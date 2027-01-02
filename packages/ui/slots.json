@@ -1857,6 +1857,35 @@
       }
     },
     {
+      "name": "image-cropper",
+      "structural": [
+        "crop-image"
+      ],
+      "slots": [
+        "image-cropper",
+        "crop-stage",
+        "crop-image",
+        "crop-frame",
+        "crop-resize",
+        "crop-message",
+        "crop-controls",
+        "crop-numbers"
+      ],
+      "axes": {
+        "shape": [
+          "free",
+          "square",
+          "circle"
+        ]
+      },
+      "states": [
+        "focus",
+        "dragging",
+        "loading",
+        "invalid"
+      ]
+    },
+    {
       "name": "info-tip",
       "slots": [
         "info-tip"

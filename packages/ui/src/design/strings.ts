@@ -1,5 +1,15 @@
 /** Text that components say by themselves. Pass translations to `DesignProvider strings`. */
 export interface UiStrings {
+  cropPreview: string;
+  cropMove: string;
+  cropResize: string;
+  cropX: string;
+  cropY: string;
+  cropWidth: string;
+  cropHeight: string;
+  cropZoom: string;
+  cropApply: string;
+  imageLoadFailed: string;
   carouselRole: string;
   carouselSlideRole: string;
   carouselSlide: string;
@@ -394,6 +404,16 @@ export interface UiStrings {
 }
 
 export const englishStrings: UiStrings = {
+  cropPreview: 'Picture to crop',
+  cropMove: 'Move crop frame',
+  cropResize: 'Resize crop frame',
+  cropX: 'Crop left edge',
+  cropY: 'Crop top edge',
+  cropWidth: 'Crop width',
+  cropHeight: 'Crop height',
+  cropZoom: 'Crop zoom',
+  cropApply: 'Apply crop',
+  imageLoadFailed: 'The picture could not be loaded.',
   carouselRole: 'carousel',
   carouselSlideRole: 'slide',
   carouselSlide: '{index} of {total}',

@@ -64,6 +64,7 @@ export * from './hover-card';
 export * from './icon-button';
 export * from './icons';
 export * from './image';
+export * from './image-cropper';
 export * from './info-tip';
 export * from './inline-edit';
 export * from './input-group';
