@@ -3,6 +3,62 @@
 @layer components {
   @scope ([data-design='switchyard']) to (:scope [data-design]) {
     [data-slot='color-field'] {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-inline-size: 0;
+    }
+
+    /* A sample of the paint at the end of the field. */
+    [data-slot='color-field-swatch'] {
+      flex: none;
+      inline-size: 18px;
+      block-size: 18px;
+      margin: -1px;
+      border-radius: var(--ui-radius-sm);
+      background:
+        linear-gradient(var(--ui-swatch-color, transparent) 0 0),
+        repeating-conic-gradient(var(--ui-color-border) 0 25%, var(--ui-color-surface) 0 50%) 0 0 / 8px 8px;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-color-text) 25%, transparent);
+
+      /* No colour is not white. */
+      &[data-empty] {
+        background: linear-gradient(
+          to top right,
+          transparent calc(50% - 0.75px),
+          currentColor calc(50% - 0.75px) calc(50% + 0.75px),
+          transparent calc(50% + 0.75px)
+        );
+      }
+
+      [data-slot='color-field'][data-open] & {
+        box-shadow:
+          inset 0 0 0 1px color-mix(in srgb, var(--ui-color-text) 25%, transparent),
+          0 0 0 2px var(--ui-color-accent);
+      }
+
+      [data-disabled] > * > & {
+        opacity: 0.4;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        outline: 1px solid CanvasText;
+
+        &[data-empty] {
+          color: CanvasText;
+        }
+
+        [data-slot='color-field'][data-open] & {
+          outline: 3px solid Highlight;
+        }
+      }
+    }
+
+    [data-slot='color-field-error'] {
+      color: var(--ui-color-danger-text);
+      font-size: var(--ui-text-ui-sm);
+      line-height: var(--ui-leading-ui-sm);
     }
   }
 }
