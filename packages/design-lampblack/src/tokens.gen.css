@@ -3,6 +3,7 @@
 
 @layer theme {
   [data-design='lampblack'] {
+    --lb-black: #000000;
     --lb-control-edge: light-dark(rgb(0 0 0 / 0), rgb(255 255 255 / 0));
     --lb-danger-active: light-dark(oklch(0.451 0.1599 18), oklch(0.4592 0.1558 18));
     --lb-danger-hover: light-dark(oklch(0.495 0.1755 18), oklch(0.504 0.171 18));
@@ -11,11 +12,13 @@
     --lb-fill-active: light-dark(rgb(0 0 0 / 0.13), rgb(255 255 255 / 0.14));
     --lb-fill-hover: light-dark(rgb(0 0 0 / 0.09), rgb(255 255 255 / 0.1));
     --lb-glyph-yellow: light-dark(oklch(0.595 0.122 80), oklch(0.69 0.139 84));
+    --lb-hue: #ff0000;
     --lb-knob: oklch(1 0 0);
     --lb-nav-row: 28px;
     --lb-on-edge: light-dark(rgb(0 0 0 / 0), rgb(255 255 255 / 0));
     --lb-overlay-high: light-dark(oklch(1 0 0), oklch(0.28 0.005 290));
     --lb-panel-gap: 8px;
+    --lb-picture: light-dark(oklch(0.91 0.004 290), oklch(0.46 0.006 290));
     --lb-radius-control: 9999px;
     --lb-strong-separator: light-dark(rgb(0 0 0 / 0.12), rgb(255 255 255 / 0.115));
     --lb-strong-tertiary: light-dark(oklch(0.455 0.006 290), oklch(0.735 0.006 290));
