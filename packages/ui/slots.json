@@ -1017,6 +1017,10 @@
         "window": [
           "active",
           "inactive"
+        ],
+        "rail": [
+          "page",
+          "shell"
         ]
       },
       "optional": [
@@ -1026,7 +1030,8 @@
         "density",
         "accent",
         "transparency",
-        "window"
+        "window",
+        "rail"
       ]
     },
     {

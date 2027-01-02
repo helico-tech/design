@@ -355,8 +355,8 @@
   }
 
   @media (max-width: 40rem) {
-    [data-slot='design-root']:has([data-slot='nav-rail']):not(:has([data-slot='app-shell-main']))::after,
-    [data-slot='design-root']:has([data-slot='nav-rail']) [data-slot='app-shell-content']::after {
+    [data-slot='design-root'][data-rail='page']::after,
+    [data-slot='design-root'][data-rail='shell'] [data-slot='app-shell-content']::after {
       content: '';
       display: block;
       flex: none;
