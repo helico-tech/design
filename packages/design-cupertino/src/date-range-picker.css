@@ -2,7 +2,13 @@
 
 @layer components {
   @scope ([data-design='cupertino']) to (:scope [data-design]) {
-    [data-slot='date-range-picker'] {
+    [data-slot='date-range-picker-separator'] {
+      padding-inline: 4px;
+      color: var(--ui-color-text-secondary);
+
+      [data-disabled] & {
+        color: inherit;
+      }
     }
   }
 }

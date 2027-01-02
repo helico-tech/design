@@ -12,6 +12,11 @@
       &[data-size='lg'] {
         inline-size: 400px;
       }
+
+      /* As wide as the calendar in it. */
+      &[data-size='fit'] {
+        inline-size: fit-content;
+      }
     }
 
     [data-slot='popover-header'] {
@@ -54,6 +59,10 @@
         outline: 2px solid var(--ui-color-focus);
         outline-offset: -2px;
       }
+    }
+
+    [data-slot='popover'][data-size='fit'] [data-slot='popover-body'] {
+      padding: 14px;
     }
 
     [data-slot='popover-footer'] {
