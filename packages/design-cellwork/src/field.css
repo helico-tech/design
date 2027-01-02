@@ -178,7 +178,7 @@
         --_edge: 1px dotted var(--ui-color-border-control);
       }
 
-      > [data-slot='field-control']:not(:has(> [data-appearance='card'])) {
+      > [data-slot='field-control']:not(:has(> :is([data-appearance='card'], [data-slot='toggle-group']))) {
         min-block-size: var(--cw-field);
         padding: var(--cw-half) calc(2 * var(--cw-cell)) max(0px, var(--cw-field) - var(--cw-line) - var(--cw-half));
 
