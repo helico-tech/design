@@ -284,6 +284,41 @@ for (const design of designs) {
       await expect(table(page)).toHaveAttribute('aria-rowcount', '10001');
     });
 
+    test('shows the photos as icons, and the menu of a photo where the pointer is', async ({ page }) => {
+      await open(page, '/files', { design, view: 'icons' });
+      const grid = page.getByRole('grid', { name: 'File icons' });
+      const file = grid.getByRole('row').filter({ has: page.getByText('Gangway 0001.svg', { exact: true }) });
+      await expect
+        .poll(() => file.locator('img').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth))
+        .toBe(1600);
+      const actions = file.locator('[data-slot="collection-grid-actions"]');
+      await expect(actions).toHaveCSS('opacity', '0');
+      await file.hover();
+      await expect(actions).toHaveCSS('opacity', '1');
+      await file.getByRole('button', { name: 'More actions for Gangway 0001.svg' }).click();
+      await page.getByRole('menuitem', { name: 'Rename' }).click();
+      await expect(page.getByRole('dialog', { name: 'Rename file' })).toBeVisible();
+    });
+
+    test.describe('with a finger', () => {
+      test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+      test.skip(({ browserName }) => browserName === 'webkit', 'only Chromium can say that the pointer is a finger');
+
+      test('always shows the menu of a photo, beside its box', async ({ page }) => {
+        await open(page, '/files', { design, view: 'icons' });
+        const file = page
+          .getByRole('grid', { name: 'File icons' })
+          .getByRole('row')
+          .filter({ has: page.getByText('Mooring winch 0001.svg', { exact: true }) });
+        await expect(file.locator('[data-slot="collection-grid-actions"]')).toHaveCSS('opacity', '1');
+        await file.getByRole('checkbox').tap();
+        await expect(file).toHaveAttribute('aria-selected', 'true');
+        await file.getByRole('button', { name: 'More actions for Mooring winch 0001.svg' }).tap();
+        await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+      });
+    });
+
     test('on a phone return to the file that had focus', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 700 });
       await open(page, '/files', { design });

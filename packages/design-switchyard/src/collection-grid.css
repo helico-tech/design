@@ -123,6 +123,16 @@
       background: color-mix(in srgb, var(--ui-color-surface) 85%, transparent);
     }
 
+    /* Also on a picture, light or dark. */
+    [data-slot='collection-grid-actions'] {
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-color-surface);
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
     [data-slot='collection-grid-media'] {
       position: relative;
       color: var(--ui-color-text-secondary);
@@ -160,6 +170,10 @@
 
       [data-disabled] > * > & {
         opacity: 0.45;
+      }
+
+      > [data-slot='file-icon'][data-size] {
+        font-size: calc(var(--ui-item-size, 120) * 0.6px - 14px);
       }
     }
 

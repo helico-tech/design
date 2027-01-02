@@ -1,9 +1,18 @@
+import { engineRoom, gangway, harbourAfter, harbourBefore, pilotLadder } from './file-demo';
+
+/** With its real size, so that its place is there before it is. */
+export interface Photo {
+  src: string;
+  width: number;
+  height: number;
+}
+
 export interface Entry {
   id: string;
   name: string;
   changed: string;
   bytes?: number;
-  picture?: string;
+  picture?: Photo;
   remote?: boolean;
   folder?: Folder;
 }
@@ -60,7 +69,22 @@ const subjects = [
   'Pilot ladder',
   'Radar mast',
 ];
-const pictures = ['bridge', 'bollard', 'ferry', 'propeller', 'chart', 'harbour', 'lighthouse', 'crane'];
+const drawn = (name: string): Photo => ({ src: `/pictures/${name}.svg`, width: 1600, height: 900 });
+const harbourSize = { width: 360, height: 200 };
+/** One for each subject. */
+const pictures: readonly Photo[] = [
+  gangway,
+  drawn('bollard'),
+  drawn('ferry'),
+  engineRoom,
+  drawn('propeller'),
+  { src: harbourBefore.src, ...harbourSize },
+  pilotLadder,
+  drawn('bridge'),
+];
+/** The quay has a crane since the second round. */
+const quayWithCrane: Photo = { src: harbourAfter.src, ...harbourSize };
+const pictureAt = (index: number): Photo => (index % 16 === 13 ? quayWithCrane : pictures[index % pictures.length]!);
 const extent = (folder: Folder, index: number): Entry => {
   const subject = subjects[index % subjects.length]!;
   const revision = String(Math.floor(index / subjects.length) + 1).padStart(4, '0');
@@ -81,11 +105,7 @@ const extent = (folder: Folder, index: number): Entry => {
     name,
     changed: date,
     bytes: 40_000 + ((index * 1387) % 850_000),
-    ...(index === 6
-      ? { remote: true }
-      : folder.id === photos.id
-        ? { picture: `/pictures/${pictures[index % pictures.length]}.svg` }
-        : {}),
+    ...(index === 6 ? { remote: true } : folder.id === photos.id ? { picture: pictureAt(index) } : {}),
   };
 };
 

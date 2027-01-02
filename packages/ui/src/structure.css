@@ -4788,6 +4788,23 @@
     z-index: 1;
   }
 
+  /* Over the other corner. It takes no room, so a name stays where it is when it comes. */
+  [data-slot='collection-grid-actions'] {
+    position: absolute;
+    inset-block-start: var(--ui-space-xs);
+    inset-inline-end: var(--ui-space-xs);
+    z-index: 1;
+    display: flex;
+
+    /* A finger always sees it. */
+    @media (hover: hover) {
+      [data-slot='collection-grid-item']:not(:hover, :focus-visible, :has(:focus-visible), [data-selected], [data-look])
+        > &:not(:has([data-popup-open])) {
+        opacity: 0;
+      }
+    }
+  }
+
   [data-slot='collection-grid-media'] {
     flex: none;
     display: grid;

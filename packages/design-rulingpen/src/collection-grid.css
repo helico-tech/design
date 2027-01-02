@@ -146,6 +146,15 @@
       background: var(--rp-ground);
     }
 
+    /* Also on a picture, light or dark. */
+    [data-slot='collection-grid-actions'] {
+      background: var(--rp-ground);
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
     [data-slot='collection-grid-media'] {
       color: var(--ui-color-text-secondary);
 
@@ -162,9 +171,9 @@
         opacity: 0.45;
       }
 
-      > [data-slot='file-icon'] {
+      > [data-slot='file-icon'][data-size] {
         --rp-pen: 0.9;
-        --_size: calc(var(--ui-item-size, 120) * 0.42px);
+        --_size: calc(var(--ui-item-size, 120) * 0.6px);
       }
     }
 

@@ -107,6 +107,17 @@
       background: var(--ui-color-canvas);
     }
 
+    /* Also on a picture, light or dark. */
+    [data-slot='collection-grid-actions'] {
+      margin: 4px;
+      border-radius: 50%;
+      background: var(--ui-color-canvas);
+
+      @media (forced-colors: active) {
+        outline: 1px solid CanvasText;
+      }
+    }
+
     [data-slot='collection-grid-media'] {
       border-radius: var(--ui-radius-md);
       color: var(--ui-color-text-secondary);
@@ -129,6 +140,10 @@
 
       [data-slot='collection-grid-item'][data-disabled] & {
         opacity: 0.45;
+      }
+
+      > [data-slot='file-icon'][data-size] {
+        --_stone: calc(var(--ui-item-size, 120) * 0.54px);
       }
     }
 
