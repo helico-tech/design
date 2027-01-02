@@ -6,9 +6,15 @@ import { renderIn } from '../support/render';
 
 describe.each(designs)('ColorField in $id', (design) => {
   test('keeps bad input with a reason, then submits the corrected colour and resets', async () => {
+    const sent = vi.fn();
     const screen = await renderIn(
       design,
-      <form>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          sent(new FormData(event.currentTarget).get('paint'));
+        }}
+      >
         <Field label="Paint" name="paint">
           <ColorField defaultValue="#f00" />
         </Field>
@@ -21,10 +27,11 @@ describe.each(designs)('ColorField in $id', (design) => {
     await expect.element(input).toHaveValue('not a colour');
     await expect.element(input).toHaveAttribute('aria-invalid', 'true');
     expect(document.querySelector('form')?.checkValidity()).toBe(false);
+    expect(sent).not.toHaveBeenCalled();
     await input.fill('rgb(0 128 0)');
     await userEvent.keyboard('{Enter}');
     await expect.element(input).toHaveValue('#008000');
-    expect(new FormData(document.querySelector('form')!).get('paint')).toBe('#008000');
+    expect(sent.mock.calls).toEqual([['#008000']]);
     await screen.getByRole('button', { name: 'Reset' }).click();
     await expect.element(input).toHaveValue('#ff0000');
   });

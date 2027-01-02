@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { flushSync } from 'react-dom';
 import { type ColorFormat, ColorPicker } from '../color-picker/color-picker';
 import { colorText, parseColor } from '../color-picker/color';
 import { useCssVariables } from '../core/use-css-variables';
@@ -126,8 +127,7 @@ export function ColorField({
               text === value
             )
               return;
-            event.preventDefault();
-            commit(text);
+            if (!wrong) flushSync(() => commit(text));
           }}
         />
         <InputGroupAddon>
@@ -145,7 +145,7 @@ export function ColorField({
             }
           >
             <ColorPicker
-              value={parsed ? value : undefined}
+              value={parsed && !wrong ? value : ''}
               onValueChange={nextColor}
               format={format}
               alpha={alpha}
